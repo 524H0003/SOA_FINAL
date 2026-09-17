@@ -281,16 +281,14 @@ erDiagram
 
 | Bảng | Trường | Kiểu dữ liệu | Khóa / tham chiếu | Ràng buộc |
 |---|---|---|---|---|
-| `invoices` | `id`, `order_id`, `customer_user_id`, `invoice_number`, `subtotal`, `tax_amount`, `total_amount`, `status`, `issued_at`, `due_at` | UUID, UUID, UUID, VARCHAR(40), DECIMAL(12,2), DECIMAL(12,2), DECIMAL(12,2), VARCHAR(20), TIMESTAMPTZ, TIMESTAMPTZ NULL | PK: `id`; `order_id`, `customer_user_id` là logical_id | invoice_number UNIQUE NOT NULL; status CHECK IN (`PENDING`, `PAID`, `PARTIALLY_PAID`, `VOID`, `REFUNDED`); amounts >= 0 |
-| `payment_methods` | `id`, `user_id`, `method_type`, `provider`, `provider_token`, `last_four`, `is_default`, `created_at` | UUID, UUID, VARCHAR(20), VARCHAR(50) NULL, VARCHAR(255) NULL, CHAR(4) NULL, BOOLEAN, TIMESTAMPTZ | PK: `id`; `user_id` là logical_id | method_type CHECK IN (`CASH`, `VNPAY`, `MOMO`, `CARD`); provider_token không lưu dữ liệu thẻ nhạy cảm; user_id NOT NULL |
-| `payments` | `id`, `invoice_id`, `payment_method_id`, `amount`, `currency`, `status`, `provider_transaction_id`, `paid_at`, `failure_reason`, `created_at` | UUID, UUID, UUID NULL, DECIMAL(12,2), CHAR(3), VARCHAR(20), VARCHAR(150) NULL, TIMESTAMPTZ NULL, TEXT NULL, TIMESTAMPTZ | PK: `id`; FK nội bộ: `invoice_id` -> `invoices.id`, `payment_method_id` -> `payment_methods.id` | amount > 0; status CHECK IN (`PENDING`, `SUCCESS`, `FAILED`, `REFUNDED`); provider_transaction_id UNIQUE khi có |
-| `refunds` | `id`, `payment_id`, `amount`, `reason`, `status`, `provider_refund_id`, `created_at`, `completed_at` | UUID, UUID, DECIMAL(12,2), TEXT, VARCHAR(20), VARCHAR(150) NULL, TIMESTAMPTZ, TIMESTAMPTZ NULL | PK: `id`; FK nội bộ: `payment_id` -> `payments.id` | amount > 0 và tổng refund không vượt payment.amount; status CHECK IN (`PENDING`, `SUCCESS`, `FAILED`); provider_refund_id UNIQUE khi có |
+| `invoices` | `id`, `order_id`, `customer_user_id`, `invoice_number`, `subtotal`, `tax_amount`, `total_amount`, `status`, `issued_at`, `due_at` | UUID, UUID, UUID, VARCHAR(40), DECIMAL(12,2), DECIMAL(12,2), DECIMAL(12,2), VARCHAR(20), TIMESTAMPTZ, TIMESTAMPTZ NULL | PK: `id`; `order_id`, `customer_user_id` là logical_id | invoice_number UNIQUE NOT NULL; status CHECK IN (`PENDING`, `PAID`, `PARTIALLY_PAID`, `VOID`); amounts >= 0 |
+| `payment_methods` | `id`, `user_id`, `method_type`, `provider`, `provider_token`, `is_default`, `created_at` | UUID, UUID, VARCHAR(20), VARCHAR(50) NULL, VARCHAR(255) NULL, BOOLEAN, TIMESTAMPTZ | PK: `id`; `user_id` là logical_id | method_type CHECK IN (`CASH`, `VNPAY`, `MOMO`, `CARD`); provider_token không lưu dữ liệu thẻ nhạy cảm; user_id NOT NULL |
+| `payments` | `id`, `invoice_id`, `payment_method_id`, `amount`, `status`, `provider_transaction_id`, `paid_at`, `failure_reason`, `created_at` | UUID, UUID, UUID NULL, DECIMAL(12,2), VARCHAR(20), VARCHAR(150) NULL, TIMESTAMPTZ NULL, TEXT NULL, TIMESTAMPTZ | PK: `id`; FK nội bộ: `invoice_id` -> `invoices.id`, `payment_method_id` -> `payment_methods.id` | amount > 0; status CHECK IN (`PENDING`, `SUCCESS`, `FAILED`); provider_transaction_id UNIQUE khi có |
 
 ### 6.2 Quan hệ nội bộ
 
 - `invoices` 1-n `payments` để hỗ trợ thanh toán nhiều lần hoặc nhiều kênh.
 - `payment_methods` 1-n `payments`; `payment_method_id` có thể NULL cho thanh toán tiền mặt tại quầy nếu không lưu phương thức cá nhân.
-- `payments` 1-n `refunds`.
 - `order_id` và `customer_user_id` của invoice là logical_id tới Order Service và User & Auth Service.
 
 ### 6.3 Mermaid
@@ -299,7 +297,6 @@ erDiagram
 erDiagram
 	INVOICES ||--o{ PAYMENTS : receives
 	PAYMENT_METHODS o|--o{ PAYMENTS : used_for
-	PAYMENTS ||--o{ REFUNDS : may_have
 
 	INVOICES {
 		UUID id PK
@@ -319,7 +316,6 @@ erDiagram
 		VARCHAR method_type
 		VARCHAR provider
 		VARCHAR provider_token
-		CHAR last_four
 		BOOLEAN is_default
 		TIMESTAMPTZ created_at
 	}
@@ -328,22 +324,11 @@ erDiagram
 		UUID invoice_id FK
 		UUID payment_method_id FK
 		DECIMAL amount
-		CHAR currency
 		VARCHAR status
 		VARCHAR provider_transaction_id
 		TIMESTAMPTZ paid_at
 		TEXT failure_reason
 		TIMESTAMPTZ created_at
-	}
-	REFUNDS {
-		UUID id PK
-		UUID payment_id FK
-		DECIMAL amount
-		TEXT reason
-		VARCHAR status
-		VARCHAR provider_refund_id
-		TIMESTAMPTZ created_at
-		TIMESTAMPTZ completed_at
 	}
 ```
 
