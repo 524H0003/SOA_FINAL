@@ -80,7 +80,8 @@ erDiagram
 | `menus` | `id`, `restaurant_id`, `name`, `description`, `is_active`, `valid_from`, `valid_to` | UUID, UUID, VARCHAR(120), TEXT, BOOLEAN, TIMESTAMPTZ NULL, TIMESTAMPTZ NULL | PK: `id`; FK nội bộ: `restaurant_id` -> `restaurants.id` | name NOT NULL; valid_to > valid_from khi cả hai có giá trị |
 | `categories` | `id`, `menu_id`, `parent_category_id`, `name`, `display_order`, `is_active` | UUID, UUID, UUID NULL, VARCHAR(100), INT, BOOLEAN | PK: `id`; FK nội bộ: `menu_id` -> `menus.id`, `parent_category_id` -> `categories.id` | UNIQUE (`menu_id`, `name`); display_order >= 0; không cho chu kỳ parent |
 | `menu_items` | `id`, `category_id`, `name`, `description`, `price`, `image_url`, `is_available`, `created_at`, `updated_at` | UUID, UUID, VARCHAR(150), TEXT, DECIMAL(12,2), TEXT NULL, BOOLEAN, TIMESTAMPTZ, TIMESTAMPTZ | PK: `id`; FK nội bộ: `category_id` -> `categories.id` | price >= 0; name NOT NULL; `is_available` NOT NULL |
-| `item_modifiers` | `id`, `menu_item_id`, `recipe_id`, `name`, `base_quantity_offset`, `additional_price`, `is_available` | UUID, UUID, UUID, VARCHAR(100), DECIMAL(12,3), DECIMAL(12,2), BOOLEAN | PK: `id`; FK nội bộ: `menu_item_id` -> `menu_items.id`; `recipe_id` là logical_id tới Inventory Service | Mỗi dòng là một lựa chọn tùy chỉnh của một recipe, ví dụ `Ít`, `Bình thường`, `Nhiều`; UNIQUE (`menu_item_id`, `recipe_id`, `name`); lượng thực tế = `recipes.quantity_required` + `base_quantity_offset`; additional_price >= 0 |
+| `menu_item_ingredients` | `id`, `menu_item_id`, `ingredient_id`, `name_snapshot`, `base_quantity`, `unit` | UUID, UUID, UUID, VARCHAR(120), DECIMAL(12,3), VARCHAR(20) | PK: `id`; FK nội bộ: `menu_item_id` -> `menu_items.id`; `ingredient_id` là logical_id tới Inventory Service | UNIQUE (`menu_item_id`, `ingredient_id`); base_quantity > 0; ingredient_id NOT NULL |
+| `item_modifiers` | `id`, `menu_item_ingredient_id`, `name`, `base_quantity_offset`, `additional_price`, `is_available` | UUID, UUID, VARCHAR(100), DECIMAL(12,3), DECIMAL(12,2), BOOLEAN | PK: `id`; FK nội bộ: `menu_item_ingredient_id` -> `menu_item_ingredients.id` | Mỗi dòng là một lựa chọn của một nguyên liệu, ví dụ `Ít`, `Bình thường`, `Nhiều`; UNIQUE (`menu_item_ingredient_id`, `name`); additional_price >= 0 |
 
 ### 3.2 Quan hệ nội bộ
 
@@ -88,11 +89,10 @@ erDiagram
 - `table_areas` 1-n `dining_tables`; `area_id` có thể NULL nếu bàn chưa gán khu vực.
 - `menus` 1-n `categories`; `categories` có quan hệ đệ quy 1-n qua `parent_category_id`.
 - `categories` 1-n `menu_items`.
-- `menu_items` 1-n `item_modifiers`.
+- `menu_items` 1-n `menu_item_ingredients`; `menu_item_ingredients` 1-n `item_modifiers`.
 - Mỗi `item_modifier` là một lựa chọn mức nguyên liệu của món, ví dụ `Ít`, `Bình thường`, `Nhiều`.
-- `item_modifiers.recipe_id` là logical_id tới `Inventory.recipes`; `recipes.quantity_required` là mốc định lượng cơ bản, còn `base_quantity_offset` là phần chênh lệch của lựa chọn.
-- Restaurant Service không lưu `ingredient_id` trong modifier và không tạo FK vật lý tới Inventory Service.
-- Cấu hình nguyên liệu của món nằm trong Inventory Service; `menu_item_id` chỉ là logical_id.
+- `menu_item_ingredients.base_quantity` là định lượng cơ bản do Restaurant Service sở hữu; lượng tùy chỉnh = `base_quantity + base_quantity_offset`.
+- `ingredient_id` chỉ là logical_id tới Inventory Service; Restaurant không tạo FK vật lý tới Inventory.
 - Không có FK vật lý từ Restaurant Service sang Order hoặc Inventory Service.
 
 ### 3.3 Mermaid
@@ -106,7 +106,8 @@ erDiagram
 	MENUS ||--o{ CATEGORIES : contains
 	CATEGORIES o|--o{ CATEGORIES : parent_of
 	CATEGORIES ||--o{ MENU_ITEMS : lists
-	MENU_ITEMS ||--o{ ITEM_MODIFIERS : supports
+	MENU_ITEMS ||--o{ MENU_ITEM_INGREDIENTS : uses
+	MENU_ITEM_INGREDIENTS ||--o{ ITEM_MODIFIERS : supports
 
 	RESTAURANTS { UUID id PK VARCHAR name TEXT address VARCHAR phone VARCHAR status }
 	TABLE_AREAS { UUID id PK UUID restaurant_id FK VARCHAR name TEXT description }
@@ -122,10 +123,17 @@ erDiagram
 		TEXT image_url
 		BOOLEAN is_available
 	}
-	ITEM_MODIFIERS {
+	MENU_ITEM_INGREDIENTS {
 		UUID id PK
 		UUID menu_item_id FK
-		UUID recipe_id
+		UUID ingredient_id
+		VARCHAR name_snapshot
+		DECIMAL base_quantity
+		VARCHAR unit
+	}
+	ITEM_MODIFIERS {
+		UUID id PK
+		UUID menu_item_ingredient_id FK
 		VARCHAR name
 		DECIMAL base_quantity_offset
 		DECIMAL additional_price
@@ -140,7 +148,7 @@ erDiagram
 | Bảng | Trường | Kiểu dữ liệu | Khóa / tham chiếu | Ràng buộc |
 |---|---|---|---|---|
 | `orders` | `id`, `user_id`, `restaurant_id`, `table_id`, `status`, `subtotal`, `tax_amount`, `total_amount`, `notes`, `created_at`, `updated_at` | UUID, UUID, UUID, UUID NULL, VARCHAR(20), DECIMAL(12,2), DECIMAL(12,2), DECIMAL(12,2), TEXT NULL, TIMESTAMPTZ, TIMESTAMPTZ | PK: `id`; `user_id`, `restaurant_id`, `table_id` là logical_id | status CHECK IN (`PENDING`, `PREPARING`, `READY`, `SERVED`, `COMPLETED`, `CANCELLED`); monetary values >= 0; total = subtotal + tax_amount; user_id/restaurant_id NOT NULL |
-| `order_items` | `id`, `order_id`, `menu_item_id`, `item_name_snapshot`, `unit_price`, `quantity`, `line_total`, `notes` | UUID, UUID, UUID, VARCHAR(150), DECIMAL(12,2), INT, DECIMAL(12,2), TEXT NULL | PK: `id`; FK nội bộ: `order_id` -> `orders.id`; `menu_item_id` là logical_id | quantity > 0; unit_price >= 0; line_total = unit_price * quantity; snapshot bắt buộc |
+| `order_items` | `id`, `order_id`, `menu_item_id`, `item_name_snapshot`, `unit_price`, `quantity`, `total`, `notes` | UUID, UUID, UUID, VARCHAR(150), DECIMAL(12,2), INT, DECIMAL(12,2), TEXT NULL | PK: `id`; FK nội bộ: `order_id` -> `orders.id`; `menu_item_id` là logical_id | quantity > 0; unit_price >= 0; total = (unit_price + SUM(order_item_options.additional_price)) * quantity; snapshot bắt buộc |
 | `order_item_options` | `id`, `order_item_id`, `item_modifier_id`, `modifier_name_snapshot`, `additional_price`, `base_quantity_offset`, `quantity` | UUID, UUID, UUID, VARCHAR(100), DECIMAL(12,2), DECIMAL(12,3), INT | PK: `id`; FK nội bộ: `order_item_id` -> `order_items.id`; `item_modifier_id` là logical_id tới Restaurant Service | quantity > 0; additional_price >= 0; snapshot bắt buộc; base_quantity_offset snapshot tại thời điểm đặt món |
 | `order_status_history` | `id`, `order_id`, `from_status`, `to_status`, `changed_by_user_id`, `reason`, `changed_at` | UUID, UUID, VARCHAR(20) NULL, VARCHAR(20), UUID, TEXT NULL, TIMESTAMPTZ | PK: `id`; FK nội bộ: `order_id` -> `orders.id`; `changed_by_user_id` là logical_id | from_status NULL chỉ cho trạng thái đầu; chuyển trạng thái phải hợp lệ; changed_at NOT NULL |
 
@@ -149,6 +157,7 @@ erDiagram
 - `orders` 1-n `order_items`.
 - `order_items` 1-n `order_item_options`.
 - `orders` 1-n `order_status_history`.
+- `order_items.total` được tính từ `unit_price` và tổng `order_item_options.additional_price`; Payment Service dùng snapshot này, không cần gọi Restaurant Service.
 - Luồng hợp lệ: `PENDING -> PREPARING -> READY -> SERVED -> COMPLETED`.
 - Có thể hủy từ `PENDING`, `PREPARING` hoặc `READY`; `COMPLETED` và `CANCELLED` là trạng thái kết thúc.
 - `user_id`, `restaurant_id`, `table_id`, `menu_item_id`, `item_modifier_id`, `changed_by_user_id` chỉ là ID logic, không tạo FK vật lý.
@@ -179,7 +188,7 @@ erDiagram
 		VARCHAR item_name_snapshot
 		DECIMAL unit_price
 		INT quantity
-		DECIMAL line_total
+		DECIMAL total
 		TEXT notes
 	}
 	ORDER_ITEM_OPTIONS {
@@ -211,15 +220,13 @@ erDiagram
 | `ingredients` | `id`, `name`, `unit`, `reorder_level`, `is_active`, `created_at` | UUID, VARCHAR(120), VARCHAR(20), DECIMAL(12,3), BOOLEAN, TIMESTAMPTZ | PK: `id` | name UNIQUE NOT NULL; unit NOT NULL; reorder_level >= 0 |
 | `suppliers` | `id`, `name`, `contact_name`, `phone`, `email`, `address`, `is_active` | UUID, VARCHAR(150), VARCHAR(120), VARCHAR(30), VARCHAR(255), TEXT, BOOLEAN | PK: `id` | name NOT NULL; email hợp lệ nếu có |
 | `stock_levels` | `id`, `ingredient_id`, `location_code`, `quantity_on_hand`, `reserved_quantity`, `unit_cost`, `updated_at` | UUID, UUID, VARCHAR(50), DECIMAL(12,3), DECIMAL(12,3), DECIMAL(12,2), TIMESTAMPTZ | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id` | UNIQUE (`ingredient_id`, `location_code`); quantities >= 0; reserved_quantity <= quantity_on_hand |
-| `recipes` | `id`, `menu_item_id`, `ingredient_id`, `quantity_required`, `unit`, `is_active` | UUID, UUID, UUID, DECIMAL(12,3), VARCHAR(20), BOOLEAN | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id`; `menu_item_id` là logical_id tới Restaurant Service | UNIQUE (`menu_item_id`, `ingredient_id`); quantity_required > 0; menu_item_id NOT NULL |
 | `inventory_transactions` | `id`, `ingredient_id`, `supplier_id`, `transaction_type`, `quantity`, `unit_cost`, `reference_id`, `created_by_user_id`, `created_at`, `notes` | UUID, UUID, UUID NULL, VARCHAR(20), DECIMAL(12,3), DECIMAL(12,2) NULL, UUID NULL, UUID, TIMESTAMPTZ, TEXT NULL | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id`, `supplier_id` -> `suppliers.id`; `reference_id` và `created_by_user_id` là logical_id | type CHECK IN (`RECEIPT`, `ISSUE`, `ADJUSTMENT`, `WASTE`, `RETURN`); quantity > 0; supplier bắt buộc với RECEIPT |
 
 ### 5.2 Quan hệ nội bộ
 
-- `ingredients` 1-n `stock_levels`, `recipes`, `inventory_transactions`.
+- `ingredients` 1-n `stock_levels`, `inventory_transactions`.
 - `suppliers` 1-n `inventory_transactions`; supplier có thể NULL cho các giao dịch không nhập hàng.
-- `menu_items` n-n `ingredients` qua `recipes`, nhưng `menu_items` thuộc Restaurant Service nên `recipes.menu_item_id` là logical_id.
-- `quantity_required` là định lượng nguyên liệu cơ bản; các quy tắc tùy chỉnh của món được quản lý độc lập tại Restaurant Service.
+- `menu_item_ingredients.base_quantity` tại Restaurant Service là định lượng cơ bản duy nhất của món; Inventory nhận thông tin trừ kho từ Order Service hoặc event nghiệp vụ.
 - `reference_id` có thể là logical `order_id` khi trừ kho theo đơn hàng.
 
 ### 5.3 Mermaid
@@ -227,7 +234,6 @@ erDiagram
 ```mermaid
 erDiagram
 	INGREDIENTS ||--o{ STOCK_LEVELS : tracked_in
-	INGREDIENTS ||--o{ RECIPES : used_by
 	INGREDIENTS ||--o{ INVENTORY_TRANSACTIONS : changes
 	SUPPLIERS o|--o{ INVENTORY_TRANSACTIONS : supplies
 
@@ -254,14 +260,6 @@ erDiagram
 		VARCHAR phone
 		VARCHAR email
 		TEXT address
-		BOOLEAN is_active
-	}
-	RECIPES {
-		UUID id PK
-		UUID menu_item_id
-		UUID ingredient_id FK
-		DECIMAL quantity_required
-		VARCHAR unit
 		BOOLEAN is_active
 	}
 	INVENTORY_TRANSACTIONS {
@@ -357,8 +355,9 @@ erDiagram
 | Order / `orders` | `restaurant_id`, `table_id` | Restaurant / `restaurants.id`, `dining_tables.id` | Có |
 | Order / `order_items` | `menu_item_id` | Restaurant / `menu_items.id` | Có |
 | Order / `order_item_options` | `item_modifier_id` | Restaurant / `item_modifiers.id` | Có |
+| Restaurant / `menu_item_ingredients` | `ingredient_id` | Inventory / `ingredients.id` | Có |
+| Restaurant / `item_modifiers` | `menu_item_ingredient_id` | nội bộ Restaurant / `menu_item_ingredients.id` | Không |
 | Order / `order_status_history` | `changed_by_user_id` | User & Auth / `users.id` | Có |
-| Inventory / `recipes` | `menu_item_id` | Restaurant / `menu_items.id` | Có |
 | Inventory / `inventory_transactions` | `reference_id` | thường là Order / `orders.id` | Có |
 | Inventory / `inventory_transactions` | `created_by_user_id` | User & Auth / `users.id` | Có |
 | Payment / `invoices` | `order_id`, `customer_user_id` | Order / `orders.id`; User & Auth / `users.id` | Có |
