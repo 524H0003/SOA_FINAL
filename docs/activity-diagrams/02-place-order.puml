@@ -1,0 +1,25 @@
+@startuml
+
+title Activity Diagram - Place Order
+
+|Customer|
+start
+:Browse menu;
+:Select items and options;
+|Order Service|
+:Validate order;
+|Restaurant Service|
+:Validate menu availability;
+if (Order valid?) then (Yes)
+    :Return item snapshots;
+    |Order Service|
+    :Create order snapshot with PENDING status;
+    :Calculate order totals;
+    :Record initial status;
+else (No)
+    |Order Service|
+    :Reject order;
+endif
+stop
+
+@enduml

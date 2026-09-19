@@ -1,0 +1,89 @@
+@startuml
+
+' --- Định nghĩa Actor & Thừa kế ---
+actor "Người dùng" as User
+actor "Khách hàng" as Customer
+actor "Nhân viên" as Staff
+actor "Quản lý" as Manager
+actor "Quản trị viên" as Admin
+actor "Bếp" as Kitchen
+
+User <|-- Customer
+User <|-- Staff
+Staff <|-- Manager
+Manager <|-- Admin
+Staff <|-- Kitchen
+
+' --- Hệ thống Quản lý Nhà hàng ---
+rectangle "Hệ thống Quản lý Nhà hàng" {
+
+    package "Dịch vụ Khách hàng & Gọi món" {
+        usecase "Xem thực đơn" as UC_Browse
+        usecase "Đặt món" as UC_PlaceOrder
+        usecase "Chỉnh sửa đơn hàng" as UC_EditOrder
+        usecase "Hủy đơn hàng" as UC_CancelOrder
+        usecase "Theo dõi trạng thái đơn" as UC_TrackOrder
+    }
+
+    package "Tài khoản & Phân quyền" {
+        usecase "Đăng nhập / Đăng xuất" as UC_Auth
+        usecase "Quản lý quyền & vai trò" as UC_ManageRoles
+    }
+
+    package "Vận hành & Thanh toán" {
+        usecase "Thanh toán" as UC_Pay
+        usecase "Quản lý bàn ăn" as UC_ManageTables
+        usecase "Quản lý thực đơn" as UC_ManageMenu
+    }
+
+    package "Quản lý Kho" {
+        usecase "Quản lý nguyên liệu" as UC_ManageInventory
+        usecase "Đặt hàng nguyên liệu" as UC_OrderSupplies
+        usecase "Nhập kho" as UC_ReceiveStock
+    }
+
+    package "Xử lý Đơn hàng" {
+        usecase "Cập nhật trạng thái đơn hàng" as UC_UpdateOrderStatus
+        usecase "Lấy nguyên liệu theo đơn hàng" as UC_PickIngredients
+        usecase "Cập nhật đơn hàng với nguồn nguyên liệu" as UC_RecordIngredientSource
+    }
+}
+
+' --- Nối quan hệ Actor -> Use Case ---
+
+' Người dùng chung
+User --> UC_Auth
+
+' Khách hàng
+Customer --> UC_Browse
+Customer --> UC_PlaceOrder
+Customer --> UC_EditOrder
+Customer --> UC_CancelOrder
+Customer --> UC_TrackOrder
+Customer --> UC_Pay
+
+' Nhân viên (thừa kế User)
+Staff --> UC_PlaceOrder
+Staff --> UC_TrackOrder
+Staff --> UC_Pay
+Staff --> UC_ManageTables
+
+' Quản lý (thừa kế Staff - tự động có mọi quyền của Staff)
+Manager --> UC_ManageMenu
+Manager --> UC_ManageInventory
+Manager --> UC_OrderSupplies
+Manager --> UC_ReceiveStock
+
+' Quản trị viên (thừa kế Manager - tự động có mọi quyền của Manager/Staff)
+Admin --> UC_ManageRoles
+
+' Bếp
+Kitchen --> UC_UpdateOrderStatus
+Kitchen --> UC_PickIngredients
+Kitchen --> UC_RecordIngredientSource
+
+' --- Quan hệ nội bộ Use Case ---
+UC_PlaceOrder ..> UC_Browse : <<extend>>
+UC_PickIngredients ..> UC_RecordIngredientSource : <<include>>
+
+@enduml

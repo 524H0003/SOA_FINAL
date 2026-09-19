@@ -11,12 +11,16 @@
 			"dockerDashComposeVersion": "latest",
 			"moby": false
 		},
+		"ghcr.io/devcontainers-extra/features/apt-packages:1": {
+		"packages": "openjdk-25-jre graphviz"
+		}
 	},
 	"customizations": {
 		"vscode": {
 			"extensions": [
 				"MermaidChart.vscode-mermaid-chart",
-				"johnny-zhao.oai-compatible-copilot"
+				"johnny-zhao.oai-compatible-copilot",
+				"jebbs.plantuml"
 			]
 		}
 	}

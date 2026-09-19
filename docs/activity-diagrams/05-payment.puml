@@ -1,0 +1,32 @@
+@startuml
+
+title Activity Diagram - Pay Order
+
+|Customer|
+start
+:Select order and payment method;
+|Payment Service|
+:Load order total;
+:Create PENDING invoice;
+if (Cash payment?) then (Yes)
+    :Record cash receipt;
+else (No)
+    :Request provider payment;
+    |Payment Provider|
+    :Process payment;
+    if (Payment succeeds?) then (Yes)
+        :Return transaction ID;
+    else (No)
+        :Return failure reason;
+    endif
+    |Payment Service|
+endif
+if (Payment succeeds?) then (Yes)
+    :Record successful payment;
+    :Mark invoice as PAID;
+else (No)
+    :Record failed payment;
+endif
+stop
+
+@enduml

@@ -1,0 +1,28 @@
+@startuml Authentication
+
+title Activity Diagram - Authentication
+
+|User|
+start
+:Enter credentials;
+|User & Auth Service|
+:Find account;
+if (Account exists?) then (Yes)
+:Verify password;
+if (Password valid?) then (Yes)
+    if (Account active?) then (Yes)
+    :Resolve permissions;
+    :Issue access and refresh tokens;
+    stop
+    else (No)
+    :Reject login;
+    endif
+else (No)
+:Reject login;
+endif
+else (No)
+:Reject login;
+endif
+stop
+
+@enduml

@@ -150,17 +150,20 @@ erDiagram
 | `orders` | `id`, `user_id`, `restaurant_id`, `table_id`, `status`, `subtotal`, `tax_amount`, `total_amount`, `notes`, `created_at`, `updated_at` | UUID, UUID, UUID, UUID NULL, VARCHAR(20), DECIMAL(12,2), DECIMAL(12,2), DECIMAL(12,2), TEXT NULL, TIMESTAMPTZ, TIMESTAMPTZ | PK: `id`; `user_id`, `restaurant_id`, `table_id` là logical_id | status CHECK IN (`PENDING`, `PREPARING`, `READY`, `SERVED`, `COMPLETED`, `CANCELLED`); monetary values >= 0; total = subtotal + tax_amount; user_id/restaurant_id NOT NULL |
 | `order_items` | `id`, `order_id`, `menu_item_id`, `item_name_snapshot`, `unit_price`, `quantity`, `total`, `notes` | UUID, UUID, UUID, VARCHAR(150), DECIMAL(12,2), INT, DECIMAL(12,2), TEXT NULL | PK: `id`; FK nội bộ: `order_id` -> `orders.id`; `menu_item_id` là logical_id | quantity > 0; unit_price >= 0; total = (unit_price + SUM(order_item_options.additional_price)) * quantity; snapshot bắt buộc |
 | `order_item_options` | `id`, `order_item_id`, `item_modifier_id`, `modifier_name_snapshot`, `additional_price`, `base_quantity_offset`, `quantity` | UUID, UUID, UUID, VARCHAR(100), DECIMAL(12,2), DECIMAL(12,3), INT | PK: `id`; FK nội bộ: `order_item_id` -> `order_items.id`; `item_modifier_id` là logical_id tới Restaurant Service | quantity > 0; additional_price >= 0; snapshot bắt buộc; base_quantity_offset snapshot tại thời điểm đặt món |
+| `order_ingredient_picks` | `id`, `order_id`, `order_item_id`, `ingredient_id`, `source_batch_id`, `source_location_code`, `picked_quantity`, `picked_by_user_id`, `picked_at`, `notes` | UUID, UUID, UUID, UUID, UUID, VARCHAR(50), DECIMAL(12,3), UUID, TIMESTAMPTZ, TEXT NULL | PK: `id`; FK nội bộ: `order_id` -> `orders.id`, `order_item_id` -> `order_items.id`; `ingredient_id`, `source_batch_id`, `picked_by_user_id` là logical_id | picked_quantity > 0; source_batch_id và source_location_code NOT NULL; mỗi dòng ghi một nguyên liệu lấy từ một kho/lô cụ thể; application phải kiểm tra lô thuộc đúng nguyên liệu, đang ở kho nguồn và đủ tồn |
 | `order_status_history` | `id`, `order_id`, `from_status`, `to_status`, `changed_by_user_id`, `reason`, `changed_at` | UUID, UUID, VARCHAR(20) NULL, VARCHAR(20), UUID, TEXT NULL, TIMESTAMPTZ | PK: `id`; FK nội bộ: `order_id` -> `orders.id`; `changed_by_user_id` là logical_id | from_status NULL chỉ cho trạng thái đầu; chuyển trạng thái phải hợp lệ; changed_at NOT NULL |
 
 ### 4.2 Quan hệ nội bộ và state machine
 
 - `orders` 1-n `order_items`.
 - `order_items` 1-n `order_item_options`.
+- `orders` 1-n `order_ingredient_picks`; `order_items` 1-n `order_ingredient_picks`.
 - `orders` 1-n `order_status_history`.
+- `order_ingredient_picks` ghi nhận nguyên liệu thực tế đã lấy cho đơn, gồm kho (`source_location_code`) và lô (`source_batch_id`) trong Inventory Service.
 - `order_items.total` được tính từ `unit_price` và tổng `order_item_options.additional_price`; Payment Service dùng snapshot này, không cần gọi Restaurant Service.
 - Luồng hợp lệ: `PENDING -> PREPARING -> READY -> SERVED -> COMPLETED`.
 - Có thể hủy từ `PENDING`, `PREPARING` hoặc `READY`; `COMPLETED` và `CANCELLED` là trạng thái kết thúc.
-- `user_id`, `restaurant_id`, `table_id`, `menu_item_id`, `item_modifier_id`, `changed_by_user_id` chỉ là ID logic, không tạo FK vật lý.
+- `user_id`, `restaurant_id`, `table_id`, `menu_item_id`, `item_modifier_id`, `ingredient_id`, `source_batch_id`, `picked_by_user_id`, `changed_by_user_id` chỉ là ID logic, không tạo FK vật lý.
 
 ### 4.3 Mermaid
 
@@ -168,6 +171,8 @@ erDiagram
 erDiagram
 	ORDERS ||--|{ ORDER_ITEMS : contains
 	ORDER_ITEMS ||--o{ ORDER_ITEM_OPTIONS : customizes
+	ORDERS ||--o{ ORDER_INGREDIENT_PICKS : uses
+	ORDER_ITEMS ||--o{ ORDER_INGREDIENT_PICKS : requires
 	ORDERS ||--o{ ORDER_STATUS_HISTORY : records
 
 	ORDERS {
@@ -200,6 +205,18 @@ erDiagram
 		DECIMAL base_quantity_offset
 		INT quantity
 	}
+	ORDER_INGREDIENT_PICKS {
+		UUID id PK
+		UUID order_id FK
+		UUID order_item_id FK
+		UUID ingredient_id
+		UUID source_batch_id
+		VARCHAR source_location_code
+		DECIMAL picked_quantity
+		UUID picked_by_user_id
+		TIMESTAMPTZ picked_at
+		TEXT notes
+	}
 	ORDER_STATUS_HISTORY {
 		UUID id PK
 		UUID order_id FK
@@ -219,22 +236,33 @@ erDiagram
 |---|---|---|---|---|
 | `ingredients` | `id`, `name`, `unit`, `reorder_level`, `is_active`, `created_at` | UUID, VARCHAR(120), VARCHAR(20), DECIMAL(12,3), BOOLEAN, TIMESTAMPTZ | PK: `id` | name UNIQUE NOT NULL; unit NOT NULL; reorder_level >= 0 |
 | `suppliers` | `id`, `name`, `contact_name`, `phone`, `email`, `address`, `is_active` | UUID, VARCHAR(150), VARCHAR(120), VARCHAR(30), VARCHAR(255), TEXT, BOOLEAN | PK: `id` | name NOT NULL; email hợp lệ nếu có |
-| `stock_levels` | `id`, `ingredient_id`, `location_code`, `quantity_on_hand`, `reserved_quantity`, `unit_cost`, `updated_at` | UUID, UUID, VARCHAR(50), DECIMAL(12,3), DECIMAL(12,3), DECIMAL(12,2), TIMESTAMPTZ | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id` | UNIQUE (`ingredient_id`, `location_code`); quantities >= 0; reserved_quantity <= quantity_on_hand |
-| `inventory_transactions` | `id`, `ingredient_id`, `supplier_id`, `transaction_type`, `quantity`, `unit_cost`, `reference_id`, `created_by_user_id`, `created_at`, `notes` | UUID, UUID, UUID NULL, VARCHAR(20), DECIMAL(12,3), DECIMAL(12,2) NULL, UUID NULL, UUID, TIMESTAMPTZ, TEXT NULL | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id`, `supplier_id` -> `suppliers.id`; `reference_id` và `created_by_user_id` là logical_id | type CHECK IN (`RECEIPT`, `ISSUE`, `ADJUSTMENT`, `WASTE`, `RETURN`); quantity > 0; supplier bắt buộc với RECEIPT |
+| `inventory_batches` | `id`, `ingredient_id`, `supplier_id`, `lot_number`, `received_quantity`, `received_at`, `expiration_date`, `unit_cost` | UUID, UUID, UUID, VARCHAR(80), DECIMAL(12,3), TIMESTAMPTZ, DATE, DECIMAL(12,2) | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id`, `supplier_id` -> `suppliers.id` | `lot_number` NOT NULL; received_quantity > 0; expiration_date >= received_at::DATE; supplier bắt buộc |
+| `stock_levels` | `id`, `ingredient_id`, `batch_id`, `location_code`, `quantity_on_hand`, `reserved_quantity`, `updated_at` | UUID, UUID, UUID, VARCHAR(50), DECIMAL(12,3), DECIMAL(12,3), TIMESTAMPTZ | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id`, `batch_id` -> `inventory_batches.id` | UNIQUE (`ingredient_id`, `batch_id`, `location_code`); quantities >= 0; reserved_quantity <= quantity_on_hand |
+| `stock_by_supplier_location` (VIEW) | `ingredient_id`, `supplier_id`, `batch_id`, `location_code`, `lot_number`, `quantity_on_hand`, `reserved_quantity`, `available_quantity`, `expiration_date` | UUID, UUID, UUID, VARCHAR(50), VARCHAR(80), DECIMAL(12,3), DECIMAL(12,3), DECIMAL(12,3), DATE | View suy ra từ `stock_levels`, `inventory_batches` và `suppliers`; không có bảng lưu riêng | `available_quantity` = `quantity_on_hand - reserved_quantity`; dùng để hiển thị tồn theo nhà cung cấp tại từng kho/lô |
+| `inventory_transactions` | `id`, `ingredient_id`, `batch_id`, `supplier_id`, `location_code`, `transaction_type`, `quantity`, `unit_cost`, `reference_id`, `created_by_user_id`, `created_at`, `notes` | UUID, UUID, UUID, UUID NULL, VARCHAR(50), VARCHAR(20), DECIMAL(12,3), DECIMAL(12,2) NULL, UUID NULL, UUID, TIMESTAMPTZ, TEXT NULL | PK: `id`; FK nội bộ: `ingredient_id` -> `ingredients.id`, `batch_id` -> `inventory_batches.id`, `supplier_id` -> `suppliers.id`; `reference_id` và `created_by_user_id` là logical_id | type CHECK IN (`RECEIPT`, `ISSUE`, `ADJUSTMENT`, `WASTE`, `RETURN`); quantity > 0; `location_code` NOT NULL; batch bắt buộc với RECEIPT/ISSUE/WASTE/RETURN |
 
 ### 5.2 Quan hệ nội bộ
 
 - `ingredients` 1-n `stock_levels`, `inventory_transactions`.
+- `ingredients` 1-n `inventory_batches`; mỗi `inventory_batch` là một lô nhập có nhà cung cấp, số lượng nhập và hạn sử dụng.
+- `inventory_batches` 1-n `stock_levels`, `inventory_transactions`; một lô có thể được phân bổ cho nhiều kho.
 - `suppliers` 1-n `inventory_transactions`; supplier có thể NULL cho các giao dịch không nhập hàng.
+- `suppliers` 1-n `inventory_batches`; nguồn nhập của tồn kho được xác định qua `stock_levels.batch_id -> inventory_batches.supplier_id`.
+- `stock_by_supplier_location` là view báo cáo để hiển thị trực tiếp số lượng của từng nhà cung cấp tại từng kho; `supplier_id` được suy ra qua `stock_levels.batch_id`, không lặp lại trong `stock_levels`.
 - `menu_item_ingredients.base_quantity` tại Restaurant Service là định lượng cơ bản duy nhất của món; Inventory nhận thông tin trừ kho từ Order Service hoặc event nghiệp vụ.
-- `reference_id` có thể là logical `order_id` khi trừ kho theo đơn hàng.
+- `reference_id` có thể là logical `order_id` khi trừ kho theo đơn hàng; khi xuất kho nên chọn lô theo FEFO (hạn gần nhất trước).
+- Báo cáo tồn theo từng kho cần nhóm theo `location_code` và `batch_id` để hiển thị `quantity_on_hand`, `supplier_id`, `lot_number`, `received_at` và `expiration_date`.
 
 ### 5.3 Mermaid
 
 ```mermaid
 erDiagram
 	INGREDIENTS ||--o{ STOCK_LEVELS : tracked_in
+	INGREDIENTS ||--o{ INVENTORY_BATCHES : received_as
+	INVENTORY_BATCHES ||--o{ STOCK_LEVELS : stored_in
 	INGREDIENTS ||--o{ INVENTORY_TRANSACTIONS : changes
+	INVENTORY_BATCHES ||--o{ INVENTORY_TRANSACTIONS : records
+	SUPPLIERS ||--o{ INVENTORY_BATCHES : supplies
 	SUPPLIERS o|--o{ INVENTORY_TRANSACTIONS : supplies
 
 	INGREDIENTS {
@@ -244,13 +272,23 @@ erDiagram
 		DECIMAL reorder_level
 		BOOLEAN is_active
 	}
+	INVENTORY_BATCHES {
+		UUID id PK
+		UUID ingredient_id FK
+		UUID supplier_id FK
+		VARCHAR lot_number
+		DECIMAL received_quantity
+		TIMESTAMPTZ received_at
+		DATE expiration_date
+		DECIMAL unit_cost
+	}
 	STOCK_LEVELS {
 		UUID id PK
 		UUID ingredient_id FK
+		UUID batch_id FK
 		VARCHAR location_code
 		DECIMAL quantity_on_hand
 		DECIMAL reserved_quantity
-		DECIMAL unit_cost
 		TIMESTAMPTZ updated_at
 	}
 	SUPPLIERS {
@@ -265,7 +303,9 @@ erDiagram
 	INVENTORY_TRANSACTIONS {
 		UUID id PK
 		UUID ingredient_id FK
+		UUID batch_id FK
 		UUID supplier_id FK
+		VARCHAR location_code
 		VARCHAR transaction_type
 		DECIMAL quantity
 		DECIMAL unit_cost
@@ -345,6 +385,8 @@ erDiagram
 | Order / `order_status_history` | `changed_by_user_id` | User & Auth / `users.id` | Có |
 | Inventory / `inventory_transactions` | `reference_id` | thường là Order / `orders.id` | Có |
 | Inventory / `inventory_transactions` | `created_by_user_id` | User & Auth / `users.id` | Có |
+| Order / `order_ingredient_picks` | `ingredient_id`, `source_batch_id` | Inventory / `ingredients.id`, `inventory_batches.id` | Có |
+| Order / `order_ingredient_picks` | `picked_by_user_id` | User & Auth / `users.id` | Có |
 | Payment / `invoices` | `order_id`, `customer_user_id` | Order / `orders.id`; User & Auth / `users.id` | Có |
 | Payment / `payment_methods` | `user_id` | User & Auth / `users.id` | Có |
 

@@ -1,0 +1,36 @@
+@startuml
+
+title Activity Diagram - Pick Ingredients and Record Source
+
+|Kitchen|
+start
+:Open order;
+:Review required ingredients;
+|Order Service|
+:Load ingredient requirements;
+|Inventory Service|
+:Find available stock;
+:Select FEFO batches;
+if (Sufficient stock?) then (Yes)
+    :Reserve required quantities;
+    :Return warehouse and batch sources;
+    |Kitchen|
+    :Pick ingredients;
+    :Confirm picked quantities;
+    |Order Service|
+    :Record ingredient picks and sources;
+    |Inventory Service|
+    :Record ISSUE transaction;
+    :Decrease stock;
+    |Order Service|
+    :Update order to PREPARING;
+    stop
+else (No)
+    |Order Service|
+    :Report insufficient stock;
+    |Kitchen|
+    :Escalate shortage;
+    stop
+endif
+
+@enduml
