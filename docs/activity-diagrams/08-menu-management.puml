@@ -1,0 +1,33 @@
+@startuml
+
+title Activity Diagram - Menu Management
+
+|Admin/Manager|
+start
+:Access Menu Management;
+if (Action?) then (Create)
+    :Enter item details (name, price, category, description);
+    :Upload image (optional);
+    :Set availability;
+    :Save new menu item;
+    |Restaurant Service|
+    :Validate and persist;
+    :Notify Kitchen/Inventory;
+else if (Update)
+    :Select existing item;
+    :Modify details (price, description, availability);
+    :Save changes;
+    |Restaurant Service|
+    :Validate and update;
+    :Notify Kitchen/Inventory;
+else if (Delete/Archive)
+    :Select item;
+    :Confirm deletion;
+    :Mark as INACTIVE/ARCHIVED;
+    |Restaurant Service|
+    :Update status;
+    :Remove from active menus;
+endif
+stop
+
+@enduml

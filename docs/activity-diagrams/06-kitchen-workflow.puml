@@ -1,0 +1,24 @@
+@startuml
+
+title Activity Diagram - Kitchen Workflow
+
+|Order Service|
+start
+:Notify new order;
+|Kitchen|
+:Receive order;
+:Start preparing items;
+repeat
+    :Prepare individual item;
+    :Update item status to "COOKING";
+    :Finish item;
+    :Update item status to "READY";
+repeat while (More items?) is (Yes)
+->No;
+:Mark order as "READY_TO_SERVE";
+|Service Staff|
+:Pick up order;
+:Update order to "SERVED";
+stop
+
+@enduml
