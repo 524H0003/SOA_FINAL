@@ -2,16 +2,15 @@
 
 ' --- Định nghĩa Actor & Thừa kế ---
 actor "Người dùng" as User
-actor "Khách hàng" as Customer
+actor "Thực hàng" as Customer
 actor "Nhân viên" as Staff
 actor "Quản lý" as Manager
-actor "Quản trị viên" as Admin
+actor "Quản trị viên IT" as ITAdmin
 actor "Bếp" as Kitchen
 
 User <|-- Customer
 User <|-- Staff
 Staff <|-- Manager
-Manager <|-- Admin
 Staff <|-- Kitchen
 
 ' --- Hệ thống Quản lý Nhà hàng ---
@@ -74,8 +73,8 @@ Manager --> UC_ManageInventory
 Manager --> UC_OrderSupplies
 Manager --> UC_ReceiveStock
 
-' Quản trị viên (thừa kế Manager - tự động có mọi quyền của Manager/Staff)
-Admin --> UC_ManageRoles
+' Quản trị viên IT
+ITAdmin --> UC_ManageRoles
 
 ' Bếp
 Kitchen --> UC_UpdateOrderStatus
