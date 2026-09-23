@@ -1,109 +1,16 @@
 # UC-06: Theo dõi trạng thái đơn (Track Order)
 
-## 1. Mô tả chung
-| Thuộc tính | Giá trị |
-|------------|---------|
-| **Mã Use Case** | UC-06 |
-| **Tên Use Case** | Theo dõi trạng thái đơn |
-| **Actor chính** | Khách hàng (Customer), Nhân viên (Staff) |
-| **Actor thứ cấp** | Order Service, Kitchen |
-| **Mức độ** | User Goal |
-| **Trạng thái** | Hoàn thiện |
-
-## 2. Tóm tắt
-Cho phép khách hàng và nhân viên theo dõi tiến trình đơn hàng theo thời gian thực: từ PENDING -> CONFIRMED -> PREPARING -> READY_TO_SERVE -> SERVED. Hiển thị thời gian ước tính, món đã xong/món đang nấu.
-
-## 3. Điều kiện tiên quyết
-- Đơn hàng đã được tạo (UC-03)
-- Actor có quyền xem đơn hàng (chủ đơn hoặc nhân viên)
-- Order Service và real-time channel (WebSocket/SSE) hoạt động
-
-## 4. Điều kiện sau
-- Actor xem được trạng thái hiện tại của đơn
-- Xem được lịch sử trạng thái (timeline)
-- Xem được chi tiết từng món (item-level status)
-- Nhận cập nhật real-time khi trạng thái thay đổi
-
-## 5. Luồng sự kiện chính
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Actor mở trang theo dõi đơn (từ order_id hoặc QR code) | |
-| 2 | | Gọi API lấy chi tiết đơn hàng + item statuses |
-| 3 | | Thiết lập kết nối real-time (WebSocket/SSE) cho order_id |
-| 4 | | Trả về: order_info, overall_status, items[], timeline[], estimated_time |
-| 5 | Actor xem trạng thái tổng quan, timeline, chi tiết món | |
-| 6 | | Khi có sự kiện status change: push update real-time |
-| 7 | | Cập nhật UI: progress bar, item status badges, estimated time |
-
-## 6. Luồng thay thế
-### 6.1 Khách hàng theo dõi qua QR code tại bàn
-- Quét QR -> Tự động load đơn hàng của bàn đó
-- Không cần đăng nhập
-
-### 6.2 Nhân viên theo dõi nhiều đơn (Kitchen Display / POS)
-- Xem danh sách đơn theo trạng thái
-- Filter: PENDING, CONFIRMED, PREPARING, READY_TO_SERVE
-- Real-time updates cho tất cả đơn
-
-### 6.3 Xem chi tiết món (Item-level tracking)
-- Mở rộng đơn hàng -> Xem từng món
-- Trạng thái món: PENDING -> COOKING -> READY
-- Thời gian bắt đầu nấu, thời gian hoàn thành từng món
-
-## 7. Luồng ngoại lệ
-### 7.1 Mất kết nối real-time
-- Hệ thống tự động reconnect (exponential backoff)
-- Khi reconnect: fetch full state lại
-- Hiển thị indicator "Đang kết nối lại..."
-
-### 7.2 Đơn hàng không tồn tại / không có quyền
-- Trả về 404 hoặc 403
-- Chuyển hướng về trang chủ / danh sách đơn
-
-### 7.3 Estimated time thay đổi
-- Kitchen cập nhật workload -> recalculate estimated time
-- Push update mới
-
-## 8. Quy tắc nghiệp vụ
-| Mã | Quy tắc |
-|----|---------|
-| BR-01 | Trạng thái đơn: PENDING -> CONFIRMED -> PREPARING -> READY_TO_SERVE -> SERVED |
-| BR-02 | Trạng thái món: PENDING -> COOKING -> READY |
-| BR-03 | Overall status = max(item statuses) theo thứ tự ưu tiên |
-| BR-04 | Estimated time: cập nhật mỗi khi item status thay đổi |
-| BR-05 | Timeline: ghi log mọi thay đổi status (status, timestamp, actor) |
-| BR-06 | Real-time: WebSocket cho web, SSE cho mobile, polling fallback |
-
-## 9. Dữ liệu liên quan
-### Input
-- order_id (required)
-- table_id (optional, cho QR code)
-
-### Output
-- order: id, table_id, customer_name, created_at, overall_status
-- items[]: id, name, quantity, variant, status, started_at, completed_at, notes
-- timeline[]: status, timestamp, actor_name, note
-- estimated_ready_time (ISO timestamp)
-- connection_info: websocket_url, token
-
-## 10. Giao diện liên quan
-- Trang theo dõi đơn hàng (/orders/:id/track)
-- Kitchen Display System (KDS)
-- POS màn hình nhân viên
-- QR code tại bàn
-
-## 11. Yêu cầu phi chức năng
-| Yêu cầu | Chi tiết |
-|---------|----------|
-| **Real-time** | Latency < 200ms từ server đến client |
-| **Hiệu năng** | Hỗ trợ 10,000+ concurrent connections |
-| **Khả dụng** | 99.9% uptime cho real-time service |
-| **Fallback** | Polling 5s nếu WebSocket fail |
-
-## 12. Use Case liên quan
-- **Related**: UC-03 Đặt món, UC-13 Cập nhật trạng thái đơn, UC-16 Quy trình bếp
-
-## 13. Lịch sử thay đổi
-| Phiên bản | Ngày | Người tạo | Mô tả |
-|-----------|------|-----------|-------|
-| 1.0 | 2026-09-22 | System Analyst | Tạo mới |
+| Trường thông tin | Nội dung chi tiết |
+|------------------|-------------------|
+| **1. Mã Use Case (Use Case ID)** | UC-CUST-06 |
+| **2. Tên Use Case (Use Case Name)** | Theo dõi tiến độ đơn hàng theo thời gian thực |
+| **3. Tác nhân chính (Primary Actor)** | Khách hàng (Customer), Nhân viên (Staff) |
+| **4. Tác nhân phụ (Secondary Actor)** | Order Service, Kitchen Service, WebSocket/SSE Service |
+| **5. Mô tả ngắn (Description)** | Cho phép khách hàng và nhân viên theo dõi tiến trình đơn hàng theo thời gian thực: từ PENDING -> CONFIRMED -> PREPARING -> READY_TO_SERVE -> SERVED. Hiển thị thời gian ước tính, món đã xong/món đang nấu. |
+| **6. Điều kiện kích hoạt (Trigger)** | Khách hàng hoặc nhân viên mở trang theo dõi đơn (từ order_id hoặc QR code tại bàn). |
+| **7. Điều kiện tiên quyết (Pre-conditions)** | - Đơn hàng đã được tạo (UC-03)<br>- Actor có quyền xem đơn hàng (chủ đơn hoặc nhân viên)<br>- Order Service và real-time channel (WebSocket/SSE) hoạt động<br>- Kết nối mạng ổn định |
+| **8. Điều kiện sau khi hoàn thành (Post-conditions)** | - Actor xem được trạng thái hiện tại của đơn<br>- Xem được lịch sử trạng thái (timeline)<br>- Xem được chi tiết từng món (item-level status)<br>- Nhận cập nhật real-time khi trạng thái thay đổi |
+| **9. Luồng chính (Main Flow / Happy Path)** | 1. Actor mở trang theo dõi đơn (từ order_id hoặc QR code)<br>2. Hệ thống gọi API lấy chi tiết đơn hàng + item statuses<br>3. Hệ thống thiết lập kết nối real-time (WebSocket/SSE) cho order_id<br>4. Hệ thống trả về: order_info, overall_status, items[], timeline[], estimated_time<br>5. Actor xem trạng thái tổng quan, timeline, chi tiết món<br>6. Khi có sự kiện status change: Hệ thống push update real-time<br>7. Hệ thống cập nhật UI: progress bar, item status badges, estimated time |
+| **10. Luồng rẽ nhánh & Ngoại lệ (Alternative & Exception Flows)** | **10.1 Khách hàng theo dõi qua QR code tại bàn (tại bước 1):**<br>10.1.1 Quét QR -> Tự động load đơn hàng của bàn đó<br>10.1.2 Không cần đăng nhập<br><br>**10.2 Nhân viên theo dõi nhiều đơn (Kitchen Display / POS) (tại bước 1):**<br>10.2.1 Xem danh sách đơn theo trạng thái<br>10.2.2 Filter: PENDING, CONFIRMED, PREPARING, READY_TO_SERVE<br>10.2.3 Real-time updates cho tất cả đơn<br><br>**10.3 Xem chi tiết món (Item-level tracking) (tại bước 5):**<br>10.3.1 Mở rộng đơn hàng -> Xem từng món<br>10.3.2 Trạng thái món: PENDING -> COOKING -> READY<br>10.3.3 Thời gian bắt đầu nấu, thời gian hoàn thành từng món<br><br>**10.4 Mất kết nối real-time (tại bước 3):**<br>10.4.1 Hệ thống tự động reconnect (exponential backoff)<br>10.4.2 Khi reconnect: fetch full state lại<br>10.4.3 Hiển thị indicator "Đang kết nối lại..."<br><br>**10.5 Đơn hàng không tồn tại / không có quyền (tại bước 2):**<br>10.5.1 Hệ thống trả về 404 hoặc 403<br>10.5.2 Chuyển hướng về trang chủ / danh sách đơn<br><br>**10.6 Estimated time thay đổi (tại bước 7):**<br>10.6.1 Kitchen cập nhật workload -> Hệ thống recalculate estimated time<br>10.6.2 Hệ thống push update mới |
+| **11. Quy tắc nghiệp vụ (Business Rules)** | **BR-01:** Trạng thái đơn: PENDING -> CONFIRMED -> PREPARING -> READY_TO_SERVE -> SERVED<br>**BR-02:** Trạng thái món: PENDING -> COOKING -> READY<br>**BR-03:** Overall status = max(item statuses) theo thứ tự ưu tiên<br>**BR-04:** Estimated time: cập nhật mỗi khi item status thay đổi<br>**BR-05:** Timeline: ghi log mọi thay đổi status (status, timestamp, actor)<br>**BR-06:** Real-time: WebSocket cho web, SSE cho mobile, polling fallback 5s<br>**BR-07:** Progress bar: % = (completed_items / total_items) * 100<br>**BR-08:** Item status badges: PENDING (màu xám), COOKING (màu vàng), READY (màu xanh) |
+| **Ngữ cảnh bổ sung** | - **Đối tượng sử dụng:** Khách hàng (theo dõi đơn tại bàn), Nhân viên (Kitchen Display, POS)<br>- **Yêu cầu đặc biệt:** Hỗ trợ push notification (âm thanh, vibration, badge) khi order READY_TO_SERVE. Hỗ trợ dark mode cho mobile app. Hỗ trợ offline mode với cache. |

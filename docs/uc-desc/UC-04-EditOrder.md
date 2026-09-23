@@ -1,116 +1,16 @@
 # UC-04: Chỉnh sửa đơn hàng (Edit Order)
 
-## 1. Mô tả chung
-| Thuộc tính | Giá trị |
-|------------|---------|
-| **Mã Use Case** | UC-04 |
-| **Tên Use Case** | Chỉnh sửa đơn hàng |
-| **Actor chính** | Khách hàng (Customer), Nhân viên (Staff) |
-| **Actor thứ cấp** | Order Service, Restaurant Service |
-| **Mức độ** | User Goal |
-| **Trạng thái** | Hoàn thiện |
-
-## 2. Tóm tắt
-Cho phép thay đổi đơn hàng đã đặt: thêm món, bớt món, thay đổi số lượng, sửa ghi chú. Chỉ cho phép khi đơn hàng ở trạng thái PENDING hoặc CONFIRMED (chưa bắt đầu nấu).
-
-## 3. Điều kiện tiên quyết
-- Đơn hàng tồn tại và ở trạng thái PENDING hoặc CONFIRMED
-- Actor có quyền truy cập đơn hàng (chủ đơn hoặc nhân viên)
-- Đơn hàng chưa chuyển sang PREPARING
-
-## 4. Điều kiện sau
-- Đơn hàng được cập nhật với thay đổi
-- Tổng tiền được tính toán lại
-- Snapshot món mới được lưu
-- Lịch sử thay đổi được ghi log
-- Thông báo gửi đến bếp nếu có thay đổi món
-
-## 5. Luồng sự kiện chính
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Actor chọn đơn hàng, nhấn "Chỉnh sửa" | |
-| 2 | | Kiểm tra trạng thái đơn: phải là PENDING hoặc CONFIRMED |
-| 3 | | Kiểm tra quyền truy cập |
-| 4 | | Trả về chi tiết đơn hàng hiện tại |
-| 5 | Actor thực hiện thay đổi: thêm/bớt/sửa món, số lượng, ghi chú | |
-| 6 | | Validate các món mới (availability, price) |
-| 7 | | Tính toán lại tổng tiền |
-| 8 | | Cập nhật order items, totals |
-| 9 | | Ghi log thay đổi (OrderEditHistory) |
-| 10 | | Trả về đơn hàng đã cập nhật |
-| 11 | | Gửi sự kiện "OrderUpdated" đến Kitchen |
-
-## 6. Luồng thay thế
-### 6.1 Thêm món mới
-- Actor chọn món từ menu -> Thêm vào đơn
-- Validate món available
-- Tạo order item mới với snapshot giá hiện tại
-
-### 6.2 Xóa món
-- Actor chọn món -> Xóa
-- Nếu đơn hàng không còn món nào: chuyển sang UC-05 Hủy đơn
-
-### 6.3 Thay đổi số lượng
-- Actor sửa quantity
-- Validate quantity > 0 và <= max_per_order (50)
-
-### 6.4 Sửa ghi chú / biến thể
-- Actor sửa notes, variant, modifiers
-- Cập nhật order item
-
-## 7. Luồng ngoại lệ
-### 7.1 Đơn hàng không thể chỉnh sửa
-- Trạng thái = PREPARING, READY_TO_SERVE, SERVED, PAID, CANCELLED
-- Trả về lỗi: "Đơn hàng đang được xử lý, không thể chỉnh sửa"
-
-### 7.2 Món thêm không còn sẵn
-- Validate thất bại tại bước 6
-- Trả về danh sách món không khả dụng
-- Giữ nguyên đơn hàng cũ
-
-### 7.3 Xung đột đồng thời
-- Hai actor chỉnh sửa cùng lúc
-- Optimistic locking: version check
-- Thất bại: "Đơn hàng vừa được cập nhật, vui lòng tải lại"
-
-## 8. Quy tắc nghiệp vụ
-| Mã | Quy tắc |
-|----|---------|
-| BR-01 | Chỉ chỉnh sửa khi status IN (PENDING, CONFIRMED) |
-| BR-02 | Giá món mới: dùng giá hiện tại (không dùng giá cũ) |
-| BR-03 | Giá món cũ đã đặt: giữ nguyên (snapshot) |
-| BR-04 | Service charge, VAT tính lại trên tổng mới |
-| BR-05 | Promotion code: validate lại cho tổng mới |
-| BR-06 | Giới hạn số lần chỉnh sửa: tối đa 3 lần/đơn (tùy config) |
-| BR-07 | Thời gian cho phép chỉnh sửa: trước khi bếp xác nhận bắt đầu nấu |
-
-## 9. Dữ liệu liên quan
-### Input
-- order_id
-- changes: added_items[], removed_item_ids[], updated_items[]
-- editor_id (customer_id hoặc staff_id)
-
-### Output
-- Updated order với items, totals mới
-- Edit history entry
-- Danh sách món thất bại (nếu có)
-
-## 10. Giao diện liên quan
-- Trang chi tiết đơn hàng
-- Modal chỉnh sửa đơn
-- Danh sách món để thêm
-
-## 11. Yêu cầu phi chức năng
-| Yêu cầu | Chi tiết |
-|---------|----------|
-| **Hiệu năng** | Cập nhật < 500ms |
-| **Độ tin cậy** | Transactional, rollback nếu lỗi |
-| **Real-time** | Notify Kitchen < 500ms |
-
-## 12. Use Case liên quan
-- **Related**: UC-03 Đặt món, UC-05 Hủy đơn, UC-13 Cập nhật trạng thái đơn
-
-## 13. Lịch sử thay đổi
-| Phiên bản | Ngày | Người tạo | Mô tả |
-|-----------|------|-----------|-------|
-| 1.0 | 2026-09-22 | System Analyst | Tạo mới |
+| Trường thông tin | Nội dung chi tiết |
+|------------------|-------------------|
+| **1. Mã Use Case (Use Case ID)** | UC-CUST-04 |
+| **2. Tên Use Case (Use Case Name)** | Chỉnh sửa đơn hàng đã đặt |
+| **3. Tác nhân chính (Primary Actor)** | Khách hàng (Customer), Nhân viên (Staff) |
+| **4. Tác nhân phụ (Secondary Actor)** | Order Service, Restaurant Service |
+| **5. Mô tả ngắn (Description)** | Cho phép thay đổi đơn hàng đã đặt: thêm món, bớt món, thay đổi số lượng, sửa ghi chú. Chỉ cho phép khi đơn hàng ở trạng thái PENDING hoặc CONFIRMED (chưa bắt đầu nấu). |
+| **6. Điều kiện kích hoạt (Trigger)** | Khách hàng hoặc nhân viên chọn đơn hàng, nhấn "Chỉnh sửa" trên trang chi tiết đơn. |
+| **7. Điều kiện tiên quyết (Pre-conditions)** | - Đơn hàng tồn tại và ở trạng thái PENDING hoặc CONFIRMED<br>- Actor có quyền truy cập đơn hàng (chủ đơn hoặc nhân viên)<br>- Đơn hàng chưa chuyển sang PREPARING<br>- Order Service, Restaurant Service hoạt động |
+| **8. Điều kiện sau khi hoàn thành (Post-conditions)** | - Đơn hàng được cập nhật với thay đổi<br>- Tổng tiền được tính toán lại<br>- Snapshot món mới được lưu<br>- Lịch sử thay đổi được ghi log (OrderEditHistory)<br>- Thông báo "OrderUpdated" gửi đến Kitchen Service nếu có thay đổi món |
+| **9. Luồng chính (Main Flow / Happy Path)** | 1. Actor chọn đơn hàng, nhấn "Chỉnh sửa"<br>2. Hệ thống kiểm tra trạng thái đơn: phải là PENDING hoặc CONFIRMED<br>3. Hệ thống kiểm tra quyền truy cập<br>4. Hệ thống trả về chi tiết đơn hàng hiện tại<br>5. Actor thực hiện thay đổi: thêm/bớt/sửa món, số lượng, ghi chú<br>6. Hệ thống validate các món mới (availability, price)<br>7. Hệ thống tính toán lại tổng tiền<br>8. Hệ thống cập nhật order items, totals<br>9. Hệ thống ghi log thay đổi (OrderEditHistory)<br>10. Hệ thống trả về đơn hàng đã cập nhật<br>11. Hệ thống gửi sự kiện "OrderUpdated" đến Kitchen Service |
+| **10. Luồng rẽ nhánh & Ngoại lệ (Alternative & Exception Flows)** | **10.1 Thêm món mới (tại bước 5):**<br>10.1.1 Actor chọn món từ menu -> Thêm vào đơn<br>10.1.2 Hệ thống validate món available<br>10.1.3 Tạo order item mới với snapshot giá hiện tại<br><br>**10.2 Xóa món (tại bước 5):**<br>10.2.1 Actor chọn món -> Xóa<br>10.2.2 Nếu đơn hàng không còn món nào: chuyển sang UC-05 Hủy đơn<br><br>**10.3 Thay đổi số lượng (tại bước 5):**<br>10.3.1 Actor sửa quantity<br>10.3.2 Hệ thống validate: quantity > 0 và <= max_per_order (50)<br><br>**10.4 Sửa ghi chú / biến thể (tại bước 5):**<br>10.4.1 Actor sửa notes, variant, modifiers<br>10.4.2 Hệ thống cập nhật order item<br><br>**10.5 Đơn hàng không thể chỉnh sửa (tại bước 2):**<br>10.5.1 Trạng thái = PREPARING, READY_TO_SERVE, SERVED, PAID, CANCELLED<br>10.5.2 Hệ thống trả về lỗi: "Đơn hàng đang được xử lý, không thể chỉnh sửa"<br><br>**10.6 Món thêm không còn sẵn (tại bước 6):**<br>10.6.1 Hệ thống validate thất bại<br>10.6.2 Trả về danh sách món không khả dụng<br>10.6.3 Giữ nguyên đơn hàng cũ<br><br>**10.7 Xung đột đồng thời (tại bước 8):**<br>10.7.1 Hai actor chỉnh sửa cùng lúc<br>10.7.2 Hệ thống dùng optimistic locking (version check)<br>10.7.3 Thất bại: "Đơn hàng vừa được cập nhật, vui lòng tải lại" |
+| **11. Quy tắc nghiệp vụ (Business Rules)** | **BR-01:** Chỉ chỉnh sửa khi status IN (PENDING, CONFIRMED)<br>**BR-02:** Giá món mới: dùng giá hiện tại (không dùng giá cũ)<br>**BR-03:** Giá món cũ đã đặt: giữ nguyên (snapshot)<br>**BR-04:** Service charge, VAT tính lại trên tổng mới<br>**BR-05:** Promotion code: validate lại cho tổng mới<br>**BR-06:** Giới hạn số lần chỉnh sửa: tối đa 3 lần/đơn (tùy config)<br>**BR-07:** Thời gian cho phép chỉnh sửa: trước khi bếp xác nhận bắt đầu nấu<br>**BR-08:** Chỉnh sửa không được phép khi order status = PREPARING<br>**BR-09:** Chỉnh sửa không được phép khi order status = READY_TO_SERVE hoặc SERVED<br>**BR-10:** Lịch sử chỉnh sửa được lưu immutable, không cho sửa/xóa |
+| **Ngữ cảnh bổ sung** | - **Đối tượng sử dụng:** Khách hàng (sửa đơn trước khi phục vụ), Nhân viên phục vụ (sửa đơn khi khách thay đổi ý)<br>- **Yêu cầu đặc biệt:** Hỗ trợ undo/redo (lịch sử 10 lần chỉnh sửa). Hỗ trợ preview thay đổi trước khi xác nhận. Hỗ trợ comment cho từng thay đổi. |

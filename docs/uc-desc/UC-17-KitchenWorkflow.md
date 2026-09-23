@@ -1,131 +1,16 @@
 # UC-17: Quy trình bếp (Kitchen Workflow)
 
-## 1. Mô tả chung
-| Thuộc tính | Giá trị |
-|------------|---------|
-| **Mã Use Case** | UC-17 |
-| **Tên Use Case** | Quy trình bếp |
-| **Actor chính** | Bếp (Kitchen), Nhân viên phục vụ (Staff) |
-| **Actor thứ cấp** | Order Service, Kitchen Service, Table Service |
-| **Mức độ** | User Goal |
-| **Trạng thái** | Hoàn thiện |
-
-## 2. Tóm tắt
-Quản lý toàn bộ quy trình sản xuất tại bếp: từ nhận đơn hàng mới, chuẩn bị từng món, cập nhật trạng thái món (COOKING -> READY), đến khi đơn hàng sẵn sàng phục vụ (READY_TO_SERVE) và nhân viên phục vụ nhận đơn (SERVED).
-
-## 3. Điều kiện tiên quyết
-- Đơn hàng ở trạng thái CONFIRMED (đã xác nhận)
-- Kitchen Display System (KDS) hoạt động
-- Bếp có nhân lực sẵn sàng
-
-## 4. Điều kiện sau
-- Tất cả món trong đơn được nấu xong
-- Đơn hàng chuyển trạng thái READY_TO_SERVE -> SERVED
-- Thời gian thực tế nấu từng món được ghi nhận
-- Hiệu suất bếp được đo lường
-
-## 5. Luồng sự kiện chính
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | | Order Service gửi sự kiện "NewOrder" đến Kitchen Service |
-| 2 | | Kitchen Service hiển thị đơn mới trên KDS (màn hình bếp) |
-| 3 | Bếp (Kitchen) | Nhận đơn, xem chi tiết món, ưu tiên |
-| 4 | Bếp | Nhấn "Bắt đầu" trên đơn -> Order status = PREPARING |
-| 5 | Bếp | Chọn món đầu tiên -> Nhấn "Nấu" -> Item status = COOKING |
-| 6 | Bếp | Nấu món, khi xong nhấn "Xong" -> Item status = READY |
-| 7 | | Lặp lại bước 5-6 cho các món còn lại |
-| 8 | | Khi tất cả món = READY: Order status = READY_TO_SERVE (tự động hoặc bếp nhấn "Sẵn sàng") |
-| 9 | | Kitchen Service notify Staff: "Đơn hàng sẵn sàng phục vụ" (âm thanh, vibration, badge) |
-| 10 | Staff (Nhân viên phục vụ) | Nhận đơn, mang ra bàn |
-| 11 | Staff | Nhấn "Đã phục vụ" -> Order status = SERVED |
-| 12 | | Trigger thanh toán (UC-07) hoặc giải phóng bàn (UC-08) |
-
-## 6. Luồng thay thế
-### 6.1 Ưu tiên đơn hàng (Priority)
-- Đơn VIP / đặt trước / khách chờ lâu -> hiển thị lên đầu, màu sắc khác
-- Bếp có thể sắp xếp thứ tự nấu (drag-drop trên KDS)
-
-### 6.2 Chia đơn cho nhiều station (Station-based)
-- Món chia theo station: Grill, Fry, Salad, Drink, Dessert
-- KDS hiển thị theo station hoặc tổng hợp
-- Mỗi station cập nhật món của mình
-- Order READY_TO_SERVE khi tất cả station done
-
-### 6.3 Hủy món / Hủy đơn trong lúc nấu
-- Bếp nhấn "Hủy món" -> Item status = CANCELLED, nhập lý do
-- Nếu tất cả món cancelled -> Order CANCELLED
-- Notify Staff, Customer
-
-### 6.4 Tạm dừng (Pause/On Hold)
-- Bếp nhấn "Tạm dừng" trên món/đơn
-- Status = ON_HOLD, nhập lý do: "Hết NL", "Chờ thiết bị", "Khách yêu cầu chậm"
-- Resume -> tiếp tục
-
-### 6.5 In phiếu nấu (Kitchen Ticket)
-- Tự động in phiếu khi order CONFIRMED (thermal printer tại bếp)
-- Phiếu chứa: order_id, table, món, số lượng, ghi chú, thời gian
-- Backup nếu KDS offline
-
-### 6.6 Gộp đơn (Batch cooking)
-- Nhiều đơn cùng món -> bếp nấu chung một lần
-- KDS hiển thị gộp: "Phở Bò x3 (Bàn 1, 3, 5)"
-- Bếp nấu xong -> chia cho từng đơn
-
-## 7. Luồng ngoại lệ
-### 7.1 KDS offline / mất mạng
-- Chuyển sang phiếu giấy (printed tickets)
-- Local cache orders, sync khi online
-- Manual status update khi online
-
-### 7.2 Món bị lỗi / hỏng khi nấu
-- Bếp nhấn "Làm lại" -> Item status = COOKING (reset)
-- Ghi log waste, tăng thời gian
-
-### 7.3 Staff không nhận đơn READY_TO_SERVE
-- Timeout (config: 10 phút) -> Alert Manager
-- Auto-escalate
-
-## 8. Quy tắc nghiệp vụ
-| Mã | Quy tắc |
-|----|---------|
-| BR-01 | Item status flow: PENDING -> COOKING -> READY -> SERVED |
-| BR-02 | Order overall status = f(item statuses) |
-| BR-03 | Estimated cook time per item: từ recipe + workload |
-| BR-04 | KDS hiển thị: order_id, table, items, priority, elapsed time, special notes |
-| BR-05 | Sound/visual alert cho: new order, order ready, order overdue |
-| BR-06 | Cook time tracking: start khi COOKING, end khi READY |
-| BR-07 | Station assignment: từ menu item config |
-
-## 9. Dữ liệu liên quan
-### Input
-- Order events (NewOrder, OrderUpdated, OrderCancelled)
-- Kitchen actions: start_cooking, finish_item, pause, cancel, reorder
-
-### Output
-- Item status updates (real-time)
-- Order status updates
-- Cook time records: item_id, started_at, completed_at, duration
-- Waste records (nếu có)
-- KDS display data
-
-## 10. Giao diện liên quan
-- Kitchen Display System (KDS) - màn hình cảm ứng tại bếp
-- Kitchen Ticket Printer (thermal)
-- Mobile app cho bếp (backup)
-- Manager dashboard: Kitchen Performance (throughput, avg cook time, bottlenecks)
-
-## 11. Yêu cầu phi chức năng
-| Yêu cầu | Chi tiết |
-|---------|----------|
-| **Real-time** | Latency < 100ms Order Service -> KDS |
-| **Độ tin cậy** | 99.99% uptime KDS, offline mode support |
-| **Hiệu năng** | Hỗ trợ 200+ đơn/ngày, 20+ station đồng thời |
-| **UX** | Touch-friendly, large buttons, high contrast, multi-language |
-
-## 12. Use Case liên quan
-- **Related**: UC-03 Đặt món, UC-06 Theo dõi đơn, UC-13 Cập nhật trạng thái đơn, UC-14 Lấy nguyên liệu, UC-07 Thanh toán, UC-08 Quản lý bàn
-
-## 13. Lịch sử thay đổi
-| Phiên bản | Ngày | Người tạo | Mô tả |
-|-----------|------|-----------|-------|
-| 1.0 | 2026-09-22 | System Analyst | Tạo mới |
+| Trường thông tin | Nội dung chi tiết |
+|------------------|-------------------|
+| **1. Mã Use Case (Use Case ID)** | UC-OP-17 |
+| **2. Tên Use Case (Use Case Name)** | Quản lý quy trình sản xuất tại bếp |
+| **3. Tác nhân chính (Primary Actor)** | Bếp (Kitchen), Nhân viên phục vụ (Staff) |
+| **4. Tác nhân phụ (Secondary Actor)** | Order Service, Kitchen Service, Table Service |
+| **5. Mô tả ngắn (Description)** | Quản lý toàn bộ quy trình sản xuất tại bếp: từ nhận đơn hàng mới, chuẩn bị từng món, cập nhật trạng thái món (COOKING -> READY), đến khi đơn hàng sẵn sàng phục vụ (READY_TO_SERVE) và nhân viên phục vụ nhận đơn (SERVED). |
+| **6. Điều kiện kích hoạt (Trigger)** | Order Service gửi sự kiện "NewOrder" đến Kitchen Service khi đơn hàng được tạo (UC-03). |
+| **7. Điều kiện tiên quyết (Pre-conditions)** | - Đơn hàng ở trạng thái CONFIRMED (đã xác nhận)<br>- Kitchen Display System (KDS) hoạt động<br>- Bếp có nhân lực sẵn sàng<br>- Kitchen Service, Order Service hoạt động |
+| **8. Điều kiện sau khi hoàn thành (Post-conditions)** | - Tất cả món trong đơn được nấu xong<br>- Đơn hàng chuyển trạng thái READY_TO_SERVE -> SERVED<br>- Thời gian thực tế nấu từng món được ghi nhận<br>- Hiệu suất bếp được đo lường |
+| **9. Luồng chính (Main Flow / Happy Path)** | 1. Hệ thống: Order Service gửi sự kiện "NewOrder" đến Kitchen Service<br>2. Hệ thống: Kitchen Service hiển thị đơn mới trên KDS (màn hình bếp)<br>3. Bếp (Kitchen): Nhận đơn, xem chi tiết món, ưu tiên<br>4. Bếp: Nhấn "Bắt đầu" trên đơn -> Order status = PREPARING<br>5. Bếp: Chọn món đầu tiên -> Nhấn "Nấu" -> Item status = COOKING<br>6. Bếp: Nấu món, khi xong nhấn "Xong" -> Item status = READY<br>7. Hệ thống: Lặp lại bước 5-6 cho các món còn lại<br>8. Hệ thống: Khi tất cả món = READY: Order status = READY_TO_SERVE (tự động hoặc bếp nhấn "Sẵn sàng")<br>9. Hệ thống: Kitchen Service notify Staff: "Đơn hàng sẵn sàng phục vụ" (âm thanh, vibration, badge)<br>10. Staff (Nhân viên phục vụ): Nhận đơn, mang ra bàn<br>11. Staff: Nhấn "Đã phục vụ" -> Order status = SERVED<br>12. Hệ thống: Trigger thanh toán (UC-07) hoặc giải phóng bàn (UC-08) |
+| **10. Luồng rẽ nhánh & Ngoại lệ (Alternative & Exception Flows)** | **10.1 Ưu tiên đơn hàng (Priority) (tại bước 3):**<br>10.1.1 Đơn VIP / đặt trước / khách chờ lâu -> hiển thị lên đầu, màu sắc khác<br>10.1.2 Bếp có thể sắp xếp thứ tự nấu (drag-drop trên KDS)<br><br>**10.2 Chia đơn cho nhiều station (Station-based) (tại bước 5):**<br>10.2.1 Món chia theo station: Grill, Fry, Salad, Drink, Dessert<br>10.2.2 KDS hiển thị theo station hoặc tổng hợp<br>10.2.3 Mỗi station cập nhật món của mình<br>10.2.4 Order READY_TO_SERVE khi tất cả station done<br><br>**10.3 Hủy món / Hủy đơn trong lúc nấu (tại bước 5):**<br>10.3.1 Bếp nhấn "Hủy món" -> Item status = CANCELLED, nhập lý do<br>10.3.2 Nếu tất cả món cancelled -> Order CANCELLED<br>10.3.3 Notify Staff, Customer<br><br>**10.4 Tạm dừng (Pause/On Hold) (tại bước 5):**<br>10.4.1 Bếp nhấn "Tạm dừng" trên món/đơn<br>10.4.2 Status = ON_HOLD, nhập lý do: "Hết NL", "Chờ thiết bị", "Khách yêu cầu chậm"<br>10.4.3 Resume -> tiếp tục<br><br>**10.5 In phiếu nấu (Kitchen Ticket) (tại bước 2):**<br>10.5.1 Tự động in phiếu khi order CONFIRMED (thermal printer tại bếp)<br>10.5.2 Phiếu chứa: order_id, table, món, số lượng, ghi chú, thời gian<br>10.5.3 Backup nếu KDS offline<br><br>**10.6 Gộp đơn (Batch cooking) (tại bước 5):**<br>10.6.1 Nhiều đơn cùng món -> bếp nấu chung một lần<br>10.6.2 KDS hiển thị gộp: "Phở Bò x3 (Bàn 1, 3, 5)"<br>10.6.3 Bếp nấu xong -> chia cho từng đơn<br><br>**10.7 KDS offline / mất mạng (tại bước 2):**<br>10.7.1 Chuyển sang phiếu giấy (printed tickets)<br>10.7.2 Local cache orders, sync khi online<br>10.7.3 Manual status update khi online<br><br>**10.8 Món bị lỗi / hỏng khi nấu (tại bước 6):**<br>10.8.1 Bếp nhấn "Làm lại" -> Item status = COOKING (reset)<br>10.8.2 Ghi log waste, tăng thời gian<br><br>**10.9 Staff không nhận đơn READY_TO_SERVE (tại bước 9):**<br>10.9.1 Timeout (config: 10 phút) -> Alert Manager<br>10.9.2 Auto-escalate |
+| **11. Quy tắc nghiệp vụ (Business Rules)** | **BR-01:** Item status flow: PENDING -> COOKING -> READY -> SERVED<br>**BR-02:** Order overall status = f(item statuses)<br>**BR-03:** Estimated cook time per item: từ recipe + workload<br>**BR-04:** KDS hiển thị: order_id, table, items, priority, elapsed time, special notes<br>**BR-05:** Sound/visual alert cho: new order, order ready, order overdue<br>**BR-06:** Cook time tracking: start khi COOKING, end khi READY<br>**BR-07:** Station assignment: từ menu item config<br>**BR-08:** Chỉ Kitchen có quyền cập nhật COOKING/READY<br>**BR-09:** Chỉ Staff có quyền cập nhật SERVED<br>**BR-10:** Auto READY_TO_SERVE: khi tất cả items = READY (config: auto/manual) |
+| **Ngữ cảnh bổ sung** | - **Đối tượng sử dụng:** Bếp (Kitchen Staff), Nhân viên phục vụ (Server)<br>- **Yêu cầu đặc biệt:** Hỗ trợ KDS (Kitchen Display System) với touch screen. Hỗ trợ multi-station (Grill, Fry, Salad, Drink, Dessert). Hỗ trợ priority ordering (VIP, đặt trước). Hỗ trợ sound/visual alert. Hỗ trợ offline mode. Hỗ trợ batch cooking. Hỗ trợ kitchen ticket printing. |

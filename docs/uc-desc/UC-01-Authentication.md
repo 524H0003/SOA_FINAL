@@ -1,148 +1,16 @@
 # UC-01: Đăng nhập / Đăng xuất (Authentication)
 
-## 1. Mô tả chung
-| Thuộc tính | Giá trị |
-|------------|---------|
-| **Mã Use Case** | UC-01 |
-| **Tên Use Case** | Đăng nhập / Đăng xuất |
-| **Actor chính** | Người dùng (User) - bao gồm Khách hàng, Nhân viên, Quản lý, Quản trị viên |
-| **Actor thứ cấp** | Hệ thống xác thực (Auth Service) |
-| **Mức độ** | User Goal (Mục tiêu người dùng) |
-| **Trạng thái** | Hoàn thiện |
-
-## 2. Tóm tắt
-Use case này cho phép người dùng đăng nhập vào hệ thống bằng thông tin đăng nhập (email/username và mật khẩu) để nhận được access token và refresh token, hoặc đăng xuất để vô hiệu hóa phiên làm việc hiện tại.
-
-## 3. Điều kiện tiên quyết (Preconditions)
-- Người dùng đã có tài khoản trong hệ thống
-- Hệ thống Auth Service đang hoạt động bình thường
-- Người dùng có kết nối mạng đến server
-
-## 4. Điều kiện sau (Postconditions)
-**Đăng nhập thành công:**
-- Hệ thống trả về access token (JWT) và refresh token
-- Phiên làm việc được tạo và lưu trữ
-- Người dùng được chuyển hướng đến trang chủ/phù hợp với vai trò
-
-**Đăng nhập thất bại:**
-- Hệ thống trả về thông báo lỗi phù hợp
-- Không tạo phiên làm việc
-- Tài khoản không bị khóa (trừ khi vượt quá số lần thử cho phép)
-
-**Đăng xuất:**
-- Access token và refresh token bị vô hiệu hóa (blacklist)
-- Phiên làm việc bị xóa
-- Người dùng được chuyển về trang đăng nhập
-
-## 5. Luồng sự kiện chính (Main Flow)
-
-### 5.1 Đăng nhập
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Người dùng nhập email/username và mật khẩu, nhấn "Đăng nhập" | |
-| 2 | | Tìm kiếm tài khoản trong cơ sở dữ liệu |
-| 3 | | Kiểm tra tài khoản có tồn tại không |
-| 4 | | Xác thực mật khẩu (so sánh hash) |
-| 5 | | Kiểm tra tài khoản có đang active không |
-| 6 | | Giải quyết quyền hạn (permissions) dựa trên vai trò |
-| 7 | | Tạo access token (JWT, thời hạn ngắn ~15-30 phút) |
-| 8 | | Tạo refresh token (thời hạn dài ~7-30 ngày) |
-| 9 | | Lưu refresh token vào database (hashed) |
-| 10 | | Trả về tokens cho client |
-
-### 5.2 Đăng xuất
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Người dùng nhấn "Đăng xuất" | |
-| 2 | Gửi access token và refresh token lên server | |
-| 3 | | Thêm access token vào blacklist (Redis) |
-| 4 | | Xóa refresh token khỏi database |
-| 5 | | Xóa phiên làm việc |
-| 6 | | Trả về xác nhận đăng xuất thành công |
-
-## 6. Luồng thay thế (Alternative Flows)
-
-### 6.1 Tài khoản không tồn tại
-- Tại bước 3 (Main Flow): Nếu tài khoản không tồn tại
-- Hệ thống trả về lỗi: "Thông tin đăng nhập không chính xác" (không tiết lộ tài khoản có tồn tại hay không)
-- Quay lại bước 1
-
-### 6.2 Mật khẩu không đúng
-- Tại bước 4: Nếu mật khẩu không khớp
-- Hệ thống tăng bộ đếm lần đăng nhập sai
-- Nếu vượt quá ngưỡng (ví dụ 5 lần): Khóa tài khoản tạm thời 15 phút
-- Trả về lỗi: "Thông tin đăng nhập không chính xác"
-- Quay lại bước 1
-
-### 6.3 Tài khoản bị khóa/không active
-- Tại bước 5: Nếu tài khoản không active
-- Trả về lỗi: "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."
-- Kết thúc use case
-
-### 6.3 Refresh Token (Gia hạn Access Token)
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Client gửi refresh token (khi access token hết hạn) | |
-| 2 | | Xác thực refresh token (kiểm tra hash, hết hạn, blacklist) |
-| 3 | | Nếu hợp lệ: Tạo access token mới |
-| 4 | | Tạo refresh token mới (rotation) |
-| 5 | | Xóa refresh token cũ, lưu refresh token mới |
-| 6 | | Trả về cặp token mới |
-
-## 7. Luồng ngoại lệ (Exception Flows)
-- **Lỗi kết nối database**: Trả về lỗi 503 Service Unavailable
-- **Lỗi server nội bộ**: Trả về lỗi 500 Internal Server Error
-- **Token bị tấn công (reuse detection)**: Thu hồi tất cả token của user, yêu cầu đăng nhập lại
-
-## 8. Quy tắc nghiệp vụ (Business Rules)
-| Mã | Quy tắc |
-|----|---------|
-| BR-01 | Mật khẩu phải được hash bằng bcrypt (cost factor ≥ 12) |
-| BR-02 | Access token hết hạn sau 15-30 phút |
-| BR-03 | Refresh token hết hạn sau 7-30 ngày |
-| BR-04 | Refresh token rotation: mỗi lần dùng tạo token mới, token cũ bị vô hiệu hóa |
-| BR-05 | Tối đa 5 lần đăng nhập sai liên tiếp -> khóa 15 phút |
-| BR-06 | Mật khẩu tối thiểu 8 ký tự, có chữ hoa, chữ thường, số, ký tự đặc biệt |
-| BR-07 | Access token chứa: user_id, roles, permissions, iat, exp |
-| BR-08 | Hệ thống không lưu access token, chỉ lưu refresh token (hashed) |
-
-## 9. Dữ liệu liên quan (Data)
-### Input
-- Email/Username (string, required)
-- Mật khẩu (string, required)
-- Remember me (boolean, optional)
-
-### Output (Đăng nhập thành công)
-- Access token (JWT string)
-- Refresh token (string)
-- Thông tin user: id, email, full_name, roles, permissions
-- Thời gian hết hạn access token
-
-### Output (Lỗi)
-- Mã lỗi (error code)
-- Thông báo lỗi (message)
-- HTTP status code
-
-## 10. Giao diện liên quan (UI References)
-- Trang đăng nhập (/login)
-- Trang quên mật khẩu (/forgot-password) - liên quan nhưng UC riêng
-- Header/Navigation bar (hiển thị avatar, menu đăng xuất)
-
-## 11. Yêu cầu phi chức năng (Non-functional Requirements)
-| Yêu cầu | Chi tiết |
-|---------|----------|
-| **Hiệu năng** | Thời gian phản hồi < 500ms cho đăng nhập |
-| **Bảo mật** | TLS 1.2+ bắt buộc, rate limiting (10 req/min/IP),防暴力破解 |
-| **Khả dụng** | 99.9% uptime cho Auth Service |
-| **Khả mở rộng** | Stateless auth service, có thể scale horizontal |
-
-## 12. Use Case liên quan
-- **Include**: Không có
-- **Extend**: Không có
-- **Generalization**: Không có
-- **Related**: UC-Quên mật khẩu, UC-Đăng ký, UC-Quản lý quyền & vai trò
-
-## 13. Lịch sử thay đổi
-| Phiên bản | Ngày | Người tạo | Mô tả |
-|-----------|------|-----------|-------|
-| 1.0 | 2026-09-22 | System Analyst | Tạo mới |
+| Trường thông tin | Nội dung chi tiết |
+|------------------|-------------------|
+| **1. Mã Use Case (Use Case ID)** | UC-AUTH-01 |
+| **2. Tên Use Case (Use Case Name)** | Đăng nhập / Đăng xuất hệ thống |
+| **3. Tác nhân chính (Primary Actor)** | Người dùng (User) - bao gồm: Khách hàng, Nhân viên, Quản lý, Quản trị viên |
+| **4. Tác nhân phụ (Secondary Actor)** | Hệ thống xác thực (Auth Service), Cơ sở dữ liệu người dùng |
+| **5. Mô tả ngắn (Description)** | Cho phép người dùng xác thực danh tính bằng email/username và mật khẩu để nhận access token (JWT) và refresh token, hoặc đăng xuất để vô hiệu hóa phiên làm việc hiện tại. |
+| **6. Điều kiện kích hoạt (Trigger)** | Người dùng truy cập trang đăng nhập và nhấn nút "Đăng nhập" sau khi nhập thông tin; hoặc người dùng nhấn "Đăng xuất" trên giao diện. |
+| **7. Điều kiện tiên quyết (Pre-conditions)** | - Người dùng đã có tài khoản hợp lệ trong hệ thống<br>- Hệ thống Auth Service đang hoạt động bình thường<br>- Kết nối mạng đến server ổn định<br>- Mật khẩu đã được hash bằng bcrypt (cost factor ≥ 12) |
+| **8. Điều kiện sau khi hoàn thành (Post-conditions)** | **Đăng nhập thành công:**<br>- Hệ thống trả về access token (JWT, TTL 15-30 phút) và refresh token (TTL 7-30 ngày)<br>- Phiên làm việc được tạo, refresh token lưu hashed trong DB<br>- Người dùng chuyển hướng đến trang chủ theo vai trò<br><br>**Đăng nhập thất bại:**<br>- Trả về mã lỗi và thông báo phù hợp (không tiết lộ tài khoản tồn tại)<br>- Không tạo phiên làm việc<br>- Tăng bộ đếm đăng nhập sai; khóa tạm 15 phút sau 5 lần sai liên tiếp<br><br>**Đăng xuất:**<br>- Access token thêm vào blacklist (Redis)<br>- Refresh token xóa khỏi DB<br>- Phiên làm việc bị hủy<br>- Chuyển về trang đăng nhập |
+| **9. Luồng chính (Main Flow / Happy Path)** | **9.1 Đăng nhập:**<br>1. Người dùng nhập email/username, mật khẩu, nhấn "Đăng nhập"<br>2. Hệ thống tìm kiếm tài khoản trong DB<br>3. Hệ thống kiểm tra tài khoản tồn tại<br>4. Hệ thống xác thực mật khẩu (so sánh bcrypt hash)<br>5. Hệ thống kiểm tra tài khoản active<br>6. Hệ thống giải quyết quyền hạn (permissions) theo vai trò<br>7. Hệ thống tạo access token (JWT) chứa: user_id, roles, permissions, iat, exp<br>8. Hệ thống tạo refresh token, lưu hashed vào DB<br>9. Hệ thống trả về cặp token + thông tin user (id, email, full_name, roles, permissions)<br><br>**9.2 Đăng xuất:**<br>1. Người dùng nhấn "Đăng xuất"<br>2. Client gửi access token + refresh token lên server<br>3. Hệ thống thêm access token vào blacklist (Redis)<br>4. Hệ thống xóa refresh token khỏi DB<br>5. Hệ thống xóa phiên làm việc<br>6. Hệ thống trả về xác nhận đăng xuất thành công |
+| **10. Luồng rẽ nhánh & Ngoại lệ (Alternative & Exception Flows)** | **10.1 Tài khoản không tồn tại (tại bước 3):**<br>10.1.1 Hệ thống trả về lỗi "Thông tin đăng nhập không chính xác" (generic message)<br>10.1.2 Quay lại bước 1<br><br>**10.2 Mật khẩu không đúng (tại bước 4):**<br>10.2.1 Hệ thống tăng bộ đếm đăng nhập sai<br>10.2.2 Nếu > 5 lần: khóa tài khoản 15 phút<br>10.2.3 Trả về lỗi generic, quay lại bước 1<br><br>**10.3 Tài khoản không active/khóa (tại bước 5):**<br>10.3.1 Trả về lỗi: "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."<br>10.3.2 Kết thúc use case<br><br>**10.4 Gia hạn Access Token (Refresh Token Rotation):**<br>10.4.1 Client gửi refresh token khi access token hết hạn<br>10.4.2 Hệ thống xác thực refresh token (hash, expiry, blacklist)<br>10.4.3 Nếu hợp lệ: tạo access token mới + refresh token mới (rotation)<br>10.4.4 Xóa refresh token cũ, lưu refresh token mới<br>10.4.5 Trả về cặp token mới<br><br>**10.5 Lỗi hệ thống (Exception):**<br>- Lỗi DB: Trả về 503 Service Unavailable<br>- Lỗi server nội bộ: Trả về 500 Internal Server Error<br>- Phát hiện reuse refresh token: Thu hồi tất cả token của user, yêu cầu đăng nhập lại |
+| **11. Quy tắc nghiệp vụ (Business Rules)** | **BR-01:** Mật khẩu phải hash bằng bcrypt (cost factor ≥ 12)<br>**BR-02:** Access token hết hạn sau 15-30 phút<br>**BR-03:** Refresh token hết hạn sau 7-30 ngày<br>**BR-04:** Refresh token rotation: mỗi lần dùng tạo token mới, token cũ vô hiệu hóa<br>**BR-05:** Tối đa 5 lần đăng nhập sai liên tiếp → khóa 15 phút<br>**BR-06:** Mật khẩu tối thiểu 8 ký tự, có chữ hoa, chữ thường, số, ký tự đặc biệt<br>**BR-07:** Access token chứa: user_id, roles, permissions, iat, exp<br>**BR-08:** Hệ thống không lưu access token, chỉ lưu refresh token (hashed)<br>**BR-09:** TLS 1.2+ bắt buộc, rate limiting 10 req/min/IP<br>**BR-10:** Hỗ trợ "Remember me": kéo dài refresh token TTL lên 90 ngày |
+| **Ngữ cảnh bổ sung** | - **Đối tượng sử dụng:** Tất cả người dùng hệ thống (Customer, Staff, Manager, Admin, Kitchen)<br>- **Yêu cầu đặc biệt:** Cần triển khai rate limiting, account lockout, token blacklist (Redis), audit log mọi lần đăng nhập/thất bại. Hỗ trợ MFA (TOTP/SMS) cho Admin/Manager trong phase 2. |

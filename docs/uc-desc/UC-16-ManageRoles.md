@@ -1,126 +1,16 @@
 # UC-16: Quản lý quyền & vai trò (Manage Roles)
 
-## 1. Mô tả chung
-| Thuộc tính | Giá trị |
-|------------|---------|
-| **Mã Use Case** | UC-16 |
-| **Tên Use Case** | Quản lý quyền & vai trò |
-| **Actor chính** | Quản trị viên (Admin) |
-| **Actor thứ cấp** | Auth Service, User Service |
-| **Mức độ** | User Goal |
-| **Trạng thái** | Hoàn thiện |
-
-## 2. Tóm tắt
-Cho phép Admin quản lý hệ thống phân quyền: tạo/sửa/xóa vai trò (roles), gán quyền (permissions) cho vai trò, gán vai trò cho người dùng, quản lý hierarchy vai trò (inheritance).
-
-## 3. Điều kiện tiên quyết
-- Actor có quyền Admin
-- Auth Service, User Service hoạt động
-- Có ít nhất 1 user trong hệ thống
-
-## 4. Điều kiện sau
-- Roles, permissions, user-role assignments cập nhật chính xác
-- Thay đổi có hiệu lực ngay lập tức (token refresh required)
-- Audit log ghi nhận mọi thay đổi
-
-## 5. Luồng sự kiện chính
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Admin truy cập Role Management | |
-| 2 | | Load danh sách roles, permissions, users |
-| 3 | Admin chọn hành động: Tạo role / Sửa role / Xóa role / Gán role cho user / Cấu hình permissions | |
-| 4a | **Tạo role**: Nhập name, description, parent_role (inheritance), chọn permissions | |
-| 4b | **Sửa role**: Cập nhật description, parent, permissions | |
-| 4c | **Xóa role**: Chỉ cho xóa nếu không user nào đang gán, không phải system role | |
-| 4d | **Gán role cho user**: Chọn user(s), chọn role(s), effective_date, expiry_date (optional) | |
-| 4e | **Cấu hình permissions**: CRUD permissions, gán cho role | |
-| 5 | | Validate: role name unique, permission exists, no circular inheritance |
-| 6 | | Persist |
-| 7 | | Invalidate user sessions (force token refresh) |
-| 8 | | Publish event "RolesUpdated" |
-| 9 | | Trả về kết quả |
-
-## 6. Luồng thay thế
-### 6.1 Role Hierarchy (Inheritance)
-- Hệ thống hỗ trợ role inheritance: Admin > Manager > Staff > Customer
-- Child role kế thừa tất cả permissions của parent
-- Có thể override/deny specific permissions
-
-### 6.2 Permission Management
-- Permission format: `resource:action` (ví dụ: `orders:read`, `menu:write`, `inventory:delete`)
-- Resource: orders, menu, inventory, tables, users, roles, reports, settings, payments
-- Action: create, read, update, delete, approve, export
-- Wildcard: `orders:*`, `*:read`
-
-### 6.3 User Role Assignment
-- User có thể có multiple roles
-- Effective permissions = union của tất cả roles
-- Support temporary role (expiry_date)
-- Support future role (effective_date)
-
-### 6.4 System Roles (Không thể xóa/sửa name)
-- SUPER_ADMIN: full access
-- ADMIN: quản trị hệ thống, không có SUPER_ADMIN
-- MANAGER: quản lý nhánh, menu, kho, nhân viên
-- STAFF: phục vụ, đặt món, thanh toán, bàn
-- KITCHEN: nấu, cập nhật trạng thái, lấy nguyên liệu
-- CUSTOMER: xem menu, đặt món, thanh toán, theo dõi đơn
-
-## 7. Luồng ngoại lệ
-### 7.1 Circular inheritance
-- Admin set parent_role tạo vòng lặp
-- Hệ thống detect, chặn, trả về lỗi
-
-### 7.2 Xóa role đang được dùng
-- Role có user assigned hoặc là parent của role khác
-- Chặn xóa, hiển thị danh sách user/role liên quan
-
-### 7.3 Permission thay đổi ảnh hưởng token hiện tại
-- User đang login có token cũ
-- Token vẫn valid cho đến hết hạn (15-30p)
-- Refresh token sẽ lấy permissions mới
-
-## 8. Quy tắc nghiệp vụ
-| Mã | Quy tắc |
-|----|---------|
-| BR-01 | Role name unique, format: UPPER_SNAKE_CASE |
-| BR-02 | Permission format: `resource:action` |
-| BR-03 | Inheritance depth tối đa 5 levels |
-| BR-04 | System roles: không đổi name, không xóa |
-| BR-05 | User phải có ít nhất 1 role |
-| BR-06 | Mặc định user mới: CUSTOMER role |
-| BR-07 | Admin không thể gán SUPER_ADMIN cho user khác |
-| BR-08 | Session invalidation: force refresh sau 5 phút hoặc logout |
-
-## 9. Dữ liệu liên quan
-### Input
-- Role: name, description, parent_role_id, permissions[]
-- UserRoleAssignment: user_id, role_id, effective_date, expiry_date, assigned_by
-- Permission: name, resource, action, description
-
-### Output
-- role_id / assignment_id
-- Updated role/assignment
-- Affected user_ids (for session invalidation)
-
-## 10. Giao diện liên quan
-- Trang quản lý vai trò (/admin/roles)
-- Ma trận quyền (Permission Matrix)
-- Form tạo/sửa role (permission tree picker)
-- Gán role cho user (multi-select)
-- Audit log thay đổi phân quyền
-
-## 11. Yêu cầu phi chức năng
-| Yêu cầu | Chi tiết |
-|---------|----------|
-| **Bảo mật** | Chỉ Admin truy cập, audit log đầy đủ |
-| **Hiệu năng** | Load permission matrix < 1s |
-| **Real-time** | Permission change -> token refresh notification |
-
-## 12. Use Case liên quan
-- **Related**: UC-01 Đăng nhập (token chứa permissions), tất cả UC khác (authorization)
-
-## 13. Lịch sử thay đổi
-| Phiên bản | Ngày | Người tạo | Mô tả |
-|-----------|------|-----------|-------|
-| 1.0 | 2026-09-22 | System Analyst | Tạo mới |
+| Trường thông tin | Nội dung chi tiết |
+|------------------|-------------------|
+| **1. Mã Use Case (Use Case ID)** | UC-ADM-16 |
+| **2. Tên Use Case (Use Case Name)** | Quản lý quyền & vai trò người dùng |
+| **3. Tác nhân chính (Primary Actor)** | Quản trị viên (Admin) |
+| **4. Tác nhân phụ (Secondary Actor)** | Auth Service, User Service |
+| **5. Mô tả ngắn (Description)** | Cho phép Admin quản lý hệ thống phân quyền: tạo/sửa/xóa vai trò (roles), gán quyền (permissions) cho vai trò, gán vai trò cho người dùng, quản lý hierarchy vai trò (inheritance). |
+| **6. Điều kiện kích hoạt (Trigger)** | Admin truy cập Role Management và chọn hành động (Tạo/Sửa/Xóa role, Gán role cho user, Cấu hình permissions). |
+| **7. Điều kiện tiên quyết (Pre-conditions)** | - Actor có quyền Admin<br>- Auth Service, User Service hoạt động<br>- Có ít nhất 1 user trong hệ thống |
+| **8. Điều kiện sau khi hoàn thành (Post-conditions)** | - Roles, permissions, user-role assignments cập nhật chính xác<br>- Thay đổi có hiệu lực ngay lập tức (token refresh required)<br>- Audit log ghi nhận mọi thay đổi |
+| **9. Luồng chính (Main Flow / Happy Path)** | 1. Admin truy cập Role Management<br>2. Hệ thống load danh sách roles, permissions, users<br>3. Admin chọn hành động: Tạo role / Sửa role / Xóa role / Gán role cho user / Cấu hình permissions<br>4a. **Tạo role:** Nhập name, description, parent_role (inheritance), chọn permissions<br>4b. **Sửa role:** Cập nhật description, parent, permissions<br>4c. **Xóa role:** Chỉ cho xóa nếu không user nào đang gán, không phải system role<br>4d. **Gán role cho user:** Chọn user(s), chọn role(s), effective_date, expiry_date (optional)<br>4e. **Cấu hình permissions:** CRUD permissions, gán cho role<br>5. Hệ thống validate: role name unique, permission exists, no circular inheritance<br>6. Hệ thống persist<br>7. Hệ thống invalidate user sessions (force token refresh)<br>8. Hệ thống publish event "RolesUpdated"<br>9. Hệ thống trả về kết quả |
+| **10. Luồng rẽ nhánh & Ngoại lệ (Alternative & Exception Flows)** | **10.1 Role Hierarchy (Inheritance) (tại bước 4a):**<br>10.1.1 Hệ thống hỗ trợ role inheritance: Admin > Manager > Staff > Customer<br>10.1.2 Child role kế thừa tất cả permissions của parent<br>10.1.3 Có thể override/deny specific permissions<br><br>**10.2 Permission Management (tại bước 4e):**<br>10.2.1 Permission format: `resource:action` (ví dụ: `orders:read`, `menu:write`, `inventory:delete`)<br>10.2.2 Resource: orders, menu, inventory, tables, users, roles, reports, settings, payments<br>10.2.3 Action: create, read, update, delete, approve, export<br>10.2.4 Wildcard: `orders:*`, `*:read`<br><br>**10.3 User Role Assignment (tại bước 4d):**<br>10.3.1 User có thể có multiple roles<br>10.3.2 Effective permissions = union của tất cả roles<br>10.3.3 Support temporary role (expiry_date)<br>10.3.4 Support future role (effective_date)<br><br>**10.4 System Roles (Không thể xóa/sửa name) (tại bước 4c):**<br>10.4.1 SUPER_ADMIN: full access<br>10.4.2 ADMIN: quản trị hệ thống, không có SUPER_ADMIN<br>10.4.3 MANAGER: quản lý nhánh, menu, kho, nhân viên<br>10.4.4 STAFF: phục vụ, đặt món, thanh toán, bàn<br>10.4.5 KITCHEN: nấu, cập nhật trạng thái, lấy nguyên liệu<br>10.4.6 CUSTOMER: xem menu, đặt món, thanh toán, theo dõi đơn<br><br>**10.5 Circular inheritance (tại bước 5):**<br>10.5.1 Admin set parent_role tạo vòng lặp<br>10.5.2 Hệ thống detect, chặn, trả về lỗi<br><br>**10.6 Xóa role đang được dùng (tại bước 4c):**<br>10.6.1 Role có user assigned hoặc là parent của role khác<br>10.6.2 Hệ thống chặn xóa, hiển thị danh sách user/role liên quan<br><br>**10.7 Permission thay đổi ảnh hưởng token hiện tại (tại bước 7):**<br>10.7.1 User đang login có token cũ<br>10.7.2 Token vẫn valid cho đến hết hạn (15-30p)<br>10.7.3 Refresh token sẽ lấy permissions mới |
+| **11. Quy tắc nghiệp vụ (Business Rules)** | **BR-01:** Role name unique, format: UPPER_SNAKE_CASE<br>**BR-02:** Permission format: `resource:action`<br>**BR-03:** Inheritance depth tối đa 5 levels<br>**BR-04:** System roles: không đổi name, không xóa<br>**BR-05:** User phải có ít nhất 1 role<br>**BR-06:** Mặc định user mới: CUSTOMER role<br>**BR-07:** Admin không thể gán SUPER_ADMIN cho user khác<br>**BR-08:** Session invalidation: force refresh sau 5 phút hoặc logout<br>**BR-09:** Chỉ Admin có quyền quản lý roles/permissions<br>**BR-10:** Audit log mọi thay đổi phân quyền |
+| **Ngữ cảnh bổ sung** | - **Đối tượng sử dụng:** Quản trị viên (Admin)<br>- **Yêu cầu đặc biệt:** Hỗ trợ permission matrix UI. Hỗ trợ role inheritance visualization. Hỗ trợ bulk user role assignment. Hỗ trợ temporary roles. Hỗ trợ audit trail đầy đủ. |

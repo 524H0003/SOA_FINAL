@@ -1,133 +1,16 @@
 # UC-14: Lấy nguyên liệu theo đơn hàng (Pick Ingredients)
 
-## 1. Mô tả chung
-| Thuộc tính | Giá trị |
-|------------|---------|
-| **Mã Use Case** | UC-14 |
-| **Tên Use Case** | Lấy nguyên liệu theo đơn hàng |
-| **Actor chính** | Bếp (Kitchen) |
-| **Actor thứ cấp** | Order Service, Inventory Service |
-| **Mức độ** | User Goal |
-| **Trạng thái** | Hoàn thiện |
-
-## 2. Tóm tắt
-Khi bếp bắt đầu nấu đơn hàng (status -> PREPARING), hệ thống tự động hoặc bếp thủ công trigger lấy nguyên liệu. Hệ thống tìm batch phù hợp theo FEFO (First Expired First Out), reserve số lượng, trả về nguồn gốc (warehouse, batch) để bếp lấy. Sau khi lấy xong, xác nhận số lượng thực tế, trừ kho, ghi nhận ISSUE transaction.
-
-## 3. Điều kiện tiên quyết
-- Đơn hàng ở trạng thái CONFIRMED hoặc PREPARING
-- Order Service đã tính toán ingredient requirements cho đơn hàng
-- Inventory Service có stock available
-- Bếp có quyền truy cập
-
-## 4. Điều kiện sau
-- Nguyên liệu được reserve/đã trừ kho
-- Ingredient picks và sources được ghi nhận trên đơn hàng
-- Stock level cập nhật (giảm)
-- ISSUE transaction được tạo
-- Đơn hàng chuyển sang PREPARING (nếu chưa phải)
-
-## 5. Luồng sự kiện chính
-| Bước | Actor | Hệ thống |
-|------|-------|----------|
-| 1 | Bếp mở đơn hàng, nhấn "Bắt đầu nấu" / "Lấy nguyên liệu" | |
-| 2 | | Gọi Order Service: Load ingredient requirements (từ order items + recipe) |
-| 3 | | Gọi Inventory Service: Find available stock cho từng ingredient |
-| 4 | | Chọn batch theo FEFO (sớm hết hạn trước) per warehouse |
-| 5 | | Kiểm tra sufficient stock cho tất cả ingredients |
-| 6a | **Đủ hàng**: Reserve required quantities (soft reserve hoặc hard reserve) | |
-| 6b | | Trả về picking list: ingredient, qty, warehouse, batch_number, expiry, location |
-| 7 | Bếp lấy nguyên liệu theo picking list | |
-| 8 | Bếp xác nhận số lượng thực lấy (có thể khác plan do hao hụt) | |
-| 9 | | Gọi Order Service: Record ingredient picks và sources (batch_id, warehouse_id, qty_picked) |
-| 10 | | Gọi Inventory Service: Record ISSUE transaction, decrease stock (qty_picked) |
-| 11 | | Cập nhật order status = PREPARING (nếu chưa phải) |
-| 12 | | Trả về xác nhận, updated stock levels |
-
-## 6. Luồng thay thế
-### 6.1 Tự động trigger khi Confirm đơn
-- Config: auto_pick_on_confirm = true
-- Khi order CONFIRMED -> tự động chạy pick ingredients
-- Bếp chỉ xem picking list, xác nhận
-
-### 6.2 Thiếu nguyên liệu (Insufficient Stock)
-- Tại bước 5: không đủ stock cho 1+ ingredient
-- Hệ thống: Report insufficient stock, chi tiết ingredient thiếu, qty available
-- Bếp: Escalate shortage -> Manager/Staff xử lý (tìm thay thế, hủy món, chờ nhập kho)
-- Order status giữ nguyên hoặc ON_HOLD
-
-### 6.3 Thay thế nguyên liệu (Substitution)
-- Bếp phát hiện ingredient thay thế (ví dụ: hết bò Mỹ -> dùng bò Úc)
-- Chọn "Thay thế" -> Chọn ingredient thay thế từ available stock
-- Hệ thống: ghi nhận substitution, cập nhật recipe cost, alert Manager
-
-### 6.4 Partial Pick (Lấy một phần)
-- Chỉ lấy nguyên liệu cho 1 vài món trước (staggered cooking)
-- Hệ thống cho phép pick subset của requirements
-- Còn lại pick sau
-
-### 6.5 Walk-in Pick (Không qua đơn hàng)
-- Bếp lấy nguyên liệu cho prep work (sơ chế trước)
-- Chọn "Lấy nguyên liệu khác" -> nhập ingredient, qty
-- Tạo ISSUE transaction type=PREP, không gán order_id
-
-## 7. Luồng ngoại lệ
-### 7.1 Batch hết hạn khi picking
-- Hệ thống chọn batch FEFO nhưng batch đã expired
-- Skip batch đó, chọn batch tiếp theo
-- Log warning, tạo waste record cho batch expired
-
-### 7.2 Số lượng thực lấy khác plan
-- Bếp xác nhận qty_picked != qty_planned
-- Hệ thống: dùng qty_picked cho ISSUE transaction
-- Tạo variance record nếu chênh lệch > threshold (5%)
-
-### 7.3 Lỗi trừ kho (Concurrency)
-- Stock bị trừ bởi process khác giữa reserve và confirm
-- Optimistic locking: retry với stock mới
-- Fail sau 3 lần: alert, manual intervention
-
-## 8. Quy tắc nghiệp vụ
-| Mã | Quy tắc |
-|----|---------|
-| BR-01 | Picking strategy: FEFO (First Expired First Out) per warehouse |
-| BR-02 | Warehouse priority: PREP warehouse (kho bếp) -> CENTRAL -> BRANCH |
-| BR-03 | Reserve: soft reserve (hold 5-10 phút) hoặc hard reserve (trừ ngay) |
-| BR-04 | Substitution: chỉ cho phép ingredient cùng category, Manager approve nếu cost chênh > 10% |
-| BR-05 | Waste tracking: qty_picked - qty_used_in_cooking = waste (track riêng) |
-| BR-06 | Minimum pick qty: 1 base UoM |
-| BR-07 | Picking list in theo thứ tự: warehouse -> zone -> shelf (location) |
-
-## 9. Dữ liệu liên quan
-### Input
-- order_id
-- confirmed_picks[]: ingredient_id, qty_planned, qty_picked, batch_id, warehouse_id, substitution_ingredient_id (optional)
-- picked_by, picked_at
-
-### Output
-- picks_recorded[]: ingredient_id, qty_picked, batch_id, warehouse_id, batch_number, expiry_date
-- issue_transactions[]
-- updated_stock_levels[]
-- order_status: PREPARING
-- variance_records[] (nếu có)
-
-## 10. Giao diện liên quan
-- Kitchen Display System (KDS) - Picking screen
-- Mobile app cho bếp (scan batch barcode, confirm qty)
-- In picking list (giấy/thermal)
-- Dashboard thiếu nguyên liệu (Shortage Alert)
-
-## 11. Yêu cầu phi chức năng
-| Yêu cầu | Chi tiết |
-|---------|----------|
-| **Hiệu năng** | Tạo picking list < 1s cho 50 món |
-| **Real-time** | Stock level cập nhật ngay sau confirm |
-| **Traceability** | Full trace: Order -> Pick -> Batch -> Receipt -> PO |
-
-## 12. Use Case liên quan
-- **Include**: UC-15 Cập nhật đơn hàng với nguồn nguyên liệu (<<include>>)
-- **Related**: UC-12 Nhập kho, UC-13 Cập nhật trạng thái đơn, UC-16 Quy trình bếp
-
-## 13. Lịch sử thay đổi
-| Phiên bản | Ngày | Người tạo | Mô tả |
-|-----------|------|-----------|-------|
-| 1.0 | 2026-09-22 | System Analyst | Tạo mới |
+| Trường thông tin | Nội dung chi tiết |
+|------------------|-------------------|
+| **1. Mã Use Case (Use Case ID)** | UC-OP-14 |
+| **2. Tên Use Case (Use Case Name)** | Lấy nguyên liệu cho đơn hàng |
+| **3. Tác nhân chính (Primary Actor)** | Bếp (Kitchen) |
+| **4. Tác nhân phụ (Secondary Actor)** | Order Service, Inventory Service |
+| **5. Mô tả ngắn (Description)** | Khi bếp bắt đầu nấu đơn hàng (status -> PREPARING), hệ thống tự động hoặc bếp thủ công trigger lấy nguyên liệu. Hệ thống tìm batch phù hợp theo FEFO (First Expired First Out), reserve số lượng, trả về nguồn gốc (warehouse, batch) để bếp lấy. Sau khi lấy xong, xác nhận số lượng thực tế, trừ kho, ghi nhận ISSUE transaction. |
+| **6. Điều kiện kích hoạt (Trigger)** | Bếp mở đơn hàng, nhấn "Bắt đầu nấu" / "Lấy nguyên liệu" hoặc tự động trigger khi order CONFIRMED (config). |
+| **7. Điều kiện tiên quyết (Pre-conditions)** | - Đơn hàng ở trạng thái CONFIRMED hoặc PREPARING<br>- Order Service đã tính toán ingredient requirements cho đơn hàng<br>- Inventory Service có stock available<br>- Bếp có quyền truy cập |
+| **8. Điều kiện sau khi hoàn thành (Post-conditions)** | - Nguyên liệu được reserve/đã trừ kho<br>- Ingredient picks và sources được ghi nhận trên đơn hàng<br>- Stock level cập nhật (giảm)<br>- ISSUE transaction được tạo<br>- Đơn hàng chuyển sang PREPARING (nếu chưa phải) |
+| **9. Luồng chính (Main Flow / Happy Path)** | 1. Bếp mở đơn hàng, nhấn "Bắt đầu nấu" / "Lấy nguyên liệu"<br>2. Hệ thống gọi Order Service: Load ingredient requirements (từ order items + recipe)<br>3. Hệ thống gọi Inventory Service: Find available stock cho từng ingredient<br>4. Hệ thống chọn batch theo FEFO (sớm hết hạn trước) per warehouse<br>5. Hệ thống kiểm tra sufficient stock cho tất cả ingredients<br>6a. **Đủ hàng:** Hệ thống reserve required quantities (soft reserve hoặc hard reserve)<br>6b. Hệ thống trả về picking list: ingredient, qty, warehouse, batch_number, expiry, location<br>7. Bếp lấy nguyên liệu theo picking list<br>8. Bếp xác nhận số lượng thực lấy (có thể khác plan do hao hụt)<br>9. Hệ thống gọi Order Service: Record ingredient picks và sources (batch_id, warehouse_id, qty_picked)<br>10. Hệ thống gọi Inventory Service: Record ISSUE transaction, decrease stock (qty_picked)<br>11. Hệ thống cập nhật order status = PREPARING (nếu chưa phải)<br>12. Hệ thống trả về xác nhận, updated stock levels |
+| **10. Luồng rẽ nhánh & Ngoại lệ (Alternative & Exception Flows)** | **10.1 Tự động trigger khi Confirm đơn (tại bước 1):**<br>10.1.1 Config: auto_pick_on_confirm = true<br>10.1.2 Khi order CONFIRMED -> tự động chạy pick ingredients<br>10.1.3 Bếp chỉ xem picking list, xác nhận<br><br>**10.2 Thiếu nguyên liệu (Insufficient Stock) (tại bước 5):**<br>10.2.1 Không đủ stock cho 1+ ingredient<br>10.2.2 Hệ thống: Report insufficient stock, chi tiết ingredient thiếu, qty available<br>10.2.3 Bếp: Escalate shortage -> Manager/Staff xử lý (tìm thay thế, hủy món, chờ nhập kho)<br>10.2.4 Order status giữ nguyên hoặc ON_HOLD<br><br>**10.3 Thay thế nguyên liệu (Substitution) (tại bước 7):**<br>10.3.1 Bếp phát hiện ingredient thay thế (ví dụ: hết bò Mỹ -> dùng bò Úc)<br>10.3.2 Chọn "Thay thế" -> Chọn ingredient thay thế từ available stock<br>10.3.3 Hệ thống: ghi nhận substitution, cập nhật recipe cost, alert Manager<br><br>**10.4 Partial Pick (Lấy một phần) (tại bước 7):**<br>10.4.1 Chỉ lấy nguyên liệu cho 1 vài món trước (staggered cooking)<br>10.4.2 Hệ thống cho phép pick subset của requirements<br>10.4.3 Còn lại pick sau<br><br>**10.5 Walk-in Pick (Không qua đơn hàng) (tại bước 1):**<br>10.5.1 Bếp lấy nguyên liệu cho prep work (sơ chế trước)<br>10.5.2 Chọn "Lấy nguyên liệu khác" -> nhập ingredient, qty<br>10.5.3 Tạo ISSUE transaction type=PREP, không gán order_id<br><br>**10.6 Batch hết hạn khi picking (tại bước 4):**<br>10.6.1 Hệ thống chọn batch FEFO nhưng batch đã expired<br>10.6.2 Skip batch đó, chọn batch tiếp theo<br>10.6.3 Log warning, tạo waste record cho batch expired<br><br>**10.7 Số lượng thực lấy khác plan (tại bước 8):**<br>10.7.1 Bếp xác nhận qty_picked != qty_planned<br>10.7.2 Hệ thống: dùng qty_picked cho ISSUE transaction<br>10.7.3 Tạo variance record nếu chênh lệch > threshold (5%) |
+| **11. Quy tắc nghiệp vụ (Business Rules)** | **BR-01:** Picking strategy: FEFO (First Expired First Out) per warehouse<br>**BR-02:** Warehouse priority: PREP warehouse (kho bếp) -> CENTRAL -> BRANCH<br>**BR-03:** Reserve: soft reserve (hold 5-10 phút) hoặc hard reserve (trừ ngay)<br>**BR-04:** Substitution: chỉ cho phép ingredient cùng category, Manager approve nếu cost chênh > 10%<br>**BR-05:** Waste tracking: qty_picked - qty_used_in_cooking = waste (track riêng)<br>**BR-06:** Minimum pick qty: 1 base UoM<br>**BR-07:** Picking list in theo thứ tự: warehouse -> zone -> shelf (location)<br>**BR-08:** Chỉ Kitchen có quyền pick nguyên liệu cho đơn hàng<br>**BR-09:** Hệ thống tự động sync Kitchen/Inventory sau khi pick |
+| **Ngữ cảnh bổ sung** | - **Đối tượng sử dụng:** Bếp (Kitchen Staff)<br>- **Yêu cầu đặc biệt:** Hỗ trợ mobile app cho bếp (scan batch barcode, confirm qty). Hỗ trợ in picking list (giấy/thermal). Hỗ trợ dashboard thiếu nguyên liệu (Shortage Alert). Hỗ trợ FEFO picking. Hỗ trợ substitution tracking. |
