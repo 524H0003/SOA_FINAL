@@ -1,88 +1,154 @@
 @startuml
+title USE CASE OVERVIEW - Restaurant Management Microservices
 
-' --- Định nghĩa Actor & Thừa kế ---
-actor "Người dùng" as User
-actor "Thực hàng" as Customer
-actor "Nhân viên" as Staff
-actor "Quản lý" as Manager
-actor "Quản trị viên IT" as ITAdmin
-actor "Bếp" as Kitchen
+top to bottom direction
 
-User <|-- Customer
-User <|-- Staff
-Staff <|-- Manager
-Staff <|-- Kitchen
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam roundcorner 18
+skinparam defaultFontName "Inter"
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam ArrowThickness 1.2
+skinparam ActorStyle awesome
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #CBD5E1
+    FontColor #1E293B
+}
+skinparam packageStyle rectangle
+skinparam package {
+    BorderColor #CBD5E1
+    FontColor #334155
+    BackgroundColor #F1F5F9
+}
+skinparam rectangle {
+    BorderColor #2563EB
+    FontColor #1D4ED8
+    BackgroundColor #EFF6FF
+}
 
-' --- Hệ thống Quản lý Nhà hàng ---
-rectangle "Hệ thống Quản lý Nhà hàng" {
+actor "Customer" as Customer
+actor "Restaurant Manager" as RestaurantMgr
+actor "Head Manager" as HeadMgr
+actor "Supply Manager" as SupplyMgr
+actor "IT Manager" as ITMgr
+actor "Kitchen Staff" as Kitchen
+actor "Payment Gateway" as Payment
 
-    package "Dịch vụ Khách hàng & Gọi món" {
-        usecase "Xem thực đơn" as UC_Browse
-        usecase "Đặt món" as UC_PlaceOrder
-        usecase "Chỉnh sửa đơn hàng" as UC_EditOrder
-        usecase "Hủy đơn hàng" as UC_CancelOrder
-        usecase "Theo dõi trạng thái đơn" as UC_TrackOrder
+HeadMgr <|-- RestaurantMgr
+
+HeadMgr <|-- SupplyMgr
+HeadMgr <|-- ITMgr
+HeadMgr <|-- Kitchen
+
+
+Kitchen -[hidden]-> "Kitchen Workflow"
+
+Payment -[hidden]-> "Payment Service"
+
+rectangle "RESTAURANT MANAGEMENT SYSTEM" {
+
+    package "User & Auth Service" {
+        usecase "Register Account" as UC01
+        usecase "Login" as UC02
+        usecase "Manage Profile" as UC03
+        usecase "Manage Roles & Permissions" as UC04
     }
 
-    package "Tài khoản & Phân quyền" {
-        usecase "Đăng nhập / Đăng xuất" as UC_Auth
-        usecase "Quản lý quyền & vai trò" as UC_ManageRoles
+    package "Restaurant Service" {
+        usecase "Manage Restaurant Info" as UC05
+        usecase "Manage Dining Areas" as UC06
+        usecase "Manage Tables" as UC07
+        usecase "Manage Menus" as UC08
+        usecase "Manage Categories" as UC09
+        usecase "Manage Menu Items" as UC10
+        usecase "Manage Modifier Groups" as UC11
+        usecase "Manage Modifiers" as UC12
     }
 
-    package "Vận hành & Thanh toán" {
-        usecase "Thanh toán" as UC_Pay
-        usecase "Quản lý bàn ăn" as UC_ManageTables
-        usecase "Quản lý thực đơn" as UC_ManageMenu
+    package "Order Service" {
+        usecase "Place Order" as UC13
+        usecase "Edit Order" as UC14
+        usecase "Cancel Order" as UC15
+        usecase "Track Order Status" as UC16
+        usecase "Record Ingredient Source" as UC19
     }
 
-    package "Quản lý Kho" {
-        usecase "Quản lý nguyên liệu" as UC_ManageInventory
-        usecase "Đặt hàng nguyên liệu" as UC_OrderSupplies
-        usecase "Nhập kho" as UC_ReceiveStock
+    package "Inventory Service" {
+        usecase "Manage Ingredients" as UC20
+        usecase "Manage Recipes/BOM" as UC21
+        usecase "Manage Suppliers" as UC22
+        usecase "Manage Inventory Batches" as UC23
+        usecase "Manage Stock Levels" as UC24
+        usecase "Manage Inventory Transactions" as UC25
+        usecase "Order Supplies" as UC26
+        usecase "Receive Stock" as UC27
     }
 
-    package "Xử lý Đơn hàng" {
-        usecase "Cập nhật trạng thái đơn hàng" as UC_UpdateOrderStatus
-        usecase "Lấy nguyên liệu theo đơn hàng" as UC_PickIngredients
-        usecase "Cập nhật đơn hàng với nguồn nguyên liệu" as UC_RecordIngredientSource
+    package "Payment Service" {
+        usecase "Create Invoice" as UC28
+        usecase "Manage Payment Methods" as UC29
+        usecase "Process Payment" as UC30
+        usecase "View Payment History" as UC31
+    }
+
+    package "Promotion Service" {
+        usecase "Create Promotions" as UC32
+        usecase "Manage Vouchers/Coupons" as UC33
+        usecase "Apply Promotions" as UC34
+        usecase "View Promotion Usage" as UC35
+    }
+
+    package "Kitchen Workflow" {
+        usecase "View Order Details" as UC36
+        usecase "Update Order Status" as UC37
+        usecase "Kitchen Order Management" as UC38
     }
 }
 
-' --- Nối quan hệ Actor -> Use Case ---
+Customer --> UC01
+Customer --> UC02
+Customer --> UC03
+Customer --> UC13
+Customer --> UC14
+Customer --> UC15
+Customer --> UC16
+Customer --> UC29
+Customer --> UC31
+Customer --> UC33
 
-' Người dùng chung
-User --> UC_Auth
+RestaurantMgr --> UC05
+RestaurantMgr --> UC06
+RestaurantMgr --> UC07
+RestaurantMgr --> UC08
+RestaurantMgr --> UC09
+RestaurantMgr --> UC10
+RestaurantMgr --> UC11
+RestaurantMgr --> UC12
+RestaurantMgr --> UC32
+RestaurantMgr --> UC35
 
-' Khách hàng
-Customer --> UC_Browse
-Customer --> UC_PlaceOrder
-Customer --> UC_EditOrder
-Customer --> UC_CancelOrder
-Customer --> UC_TrackOrder
-Customer --> UC_Pay
+SupplyMgr --> UC20
+SupplyMgr --> UC21
+SupplyMgr --> UC22
+SupplyMgr --> UC23
+SupplyMgr --> UC24
+SupplyMgr --> UC25
+SupplyMgr --> UC26
+SupplyMgr --> UC27
 
-' Nhân viên (thừa kế User)
-Staff --> UC_PlaceOrder
-Staff --> UC_TrackOrder
-Staff --> UC_Pay
-Staff --> UC_ManageTables
+ITMgr --> UC04
 
-' Quản lý (thừa kế Staff - tự động có mọi quyền của Staff)
-Manager --> UC_ManageMenu
-Manager --> UC_ManageInventory
-Manager --> UC_OrderSupplies
-Manager --> UC_ReceiveStock
+Kitchen --> UC36
+Kitchen --> UC37
+Kitchen --> UC38
 
-' Quản trị viên IT
-ITAdmin --> UC_ManageRoles
+Payment --> UC28
 
-' Bếp
-Kitchen --> UC_UpdateOrderStatus
-Kitchen --> UC_PickIngredients
-Kitchen --> UC_RecordIngredientSource
-
-' --- Quan hệ nội bộ Use Case ---
-UC_PlaceOrder ..> UC_Browse : <<extend>>
-UC_PickIngredients ..> UC_RecordIngredientSource : <<include>>
+UC30 ..> UC28 : <<include>>
+UC13 ..> UC30 : <<include>>
+UC34 ..|> UC13 : <<extend>>
+UC13 ..> UC19 : <<include>>
 
 @enduml
