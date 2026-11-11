@@ -33,13 +33,14 @@ actor "Restaurant Manager" as RestaurantMgr
 actor "Head Manager" as HeadMgr
 actor "Supply Manager" as SupplyMgr
 actor "IT Manager" as ITMgr
+actor "Marketing Manager" as MarketingMgr
 actor "Kitchen Staff" as Kitchen
 actor "Payment Gateway" as Payment
 
 HeadMgr <|-- RestaurantMgr
-
 HeadMgr <|-- SupplyMgr
 HeadMgr <|-- ITMgr
+HeadMgr <|-- MarketingMgr
 HeadMgr <|-- Kitchen
 
 
@@ -126,8 +127,6 @@ RestaurantMgr --> UC09
 RestaurantMgr --> UC10
 RestaurantMgr --> UC11
 RestaurantMgr --> UC12
-RestaurantMgr --> UC32
-RestaurantMgr --> UC35
 
 SupplyMgr --> UC20
 SupplyMgr --> UC21
@@ -139,6 +138,10 @@ SupplyMgr --> UC26
 SupplyMgr --> UC27
 
 ITMgr --> UC04
+
+MarketingMgr --> UC32
+MarketingMgr --> UC33
+MarketingMgr --> UC35
 
 Kitchen --> UC36
 Kitchen --> UC37

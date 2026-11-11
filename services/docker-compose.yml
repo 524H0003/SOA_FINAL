@@ -1,0 +1,308 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # SHARED INFRASTRUCTURE
+  # ===========================================
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis_cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - soa-network
+
+  # ===========================================
+  # USER AUTH SERVICE + DATABASE
+  # ===========================================
+  user-auth-db:
+    image: postgres:16-alpine
+    container_name: user_auth_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user_auth
+      POSTGRES_PASSWORD: user_auth123
+      POSTGRES_DB: user_auth
+    volumes:
+      - user_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user_auth -d user_auth"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  user-auth-service:
+    build: ./user-auth-service
+    container_name: user_auth_api
+    restart: unless-stopped
+    environment:
+      # Direct database URL pointing to user_db (like OTP service)
+      DATABASE_URL: postgresql://user_auth:user_auth123@user-auth-db:5432/user_auth
+    networks:
+      - soa-network
+    depends_on:
+      user-auth-db:
+        condition: service_healthy
+
+  # ===========================================
+  # RESTAURANT SERVICE + DATABASE
+  # ===========================================
+  restaurant-db:
+    image: postgres:16-alpine
+    container_name: restaurant_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: restaurant
+      POSTGRES_PASSWORD: restaurant123
+      POSTGRES_DB: restaurant
+    volumes:
+      - restaurant_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restaurant -d restaurant"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  restaurant-service:
+    build: ./restaurant-service
+    container_name: restaurant_service_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://restaurant:restaurant123@restaurant-db:5432/restaurant
+    ports:
+      - "8002:80"
+    networks:
+      - soa-network
+    depends_on:
+      restaurant-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
+  # ORDER SERVICE + DATABASE
+  # ===========================================
+  order-db:
+    image: postgres:16-alpine
+    container_name: order_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: order
+      POSTGRES_PASSWORD: order123
+      POSTGRES_DB: order
+    volumes:
+      - order_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order -d order"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  order-service:
+    build: ./order-service
+    container_name: order_service_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://order:order123@order-db:5432/order
+    ports:
+      - "8003:80"
+    networks:
+      - soa-network
+    depends_on:
+      order-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
+  # INVENTORY SERVICE + DATABASE
+  # ===========================================
+  inventory-db:
+    image: postgres:16-alpine
+    container_name: inventory_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory123
+      POSTGRES_DB: inventory
+    volumes:
+      - inventory_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5435:5432"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory_service_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://inventory:inventory123@inventory-db:5432/inventory
+    ports:
+      - "8004:80"
+    networks:
+      - soa-network
+    depends_on:
+      inventory-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
+  # PAYMENT SERVICE + DATABASE
+  # ===========================================
+  payment-db:
+    image: postgres:16-alpine
+    container_name: payment_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payment
+      POSTGRES_PASSWORD: payment123
+      POSTGRES_DB: payment
+    volumes:
+      - payment_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5436:5432"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment -d payment"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment_service_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://payment:payment123@payment-db:5432/payment
+    ports:
+      - "8005:80"
+    networks:
+      - soa-network
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
+  # PROMOTION SERVICE + DATABASE
+  # ===========================================
+  promotion-db:
+    image: postgres:16-alpine
+    container_name: promotion_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: promotion
+      POSTGRES_PASSWORD: promotion123
+      POSTGRES_DB: promotion
+    volumes:
+      - promotion_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5437:5432"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promotion -d promotion"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  promotion-service:
+    build: ./promotion-service
+    container_name: promotion_service_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://promotion:promotion123@promotion-db:5432/promotion
+    ports:
+      - "8006:80"
+    networks:
+      - soa-network
+    depends_on:
+      promotion-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  user_postgres_data:
+  restaurant_postgres_data:
+  order_postgres_data:
+  inventory_postgres_data:
+  payment_postgres_data:
+  promotion_postgres_data:
+
+networks:
+  soa-network:
+    driver: bridge

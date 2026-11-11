@@ -12,8 +12,9 @@
 			"moby": false
 		},
 		"ghcr.io/devcontainers-extra/features/apt-packages:1": {
-		"packages": "openjdk-25-jre graphviz"
-		}
+			"packages": "openjdk-25-jre graphviz"
+		},
+		"ghcr.io/devcontainers/features/python:1": {}
 	},
 	"customizations": {
 		"vscode": {

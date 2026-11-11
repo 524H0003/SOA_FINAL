@@ -1,0 +1,12 @@
+fastapi
+fastapi_controllers
+pydantic
+pydantic_settings
+PyJWT
+bcrypt
+SQLAlchemy
+uvicorn
+mimesis
+httpx
+psycopg2-binary
+psycopg[binary]

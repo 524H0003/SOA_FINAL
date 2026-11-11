@@ -1,0 +1,35 @@
+# Quy tắc ràng buộc dự án (Project Constraints)
+
+Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các quy tắc sau:
+
+## 1. Cấu trúc Service
+- Mỗi service phải nằm trong thư mục riêng tại `services/`.
+- Cấu trúc bắt buộc: `Dockerfile`, `requirements.txt`, và thư mục `app/`.
+- Không để code dùng chung ở cấp độ root nếu không cần thiết; ưu tiên đưa vào từng service hoặc thư viện dùng chung được quản lý chặt chẽ.
+
+## 2. Docker & Infrastructure
+- Mọi database phải được định nghĩa trong `docker-compose.yml` với `healthcheck` đi kèm.
+- Các service phải sử dụng `depends_on` với điều kiện `service_healthy` để đảm bảo database đã sẵn sàng trước khi service khởi động.
+- Sử dụng biến môi trường thông qua **Pydantic Settings** (`BaseSettings`).
+
+## 3. Code Style & Architecture
+- **Type Strict**: Mọi file Python phải có type hints đầy đủ (sử dụng `mypy` để kiểm tra).
+- **OOP**: Bắt buộc sử dụng `fastapi-controller` để định nghĩa các route theo phong cách hướng đối tượng.
+- **Database**: Sử dụng **SQLAlchemy ORM**. Cấu hình phải linh hoạt để hỗ trợ cả PostgreSQL (production) và SQLite (development/testing).
+
+## 4. CLI & Utilities
+- Mỗi service phải cung cấp một hàm helper hoặc script CLI để tạo dữ liệu mẫu (seed data) phục vụ phát triển và kiểm thử.
+
+## 5. Healthcheck
+- Mọi service API phải có endpoint `/health` và được cấu hình `healthcheck` trong `docker-compose.yml`.
+
+## 6. Pydantic Settings
+- Không sử dụng `os.environ` trực tiếp. Tất cả biến môi trường phải được quản lý qua `pydantic_settings.BaseSettings`.
+
+## 7. SQLAlchemy
+- Sử dụng SQLAlchemy ORM cho tất cả các thao tác database.
+- Hỗ trợ cả PostgreSQL và SQLite thông qua `DATABASE_URL`.
+
+## 8. fastapi-controller
+- Sử dụng `fastapi_controllers` để tạo controllers theo phong cách OOP.
+- Mỗi controller là một class với các phương thức tương ứng các HTTP methods.

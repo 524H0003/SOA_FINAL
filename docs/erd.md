@@ -407,11 +407,12 @@ erDiagram
 
 ## 7. Promotion Service (`promotion_db`)
 
-Quản lý các chương trình khuyến mãi, mã giảm giá (Vouchers/Coupons), điều kiện áp dụng và lịch sử sử dụng khuyến mãi.
+Quản lý các chương trình khuyến mãi, mã giảm giá (Vouchers/Coupons), điều kiện áp dụng, giới hạn theo người dùng và lịch sử sử dụng khuyến mãi.
 
 ```mermaid
 erDiagram
     PROMOTIONS ||--o{ PROMOTION_ITEMS : applies_to
+    PROMOTIONS ||--o{ PROMOTION_USERS : targets_user
     PROMOTIONS ||--o{ PROMOTION_USAGES : records
 
     PROMOTIONS {
@@ -420,13 +421,23 @@ erDiagram
         VARCHAR code UK
         VARCHAR name
         TEXT description
-        VARCHAR discount_type
+        VARCHAR discount_type 
         DECIMAL discount_value
         DECIMAL max_discount_amount
         DECIMAL min_order_amount
-        INT usage_limit
-        INT usage_count
+        
+        INT buy_quantity
+        INT get_quantity 
+        UUID reward_item_id "logical_id"
+
+        VARCHAR applicable_days
+        TIME daily_start_time
+        TIME daily_end_time
+
+        INT usage_limit 
+        INT usage_count 
         INT user_usage_limit
+        
         BOOLEAN is_active
         TIMESTAMPTZ start_time
         TIMESTAMPTZ end_time
@@ -440,6 +451,14 @@ erDiagram
         UUID target_id "logical_id"
     }
 
+    PROMOTION_USERS {
+        UUID id PK
+        UUID promotion_id FK
+        UUID user_id "logical_id"
+        BOOLEAN is_used
+        TIMESTAMPTZ assigned_at
+    }
+
     PROMOTION_USAGES {
         UUID id PK
         UUID promotion_id FK
@@ -448,4 +467,3 @@ erDiagram
         DECIMAL discount_amount
         TIMESTAMPTZ used_at
     }
-```
