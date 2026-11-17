@@ -50,3 +50,14 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 
 ## 10. File Structure
 - Không được tạo file `__init__.py` trong bất kỳ thư mục nào của dự án.
+
+## 11. Frontend & Components
+- **Frontend Framework**: Sử dụng Vite React với Vite Plugin Pages để quản lý routing.
+- **Component Library**: Sử dụng shadcn/ui.
+- **Component Rules**:
+    - Không sử dụng `className` trực tiếp.
+    - Sử dụng các style mặc định từ component.
+    - Đóng gói logic vào các class/hooks để duy trì nguyên tắc OOP.
+    - Nếu component chưa tồn tại, bắt buộc cài đặt thông qua CLI của shadcn (`npx shadcn@latest add <component-name>`).
+- **Nginx**: Sử dụng Nginx để phục vụ frontend và làm reverse proxy cho các API service.
+- **Testing**: Mọi code frontend phải có unit test với yêu cầu coverage tối thiểu 80%.
