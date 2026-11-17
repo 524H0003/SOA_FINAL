@@ -19,6 +19,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - **Type Strict**: Mọi file Python phải có type hints đầy đủ (sử dụng `mypy` để kiểm tra).
 - **OOP**: Bắt buộc sử dụng `fastapi-controller` để định nghĩa các route theo phong cách hướng đối tượng.
 - **Database**: Sử dụng **SQLAlchemy ORM**. Cấu hình phải linh hoạt để hỗ trợ cả PostgreSQL (production) và SQLite (development/testing).
+- **Base Entity**: Mọi SQLAlchemy entity/model phải kế thừa `BaseEntity` từ `services/shared/base_entity.py`. `BaseEntity` bắt buộc cung cấp khóa chính `id` dạng chuỗi UUIDv4 được tạo tự động, cùng các trường `created_at` và `updated_at` dùng thời gian UTC. Entity không được tự khai báo lại các trường dùng chung này nếu không có lý do thiết kế được ghi rõ.
 
 ## 4. CLI & Utilities
 - Mỗi service phải cung cấp một hàm helper hoặc script CLI để tạo dữ liệu mẫu (seed data) phục vụ phát triển và kiểm thử.
