@@ -84,10 +84,13 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://restaurant:restaurant123@restaurant-db:5432/restaurant
+      USER_AUTH_SERVICE_URL: http://user-auth-service
     networks:
       - soa-network
     depends_on:
       restaurant-db:
+        condition: service_healthy
+      user-auth-service:
         condition: service_healthy
     healthcheck:
       test:
@@ -129,10 +132,13 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://order:order123@order-db:5432/order
+      USER_AUTH_SERVICE_URL: http://user-auth-service
     networks:
       - soa-network
     depends_on:
       order-db:
+        condition: service_healthy
+      user-auth-service:
         condition: service_healthy
     healthcheck:
       test:
@@ -174,10 +180,13 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://inventory:inventory123@inventory-db:5432/inventory
+      USER_AUTH_SERVICE_URL: http://user-auth-service
     networks:
       - soa-network
     depends_on:
       inventory-db:
+        condition: service_healthy
+      user-auth-service:
         condition: service_healthy
     healthcheck:
       test:
@@ -219,10 +228,13 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://payment:payment123@payment-db:5432/payment
+      USER_AUTH_SERVICE_URL: http://user-auth-service
     networks:
       - soa-network
     depends_on:
       payment-db:
+        condition: service_healthy
+      user-auth-service:
         condition: service_healthy
     healthcheck:
       test:
@@ -264,10 +276,13 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://promotion:promotion123@promotion-db:5432/promotion
+      USER_AUTH_SERVICE_URL: http://user-auth-service
     networks:
       - soa-network
     depends_on:
       promotion-db:
+        condition: service_healthy
+      user-auth-service:
         condition: service_healthy
     healthcheck:
       test:

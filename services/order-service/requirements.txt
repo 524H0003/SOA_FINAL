@@ -8,3 +8,4 @@ SQLAlchemy
 uvicorn
 psycopg2-binary
 psycopg[binary]
+httpx

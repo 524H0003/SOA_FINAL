@@ -36,3 +36,16 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 ## 8. fastapi-controller
 - Sử dụng `fastapi_controllers` để tạo controllers theo phong cách OOP.
 - Mỗi controller là một class với các phương thức tương ứng các HTTP methods.
+
+## 9. Inter-service Communication (HTTP Clients)
+- **Mô hình Client-Gateway**: Mọi giao tiếp HTTP giữa các service phải thông qua các lớp Client kế thừa từ `BaseClient` (được định nghĩa trong `services/shared/clients/base.py`).
+- **Cấu trúc Client**:
+    - `BaseClient`: Chứa logic xử lý `httpx.Client`, timeout, và xử lý lỗi tập trung (HTTPStatusError, Timeout, ConnectionError).
+    - `ServiceClient`: Mỗi service cần có các class client riêng (ví dụ: `UserAuthClient`, `OrderClient`) để đóng gói các endpoint cụ thể.
+- **Quy tắc thực hiện**:
+    - Không gọi `httpx` hoặc `requests` trực tiếp trong các `Router` hoặc `Service` logic.
+    - Các Client phải hỗ trợ truyền `cookies` (để xác thực) và `headers` cần thiết.
+    - Mọi lỗi từ service upstream phải được bắt và chuyển đổi thành `HTTPException` phù hợp với ngữ cảnh của service hiện tại.
+
+## 10. File Structure
+- Không được tạo file `__init__.py` trong bất kỳ thư mục nào của dự án.

@@ -9,3 +9,4 @@ uvicorn
 psycopg2-binary
 psycopg[binary]
 mimesis
+httpx
