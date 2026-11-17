@@ -34,7 +34,11 @@ services:
       retries: 5
 
   user-auth-service:
-    build: ./user-auth-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: user-auth-service
     container_name: user_auth_api
     restart: unless-stopped
     environment:
@@ -79,7 +83,11 @@ services:
       retries: 5
 
   restaurant-service:
-    build: ./restaurant-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: restaurant-service
     container_name: restaurant_service_api
     restart: unless-stopped
     environment:
@@ -127,7 +135,11 @@ services:
       retries: 5
 
   order-service:
-    build: ./order-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: order-service
     container_name: order_service_api
     restart: unless-stopped
     environment:
@@ -175,7 +187,11 @@ services:
       retries: 5
 
   inventory-service:
-    build: ./inventory-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: inventory-service
     container_name: inventory_service_api
     restart: unless-stopped
     environment:
@@ -223,7 +239,11 @@ services:
       retries: 5
 
   payment-service:
-    build: ./payment-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: payment-service
     container_name: payment_service_api
     restart: unless-stopped
     environment:
@@ -271,7 +291,11 @@ services:
       retries: 5
 
   promotion-service:
-    build: ./promotion-service
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: promotion-service
     container_name: promotion_service_api
     restart: unless-stopped
     environment:
