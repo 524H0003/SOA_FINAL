@@ -9,8 +9,6 @@ services:
     image: redis:8-alpine
     container_name: redis_cache
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     networks:
       - soa-network
 
@@ -27,8 +25,6 @@ services:
       POSTGRES_DB: user_auth
     volumes:
       - user_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     networks:
       - soa-network
     healthcheck:
@@ -42,13 +38,24 @@ services:
     container_name: user_auth_api
     restart: unless-stopped
     environment:
-      # Direct database URL pointing to user_db (like OTP service)
       DATABASE_URL: postgresql://user_auth:user_auth123@user-auth-db:5432/user_auth
     networks:
       - soa-network
     depends_on:
       user-auth-db:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   # ===========================================
   # RESTAURANT SERVICE + DATABASE
@@ -63,8 +70,6 @@ services:
       POSTGRES_DB: restaurant
     volumes:
       - restaurant_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5433:5432"
     networks:
       - soa-network
     healthcheck:
@@ -79,8 +84,6 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://restaurant:restaurant123@restaurant-db:5432/restaurant
-    ports:
-      - "8002:80"
     networks:
       - soa-network
     depends_on:
@@ -112,8 +115,6 @@ services:
       POSTGRES_DB: order
     volumes:
       - order_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5434:5432"
     networks:
       - soa-network
     healthcheck:
@@ -128,8 +129,6 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://order:order123@order-db:5432/order
-    ports:
-      - "8003:80"
     networks:
       - soa-network
     depends_on:
@@ -161,8 +160,6 @@ services:
       POSTGRES_DB: inventory
     volumes:
       - inventory_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5435:5432"
     networks:
       - soa-network
     healthcheck:
@@ -177,8 +174,6 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://inventory:inventory123@inventory-db:5432/inventory
-    ports:
-      - "8004:80"
     networks:
       - soa-network
     depends_on:
@@ -210,8 +205,6 @@ services:
       POSTGRES_DB: payment
     volumes:
       - payment_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5436:5432"
     networks:
       - soa-network
     healthcheck:
@@ -226,8 +219,6 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://payment:payment123@payment-db:5432/payment
-    ports:
-      - "8005:80"
     networks:
       - soa-network
     depends_on:
@@ -259,8 +250,6 @@ services:
       POSTGRES_DB: promotion
     volumes:
       - promotion_postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5437:5432"
     networks:
       - soa-network
     healthcheck:
@@ -275,8 +264,6 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://promotion:promotion123@promotion-db:5432/promotion
-    ports:
-      - "8006:80"
     networks:
       - soa-network
     depends_on:

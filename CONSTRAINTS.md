@@ -11,6 +11,9 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Mọi database phải được định nghĩa trong `docker-compose.yml` với `healthcheck` đi kèm.
 - Các service phải sử dụng `depends_on` với điều kiện `service_healthy` để đảm bảo database đã sẵn sàng trước khi service khởi động.
 - Sử dụng biến môi trường thông qua **Pydantic Settings** (`BaseSettings`).
+- **Mặc định các service xuất cổng 80 (EXPOSE 80 trong Dockerfile, CMD uvicorn --port 80)**.
+- **Kết nối giữa các service và database thông qua tên service được đặt trong docker-compose.yml** (ví dụ: `user-auth-db:5432`, `restaurant-db:5432`).
+- Database cũng xuất cổng mặc định 5432 trong container.
 
 ## 3. Code Style & Architecture
 - **Type Strict**: Mọi file Python phải có type hints đầy đủ (sử dụng `mypy` để kiểm tra).
