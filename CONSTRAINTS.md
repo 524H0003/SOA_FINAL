@@ -3,9 +3,42 @@
 Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các quy tắc sau:
 
 ## 1. Cấu trúc Service
-- Mỗi service phải nằm trong thư mục riêng tại `services/`.
-- Cấu trúc bắt buộc: `Dockerfile`, `requirements.txt`, và thư mục `app/`.
+- Mỗi service phải nằm trong thư mục riêng tại `services/`, có `app/`, `tests/` và `pyproject.toml` riêng.
+- Dùng Dockerfile chung `services/Dockerfile`. Mỗi `services/<service>/pyproject.toml` quản lý metadata và dependencies của service đó; `services/pyproject.toml` chỉ dùng làm cấu hình kiểm tra chất lượng chung.
 - Không để code dùng chung ở cấp độ root nếu không cần thiết; ưu tiên đưa vào từng service hoặc thư viện dùng chung được quản lý chặt chẽ.
+
+## 1.1. Quản lý cấu hình và dependencies Python (bắt buộc)
+- `pyproject.toml` là nguồn cấu hình duy nhất cho metadata, dependencies runtime/dev/test và công cụ Python. Không tạo hoặc sử dụng `requirements.txt`, `setup.py`, `setup.cfg`, `.flake8`, `mypy.ini`, `pytest.ini`, `ruff.toml` hay cấu hình Python rời khác.
+- Mỗi service bắt buộc có `services/<service>/pyproject.toml` riêng, chỉ khai báo dependencies trực tiếp cần cho service đó và tách dependencies runtime khỏi dev/test. Không cài toàn bộ dependencies của các service khác vào cùng image hoặc môi trường kiểm thử của service.
+- `services/pyproject.toml` chỉ chứa cấu hình kiểm tra chất lượng dùng chung cho mypy, Ruff, pytest và coverage; không khai báo metadata/build backend hay danh sách dependencies runtime/dev/test chung để cài đặt các service.
+- Các package độc lập như `services/shared/` và `services/test-utils/` phải có `pyproject.toml` riêng để quản lý metadata và dependencies của chính package. Service sử dụng shared thông qua package này, không sao chép danh sách dependencies của shared vào manifest service.
+- Docker chỉ cài package của service được chọn và các runtime dependencies cần thiết của nó, bao gồm shared khi sử dụng. CI cài thêm dev/test dependencies từ manifest tương ứng, kiểm tra từng service trong môi trường cô lập; không duy trì danh sách dependencies song song trong Docker/CI.
+- `test-utils` chỉ là dependency phát triển/kiểm thử, không cài vào production.
+- Không giả định cấu hình của các manifest tự kế thừa. Lệnh kiểm tra phải chọn `services/pyproject.toml` tường minh bằng `--config-file` (mypy), `--config` (Ruff), `-c` (pytest) và `--cov-config` (coverage), không sao chép hoặc làm yếu các ngưỡng chất lượng trong manifest từng service.
+- Quy tắc này áp dụng cho Python; không thay thế `package.json`/pnpm, TypeScript, Docker Compose hoặc cấu hình hạ tầng bắt buộc của frontend.
+
+## 1.2. Kiểm tra kiểu tĩnh nghiêm ngặt
+- Bắt buộc `[tool.mypy] strict = true`. Tất cả hàm, phương thức (kể cả `__init__` trả `None`), tham số, biến, thuộc tính và hằng phải có type hints rõ ràng; áp dụng cả runtime, seed helper, shared và tests.
+- Không dùng `Any` tùy tiện, `ignore_missing_imports` diện rộng, hoặc `# type: ignore` để che lỗi. Ưu tiên kiểu cụ thể, generic, `TypedDict`, `Protocol`, union hoặc stub đúng kiểu.
+- Ngoại lệ bất khả kháng tại biên thư viện phải giới hạn đúng vị trí/mã lỗi, có giải trình kỹ thuật và hướng khắc phục trong code/PR. Không vô hiệu hóa kiểm tra cho cả service.
+- Mypy strict không tự chứng minh mọi biến đã có annotation; người viết và reviewer vẫn phải kiểm tra yêu cầu này.
+
+## 1.3. Linter và định dạng
+- Dùng Ruff, cấu hình trong `[tool.ruff]` và `[tool.ruff.lint]`: cú pháp, PEP 8, import, type annotations, docstrings, bug risks, độ phức tạp McCabe tối đa 10 và bảo mật.
+- Trước khi hoàn thành phải đạt `ruff check` và `ruff format --check`, không còn warning/error. Không tắt toàn cục các quy tắc để làm xanh kiểm tra.
+- Ngoại lệ hẹp duy nhất cấu hình sẵn: `S101` cho `tests/**` vì pytest dùng `assert`. Các ngoại lệ mới phải có giải trình cụ thể, không che lỗi bảo mật production.
+
+## 1.4. Pytest và coverage tối thiểu 80% từng service
+- Cả sáu service phải có unit test và integration test bằng pytest, phân loại bằng marker `unit`/`integration`; kiểm tra happy path, edge cases, lỗi, xác thực/phân quyền và rollback khi phù hợp.
+- Cấu hình pytest/pytest-cov/coverage trong `pyproject.toml`, dùng `--strict-config`, `--strict-markers` và `--cov-fail-under=80`.
+- Đo toàn bộ `app/` của từng service, kể cả module chưa import và seed helper. Do không có `__init__.py`, coverage phải bật `include_namespace_packages = true`.
+- Chạy từng service trong process riêng vì cùng namespace `app`. Không cộng gộp coverage giữa các service, không lấy coverage shared/test-utils bù cho service thiếu test, không dùng omit/no-cover hoặc test giả để đạt ngưỡng.
+- CI phải thất bại nếu thiếu tests, thiếu một loại test, collection lỗi hoặc coverage dưới 80%; SQLite integration không thay thế kiểm tra riêng cho hành vi PostgreSQL.
+
+## 1.5. Điều kiện hoàn thành và quy trình bắt buộc
+- Đọc tài liệu này trước mọi thay đổi; chạy mypy, Ruff check/format và pytest coverage cho mỗi service bị ảnh hưởng, cùng kiểm tra shared/test-utils khi liên quan. Lệnh chuẩn và cách cô lập namespace được ghi trong `README.md` và CI.
+- Không báo hoàn thành chất lượng nếu bất kỳ gate nào chưa đạt. Báo lệnh, exit code, coverage từng service, lỗi có sẵn và giới hạn môi trường một cách trung thực; không dùng cờ bỏ qua lỗi hoặc giảm ngưỡng.
+- Khi triển khai cấu hình này, năm service ngoài user-auth chưa có suite test; code cũ còn cần sửa typing/lint. Cấu hình bắt buộc không đồng nghĩa mã hiện tại đã đạt; các thiếu sót phải được xử lý trước khi CI xanh.
 
 ## 2. Docker & Infrastructure
 - Mọi database phải được định nghĩa trong `docker-compose.yml` với `healthcheck` đi kèm.

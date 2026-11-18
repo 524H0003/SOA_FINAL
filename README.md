@@ -1,6 +1,8 @@
 # SOA Final - Restaurant Management Microservices
 
-Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA) được xây dựng với **FastAPI**, sử dụng **OOP Class-Based Views** (`fastapi-utils.cbv`), phân quyền **RBAC Bitmask**, và tuân thủ các tiêu chuẩn: **Strict Type Checking (Mypy)**, **Mandatory Docstrings (Flake8-docstrings)**, **pydantic-settings** (không dùng `os`), và **Unit Tests với Mock (pytest)**.
+Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
+
+> Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Năm service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
 
 ---
 
@@ -23,22 +25,16 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA) 
 
 ```text
 SOA_FINAL/
-├── pyproject.toml              # Cấu hình Mypy, Flake8, Pytest, Ruff
-├── docker-compose.yml          # Orchestration 6 services + 6 databases
-├── .env.example                # Template biến môi trường
-├── shared/                     # Thư viện dùng chung
-│   ├── config.py               # Settings qua pydantic-settings (KHÔNG dùng os)
-│   └── security/
-│       └── bitmask.py          # Bitmask RBAC & JWT Dependency
-└── services/
+├── CONSTRAINTS.md              # Tiêu chuẩn kỹ thuật bắt buộc
+├── AGENTS.md                   # Hướng dẫn cho coding agents
+└── services/                   # pyproject.toml, Dockerfile, docker-compose.yml,
+    │                          # shared/, test-utils/, frontend/
     ├── user-auth-service/
     │   ├── app/
     │   │   ├── main.py
     │   │   ├── schemas/        # Pydantic Request/Response tách biệt
-    │   │   └── routers/        # OOP Class-Based Views (@cbv)
-    │   ├── tests/              # Unit/Integration tests với mock
-    │   ├── requirements.txt
-    │   └── Dockerfile
+    │   │   └── routers/        # Class-based fastapi-controllers
+    │   └── tests/              # Unit/Integration tests
     ├── restaurant-service/
     ├── order-service/
     ├── inventory-service/
@@ -59,13 +55,13 @@ SOA_FINAL/
 
 ```bash
 # Build và khởi động tất cả 12 containers (6 services + 6 databases)
-docker-compose up --build -d
+docker compose -f services/docker-compose.yml up --build -d
 
 # Xem logs
-docker-compose logs -f
+docker compose -f services/docker-compose.yml logs -f
 
 # Dừng hệ thống
-docker-compose down
+docker compose -f services/docker-compose.yml down
 ```
 
 ### Truy cập Swagger UI
@@ -108,45 +104,67 @@ def get_users(current_user = Depends(RequireBitmaskPermission(Permissions.USER_R
 
 ---
 
-## 🧪 Chạy Tests
+## 🧪 Cài đặt và kiểm tra backend
+
+Từ root repository, trong môi trường Python 3.11+ đã kích hoạt:
 
 ```bash
-# Cài đặt dependencies dev
-pip install -e ".[dev]"
+pip install -e 'services[dev]' -e 'services/test-utils[dev]'
+```
 
-# Chạy tests cho user-auth-service
+Metadata, dependency và cấu hình công cụ Python chỉ được khai báo trong
+`pyproject.toml`; không duy trì requirements hay cấu hình Python rời.
+
+## 🔍 Quality gates cho từng service
+
+Chạy riêng từ thư mục mỗi service (ví dụ `services/user-auth-service`).
+Thay tên service và chạy lại đầy đủ cho các service bị ảnh hưởng; không chạy
+chung sáu namespace `app` trong cùng một process:
+
+```bash
 cd services/user-auth-service
-pytest -v
-
-# Chạy tests toàn bộ project
-pytest
+export PYTHONPATH="$PWD:$PWD/..:$PWD/../test-utils"
+export MYPYPATH="$PYTHONPATH"
+mypy --config-file ../pyproject.toml app tests
+ruff check --config ../pyproject.toml app tests
+ruff format --check --config ../pyproject.toml app tests
+pytest -c ../pyproject.toml --collect-only --no-cov -m unit tests
+pytest -c ../pyproject.toml --collect-only --no-cov -m integration tests
+pytest -c ../pyproject.toml tests --cov=app --cov-config=../pyproject.toml --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80
 ```
 
----
+Mỗi service phải có cả marker `@pytest.mark.unit` và
+`@pytest.mark.integration` trên test/class/module phù hợp. Không có test
+được chọn là lỗi, không được bỏ qua. Coverage đo toàn bộ `app/`, bao gồm
+`app/helper.py` và các namespace module chưa import. Ngưỡng 80% áp dụng
+cho tổng line + branch coverage của **từng service**, không gộp báo cáo.
+Cấu hình trung tâm biến warning thành lỗi để phát hiện vấn đề sớm.
 
-## 🔍 Kiểm tra Code Quality
+Từ root, kiểm tra riêng shared và test utilities:
 
 ```bash
-# Type checking (Strict mode)
-mypy .
-
-# Linting & Docstring checking
-flake8 .
-
-# Format & Lint với Ruff
-ruff check .
-ruff format .
+export PYTHONPATH="$PWD/services:$PWD/services/test-utils"
+export MYPYPATH="$PYTHONPATH"
+mypy --config-file services/pyproject.toml services/shared services/test-utils/test_utils services/test-utils/tests
+ruff check --config services/pyproject.toml services/shared services/test-utils
+ruff format --check --config services/pyproject.toml services/shared services/test-utils
+pytest -c services/pyproject.toml services/test-utils/tests --cov=test_utils --cov-config=services/pyproject.toml --cov-fail-under=80
 ```
+
+Không dùng suppression diện rộng, bỏ source khỏi coverage, hạ threshold hoặc
+`--follow-imports=silent` để che lỗi. Báo kết quả thực tế của từng gate;
+chưa chạy hoặc còn lỗi không được xem là đạt. CI backend dùng matrix sáu
+service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng service.
 
 ---
 
 ## 📝 Các Quy tắc Phát triển
 
 1. **Type Hints bắt buộc**: Tất cả hàm, method, attribute phải có type annotation (Mypy strict mode).
-2. **Docstrings bắt buộc**: Mọi module, class, method, function phải có docstring chuẩn Google (Flake8-docstrings).
+2. **Docstrings bắt buộc**: Mọi module, class, method, function phải có docstring chuẩn Google (Ruff).
 3. **Không dùng `os`**: Cấu hình qua `pydantic_settings.BaseSettings`.
 4. **Schemas tách biệt**: Request/Response schemas nằm trong thư mục `schemas/`.
-5. **OOP CBV**: Endpoints viết dưới dạng Class-Based View với `@cbv(router)`.
+5. **OOP Controllers**: Endpoints viết bằng class với `fastapi_controllers`.
 6. **Tests với Mock**: Sử dụng `unittest.mock` để mock database, external calls, JWT tokens.
 
 ---
