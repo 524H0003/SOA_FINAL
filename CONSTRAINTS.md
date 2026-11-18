@@ -103,3 +103,48 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - **TypeScript Only**: Bắt buộc sử dụng TypeScript cho tất cả file frontend. Không được sử dụng file `.js` hoặc `.jsx` (chỉ `.ts` và `.tsx`). Tuy nhiên, các file configuration của công cụ (như `eslint.config.js`, `vitest.config.ts`) được phép sử dụng `.js` nếu công cụ không hỗ trợ `.ts`.
 - **Nginx**: Sử dụng Nginx để phục vụ frontend và làm reverse proxy cho các API service.
 - **Testing**: Mọi code frontend phải có unit test với yêu cầu coverage tối thiểu 80%.
+
+## 13. Quy chuẩn tài liệu Use Case
+
+### 13.1. Quy tắc chung
+
+- Khi tạo hoặc cập nhật tài liệu Use Case, sử dụng format Markdown thống nhất; không tự động chuyển đổi sơ đồ hoặc tài liệu ở định dạng khác sang Markdown nếu không được yêu cầu.
+- Ưu tiên tái sử dụng template hiện có trong dự án. Giữ nguyên tên cột, thứ tự cột, cấu trúc và các trường bắt buộc của template; không tự ý thêm hoặc loại bỏ cấu trúc, trường hay thông tin đã được quy định.
+- Giữ nhất quán cách đặt tên, định dạng, thuật ngữ và ID. Nếu chưa có template hoặc convention đủ rõ, yêu cầu người dùng xác nhận cấu trúc cần dùng; không tự suy diễn hoặc tạo thêm template.
+
+### 13.2. Quy ước bảng Use Case
+
+- Mỗi bảng phải có tiêu đề rõ ràng, header cho tất cả các cột và Markdown separator row hợp lệ.
+- Mỗi dòng đại diện cho một bản ghi; nội dung từng cột phải đúng ý nghĩa header và đúng thứ tự cột, không gộp thông tin không liên quan vào cùng một cột.
+- Chỉ sử dụng bảng Markdown, không sử dụng HTML table. Các bảng cùng loại phải có cấu trúc nhất quán giữa các tài liệu, theo cùng template.
+
+### 13.3. Quy ước đặt tên
+
+- Sử dụng thuật ngữ chuyên ngành nhất quán. Tên Use Case nên theo cấu trúc Verb + Object (Động từ + Đối tượng), không dùng tên chung chung hoặc khó hiểu.
+- ID phải duy nhất theo convention hiện có của dự án; không tự ý thay đổi ID đã tồn tại. Tham chiếu lại cùng một Use Case ở tài liệu khác không được coi là một bản ghi Use Case mới hoặc ID trùng lặp.
+- Không tự ý đổi tên hiện có nếu việc đổi tên làm thay đổi ý nghĩa nghiệp vụ hoặc phá vỡ tham chiếu.
+
+### 13.4. Tính nhất quán giữa các tài liệu
+
+- Trước khi tạo hoặc cập nhật, kiểm tra các tài liệu Markdown liên quan và template hiện có để bảo đảm cùng quy chuẩn; không tạo nhiều template khác nhau cho cùng một loại tài liệu.
+- Khi cập nhật nội dung, giữ nguyên cấu trúc và format hiện tại nếu không được yêu cầu thay đổi. Nếu format hiện tại mâu thuẫn với template hoặc quy chuẩn, chỉ rõ mâu thuẫn và yêu cầu xác nhận trước khi thay đổi cấu trúc.
+- Không phá vỡ liên kết, tham chiếu hoặc ID giữa các tài liệu; không tự ý loại bỏ thông tin đã được quy định.
+
+### 13.5. Kiểm tra trước khi hoàn thành
+
+- Kiểm tra cú pháp Markdown hợp lệ và mọi bảng cùng loại tuân thủ cùng convention.
+- Kiểm tra đủ cột bắt buộc, đúng tên và thứ tự header; dữ liệu đúng thứ tự, không thiếu ô hoặc đặt nội dung sai cột.
+- Kiểm tra không có ID bị gán cho nhiều Use Case khác nhau; bảo toàn các ID và tham chiếu hiện có.
+- Rà soát diff để bảo đảm không có thay đổi format ngoài ý muốn hoặc thay đổi ngoài phạm vi yêu cầu.
+
+### 13.6. Giới hạn phạm vi
+
+- Các quy tắc này chỉ chuẩn hóa cách trình bày và cấu trúc tài liệu, không cho phép tự động thay đổi logic hoặc nội dung nghiệp vụ.
+- Không tự động phân tích nghiệp vụ, thiết kế hệ thống, đề xuất kiến trúc, tạo mới Use Case, suy diễn yêu cầu nghiệp vụ hoặc tạo thêm tài liệu thiết kế. Chỉ thực hiện các công việc này khi có yêu cầu cụ thể từ người dùng.
+- Yêu cầu cập nhật instructions/rules không đồng nghĩa với yêu cầu tạo hoặc sửa tài liệu Use Case, sơ đồ hay mã nguồn.
+
+### 13.7. Cập nhật instructions/rules
+
+- Ưu tiên bổ sung vào file instructions/rules hiện có thay vì tạo file mới; không xóa hoặc ghi đè các quy định cũ không liên quan.
+- Nếu có mâu thuẫn, chỉ điều chỉnh phần cần thiết và tiếp tục tuân thủ chính sách kỹ thuật trong `CONSTRAINTS.md`.
+- Sau khi cập nhật, xác nhận file đã thay đổi và tóm tắt các quy tắc được bổ sung.

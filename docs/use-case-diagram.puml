@@ -1,0 +1,72 @@
+@startuml restaurant_use_cases
+
+left to right direction
+
+actor "Khách hàng" as Customer
+actor "Nhân viên Phục vụ / Thu ngân" as Staff
+actor "Quản lý kho" as InvManager
+actor "Nhân viên Marketing" as MktStaff
+actor "Quản trị IT" as Admin
+
+rectangle "User & Auth Service" {
+    usecase "Đăng nhập / Đăng ký" as UC_Login
+    usecase "Quản lý thông tin cá nhân" as UC_ManageProfile
+}
+
+rectangle "Restaurant & Table Service" {
+    usecase "Xem danh mục thực đơn" as UC_BrowseMenu
+    usecase "Quản lý bàn ăn" as UC_ManageTables
+    usecase "Quản lý món ăn" as UC_ManageMenu
+}
+
+rectangle "Inventory Service" {
+    usecase "Quản lý nguyên liệu & tồn kho" as UC_ManageInventory
+    usecase "Nhập / xuất kho" as UC_StockMovement
+    usecase "Nhận cảnh báo hết hàng" as UC_LowStockAlert
+}
+
+rectangle "Cart Service" {
+    usecase "Thêm món vào giỏ hàng" as UC_AddToCart
+    usecase "Tạo đơn hàng" as UC_CreateOrder
+}
+
+rectangle "Promotion Service" {
+    usecase "Áp dụng mã giảm giá" as UC_ApplyPromotion
+    usecase "Quản lý chiến dịch khuyến mãi" as UC_ManagePromotion
+}
+
+rectangle "Payment Service" {
+    usecase "Xử lý thanh toán" as UC_ProcessPayment
+    usecase "Tích hợp cổng thanh toán" as UC_GatewayIntegration
+}
+
+Customer --> UC_Login
+Customer --> UC_BrowseMenu
+Customer --> UC_AddToCart
+Customer --> UC_CreateOrder
+Customer --> UC_ApplyPromotion
+Customer --> UC_ProcessPayment
+
+Staff --> UC_Login
+Staff --> UC_ManageTables
+Staff --> UC_AddToCart
+Staff --> UC_CreateOrder
+Staff --> UC_ProcessPayment
+
+InvManager --> UC_Login
+InvManager --> UC_ManageInventory
+InvManager --> UC_StockMovement
+InvManager --> UC_LowStockAlert
+
+MktStaff --> UC_Login
+MktStaff --> UC_ManagePromotion
+
+Admin --> UC_Login
+Admin --> UC_ManageProfile
+
+UC_AddToCart ..> UC_BrowseMenu : <<include>>
+UC_CreateOrder ..> UC_AddToCart : <<include>>
+UC_ProcessPayment <.. UC_ApplyPromotion : <<extend>>
+UC_StockMovement ..> UC_ManageInventory : <<include>>
+
+@enduml
