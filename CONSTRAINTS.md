@@ -53,11 +53,13 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 
 ## 11. Frontend & Components
 - **Frontend Framework**: Sử dụng Vite React với Vite Plugin Pages để quản lý routing.
+- **Package Manager**: Bắt buộc sử dụng **pnpm** để quản lý dependencies (không dùng npm hoặc yarn).
 - **Component Library**: Sử dụng shadcn/ui.
 - **Component Rules**:
     - Không sử dụng `className` trực tiếp.
     - Sử dụng các style mặc định từ component.
     - Đóng gói logic vào các class/hooks để duy trì nguyên tắc OOP.
-    - Nếu component chưa tồn tại, bắt buộc cài đặt thông qua CLI của shadcn (`npx shadcn@latest add <component-name>`).
+    - Nếu component chưa tồn tại, bắt buộc cài đặt thông qua CLI của shadcn (`pnpm dlx shadcn@latest add <component-name>`).
+- **TypeScript Only**: Bắt buộc sử dụng TypeScript cho tất cả file frontend. Không được sử dụng file `.js` hoặc `.jsx` (chỉ `.ts` và `.tsx`). Tuy nhiên, các file configuration của công cụ (như `eslint.config.js`, `vitest.config.ts`) được phép sử dụng `.js` nếu công cụ không hỗ trợ `.ts`.
 - **Nginx**: Sử dụng Nginx để phục vụ frontend và làm reverse proxy cho các API service.
 - **Testing**: Mọi code frontend phải có unit test với yêu cầu coverage tối thiểu 80%.

@@ -219,5 +219,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# NodeJS
+**/node_modules
+services/frontend/coverage
+
 # Etc
 out
