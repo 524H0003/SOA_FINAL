@@ -1,16 +1,22 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./index.css";
-import App from "./App";
+import { StrictMode, Suspense } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, useRoutes } from 'react-router-dom'
+import routes from '~react-pages'
 
-const rootElement = document.getElementById("root");
-
-if (!rootElement) {
-  throw new Error("Root element was not found");
+function App() {
+  return (
+    <Suspense fallback={<p>Loading...</p>}>
+      {useRoutes(routes)}
+    </Suspense>
+  )
 }
 
-createRoot(rootElement).render(
+const app = createRoot(document.getElementById('root')!)
+
+app.render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
-);
+)
