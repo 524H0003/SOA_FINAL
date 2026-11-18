@@ -54,7 +54,6 @@ jobs:
       run:
         working-directory: ./services/${{ matrix.service }}
     env:
-      PYTHONPATH: ${{ github.workspace }}/services/${{ matrix.service }}:${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
       MYPYPATH: ${{ github.workspace }}/services/${{ matrix.service }}:${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
     steps:
       - uses: actions/checkout@v4
@@ -63,8 +62,12 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: services/**/pyproject.toml
-      - name: Install dependencies from manifests
-        run: pip install -e '..[dev]' -e '../test-utils[dev]'
+      - name: Create isolated service environment
+        run: |
+          python -m venv "$RUNNER_TEMP/service-venv"
+          echo "$RUNNER_TEMP/service-venv/bin" >> "$GITHUB_PATH"
+      - name: Install dependencies from service manifests
+        run: pip install -e ../shared -e ../test-utils -e '.[dev]'
       - name: Strict mypy
         run: mypy --config-file ../pyproject.toml app tests
       - name: Ruff lint
@@ -97,13 +100,16 @@ jobs:
         working-directory: ./services
     env:
       MYPYPATH: ${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
-      PYTHONPATH: ${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e '.[dev]' -e './test-utils[dev]'
+      - name: Create isolated shared environment
+        run: |
+          python -m venv "$RUNNER_TEMP/shared-venv"
+          echo "$RUNNER_TEMP/shared-venv/bin" >> "$GITHUB_PATH"
+      - run: pip install -e './shared[dev]' -e './test-utils[dev]'
       - name: Strict mypy
         run: mypy --config-file pyproject.toml shared test-utils/test_utils test-utils/tests
       - name: Ruff lint

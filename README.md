@@ -27,9 +27,15 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 SOA_FINAL/
 ├── CONSTRAINTS.md              # Tiêu chuẩn kỹ thuật bắt buộc
 ├── AGENTS.md                   # Hướng dẫn cho coding agents
-└── services/                   # pyproject.toml, Dockerfile, docker-compose.yml,
-    │                          # shared/, test-utils/, frontend/
+└── services/
+    ├── pyproject.toml         # Chỉ cấu hình quality chung; không pip install
+    ├── Dockerfile             # Cài runtime của service được chọn + shared
+    ├── docker-compose.yml
+    ├── shared/                # pyproject.toml riêng (soa-shared)
+    ├── test-utils/            # pyproject.toml riêng (chỉ dev/test)
+    ├── frontend/
     ├── user-auth-service/
+    │   ├── pyproject.toml     # Runtime dependencies + dev extra riêng
     │   ├── app/
     │   │   ├── main.py
     │   │   ├── schemas/        # Pydantic Request/Response tách biệt
@@ -106,11 +112,25 @@ def get_users(current_user = Depends(RequireBitmaskPermission(Permissions.USER_R
 
 ## 🧪 Cài đặt và kiểm tra backend
 
-Từ root repository, trong môi trường Python 3.11+ đã kích hoạt:
+Mỗi service, `shared/` và `test-utils/` có `pyproject.toml` độc lập.
+`services/pyproject.toml` chỉ cấu hình mypy/Ruff/pytest/coverage, **không cài đặt
+bằng pip**, không chứa metadata/build backend hay dependencies chung.
+
+Từ root repository, tạo môi trường riêng cho service được chọn (Python 3.11+):
 
 ```bash
-pip install -e 'services[dev]' -e 'services/test-utils[dev]'
+python3 -m venv .venvs/user-auth-service
+source .venvs/user-auth-service/bin/activate
+pip install -e services/shared -e services/test-utils -e 'services/user-auth-service[dev]'
 ```
+
+Thay `user-auth-service` bằng service cần làm việc; không cài nhiều package
+`app` vào cùng môi trường. Cài đồng thời các package local để pip giải quyết
+`soa-shared` và `soa-test-utils` từ repository thay vì tìm trên package index.
+Runtime chỉ cài shared + service, không dùng `[dev]` hay test-utils; Docker làm
+đúng cách này. Các service yêu cầu SQLAlchemy 2.1+ và `psycopg[binary]`,
+đúng driver mặc định của URL `postgresql://` hiện tại trong Compose.
+JWT/bcrypt chỉ thuộc user-auth; mimesis thuộc các service có seed helper sử dụng nó.
 
 Metadata, dependency và cấu hình công cụ Python chỉ được khai báo trong
 `pyproject.toml`; không duy trì requirements hay cấu hình Python rời.
@@ -123,8 +143,8 @@ chung sáu namespace `app` trong cùng một process:
 
 ```bash
 cd services/user-auth-service
-export PYTHONPATH="$PWD:$PWD/..:$PWD/../test-utils"
-export MYPYPATH="$PYTHONPATH"
+unset PYTHONPATH
+export MYPYPATH="$PWD:$PWD/..:$PWD/../test-utils"
 mypy --config-file ../pyproject.toml app tests
 ruff check --config ../pyproject.toml app tests
 ruff format --check --config ../pyproject.toml app tests
@@ -140,11 +160,13 @@ Mỗi service phải có cả marker `@pytest.mark.unit` và
 cho tổng line + branch coverage của **từng service**, không gộp báo cáo.
 Cấu hình trung tâm biến warning thành lỗi để phát hiện vấn đề sớm.
 
-Từ root, kiểm tra riêng shared và test utilities:
+Từ root, kiểm tra riêng shared và test utilities trong môi trường khác:
 
 ```bash
-export PYTHONPATH="$PWD/services:$PWD/services/test-utils"
-export MYPYPATH="$PYTHONPATH"
+python3 -m venv .venvs/shared
+source .venvs/shared/bin/activate
+pip install -e 'services/shared[dev]' -e 'services/test-utils[dev]'
+export MYPYPATH="$PWD/services:$PWD/services/test-utils"
 mypy --config-file services/pyproject.toml services/shared services/test-utils/test_utils services/test-utils/tests
 ruff check --config services/pyproject.toml services/shared services/test-utils
 ruff format --check --config services/pyproject.toml services/shared services/test-utils
