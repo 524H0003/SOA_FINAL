@@ -1,0 +1,35 @@
+@startuml promotion_service_use_cases
+title Use Case - Promotion Service
+
+actor "Nhân viên marketing" as Marketing
+actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
+
+rectangle "Promotion Service" {
+  usecase "Quản lý chương trình khuyến mãi" as ManageCampaign
+  usecase "Cấu hình điều kiện áp dụng" as ConfigureConditions
+  usecase "Quản lý mã giảm giá / Voucher" as ManageVoucher
+  usecase "Cấu hình hạn mức sử dụng" as ConfigureLimits
+  usecase "Kiểm tra điều kiện và tính giảm giá" as ValidatePromotion
+  usecase "Kiểm tra hiệu lực, phạm vi và giá trị đơn" as CheckConditions
+  usecase "Kiểm tra hạn mức toàn cục / Khách hàng" as CheckLimits
+  usecase "Giữ lượt sử dụng voucher" as ReserveVoucher
+  usecase "Ghi nhận sử dụng voucher đã thanh toán" as ConsumeVoucher
+  usecase "Hoàn lượt giữ voucher" as ReleaseVoucher
+  usecase "Xem báo cáo sử dụng khuyến mãi" as PromotionReport
+}
+
+Marketing --> ManageCampaign
+Marketing --> ManageVoucher
+Marketing --> PromotionReport
+Cart --> ValidatePromotion
+Cart --> ReserveVoucher
+Cart --> ReleaseVoucher
+Broker --> ConsumeVoucher : PaymentSucceeded
+Broker --> ReleaseVoucher : PaymentFailed / OrderCancelled
+ManageCampaign ..> ConfigureConditions : <<include>>
+ManageVoucher ..> ConfigureLimits : <<include>>
+ValidatePromotion ..> CheckConditions : <<include>>
+ValidatePromotion ..> CheckLimits : <<include>>
+ReserveVoucher ..> ValidatePromotion : <<include>>
+@enduml

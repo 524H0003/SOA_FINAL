@@ -1,0 +1,43 @@
+@startuml user_service_use_cases
+title Use Case - User Service
+
+actor "Khách hàng" as Customer
+actor "Phục vụ / Thu ngân" as Staff
+actor "Quản lý kho" as InventoryManager
+actor "Nhân viên marketing" as Marketing
+actor "Quản trị IT" as IT
+
+rectangle "User Service" {
+  usecase "Đăng ký tài khoản" as Register
+  usecase "Đăng nhập" as Login
+  usecase "Kiểm tra thông tin đăng nhập" as VerifyCredentials
+  usecase "Cấp phiên / Token" as IssueToken
+  usecase "Đăng xuất" as Logout
+  usecase "Thu hồi phiên / Token" as RevokeToken
+  usecase "Quản lý hồ sơ cá nhân" as Profile
+  usecase "Quản lý người dùng" as ManageUsers
+  usecase "Quản lý vai trò và quyền" as ManageRoles
+}
+
+Customer --> Register
+Customer --> Login
+Customer --> Logout
+Customer --> Profile
+Staff --> Login
+Staff --> Logout
+Staff --> Profile
+InventoryManager --> Login
+InventoryManager --> Logout
+InventoryManager --> Profile
+Marketing --> Login
+Marketing --> Logout
+Marketing --> Profile
+IT --> Login
+IT --> Logout
+IT --> Profile
+IT --> ManageUsers
+IT --> ManageRoles
+Login ..> VerifyCredentials : <<include>>
+Login ..> IssueToken : <<include>>
+Logout ..> RevokeToken : <<include>>
+@enduml

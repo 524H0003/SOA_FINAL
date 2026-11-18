@@ -1,0 +1,35 @@
+@startuml restaurant_service_use_cases
+title Use Case - Restaurant Service
+
+actor "Khách hàng" as Customer
+actor "Phục vụ / Thu ngân" as Staff
+actor "Quản trị IT" as IT
+actor "Cart Service\n(REST/gRPC)" as Cart
+
+rectangle "Restaurant Service" {
+  usecase "Xem thực đơn và giá món" as BrowseMenu
+  usecase "Quản lý chi nhánh nhà hàng" as ManageBranches
+  usecase "Quản lý bàn và phiên phục vụ" as ManageTables
+  usecase "Mở phiên phục vụ bàn" as OpenSession
+  usecase "Đóng phiên phục vụ bàn" as CloseSession
+  usecase "Quản lý món, danh mục và giá" as ManageMenu
+  usecase "Cập nhật trạng thái bán món" as UpdateAvailability
+  usecase "Tra cứu món, giá và bàn cho checkout" as LookupMenu
+  usecase "Kiểm tra món còn được bán" as CheckAvailability
+  usecase "Kiểm tra phiên bàn hợp lệ" as CheckTableSession
+}
+
+Customer --> BrowseMenu
+Staff --> BrowseMenu
+Staff --> ManageTables
+Staff --> OpenSession
+Staff --> CloseSession
+IT --> ManageBranches
+IT --> ManageMenu
+IT --> UpdateAvailability
+Cart --> LookupMenu
+OpenSession ..> CheckTableSession : <<include>>
+CloseSession ..> CheckTableSession : <<include>>
+LookupMenu ..> CheckAvailability : <<include>>
+LookupMenu ..> CheckTableSession : <<include>>
+@enduml

@@ -1,0 +1,47 @@
+@startuml inventory_service_use_cases
+title Use Case - Inventory Service
+
+actor "Quản lý kho" as InventoryManager
+actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
+
+rectangle "Inventory Service" {
+  usecase "Quản lý kho và nguyên liệu" as ManageIngredients
+  usecase "Quản lý định lượng nguyên liệu theo món" as ManageRecipes
+  usecase "Nhập kho" as ReceiveStock
+  usecase "Ghi nhận lô và nguồn gốc nguyên liệu" as RecordSource
+  usecase "Xuất kho" as IssueStock
+  usecase "Kiểm kê tồn kho" as Stocktake
+  usecase "Điều chỉnh chênh lệch tồn" as AdjustStock
+  usecase "Xem tồn kho và cảnh báo" as ViewStock
+  usecase "Kiểm tra và giữ nguyên liệu" as ReserveStock
+  usecase "Kiểm tra tồn khả dụng" as CheckStock
+  usecase "Giải phóng nguyên liệu giữ chỗ" as ReleaseStock
+  usecase "Xác nhận giữ chỗ chờ thanh toán" as ConfirmReservation
+  usecase "Trừ kho từ giữ chỗ đã thanh toán" as DeductStock
+  usecase "Đánh giá ngưỡng cảnh báo" as CheckThreshold
+  usecase "Phát cảnh báo tồn kho thấp" as LowStock
+}
+
+InventoryManager --> ManageIngredients
+InventoryManager --> ManageRecipes
+InventoryManager --> ReceiveStock
+InventoryManager --> IssueStock
+InventoryManager --> Stocktake
+InventoryManager --> AdjustStock
+InventoryManager --> ViewStock
+Cart --> ReserveStock
+Cart --> ReleaseStock
+Cart --> ConfirmReservation
+Broker --> DeductStock : PaymentSucceeded
+Broker --> ReleaseStock : PaymentFailed / OrderCancelled
+ReceiveStock ..> RecordSource : <<include>>
+ReserveStock ..> CheckStock : <<include>>
+IssueStock ..> CheckStock : <<include>>
+AdjustStock ..> Stocktake : <<extend>>\n[có chênh lệch được duyệt]
+ReceiveStock ..> CheckThreshold : <<include>>
+IssueStock ..> CheckThreshold : <<include>>
+AdjustStock ..> CheckThreshold : <<include>>
+DeductStock ..> CheckThreshold : <<include>>
+LowStock ..> CheckThreshold : <<extend>>\n[tồn khả dụng dưới ngưỡng]
+@enduml

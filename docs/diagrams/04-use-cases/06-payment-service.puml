@@ -1,0 +1,48 @@
+@startuml payment_service_use_cases
+title Use Case - Payment Service
+
+actor "Khách hàng" as Customer
+actor "Phục vụ / Thu ngân" as Staff
+actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Cổng thanh toán" as Gateway
+actor "Message Broker" as Broker
+
+rectangle "Payment Service" {
+  usecase "Thanh toán đơn hàng" as Pay
+  usecase "Áp dụng khuyến mãi khi thanh toán" as ApplyPromotion
+  usecase "Yêu cầu Cart áp mã qua API" as RequestPromotion
+  usecase "Xác minh đơn và số tiền qua Cart API" as VerifyOrder
+  usecase "Xử lý giao dịch và xác nhận kết quả" as ProcessPayment
+  usecase "Thanh toán trực tuyến" as OnlinePayment
+  usecase "Ghi nhận thanh toán tiền mặt" as CashPayment
+  usecase "Xác minh callback / Đối soát kết quả" as VerifyResult
+  usecase "Phát kết quả thanh toán qua Message Broker" as PublishResult
+  usecase "Tra cứu giao dịch / Biên nhận" as PaymentHistory
+  usecase "Hoàn tiền" as Refund
+  usecase "Kiểm tra giao dịch và hạn mức hoàn" as ValidateRefund
+}
+
+Customer --> Pay
+Customer --> OnlinePayment
+Customer --> PaymentHistory
+Staff --> Pay
+Staff --> OnlinePayment
+Staff --> CashPayment
+Staff --> PaymentHistory
+Staff --> Refund
+Cart --> VerifyOrder
+Cart --> RequestPromotion
+Gateway --> OnlinePayment
+Gateway --> VerifyResult
+Gateway --> Refund
+Broker --> PublishResult
+Pay ..> VerifyOrder : <<include>>
+Pay ..> ProcessPayment : <<include>>
+ApplyPromotion ..> Pay : <<extend>>\n[có mã, trước khi chốt số tiền]
+ApplyPromotion ..> RequestPromotion : <<include>>
+OnlinePayment -|> ProcessPayment
+CashPayment -|> ProcessPayment
+OnlinePayment ..> VerifyResult : <<include>>
+ProcessPayment ..> PublishResult : <<include>>
+Refund ..> ValidateRefund : <<include>>
+@enduml

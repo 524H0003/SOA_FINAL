@@ -1,0 +1,117 @@
+@startuml restaurant_system_use_cases
+title Use Case - Hệ thống quản lý nhà hàng
+
+actor "Khách hàng\n(Customer)" as Customer
+actor "Phục vụ / Thu ngân\n(Staff)" as Staff
+actor "Quản lý kho\n(Inventory Manager)" as InventoryManager
+actor "Nhân viên marketing" as Marketing
+actor "Quản trị IT" as IT
+actor "Cổng thanh toán" as Gateway
+
+rectangle "User Service" {
+  usecase "Đăng ký tài khoản" as Register
+  usecase "Đăng nhập / Đăng xuất" as Login
+  usecase "Quản lý hồ sơ cá nhân" as Profile
+  usecase "Quản lý người dùng" as ManageUsers
+  usecase "Quản lý vai trò và quyền" as ManageRoles
+}
+
+rectangle "Restaurant Service" {
+  usecase "Xem thực đơn và giá món" as BrowseMenu
+  usecase "Quản lý chi nhánh nhà hàng" as ManageBranches
+  usecase "Quản lý bàn và phiên phục vụ" as ManageTables
+  usecase "Quản lý món, danh mục và giá" as ManageMenu
+  usecase "Tra cứu món, giá và bàn\ncho checkout" as LookupMenu
+}
+
+rectangle "Inventory Service" {
+  usecase "Quản lý kho và nguyên liệu" as ManageIngredients
+  usecase "Nhập kho và ghi nhận nguồn gốc" as ReceiveStock
+  usecase "Xuất kho / Điều chỉnh / Kiểm kê" as AdjustStock
+  usecase "Xem tồn kho và cảnh báo" as ViewStock
+  usecase "Kiểm tra và giữ nguyên liệu" as ReserveStock
+  usecase "Giải phóng nguyên liệu giữ chỗ" as ReleaseStock
+  usecase "Trừ kho từ giữ chỗ đã thanh toán" as DeductStock
+  usecase "Đánh giá ngưỡng cảnh báo" as CheckThreshold
+}
+
+rectangle "Cart Service" {
+  usecase "Quản lý giỏ hàng khách / bàn" as ManageCart
+  usecase "Thêm / Sửa / Xóa món" as EditCart
+  usecase "Checkout và tạo đơn chờ thanh toán" as Checkout
+  usecase "Theo dõi đơn hàng" as TrackOrder
+  usecase "Hủy đơn chưa thanh toán" as CancelOrder
+}
+
+rectangle "Promotion Service" {
+  usecase "Quản lý chương trình khuyến mãi" as ManageCampaign
+  usecase "Quản lý mã giảm giá / Voucher" as ManageVoucher
+  usecase "Kiểm tra điều kiện và tính giảm giá" as ValidatePromotion
+  usecase "Giữ lượt sử dụng voucher" as ReserveVoucher
+  usecase "Ghi nhận sử dụng / Hoàn lượt giữ" as SettleVoucher
+  usecase "Xem báo cáo sử dụng khuyến mãi" as PromotionReport
+}
+
+rectangle "Payment Service" {
+  usecase "Thanh toán đơn hàng" as Pay
+  usecase "Áp dụng khuyến mãi khi thanh toán" as ApplyPromotion
+  usecase "Xác minh đơn và số tiền qua Cart API" as VerifyOrder
+  usecase "Xử lý giao dịch và xác nhận kết quả" as ProcessPayment
+  usecase "Tra cứu giao dịch / Biên nhận" as PaymentHistory
+  usecase "Hoàn tiền" as Refund
+}
+
+Customer --> Register
+Customer --> Login
+Customer --> Profile
+Customer --> BrowseMenu
+Customer --> ManageCart
+Customer --> Checkout
+Customer --> TrackOrder
+Customer --> CancelOrder
+Customer --> Pay
+Customer --> PaymentHistory
+Staff --> Login
+Staff --> Profile
+Staff --> BrowseMenu
+Staff --> ManageTables
+Staff --> ManageCart
+Staff --> Checkout
+Staff --> TrackOrder
+Staff --> CancelOrder
+Staff --> Pay
+Staff --> PaymentHistory
+Staff --> Refund
+InventoryManager --> Login
+InventoryManager --> Profile
+InventoryManager --> ManageIngredients
+InventoryManager --> ReceiveStock
+InventoryManager --> AdjustStock
+InventoryManager --> ViewStock
+Marketing --> Login
+Marketing --> Profile
+Marketing --> ManageCampaign
+Marketing --> ManageVoucher
+Marketing --> PromotionReport
+IT --> Login
+IT --> Profile
+IT --> ManageUsers
+IT --> ManageRoles
+IT --> ManageBranches
+IT --> ManageMenu
+Gateway --> ProcessPayment
+Gateway --> Refund
+
+ManageCart ..> EditCart : <<include>>
+Checkout ..> LookupMenu : <<include>>
+Checkout ..> ReserveStock : <<include>>
+CancelOrder ..> ReleaseStock : <<include>>
+Pay ..> VerifyOrder : <<include>>
+Pay ..> ProcessPayment : <<include>>
+ApplyPromotion ..> Pay : <<extend>>\n[có mã, trước khi chốt số tiền]
+ApplyPromotion ..> ValidatePromotion : <<include>>
+ApplyPromotion ..> ReserveVoucher : <<include>>
+ReceiveStock ..> CheckThreshold : <<include>>
+AdjustStock ..> CheckThreshold : <<include>>
+DeductStock ..> CheckThreshold : <<include>>
+@enduml
