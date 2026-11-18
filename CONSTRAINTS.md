@@ -51,7 +51,14 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 ## 10. File Structure
 - Không được tạo file `__init__.py` trong bất kỳ thư mục nào của dự án.
 
-## 11. Frontend & Components
+## 11. Shared Test Utilities
+- Các tiện ích kiểm thử dùng chung giữa nhiều service phải đặt trong `services/test-utils/`, ngang cấp với `services/shared/`; không đặt trong `services/shared/`.
+- `services/test-utils/` chỉ phục vụ môi trường phát triển/kiểm thử, không được trở thành dependency runtime của service production.
+- Trước khi thêm helper/fixture dùng chung, kiểm tra và tái sử dụng tiện ích hiện có để tránh lặp code.
+- Test utilities phải có type hints đầy đủ, không tạo `__init__.py`, và chỉ phụ thuộc vào công cụ kiểm thử hoặc thư viện dùng trong test.
+- Mỗi service vẫn sở hữu test cases đặc thù cho API/domain của mình; chỉ fixture và helper tổng quát mới chuyển vào thư mục dùng chung.
+
+## 12. Frontend & Components
 - **Frontend Framework**: Sử dụng Vite React với Vite Plugin Pages để quản lý routing.
 - **Package Manager**: Bắt buộc sử dụng **pnpm** để quản lý dependencies (không dùng npm hoặc yarn).
 - **Component Library**: Sử dụng shadcn/ui.

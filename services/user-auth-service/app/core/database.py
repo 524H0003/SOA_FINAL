@@ -29,6 +29,9 @@ def get_db():
 
 def init_db():
     """Initialize database tables."""
+    from app.models.address import Address
     from app.models.user import User
 
+    # Keep model imports local while ensuring both user tables are registered.
+    _ = (Address, User)
     Base.metadata.create_all(bind=engine)

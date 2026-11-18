@@ -1,11 +1,11 @@
 """Database CRUD operations for User & Auth service."""
 
-from datetime import date
 from typing import Optional
 from sqlalchemy.orm import Session
 from app.models.user import User
 from app.schemas.users import CreateUserRequest, LoginRequest
 from app.services.SecurityService import SecurityService
+
 
 class UserService:
     def __init__(self, db: Session):
@@ -19,13 +19,18 @@ class UserService:
         """Retrieve user by email."""
         return self.db.query(User).filter(User.email == email).first()
 
-    def get_by_username(self, username: str) -> Optional[User]:
-        """Retrieve user by username."""
-        return self.db.query(User).filter(User.username == username).first()
+    def get_by_phone(self, phone: str) -> Optional[User]:
+        """Retrieve user by phone."""
+        return self.db.query(User).filter(User.phone == phone).first()
 
     def authenticate_user(self, input: LoginRequest) -> Optional[User]:
-        """Authenticates user with username/email and password."""
-        user = self.get_by_username(input.username)
+        """Authenticates user with email/phone and password."""
+        user = None
+        if input.email:
+            user = self.get_by_email(input.email)
+        elif input.phone:
+            user = self.get_by_phone(input.phone)
+
         if not user:
             return None
         if not SecurityService.verify_password(input.password, user.password_hash):
@@ -36,19 +41,18 @@ class UserService:
         """Create a new user with hashed password."""
         hashed_pwd = SecurityService.hash_password(data.password)
         user = User(
-            username=data.username,
             email=data.email,
+            phone=data.phone,
             password_hash=hashed_pwd,
             name=data.name,
-            phone=data.phone,
             date_of_birth=data.date_of_birth,
-            address=data.address,
-            citizen_id=data.citizen_id,
+            permissions_bitmask=0,  # Default no permissions
         )
         self.db.add(user)
         self.db.commit()
         self.db.refresh(user)
         return user
+
 
 def get_user_service(db: Session) -> UserService:
     """Dependency to get UserService instance."""

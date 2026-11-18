@@ -4,29 +4,26 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import Column, DateTime, String
-from sqlalchemy.orm import declared_attr
+from sqlalchemy import DateTime, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class BaseEntity:
     """Mixin providing UUIDv4 identity and UTC audit timestamps."""
 
-    @declared_attr
-    def id(cls) -> Any:
-        """Generate a UUIDv4 string primary key for each entity."""
-        return Column(
-            String(36),
-            primary_key=True,
-            index=True,
-            default=lambda: str(uuid4()),
-        )
+    id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        index=True,
+        default=lambda: str(uuid4()),
+    )
 
-    created_at = Column(
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
-    updated_at = Column(
+    updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(timezone.utc),

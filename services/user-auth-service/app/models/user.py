@@ -12,9 +12,9 @@ class User(Base, BaseEntity):
     __tablename__ = "users"
 
     email = Column(String(100), unique=True, index=True, nullable=False)
+    phone = Column(String(20), unique=True, index=True, nullable=True)
     password_hash = Column(String(255), nullable=False)
     name = Column(String(100), nullable=True)
-    phone = Column(String(20), nullable=True)
     date_of_birth = Column(Date, nullable=True)
     permissions_bitmask = Column(Integer, default=0, nullable=False)
 

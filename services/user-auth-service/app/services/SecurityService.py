@@ -3,10 +3,8 @@
 import jwt
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
-from passlib.context import CryptContext
+from bcrypt import checkpw, gensalt, hashpw
 from app.core.config import settings
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 class SecurityService:
     """Service providing security-related operations."""
@@ -14,12 +12,14 @@ class SecurityService:
     @staticmethod
     def hash_password(password: str) -> str:
         """Hash a password using bcrypt."""
-        return pwd_context.hash(password)
+        password_bytes = password.encode()
+        salt = gensalt()
+        return hashpw(password_bytes, salt).decode()
 
     @staticmethod
     def verify_password(plain_password: str, hashed_password: str) -> bool:
         """Verify a password against its hash."""
-        return pwd_context.verify(plain_password, hashed_password)
+        return checkpw(plain_password.encode(), hashed_password.encode())
 
     @staticmethod
     def create_access_token(
@@ -41,3 +41,16 @@ class SecurityService:
             algorithm=settings.ALGORITHM,
         )
         return encoded_jwt
+
+    @staticmethod
+    def decode_access_token(token: str) -> Dict[str, Any]:
+        """Decode and validate a JWT access token."""
+        try:
+            payload = jwt.decode(
+                token,
+                settings.SECRET_KEY,
+                algorithms=[settings.ALGORITHM]
+            )
+            return payload
+        except jwt.PyJWTError:
+            return None
