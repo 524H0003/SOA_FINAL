@@ -1,0 +1,45 @@
+@startuml uc_036_apply_promo
+title Activity - UC-036: Áp dụng mã khuyến mãi
+
+|Khách hàng / Nhân viên phục vụ (ACT-01, ACT-02)|
+start
+:Nhập mã voucher tại checkout (UC-014);
+
+|Cart Service|
+:Gọi Promotion API (mã, orderId, khách hàng, chi nhánh, lines, total, idempotency_key);
+
+|Promotion Service|
+:Kiểm tra idempotency_key đã xử lý?;
+if (Đã xử lý?) then (Có)
+  :Trả kết quả giữ lượt đã lưu;
+  stop
+else (Chưa)
+  :Đọc voucher, chiến dịch từ database riêng;
+  :Kiểm tra: hiệu lực thời gian, trạng thái ACTIVE;
+  :Kiểm tra: phạm vi chi nhánh, món áp dụng, giá trị đơn tối thiểu;
+  :Kiểm tra: điều kiện khách hàng (nhóm, lần đầu, v.v.);
+  if (Thỏa điều kiện?) then (Có)
+    :Trong giao dịch database riêng;
+    fork
+      :Kiểm tra hạn mức toàn cục và hạn mức khách hàng;
+    fork again
+      :Tạo hold lượt voucher nguyên tử (discountReservationId, orderId, qty=1, expires_at, status=HELD);
+    end fork
+    if (Còn lượt và tạo hold thành công?) then (Có)
+      :Tính mức giảm (không vượt giá trị đủ điều kiện, làm tròn TBD);
+      :Trả discountReservationId, mức giảm, expires_at;
+    else (Hết lượt)
+      :Trả lỗi hết lượt sử dụng;
+      stop
+    endif
+  else (Không thỏa)
+    :Trả mã không hợp lệ và lý do cụ thể;
+    stop
+  endif
+endif
+
+|Cart Service|
+:Nhận kết quả, lưu discountReservationId, mức giảm;
+:Cập nhật quote (UC-014);
+stop
+@enduml

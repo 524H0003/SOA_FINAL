@@ -1,0 +1,36 @@
+@startuml uc_009_manage_menu
+title Activity - UC-009: Quản lý thực đơn và trạng thái bán
+
+|Quản lý nhà hàng (ACT-04)|
+start
+:Gửi yêu cầu quản lý thực đơn kèm phiên;
+
+|Restaurant Service|
+:Xác thực phiên và quyền RESTAURANT_MAN;
+if (Có quyền?) then (Có)
+  :Xử lý theo hành động;
+fork
+    :Xem danh sách món (lọc theo chi nhánh, danh mục, trạng thái);
+fork again
+    :Tạo món mới (tên, mô tả, giá, danh mục, hình ảnh, chi nhánh áp dụng);
+fork again
+    :Cập nhật thông tin món (giá, mô tả, hình ảnh);
+fork again
+    :Thay đổi trạng thái bán (Đang bán / Ngừng bán / Hết hàng tạm);
+fork again
+    :Quản lý danh mục món;
+fork again
+    :Cấu hình biến thể / topping cho món;
+end fork
+  :Trả kết quả;
+else (Không)
+  :Trả lỗi 403;
+  |Quản lý nhà hàng|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý nhà hàng|
+:Nhận kết quả;
+stop
+@enduml

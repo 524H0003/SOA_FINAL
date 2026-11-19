@@ -1,0 +1,33 @@
+@startuml uc_013_prepare_cart
+title Activity - UC-013: Chuẩn bị giỏ hàng
+
+|Khách hàng / Nhân viên phục vụ (ACT-01, ACT-02)|
+start
+:Thêm / sửa / xóa món trong giỏ;
+
+|Cart Service|
+:Xác thực quyền sở hữu giỏ / phiên bàn;
+:Kiểm tra giỏ chưa khóa thanh toán;
+if (Hợp lệ?) then (Có)
+  :Đọc món, giá từ Restaurant Service (UC-007);
+  :Kiểm tra món còn bán, số lượng hợp lệ;
+  if (Món hợp lệ?) then (Có)
+    :Lưu dòng giỏ, tính tổng tạm tính;
+    :Trả giỏ hiện tại với tổng tạm;
+  else (Không)
+    :Trả lỗi món không hợp lệ / hết hàng;
+    |Khách hàng / Nhân viên phục vụ|
+    :Nhận lỗi, chỉnh sửa giỏ;
+    stop
+  endif
+else (Không)
+  :Trả lỗi (giỏ đã khóa, không có quyền);
+  |Khách hàng / Nhân viên phục vụ|
+  :Nhận lỗi;
+  stop
+endif
+
+|Khách hàng / Nhân viên phục vụ|
+:Xem giỏ, tiếp tục chỉnh sửa hoặc checkout (UC-014);
+stop
+@enduml

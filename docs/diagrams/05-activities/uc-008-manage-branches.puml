@@ -1,0 +1,34 @@
+@startuml uc_008_manage_branches
+title Activity - UC-008: Quản lý chi nhánh
+
+|Quản lý nhà hàng (ACT-04)|
+start
+:Gửi yêu cầu quản lý chi nhánh kèm phiên;
+
+|Restaurant Service|
+:Xác thực phiên và quyền RESTAURANT_MAN;
+if (Có quyền?) then (Có)
+  :Xử lý theo hành động;
+fork
+    :Xem danh sách chi nhánh;
+fork again
+    :Tạo chi nhánh mới (tên, địa chỉ, giờ mở/đóng, khu vực);
+fork again
+    :Cập nhật thông tin chi nhánh;
+fork again
+    :Mở / đóng chi nhánh (trạng thái hoạt động);
+fork again
+    :Cấu hình khu vực phục vụ / bàn;
+end fork
+  :Trả kết quả;
+else (Không)
+  :Trả lỗi 403;
+  |Quản lý nhà hàng|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý nhà hàng|
+:Nhận kết quả;
+stop
+@enduml

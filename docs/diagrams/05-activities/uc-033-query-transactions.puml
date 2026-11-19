@@ -1,0 +1,29 @@
+@startuml uc_033_query_transactions
+title Activity - UC-033: Tra cứu giao dịch và biên nhận
+
+|Khách hàng / Thu ngân / Quản trị (ACT-01, ACT-06, ACT-03)|
+start
+:Gửi yêu cầu tra cứu (orderId, transactionId, khoảng thời gian, trạng thái);
+
+|Payment Service|
+:Xác thực phiên và quyền;
+if (Có quyền tra cứu?) then (Có)
+  :Đọc giao dịch, biên nhận từ database riêng;
+  :Trả danh sách / chi tiết giao dịch (trạng thái, amount, method, thời gian, biên nhận);
+else (Không)
+  :Trả lỗi 403;
+  |Khách hàng / Thu ngân / Quản trị|
+  :Nhận lỗi;
+  stop
+endif
+
+|Khách hàng / Thu ngân / Quản trị|
+:Nhận kết quả;
+if (Cần in / gửi lại biên nhận?) then (Có)
+  :Yêu cầu tạo lại biên nhận;
+  |Payment Service|
+  :Tạo lại biên nhận từ dữ liệu giao dịch;
+  :Trả biên nhận;
+endif
+stop
+@enduml

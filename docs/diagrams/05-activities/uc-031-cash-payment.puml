@@ -1,0 +1,39 @@
+@startuml uc_031_cash_payment
+title Activity - UC-031: Ghi nhận thanh toán tiền mặt
+
+|Thu ngân (ACT-06)|
+start
+:Chọn thanh toán tiền mặt cho đơn;
+:Nhập số tiền khách đưa, xác nhận đã nhận đủ;
+
+|Payment Service|
+:Xác thực phiên và quyền CASHIER;
+:Kiểm tra đơn PAYMENT_IN_PROGRESS, quote version khớp;
+if (Hợp lệ?) then (Có)
+  :Kiểm tra số tiền khớp tổng phải trả (cho phép thừa, tính tiền thối);
+  if (Số tiền hợp lệ?) then (Có)
+    :Trong giao dịch database riêng;
+    fork
+      :Lưu SUCCEEDED, ghi nhận tiền mặt, tiền thối;
+    fork again
+      :Ghi outbox PaymentSucceeded;
+    end fork
+    :Phát outbox qua Message Broker;
+    :Trả biên nhận tiền mặt;
+  else (Số tiền không khớp)
+    :Trả lỗi, yêu cầu nhập lại;
+    |Thu ngân|
+    :Nhập lại số tiền;
+    stop
+  endif
+else (Không)
+  :Trả lỗi (đơn không sẵn sàng, version sai, không có quyền);
+  |Thu ngân|
+  :Nhận lỗi;
+  stop
+endif
+
+|Thu ngân|
+:In / gửi biên nhận cho khách;
+stop
+@enduml

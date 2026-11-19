@@ -1,0 +1,70 @@
+@startuml uc_034_refund
+title Activity - UC-034: Hoàn tiền giao dịch
+
+|Quản trị / Thu ngân có quyền (ACT-03, ACT-06)|
+start
+:Gửi yêu cầu hoàn tiền (transactionId, orderId, số tiền, lý do, chứng từ);
+
+|Payment Service|
+:Xác thực phiên và quyền REFUND;
+:Tra cứu giao dịch gốc (phải SUCCEEDED, chưa hoàn toàn refund);
+if (Giao dịch đủ điều kiện?) then (Có)
+  :Kiểm tra số tiền refund <= số tiền chưa refund của giao dịch;
+  if (Hợp lệ?) then (Có)
+    :Trong giao dịch database riêng;
+    fork
+      :Tạo refund record (PENDING, link giao dịch gốc);
+    fork again
+      :Ghi outbox RefundInitiated;
+    end fork
+    :Phát outbox;
+  else (Số tiền vượt quá)
+    :Trả lỗi;
+    |Quản trị / Thu ngân|
+    :Nhận lỗi;
+    stop
+  endif
+else (Không đủ điều kiện)
+  :Trả lỗi (giao dịch không thành công, đã hoàn toàn refund);
+  |Quản trị / Thu ngân|
+  :Nhận lỗi;
+  stop
+endif
+
+|Payment Service|
+:Xử lý refund qua cổng thanh toán gốc hoặc quy trình nội bộ;
+if (Refund thành công?) then (Có)
+  :Trong giao dịch database riêng;
+  fork
+    :Cập nhật refund SUCCEEDED, ghi nhận số tiền đã refund;
+  fork again
+    :Ghi outbox RefundSucceeded;
+  end fork
+  :Phát outbox;
+else (Thất bại)
+  :Cập nhật refund FAILED, ghi lý do;
+  :Ghi outbox RefundFailed;
+  :Phát outbox;
+endif
+
+|Inventory Service|
+:Nhận RefundSucceeded (nếu hoàn tiền kèm trả hàng):
+  :Kiểm tra eventId;
+  :Nếu có trả hàng vật lý: tăng tồn, ghi ledger INBOUND;
+  :Ack sự kiện;
+
+|Promotion Service|
+:Nhận RefundSucceeded:
+  :Kiểm tra eventId;
+  :Nếu voucher dùng cho đơn này: hoàn lượt voucher (tùy chính sách OI-011);
+  :Ack sự kiện;
+
+|Cart Service|
+:Nhận RefundSucceeded:
+  :Cập nhật đơn REFUNDED (hoặc PARTIAL_REFUNDED);
+  :Ack sự kiện;
+
+|Quản trị / Thu ngân|
+:Nhận kết quả hoàn tiền;
+stop
+@enduml

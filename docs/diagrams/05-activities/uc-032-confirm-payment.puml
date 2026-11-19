@@ -1,0 +1,50 @@
+@startuml uc_032_confirm_payment
+title Activity - UC-032: Xác nhận kết quả thanh toán
+
+|Hệ thống / Quản trị (ACT-10, ACT-03)|
+start
+:Nhận sự kiện PaymentSucceeded / PaymentFailed từ Message Broker;
+
+|Inventory Service|
+:Nhận PaymentSucceeded:
+  :Kiểm tra eventId đã xử lý (dedup);
+  :Trong giao dịch database riêng;
+fork
+    :Trừ tồn thực tế từ hold, chuyển hold CONSUMED;
+fork again
+    :Ghi outbox StockDeducted, LowStockDetected nếu cần;
+end fork
+  :Phát sự kiện, ack sau commit;
+
+:Nhận PaymentFailed:
+  :Kiểm tra eventId đã xử lý;
+  :Trong giao dịch database riêng: release hold chưa tiêu thụ;
+  :Ack sự kiện;
+
+|Promotion Service|
+:Nhận PaymentSucceeded:
+  :Kiểm tra eventId, tra cứu hold voucher theo orderId;
+  :Trong giao dịch database riêng: chuyển hold USED, ghi lịch sử;
+  :Ack sự kiện;
+
+:Nhận PaymentFailed:
+  :Kiểm tra eventId, tra cứu hold voucher;
+  :Trong giao dịch database riêng: release hold voucher;
+  :Ack sự kiện;
+
+|Cart Service|
+:Nhận PaymentSucceeded và StockDeducted (thứ tự bất kỳ):
+  :Khử trùng eventId;
+  :Lưu độc lập trạng thái payment và stock;
+  :Khi có cả hai: lưu đơn CONFIRMED;
+  :Trả trạng thái cho truy vấn (UC-017);
+
+:Nhận PaymentFailed:
+  :Khử trùng eventId;
+  :Lưu đơn PAYMENT_FAILED;
+  :Trả trạng thái;
+
+|Hệ thống / Quản trị|
+:Quy trình xác nhận hoàn tất;
+stop
+@enduml

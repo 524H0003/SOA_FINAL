@@ -1,0 +1,26 @@
+@startuml uc_011_open_table_session
+title Activity - UC-011: Mở phiên phục vụ bàn
+
+|Nhân viên phục vụ (ACT-05)|
+start
+:Chọn bàn trống và mở phiên phục vụ;
+
+|Restaurant Service|
+:Xác thực phiên và quyền;
+:Kiểm tra bàn thuộc chi nhánh và đang Trống;
+if (Bàn hợp lệ?) then (Có)
+  :Tạo phiên phục vụ mới (session_id, bàn, nhân viên, thời gian mở);
+  :Cập nhật trạng thái bàn thành Đang phục vụ;
+  :Trả session_id và thông tin phiên;
+else (Không)
+  :Trả lỗi (bàn không trống, sai chi nhánh, v.v.);
+  |Nhân viên phục vụ|
+  :Nhận lỗi;
+  stop
+endif
+
+|Nhân viên phục vụ|
+:Nhận session_id;
+:Bắt đầu nhận đơn cho bàn (UC-013);
+stop
+@enduml

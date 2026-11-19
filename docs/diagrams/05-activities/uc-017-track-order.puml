@@ -1,0 +1,21 @@
+@startuml uc_017_track_order
+title Activity - UC-017: Theo dõi đơn hàng
+
+|Khách hàng / Nhân viên (ACT-01, ACT-02, ACT-05, ACT-06)|
+start
+:Yêu cầu tra cứu trạng thái đơn (order_id hoặc mã tra cứu);
+
+|Cart Service|
+:Xác thực quyền truy cập đơn;
+:Đọc trạng thái đơn từ database riêng;
+:Trả trạng thái đơn, timeline, quote, payment, hold;
+
+|Khách hàng / Nhân viên|
+:Nhận thông tin trạng thái;
+if (Cần chi tiết thanh toán?) then (Có)
+  :Yêu cầu Payment Service tra cứu giao dịch (UC-033);
+else (Cần chi tiết kho?)
+  :Yêu cầu Inventory Service tra cứu hold/xuất (UC-026);
+endif
+stop
+@enduml

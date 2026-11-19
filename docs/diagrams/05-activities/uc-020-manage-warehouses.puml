@@ -1,0 +1,34 @@
+@startuml uc_020_manage_warehouses
+title Activity - UC-020: Quản lý kho lưu trữ
+
+|Quản lý kho (ACT-03)|
+start
+:Gửi yêu cầu quản lý kho kèm phiên;
+
+|Inventory Service|
+:Xác thực phiên và quyền INVENTORY_MAN;
+if (Có quyền?) then (Có)
+  :Xử lý theo hành động;
+fork
+    :Xem danh sách kho (chi nhánh, loại kho);
+fork again
+    :Tạo kho mới (tên, chi nhánh, loại, địa chỉ);
+fork again
+    :Cập nhật thông tin kho;
+fork again
+    :Mở / đóng kho;
+fork again
+    :Cấu hình vị trí trong kho (kệ, khu vực);
+end fork
+  :Trả kết quả;
+else (Không)
+  :Trả lỗi 403;
+  |Quản lý kho|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý kho|
+:Nhận kết quả;
+stop
+@enduml

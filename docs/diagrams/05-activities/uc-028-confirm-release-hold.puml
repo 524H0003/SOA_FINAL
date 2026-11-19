@@ -1,0 +1,52 @@
+@startuml uc_028_confirm_release_hold
+title Activity - UC-028: Chốt hoặc giải phóng giữ nguyên liệu
+
+|Cart Service (ACT-10)|
+start
+fork
+  :Trước thanh toán: Gọi API xác nhận hold (orderId, reservationId);
+fork again
+  :Hủy checkout / sửa đơn: Gọi API release hold (orderId, reservationId, reason);
+end fork
+
+|Inventory Service|
+:Xác thực orderId, reservationId;
+if (Yêu cầu xác nhận?) then (Có)
+  :Kiểm tra hold tồn tại, status=HELD, chưa hết hạn;
+  if (Hold hợp lệ?) then (Có)
+    :Trong giao dịch database riêng: chuyển status=PAYMENT_PENDING;
+    :Trả xác nhận hold chờ thanh toán;
+    :Lưu ý: PAYMENT_PENDING không tự hết hạn khi payment unclear (BR-009);
+  else (Không)
+    :Trả lỗi (hold hết hạn, không tồn tại, đã CONSUMED);
+    stop
+  endif
+else (Yêu cầu release)
+  :Kiểm tra hold tồn tại, status IN (HELD, PAYMENT_PENDING);
+  if (Hold có thể release?) then (Có)
+    :Trong giao dịch database riêng;
+    fork
+      :Nếu status=HELD: xóa hold, không trừ tồn;
+    fork again
+      :Nếu status=PAYMENT_PENDING: kiểm tra payment unclear (BR-009);
+      :Nếu payment unclear: từ chối release, trả lỗi;
+      :Nếu payment failed/cancelled: xóa hold, không trừ tồn;
+    end fork
+    :Ghi eventId cho idempotency;
+    :Trả kết quả release;
+  else (Không)
+    :Trả lỗi (hold đã CONSUMED, payment unclear);
+    stop
+  endif
+endif
+
+|Cart Service|
+:Nhận kết quả;
+if (Xác nhận thành công?) then (Có)
+  :Tiếp tục tạo thanh toán (UC-029);
+else (Release thành công)
+  :Đánh dấu đơn EXPIRED/CANCELLED;
+  :Yêu cầu checkout lại;
+endif
+stop
+@enduml

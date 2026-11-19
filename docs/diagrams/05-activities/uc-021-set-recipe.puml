@@ -1,0 +1,32 @@
+@startuml uc_021_set_recipe
+title Activity - UC-021: Thiết lập định mức món
+
+|Quản lý kho / Quản lý nhà hàng (ACT-03, ACT-04)|
+start
+:Gửi yêu cầu thiết lập định mức món kèm phiên;
+
+|Inventory Service|
+:Xác thực phiên và quyền;
+if (Có quyền?) then (Có)
+  :Xử lý theo hành động;
+fork
+    :Xem định mức hiện tại của món;
+fork again
+    :Tạo / cập nhật định mức (món, nguyên liệu, lượng/đơn vị, tỷ lệ hao hụt);
+fork again
+    :Xóa định mức (kiểm tra không còn đơn dùng);
+fork again
+    :Phê duyệt / từ chối thay đổi định mức;
+end fork
+  :Trả kết quả;
+else (Không)
+  :Trả lỗi 403;
+  |Quản lý kho / Quản lý nhà hàng|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý kho / Quản lý nhà hàng|
+:Nhận kết quả;
+stop
+@enduml
