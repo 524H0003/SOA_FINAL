@@ -156,3 +156,26 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Khi cần truy vấn mã nguồn để kiểm tra tính khả thi, phải ghi rõ là truy vấn khảo sát và không lồng ghép kết quả vào tài liệu thiết kế chính.
 - Các chính sách chưa được phê duyệt phải giữ thẻ **TBD**; không tự điền ngưỡng, tiền tệ, thời gian, quyền hay quy trình cụ thể dựa trên hiện trạng hệ thống.
 - Tài liệu thiết kế không thay thế phê duyệt nghiệp vụ, nghiệm thu hệ thống hay báo cáo chất lượng; nó là cơ sở để lập kế hoạch và thống nhất ý định thiết kế.
+
+### 13.9. Quy chuẩn bảng Use Case Description (15 trường)
+
+- Mỗi Use Case phải được trình bày dưới dạng **bảng Markdown 2 cột** (`Trường thông tin` | `Nội dung chi tiết`) với **đầy đủ 15 trường chuẩn** dưới đây, theo thứ tự:
+  1. **Use Case ID** — mã UC theo convention UC-XXX-001, giữ nguyên giữa các tài liệu.
+  2. **Use Case Name** — theo cấu trúc Verb + Object (Động từ + Đối tượng).
+  3. **Version / Status** — phiên bản và trạng thái (ví dụ: `v1.0 — Draft`).
+  4. **Priority** — mức độ ưu tiên (High/Medium/Low).
+  5. **Primary Actor** — tác nhân chính thực hiện.
+  6. **Secondary Actors** — tác nhân phụ / hệ thống liên kết.
+  7. **Brief Description** — tóm tắt mục tiêu của UC.
+  8. **Trigger** — sự kiện kích hoạt UC.
+  9. **Preconditions** — danh sách điều kiện tiên quyết.
+  10. **Postconditions (Success)** — trạng thái sau khi thành công.
+  11. **Basic Flow** — các bước luồng chính, đánh số `1, 2, 3...`.
+  12. **Alternative Flows** — các nhánh rẽ thay thế, tham chiếu đúng số bước ở Basic Flow (ví dụ: `3a`, `3a.1`, `5a`).
+  13. **Exception Flows** — các luồng xử lý lỗi, tham chiếu đúng số bước ở Basic Flow (ví dụ: `3a`, `3a.1`, `5a`).
+  14. **Business Rules (BR)** — các quy tắc nghiệp vụ áp dụng.
+  15. **Non-Functional Req (NFR)** — yêu cầu hiệu năng, bảo mật, độ khả dụng, tích hợp và các tiêu chuẩn chất lượng khác.
+- **Văn phong kỹ thuật:** Sử dụng câu chủ động, rõ ràng, chỉ rõ chủ thể thực hiện hành động (ví dụ: "Người dùng nhập...", "Hệ thống kiểm tra..."). Không dùng từ ngữ mơ hồ như "v.v.", "có thể", "tùy trường hợp".
+- **Chống bịa đặt (Anti-Hallucination):** Chỉ suy luận các luồng dựa trên logic phần mềm tiêu chuẩn. Nếu thiếu quy tắc nghiệp vụ (Business Rules) quan trọng, phải đánh dấu `[CẦN BA XÁC NHẬN]` ngay tại vị trí đó; không tự điền ngreshold, tiền tệ, thời gian, quyền hay quy trình cụ thể nếu chưa được phê duyệt.
+- **Tính nhất quán:** Các UC cùng loại phải có cấu trúc bảng nhất quán. Các ID UC, AF, EF, BR, FR, OI, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
+- Quy chuẩn này **thay thế** các quy ước fully dressed use case cũ trong tài liệu service; không làm thay đổi nội dung nghiệp vụ, các ID đã tồn tại hay các tham chiếu liên tài liệu.

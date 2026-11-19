@@ -1,8 +1,8 @@
 # Danh mục Use Case theo Service
 
-Tài liệu này tập trung vào **thiết kế phần mềm**, không mô tả hiện trạng mã nguồn hay kết quả kiểm thử. Mỗi service có một file đặc tả riêng với 38 use case theo convention **fully dressed** — mỗi UC là một bảng liên tục hai cột `Field | Description`.
+Tài liệu này tập trung vào **thiết kế phần mềm**, không mô tả hiện trạng mã nguồn hay kết quả kiểm thử. Mỗi service có một file đặc tả riêng với 38 use case theo quy chuẩn **Use Case Description 15 trường** tại `CONSTRAINTS.md` §13.9. Mỗi UC là một bảng Markdown hai cột `Field | Description`, dùng thống nhất giữa các service.
 
-Convention này là lựa chọn dự án, không phải định dạng bắt buộc quốc tế. Các cột bao gồm thông tin UC, các bước chính, luồng phụ, luồng ngoại lệ, quy tắc nghiệp vụ, dữ liệu và tiêu chí nghiệm thu, ghi trong cùng một bảng.
+Các bảng gồm đúng 15 trường: thông tin nhận diện và trạng thái, tác nhân, mục tiêu, điều kiện, luồng cơ bản, luồng thay thế, luồng ngoại lệ, quy tắc nghiệp vụ và yêu cầu phi chức năng. Nội dung dữ liệu và tiêu chí nghiệm thu được tích hợp vào các trường phù hợp, không tạo thêm dòng ngoài template.
 
 ## Danh sách service
 
