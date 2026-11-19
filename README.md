@@ -16,8 +16,25 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 | **inventory-service** | 8004 | inventory_db | Nguyên liệu, Recipes (BOM), Nhà cung cấp, Batches, Tồn kho |
 | **payment-service** | 8005 | payment_db | Hóa đơn, Phương thức thanh toán, Giao dịch |
 | **promotion-service** | 8006 | promotion_db | Khuyến mãi, Voucher, Điều kiện áp dụng, Lịch sử sử dụng |
+| **email-service** | TBD | email_db: TBD | Gửi hóa đơn, thông báo đăng nhập và báo cáo hệ thống; nhận title, to_email và nội dung text/html |
 
-**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
+**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý. Cổng, lưu trữ email và nhà cung cấp gửi email của Email Service là **TBD**.
+
+### Sơ đồ kiến trúc và thiết kế
+
+Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling. [Xem toàn bộ nguồn PlantUML](docs/diagrams/).
+
+![Sơ đồ thành phần dịch vụ](docs/public/service_component_diagram.png)
+
+![Domain Class Diagram](docs/public/domain_class_diagram.png)
+
+![Order and Payment State Machine](docs/public/order_payment_state_machine.png)
+
+![Database-per-Service ERD](docs/public/database_per_service_erd.png)
+
+![Cart and Payment Design Class Diagram](docs/public/cart_payment_design_class.png)
+
+![Checkout Payment Sequence](docs/public/checkout_payment_sequence.png)
 
 ---
 

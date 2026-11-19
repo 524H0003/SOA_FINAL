@@ -225,3 +225,5 @@ services/frontend/coverage
 # Etc
 out
 *.db
+*.png
+!docs/public/**/*.png
