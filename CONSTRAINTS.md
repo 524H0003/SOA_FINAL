@@ -148,3 +148,11 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Ưu tiên bổ sung vào file instructions/rules hiện có thay vì tạo file mới; không xóa hoặc ghi đè các quy định cũ không liên quan.
 - Nếu có mâu thuẫn, chỉ điều chỉnh phần cần thiết và tiếp tục tuân thủ chính sách kỹ thuật trong `CONSTRAINTS.md`.
 - Sau khi cập nhật, xác nhận file đã thay đổi và tóm tắt các quy tắc được bổ sung.
+### 13.8. Nội dung thiết kế độc lập với mã nguồn hiện tại
+
+- Tài liệu Use Case, sơ đồ và các tài liệu thiết kế khác **chỉ mô tả mục tiêu, hành vi, quy tắc nghiệp vụ và cấu trúc kiến trúc**, không đề cập hiện trạng mã nguồn, endpoint, schema, kết quả kiểm thử hoặc đánh giá triển khai.
+- Không ghi nhận, đối chiếu hoặc so sánh với hiện trạng triển khai (implementation status), không sử dụng các cụm như "đã triển khai", "chưa triển khai", "hiện tại đang dùng", "không phù hợp với code".
+- Không tự động suy ra yêu cầu thiết kế từ mã nguồn hiện tại; thiết kế là đề xuất độc lập, cần được phê duyệt riêng trước khi dùng làm điều kiện nghiệm thu.
+- Khi cần truy vấn mã nguồn để kiểm tra tính khả thi, phải ghi rõ là truy vấn khảo sát và không lồng ghép kết quả vào tài liệu thiết kế chính.
+- Các chính sách chưa được phê duyệt phải giữ thẻ **TBD**; không tự điền ngưỡng, tiền tệ, thời gian, quyền hay quy trình cụ thể dựa trên hiện trạng hệ thống.
+- Tài liệu thiết kế không thay thế phê duyệt nghiệp vụ, nghiệm thu hệ thống hay báo cáo chất lượng; nó là cơ sở để lập kế hoạch và thống nhất ý định thiết kế.
