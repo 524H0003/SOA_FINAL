@@ -1,0 +1,88 @@
+@startuml cart-service-erd
+
+title ERD - Cart Service Database
+
+entity "carts" as carts {
+  * id : UUID <<PK>>
+  --
+  user_id : UUID
+  session_id : UUID
+  branch_id : UUID
+  status : VARCHAR(20)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "cart_items" as cart_items {
+  * id : UUID <<PK>>
+  --
+  cart_id : UUID <<FK>>
+  menu_item_id : UUID
+  quantity : INTEGER
+  unit_price : DECIMAL(12,2)
+  note : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "orders" as orders {
+  * id : UUID <<PK>>
+  --
+  cart_id : UUID <<FK, UK>>
+  user_id : UUID
+  branch_id : UUID
+  status : VARCHAR(20)
+  total_amount : DECIMAL(12,2)
+  quote_version : INTEGER
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "order_items" as order_items {
+  * id : UUID <<PK>>
+  --
+  order_id : UUID <<FK>>
+  menu_item_id : UUID
+  quantity : INTEGER
+  unit_price : DECIMAL(12,2)
+  note : TEXT
+}
+
+entity "quotes" as quotes {
+  * id : UUID <<PK>>
+  --
+  order_id : UUID <<FK>>
+  version : INTEGER
+  subtotal : DECIMAL(12,2)
+  discount_amount : DECIMAL(12,2)
+  total_amount : DECIMAL(12,2)
+  hold_references : JSON
+  expires_at : TIMESTAMP
+  status : VARCHAR(20)
+  created_at : TIMESTAMP
+}
+
+carts ||--o{ cart_items : "contains"
+carts ||--o| orders : "converts to"
+orders ||--o{ order_items : "contains"
+orders ||--o| quotes : "has quote"
+
+note right of carts
+  user_id/session_id/branch_id are
+  UUID strings (no FK to other DBs).
+  Status: EMPTY, ACTIVE, LOCKED, ABANDONED, CONVERTED
+end note
+
+note right of quotes
+  Immutable snapshot for payment.
+  hold_references contains Inventory
+  StockHold IDs and Promotion VoucherHold IDs.
+  Status: DRAFT, READY, ACCEPTED, EXPIRED, SUPERSEDED
+end note
+
+note right of orders
+  Status: DRAFT, QUOTE_PENDING, QUOTE_READY,
+  PAYMENT_PENDING, PAID, CANCELLED, REFUNDED
+end note
+
+@enduml

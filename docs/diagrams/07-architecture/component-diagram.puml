@@ -1,0 +1,86 @@
+@startuml component-diagram
+
+title Component Diagram - Microservices Architecture
+
+package "Client Layer" {
+  [Web App] as WebApp
+  [Mobile App] as MobileApp
+  [Admin Portal] as AdminPortal
+}
+
+package "API Gateway" {
+  [API Gateway] as APIGateway
+}
+
+package "Core Services" {
+  [User Auth Service] as UserAuth
+  [Restaurant Service] as Restaurant
+  [Cart Service] as Cart
+  [Inventory Service] as Inventory
+  [Payment Service] as Payment
+  [Promotion Service] as Promotion
+  [Email Service] as Email
+}
+
+package "Data Layer" {
+  database "User Auth DB" as UserAuthDB
+  database "Restaurant DB" as RestaurantDB
+  database "Cart DB" as CartDB
+  database "Inventory DB" as InventoryDB
+  database "Payment DB" as PaymentDB
+  database "Promotion DB" as PromotionDB
+}
+
+package "Infrastructure" {
+  [Message Broker] as Broker
+  [Cache] as Cache
+  [Object Storage] as Storage
+}
+
+WebApp --> APIGateway : HTTPS
+MobileApp --> APIGateway : HTTPS
+AdminPortal --> APIGateway : HTTPS
+
+APIGateway --> UserAuth : REST/gRPC
+APIGateway --> Restaurant : REST/gRPC
+APIGateway --> Cart : REST/gRPC
+APIGateway --> Inventory : REST/gRPC
+APIGateway --> Payment : REST/gRPC
+APIGateway --> Promotion : REST/gRPC
+
+UserAuth --> UserAuthDB : SQL
+Restaurant --> RestaurantDB : SQL
+Cart --> CartDB : SQL
+Inventory --> InventoryDB : SQL
+Payment --> PaymentDB : SQL
+Promotion --> PromotionDB : SQL
+
+Cart --> UserAuth : Validate Session
+Cart --> Restaurant : Validate Menu/Price/Session
+Cart --> Inventory : Hold/Release Ingredients
+Cart --> Promotion : Apply/Reserve Vouchers
+Cart --> Payment : Initiate Payment
+Cart --> Email : Send Confirmations
+
+Payment --> Cart : Payment Result Callback
+Payment --> Inventory : Consume/Release Holds (via Event)
+Payment --> Promotion : Consume/Release Vouchers (via Event)
+
+Inventory --> Restaurant : Validate Recipe (Menu Item ID)
+Inventory --> Cart : Stock Events
+
+Promotion --> Cart : Voucher Events
+
+Email --> Broker : Consume Email Events
+Email --> Storage : Attachments/Templates
+
+Broker <.. Cart : Publish Events
+Broker <.. Payment : Publish Events
+Broker <.. Inventory : Publish Events
+Broker <.. Promotion : Publish Events
+
+Cache <.. UserAuth : Session Cache
+Cache <.. Restaurant : Menu Cache
+Cache <.. Cart : Quote Cache
+
+@enduml

@@ -1,0 +1,70 @@
+@startuml promotion-service-erd
+
+title ERD - Promotion Service Database
+
+entity "campaigns" as campaigns {
+  * id : UUID <<PK>>
+  --
+  code : VARCHAR(50) <<UK>>
+  name : VARCHAR(255)
+  discount_type : VARCHAR(20)
+  discount_value : DECIMAL(12,2)
+  max_discount : DECIMAL(12,2)
+  min_order_amount : DECIMAL(12,2)
+  starts_at : TIMESTAMP
+  ends_at : TIMESTAMP
+  usage_limit : INTEGER
+  per_customer_limit : INTEGER
+  is_active : BOOLEAN
+  version : INTEGER
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "voucher_holds" as voucher_holds {
+  * id : UUID <<PK>>
+  --
+  campaign_id : UUID <<FK>>
+  order_id : UUID
+  quote_version : INTEGER
+  hold_type : VARCHAR(20)
+  status : VARCHAR(20)
+  expires_at : TIMESTAMP
+  created_at : TIMESTAMP
+  consumed_at : TIMESTAMP
+  released_at : TIMESTAMP
+}
+
+entity "voucher_usages" as voucher_usages {
+  * id : UUID <<PK>>
+  --
+  campaign_id : UUID <<FK>>
+  customer_id : UUID
+  order_id : UUID
+  discount_applied : DECIMAL(12,2)
+  used_at : TIMESTAMP
+}
+
+campaigns ||--o{ voucher_holds : "has holds"
+campaigns ||--o{ voucher_usages : "tracks usage"
+
+note right of campaigns
+  discount_type: PERCENTAGE, FIXED_AMOUNT, FREE_ITEM
+  Versioned - changes don't affect existing holds.
+  usage_limit/per_customer_limit enforced at reserve time.
+end note
+
+note right of voucher_holds
+  hold_type: RESERVE, PAYMENT_PENDING
+  status: RESERVED, PAYMENT_PENDING, CONSUMED, RELEASED, EXPIRED
+  PAYMENT_PENDING holds do NOT auto-expire on timeout.
+  Dedup + consume/release in same transaction as usage insert.
+end note
+
+note right of voucher_usages
+  Immutable audit record of consumed vouchers.
+  customer_id references User Auth Service.
+  order_id references Cart Service.
+end note
+
+@enduml

@@ -1,0 +1,897 @@
+@startuml layered-class-diagram
+
+title Layered Class Diagram - Service Internal Structure
+
+package "User Auth Service" {
+  package "API Layer" {
+    interface AuthController {
+      +register(RegisterRequest)
+      +login(LoginRequest)
+      +logout(LogoutRequest)
+      +getProfile()
+      +updateProfile(UpdateProfileRequest)
+      +adminCreateUser(AdminCreateUserRequest)
+      +adminUpdateUser(AdminUpdateUserRequest)
+      +adminDeleteUser(userId)
+      +assignRole(AssignRoleRequest)
+      +revokeRole(RevokeRoleRequest)
+    }
+  }
+  
+  package "Application Layer" {
+    class AuthService {
+      +register(cmd)
+      +authenticate(cmd)
+      +revokeSession(cmd)
+      +getProfile(userId)
+      +updateProfile(userId, cmd)
+      +adminCreateUser(cmd)
+      +adminUpdateUser(userId, cmd)
+      +adminDeleteUser(userId)
+      +assignRole(userId, roleId)
+      +revokeRole(userId, roleId)
+    }
+    
+    class SessionService {
+      +createSession(userId)
+      +validateSession(token)
+      +revokeSession(sessionId)
+      +revokeAllUserSessions(userId)
+      +cleanupExpiredSessions()
+    }
+  }
+  
+  package "Domain Layer" {
+    entity User {
+      +id: UUID
+      +email: Email
+      +phone: Phone
+      +passwordHash: String
+      +fullName: String
+      +isActive: Boolean
+      +verifyPassword(password)
+      +assignRole(roleId)
+      +revokeRole(roleId)
+      +activate()
+      +suspend()
+      +delete()
+    }
+    
+    entity Role {
+      +id: UUID
+      +name: String
+      +description: String
+    }
+    
+    entity Session {
+      +id: UUID
+      +userId: UUID
+      +tokenHash: String
+      +expiresAt: DateTime
+      +isValid(): Boolean
+      +revoke()
+    }
+    
+    class Email {
+      +value: String
+      +validate()
+    }
+
+    class Phone {
+      +value: String
+      +validate()
+    }
+
+    class PasswordHash {
+      +value: String
+      +verify(plainText)
+    }
+  }
+  
+  package "Infrastructure Layer" {
+    interface UserRepository {
+      +save(user)
+      +findById(id)
+      +findByEmail(email)
+      +findByPhone(phone)
+      +existsByEmail(email)
+      +existsByPhone(phone)
+    }
+    
+    interface RoleRepository {
+      +findById(id)
+      +findByName(name)
+      +findAll()
+    }
+    
+    interface SessionRepository {
+      +save(session)
+      +findById(id)
+      +findByUserId(userId)
+      +findValidByTokenHash(tokenHash)
+      +deleteExpired()
+    }
+    
+    class BCryptPasswordHasher {
+      +hash(password)
+      +verify(password, hash)
+    }
+    
+    class JwtTokenGenerator {
+      +generate(userId, roles)
+      +validate(token)
+    }
+  }
+}
+
+package "Restaurant Service" {
+  package "API Layer" {
+    interface RestaurantController {
+      +getRestaurants()
+      +getRestaurant(id)
+      +createBranch(CreateBranchRequest)
+      +updateBranch(id, UpdateBranchRequest)
+      +getBranches(restaurantId)
+      +createMenuItem(CreateMenuItemRequest)
+      +updateMenuItem(id, UpdateMenuItemRequest)
+      +getMenu(restaurantId)
+      +getMenuItem(id)
+      +createTable(CreateTableRequest)
+      +updateTable(id, UpdateTableRequest)
+      +getTables(branchId)
+      +openTableSession(OpenSessionRequest)
+      +closeTableSession(sessionId)
+    }
+  }
+  
+  package "Application Layer" {
+    class RestaurantService {
+      +createRestaurant(cmd)
+      +updateRestaurant(id, cmd)
+      +getRestaurant(id)
+      +listRestaurants()
+    }
+    
+    class BranchService {
+      +createBranch(cmd)
+      +updateBranch(id, cmd)
+      +getBranch(id)
+      +listBranches(restaurantId)
+      +setServingStatus(id, status)
+    }
+    
+    class MenuService {
+      +createMenuItem(cmd)
+      +updateMenuItem(id, cmd)
+      +getMenuItem(id)
+      +listMenuItems(categoryId)
+      +setAvailability(id, available)
+    }
+    
+    class TableService {
+      +createTable(cmd)
+      +updateTable(id, cmd)
+      +getTable(id)
+      +listTables(branchId)
+      +openSession(tableId, userId)
+      +closeSession(sessionId)
+    }
+  }
+  
+  package "Domain Layer" {
+    entity Restaurant {
+      +id: UUID
+      +name: String
+      +description: String
+      +isActive: Boolean
+    }
+    
+    entity Branch {
+      +id: UUID
+      +restaurantId: UUID
+      +name: String
+      +address: String
+      +phone: String
+      +isServing: Boolean
+      +open()
+      +close()
+    }
+    
+    entity Category {
+      +id: UUID
+      +restaurantId: UUID
+      +name: String
+      +displayOrder: Integer
+      +isActive: Boolean
+    }
+    
+    entity MenuItem {
+      +id: UUID
+      +categoryId: UUID
+      +name: String
+      +description: String
+      +price: Money
+      +prepTimeMinutes: Integer
+      +isAvailable: Boolean
+      +version: Integer
+      +updatePrice(newPrice)
+      +setAvailability(available)
+    }
+    
+    entity Table {
+      +id: UUID
+      +branchId: UUID
+      +tableNumber: String
+      +capacity: Integer
+      +status: TableStatus
+    }
+    
+    entity TableSession {
+      +id: UUID
+      +tableId: UUID
+      +branchId: UUID
+      +openedBy: UUID
+      +openedAt: DateTime
+      +closedAt: DateTime
+      +status: SessionStatus
+      +close()
+    }
+
+    class Money {
+      +amount: Decimal
+      +currency: String
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface RestaurantRepository {
+      +save()
+      +findById()
+      +findAll()
+    }
+    interface BranchRepository {
+      +save()
+      +findById()
+      +findByRestaurantId()
+    }
+    interface CategoryRepository {
+      +save()
+      +findById()
+      +findByRestaurantId()
+    }
+    interface MenuItemRepository {
+      +save()
+      +findById()
+      +findByCategoryId()
+    }
+    interface TableRepository {
+      +save()
+      +findById()
+      +findByBranchId()
+    }
+    interface TableSessionRepository {
+      +save()
+      +findById()
+      +findActiveByTableId()
+    }
+}
+
+package "Cart Service" {
+  package "API Layer" {
+    interface CartController {
+      +getCart(cartId)
+      +addItem(cartId, AddItemRequest)
+      +updateItem(cartId, itemId, UpdateItemRequest)
+      +removeItem(cartId, itemId)
+      +checkout(cartId, CheckoutRequest)
+      +getOrder(orderId)
+      +updateOrder(orderId, UpdateOrderRequest)
+      +cancelOrder(orderId)
+      +getOrderHistory(userId)
+    }
+  }
+  
+  package "Application Layer" {
+    class CartService {
+      +getOrCreateCart(userId, sessionId, branchId)
+      +addItem(cartId, menuItemId, quantity)
+      +updateItem(cartId, itemId, quantity)
+      +removeItem(cartId, itemId)
+      +checkout(cartId, cmd)
+    }
+    
+    class OrderService {
+      +createOrder(cartId, cmd)
+      +updateOrder(orderId, cmd)
+      +cancelOrder(orderId)
+      +getOrder(orderId)
+      +listOrders(userId)
+    }
+    
+    class QuoteService {
+      +generateQuote(orderId)
+      +recalculateQuote(quoteId, changes)
+      +acceptQuote(quoteId)
+      +expireQuote(quoteId)
+    }
+  }
+  
+  package "Domain Layer" {
+    entity Cart {
+      +id: UUID
+      +userId: UUID
+      +sessionId: UUID
+      +branchId: UUID
+      +status: CartStatus
+      +items: List<CartItem>
+      +addItem(item)
+      +updateItem(itemId, quantity)
+      +removeItem(itemId)
+      +calculateSubtotal()
+      +lock()
+      +unlock()
+    }
+    
+    entity CartItem {
+      +id: UUID
+      +cartId: UUID
+      +menuItemId: UUID
+      +quantity: Integer
+      +unitPrice: Money
+      +note: String
+    }
+    
+    entity Order {
+      +id: UUID
+      +cartId: UUID
+      +userId: UUID
+      +branchId: UUID
+      +status: OrderStatus
+      +totalAmount: Money
+      +quoteVersion: Integer
+      +items: List<OrderItem>
+      +canEdit(): Boolean
+      +lockForPayment()
+    }
+    
+    entity OrderItem {
+      +id: UUID
+      +orderId: UUID
+      +menuItemId: UUID
+      +quantity: Integer
+      +unitPrice: Money
+      +note: String
+    }
+    
+    entity Quote {
+      +id: UUID
+      +orderId: UUID
+      +version: Integer
+      +subtotal: Money
+      +discountAmount: Money
+      +totalAmount: Money
+      +holdReferences: HoldReferences
+      +expiresAt: DateTime
+      +status: QuoteStatus
+      +isExpired(): Boolean
+    }
+
+    class HoldReferences {
+      +stockHoldIds: List<UUID>
+      +voucherHoldIds: List<UUID>
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface CartRepository {
+      +save()
+      +findById()
+      +findByUserId()
+      +findBySessionId()
+    }
+    interface OrderRepository {
+      +save()
+      +findById()
+      +findByUserId()
+      +findByCartId()
+    }
+    interface QuoteRepository {
+      +save()
+      +findById()
+      +findByOrderId()
+    }
+    class RestaurantClient {
+      +getMenuItem()
+      +validateBranch()
+      +validateSession()
+    }
+    class InventoryClient {
+      +holdIngredients()
+      +releaseHolds()
+    }
+    class PromotionClient {
+      +applyVoucher()
+      +reserveVoucher()
+      +releaseVoucher()
+    }
+    class PaymentClient {
+      +initiatePayment()
+    }
+    class EmailClient {
+      +sendOrderConfirmation()
+    }
+  }
+}
+
+package "Inventory Service" {
+  package "API Layer" {
+    interface InventoryController {
+      +createIngredient(CreateIngredientRequest)
+      +updateIngredient(id, UpdateIngredientRequest)
+      +getIngredient(id)
+      +listIngredients()
+      +createWarehouse(CreateWarehouseRequest)
+      +updateWarehouse(id, UpdateWarehouseRequest)
+      +getWarehouse(id)
+      +listWarehouses(branchId)
+      +createRecipe(CreateRecipeRequest)
+      +updateRecipe(id, UpdateRecipeRequest)
+      +getRecipe(menuItemId)
+      +receiveStock(ReceiveStockRequest)
+      +issueStock(IssueStockRequest)
+      +adjustStock(AdjustStockRequest)
+      +stocktake(StocktakeRequest)
+      +holdIngredients(HoldIngredientsRequest)
+      +releaseHold(holdId)
+      +confirmConsume(holdId)
+      +getStock(warehouseId, ingredientId)
+      +getLowStockAlerts()
+    }
+  }
+  
+  package "Application Layer" {
+    class IngredientService {
+      +createIngredient(cmd)
+      +updateIngredient(id, cmd)
+      +getIngredient(id)
+      +listIngredients()
+      +deactivateIngredient(id)
+    }
+    
+    class WarehouseService {
+      +createWarehouse(cmd)
+      +updateWarehouse(id, cmd)
+      +getWarehouse(id)
+      +listWarehouses(branchId)
+    }
+    
+    class RecipeService {
+      +createRecipe(cmd)
+      +updateRecipe(id, cmd)
+      +getRecipe(menuItemId)
+      +getActiveRecipe(menuItemId)
+    }
+    
+    class StockService {
+      +receiveStock(cmd)
+      +issueStock(cmd)
+      +adjustStock(cmd)
+      +stocktake(cmd)
+      +getStock(warehouseId, ingredientId)
+      +getAvailableQuantity(warehouseId, ingredientId)
+      +checkLowStock()
+    }
+    
+    class HoldService {
+      +holdIngredients(cmd)
+      +releaseHold(holdId)
+      +confirmConsume(holdId)
+      +expireHolds()
+      +getHold(holdId)
+    }
+  }
+  
+  package "Domain Layer" {
+    entity Ingredient {
+      +id: UUID
+      +name: String
+      +unit: String
+      +unitCost: Money
+      +supplierRef: String
+      +isActive: Boolean
+    }
+    
+    entity Warehouse {
+      +id: UUID
+      +branchId: UUID
+      +name: String
+      +location: String
+      +isActive: Boolean
+    }
+    
+    entity Stock {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +quantityOnHand: Decimal
+      +reservedQuantity: Decimal
+      +reorderLevel: Decimal
+      +availableQuantity(): Decimal
+      +reserve(quantity)
+      +release(quantity)
+      +consume(quantity)
+      +adjust(newQuantity)
+      +isLowStock(): Boolean
+    }
+    
+    entity Recipe {
+      +id: UUID
+      +menuItemId: UUID
+      +version: Integer
+      +effectiveFrom: DateTime
+      +effectiveTo: DateTime
+      +isActive: Boolean
+      +items: List<RecipeItem>
+      +calculateRequirements(quantity)
+    }
+    
+    entity RecipeItem {
+      +id: UUID
+      +recipeId: UUID
+      +ingredientId: UUID
+      +quantityPerUnit: Decimal
+      +unit: String
+    }
+    
+    entity StockLedger {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +changeType: ChangeType
+      +quantityChange: Decimal
+      +referenceType: String
+      +referenceId: UUID
+    }
+    
+    entity StockHold {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +quantity: Decimal
+      +holdType: HoldType
+      +referenceType: String
+      +referenceId: UUID
+      +status: HoldStatus
+      +expiresAt: DateTime
+      +consume()
+      +release()
+      +isExpired(): Boolean
+    }
+  }
+  
+  package "Infrastructure Layer" {
+    interface IngredientRepository {
+      +save()
+      +findById()
+      +findByName()
+      +findAll()
+    }
+    interface WarehouseRepository {
+      +save()
+      +findById()
+      +findByBranchId()
+    }
+    interface StockRepository {
+      +save()
+      +findById()
+      +findByWarehouseAndIngredient()
+    }
+    interface RecipeRepository {
+      +save()
+      +findById()
+      +findByMenuItemId()
+      +findActiveByMenuItemId()
+    }
+    interface StockLedgerRepository {
+      +save()
+      +findByReference()
+    }
+    interface StockHoldRepository {
+      +save()
+      +findById()
+      +findByReference()
+      +findExpired()
+    }
+    class RestaurantClient {
+      +getMenuItem()
+    }
+  }
+}
+
+package "Payment Service" {
+  package "API Layer" {
+    interface PaymentController {
+      +initiatePayment(InitiatePaymentRequest)
+      +processOnlinePayment(ProcessOnlineRequest)
+      +processCashPayment(ProcessCashRequest)
+      +confirmPayment(ConfirmPaymentRequest)
+      +getPaymentAttempt(attemptId)
+      +getPaymentHistory(orderId)
+      +refund(RefundRequest)
+      +getRefund(refundId)
+    }
+  }
+  
+  package "Application Layer" {
+    class PaymentService {
+      +initiatePayment(cmd)
+      +processOnlinePayment(cmd)
+      +processCashPayment(cmd)
+      +confirmPayment(cmd)
+      +handleGatewayCallback(callback)
+      +reconcilePayment(attemptId)
+    }
+    
+    class RefundService {
+      +processRefund(cmd)
+      +getRefund(refundId)
+      +listRefunds(paymentAttemptId)
+    }
+  }
+  
+  package "Domain Layer" {
+    entity PaymentAttempt {
+      +id: UUID
+      +orderId: UUID
+      +quoteVersion: Integer
+      +amount: Money
+      +method: PaymentMethod
+      +idempotencyKey: String
+      +status: PaymentStatus
+      +gatewayRef: String
+      +markPending()
+      +markProcessing()
+      +markSucceeded(paidAt)
+      +markFailed()
+      +markCancelled()
+    }
+    
+    entity PaymentResult {
+      +id: UUID
+      +attemptId: UUID
+      +status: PaymentStatus
+      +gatewayResponse: JSON
+      +paidAt: DateTime
+      +verifiedBy: String
+    }
+    
+    entity Refund {
+      +id: UUID
+      +paymentAttemptId: UUID
+      +amount: Money
+      +reason: String
+      +status: RefundStatus
+      +processedAt: DateTime
+    }
+
+    class Money {
+      +amount: Decimal
+      +currency: String
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface PaymentAttemptRepository {
+      +save()
+      +findById()
+      +findByIdempotencyKey()
+      +findByOrderId()
+    }
+    interface PaymentResultRepository {
+      +save()
+      +findByAttemptId()
+    }
+    interface RefundRepository {
+      +save()
+      +findById()
+      +findByPaymentAttemptId()
+    }
+    class GatewayClient {
+      +charge()
+      +refund()
+      +query()
+    }
+    class CartClient {
+      +confirmOrder()
+      +getQuote()
+    }
+    class InventoryClient {
+      +consumeHolds()
+      +releaseHolds()
+    }
+    class PromotionClient {
+      +consumeVouchers()
+      +releaseVouchers()
+    }
+  }
+}
+
+package "Promotion Service" {
+  package "API Layer" {
+    interface PromotionController {
+      +createCampaign(CreateCampaignRequest)
+      +updateCampaign(id, UpdateCampaignRequest)
+      +getCampaign(id)
+      +listCampaigns()
+      +applyVoucher(ApplyVoucherRequest)
+      +getVoucherHold(holdId)
+      +getUsageReport(ReportRequest)
+    }
+  }
+  
+  package "Application Layer" {
+    class CampaignService {
+      +createCampaign(cmd)
+      +updateCampaign(id, cmd)
+      +getCampaign(id)
+      +listCampaigns()
+      +activateCampaign(id)
+      +pauseCampaign(id)
+      +archiveCampaign(id)
+    }
+    
+    class VoucherService {
+      +applyVoucher(cmd)
+      +reserveVoucher(campaignId, orderId, quoteVersion)
+      +confirmConsume(holdId)
+      +releaseVoucher(holdId)
+      +getHold(holdId)
+    }
+    
+    class ReportService {
+      +generateUsageReport(cmd)
+    }
+  }
+  
+  package "Domain Layer" {
+    entity Campaign {
+      +id: UUID
+      +code: String
+      +name: String
+      +discountType: DiscountType
+      +discountValue: Decimal
+      +maxDiscount: Money
+      +minOrderAmount: Money
+      +startsAt: DateTime
+      +endsAt: DateTime
+      +usageLimit: Integer
+      +perCustomerLimit: Integer
+      +isActive: Boolean
+      +version: Integer
+      +isValidAt(dateTime): Boolean
+      +canApply(orderAmount): Boolean
+      +calculateDiscount(orderAmount): Money
+    }
+    
+    entity VoucherHold {
+      +id: UUID
+      +campaignId: UUID
+      +orderId: UUID
+      +quoteVersion: Integer
+      +holdType: HoldType
+      +status: VoucherHoldStatus
+      +expiresAt: DateTime
+      +consume()
+      +release()
+      +isExpired(): Boolean
+    }
+    
+    entity VoucherUsage {
+      +id: UUID
+      +campaignId: UUID
+      +customerId: UUID
+      +orderId: UUID
+      +discountApplied: Money
+      +usedAt: DateTime
+    }
+  }
+  
+  package "Infrastructure Layer" {
+    interface CampaignRepository {
+      +save()
+      +findById()
+      +findByCode()
+      +findActive()
+    }
+    interface VoucherHoldRepository {
+      +save()
+      +findById()
+      +findByCampaignAndOrder()
+      +findExpired()
+    }
+    interface VoucherUsageRepository {
+      +save()
+      +findByCampaignId()
+      +findByCustomerId()
+      +countByCampaignId()
+    }
+    class CartClient {
+      +getQuote()
+      +recalculateQuote()
+    }
+  }
+}
+
+package "Email Service" {
+  package "API Layer" {
+    interface EmailController {
+      +sendEmail(SendEmailRequest)
+      +sendTemplatedEmail(SendTemplatedRequest)
+      +getEmailStatus(emailId)
+      +retryFailedEmails()
+    }
+  }
+  
+  package "Application Layer" {
+    class EmailService {
+      +sendEmail(cmd)
+      +sendTemplatedEmail(cmd)
+      +processQueue()
+      +retryFailed()
+    }
+  }
+  
+  package "Domain Layer" {
+    entity EmailQueue {
+      +id: UUID
+      +toEmail: String
+      +subject: String
+      +bodyText: String
+      +bodyHtml: String
+      +status: EmailStatus
+      +retryCount: Integer
+      +markSending()
+      +markSent()
+      +markFailed()
+      +incrementRetry()
+    }
+    
+    entity EmailTemplate {
+      +id: UUID
+      +name: String
+      +subjectTemplate: String
+      +bodyTextTemplate: String
+      +bodyHtmlTemplate: String
+      +variables: Map<String, String>
+      +render(variables): RenderedEmail
+    }
+
+    class RenderedEmail {
+      +subject: String
+      +bodyText: String
+      +bodyHtml: String
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface EmailQueueRepository {
+      +save()
+      +findById()
+      +findPending()
+      +findFailed()
+    }
+    interface EmailTemplateRepository {
+      +save()
+      +findById()
+      +findByName()
+    }
+    class SmtpClient {
+      +send(email)
+    }
+    class TemplateEngine {
+      +render(template,
+    }
+  }
+}
+
+@enduml

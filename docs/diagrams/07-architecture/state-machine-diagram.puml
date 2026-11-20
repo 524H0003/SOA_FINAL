@@ -1,0 +1,62 @@
+@startuml state-machine-diagram
+title State Machine Diagram - Core Entity Lifecycles
+
+state Inactive
+state Active
+state Suspended
+state Deleted
+Inactive --> Active : Verify Email/Phone
+Active --> Suspended : Admin Action / Policy Violation
+Suspended --> Active : Admin Restore
+Active --> Deleted : GDPR Request / Admin Delete
+Suspended --> Deleted : Admin Delete
+
+state Draft
+state Published
+state Unavailable
+state Archived
+Draft --> Published : Publish
+Published --> Unavailable : Toggle Off / Out of Stock
+Unavailable --> Published : Restock / Toggle On
+Published --> Archived : Archive
+Unavailable --> Archived : Archive
+Draft --> Archived : Discard
+
+state Empty
+state Locked
+state Converted
+Empty --> Locked : Initiate Checkout
+Locked --> Converted : Confirm Quote
+
+state OnHand
+state Reserved
+state Consumed
+OnHand --> Reserved : Create Hold
+Reserved --> OnHand : Release Hold
+Reserved --> Consumed : Confirm Consume
+
+state Created
+state Pending
+state Processing
+state Succeeded
+state Failed
+state Cancelled
+Created --> Pending : Gateway Request Sent
+Pending --> Processing : Gateway Processing
+Processing --> Succeeded : Verified Success
+Processing --> Failed : Verified Failure
+Pending --> Failed : Gateway Rejected
+Created --> Cancelled : User Cancelled
+Pending --> Cancelled : User Cancelled
+
+state Queued
+state Sending
+state Sent
+state Retry
+Queued --> Sending : Worker Picks Up
+Sending --> Sent : SMTP Success
+Sending --> Retry : Transient Failure
+Retry --> Sending : Retry Delay Elapsed
+Retry --> Failed : Max Retries Exceeded
+Sending --> Failed : Permanent Failure
+@enduml

@@ -1,0 +1,60 @@
+@startuml payment-service-erd
+
+title ERD - Payment Service Database
+
+entity "payment_attempts" as payment_attempts {
+  * id : UUID <<PK>>
+  --
+  order_id : UUID
+  quote_version : INTEGER
+  amount : DECIMAL(12,2)
+  currency : VARCHAR(3)
+  method : VARCHAR(20)
+  idempotency_key : VARCHAR(255) <<UK>>
+  status : VARCHAR(20)
+  gateway_ref : VARCHAR(255)
+  created_at : TIMESTAMP
+  completed_at : TIMESTAMP
+}
+
+entity "payment_results" as payment_results {
+  * id : UUID <<PK>>
+  --
+  attempt_id : UUID <<FK, UK>>
+  status : VARCHAR(20)
+  gateway_response : JSON
+  paid_at : TIMESTAMP
+  verified_by : VARCHAR(50)
+}
+
+entity "refunds" as refunds {
+  * id : UUID <<PK>>
+  --
+  payment_attempt_id : UUID <<FK>>
+  amount : DECIMAL(12,2)
+  reason : VARCHAR(255)
+  status : VARCHAR(20)
+  processed_at : TIMESTAMP
+}
+
+payment_attempts ||--o| payment_results : "has result"
+payment_attempts ||--o{ refunds : "may have refunds"
+
+note right of payment_attempts
+  order_id, quote_version reference Cart Service.
+  idempotency_key prevents duplicate charges.
+  status: CREATED, PENDING, PROCESSING, SUCCEEDED, FAILED, CANCELLED
+end note
+
+note right of payment_results
+  One result per attempt.
+  gateway_response stores raw provider response.
+  verified_by: GATEWAY_CALLBACK, GATEWAY_QUERY, CASH_CONFIRMATION, RECONCILIATION
+end note
+
+note right of refunds
+  status: PENDING, PROCESSING, COMPLETED, REJECTED
+  Linked to original attempt for audit trail.
+end note
+
+@enduml
