@@ -1,0 +1,63 @@
+@startuml uc-022-stock-take
+
+title UC-022: Kiểm kê tồn kho - Sequence Diagram
+
+actor "Nhân viên kho" as WarehouseStaff
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Stock Repository" as StockRepo
+participant "StockLedger Repository" as LedgerRepo
+participant "Email Service" as EmailService
+
+group Tạo phiên kiểm kê
+  WarehouseStaff -> Gateway: POST /stock-takes\nAuthorization: Bearer <staff_token>\n{warehouse_id, ingredient_ids}
+  Gateway -> InventoryService: createStockTake(cmd)
+  activate InventoryService
+  InventoryService -> StockRepo: findByWarehouseAndIngredients(warehouseId, ingredientIds)
+  StockRepo --> InventoryService: stockItems
+  InventoryService -> InventoryService: createStockTakeSession(stockItems)
+  InventoryService --> Gateway: 201 Created\n{stockTakeId, items: [{ingredient_id, system_qty}]}
+  Gateway --> WarehouseStaff: 201 Created
+  deactivate InventoryService
+end
+
+group Nhập số lượng thực tế
+  WarehouseStaff -> Gateway: POST /stock-takes/{stockTakeId}/entries\nAuthorization: Bearer <staff_token>\n{ingredient_id, actual_qty, note}
+  Gateway -> InventoryService: recordCount(stockTakeId, entry)
+  activate InventoryService
+  InventoryService -> InventoryService: validateEntry(stockTakeId, ingredientId)
+  alt Invalid session or ingredient
+    InventoryService --> Gateway: 400 Bad Request
+    Gateway --> WarehouseStaff: 400 Bad Request
+  else Valid
+    InventoryService -> InventoryService: calculateVariance(system_qty, actual_qty)
+    InventoryService -> InventoryService: saveEntry(entry, variance)
+    InventoryService --> Gateway: 200 OK\n{entry, variance}
+    Gateway --> WarehouseStaff: 200 OK
+  end
+  deactivate InventoryService
+end
+
+group Hoàn tất kiểm kê
+  WarehouseStaff -> Gateway: POST /stock-takes/{stockTakeId}/complete\nAuthorization: Bearer <staff_token>
+  Gateway -> InventoryService: completeStockTake(stockTakeId)
+  activate InventoryService
+  InventoryService -> InventoryService: getAllEntries(stockTakeId)
+  InventoryService -> InventoryService: filterSignificantVariances(threshold)
+  alt Has significant variances
+    InventoryService -> StockRepo: adjustStock(entries)
+    StockRepo --> InventoryService: adjusted
+    InventoryService -> LedgerRepo: saveBatch(ledgerEntries)
+    LedgerRepo --> InventoryService: saved
+    InventoryService -> EmailService: sendTemplatedEmail(STOCK_VARIANCE_REPORT, stockTakeId)
+    EmailService --> InventoryService: queued
+    InventoryService --> Gateway: 200 OK\n{adjustedItems, ledgerEntries}
+    Gateway --> WarehouseStaff: 200 OK
+  else No significant variances
+    InventoryService --> Gateway: 200 OK\n"Không có chênh lệch đáng kể"
+    Gateway --> WarehouseStaff: 200 OK
+  end
+  deactivate InventoryService
+end
+
+@enduml

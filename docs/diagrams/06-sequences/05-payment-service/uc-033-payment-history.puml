@@ -1,0 +1,58 @@
+@startuml uc-033-payment-history
+
+title UC-033: Lịch sử thanh toán - Sequence Diagram
+
+actor "Khách hàng / Quản lý" as User
+participant "API Gateway" as Gateway
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "PaymentResult Repository" as ResultRepo
+participant "Refund Repository" as RefundRepo
+
+group Xem lịch sử thanh toán của đơn hàng
+  User -> Gateway: GET /orders/{orderId}/payments
+  Gateway -> PaymentService: getPaymentHistory(orderId)
+  activate PaymentService
+  PaymentService -> AttemptRepo: findByOrderId(orderId)
+  AttemptRepo --> PaymentService: attempts
+  PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
+  ResultRepo --> PaymentService: results
+  PaymentService -> RefundRepo: findByOrderId(orderId)
+  RefundRepo --> PaymentService: refunds
+  PaymentService --> Gateway: 200 OK\n{attempts, results, refunds}
+  Gateway --> User: 200 OK
+  deactivate PaymentService
+end
+
+group Xem lịch sử thanh toán của khách hàng
+  User -> Gateway: GET /customers/{customerId}/payments?from={date}&to={date}&status={status}
+  Gateway -> PaymentService: getCustomerPaymentHistory(customerId, filters)
+  activate PaymentService
+  PaymentService -> AttemptRepo: findByCustomerId(customerId, filters)
+  AttemptRepo --> PaymentService: attempts
+  PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
+  ResultRepo --> PaymentService: results
+  PaymentService -> RefundRepo: findByCustomerId(customerId, filters)
+  RefundRepo --> PaymentService: refunds
+  PaymentService --> Gateway: 200 OK\n{attempts, results, refunds, pagination}
+  Gateway --> User: 200 OK
+  deactivate PaymentService
+end
+
+group Xuất báo cáo thanh toán
+  User -> Gateway: POST /payments/reports\nAuthorization: Bearer <manager_token>\n{from_date, to_date, format: PDF|EXCEL, group_by: DAY|MONTH|METHOD}
+  Gateway -> PaymentService: generatePaymentReport(cmd)
+  activate PaymentService
+  PaymentService -> AttemptRepo: findByDateRange(fromDate, toDate)
+  AttemptRepo --> PaymentService: attempts
+  PaymentService -> ResultRepo: findByDateRange(fromDate, toDate)
+  ResultRepo --> PaymentService: results
+  PaymentService -> RefundRepo: findByDateRange(fromDate, toDate)
+  RefundRepo --> PaymentService: refunds
+  PaymentService -> PaymentService: aggregateReport(attempts, results, refunds, groupBy)
+  PaymentService --> Gateway: 200 OK\n{reportUrl, expiresAt}
+  Gateway --> User: 200 OK
+  deactivate PaymentService
+end
+
+@enduml

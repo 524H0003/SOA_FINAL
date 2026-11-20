@@ -1,0 +1,46 @@
+@startuml uc-001-register
+
+title UC-001: Đăng ký tài khoản - Sequence Diagram
+
+actor "Khách hàng" as Customer
+participant "API Gateway" as Gateway
+participant "User Auth Service" as AuthService
+participant "User Repository" as UserRepo
+participant "Email Service" as EmailService
+
+Customer -> Gateway: POST /auth/register\n{email, phone, password, full_name}
+Gateway -> AuthService: register(cmd)
+
+activate AuthService
+AuthService -> UserRepo: existsByEmail(email)
+UserRepo --> AuthService: false
+AuthService -> UserRepo: existsByPhone(phone)
+UserRepo --> AuthService: false
+
+alt Valid input
+  AuthService -> AuthService: hashPassword(password)
+  AuthService -> UserRepo: save(new User)
+  UserRepo --> AuthService: userId
+  
+  AuthService -> EmailService: sendTemplatedEmail(WELCOME, userId)
+  EmailService --> AuthService: queued
+  
+  AuthService --> Gateway: 201 Created\n{userId, email, full_name}
+  Gateway --> Customer: 201 Created\n{userId, email, full_name}
+else Email already exists
+  AuthService --> Gateway: 409 Conflict\n"Email đã được đăng ký"
+  Gateway --> Customer: 409 Conflict
+else Phone already exists
+  AuthService --> Gateway: 409 Conflict\n"Số điện thoại đã được đăng ký"
+  Gateway --> Customer: 409 Conflict
+else Invalid email format
+  AuthService --> Gateway: 400 Bad Request\n"Email không hợp lệ"
+  Gateway --> Customer: 400 Bad Request
+else Weak password
+  AuthService --> Gateway: 400 Bad Request\n"Mật khẩu không đủ mạnh"
+  Gateway --> Customer: 400 Bad Request
+end
+
+deactivate AuthService
+
+@enduml

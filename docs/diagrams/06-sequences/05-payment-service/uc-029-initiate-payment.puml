@@ -1,0 +1,43 @@
+@startuml uc-029-initiate-payment
+
+title UC-029: Khởi tạo thanh toán - Sequence Diagram
+
+actor "Khách hàng" as Customer
+participant "API Gateway" as Gateway
+participant "Cart Service" as CartService
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "Payment Gateway" as PaymentGateway
+participant "Email Service" as EmailService
+
+Customer -> Gateway: POST /payments/initiate\nAuthorization: Bearer <token>\n{order_id, method: VNPAY|MOMO|CASH|CARD}
+Gateway -> CartService: getOrderForPayment(orderId)
+activate CartService
+CartService -> CartService: validateOrderPayable(orderId)
+alt Order not payable
+  CartService --> Gateway: 409 Conflict\n"Đơn không thể thanh toán"
+  Gateway --> Customer: 409 Conflict
+else Order payable
+  CartService --> Gateway: 200 OK\n{order, amount, customerInfo}
+  deactivate CartService
+  
+  Gateway -> PaymentService: createPaymentAttempt(cmd)
+  activate PaymentService
+  PaymentService -> AttemptRepo: save(new PaymentAttempt)
+  AttemptRepo --> PaymentService: attemptId
+  
+  alt Method = CASH
+    PaymentService -> AttemptRepo: updateStatus(attemptId, PENDING_CASH)
+    PaymentService --> Gateway: 201 Created\n{attemptId, status: PENDING_CASH, instruction: "Thanh toán tại quầy"}
+    Gateway --> Customer: 201 Created
+  else Method = VNPAY|MOMO|CARD
+    PaymentService -> PaymentGateway: createPaymentUrl(attemptId, amount, returnUrl)
+    PaymentGateway --> PaymentService: {paymentUrl, gatewayRef}
+    PaymentService -> AttemptRepo: updateGatewayRef(attemptId, gatewayRef)
+    PaymentService --> Gateway: 201 Created\n{attemptId, paymentUrl}
+    Gateway --> Customer: 201 Created\n{paymentUrl}
+  end
+  deactivate PaymentService
+end
+
+@enduml

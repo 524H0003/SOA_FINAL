@@ -1,0 +1,51 @@
+@startuml uc-012-close-table-session
+
+title UC-012: Đóng phiên phục vụ bàn - Sequence Diagram
+
+actor "Nhân viên" as Staff
+participant "API Gateway" as Gateway
+participant "Restaurant Service" as RestaurantService
+participant "TableSession Repository" as SessionRepo
+participant "Cart Service" as CartService
+participant "Payment Service" as PaymentService
+
+Staff -> Gateway: POST /table-sessions/{sessionId}/close\nAuthorization: Bearer <staff_token>
+Gateway -> RestaurantService: closeTableSession(sessionId)
+activate RestaurantService
+
+RestaurantService -> SessionRepo: findById(sessionId)
+alt Session not found
+  RestaurantService --> Gateway: 404 Not Found\n"Phiên không tồn tại"
+  Gateway --> Staff: 404 Not Found
+else Session found
+  alt Session already closed
+    RestaurantService --> Gateway: 409 Conflict\n"Phiên đã đóng"
+    Gateway --> Staff: 409 Conflict
+  else Session open
+    RestaurantService -> CartService: getCartBySession(sessionId)
+    CartService --> RestaurantService: cart
+    
+    alt Cart has unpaid order
+      RestaurantService -> PaymentService: getPaymentStatus(cart.orderId)
+      PaymentService --> RestaurantService: paymentStatus
+      alt Payment pending or failed
+        RestaurantService --> Gateway: 409 Conflict\n"Đơn chưa thanh toán"
+        Gateway --> Staff: 409 Conflict
+      else Payment succeeded
+        RestaurantService -> SessionRepo: close(sessionId)
+        SessionRepo --> RestaurantService: closed
+        RestaurantService --> Gateway: 200 OK\n"Phiên đã đóng"
+        Gateway --> Staff: 200 OK
+      end
+    else Cart empty or no order
+      RestaurantService -> SessionRepo: close(sessionId)
+      SessionRepo --> RestaurantService: closed
+      RestaurantService --> Gateway: 200 OK\n"Phiên đã đóng"
+      Gateway --> Staff: 200 OK
+    end
+  end
+end
+
+deactivate RestaurantService
+
+@enduml

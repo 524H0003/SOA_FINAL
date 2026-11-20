@@ -1,0 +1,47 @@
+@startuml uc-026-stock-ledger
+
+title UC-026: Nhật ký tồn kho (Stock Ledger) - Sequence Diagram
+
+actor "Quản lý kho" as WarehouseManager
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "StockLedger Repository" as LedgerRepo
+participant "Stock Repository" as StockRepo
+
+group Xem lịch sử biến động
+  WarehouseManager -> Gateway: GET /stock/ledger?warehouse_id={wid}&ingredient_id={iid}&from={date}&to={date}&type={type}
+  Gateway -> InventoryService: getLedgerEntries(filters)
+  activate InventoryService
+  InventoryService -> LedgerRepo: findByFilters(filters)
+  LedgerRepo --> InventoryService: entries
+  InventoryService --> Gateway: 200 OK\n{entries, pagination}
+  Gateway --> WarehouseManager: 200 OK
+  deactivate InventoryService
+end
+
+group Xem tồn kho hiện tại
+  WarehouseManager -> Gateway: GET /stock/current?warehouse_id={wid}&ingredient_id={iid}
+  Gateway -> InventoryService: getCurrentStock(filters)
+  activate InventoryService
+  InventoryService -> StockRepo: findByFilters(filters)
+  StockRepo --> InventoryService: stockItems
+  InventoryService --> Gateway: 200 OK\n{stockItems}
+  Gateway --> WarehouseManager: 200 OK
+  deactivate InventoryService
+end
+
+group Xuất báo cáo tồn kho
+  WarehouseManager -> Gateway: POST /stock/reports\nAuthorization: Bearer <manager_token>\n{warehouse_ids, ingredient_ids, format: PDF|EXCEL}
+  Gateway -> InventoryService: generateStockReport(cmd)
+  activate InventoryService
+  InventoryService -> StockRepo: findByWarehouses(warehouseIds)
+  StockRepo --> InventoryService: stockItems
+  InventoryService -> LedgerRepo: findRecentByWarehouses(warehouseIds, days=30)
+  LedgerRepo --> InventoryService: recentEntries
+  InventoryService -> InventoryService: generateReport(stockItems, recentEntries, format)
+  InventoryService --> Gateway: 200 OK\n{reportUrl, expiresAt}
+  Gateway --> WarehouseManager: 200 OK
+  deactivate InventoryService
+end
+
+@enduml

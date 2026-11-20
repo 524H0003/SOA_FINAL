@@ -1,0 +1,105 @@
+@startuml uc-025-stock-hold
+
+title UC-025: Đặt trước nguyên liệu (Stock Hold) - Sequence Diagram
+
+actor "Cart Service" as CartService
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Stock Repository" as StockRepo
+participant "StockHold Repository" as HoldRepo
+participant "Email Service" as EmailService
+
+group Tạo hold (từ Cart Service khi tạo Quote)
+  CartService -> Gateway: POST /stock/holds\nAuthorization: Bearer <service_token>\n{order_id, items: [{ingredient_id, warehouse_id, qty}], ttl_minutes}
+  Gateway -> InventoryService: createHolds(cmd)
+  activate InventoryService
+  
+  loop For each item
+    InventoryService -> StockRepo: findByWarehouseAndIngredient(warehouseId, ingredientId)
+    alt Stock not found
+      InventoryService -> InventoryService: recordFailure(ingredientId, "NOT_FOUND")
+    else Stock found
+      InventoryService -> InventoryService: checkAvailableQty(stock, qty)
+      alt Insufficient qty
+        InventoryService -> InventoryService: recordFailure(ingredientId, "INSUFFICIENT")
+      else Sufficient qty
+        InventoryService -> StockRepo: updateQty(stockId, stock.qty - qty)
+        StockRepo --> InventoryService: updatedStock
+        InventoryService -> HoldRepo: save(new StockHold)
+        HoldRepo --> InventoryService: holdId
+        InventoryService -> InventoryService: recordSuccess(ingredientId, holdId)
+      end
+    end
+  end
+  
+  alt All items held
+    InventoryService --> Gateway: 201 Created\n{holdIds, expiresAt}
+    Gateway --> CartService: 201 Created
+  else Partial failure
+    InventoryService -> InventoryService: rollbackSuccessfulHolds()
+    InventoryService --> Gateway: 409 Conflict\n{failedItems, rolledBackHoldIds}
+    Gateway --> CartService: 409 Conflict
+  end
+  deactivate InventoryService
+end
+
+group Giải phóng hold (khi hủy đơn hoặc thanh toán thất bại)
+  CartService -> Gateway: DELETE /stock/holds/{holdId}\nAuthorization: Bearer <service_token>
+  Gateway -> InventoryService: releaseHold(holdId)
+  activate InventoryService
+  InventoryService -> HoldRepo: findById(holdId)
+  alt Not found or already released
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> CartService: 404 Not Found
+  else Active hold found
+    InventoryService -> StockRepo: findByWarehouseAndIngredient(hold.warehouseId, hold.ingredientId)
+    StockRepo --> InventoryService: stock
+    InventoryService -> StockRepo: updateQty(stockId, stock.qty + hold.qty)
+    StockRepo --> InventoryService: updatedStock
+    InventoryService -> HoldRepo: markReleased(holdId)
+    HoldRepo --> InventoryService: released
+    InventoryService --> Gateway: 200 OK\n{releasedQty}
+    Gateway --> CartService: 200 OK
+  end
+  deactivate InventoryService
+end
+
+group Xác nhận tiêu thụ (khi thanh toán thành công)
+  CartService -> Gateway: POST /stock/holds/{holdId}/consume\nAuthorization: Bearer <service_token>
+  Gateway -> InventoryService: consumeHold(holdId)
+  activate InventoryService
+  InventoryService -> HoldRepo: findById(holdId)
+  alt Not found or already consumed/released
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> CartService: 404 Not Found
+  else Active hold found
+    InventoryService -> HoldRepo: markConsumed(holdId)
+    HoldRepo --> InventoryService: consumed
+    
+    alt Stock qty <= reorder_level
+      InventoryService -> EmailService: sendTemplatedEmail(LOW_STOCK_ALERT, ingredientId)
+      EmailService --> InventoryService: queued
+    end
+    
+    InventoryService --> Gateway: 200 OK\n{consumed}
+    Gateway --> CartService: 200 OK
+  end
+  deactivate InventoryService
+end
+
+group Dọn dẹp hold hết hạn (Scheduler)
+  participant "Scheduler" as Scheduler
+  Scheduler -> InventoryService: cleanupExpiredHolds()
+  activate InventoryService
+  InventoryService -> HoldRepo: findExpiredHolds()
+  HoldRepo --> InventoryService: expiredHolds
+  loop For each expired hold
+    InventoryService -> StockRepo: findByWarehouseAndIngredient(hold.warehouseId, hold.ingredientId)
+    StockRepo --> InventoryService: stock
+    InventoryService -> StockRepo: updateQty(stockId, stock.qty + hold.qty)
+    InventoryService -> HoldRepo: markExpired(holdId)
+  end
+  deactivate InventoryService
+end
+
+@enduml

@@ -1,0 +1,89 @@
+@startuml uc-036-apply-voucher
+
+title UC-036: Áp dụng voucher - Sequence Diagram
+
+actor "Khách hàng" as Customer
+participant "API Gateway" as Gateway
+participant "Cart Service" as CartService
+participant "Promotion Service" as PromotionService
+participant "Campaign Repository" as CampaignRepo
+participant "VoucherHold Repository" as VoucherHoldRepo
+participant "VoucherUsage Repository" as VoucherUsageRepo
+
+Customer -> Gateway: POST /carts/{cartId}/apply-voucher\nAuthorization: Bearer <token>\n{voucher_code}
+Gateway -> CartService: applyVoucher(cartId, voucherCode)
+activate CartService
+
+CartService -> CartService: getCart(cartId)
+alt Cart not found
+  CartService --> Gateway: 404 Not Found
+  Gateway --> Customer: 404 Not Found
+else Cart found
+  CartService -> PromotionService: validateVoucher(voucherCode, cart)
+  activate PromotionService
+  PromotionService -> VoucherHoldRepo: findByCode(voucherCode)
+  alt Voucher not found
+    PromotionService --> CartService: 404 Not Found\n"Voucher không tồn tại"
+    CartService --> Gateway: 404 Not Found
+    Gateway --> Customer: 404 Not Found
+  else Voucher found
+    PromotionService -> CampaignRepo: findById(voucher.campaignId)
+    CampaignRepo --> PromotionService: campaign
+    
+    alt Campaign not active/expired
+      PromotionService --> CartService: 400 Bad Request\n"Chiến dịch không hoạt động"
+      CartService --> Gateway: 400 Bad Request
+      Gateway --> Customer: 400 Bad Request
+    else Campaign active
+      PromotionService -> PromotionService: checkConditions(campaign, cart)
+      alt Conditions not met
+        PromotionService --> CartService: 400 Bad Request\n"Không đáp ứng điều kiện"
+        CartService --> Gateway: 400 Bad Request
+        Gateway --> Customer: 400 Bad Request
+      else Conditions met
+        alt Voucher already used/held
+          PromotionService --> CartService: 409 Conflict\n"Voucher đã được sử dụng"
+          CartService --> Gateway: 409 Conflict
+          Gateway --> Customer: 409 Conflict
+        else Voucher available
+          PromotionService -> VoucherHoldRepo: markHeld(voucherId, cartId)
+          VoucherHoldRepo --> PromotionService: held
+          PromotionService --> CartService: 200 OK\n{discountAmount, voucherId}
+          CartService -> CartService: applyDiscount(discountAmount)
+          CartService --> Gateway: 200 OK\n{cart, appliedVoucher}
+          Gateway --> Customer: 200 OK
+        end
+      end
+    end
+  end
+  deactivate PromotionService
+end
+
+deactivate CartService
+
+group Xác nhận sử dụng (khi thanh toán thành công)
+  participant "Message Broker" as Broker
+  
+  Broker -> PromotionService: PaymentSucceededEvent(orderId, voucherId)
+  activate PromotionService
+  PromotionService -> VoucherHoldRepo: findById(voucherId)
+  alt Found and held
+    PromotionService -> VoucherHoldRepo: markUsed(voucherId, orderId)
+    PromotionService -> VoucherUsageRepo: save(new VoucherUsage)
+    VoucherUsageRepo --> PromotionService: usageId
+    PromotionService -> CampaignRepo: incrementUsage(campaignId)
+  end
+  deactivate PromotionService
+end
+
+group Giải phóng voucher (khi hủy đơn/thanh toán thất bại)
+  Broker -> PromotionService: PaymentFailedEvent(orderId, voucherId)
+  activate PromotionService
+  PromotionService -> VoucherHoldRepo: findById(voucherId)
+  alt Found and held
+    PromotionService -> VoucherHoldRepo: release(voucherId)
+  end
+  deactivate PromotionService
+end
+
+@enduml

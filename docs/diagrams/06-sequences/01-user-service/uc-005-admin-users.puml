@@ -1,0 +1,82 @@
+@startuml uc-005-admin-users
+
+title UC-005: Quản trị tài khoản người dùng - Sequence Diagram
+
+actor "Quản trị viên" as Admin
+participant "API Gateway" as Gateway
+participant "User Auth Service" as AuthService
+participant "User Repository" as UserRepo
+participant "Role Repository" as RoleRepo
+participant "Email Service" as EmailService
+
+group Tạo tài khoản
+  Admin -> Gateway: POST /admin/users\nAuthorization: Bearer <admin_token>\n{email, phone, password, full_name, role_ids}
+  Gateway -> AuthService: adminCreateUser(cmd)
+  activate AuthService
+  AuthService -> UserRepo: existsByEmail(email)
+  UserRepo --> AuthService: false
+  AuthService -> UserRepo: existsByPhone(phone)
+  UserRepo --> AuthService: false
+  AuthService -> RoleRepo: findByIds(role_ids)
+  RoleRepo --> AuthService: roles
+  
+  alt Valid roles
+    AuthService -> AuthService: hashPassword(password)
+    AuthService -> UserRepo: save(new User)
+    UserRepo --> AuthService: userId
+    AuthService -> UserRepo: assignRoles(userId, role_ids)
+    AuthService -> EmailService: sendTemplatedEmail(ADMIN_CREATED_ACCOUNT, userId)
+    EmailService --> AuthService: queued
+    AuthService --> Gateway: 201 Created\n{userId, email, full_name, roles}
+    Gateway --> Admin: 201 Created
+  else Invalid roles
+    AuthService --> Gateway: 400 Bad Request\n"Vai trò không hợp lệ"
+    Gateway --> Admin: 400 Bad Request
+  else Email/phone conflict
+    AuthService --> Gateway: 409 Conflict
+    Gateway --> Admin: 409 Conflict
+  end
+  deactivate AuthService
+end
+
+group Cập nhật tài khoản
+  Admin -> Gateway: PATCH /admin/users/{userId}\nAuthorization: Bearer <admin_token>\n{is_active, role_ids}
+  Gateway -> AuthService: adminUpdateUser(userId, cmd)
+  activate AuthService
+  AuthService -> UserRepo: findById(userId)
+  alt User not found
+    AuthService --> Gateway: 404 Not Found
+    Gateway --> Admin: 404 Not Found
+  else User found
+    alt Update roles
+      AuthService -> RoleRepo: findByIds(role_ids)
+      RoleRepo --> AuthService: roles
+      AuthService -> UserRepo: updateRoles(userId, role_ids)
+    end
+    alt Update status
+      AuthService -> UserRepo: updateStatus(userId, is_active)
+    end
+    AuthService --> Gateway: 200 OK\n{updatedUser}
+    Gateway --> Admin: 200 OK
+  end
+  deactivate AuthService
+end
+
+group Khóa tài khoản
+  Admin -> Gateway: DELETE /admin/users/{userId}\nAuthorization: Bearer <admin_token>
+  Gateway -> AuthService: adminDeleteUser(userId)
+  activate AuthService
+  AuthService -> UserRepo: findById(userId)
+  alt User not found
+    AuthService --> Gateway: 404 Not Found
+    Gateway --> Admin: 404 Not Found
+  else User found
+    AuthService -> UserRepo: softDelete(userId)
+    AuthService -> UserRepo: revokeAllSessions(userId)
+    AuthService --> Gateway: 200 OK\n"Tài khoản đã bị khóa"
+    Gateway --> Admin: 200 OK
+  end
+  deactivate AuthService
+end
+
+@enduml

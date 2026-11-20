@@ -1,0 +1,88 @@
+@startuml uc-010-manage-tables
+
+title UC-010: Quản lý bàn - Sequence Diagram
+
+actor "Nhân viên / Quản trị" as Staff
+participant "API Gateway" as Gateway
+participant "Restaurant Service" as RestaurantService
+participant "Branch Repository" as BranchRepo
+participant "Table Repository" as TableRepo
+participant "TableSession Repository" as SessionRepo
+
+group Xem danh sách bàn
+  Staff -> Gateway: GET /branches/{branchId}/tables
+  Gateway -> RestaurantService: listTables(branchId)
+  activate RestaurantService
+  RestaurantService -> BranchRepo: findById(branchId)
+  alt Branch not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Staff: 404 Not Found
+  else Branch found
+    RestaurantService -> TableRepo: findByBranchId(branchId)
+    TableRepo --> RestaurantService: tables
+    RestaurantService -> SessionRepo: findActiveByTableIds(tableIds)
+    SessionRepo --> RestaurantService: activeSessions
+    RestaurantService --> Gateway: 200 OK\n{tables with session info}
+    Gateway --> Staff: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+group Tạo bàn
+  Staff -> Gateway: POST /branches/{branchId}/tables\nAuthorization: Bearer <staff_token>\n{table_number, capacity}
+  Gateway -> RestaurantService: createTable(branchId, cmd)
+  activate RestaurantService
+  RestaurantService -> BranchRepo: findById(branchId)
+  alt Branch not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Staff: 404 Not Found
+  else Branch found
+    RestaurantService -> TableRepo: existsByTableNumber(branchId, tableNumber)
+    alt Table number exists
+      RestaurantService --> Gateway: 409 Conflict\n"Số bàn đã tồn tại"
+      Gateway --> Staff: 409 Conflict
+    else Available
+      RestaurantService -> TableRepo: save(new Table)
+      TableRepo --> RestaurantService: tableId
+      RestaurantService --> Gateway: 201 Created\n{table}
+      Gateway --> Staff: 201 Created
+    end
+  end
+  deactivate RestaurantService
+end
+
+group Cập nhật bàn
+  Staff -> Gateway: PATCH /tables/{tableId}\nAuthorization: Bearer <staff_token>\n{table_number, capacity, status}
+  Gateway -> RestaurantService: updateTable(tableId, cmd)
+  activate RestaurantService
+  RestaurantService -> TableRepo: findById(tableId)
+  alt Table not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Staff: 404 Not Found
+  else Table found
+    alt Change table_number
+      RestaurantService -> TableRepo: existsByTableNumber(branchId, newNumber)
+      alt Exists
+        RestaurantService --> Gateway: 409 Conflict
+        Gateway --> Staff: 409 Conflict
+      else Available
+        RestaurantService -> SessionRepo: findActiveByTableId(tableId)
+        alt Has active session
+          RestaurantService --> Gateway: 409 Conflict\n"Bàn đang có phiên phục vụ"
+          Gateway --> Staff: 409 Conflict
+        else No active session
+          RestaurantService -> TableRepo: save(table)
+          RestaurantService --> Gateway: 200 OK\n{updatedTable}
+          Gateway --> Staff: 200 OK
+        end
+      end
+    else Other updates
+      RestaurantService -> TableRepo: save(table)
+      RestaurantService --> Gateway: 200 OK\n{updatedTable}
+      Gateway --> Staff: 200 OK
+    end
+  end
+  deactivate RestaurantService
+end
+
+@enduml

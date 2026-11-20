@@ -1,0 +1,78 @@
+@startuml uc-009-manage-menu
+
+title UC-009: Quản lý thực đơn và trạng thái bán - Sequence Diagram
+
+actor "Quản trị viên" as Admin
+participant "API Gateway" as Gateway
+participant "Restaurant Service" as RestaurantService
+participant "Category Repository" as CategoryRepo
+participant "MenuItem Repository" as MenuItemRepo
+participant "Cart Service" as CartService
+participant "Email Service" as EmailService
+
+group Tạo món ăn
+  Admin -> Gateway: POST /categories/{categoryId}/menu-items\nAuthorization: Bearer <admin_token>\n{name, description, price, prep_time_minutes}
+  Gateway -> RestaurantService: createMenuItem(categoryId, cmd)
+  activate RestaurantService
+  RestaurantService -> CategoryRepo: findById(categoryId)
+  alt Category not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Admin: 404 Not Found
+  else Category found
+    RestaurantService -> MenuItemRepo: save(new MenuItem)
+    MenuItemRepo --> RestaurantService: itemId
+    RestaurantService --> Gateway: 201 Created\n{menuItem}
+    Gateway --> Admin: 201 Created
+  end
+  deactivate RestaurantService
+end
+
+group Cập nhật món ăn
+  Admin -> Gateway: PATCH /menu-items/{itemId}\nAuthorization: Bearer <admin_token>\n{name, description, price, prep_time_minutes, is_available}
+  Gateway -> RestaurantService: updateMenuItem(itemId, cmd)
+  activate RestaurantService
+  RestaurantService -> MenuItemRepo: findById(itemId)
+  alt Item not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Admin: 404 Not Found
+  else Item found
+    alt Price changed
+      RestaurantService -> MenuItemRepo: save(item with new version)
+      MenuItemRepo --> RestaurantService: saved
+      RestaurantService -> CartService: notifyPriceChange(itemId, newPrice, newVersion)
+      CartService --> RestaurantService: acknowledged
+      RestaurantService -> EmailService: sendTemplatedEmail(MENU_PRICE_CHANGED, itemId)
+      EmailService --> RestaurantService: queued
+      RestaurantService --> Gateway: 200 OK\n{updatedItem}
+      Gateway --> Admin: 200 OK
+    else Availability changed
+      RestaurantService -> MenuItemRepo: save(item)
+      RestaurantService -> CartService: notifyAvailabilityChange(itemId, isAvailable)
+      CartService --> RestaurantService: acknowledged
+      RestaurantService --> Gateway: 200 OK\n{updatedItem}
+      Gateway --> Admin: 200 OK
+    else Other updates
+      RestaurantService -> MenuItemRepo: save(item)
+      RestaurantService --> Gateway: 200 OK\n{updatedItem}
+      Gateway --> Admin: 200 OK
+    end
+  end
+  deactivate RestaurantService
+end
+
+group Xem món ăn
+  Admin -> Gateway: GET /menu-items/{itemId}
+  Gateway -> RestaurantService: getMenuItem(itemId)
+  activate RestaurantService
+  RestaurantService -> MenuItemRepo: findById(itemId)
+  alt Not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Admin: 404 Not Found
+  else Found
+    RestaurantService --> Gateway: 200 OK\n{menuItem}
+    Gateway --> Admin: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+@enduml

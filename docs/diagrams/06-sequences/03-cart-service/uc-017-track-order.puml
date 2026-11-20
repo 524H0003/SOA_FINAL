@@ -1,0 +1,69 @@
+@startuml uc-017-track-order
+
+title UC-017: Theo dõi đơn hàng - Sequence Diagram
+
+actor "Khách hàng / Nhân viên" as User
+participant "API Gateway" as Gateway
+participant "Cart Service" as CartService
+participant "Order Repository" as OrderRepo
+participant "Payment Service" as PaymentService
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+
+group Xem danh sách đơn
+  User -> Gateway: GET /orders?user_id={userId}&status={status}
+  Gateway -> CartService: listOrders(userId, filters)
+  activate CartService
+  CartService -> OrderRepo: findByUserId(userId, filters)
+  OrderRepo --> CartService: orders
+  CartService --> Gateway: 200 OK\n{orders}
+  Gateway --> User: 200 OK
+  deactivate CartService
+end
+
+group Xem chi tiết đơn
+  User -> Gateway: GET /orders/{orderId}
+  Gateway -> CartService: getOrder(orderId)
+  activate CartService
+  CartService -> OrderRepo: findById(orderId)
+  alt Order not found
+    CartService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Order found
+    CartService -> PaymentService: getPaymentStatus(orderId)
+    PaymentService --> CartService: paymentStatus
+    CartService -> InventoryService: getHoldStatuses(orderId)
+    InventoryService --> CartService: holdStatuses
+    CartService -> PromotionService: getVoucherStatuses(orderId)
+    PromotionService --> CartService: voucherStatuses
+    
+    CartService --> Gateway: 200 OK\n{order, items, paymentStatus, holdStatuses, voucherStatuses}
+    Gateway --> User: 200 OK
+  end
+  deactivate CartService
+end
+
+group Đồng bộ trạng thái (Event-driven)
+  participant "Message Broker" as Broker
+  
+  Broker -> CartService: PaymentSucceededEvent(orderId)
+  activate CartService
+  CartService -> OrderRepo: findById(orderId)
+  CartService -> OrderRepo: updateStatus(orderId, PAID)
+  CartService -> InventoryService: confirmConsumeHolds(orderId)
+  InventoryService --> CartService: consumed
+  CartService -> PromotionService: confirmConsumeVouchers(orderId)
+  PromotionService --> CartService: consumed
+  deactivate CartService
+  
+  Broker -> CartService: PaymentFailedEvent(orderId)
+  activate CartService
+  CartService -> OrderRepo: findById(orderId)
+  CartService -> InventoryService: releaseHolds(orderId)
+  InventoryService --> CartService: released
+  CartService -> PromotionService: releaseVouchers(orderId)
+  PromotionService --> CartService: released
+  deactivate CartService
+end
+
+@enduml

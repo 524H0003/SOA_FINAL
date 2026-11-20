@@ -1,0 +1,91 @@
+@startuml uc-013-prepare-cart
+
+title UC-013: Chuẩn bị giỏ hàng - Sequence Diagram
+
+actor "Khách hàng / Nhân viên" as User
+participant "API Gateway" as Gateway
+participant "Cart Service" as CartService
+participant "Cart Repository" as CartRepo
+participant "Restaurant Service" as RestaurantService
+participant "Email Service" as EmailService
+
+group Thêm món vào giỏ
+  User -> Gateway: POST /carts/{cartId}/items\nAuthorization: Bearer <token>\n{menu_item_id, quantity, note}
+  Gateway -> CartService: addItem(cartId, cmd)
+  activate CartService
+  CartService -> CartRepo: findById(cartId)
+  alt Cart not found
+    CartService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Cart found
+    alt Cart locked
+      CartService --> Gateway: 409 Conflict\n"Giỏ đã khóa, không thể sửa"
+      Gateway --> User: 409 Conflict
+    else Cart active
+      CartService -> RestaurantService: getMenuItem(menuItemId)
+      RestaurantService --> CartService: menuItem
+      alt Item not available
+        CartService --> Gateway: 400 Bad Request\n"Món không còn bán"
+        Gateway --> User: 400 Bad Request
+      else Item available
+        CartService -> CartRepo: save(new CartItem)
+        CartRepo --> CartService: itemId
+        CartService -> CartRepo: updateCartSubtotal(cartId)
+        CartRepo --> CartService: updated
+        CartService --> Gateway: 201 Created\n{cartItem, subtotal}
+        Gateway --> User: 201 Created
+      end
+    end
+  end
+  deactivate CartService
+end
+
+group Cập nhật số lượng
+  User -> Gateway: PATCH /carts/{cartId}/items/{itemId}\nAuthorization: Bearer <token>\n{quantity}
+  Gateway -> CartService: updateItem(cartId, itemId, cmd)
+  activate CartService
+  CartService -> CartRepo: findById(cartId)
+  alt Cart not found or locked
+    CartService --> Gateway: 404/409
+    Gateway --> User: 404/409
+  else Cart active
+    CartService -> CartRepo: findItemById(itemId)
+    alt Item not found
+      CartService --> Gateway: 404 Not Found
+      Gateway --> User: 404 Not Found
+    else Item found
+      alt Quantity < 1
+        CartService -> CartRepo: deleteItem(itemId)
+      else Quantity >= 1
+        CartService -> RestaurantService: getMenuItem(menuItemId)
+        RestaurantService --> CartService: menuItem
+        CartService -> CartRepo: updateItemQuantity(itemId, quantity)
+        CartService -> CartRepo: updateCartSubtotal(cartId)
+        CartRepo --> CartService: updated
+      end
+      CartService --> Gateway: 200 OK\n{cart, subtotal}
+      Gateway --> User: 200 OK
+    end
+  end
+  deactivate CartService
+end
+
+group Xóa món
+  User -> Gateway: DELETE /carts/{cartId}/items/{itemId}\nAuthorization: Bearer <token>
+  Gateway -> CartService: removeItem(cartId, itemId)
+  activate CartService
+  CartService -> CartRepo: findById(cartId)
+  alt Cart not found or locked
+    CartService --> Gateway: 404/409
+    Gateway --> User: 404/409
+  else Cart active
+    CartService -> CartRepo: deleteItem(itemId)
+    CartService -> CartRepo: updateCartSubtotal(cartId)
+    CartRepo --> CartService: updated
+    CartService --> Gateway: 200 OK\n{cart, subtotal}
+    Gateway --> User: 200 OK
+  end
+  deactivate CartService
+end
+
+@enduml

@@ -1,0 +1,75 @@
+@startuml uc-007-view-menu
+
+title UC-007: Xem nhà hàng và thực đơn - Sequence Diagram
+
+actor "Khách hàng / Nhân viên" as User
+participant "API Gateway" as Gateway
+participant "Restaurant Service" as RestaurantService
+participant "Restaurant Repository" as RestaurantRepo
+participant "Branch Repository" as BranchRepo
+participant "Category Repository" as CategoryRepo
+participant "MenuItem Repository" as MenuItemRepo
+
+group Xem danh sách nhà hàng
+  User -> Gateway: GET /restaurants
+  Gateway -> RestaurantService: listRestaurants()
+  activate RestaurantService
+  RestaurantService -> RestaurantRepo: findAllActive()
+  RestaurantRepo --> RestaurantService: restaurants
+  RestaurantService --> Gateway: 200 OK\n{restaurants}
+  Gateway --> User: 200 OK
+  deactivate RestaurantService
+end
+
+group Xem chi tiết nhà hàng
+  User -> Gateway: GET /restaurants/{restaurantId}
+  Gateway -> RestaurantService: getRestaurant(restaurantId)
+  activate RestaurantService
+  RestaurantService -> RestaurantRepo: findById(restaurantId)
+  alt Not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Found
+    RestaurantService -> BranchRepo: findByRestaurantId(restaurantId)
+    BranchRepo --> RestaurantService: branches
+    RestaurantService --> Gateway: 200 OK\n{restaurant, branches}
+    Gateway --> User: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+group Xem thực đơn
+  User -> Gateway: GET /restaurants/{restaurantId}/menu?branch_id={branchId}
+  Gateway -> RestaurantService: getMenu(restaurantId, branchId)
+  activate RestaurantService
+  RestaurantService -> BranchRepo: findById(branchId)
+  alt Branch not found or not serving
+    RestaurantService --> Gateway: 400 Bad Request\n"Chi nhánh không phục vụ"
+    Gateway --> User: 400 Bad Request
+  else Branch valid
+    RestaurantService -> CategoryRepo: findByRestaurantId(restaurantId)
+    CategoryRepo --> RestaurantService: categories
+    RestaurantService -> MenuItemRepo: findByCategoryIdsAndAvailable(categoryIds)
+    MenuItemRepo --> RestaurantService: menuItems
+    RestaurantService --> Gateway: 200 OK\n{categories, menuItems}
+    Gateway --> User: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+group Xem chi tiết món ăn
+  User -> Gateway: GET /menu-items/{itemId}
+  Gateway -> RestaurantService: getMenuItem(itemId)
+  activate RestaurantService
+  RestaurantService -> MenuItemRepo: findById(itemId)
+  alt Not found
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Found
+    RestaurantService --> Gateway: 200 OK\n{menuItem}
+    Gateway --> User: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+@enduml

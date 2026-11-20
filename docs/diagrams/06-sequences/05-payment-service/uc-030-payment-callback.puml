@@ -1,0 +1,77 @@
+@startuml uc-030-payment-callback
+
+title UC-030: Xử lý callback thanh toán - Sequence Diagram
+
+actor "Payment Gateway (VNPAY/MoMo)" as PaymentGateway
+participant "API Gateway" as Gateway
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "PaymentResult Repository" as ResultRepo
+participant "Cart Service" as CartService
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+participant "Email Service" as EmailService
+participant "Message Broker" as Broker
+
+PaymentGateway -> Gateway: GET/POST /payments/callback?{gateway_params}
+Gateway -> PaymentService: handleCallback(gatewayParams)
+activate PaymentService
+
+PaymentService -> PaymentService: verifySignature(gatewayParams)
+alt Invalid signature
+  PaymentService --> Gateway: 400 Bad Request
+  Gateway --> PaymentGateway: 400 Bad Request
+else Valid signature
+  PaymentService -> AttemptRepo: findByGatewayRef(gatewayRef)
+  alt Attempt not found
+    PaymentService --> Gateway: 404 Not Found
+    Gateway --> PaymentGateway: 404 Not Found
+  else Attempt found
+    PaymentService -> ResultRepo: save(new PaymentResult)
+    ResultRepo --> PaymentService: resultId
+    
+    alt Payment SUCCESS
+      PaymentService -> AttemptRepo: updateStatus(attemptId, SUCCEEDED)
+      PaymentService -> CartService: confirmPayment(orderId, attemptId)
+      activate CartService
+      CartService -> CartService: updateOrderStatus(orderId, PAID)
+      CartService -> InventoryService: confirmConsumeHolds(orderId)
+      InventoryService --> CartService: consumed
+      CartService -> PromotionService: confirmConsumeVouchers(orderId)
+      PromotionService --> CartService: consumed
+      CartService -> EmailService: sendTemplatedEmail(PAYMENT_SUCCESS, orderId)
+      EmailService --> CartService: queued
+      CartService --> PaymentService: confirmed
+      deactivate CartService
+      
+      PaymentService -> Broker: publish PaymentSucceededEvent(orderId)
+      Broker --> PaymentService: published
+      
+      PaymentService --> Gateway: 200 OK\n{status: SUCCESS}
+      Gateway --> PaymentGateway: 200 OK
+      
+    else Payment FAILED
+      PaymentService -> AttemptRepo: updateStatus(attemptId, FAILED)
+      PaymentService -> CartService: failPayment(orderId, attemptId)
+      activate CartService
+      CartService -> InventoryService: releaseHolds(orderId)
+      InventoryService --> CartService: released
+      CartService -> PromotionService: releaseVouchers(orderId)
+      PromotionService --> CartService: released
+      CartService -> EmailService: sendTemplatedEmail(PAYMENT_FAILED, orderId)
+      EmailService --> CartService: queued
+      CartService --> PaymentService: failed
+      deactivate CartService
+      
+      PaymentService -> Broker: publish PaymentFailedEvent(orderId)
+      Broker --> PaymentService: published
+      
+      PaymentService --> Gateway: 200 OK\n{status: FAILED}
+      Gateway --> PaymentGateway: 200 OK
+    end
+  end
+end
+
+deactivate PaymentService
+
+@enduml
