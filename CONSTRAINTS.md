@@ -10,7 +10,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
    - [1.1. Quản lý cấu hình và dependencies Python (bắt buộc)](#11-quản-lý-cấu-hình-và-dependencies-python-bắt-buộc)
    - [1.2. Kiểm tra kiểu-static nghiêm ngặt](#12-kiểm-trà-kiểu-tĩnh-nghiêm-ngặt)
    - [1.3. Linter và định dạng](#13-linter-và-định-dạng)
-   - [1.4. Pytest và coverage tối thiểu 80% từng service](#14-pytest-và-coverage-tối-thiếu-80%-từng-service)
+   - [1.4. Pytest và coverage tối thiểu 80% từng service](#14-pytest-và-coverage-tối-thiểu-80%-từng-service)
    - [1.5. Điều kiện hoàn thành và quy trình bắt buộc](#15-điều-kiện-hoàn-thành-và-quy-trình-bắt-buộc)
 2. [Docker & Infrastructure](#2-docker--infrastructure)
 3. [Code Style & Architecture](#3-code-style--architecture)
@@ -34,6 +34,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
     - [13.8. Nội dung thiết kế độc lập với mã nguồn hiện tại](#138-nội-dung-thiết-kế-độc-lập-với-mã-nguồn-hiện-tại)
     - [13.9. Quy chuẩn bảng Use Case Description (15 trường)](#139-quy-chuẩn-bảng-use-case-description-15-trường)
 14. [Quy chuẩn sơ đồ PlantUML và tài liệu minh họa](#14-quy-chuẩn-sơ-plantuml-và-tài-liệu-minh-họa)
+    - [14.1. Renderer Java và mapping source–output](#141-renderer-java-và-mapping-sourceoutput)
 
 ---
 
@@ -276,3 +277,16 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
   - **Sơ đồ trạng thái (State Machine Diagram)** — `order_payment_state_machine.png`: Mô tả các trạng thái và chuyển tiếp trạng thái của các đối tượng nghiệp vụ (ví dụ: Order và Payment).
   - **Sơ đồ trình tự (Sequence Diagram)** — `checkout_payment_sequence.png`: Mô tả các tương tác giữa các service trong một use case cụ thể (ví dụ: Checkout).
   - **Sơ đồ thiết kế class (Design Class Diagram)** — `cart_payment_design_class.png`: Mô tả chi tiết thiết kế class cho các service liên quan (ví dụ: Cart và Payment).
+
+### 14.1. Renderer Java và mapping source–output
+
+- Mọi file nguồn `.puml` phải nằm dưới `docs/diagrams/`; không đặt source diagram trong `docs/public/`.
+- Phải render toàn bộ file `.puml` dưới `docs/diagrams/` bằng renderer Java tại `scripts/plantuml-renderer/PlantUmlRenderer.java`.
+- Mapping canonical bắt buộc giữ nguyên đường dẫn tương đối và basename: `docs/diagrams/<path>/<name>.puml` phải tạo `docs/public/<path>/<name>.png`.
+- Không đổi dấu gạch ngang thành dấu gạch dưới và không tạo alias flat tại `docs/public/`; các tên PNG dạng underscore chỉ được duy trì nếu có source tương ứng theo mapping canonical.
+- Renderer phải xác định repository root từ cấu trúc thư mục, không được hard-code đường dẫn máy phát triển.
+- Renderer phải chạy non-interactive qua `ProcessBuilder`, báo lỗi và trả exit code khác 0 khi thiếu source, PNG thiếu/rỗng, PlantUML lỗi cú pháp, Java, PlantUML JAR hoặc Graphviz (`dot`).
+- PlantUML JAR được cung cấp qua `PLANTUML_JAR` hoặc `--plantuml-jar PATH`, không đưa dependency này vào runtime của service. Phiên bản JAR sử dụng trong CI phải được cố định và ghi rõ nguồn, license và checksum trong tài liệu tooling.
+- Chỉ PNG được xuất bản vào `docs/public/`; không commit file tạm, log, cache hoặc output ở ngoài mapping canonical.
+- Trước khi merge, phải chạy kiểm tra tương đương: `javac --release 17 scripts/plantuml-renderer/PlantUmlRenderer.java` và `java -cp scripts/plantuml-renderer PlantUmlRenderer --check`.
+- CI phải compile renderer và kiểm tra mapping source–PNG; thay đổi làm thiếu hoặc tạo output không đúng mapping phải làm CI thất bại.

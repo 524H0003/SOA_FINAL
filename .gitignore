@@ -227,3 +227,4 @@ out
 *.db
 *.png
 !docs/public/**/*.png
+*.class

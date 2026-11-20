@@ -138,3 +138,23 @@ jobs:
           for service in user-auth-service restaurant-service order-service inventory-service payment-service promotion-service; do
             docker build --file services/Dockerfile --build-arg "SERVICE_NAME=$service" --tag "soa-final-$service" services
           done
+
+  diagrams:
+    name: PlantUML diagrams
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install --yes graphviz
+      - name: Compile renderer
+        run: javac --release 17 scripts/plantuml-renderer/PlantUmlRenderer.java
+      - name: Render and validate diagrams
+        run: java -cp scripts/plantuml-renderer PlantUmlRenderer
+      - name: Verify generated artifacts are committed
+        run: git diff --exit-code -- docs/public

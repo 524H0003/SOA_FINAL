@@ -24,17 +24,32 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 
 Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling. [Xem toàn bộ nguồn PlantUML](docs/diagrams/).
 
-![Sơ đồ thành phần dịch vụ](docs/public/service_component_diagram.png)
+![Sơ đồ thành phần dịch vụ](docs/public/07-architecture/component-diagram.png)
 
-![Domain Class Diagram](docs/public/domain_class_diagram.png)
+![Domain Class Diagram](docs/public/07-architecture/domain-class-diagram.png)
 
-![Order and Payment State Machine](docs/public/order_payment_state_machine.png)
+![State Machine Diagram](docs/public/07-architecture/state-machine-diagram.png)
 
-![Database-per-Service ERD](docs/public/database_per_service_erd.png)
+![Layered Class Diagram](docs/public/07-architecture/layered-class-diagram.png)
 
-![Cart and Payment Design Class Diagram](docs/public/cart_payment_design_class.png)
+### ERD theo service
 
-![Checkout Payment Sequence](docs/public/checkout_payment_sequence.png)
+- [User Auth ERD](docs/public/07-architecture/erd/user-service.png)
+- [Restaurant ERD](docs/public/07-architecture/erd/restaurant-service.png)
+- [Order/Cart ERD](docs/public/07-architecture/erd/cart-service.png)
+- [Inventory ERD](docs/public/07-architecture/erd/inventory-service.png)
+- [Payment ERD](docs/public/07-architecture/erd/payment-service.png)
+- [Promotion ERD](docs/public/07-architecture/erd/promotion-service.png)
+
+### Use-case diagrams
+
+- [Restaurant system](docs/public/04-use-cases/01-restaurant-system.png)
+- [User service](docs/public/04-use-cases/02-user-service.png)
+- [Restaurant service](docs/public/04-use-cases/03-restaurant-service.png)
+- [Inventory service](docs/public/04-use-cases/04-inventory-service.png)
+- [Cart service](docs/public/04-use-cases/05-cart-service.png)
+- [Payment service](docs/public/04-use-cases/06-payment-service.png)
+- [Promotion service](docs/public/04-use-cases/07-promotion-service.png)
 
 ---
 
