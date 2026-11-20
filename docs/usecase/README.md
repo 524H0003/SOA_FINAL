@@ -29,3 +29,29 @@ Các bảng gồm đúng 15 trường: thông tin nhận diện và trạng thá
 - **Assumption** — giả định mô hình, cần xác nhận.
 - Các ID UC, AF, EF, AC, BR, FR, OI, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
 - Không đề cập hiện trạng mã nguồn, endpoint, schema hay kết quả kiểm thử trong các file này.
+
+# Use Case Descriptions
+
+## Kiến trúc và thiết kế
+
+Các hình bên dưới được sinh từ PlantUML, không dùng Mermaid và không có styling. Nguồn `.puml` nằm trong [docs/diagrams](../diagrams/).
+
+- [Component Diagram](../public/07-architecture/component-diagram.png)
+- [Domain Class Diagram](../public/07-architecture/domain-class-diagram.png)
+- [State Machine Diagram](../public/07-architecture/state-machine-diagram.png)
+- [Layered Class Diagram](../public/07-architecture/layered-class-diagram.png)
+- [User Auth ERD](../public/07-architecture/erd/user-service.png)
+- [Restaurant ERD](../public/07-architecture/erd/restaurant-service.png)
+- [Order/Cart ERD](../public/07-architecture/erd/cart-service.png)
+- [Inventory ERD](../public/07-architecture/erd/inventory-service.png)
+- [Payment ERD](../public/07-architecture/erd/payment-service.png)
+- [Promotion ERD](../public/07-architecture/erd/promotion-service.png)
+
+## Activity and sequence diagrams
+
+Each use case has an activity diagram and, where defined, a sequence diagram. The complete service-organized source and rendered image trees are available here:
+
+- [Activity diagrams](../diagrams/05-activities/)
+- [Activity diagram images](../public/05-activities/)
+- [Sequence diagrams](../diagrams/06-sequences/)
+- [Sequence diagram images](../public/06-sequences/)
