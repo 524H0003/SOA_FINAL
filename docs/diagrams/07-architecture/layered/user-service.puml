@@ -1,0 +1,127 @@
+@startuml user-service-layered
+
+title Layered Class Diagram - User Auth Service Internal Structure
+
+package "User Auth Service" {
+  package "API Layer" {
+    interface AuthController {
+      +register(RegisterRequest)
+      +login(LoginRequest)
+      +logout(LogoutRequest)
+      +getProfile()
+      +updateProfile(UpdateProfileRequest)
+      +adminCreateUser(AdminCreateUserRequest)
+      +adminUpdateUser(AdminUpdateUserRequest)
+      +adminDeleteUser(userId)
+      +assignRole(AssignRoleRequest)
+      +revokeRole(RevokeRoleRequest)
+    }
+  }
+
+  package "Application Layer" {
+    class AuthService {
+      +register(cmd)
+      +authenticate(cmd)
+      +revokeSession(cmd)
+      +getProfile(userId)
+      +updateProfile(userId, cmd)
+      +adminCreateUser(cmd)
+      +adminUpdateUser(userId, cmd)
+      +adminDeleteUser(userId)
+      +assignRole(userId, roleId)
+      +revokeRole(userId, roleId)
+    }
+
+    class SessionService {
+      +createSession(userId)
+      +validateSession(token)
+      +revokeSession(sessionId)
+      +revokeAllUserSessions(userId)
+      +cleanupExpiredSessions()
+    }
+  }
+
+  package "Domain Layer" {
+    entity User {
+      +id: UUID
+      +email: Email
+      +phone: Phone
+      +passwordHash: String
+      +fullName: String
+      +isActive: Boolean
+      +verifyPassword(password)
+      +assignRole(roleId)
+      +revokeRole(roleId)
+      +activate()
+      +suspend()
+      +delete()
+    }
+
+    entity Role {
+      +id: UUID
+      +name: String
+      +description: String
+    }
+
+    entity Session {
+      +id: UUID
+      +userId: UUID
+      +tokenHash: String
+      +expiresAt: DateTime
+      +isValid(): Boolean
+      +revoke()
+    }
+
+    class Email {
+      +value: String
+      +validate()
+    }
+
+    class Phone {
+      +value: String
+      +validate()
+    }
+
+    class PasswordHash {
+      +value: String
+      +verify(plainText)
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface UserRepository {
+      +save(user)
+      +findById(id)
+      +findByEmail(email)
+      +findByPhone(phone)
+      +existsByEmail(email)
+      +existsByPhone(phone)
+    }
+
+    interface RoleRepository {
+      +findById(id)
+      +findByName(name)
+      +findAll()
+    }
+
+    interface SessionRepository {
+      +save(session)
+      +findById(id)
+      +findByUserId(userId)
+      +findValidByTokenHash(tokenHash)
+      +deleteExpired()
+    }
+
+    class BCryptPasswordHasher {
+      +hash(password)
+      +verify(password, hash)
+    }
+
+    class JwtTokenGenerator {
+      +generate(userId, roles)
+      +validate(token)
+    }
+  }
+}
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml payment-service-domain
+
+title Domain Class Diagram - Payment Service
+
+package "Payment Service" {
+  class PaymentAttempt {
+    +id: UUID
+    +order_id: UUID
+    +quote_version: Integer
+    +amount: Decimal
+    +currency: String
+    +method: String
+    +idempotency_key: String
+    +status: String
+    +gateway_ref: String
+    +created_at: DateTime
+    +completed_at: DateTime
+  }
+
+  class PaymentResult {
+    +id: UUID
+    +attempt_id: UUID
+    +status: String
+    +gateway_response: JSON
+    +paid_at: DateTime
+    +verified_by: String
+  }
+
+  class Refund {
+    +id: UUID
+    +payment_attempt_id: UUID
+    +amount: Decimal
+    +reason: String
+    +status: String
+    +processed_at: DateTime
+  }
+
+  PaymentAttempt "1" -- "0..1" PaymentResult
+  PaymentAttempt "1" -- "*" Refund
+}
+
+@enduml

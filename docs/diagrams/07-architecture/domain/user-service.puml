@@ -1,0 +1,44 @@
+@startuml user-service-domain
+
+title Domain Class Diagram - User Auth Service
+
+package "User Auth Service" {
+  class User {
+    +id: UUID
+    +email: String
+    +phone: String
+    +password_hash: String
+    +full_name: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Role {
+    +id: UUID
+    +name: String
+    +description: String
+  }
+
+  class UserRole {
+    +user_id: UUID
+    +role_id: UUID
+    +assigned_at: DateTime
+    +assigned_by: UUID
+  }
+
+  class Session {
+    +id: UUID
+    +user_id: UUID
+    +token_hash: String
+    +expires_at: DateTime
+    +created_at: DateTime
+    +revoked_at: DateTime
+  }
+
+  User "1" -- "*" UserRole
+  Role "1" -- "*" UserRole
+  User "1" -- "*" Session
+}
+
+@enduml

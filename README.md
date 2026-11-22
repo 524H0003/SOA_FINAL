@@ -26,11 +26,27 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![Sơ đồ thành phần dịch vụ](docs/public/07-architecture/component-diagram.png)
 
-![Domain Class Diagram](docs/public/07-architecture/domain-class-diagram.png)
+#### Domain Class Diagram (theo service)
+
+![User Auth Domain](docs/public/07-architecture/domain/user-service.png)
+![Restaurant Domain](docs/public/07-architecture/domain/restaurant-service.png)
+![Cart Domain](docs/public/07-architecture/domain/cart-service.png)
+![Inventory Domain](docs/public/07-architecture/domain/inventory-service.png)
+![Payment Domain](docs/public/07-architecture/domain/payment-service.png)
+![Promotion Domain](docs/public/07-architecture/domain/promotion-service.png)
+![Email Domain](docs/public/07-architecture/domain/email-service.png)
 
 ![State Machine Diagram](docs/public/07-architecture/state-machine-diagram.png)
 
-![Layered Class Diagram](docs/public/07-architecture/layered-class-diagram.png)
+#### Layered Class Diagram (theo service)
+
+![User Auth Layered](docs/public/07-architecture/layered/user-service.png)
+![Restaurant Layered](docs/public/07-architecture/layered/restaurant-service.png)
+![Cart Layered](docs/public/07-architecture/layered/cart-service.png)
+![Inventory Layered](docs/public/07-architecture/layered/inventory-service.png)
+![Payment Layered](docs/public/07-architecture/layered/payment-service.png)
+![Promotion Layered](docs/public/07-architecture/layered/promotion-service.png)
+![Email Layered](docs/public/07-architecture/layered/email-service.png)
 
 ![Choreography Flow](docs/public/07-architecture/choreography-flow.png)
 

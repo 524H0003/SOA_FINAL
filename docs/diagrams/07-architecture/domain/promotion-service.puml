@@ -1,0 +1,50 @@
+@startuml promotion-service-domain
+
+title Domain Class Diagram - Promotion Service
+
+package "Promotion Service" {
+  class Campaign {
+    +id: UUID
+    +code: String
+    +name: String
+    +discount_type: String
+    +discount_value: Decimal
+    +max_discount: Decimal
+    +min_order_amount: Decimal
+    +starts_at: DateTime
+    +ends_at: DateTime
+    +usage_limit: Integer
+    +per_customer_limit: Integer
+    +is_active: Boolean
+    +version: Integer
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class VoucherHold {
+    +id: UUID
+    +campaign_id: UUID
+    +order_id: UUID
+    +quote_version: Integer
+    +hold_type: String
+    +status: String
+    +expires_at: DateTime
+    +created_at: DateTime
+    +consumed_at: DateTime
+    +released_at: DateTime
+  }
+
+  class VoucherUsage {
+    +id: UUID
+    +campaign_id: UUID
+    +customer_id: UUID
+    +order_id: UUID
+    +discount_applied: Decimal
+    +used_at: DateTime
+  }
+
+  Campaign "1" -- "*" VoucherHold
+  Campaign "1" -- "*" VoucherUsage
+}
+
+@enduml

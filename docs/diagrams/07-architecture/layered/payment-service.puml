@@ -1,0 +1,113 @@
+@startuml payment-service-layered
+
+title Layered Class Diagram - Payment Service Internal Structure
+
+package "Payment Service" {
+  package "API Layer" {
+    interface PaymentController {
+      +initiatePayment(InitiatePaymentRequest)
+      +processOnlinePayment(ProcessOnlineRequest)
+      +processCashPayment(ProcessCashRequest)
+      +confirmPayment(ConfirmPaymentRequest)
+      +getPaymentAttempt(attemptId)
+      +getPaymentHistory(orderId)
+      +refund(RefundRequest)
+      +getRefund(refundId)
+    }
+  }
+
+  package "Application Layer" {
+    class PaymentService {
+      +initiatePayment(cmd)
+      +processOnlinePayment(cmd)
+      +processCashPayment(cmd)
+      +confirmPayment(cmd)
+      +handleGatewayCallback(callback)
+      +reconcilePayment(attemptId)
+    }
+
+    class RefundService {
+      +processRefund(cmd)
+      +getRefund(refundId)
+      +listRefunds(paymentAttemptId)
+    }
+  }
+
+  package "Domain Layer" {
+    entity PaymentAttempt {
+      +id: UUID
+      +orderId: UUID
+      +quoteVersion: Integer
+      +amount: Money
+      +method: PaymentMethod
+      +idempotencyKey: String
+      +status: PaymentStatus
+      +gatewayRef: String
+      +markPending()
+      +markProcessing()
+      +markSucceeded(paidAt)
+      +markFailed()
+      +markCancelled()
+    }
+
+    entity PaymentResult {
+      +id: UUID
+      +attemptId: UUID
+      +status: PaymentStatus
+      +gatewayResponse: JSON
+      +paidAt: DateTime
+      +verifiedBy: String
+    }
+
+    entity Refund {
+      +id: UUID
+      +paymentAttemptId: UUID
+      +amount: Money
+      +reason: String
+      +status: RefundStatus
+      +processedAt: DateTime
+    }
+
+    class Money {
+      +amount: Decimal
+      +currency: String
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface PaymentAttemptRepository {
+      +save()
+      +findById()
+      +findByIdempotencyKey()
+      +findByOrderId()
+    }
+    interface PaymentResultRepository {
+      +save()
+      +findByAttemptId()
+    }
+    interface RefundRepository {
+      +save()
+      +findById()
+      +findByPaymentAttemptId()
+    }
+    class GatewayClient {
+      +charge()
+      +refund()
+      +query()
+    }
+    class CartClient {
+      +confirmOrder()
+      +getQuote()
+    }
+    class InventoryClient {
+      +consumeHolds()
+      +releaseHolds()
+    }
+    class PromotionClient {
+      +consumeVouchers()
+      +releaseVouchers()
+    }
+  }
+}
+
+@enduml

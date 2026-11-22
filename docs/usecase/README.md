@@ -38,11 +38,27 @@ Các hình bên dưới được sinh từ PlantUML, không dùng Mermaid và kh
 
 ![Component Diagram](../public/07-architecture/component-diagram.png)
 
-![Domain Class Diagram](../public/07-architecture/domain-class-diagram.png)
+#### Domain Class Diagram (theo service)
+
+![User Auth Domain](../public/07-architecture/domain/user-service.png)
+![Restaurant Domain](../public/07-architecture/domain/restaurant-service.png)
+![Cart Domain](../public/07-architecture/domain/cart-service.png)
+![Inventory Domain](../public/07-architecture/domain/inventory-service.png)
+![Payment Domain](../public/07-architecture/domain/payment-service.png)
+![Promotion Domain](../public/07-architecture/domain/promotion-service.png)
+![Email Domain](../public/07-architecture/domain/email-service.png)
 
 ![State Machine Diagram](../public/07-architecture/state-machine-diagram.png)
 
-![Layered Class Diagram](../public/07-architecture/layered-class-diagram.png)
+#### Layered Class Diagram (theo service)
+
+![User Auth Layered](../public/07-architecture/layered/user-service.png)
+![Restaurant Layered](../public/07-architecture/layered/restaurant-service.png)
+![Cart Layered](../public/07-architecture/layered/cart-service.png)
+![Inventory Layered](../public/07-architecture/layered/inventory-service.png)
+![Payment Layered](../public/07-architecture/layered/payment-service.png)
+![Promotion Layered](../public/07-architecture/layered/promotion-service.png)
+![Email Layered](../public/07-architecture/layered/email-service.png)
 
 ![User Auth ERD](../public/07-architecture/erd/user-service-erd.png)
 
