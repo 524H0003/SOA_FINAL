@@ -98,26 +98,4 @@ recipe_items }o--|| ingredients : "uses"
 stock ||--o{ stock_ledger : "audit trail"
 stock ||--o{ stock_holds : "has holds"
 
-note right of stock
-  quantity_on_hand = physical quantity.
-  reserved_quantity = sum of active holds.
-  available = on_hand - reserved.
-end note
-
-note right of stock_holds
-  hold_type: ORDER_RESERVE, PAYMENT_PENDING, MANUAL
-  status: PENDING, PAYMENT_PENDING, CONSUMED, RELEASED, EXPIRED
-  PAYMENT_PENDING holds do NOT auto-expire on timeout.
-  Consume/release in same transaction as ledger update.
-end note
-
-note right of warehouses
-  branch_id is UUID string (no FK to Restaurant DB).
-end note
-
-note right of recipes
-  menu_item_id references Restaurant Service MenuItem.
-  Versioned - changes don't affect existing holds.
-end note
-
 @enduml

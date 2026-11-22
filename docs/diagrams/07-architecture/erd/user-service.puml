@@ -11,23 +11,9 @@ entity "users" as users {
   full_name : VARCHAR(255)
   is_active : BOOLEAN
   is_deleted : BOOLEAN
+  permissions_bitmask : INTEGER
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
-}
-
-entity "roles" as roles {
-  * id : UUID <<PK>>
-  --
-  name : VARCHAR(50) <<UK>>
-  description : TEXT
-}
-
-entity "user_roles" as user_roles {
-  * user_id : UUID <<PK, FK>>
-  * role_id : UUID <<PK, FK>>
-  --
-  assigned_at : TIMESTAMP
-  assigned_by : UUID
 }
 
 entity "sessions" as sessions {
@@ -40,19 +26,6 @@ entity "sessions" as sessions {
   revoked_at : TIMESTAMP
 }
 
-users ||--o{ user_roles : "has"
-roles ||--o{ user_roles : "assigned to"
 users ||--o{ sessions : "owns"
-
-note right of users
-  No cross-DB foreign keys.
-  Cross-service references use
-  UUID strings stored as VARCHAR.
-end note
-
-note right of sessions
-  Token stored as hash.
-  Revoked sessions retained for audit.
-end note
 
 @enduml

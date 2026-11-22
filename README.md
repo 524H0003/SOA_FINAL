@@ -37,17 +37,17 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ### ERD theo service
 
-![User Auth ERD](docs/public/07-architecture/erd/user-service.png)
+![User Auth ERD](docs/public/07-architecture/erd/user-service-erd.png)
 
-![Restaurant ERD](docs/public/07-architecture/erd/restaurant-service.png)
+![Restaurant ERD](docs/public/07-architecture/erd/restaurant-service-erd.png)
 
-![Order/Cart ERD](docs/public/07-architecture/erd/cart-service.png)
+![Order/Cart ERD](docs/public/07-architecture/erd/cart-service-erd.png)
 
-![Inventory ERD](docs/public/07-architecture/erd/inventory-service.png)
+![Inventory ERD](docs/public/07-architecture/erd/inventory-service-erd.png)
 
-![Payment ERD](docs/public/07-architecture/erd/payment-service.png)
+![Payment ERD](docs/public/07-architecture/erd/payment-service-erd.png)
 
-![Promotion ERD](docs/public/07-architecture/erd/promotion-service.png)
+![Promotion ERD](docs/public/07-architecture/erd/promotion-service-erd.png)
 
 ### Use-case diagrams
 

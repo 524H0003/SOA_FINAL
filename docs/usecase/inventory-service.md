@@ -30,9 +30,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-004, BR-012, BR-018 |
 | Non-Functional Req (NFR) |  |
 
-![UC-019 Activity](../public/05-activities/04-inventory-service/uc-019-manage-materials.png)
+![UC-019 Activity](../public/05-activities/04-inventory-service/uc-019-manage-ingredients.png)
 
-![UC-019 Sequence](../public/06-sequences/04-inventory-service/uc-019-manage-materials.png)
+![UC-019 Sequence](../public/06-sequences/04-inventory-service/uc-019-manage-ingredients.png)
 
 ## UC-020: Quản lý kho lưu trữ
 
@@ -78,9 +78,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-012 |
 | Non-Functional Req (NFR) |  |
 
-![UC-021 Activity](../public/05-activities/04-inventory-service/uc-021-setup-bom.png)
+![UC-021 Activity](../public/05-activities/04-inventory-service/uc-021-set-recipe.png)
 
-![UC-021 Sequence](../public/06-sequences/04-inventory-service/uc-021-setup-bom.png)
+![UC-021 Sequence](../public/06-sequences/04-inventory-service/uc-021-set-recipe.png)
 
 ## UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
@@ -102,9 +102,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-010, BR-012, BR-013 |
 | Non-Functional Req (NFR) |  |
 
-![UC-022 Activity](../public/05-activities/04-inventory-service/uc-022-receive-materials.png)
+![UC-022 Activity](../public/05-activities/04-inventory-service/uc-022-receive-stock.png)
 
-![UC-022 Sequence](../public/06-sequences/04-inventory-service/uc-022-receive-materials.png)
+![UC-022 Sequence](../public/06-sequences/04-inventory-service/uc-022-stock-take.png)
 
 ## UC-023: Xuất và lấy nguyên liệu
 
@@ -126,9 +126,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-010, BR-012, BR-013 |
 | Non-Functional Req (NFR) |  |
 
-![UC-023 Activity](../public/05-activities/04-inventory-service/uc-023-issue-pick-materials.png)
+![UC-023 Activity](../public/05-activities/04-inventory-service/uc-023-issue-pick.png)
 
-![UC-023 Sequence](../public/06-sequences/04-inventory-service/uc-023-issue-pick-materials.png)
+![UC-023 Sequence](../public/06-sequences/04-inventory-service/uc-023-stock-adjustment.png)
 
 ## UC-024: Kiểm kê tồn kho
 
@@ -152,7 +152,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-024 Activity](../public/05-activities/04-inventory-service/uc-024-stocktake.png)
 
-![UC-024 Sequence](../public/06-sequences/04-inventory-service/uc-024-stocktake.png)
+![UC-024 Sequence](../public/06-sequences/04-inventory-service/uc-024-stock-transfer.png)
 
 ## UC-025: Điều chỉnh sai lệch tồn
 
@@ -174,9 +174,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-010, BR-013, BR-017 |
 | Non-Functional Req (NFR) |  |
 
-![UC-025 Activity](../public/05-activities/04-inventory-service/uc-025-adjust-variance.png)
+![UC-025 Activity](../public/05-activities/04-inventory-service/uc-025-adjust-stock.png)
 
-![UC-025 Sequence](../public/06-sequences/04-inventory-service/uc-025-adjust-variance.png)
+![UC-025 Sequence](../public/06-sequences/04-inventory-service/uc-025-stock-hold.png)
 
 ## UC-026: Tra cứu tồn và cảnh báo thiếu
 
@@ -198,9 +198,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-013, BR-018 |
 | Non-Functional Req (NFR) |  |
 
-![UC-026 Activity](../public/05-activities/04-inventory-service/uc-026-query-stock-alerts.png)
+![UC-026 Activity](../public/05-activities/04-inventory-service/uc-026-query-stock.png)
 
-![UC-026 Sequence](../public/06-sequences/04-inventory-service/uc-026-query-stock-alerts.png)
+![UC-026 Sequence](../public/06-sequences/04-inventory-service/uc-026-stock-ledger.png)
 
 ## UC-027: Giữ nguyên liệu cho checkout
 
@@ -222,9 +222,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-010, BR-012 |
 | Non-Functional Req (NFR) |  |
 
-![UC-027 Activity](../public/05-activities/04-inventory-service/uc-027-hold-materials.png)
+![UC-027 Activity](../public/05-activities/04-inventory-service/uc-027-hold-ingredients.png)
 
-![UC-027 Sequence](../public/06-sequences/04-inventory-service/uc-027-hold-materials.png)
+![UC-027 Sequence](../public/06-sequences/04-inventory-service/uc-027-low-stock-alerts.png)
 
 ## UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
@@ -248,4 +248,4 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-028 Activity](../public/05-activities/04-inventory-service/uc-028-confirm-release-hold.png)
 
-![UC-028 Sequence](../public/06-sequences/04-inventory-service/uc-028-confirm-release-hold.png)
+![UC-028 Sequence](../public/06-sequences/04-inventory-service/uc-028-supplier-orders.png)

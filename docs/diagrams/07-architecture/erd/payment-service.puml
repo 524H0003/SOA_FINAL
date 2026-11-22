@@ -43,21 +43,4 @@ entity "refunds" as refunds {
 payment_attempts ||--o| payment_results : "has result"
 payment_attempts ||--o{ refunds : "may have refunds"
 
-note right of payment_attempts
-  order_id, quote_version reference Cart Service.
-  idempotency_key prevents duplicate charges.
-  status: CREATED, PENDING, PROCESSING, SUCCEEDED, FAILED, CANCELLED
-end note
-
-note right of payment_results
-  One result per attempt.
-  gateway_response stores raw provider response.
-  verified_by: GATEWAY_CALLBACK, GATEWAY_QUERY, CASH_CONFIRMATION, RECONCILIATION
-end note
-
-note right of refunds
-  status: PENDING, PROCESSING, COMPLETED, REJECTED
-  Linked to original attempt for audit trail.
-end note
-
 @enduml

@@ -358,27 +358,4 @@ package "Email Service" {
   }
 }
 
-note right of User
-  Cross-service references use
-  UUID strings, not FKs
-end note
-
-note right of MenuItem
-  Versioned for quote snapshots
-end note
-
-note right of Quote
-  Immutable snapshot for payment
-end note
-
-note right of StockHold
-  PAYMENT_PENDING holds don't
-  auto-expire on timeout
-end note
-
-note right of VoucherHold
-  Reserve/consume pattern with
-  dedup in same transaction
-end note
-
 @enduml

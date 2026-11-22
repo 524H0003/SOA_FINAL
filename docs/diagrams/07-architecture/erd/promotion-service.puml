@@ -51,23 +51,4 @@ entity "voucher_usages" as voucher_usages {
 campaigns ||--o{ voucher_holds : "has holds"
 campaigns ||--o{ voucher_usages : "tracks usage"
 
-note right of campaigns
-  discount_type: PERCENTAGE, FIXED_AMOUNT, FREE_ITEM
-  Versioned - changes don't affect existing holds.
-  usage_limit/per_customer_limit enforced at reserve time.
-end note
-
-note right of voucher_holds
-  hold_type: RESERVE, PAYMENT_PENDING
-  status: RESERVED, PAYMENT_PENDING, CONSUMED, RELEASED, EXPIRED
-  PAYMENT_PENDING holds do NOT auto-expire on timeout.
-  Dedup + consume/release in same transaction as usage insert.
-end note
-
-note right of voucher_usages
-  Immutable audit record of consumed vouchers.
-  customer_id references User Auth Service.
-  order_id references Cart Service.
-end note
-
 @enduml

@@ -81,19 +81,4 @@ categories ||--o{ menu_items : "contains"
 branches ||--o{ tables : "has"
 tables ||--o| table_sessions : "has session"
 
-note right of menu_items
-  Versioned for quote snapshots.
-  Price changes create new version.
-end note
-
-note right of table_sessions
-  Max one active session per table
-  (enforced by application logic).
-end note
-
-note right of branches
-  Cross-service reference:
-  Cart Service stores branch_id as UUID.
-end note
-
 @enduml

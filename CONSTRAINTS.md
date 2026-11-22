@@ -35,6 +35,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
     - [13.9. Quy chuẩn bảng Use Case Description (15 trường)](#139-quy-chuẩn-bảng-use-case-description-15-trường)
 14. [Quy chuẩn sơ đồ PlantUML và tài liệu minh họa](#14-quy-chuẩn-sơ-plantuml-và-tài-liệu-minh-họa)
     - [14.1. Renderer Java và mapping source–output](#141-renderer-java-và-mapping-sourceoutput)
+    - [14.2. Cấm sử dụng lệnh note trong file PlantUML](#142-cấm-sử-dụng-lệnh-note-trong-file-plantuml)
 
 ---
 
@@ -290,3 +291,11 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Chỉ PNG được xuất bản vào `docs/public/`; không commit file tạm, log, cache hoặc output ở ngoài mapping canonical.
 - Trước khi merge, phải chạy kiểm tra tương đương: `javac --release 17 scripts/plantuml-renderer/PlantUmlRenderer.java` và `java -cp scripts/plantuml-renderer PlantUmlRenderer --check`.
 - CI phải compile renderer và kiểm tra mapping source–PNG; thay đổi làm thiếu hoặc tạo output không đúng mapping phải làm CI thất bại.
+
+### 14.2. Cấm sử dụng lệnh note trong file PlantUML
+
+- **Tuyệt đối không được sử dụng lệnh `note` hoặc `end note`** trong bất kỳ file `.puml` nào.
+- Mọi giải thích, ràng buộc nghiệp vụ, ghi chú kỹ thuật, quy tắc trạng thái, quy tắc hold/consume, idempotency, cross-service reference, v.v. **phải được viết trong tài liệu Markdown** (ví dụ: `CONSTRAINTS.md`, `README.md`, tài liệu Use Case, tài liệu kiến trúc) hoặc trong các quy chuẩn riêng biệt, **không được đặt trong source sơ đồ PlantUML**.
+- Sơ đồ PlantUML chỉ được chứa: định nghĩa entity/class/actor, thuộc tính, phương thức, quan hệ (kế thừa, liên kết, phụ thuộc, tổng hợp), stereotype, package, namespace, title, legend, skinparam, và các chỉ thị layout. Không được chứa khối ghi chú tự do (`note right of ...`, `note left of ...`, `note top of ...`, `note bottom of ...`, `note "..." as N1`, v.v.).
+- Nếu cần minh họa ràng buộc phức tạp, hãy dùng tài liệu Markdown đi kèm hoặc sơ đồ riêng (ví dụ: state machine, sequence) thay vì nhúng note vào ERD/class diagram.
+- Vi phạm quy tắc này sẽ khiến CI thất bại tại bước kiểm tra PlantUML source.

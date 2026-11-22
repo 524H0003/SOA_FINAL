@@ -56,7 +56,7 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 
 ![UC-036 Activity](../public/05-activities/06-promotion-service/uc-036-apply-promo.png)
 
-![UC-036 Sequence](../public/06-sequences/06-promotion-service/uc-036-apply-promo.png)
+![UC-036 Sequence](../public/06-sequences/06-promotion-service/uc-036-apply-voucher.png)
 
 ## UC-037: Giữ và chốt lượt voucher
 
@@ -80,7 +80,7 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 
 ![UC-037 Activity](../public/05-activities/06-promotion-service/uc-037-hold-confirm-voucher.png)
 
-![UC-037 Sequence](../public/06-sequences/06-promotion-service/uc-037-hold-confirm-voucher.png)
+![UC-037 Sequence](../public/06-sequences/06-promotion-service/uc-037-voucher-usage.png)
 
 ## UC-038: Xem báo cáo sử dụng ưu đãi
 
@@ -102,6 +102,6 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | **Phạm vi dữ liệu:** Bảo vệ dữ liệu người mua và thông tin ngoài quyền. **Phân loại lượt:** Không cộng reserved vào consumed. **Truy vết báo cáo:** Không mất lịch sử do xóa chiến dịch; lưu giữ và ẩn danh theo chính sách TBD tại OI-013. **Tổng hợp qua giao diện:** Không đọc hoặc JOIN DB Cart/Payment trực tiếp; lấy dữ liệu qua giao diện service được công bố. |
 | Non-Functional Req (NFR) |  |
 
-![UC-038 Activity](../public/05-activities/06-promotion-service/uc-038-promo-reports.png)
+![UC-038 Activity](../public/05-activities/06-promotion-service/uc-038-promo-report.png)
 
-![UC-038 Sequence](../public/06-sequences/06-promotion-service/uc-038-promo-reports.png)
+![UC-038 Sequence](../public/06-sequences/06-promotion-service/uc-038-promotion-notifications.png)
