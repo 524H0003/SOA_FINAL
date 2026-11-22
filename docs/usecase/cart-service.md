@@ -28,9 +28,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-013 Activity](../public/05-activities/03-cart-service/uc_013_prepare_cart.png)
+![UC-013 Activity](../public/05-activities/03-cart-service/uc_013_prepare_cart.png)
 
-**Sơ đồ trình tự:** ![UC-013 Sequence](../public/06-sequences/03-cart-service/uc-013-prepare-cart.png)
+![UC-013 Sequence](../public/06-sequences/03-cart-service/uc-013-prepare-cart.png)
 
 ## UC-014: Chốt đơn và báo giá
 
@@ -52,9 +52,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-005, BR-007, BR-008, BR-014, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-014 Activity](../public/05-activities/03-cart-service/uc_014_checkout_quote.png)
+![UC-014 Activity](../public/05-activities/03-cart-service/uc_014_checkout_quote.png)
 
-**Sơ đồ trình tự:** ![UC-014 Sequence](../public/06-sequences/03-cart-service/uc-014-checkout-quote.png)
+![UC-014 Sequence](../public/06-sequences/03-cart-service/uc-014-checkout-quote.png)
 
 ## UC-015: Chỉnh sửa đơn chưa khóa
 
@@ -76,9 +76,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-007, BR-009, BR-014 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-015 Activity](../public/05-activities/03-cart-service/uc_015_edit_order.png)
+![UC-015 Activity](../public/05-activities/03-cart-service/uc_015_edit_order.png)
 
-**Sơ đồ trình tự:** ![UC-015 Sequence](../public/06-sequences/03-cart-service/uc-015-edit-order.png)
+![UC-015 Sequence](../public/06-sequences/03-cart-service/uc-015-edit-order.png)
 
 ## UC-016: Hủy đơn chưa thanh toán
 
@@ -100,9 +100,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-009, BR-010, BR-016 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-016 Activity](../public/05-activities/03-cart-service/uc_016_cancel_order.png)
+![UC-016 Activity](../public/05-activities/03-cart-service/uc_016_cancel_order.png)
 
-**Sơ đồ trình tự:** ![UC-016 Sequence](../public/06-sequences/03-cart-service/uc-016-cancel-order.png)
+![UC-016 Sequence](../public/06-sequences/03-cart-service/uc-016-cancel-order.png)
 
 ## UC-017: Theo dõi đơn hàng
 
@@ -124,9 +124,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-010, BR-011 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-017 Activity](../public/05-activities/03-cart-service/uc_017_track_order.png)
+![UC-017 Activity](../public/05-activities/03-cart-service/uc_017_track_order.png)
 
-**Sơ đồ trình tự:** ![UC-017 Sequence](../public/06-sequences/03-cart-service/uc-017-track-order.png)
+![UC-017 Sequence](../public/06-sequences/03-cart-service/uc-017-track-order.png)
 
 ## UC-018: Xử lý công việc bếp
 
@@ -148,6 +148,6 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-011, BR-012 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-018 Activity](../public/05-activities/03-cart-service/uc_018_kitchen_work.png)
+![UC-018 Activity](../public/05-activities/03-cart-service/uc_018_kitchen_work.png)
 
-**Sơ đồ trình tự:** ![UC-018 Sequence](../public/06-sequences/03-cart-service/uc-018-kitchen-work.png)
+![UC-018 Sequence](../public/06-sequences/03-cart-service/uc-018-kitchen-work.png)

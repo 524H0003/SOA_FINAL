@@ -26,9 +26,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-005 |
 | Non-Functional Req (NFR) | Không có |
 
-**Sơ đồ hoạt động:** ![UC-007 Activity](../public/05-activities/02-restaurant-service/uc_007_view_menu.png)
+![UC-007 Activity](../public/05-activities/02-restaurant-service/uc_007_view_menu.png)
 
-**Sơ đồ trình tự:** ![UC-007 Sequence](../public/06-sequences/02-restaurant-service/uc-007-view-menu.png)
+![UC-007 Sequence](../public/06-sequences/02-restaurant-service/uc-007-view-menu.png)
 
 ## UC-008: Quản lý chi nhánh
 
@@ -50,9 +50,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-005, BR-020 |
 | Non-Functional Req (NFR) | Không có |
 
-**Sơ đồ hoạt động:** ![UC-008 Activity](../public/05-activities/02-restaurant-service/uc_008_manage_branches.png)
+![UC-008 Activity](../public/05-activities/02-restaurant-service/uc_008_manage_branches.png)
 
-**Sơ đồ trình tự:** ![UC-008 Sequence](../public/06-sequences/02-restaurant-service/uc-008-manage-branches.png)
+![UC-008 Sequence](../public/06-sequences/02-restaurant-service/uc-008-manage-branches.png)
 
 ## UC-009: Quản lý thực đơn và trạng thái bán
 
@@ -74,9 +74,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 | Non-Functional Req (NFR) | Không có |
 
-**Sơ đồ hoạt động:** ![UC-009 Activity](../public/05-activities/02-restaurant-service/uc_009_manage_menu.png)
+![UC-009 Activity](../public/05-activities/02-restaurant-service/uc_009_manage_menu.png)
 
-**Sơ đồ trình tự:** ![UC-009 Sequence](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
+![UC-009 Sequence](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
 
 ## UC-010: Quản lý bàn
 
@@ -98,9 +98,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-006 |
 | Non-Functional Req (NFR) | Không có |
 
-**Sơ đồ hoạt động:** ![UC-010 Activity](../public/05-activities/02-restaurant-service/uc_010_manage_tables.png)
+![UC-010 Activity](../public/05-activities/02-restaurant-service/uc_010_manage_tables.png)
 
-**Sơ đồ trình tự:** ![UC-010 Sequence](../public/06-sequences/02-restaurant-service/uc-010-manage-tables.png)
+![UC-010 Sequence](../public/06-sequences/02-restaurant-service/uc-010-manage-tables.png)
 
 ## UC-011: Mở phiên phục vụ bàn
 
@@ -122,9 +122,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-006 |
 | Non-Functional Req (NFR) | Không có |
 
-**Sơ đồ hoạt động:** ![UC-011 Activity](../public/05-activities/02-restaurant-service/uc_011_open_table_session.png)
+![UC-011 Activity](../public/05-activities/02-restaurant-service/uc_011_open_table_session.png)
 
-**Sơ đồ trình tự:** ![UC-011 Sequence](../public/06-sequences/02-restaurant-service/uc-011-open-table-session.png)
+![UC-011 Sequence](../public/06-sequences/02-restaurant-service/uc-011-open-table-session.png)
 
 ## UC-012: Đóng phiên phục vụ bàn
 
@@ -146,6 +146,6 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-006, BR-020 |
 | Non-Functional Req (NFR) | Không có |
 
-**Sơ đồ hoạt động:** ![UC-012 Activity](../public/05-activities/02-restaurant-service/uc_012_close_table_session.png)
+![UC-012 Activity](../public/05-activities/02-restaurant-service/uc_012_close_table_session.png)
 
-**Sơ đồ trình tự:** ![UC-012 Sequence](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)
+![UC-012 Sequence](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)

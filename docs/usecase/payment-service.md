@@ -28,9 +28,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-007, BR-008, BR-009, BR-010, BR-019, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-029 Activity](../public/05-activities/05-payment-service/uc_029_pay_order.png)
+![UC-029 Activity](../public/05-activities/05-payment-service/uc_029_pay_order.png)
 
-**Sơ đồ trình tự:** ![UC-029 Sequence](../public/06-sequences/05-payment-service/uc-029-pay-order.png)
+![UC-029 Sequence](../public/06-sequences/05-payment-service/uc-029-pay-order.png)
 
 ## UC-030: Thanh toán trực tuyến
 
@@ -52,9 +52,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-009, BR-010, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-030 Activity](../public/05-activities/05-payment-service/uc_030_pay_online.png)
+![UC-030 Activity](../public/05-activities/05-payment-service/uc_030_pay_online.png)
 
-**Sơ đồ trình tự:** ![UC-030 Sequence](../public/06-sequences/05-payment-service/uc-030-pay-online.png)
+![UC-030 Sequence](../public/06-sequences/05-payment-service/uc-030-pay-online.png)
 
 ## UC-031: Ghi nhận thanh toán tiền mặt
 
@@ -76,9 +76,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-010, BR-011, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-031 Activity](../public/05-activities/05-payment-service/uc_031_pay_cash.png)
+![UC-031 Activity](../public/05-activities/05-payment-service/uc_031_pay_cash.png)
 
-**Sơ đồ trình tự:** ![UC-031 Sequence](../public/06-sequences/05-payment-service/uc-031-pay-cash.png)
+![UC-031 Sequence](../public/06-sequences/05-payment-service/uc-031-pay-cash.png)
 
 ## UC-032: Xác nhận kết quả thanh toán
 
@@ -100,9 +100,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-009, BR-010, BR-011, BR-019, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-032 Activity](../public/05-activities/05-payment-service/uc_032_confirm_payment.png)
+![UC-032 Activity](../public/05-activities/05-payment-service/uc_032_confirm_payment.png)
 
-**Sơ đồ trình tự:** ![UC-032 Sequence](../public/06-sequences/05-payment-service/uc-032-confirm-payment.png)
+![UC-032 Sequence](../public/06-sequences/05-payment-service/uc-032-confirm-payment.png)
 
 ## UC-033: Tra cứu giao dịch và biên nhận
 
@@ -124,9 +124,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-018, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-033 Activity](../public/05-activities/05-payment-service/uc_033_lookup_receipt.png)
+![UC-033 Activity](../public/05-activities/05-payment-service/uc_033_lookup_receipt.png)
 
-**Sơ đồ trình tự:** ![UC-033 Sequence](../public/06-sequences/05-payment-service/uc-033-lookup-receipt.png)
+![UC-033 Sequence](../public/06-sequences/05-payment-service/uc-033-lookup-receipt.png)
 
 ## UC-034: Hoàn tiền giao dịch
 
@@ -148,6 +148,6 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-010, BR-016, BR-018, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-**Sơ đồ hoạt động:** ![UC-034 Activity](../public/05-activities/05-payment-service/uc_034_refund.png)
+![UC-034 Activity](../public/05-activities/05-payment-service/uc_034_refund.png)
 
-**Sơ đồ trình tự:** ![UC-034 Sequence](../public/06-sequences/05-payment-service/uc-034-refund.png)
+![UC-034 Sequence](../public/06-sequences/05-payment-service/uc-034-refund.png)
