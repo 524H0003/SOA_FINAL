@@ -26,7 +26,7 @@ else (Chưa)
       :Tạo hold lượt voucher nguyên tử (discountReservationId, orderId, qty=1, expires_at, status=HELD);
     end fork
     if (Còn lượt và tạo hold thành công?) then (Có)
-      :Tính mức giảm (không vượt giá trị đủ điều kiện, làm tròn TBD);
+      :Tính mức giảm (không vượt giá trị đủ điều kiện, VNĐ không làm tròn);
       :Trả discountReservationId, mức giảm, expires_at;
     else (Hết lượt)
       :Trả lỗi hết lượt sử dụng;

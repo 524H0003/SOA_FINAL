@@ -24,7 +24,7 @@ Các bảng gồm đúng 15 trường: thông tin nhận diện và trạng thá
 
 ## Quy ước
 
-- **TBD** — chính sách chưa được phê duyệt; không tự điền ngưỡng, tiền tệ, thời gian hay quyền.
+- **TBD** — chính sách chưa được phê duyệt; không tự điền ngưỡng, tiền tệ, thời gian hay quyền. Hiện không còn TBD mở trong các đặc tả; mọi chính sách đã chốt được ghi tại mục “Quyết định đã chốt” trong [tổng quan](../USE_CASE.md).
 - **Design** — yêu cầu đề xuất cần stakeholder duyệt trước nghiệm thu.
 - **Assumption** — giả định mô hình, cần xác nhận.
 - Các ID UC, AF, EF, AC, BR, FR, OI, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.

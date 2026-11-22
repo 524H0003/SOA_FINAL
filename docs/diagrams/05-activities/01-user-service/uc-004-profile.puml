@@ -6,7 +6,7 @@ start
 :Gửi yêu cầu xem/cập nhật hồ sơ kèm phiên;
 
 |User Service|
-:Xác thực phiên và quyền (ACT-01..ACT-15);
+:Xác thực phiên và quyền (ACT-01..ACT-14);
 if (Phiên hợp lệ?) then (Có)
   :Đọc hồ sơ từ database riêng;
   :Trả thông tin hồ sơ hiện tại;

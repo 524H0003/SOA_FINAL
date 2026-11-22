@@ -10,7 +10,7 @@ start
 :Xác minh mật khẩu;
 if (Xác thực thành công?) then (Có)
   :Tạo phiên / Token có thời hạn;
-  :Trả thông tin phiên, danh tính và quyền (ACT-01..ACT-15);
+  :Trả thông tin phiên, danh tính và quyền (ACT-01..ACT-14);
 else (Không)
   :Trả lỗi xác thực chung (không tiết lộ tài khoản tồn tại);
   |Khách hàng / Nhân viên|

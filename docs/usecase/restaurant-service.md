@@ -6,7 +6,7 @@
 
 ![Menu Item State Machine](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo quy định tại §13.9 CONSTRAINTS.md; đây là quy ước tài liệu, không phải định dạng bảng do ISO quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Cart là miền quản lý giỏ, đơn và báo giá được tham chiếu trong các luồng liên service. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018). **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp. Cho phép gộp/chuyển bàn.**
+Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo quy định tại §13.9 CONSTRAINTS.md; đây là quy ước tài liệu, không phải định dạng bảng do ISO quy định. Tác nhân, quy tắc nghiệp vụ chung và quyết định đã chốt được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Cart là miền quản lý giỏ, đơn và báo giá được tham chiếu trong các luồng liên service. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018 đã chốt). **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp. Cho phép gộp/chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn
 
@@ -18,12 +18,12 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Priority | High — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | Không có |
-| Brief Description | Người dùng xem danh sách và chi tiết nhà hàng/món ăn được công bố, gồm tên, giá và trạng thái bán. Phạm vi lọc theo chi nhánh, danh mục và lựa chọn bổ sung cần được xác định rõ; chính sách chi tiết TBD. |
+| Brief Description | Người dùng xem danh sách và chi tiết nhà hàng/món ăn được công bố, gồm tên, giá và trạng thái bán. Phạm vi lọc theo chi nhánh, danh mục và lựa chọn bổ sung được xác định rõ; thực đơn công khai không cần đăng nhập (OI-014 đã chốt: 1 chi nhánh trước, bàn có định danh + QR). |
 | Trigger | Người dùng muốn chọn nơi phục vụ hoặc món. |
-| Preconditions | Có dữ liệu công bố; chính sách truy cập công khai hay cần đăng nhập TBD tại OI-002. |
+| Preconditions | Có dữ liệu công bố; thực đơn công khai không cần đăng nhập (OI-002 đã chốt). |
 | Postconditions (Success) | Người dùng xem được dữ liệu công bố; không tạo đơn, giữ tồn hoặc cam kết giá tại checkout. |
 | Basic Flow | 1. Người dùng yêu cầu danh sách nhà hàng hoặc thực đơn.<br>2. Hệ thống trả dữ liệu món cùng giá và trạng thái bán được công bố trong phạm vi xem được phép.<br>3. Người dùng chọn nhà hàng hoặc món để xem chi tiết.<br>4. Hệ thống trả chi tiết đối tượng đã chọn.<br>**Dữ liệu:** Danh sách nhà hàng, món ăn, giá và trạng thái bán.<br> |
-| Alternative Flows | AF-007-01: Bước 2; điều kiện: chưa có món trong phạm vi xem. Hệ thống trả danh sách rỗng, không coi việc chưa có món là lỗi hệ thống.<br>AF-009-01: Bước 1; điều kiện: quản trị sửa giá/danh mục hoặc tạm ngừng bán. Hệ thống kiểm tra như bước 2 và công bố phiên bản thực đơn cập nhật; không sửa báo giá đã khóa hoặc số tiền của giao dịch đang thanh toán.<br>AF-009-02: Bước 1; điều kiện: quản trị cấu hình lựa chọn bổ sung cho món. Hệ thống gắn lựa chọn với món và chỉ áp dụng quy tắc giá/định mức được duyệt; không mặc định phát sinh phụ thu. Chính sách lựa chọn, giá và định mức nguyên liệu TBD, cần thống nhất với UC-021 và OI-005. |
+| Alternative Flows | AF-007-01: Bước 2; điều kiện: chưa có món trong phạm vi xem. Hệ thống trả danh sách rỗng, không coi việc chưa có món là lỗi hệ thống.<br>AF-009-01: Bước 1; điều kiện: quản trị sửa giá/danh mục hoặc tạm ngừng bán. Hệ thống kiểm tra như bước 2 và công bố phiên bản thực đơn cập nhật; không sửa báo giá đã khóa hoặc số tiền của giao dịch đang thanh toán.<br>AF-009-02: Bước 1; điều kiện: quản trị cấu hình lựa chọn bổ sung cho món. Hệ thống gắn lựa chọn với món và chỉ áp dụng quy tắc giá/định mức được duyệt; không mặc định phát sinh phụ thu. Giá lựa chọn món do ACT-05 chốt (OI-005 đã chốt), thống nhất với UC-021. |
 | Exception Flows | EF-007-01: Bước 4; điều kiện: định danh nhà hàng hoặc món không tồn tại. Hệ thống thông báo không tìm thấy đối tượng đã chọn, không trả chi tiết giả hoặc gián đoạn ngoài kiểm soát; người dùng có thể chọn lại từ danh sách.<br>EF-009-01: Bước 2; điều kiện: danh mục không tồn tại hoặc giá trái quy tắc được duyệt. Hệ thống từ chối lưu, không tạo món không gắn danh mục hợp lệ. |
 | Business Rules (BR) | BR-005 |
 | Non-Functional Req (NFR) | Không có |
@@ -44,10 +44,10 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị được cấp quyền tạo, tra cứu và cập nhật thông tin chi nhánh, bao gồm trạng thái phục vụ; thay đổi phải xét ảnh hưởng tới phiên và đơn liên quan. |
 | Trigger | Cần khai báo hoặc điều chỉnh điểm phục vụ. |
-| Preconditions | Quản trị có quyền cấu hình chi nhánh; chính sách quyền cụ thể TBD. |
+| Preconditions | Quản trị có quyền cấu hình chi nhánh; ACT-05 quản trị toàn hệ thống (OI-002 đã chốt). |
 | Postconditions (Success) | Dữ liệu chi nhánh hợp lệ được lưu; không tự thay đổi tồn kho hoặc đơn ở service khác. |
 | Basic Flow | 1. Quản trị nhập tên, địa chỉ và liên hệ chi nhánh mới.<br>2. Hệ thống kiểm tra quyền và tính hợp lệ của dữ liệu.<br>3. Hệ thống lưu chi nhánh và trả mã định danh.<br>**Dữ liệu:** Thông tin chi nhánh, quyền truy cập của quản trị viên.<br> |
-| Alternative Flows | AF-008-01: Bước 1; điều kiện: quản trị sửa thông tin hoặc đổi trạng thái phục vụ. Quản trị chọn chi nhánh có sẵn; hệ thống kiểm tra quyền, dữ liệu và ảnh hưởng tới phiên/đơn trước khi lưu. Chính sách cho phép đóng/mở khi còn phiên hoặc đơn TBD tại OI-004; không tự thay đổi lịch sử liên quan. |
+| Alternative Flows | AF-008-01: Bước 1; điều kiện: quản trị sửa thông tin hoặc đổi trạng thái phục vụ. Quản trị chọn chi nhánh có sẵn; hệ thống kiểm tra quyền, dữ liệu và ảnh hưởng tới phiên/đơn trước khi lưu. Đóng/mở khi còn phiên hoặc đơn: cho phép gộp/chuyển bàn, đóng phiên chỉ khi đã thanh toán và bếp xong (OI-004 đã chốt); không tự thay đổi lịch sử liên quan. |
 | Exception Flows | EF-008-01: Bước 2; điều kiện: tên rỗng/quá dài hoặc người thao tác không có quyền. Hệ thống không lưu và nêu lý do phù hợp với quyền được phép biết. |
 | Business Rules (BR) | BR-004, BR-005, BR-020 |
 | Non-Functional Req (NFR) | Không có |
@@ -66,7 +66,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Priority | High — đề xuất |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
-| Brief Description | Quản trị quản lý món và danh mục, công bố giá, thời gian chế biến và trạng thái bán; thay đổi thực đơn có phiên bản và không làm thay đổi báo giá đã khóa. Chính sách giá/định mức cho lựa chọn bổ sung TBD. |
+| Brief Description | Quản trị quản lý món và danh mục, công bố giá, thời gian chế biến và trạng thái bán; thay đổi thực đơn có phiên bản và không làm thay đổi báo giá đã khóa. Giá lựa chọn món do ACT-05 chốt (OI-005 đã chốt). |
 | Trigger | Cần công bố hoặc điều chỉnh thực đơn. |
 | Preconditions | Có quyền quản lý thực đơn; danh mục hợp lệ khi tạo món. |
 | Postconditions (Success) | Thực đơn mới được lưu; báo giá đã khóa không bị thay đổi âm thầm. |
@@ -96,7 +96,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Postconditions (Success) | Xem đúng trạng thái hoặc lưu cấu hình bàn; không tự mở/đóng phiên. |
 | Basic Flow | 1. Nhân viên chọn chi nhánh và yêu cầu danh sách bàn.<br>2. Hệ thống trả thông tin bàn và phiên đang phục vụ nếu có.<br>3. Nhân viên khai báo hoặc chỉnh thông tin bàn trong phạm vi quyền.<br>4. Hệ thống kiểm tra tính hợp lệ và lưu cấu hình.<br>**Dữ liệu:** Thông tin bàn, quyền truy cập của nhân viên.<br> |
 | Alternative Flows | AF-010-01: Bước 2; điều kiện: nhân viên chỉ xem tình trạng bàn. Hệ thống kết thúc sau khi trả danh sách, không thay đổi dữ liệu. |
-| Exception Flows | EF-010-01: Bước 4; điều kiện: thay đổi làm mất liên kết phiên đang mở. Hệ thống từ chối hoặc yêu cầu xử lý phiên theo chính sách được duyệt; không xóa âm thầm phiên/đơn. Chính sách xử lý cụ thể TBD tại OI-004. |
+| Exception Flows | EF-010-01: Bước 4; điều kiện: thay đổi làm mất liên kết phiên đang mở. Hệ thống từ chối hoặc yêu cầu xử lý phiên theo chính sách được duyệt; không xóa âm thầm phiên/đơn. Gộp/chuyển bàn được phép, đóng phiên chỉ khi đã thanh toán và bếp xong (OI-004 đã chốt). |
 | Business Rules (BR) | BR-004, BR-006 |
 | Non-Functional Req (NFR) | Không có |
 
