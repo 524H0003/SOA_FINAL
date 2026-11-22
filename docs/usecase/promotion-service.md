@@ -30,7 +30,7 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | **Quyền marketing:** Không cho client tự cấp quyền cấu hình. **Cấu hình không phải áp dụng:** Chỉ tính ưu đãi sau kiểm tra đơn đủ điều kiện; loại/miền giá trị, **cộng dồn theo thứ tự ưu tiên**, phạm vi và biên thời gian TBD. **Bảo vệ lượt cam kết:** Cấu hình giới hạn phải nhất quán với reserve/consume; thay đổi không làm mất cam kết giữ hoặc lượt đã dùng. **Lưu lịch sử ưu đãi:** Không xóa dấu vết mã đã dùng; lưu giữ, ngừng dùng và xóa dữ liệu theo chính sách TBD tại OI-013. |
 | Non-Functional Req (NFR) |  |
 
-![UC-035 Activity](../public/05-activities/06-promotion-service/uc_035_manage_campaigns.png)
+![UC-035 Activity](../public/05-activities/06-promotion-service/uc-035-manage-campaigns.png)
 
 ![UC-035 Sequence](../public/06-sequences/06-promotion-service/uc-035-manage-campaigns.png)
 
@@ -54,7 +54,7 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | **Giảm trước khóa:** Discount là thành phần quote có phiên bản; UC-014 chốt snapshot, UC-029 khóa phục vụ thu tiền. Không sửa amount sau gửi cổng hoặc khi payment pending; chi tiết thời điểm khóa TBD. **Retry an toàn:** Không giữ nhiều lượt do người dùng bấm lặp. **Ưu đãi tùy chọn:** Không bắt buộc có mã để thanh toán; **cho phép cộng dồn theo thứ tự ưu tiên**; phạm vi và điều kiện theo khách TBD. **Có bảo đảm lượt:** Kiểm tra lại và giữ lượt trước xác nhận payment pending; phải xác minh và bảo vệ cả giữ nguyên liệu cùng lượt voucher trước thu tiền trong UC-029. |
 | Non-Functional Req (NFR) |  |
 
-![UC-036 Activity](../public/05-activities/06-promotion-service/uc_036_apply_promo.png)
+![UC-036 Activity](../public/05-activities/06-promotion-service/uc-036-apply-promo.png)
 
 ![UC-036 Sequence](../public/06-sequences/06-promotion-service/uc-036-apply-promo.png)
 
@@ -78,7 +78,7 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | **Giữ lượt khi tiền chưa rõ:** PAYMENT_PENDING không tự hết hạn; không trả lượt chỉ vì quá TTL gốc hoặc timeout. **Consume đúng một tác động:** Sự kiện lặp không tăng used_count lặp; dedup, thay đổi và outbox trong cùng giao dịch nội bộ, ack sau commit. **Kiểm tra lại điều kiện:** Hợp lệ lúc tra mã chưa đủ bảo đảm lúc thu; xử lý hold khi chiến dịch hết hạn TBD. **Không vượt hạn mức:** Cam kết giữ và dùng phải được kiểm soát đồng thời; reserved + consumed không vượt hạn mức áp dụng. Hạn mức theo khách chỉ áp khi chính sách được duyệt. **Cho phép cộng dồn ưu đãi theo thứ tự ưu tiên.** |
 | Non-Functional Req (NFR) |  |
 
-![UC-037 Activity](../public/05-activities/06-promotion-service/uc_037_hold_confirm_voucher.png)
+![UC-037 Activity](../public/05-activities/06-promotion-service/uc-037-hold-confirm-voucher.png)
 
 ![UC-037 Sequence](../public/06-sequences/06-promotion-service/uc-037-hold-confirm-voucher.png)
 
@@ -102,6 +102,6 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | **Phạm vi dữ liệu:** Bảo vệ dữ liệu người mua và thông tin ngoài quyền. **Phân loại lượt:** Không cộng reserved vào consumed. **Truy vết báo cáo:** Không mất lịch sử do xóa chiến dịch; lưu giữ và ẩn danh theo chính sách TBD tại OI-013. **Tổng hợp qua giao diện:** Không đọc hoặc JOIN DB Cart/Payment trực tiếp; lấy dữ liệu qua giao diện service được công bố. |
 | Non-Functional Req (NFR) |  |
 
-![UC-038 Activity](../public/05-activities/06-promotion-service/uc_038_promo_reports.png)
+![UC-038 Activity](../public/05-activities/06-promotion-service/uc-038-promo-reports.png)
 
 ![UC-038 Sequence](../public/06-sequences/06-promotion-service/uc-038-promo-reports.png)

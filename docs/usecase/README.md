@@ -44,17 +44,17 @@ Các hình bên dưới được sinh từ PlantUML, không dùng Mermaid và kh
 
 ![Layered Class Diagram](../public/07-architecture/layered-class-diagram.png)
 
-![User Auth ERD](../public/07-architecture/erd/user-service.png)
+![User Auth ERD](../public/07-architecture/erd/user-service-erd.png)
 
-![Restaurant ERD](../public/07-architecture/erd/restaurant-service.png)
+![Restaurant ERD](../public/07-architecture/erd/restaurant-service-erd.png)
 
-![Order/Cart ERD](../public/07-architecture/erd/cart-service.png)
+![Order/Cart ERD](../public/07-architecture/erd/cart-service-erd.png)
 
-![Inventory ERD](../public/07-architecture/erd/inventory-service.png)
+![Inventory ERD](../public/07-architecture/erd/inventory-service-erd.png)
 
-![Payment ERD](../public/07-architecture/erd/payment-service.png)
+![Payment ERD](../public/07-architecture/erd/payment-service-erd.png)
 
-![Promotion ERD](../public/07-architecture/erd/promotion-service.png)
+![Promotion ERD](../public/07-architecture/erd/promotion-service-erd.png)
 
 ## Activity and sequence diagrams
 

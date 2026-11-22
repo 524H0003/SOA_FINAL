@@ -28,7 +28,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-002 |
 | Non-Functional Req (NFR) |  |
 
-![UC-001 Activity](../public/05-activities/01-user-service/uc_001_register.png)
+![UC-001 Activity](../public/05-activities/01-user-service/uc-001-register.png)
 
 ![UC-001 Sequence](../public/06-sequences/01-user-service/uc-001-register.png)
 
@@ -52,7 +52,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-002, BR-003 |
 | Non-Functional Req (NFR) |  |
 
-![UC-002 Activity](../public/05-activities/01-user-service/uc_002_login.png)
+![UC-002 Activity](../public/05-activities/01-user-service/uc-002-login.png)
 
 ![UC-002 Sequence](../public/06-sequences/01-user-service/uc-002-login.png)
 
@@ -76,7 +76,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-003 |
 | Non-Functional Req (NFR) |  |
 
-![UC-003 Activity](../public/05-activities/01-user-service/uc_003_logout.png)
+![UC-003 Activity](../public/05-activities/01-user-service/uc-003-logout.png)
 
 ![UC-003 Sequence](../public/06-sequences/01-user-service/uc-003-logout.png)
 
@@ -100,7 +100,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-004 |
 | Non-Functional Req (NFR) |  |
 
-![UC-004 Activity](../public/05-activities/01-user-service/uc_004_profile.png)
+![UC-004 Activity](../public/05-activities/01-user-service/uc-004-profile.png)
 
 ![UC-004 Sequence](../public/06-sequences/01-user-service/uc-004-profile.png)
 
@@ -124,7 +124,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-002, BR-004 |
 | Non-Functional Req (NFR) |  |
 
-![UC-005 Activity](../public/05-activities/01-user-service/uc_005_admin_users.png)
+![UC-005 Activity](../public/05-activities/01-user-service/uc-005-admin-users.png)
 
 ![UC-005 Sequence](../public/06-sequences/01-user-service/uc-005-admin-users.png)
 
@@ -148,6 +148,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-004 |
 | Non-Functional Req (NFR) |  |
 
-![UC-006 Activity](../public/05-activities/01-user-service/uc_006_manage_roles.png)
+![UC-006 Activity](../public/05-activities/01-user-service/uc-006-manage-roles.png)
 
 ![UC-006 Sequence](../public/06-sequences/01-user-service/uc-006-manage-roles.png)
