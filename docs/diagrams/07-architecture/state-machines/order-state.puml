@@ -1,0 +1,17 @@
+@startuml order-state
+title Order State Machine (Choreography)
+
+[*] --> PENDING : OrderCreated
+PENDING --> INVENTORY_RESERVED : InventoryReserved
+PENDING --> CANCELLED : InventoryFailed
+INVENTORY_RESERVED --> PAYMENT_PENDING : PaymentAttempted
+PAYMENT_PENDING --> PAID : PaymentSucceeded
+PAYMENT_PENDING --> CANCELLED : PaymentFailed
+PAID --> PREPARING : KitchenStarted
+PREPARING --> COMPLETED : KitchenFinished
+PAID --> REFUNDING : RefundRequested
+REFUNDING --> REFUNDED : RefundSucceeded
+CANCELLED --> [*]
+COMPLETED --> [*]
+REFUNDED --> [*]
+@enduml

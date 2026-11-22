@@ -8,6 +8,7 @@ entity "restaurants" as restaurants {
   name : VARCHAR(255)
   description : TEXT
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -20,6 +21,7 @@ entity "branches" as branches {
   address : TEXT
   phone : VARCHAR(20)
   is_serving : BOOLEAN
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -31,6 +33,7 @@ entity "categories" as categories {
   name : VARCHAR(100)
   display_order : INTEGER
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
 }
 
 entity "menu_items" as menu_items {
@@ -43,6 +46,7 @@ entity "menu_items" as menu_items {
   prep_time_minutes : INTEGER
   is_available : BOOLEAN
   version : INTEGER
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -54,6 +58,7 @@ entity "tables" as tables {
   table_number : VARCHAR(20)
   capacity : INTEGER
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -67,6 +72,7 @@ entity "table_sessions" as table_sessions {
   opened_at : TIMESTAMP
   closed_at : TIMESTAMP
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
 }
 
 restaurants ||--o{ branches : "has"

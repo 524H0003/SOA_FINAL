@@ -2,9 +2,11 @@
 
 [Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
 
+**Sơ đồ trạng thái:** [Payment Attempt Lifecycle](../diagrams/07-architecture/state-machines/payment-attempt-state.puml)
+
 Phạm vi: UC-029–UC-034 của Payment. Tài liệu chỉ đặc tả thiết kế mục tiêu, không đánh giá mã nguồn hay xác nhận kết quả triển khai/kiểm thử. Mỗi use case dùng một bảng 15 cột theo convention mới; đây là yêu cầu bắt buộc theo CONSTRAINTS.md §13.9. ACT, BR và OI tham chiếu định nghĩa trong tài liệu tổng quan; ACT-09 được gọi là **Cart Service** trong tài liệu này.
 
-Priority và Acceptance Criteria là đề xuất; Frequency chưa định lượng tải. Các chính sách chưa được duyệt tiếp tục là **TBD**. UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Chỉ xác nhận đơn khi thanh toán thành công **và** Inventory xác nhận tiêu thụ nguyên liệu. Chi tiết thời điểm khóa, chuyển trạng thái, TTL, retry và đối soát chờ OI-006, OI-007, OI-022.
+Priority và Acceptance Criteria là đề xuất; Frequency chưa định lượng tải. Các chính sách chưa được duyệt tiếp tục là **TBD**. UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Chỉ xác nhận đơn khi thanh toán thành công **và** Inventory xác nhận tiêu thụ nguyên liệu. Chi tiết thời điểm khóa, chuyển trạng thái, TTL, retry và đối soát chờ phê duyệt. **Payment Service ghi nhận và tạo hóa đơn; tích hợp cổng thanh toán bên thứ ba xử lý giao dịch thực tế.**
 
 ## UC-029: Thanh toán đơn hàng
 
@@ -20,11 +22,15 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Trigger | Khách/thu ngân chọn thanh toán đơn. |
 | Preconditions | Có đơn thuộc phạm vi tác nhân; chưa thanh toán thành công; có thể lấy quote hiện hành từ Cart. |
 | Postconditions (Success) | Thành công khởi tạo: một payment attempt liên kết quote đã khóa và hold đã xác nhận, được bảo vệ; có kết quả cuối hoặc trạng thái chờ. Không tự xác nhận đơn chỉ vì tạo payment; cần thanh toán thành công và Inventory xác nhận consume. |
-| Basic Flow | **Khách / Thu ngân:** Chọn đơn và phương thức thanh toán. **Payment và Cart:** Kiểm tra quyền, trạng thái đơn; lấy snapshot giá và phiên bản từ Cart, không tin amount do trình duyệt tự quyết. **Khách / Thu ngân:** Xác nhận ưu đãi tùy chọn tại điểm mở rộng trước khóa báo giá. **Cart và các service:** Chốt quote, xác nhận giữ nguyên liệu và lượt voucher nếu có; khóa quote tại UC-029 và bảo vệ các hold trước khi bắt đầu thu tiền. Chi tiết thời điểm khóa/trạng thái trung gian chờ phê duyệt tại OI-007. **Payment:** Ghi attempt với idempotency key, số tiền/tiền tệ tin cậy và quote_version đã khóa. **Khách / Thu ngân và Payment:** Thực hiện phương thức chuyên biệt UC-030 hoặc UC-031; hiển thị kết quả hoặc trạng thái chờ UC-032. |
+| Basic Flow | **Khách / Thu ngân:** Chọn đơn và phương thức thanh toán. **Payment và Cart:** Kiểm tra quyền, trạng thái đơn; lấy snapshot giá và phiên bản từ Cart, không tin amount do trình duyệt tự quyết. **Khách / Thu ngân:** Xác nhận ưu đãi tùy chọn tại điểm mở rộng trước khóa báo giá. **Cart và các service:** Chốt quote, xác nhận giữ nguyên liệu và lượt voucher nếu có; khóa quote tại UC-029 và bảo vệ các hold trước khi bắt đầu thu tiền. Chi tiết thời điểm khóa/trạng thái trung gian chờ phê duyệt. **Payment:** Ghi attempt với idempotency key, số tiền/tiền tệ tin cậy và quote_version đã khóa. **Khách / Thu ngân và Payment:** Thực hiện phương thức chuyên biệt UC-030 hoặc UC-031; hiển thị kết quả hoặc trạng thái chờ UC-032. |
 | Alternative Flows | **AF-029-01**: **Bước 3 — Điều kiện:** Không dùng ưu đãi hoặc bỏ mã không hợp lệ. **Xử lý:** Tiếp tục quote không giảm giá sau khi người dùng xác nhận. **AF-029-02**: **Bước 5 — Điều kiện:** Retry cùng key và payload. **Xử lý:** Trả attempt cũ, không tạo yêu cầu thu trùng. |
 | Exception Flows | **EF-029-01**: **Bước 2–4 — Ngoại lệ:** Quote đổi, hold hết hạn hoặc không đủ nguyên liệu. **Phản hồi:** Không thu tiền; yêu cầu checkout/xác nhận lại, xử lý hold cũ an toàn. **EF-029-02**: **Bước 5–6 — Ngoại lệ:** Đã gửi yêu cầu thu nhưng không rõ kết quả. **Phản hồi:** Giữ pending và hold nguyên liệu/voucher; đối soát, không coi timeout là thất bại và không tự giải phóng hold. |
 | Business Rules (BR) | BR-007, BR-008, BR-009, BR-010, BR-019, BR-020 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-029 Activity](../public/05-activities/05-payment-service/uc_029_pay_order.png)
+
+**Sơ đồ trình tự:** ![UC-029 Sequence](../public/06-sequences/05-payment-service/uc-029-pay-order.png)
 
 ## UC-030: Thanh toán trực tuyến
 
@@ -46,6 +52,10 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-009, BR-010, BR-019 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-030 Activity](../public/05-activities/05-payment-service/uc_030_pay_online.png)
+
+**Sơ đồ trình tự:** ![UC-030 Sequence](../public/06-sequences/05-payment-service/uc-030-pay-online.png)
+
 ## UC-031: Ghi nhận thanh toán tiền mặt
 
 | Trường thông tin | Nội dung chi tiết |
@@ -66,6 +76,10 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-010, BR-011, BR-019 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-031 Activity](../public/05-activities/05-payment-service/uc_031_pay_cash.png)
+
+**Sơ đồ trình tự:** ![UC-031 Sequence](../public/06-sequences/05-payment-service/uc-031-pay-cash.png)
+
 ## UC-032: Xác nhận kết quả thanh toán
 
 | Trường thông tin | Nội dung chi tiết |
@@ -82,9 +96,13 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Postconditions (Success) | Kết quả hợp lệ được lưu cùng bản ghi sự kiện trong giao dịch Payment; publish có thể retry. Kết quả sai không đổi trạng thái cuối. Chưa rõ tiền tiếp tục pending; thành công dẫn đến consume, thất bại cuối cùng hợp lệ dẫn đến release hold chưa consume. |
 | Basic Flow | **Cổng / Thu ngân:** Gửi chứng cứ kết quả cùng tham chiếu attempt. **Payment:** Xác minh nguồn/quyền hoặc chữ ký theo hợp đồng cổng, order, amount, currency và định danh kết quả. **Payment:** Kiểm tra trùng và chuyển trạng thái hợp lệ; lưu kết quả cuối, paid_at khi thành công và outbox trong cùng giao dịch. **Payment và Broker:** Phát PaymentSucceeded/PaymentFailed đáng tin cậy có event_id; retry khi chưa được gửi. **Payment:** Trả xác nhận đã ghi; Cart/Inventory/Promotion xử lý sự kiện độc lập, không cập nhật DB của nhau. Inventory/Promotion consume khi thành công, release hold chưa consume khi thất bại cuối cùng hợp lệ theo UC-028/UC-037; Cart chỉ xác nhận đơn sau thanh toán thành công và Inventory xác nhận consume. |
 | Alternative Flows | **AF-032-01**: **Bước 1 — Điều kiện:** Không có callback nhưng truy vấn cổng có kết quả. **Xử lý:** Xử lý cùng quy tắc xác minh/dedup. **AF-032-02**: **Bước 3 — Điều kiện:** Cùng kết quả đã commit. **Xử lý:** Trả kết quả cũ; paid_at và hiệu lực nghiệp vụ không đổi. |
-| Exception Flows | **EF-032-01**: **Bước 2 — Ngoại lệ:** Sai chữ ký, quyền, amount hoặc liên kết. **Phản hồi:** Từ chối xác nhận kết quả cuối, ghi audit an toàn và đối soát khi cần. **EF-032-02**: **Bước 3 — Ngoại lệ:** Kết quả cuối mâu thuẫn hoặc đến sai thứ tự. **Phản hồi:** Không ghi đè mù; chuyển xử lý đối soát theo quy tắc chuyển trạng thái chờ duyệt tại OI-006/OI-022, không tự giải phóng hold khi tiền chưa rõ. **EF-032-03**: **Bước 3–4 — Ngoại lệ:** Commit hoặc publish lỗi. **Phản hồi:** Commit lỗi thì rollback; publish lỗi thì outbox retry, không ghi thêm lần thu. |
+| Exception Flows | **EF-032-01**: **Bước 2 — Ngoại lệ:** Sai chữ ký, quyền, amount hoặc liên kết. **Phản hồi:** Từ chối xác nhận kết quả cuối, ghi audit an toàn và đối soát khi cần. **EF-032-02**: **Bước 3 — Ngoại lệ:** Kết quả cuối mâu thuẫn hoặc đến sai thứ tự. **Phản hồi:** Không ghi đè mù; chuyển xử lý đối soát theo quy tắc chuyển trạng thái chờ duyệt, không tự giải phóng hold khi tiền chưa rõ. **EF-032-03**: **Bước 3–4 — Ngoại lệ:** Commit hoặc publish lỗi. **Phản hồi:** Commit lỗi thì rollback; publish lỗi thì outbox retry, không ghi thêm lần thu. |
 | Business Rules (BR) | BR-009, BR-010, BR-011, BR-019, BR-020 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-032 Activity](../public/05-activities/05-payment-service/uc_032_confirm_payment.png)
+
+**Sơ đồ trình tự:** ![UC-032 Sequence](../public/06-sequences/05-payment-service/uc-032-confirm-payment.png)
 
 ## UC-033: Tra cứu giao dịch và biên nhận
 
@@ -106,6 +124,10 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-018, BR-019 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-033 Activity](../public/05-activities/05-payment-service/uc_033_lookup_receipt.png)
+
+**Sơ đồ trình tự:** ![UC-033 Sequence](../public/06-sequences/05-payment-service/uc-033-lookup-receipt.png)
+
 ## UC-034: Hoàn tiền giao dịch
 
 | Trường thông tin | Nội dung chi tiết |
@@ -116,12 +138,16 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Priority | Medium — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-15, ACT-13, ACT-09 |
-| Brief Description | Cho phép thu ngân đề nghị hoàn giao dịch đã thu, kiểm tra số còn được hoàn và điều kiện cho phép, thực hiện trả tiền qua kênh được duyệt rồi theo dõi kết quả có chứng cứ. Quy trình phê duyệt, idempotency và chứng cứ hoàn tiền dưới đây là **đề xuất thiết kế chờ OI-011/OI-022**, chưa phải chính sách đã được thông qua. |
+| Brief Description | Cho phép thu ngân đề nghị hoàn giao dịch đã thu, kiểm tra số còn được hoàn và điều kiện cho phép, thực hiện trả tiền qua kênh được duyệt rồi theo dõi kết quả có chứng cứ. Quy trình phê duyệt, idempotency và chứng cứ hoàn tiền dưới đây là **đề xuất thiết kế chờ phê duyệt**, chưa phải chính sách đã được thông qua. |
 | Trigger | Thu ngân gửi đề nghị hoàn giao dịch đã thu. |
 | Preconditions | Có thanh toán thành công, quyền đề nghị và lý do; chính sách đủ điều kiện/duyệt được chốt trước triển khai. |
 | Postconditions (Success) | Hoàn đã xác minh được lưu với tham chiếu riêng; chưa rõ thì pending đối soát; tồn/voucher không tự phục hồi nếu chưa có chính sách. |
-| Basic Flow | **Thu ngân:** Chọn giao dịch, nhập số đề nghị hoàn và lý do. **Payment:** Kiểm tra quyền, số đã thu, số đã hoàn và điều kiện chính sách. **Người duyệt:** Duyệt theo phân quyền/hạn mức được phê duyệt; cơ chế cụ thể TBD. Đây là bước đề xuất chờ OI-011/OI-022. **Payment / Cổng hoặc Thu ngân:** Thực hiện hoàn qua kênh gốc hoặc kênh được phép bằng định danh chống trùng; kênh và cơ chế chống trùng là đề xuất chờ OI-011/OI-022. **Payment:** Xác minh kết quả, ghi refund và audit/sự kiện nội bộ; hiển thị kết quả cho người đề nghị. Yêu cầu chứng cứ và quy trình xác minh là đề xuất chờ OI-011/OI-022. |
-| Alternative Flows | **AF-034-01**: **Bước 4 — Điều kiện:** Tiền mặt. **Xử lý:** Người có quyền xác nhận đã giao tiền hoàn, có chứng cứ theo chính sách đề xuất chờ OI-011/OI-022. **AF-034-02**: **Bước 1–2 — Điều kiện:** Yêu cầu hoàn một phần. **Xử lý:** Chỉ cho phép nếu chính sách được duyệt; cách xác định số dư hoàn và điều kiện hoàn một phần TBD tại OI-011. |
-| Exception Flows | **EF-034-01**: **Bước 2–3 — Ngoại lệ:** Vượt phần còn được hoàn hoặc không được duyệt. **Phản hồi:** Từ chối, không gửi yêu cầu trả tiền. **EF-034-02**: **Bước 4–5 — Ngoại lệ:** Kết quả hoàn chưa rõ. **Phản hồi:** Giữ refund pending, đối soát cùng tham chiếu, không hoàn lần hai; quy trình cụ thể chờ OI-011/OI-022. |
+| Basic Flow | **Thu ngân:** Chọn giao dịch, nhập số đề nghị hoàn và lý do. **Payment:** Kiểm tra quyền, số đã thu, số đã hoàn và điều kiện chính sách. **Người duyệt:** Duyệt theo phân quyền/hạn mức được phê duyệt; cơ chế cụ thể TBD. Đây là bước đề xuất chờ phê duyệt. **Payment / Cổng hoặc Thu ngân:** Thực hiện hoàn qua kênh gốc hoặc kênh được phép bằng định danh chống trùng; kênh và cơ chế chống trùng là đề xuất chờ phê duyệt. **Payment:** Xác minh kết quả, ghi refund và audit/sự kiện nội bộ; hiển thị kết quả cho người đề nghị. Yêu cầu chứng cứ và quy trình xác minh là đề xuất chờ phê duyệt. |
+| Alternative Flows | **AF-034-01**: **Bước 4 — Điều kiện:** Tiền mặt. **Xử lý:** Người có quyền xác nhận đã giao tiền hoàn, có chứng cứ theo chính sách đề xuất chờ phê duyệt. **AF-034-02**: **Bước 1–2 — Điều kiện:** Yêu cầu hoàn một phần. **Xử lý:** Chỉ cho phép nếu chính sách được duyệt; cách xác định số dư hoàn và điều kiện hoàn một phần TBD. |
+| Exception Flows | **EF-034-01**: **Bước 2–3 — Ngoại lệ:** Vượt phần còn được hoàn hoặc không được duyệt. **Phản hồi:** Từ chối, không gửi yêu cầu trả tiền. **EF-034-02**: **Bước 4–5 — Ngoại lệ:** Kết quả hoàn chưa rõ. **Phản hồi:** Giữ refund pending, đối soát cùng tham chiếu, không hoàn lần hai; quy trình cụ thể chờ phê duyệt. |
 | Business Rules (BR) | BR-004, BR-010, BR-016, BR-018, BR-019 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-034 Activity](../public/05-activities/05-payment-service/uc_034_refund.png)
+
+**Sơ đồ trình tự:** ![UC-034 Sequence](../public/06-sequences/05-payment-service/uc-034-refund.png)

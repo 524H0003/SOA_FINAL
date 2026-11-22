@@ -10,6 +10,7 @@ entity "ingredients" as ingredients {
   unit_cost : DECIMAL(12,4)
   supplier_ref : VARCHAR(255)
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -21,6 +22,7 @@ entity "warehouses" as warehouses {
   name : VARCHAR(255)
   location : TEXT
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -33,6 +35,7 @@ entity "stock" as stock {
   quantity_on_hand : DECIMAL(12,4)
   reserved_quantity : DECIMAL(12,4)
   reorder_level : DECIMAL(12,4)
+  is_deleted : BOOLEAN
   updated_at : TIMESTAMP
 }
 
@@ -44,6 +47,7 @@ entity "recipes" as recipes {
   effective_from : TIMESTAMP
   effective_to : TIMESTAMP
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
 }
 
 entity "recipe_items" as recipe_items {
@@ -53,6 +57,7 @@ entity "recipe_items" as recipe_items {
   ingredient_id : UUID <<FK>>
   quantity_per_unit : DECIMAL(12,4)
   unit : VARCHAR(20)
+  is_deleted : BOOLEAN
 }
 
 entity "stock_ledger" as stock_ledger {
@@ -64,6 +69,7 @@ entity "stock_ledger" as stock_ledger {
   quantity_change : DECIMAL(12,4)
   reference_type : VARCHAR(50)
   reference_id : UUID
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
 }
 
@@ -77,6 +83,7 @@ entity "stock_holds" as stock_holds {
   reference_type : VARCHAR(50)
   reference_id : UUID
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
   expires_at : TIMESTAMP
   created_at : TIMESTAMP
   consumed_at : TIMESTAMP

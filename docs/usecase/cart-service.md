@@ -2,9 +2,11 @@
 
 [Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
 
+**Sơ đồ trạng thái:** [Cart Session Lifecycle](../diagrams/07-architecture/state-machines/cart-state.puml) · [Order State Machine](../diagrams/07-architecture/state-machines/order-state.puml)
+
 Phạm vi: UC-013–UC-018, quản lý giỏ, đơn, báo giá và tiến độ bếp. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR và OI giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng TBD. Các giả định nghiệp vụ và mục TBD cần được phê duyệt trước nghiệm thu.
 
-Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ cần thống nhất tại OI-006; không giả định giao dịch cơ sở dữ liệu xuyên service.
+Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ cần thống nhất tại OI-006; không giả định giao dịch cơ sở dữ liệu xuyên service. **Cart theo hướng Event-driven: chỉ quản lý trạng thái giỏ/đơn/quote, các service khác tự xử lý logic nghiệp vụ qua sự kiện.**
 
 ## UC-013: Chuẩn bị giỏ hàng
 
@@ -26,6 +28,10 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-013 Activity](../public/05-activities/03-cart-service/uc_013_prepare_cart.png)
+
+**Sơ đồ trình tự:** ![UC-013 Sequence](../public/06-sequences/03-cart-service/uc-013-prepare-cart.png)
+
 ## UC-014: Chốt đơn và báo giá
 
 | Trường thông tin | Nội dung chi tiết |
@@ -40,11 +46,15 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Trigger | Người dùng chọn checkout. |
 | Preconditions | Giỏ có ít nhất một dòng hợp lệ, thuộc quyền thao tác; định mức có sẵn cho món cần nguyên liệu. |
 | Postconditions (Success) | Thành công: đơn/quote có phiên bản, có hold nguyên liệu và hold voucher nếu dùng; chưa thu tiền/trừ tồn vật lý. Thất bại: không có đơn trả tiền hợp lệ và các hold đã tạo được giải phóng hoặc có tác vụ bù trừ theo dõi. |
-| Basic Flow | Người dùng: Xác nhận giỏ, chi nhánh và thông tin phục vụ/giao nhận. Hệ thống: Yêu cầu Restaurant xác nhận chi nhánh, phiên bàn nếu có, món đang bán và giá hiện tại. Hệ thống: Thực hiện UC-027 để giữ đủ nguyên liệu cho các dòng món. Hệ thống: Lập quote phiên bản mới; điểm mở rộng áp dụng mã ở UC-036 trước khi chốt tổng. Người dùng: Xác nhận quote và tổng phải trả được hiển thị. Hệ thống: Lưu đơn và quote sẵn sàng thanh toán cùng các tham chiếu hold/thời hạn. |
+| Basic Flow | Người dùng: Xác nhận giỏ, chi nhánh và thông tin phục vụ/giao nhận. Hệ thống: Yêu cầu Restaurant xác nhận chi nhánh, phiên bàn nếu có, món đang bán và giá hiện tại. Hệ thống: Thực hiện UC-027 để giữ đủ nguyên liệu cho các dòng món (Bước 2: Inventory giữ chỗ). Hệ thống: Lập quote phiên bản mới; điểm mở rộng áp dụng mã ở UC-036 trước khi chốt tổng. Người dùng: Xác nhận quote và tổng phải trả được hiển thị. Hệ thống: Lưu đơn và quote sẵn sàng thanh toán cùng các tham chiếu hold/thời hạn. **Trình tự khóa đã phê duyệt: (1) Cart chốt snapshot → (2) Inventory giữ chỗ → (3) Payment khóa attempt.** |
 | Alternative Flows | AF-014-01: Bước 4 — Người dùng nhập mã: Thực hiện UC-036, giữ lượt hợp lệ và tính lại quote; không áp dụng mã vẫn hoàn thành checkout. <br> AF-014-02: Bước 5 — Người dùng không chấp nhận giá hoặc quay lại giỏ: Không chốt quote trả tiền; yêu cầu giải phóng hold đã tạo. |
 | Exception Flows | EF-014-01: Bước 2 — Món ngừng bán, phiên sai chi nhánh hoặc dữ liệu giá không xác thực: Chỉ rõ phần cần sửa, không tạo đơn có thể thanh toán. <br> EF-014-02: Bước 3 — Thiếu nguyên liệu: Không giữ một phần ngoài chính sách; trả món thiếu để sửa giỏ. <br> EF-014-03: Bước 4–6 — Lỗi sau khi tạo hold: Ghi nhận bù trừ giải phóng hold; retry có định danh, không báo hoàn tất giả. |
 | Business Rules (BR) | BR-005, BR-007, BR-008, BR-014, BR-020 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-014 Activity](../public/05-activities/03-cart-service/uc_014_checkout_quote.png)
+
+**Sơ đồ trình tự:** ![UC-014 Sequence](../public/06-sequences/03-cart-service/uc-014-checkout-quote.png)
 
 ## UC-015: Chỉnh sửa đơn chưa khóa
 
@@ -60,11 +70,15 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Trigger | Người dùng muốn thay món/số lượng sau khi đã chốt nhưng chưa thanh toán. |
 | Preconditions | Có quyền với đơn; đơn chưa khóa, chưa có thanh toán chưa rõ kết quả; điều kiện trạng thái cụ thể TBD tại OI-006. |
 | Postconditions (Success) | Có phiên bản quote/hold mới được xác nhận; quote cũ không thể dùng để trả tiền. Lỗi: không mất trạng thái nhất quán của đơn cũ hoặc có bù trừ rõ ràng. |
-| Basic Flow | Người dùng: Chọn đơn và gửi thay đổi món/số lượng. Hệ thống: Kiểm tra quyền, trạng thái thanh toán và phiên bản hiện tại. Hệ thống: Vô hiệu hóa khả năng thanh toán quote cũ và xử lý hold cũ theo quy trình bù trừ được xác định. Hệ thống: Thực hiện UC-014 với nội dung mới; người dùng xác nhận quote mới. Hệ thống: Trả đơn cập nhật và trạng thái các hold. |
+| Basic Flow | Người dùng: Chọn đơn và gửi thay đổi món/số lượng. Hệ thống: Kiểm tra quyền, trạng thái thanh toán và phiên bản hiện tại. Hệ thống: Vô hiệu hóa khả năng thanh toán quote cũ và **hủy hold cũ, tạo hold mới hoàn toàn**. Hệ thống: Thực hiện UC-014 với nội dung mới; người dùng xác nhận quote mới. Hệ thống: Trả đơn cập nhật và trạng thái các hold. |
 | Alternative Flows | AF-015-01: Bước 4 — Mã cũ không còn đủ điều kiện: Cho bỏ mã hoặc hủy thay đổi; không tự giữ giá giảm cũ. |
-| Exception Flows | EF-015-01: Bước 2 — Quote đã khóa hoặc phiên bản đã thay đổi: Từ chối và yêu cầu tải lại; không sửa amount của payment. <br> EF-015-02: Bước 4 — Checkout lại thiếu tồn: Không tạo quote trả tiền sai; chính sách khôi phục đơn/hold cũ cần OI-008. |
+| Exception Flows | EF-015-01: Bước 2 — Quote đã khóa hoặc phiên bản đã thay đổi: Từ chối và yêu cầu tải lại; không sửa amount của payment. <br> EF-015-02: Bước 4 — Checkout lại thiếu tồn: Không tạo quote trả tiền sai; chính sách khôi phục đơn/hold cũ cần được xác định. |
 | Business Rules (BR) | BR-007, BR-009, BR-014 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-015 Activity](../public/05-activities/03-cart-service/uc_015_edit_order.png)
+
+**Sơ đồ trình tự:** ![UC-015 Sequence](../public/06-sequences/03-cart-service/uc-015-edit-order.png)
 
 ## UC-016: Hủy đơn chưa thanh toán
 
@@ -86,6 +100,10 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-009, BR-010, BR-016 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-016 Activity](../public/05-activities/03-cart-service/uc_016_cancel_order.png)
+
+**Sơ đồ trình tự:** ![UC-016 Sequence](../public/06-sequences/03-cart-service/uc-016-cancel-order.png)
+
 ## UC-017: Theo dõi đơn hàng
 
 | Trường thông tin | Nội dung chi tiết |
@@ -106,6 +124,10 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-010, BR-011 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-017 Activity](../public/05-activities/03-cart-service/uc_017_track_order.png)
+
+**Sơ đồ trình tự:** ![UC-017 Sequence](../public/06-sequences/03-cart-service/uc-017-track-order.png)
+
 ## UC-018: Xử lý công việc bếp
 
 | Trường thông tin | Nội dung chi tiết |
@@ -116,7 +138,7 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Priority | High — đề xuất |
 | Primary Actor | ACT-06 |
 | Secondary Actors | ACT-02, ACT-10 |
-| Brief Description | Nhân viên bếp nhận đơn đủ điều kiện, cập nhật tiến độ chế biến và món sẵn sàng qua các chuyển trạng thái được duyệt. Việc lấy nguyên liệu phải đối chiếu lượng đã tiêu thụ để không trừ kho lần hai; phân vai bếp cần phê duyệt tại OI-016. |
+| Brief Description | Nhân viên bếp nhận đơn đủ điều kiện, cập nhật tiến độ chế biến và món sẵn sàng qua các chuyển trạng thái được duyệt. Việc lấy nguyên liệu phải đối chiếu lượng đã tiêu thụ để không trừ kho lần hai; phân vai bếp cần phê duyệt. |
 | Trigger | Có đơn cần chuẩn bị hoặc nhân viên cập nhật tiến độ. |
 | Preconditions | Nhân viên có quyền ORDER_PROCESS phù hợp; đơn đủ điều kiện xử lý theo chính sách đã duyệt. |
 | Postconditions (Success) | Trạng thái chế biến thay đổi hợp lệ và truy vết được; không thay payment hoặc trừ kho thêm ngoài nghiệp vụ được duyệt. |
@@ -125,3 +147,7 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Exception Flows | EF-018-01: Bước 2 — Chuyển trạng thái trái phép hoặc đơn đã hủy: Từ chối cập nhật, giữ nguyên tiến độ và không phát sinh xuất kho. |
 | Business Rules (BR) | BR-004, BR-011, BR-012 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-018 Activity](../public/05-activities/03-cart-service/uc_018_kitchen_work.png)
+
+**Sơ đồ trình tự:** ![UC-018 Sequence](../public/06-sequences/03-cart-service/uc-018-kitchen-work.png)

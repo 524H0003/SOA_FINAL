@@ -85,12 +85,14 @@ Mỗi service chỉ đọc/ghi DB của mình; không đọc hoặc JOIN DB ché
 
 **Bất biến của luồng liên service:**
 
-- UC-014 xác nhận snapshot; UC-029 khóa báo giá phục vụ thu tiền. Chi tiết thời điểm khóa và trạng thái trung gian còn TBD tại OI-007.
+- UC-014 xác nhận snapshot; UC-029 khóa báo giá phục vụ thu tiền. Trình tự khóa: (1) Cart chốt snapshot → (2) Inventory giữ chỗ (reserve) → (3) Payment khóa giao dịch (attempt). Đã phê duyệt.
 - Trước thu tiền phải xác minh và bảo vệ hold nguyên liệu cùng lượt voucher nếu có; reserve không trừ tồn vật lý.
 - Tiền chưa rõ thì giữ `PAYMENT_PENDING`, đối soát và không tự expire/release hold dù quá TTL gốc.
 - Thành công đáng tin cậy dẫn đến consume; thất bại/hủy cuối cùng hợp lệ hoặc hết hạn đủ điều kiện chỉ release hold chưa consume.
 - Cart chỉ xác nhận đơn khi payment thành công **và** Inventory xác nhận consume; pick vật lý sau consume không trừ tồn lần hai.
 - Dedup, thay đổi nghiệp vụ và outbox được ghi nhất quán trong giao dịch nội bộ; ack sau commit. Refund không tự phục hồi tồn/voucher; chính sách hoàn và kiểm soát chi tiết chờ OI-011/OI-022.
+- **Trừ tồn kho vật lý**: Thực hiện cuối ngày khi nhà hàng đóng cửa, nhân viên kiểm tra và đối chiếu số liệu (OI-010). Trong ngày, chỉ trừ `available` (reserved), không trừ `physical`.
+- **Thanh toán**: Payment Service ghi nhận và tạo hóa đơn; tích hợp cổng thanh toán bên thứ ba xử lý giao dịch thực tế (OI-022).
 
 ## 3. Actors
 
@@ -252,74 +254,46 @@ FR-028, FR-036, FR-042 không tính vào độ bao phủ yêu cầu có hiệu l
 
 | BR ID | Business Rule Name | Description | Related UC |
 | --- | --- | --- | --- |
-| BR-001 | Định danh không trùng | Email/điện thoại có giá trị phải duy nhất; chuẩn hóa, giá trị rỗng và đổi định danh TBD tại OI-003. | UC-001, UC-004, UC-005 |
+| BR-001 | Định danh không trùng | Email/SĐT là duy nhất và có thể thay đổi; chuẩn hóa email (lowercase) và SĐT vùng VN. Mật khẩu tối thiểu 8 ký tự. | UC-001, UC-004, UC-005 |
 | BR-002 | Bảo vệ credential và quyền khởi tạo | Băm mật khẩu, không trả hash hoặc ghi mật khẩu/token rõ; tài khoản mới không tự có quyền nghiệp vụ. | UC-001, UC-002, UC-005 |
-| BR-003 | An toàn và vòng đời phiên | Bảo vệ phiên, giới hạn thời hạn và thu hồi khi đăng xuất; thời hạn/gia hạn, chống giả mạo và hiệu lực thay quyền TBD tại OI-002. | UC-002, UC-003, UC-004, UC-006 |
-| BR-004 | Phân quyền và scope | Kiểm tra danh tính, sở hữu, mọi quyền bắt buộc và chi nhánh; không tự cấp quyền. Mapping vai trò/phạm vi TBD. | UC-004, UC-005, UC-006, UC-008, UC-009, UC-010, UC-018, UC-019, UC-025, UC-031, UC-033, UC-034, UC-035, UC-038 |
-| BR-005 | Nguồn dữ liệu Restaurant | Restaurant quyết định giá/món/chi nhánh/bàn/phiên; Cart xác minh qua giao diện, không tin giá client tự khai. | UC-007, UC-008, UC-009, UC-013, UC-014 |
-| BR-006 | Nhất quán bàn và phiên | Tối đa một phiên hoạt động/bàn và điều kiện tất toán/công việc khi đóng là đề xuất; chuyển/gộp/tách bàn TBD tại OI-004/OI-017. | UC-010, UC-011, UC-012, UC-014 |
-| BR-007 | Quote và khóa giá | UC-014 chốt snapshot có phiên bản; UC-029 khóa yếu tố tiền của attempt, kể cả pending. Cart quản lý tổng/discount/currency; thời điểm khóa, thuế/làm tròn/TTL TBD. | UC-013, UC-014, UC-015, UC-029, UC-036 |
-| BR-008 | Bảo toàn tồn và hold | Available = physical − reserved; reserve nguyên tử trước thu, không giảm physical. Xác minh/bảo vệ hold trước thu; consume sau success, release không giảm physical. | UC-014, UC-023, UC-025, UC-026, UC-027, UC-028, UC-029 |
+| BR-003 | An toàn và vòng đời phiên | Sử dụng JWT (Access 5m sau request cuối, Refresh 60d). Refresh token lưu ID vào DB, có thể revoke. Phân quyền Bitmask RBAC. | UC-002, UC-003, UC-004, UC-006 |
+| BR-004 | Phân quyền và scope | Kiểm tra danh tính, sở hữu, mọi quyền bắt buộc và chi nhánh; không tự cấp quyền. Mô hình vai trò: Phục vụ, Thu ngân, Kho, Marketing, Bếp. | UC-004, UC-005, UC-006, UC-008, UC-009, UC-010, UC-018, UC-019, UC-025, UC-031, UC-033, UC-034, UC-035, UC-038 |
+| BR-005 | Nguồn dữ liệu Restaurant | Restaurant quyết định giá/món/chi nhánh/bàn/phiên; Cart xác minh qua giao diện. Thuế cấu hình tại Restaurant Service; không phí dịch vụ; không làm tròn. | UC-007, UC-008, UC-009, UC-013, UC-014 |
+| BR-006 | Nhất quán bàn và phiên | Tối đa một phiên hoạt động/bàn; cho phép gộp/chuyển bàn trong phiên. | UC-010, UC-011, UC-012, UC-014 |
+| BR-007 | Quote và khóa giá | UC-014 chốt snapshot có phiên bản; UC-029 khóa yếu tố tiền của attempt. Cart quản lý tổng/discount/currency (VNĐ); không chia nhỏ thanh toán. | UC-013, UC-014, UC-015, UC-029, UC-036 |
+| BR-008 | Bảo toàn tồn và hold | Available = physical − reserved; reserve nguyên tử trước thu. Trừ physical chỉ cuối ngày khi đối chiếu; trong ngày chỉ trừ available. | UC-014, UC-023, UC-025, UC-026, UC-027, UC-028, UC-029 |
 | BR-009 | Chưa rõ tiền không là thất bại | PAYMENT_PENDING không tự expire/release stock hoặc voucher dù quá TTL; đối soát để có kết quả cuối đáng tin cậy. | UC-016, UC-028, UC-029, UC-030, UC-032, UC-037 |
-| BR-010 | Idempotency và giao nhận | Request/event có định danh ổn định, kiểm tra nội dung; dedup, thay đổi và outbox cùng giao dịch nội bộ, ack sau commit; không nhân đôi tác động. Refund chờ OI-011/OI-022. | UC-014, UC-016, UC-022, UC-023, UC-025, UC-027, UC-028, UC-029, UC-030, UC-031, UC-032, UC-034, UC-036, UC-037 |
-| BR-011 | Điều kiện xác nhận đơn | Chỉ confirmed khi payment thành công và Inventory xác nhận consume; tách tiến độ phục vụ khỏi tiền/tồn. Chuyển trạng thái chi tiết TBD. | UC-017, UC-018, UC-028, UC-031, UC-032 |
+| BR-010 | Idempotency và giao nhận | Kiến trúc Choreography, Message Broker làm trung tâm. Request/event có định danh ổn định; dedup và outbox cùng giao dịch nội bộ. | UC-014, UC-016, UC-022, UC-023, UC-025, UC-027, UC-028, UC-029, UC-030, UC-031, UC-032, UC-034, UC-036, UC-037 |
+| BR-011 | Điều kiện xác nhận đơn | Chỉ confirmed khi payment thành công và Inventory xác nhận consume. | UC-017, UC-018, UC-028, UC-031, UC-032 |
 | BR-012 | Đơn vị, BOM và truy xuất | Kho, đơn vị, phiên bản định mức và lô/nguồn phải nhất quán; pick sau consume không trừ tồn lần hai. | UC-019, UC-020, UC-021, UC-022, UC-023, UC-027 |
-| BR-013 | Ngưỡng cảnh báo | Đánh giá available dưới min sau biến động; kênh, người nhận, chống lặp và cách dùng max TBD tại OI-023. | UC-022, UC-023, UC-025, UC-026, UC-028 |
-| BR-014 | Điều kiện ưu đãi tùy chọn | Kiểm tra lại điều kiện trước khóa/thu; có thể bỏ mã không hợp lệ hoặc hủy. Kích hoạt/thời hạn chưa đủ bảo đảm đơn đủ điều kiện. | UC-014, UC-029, UC-035, UC-036, UC-037 |
-| BR-015 | Bảo toàn lượt voucher | Reserved + consumed không vượt hạn mức áp dụng; reserve/protect/consume/release nguyên tử và idempotent; cộng dồn và hạn mức theo khách TBD. | UC-035, UC-036, UC-037, UC-038 |
-| BR-016 | Hủy khác hoàn tiền | Hủy trước thu chỉ release cam kết đủ điều kiện; đã thu phải theo quy trình hoàn. Refund không tự phục hồi tồn/voucher; chi tiết TBD. | UC-016, UC-034 |
-| BR-017 | Kiểm kê không tự điều chỉnh | Lưu số đếm/sai lệch trước; đổi tồn qua điều chỉnh được duyệt, có phiên bản/audit và kiểm tra hold. | UC-024, UC-025 |
-| BR-018 | Bảo toàn lịch sử | Không xóa dấu vết tài chính/tồn/ưu đãi đang tham chiếu; lưu giữ, khóa/ngừng dùng, ẩn danh/xóa theo chính sách TBD tại OI-013. | UC-005, UC-008, UC-009, UC-019, UC-020, UC-022, UC-023, UC-025, UC-026, UC-033, UC-034, UC-035, UC-038 |
-| BR-019 | Xác minh tiền và refund | Amount/currency từ quote tin cậy; xác minh cổng hoặc thu ngân có quyền, paid_at ổn định. Hoàn không vượt phần được phép; duyệt/chứng cứ/hoàn phần chờ OI-011/OI-022. | UC-029, UC-030, UC-031, UC-032, UC-033, UC-034 |
-| BR-020 | Ownership service | Mỗi service chỉ đọc/ghi DB mình; không đọc/JOIN DB chéo. REST/gRPC hoặc broker; HTTP qua Client kế thừa BaseClient theo CONSTRAINTS. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-038 |
+| BR-013 | Ngưỡng cảnh báo | Đánh giá available dưới min; gửi cảnh báo cho Quản lý kho. Inventory từ chối xác nhận đơn khi tới ngưỡng. | UC-022, UC-023, UC-025, UC-026, UC-028 |
+| BR-014 | Điều kiện ưu đãi tùy chọn | Kiểm tra lại điều kiện trước khóa/thu; có thể bỏ mã không hợp lệ hoặc hủy. | UC-014, UC-029, UC-035, UC-036, UC-037 |
+| BR-015 | Bảo toàn lượt voucher | Reserved + consumed không vượt hạn mức; cho phép cộng dồn theo thứ tự ưu tiên. | UC-035, UC-036, UC-037, UC-038 |
+| BR-016 | Hủy khác hoàn tiền | Hủy trước thu chỉ release cam kết; đã thu phải theo quy trình hoàn. | UC-016, UC-034 |
+| BR-017 | Kiểm kê không tự điều chỉnh | Lưu số đếm/sai lệch trước; đổi tồn qua điều chỉnh được duyệt. | UC-024, UC-025 |
+| BR-018 | Bảo toàn lịch sử | Thực hiện xóa mềm (soft delete) trên tất cả DB; không xóa vĩnh viễn. | UC-005, UC-008, UC-009, UC-019, UC-020, UC-022, UC-023, UC-025, UC-026, UC-033, UC-034, UC-035, UC-038 |
+| BR-019 | Xác minh tiền và refund | Hoàn tiền chỉ khi bếp xác nhận chưa chế biến. Payment Service ghi nhận/hóa đơn; cổng bên thứ ba xử lý giao dịch. | UC-029, UC-030, UC-031, UC-032, UC-033, UC-034 |
+| BR-020 | Ownership service | Mỗi service sở hữu DB riêng; không JOIN chéo. SLA: Phản hồi < 500ms, 10.000 người dùng đồng thời. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-038 |
 
-Related UC là các điểm truy vết chính, không giới hạn tính áp dụng xuyên suốt của bảo mật, lịch sử và ownership. Chính sách kỹ thuật theo CONSTRAINTS là bắt buộc; các giả định và chi tiết nghiệp vụ chưa được duyệt vẫn là TBD.
+## 9. Pending Decisions
 
-## 9. Open Issues & Assumptions
+Các vấn đề thiết kế còn để ngỏ, cần phê duyệt trước khi chốt đặc tả.
 
-Mỗi ID được bảo toàn. Open Question/Assumption là quyết định thiết kế cần phê duyệt, không phải báo cáo lỗi. OI-009 chỉ giữ chỗ, không có nội dung hoặc tác động nghiệp vụ có hiệu lực.
-
-| ID | Type | Description | Impact | Status |
-| --- | --- | --- | --- | --- |
-| OI-001 | Open Question | Làm rõ trách nhiệm Cart đối với giỏ, đơn, quote, điều phối checkout/hold và tiến độ bếp; phân định với Payment/Restaurant/Inventory/Promotion. | UC-013–UC-018 và hợp đồng liên service. | TBD — BA/SA/chủ dự án. |
-| OI-002 | Open Question | Chính sách xác thực, quyền/sở hữu/chi nhánh, truy cập công khai, bảo vệ phiên/chống giả mạo, gia hạn/thu hồi và hiệu lực thay quyền. | Bảo mật và vòng đời phiên của mọi UC. | TBD — chủ nghiệp vụ/bảo mật. |
-| OI-003 | Open Question | Chuẩn hóa email/điện thoại, quy tắc mật khẩu, chọn định danh đăng nhập, đổi định danh và tiếp nhận/cập nhật địa chỉ. | UC-001, UC-002, UC-004, UC-005. | TBD — chính sách dữ liệu tài khoản. |
-| OI-004 | Open Question | Điều kiện mở/đóng phiên, tất toán, việc bếp còn dở, cấu hình/chuyển/gộp/tách bàn và thanh toán nhiều đơn một bàn. | UC-010–UC-012, UC-014. | TBD — quản lý vận hành. |
-| OI-005 | Open Question | Tiền tệ, thuế/phí, làm tròn, giá âm/0, tiền thừa, chia nhỏ thanh toán và giá lựa chọn bổ sung. | Quote, giao dịch, discount/refund. | TBD — nghiệp vụ tài chính. |
-| OI-006 | Open Question | Hợp đồng trạng thái đơn/payment/stock/voucher, nhiều attempt, cạnh tranh, TTL/retry/backoff, phiên bản sự kiện và kết quả trễ. | UC-014–UC-018, UC-027–UC-034, UC-037. | TBD — SA/chủ nghiệp vụ. |
-| OI-007 | Open Question | Đề xuất phân biệt chốt snapshot tại UC-014 và khóa thanh toán tại UC-029; thống nhất thời điểm khóa/trạng thái trung gian, luôn xác minh và bảo vệ hold trước thu. | Quyền sửa đơn, cạnh tranh và phục hồi thanh toán. | TBD — phê duyệt trình tự thiết kế. |
-| OI-008 | Open Question | Thứ tự tạo hold mới, release hold cũ, khôi phục quote khi sửa đơn/đổi mã/checkout lại thất bại. | UC-015, UC-036; tránh mất cam kết hoặc giữ đôi. | TBD — quy trình bù trừ. |
-| OI-009 | Reserved ID | ID dành riêng; không tái sử dụng. | — | Withdrawn |
-| OI-010 | Open Question | Pick vật lý sau consume, kiểm kê phát hiện thiếu lượng reserved, xử lý đơn đã trả nhưng chưa nấu; không trừ tồn hai lần. | UC-023, UC-025, UC-028. | TBD — kho/bếp/thu ngân. |
-| OI-011 | Open Question | Hoàn toàn phần/một phần, hạn mức/người duyệt/kênh hoàn, món đã chế biến, phục hồi tồn/voucher và trạng thái đơn sau hoàn. | UC-034; không mặc định cộng tồn/trả lượt. | TBD — nghiệp vụ/hợp đồng cổng. |
-| OI-012 | Open Question | Loại/miền giá trị ưu đãi, cộng dồn, phạm vi món/chi nhánh/khách, hạn mức theo khách, biên thời gian/timezone, hold khi chiến dịch hết hạn. | UC-035–UC-038. | TBD — marketing/BA. |
-| OI-013 | Open Question | Chính sách khóa/ngừng dùng, xóa mềm/xóa vĩnh viễn, lưu giữ/audit/ẩn danh và bảo toàn dữ liệu đang tham chiếu. | Lịch sử, báo cáo và tra soát. | TBD — không xóa phá hủy lịch sử khi chưa được duyệt. |
-| OI-014 | Open Question | Xác nhận phạm vi mở rộng mua vật tư, duyệt nhà cung cấp, kế toán/hóa đơn thuế, giao vận và đặt bàn theo lịch. | Ngoài đặc tả chi tiết; cần yêu cầu riêng. | Deferred — không tự tạo UC. |
-| OI-015 | Open Question | Duyệt bảng chuyển đổi ID UC-01… sang UC-001… và quy tắc duy trì liên kết giữa các phiên bản tài liệu. | Truy vết lịch sử/liên kết ngoài. | TBD — chủ tài liệu; không tự thay ID. |
-| OI-016 | Assumption | Vai trò bếp riêng, người duyệt kiểm kê/refund và phân công IT quản lý món/chi nhánh là mô hình đề xuất. | ACT-05, ACT-06, ACT-15 và ma trận quyền. | TBD — stakeholder phê duyệt. |
-| OI-017 | Assumption | Một phiên hoạt động/bàn, lượng dòng/BOM và sức chứa dương, không cho tồn hoặc giảm giá tạo tổng âm là đề xuất. | BR-006, BR-008, BR-012, BR-014; miền giá trị/ngoại lệ. | TBD — phê duyệt chính sách. |
-| OI-018 | Assumption | Priority là đề xuất; Frequency chỉ ngữ cảnh. Tải/SLA, thời gian phản hồi, đồng thời, RPO/RTO cần xác định. | Kế hoạch và nghiệm thu phi chức năng. | TBD — product/operations. |
-| OI-019 | Constraint | Database per service; cấm đọc/JOIN DB chéo; REST/gRPC/events, HTTP qua Client kế thừa BaseClient; không giao dịch DB xuyên service. | Mọi tích hợp. | Bắt buộc theo ranh giới thiết kế và CONSTRAINTS. |
-| OI-020 | Constraint | Chính sách chất lượng và điều kiện hoàn thành theo [CONSTRAINTS](../CONSTRAINTS.md); không sao chép hoặc thay thế các ngưỡng tại đây. | Kế hoạch xác minh và nghiệm thu chất lượng. | Bắt buộc theo chính sách có thẩm quyền. |
-| OI-021 | Open Question | Thiết kế UI theo vai trò cho các luồng giỏ/checkout, bàn/bếp, kho, thu/hoàn tiền và ưu đãi; trạng thái chờ/lỗi, khả năng sử dụng cần thống nhất. | Tương tác người dùng và nghiệm thu đầu cuối. | TBD — thiết kế UI/UX. |
-| OI-022 | Open Question | Cổng/kênh được phép, xác minh callback, idempotency, đối soát/timeout, hợp đồng sự kiện và xử lý lỗi consume sau thu; kiểm soát refund đề xuất cần duyệt. | UC-028–UC-034, UC-037; giữ pending, chuyển xử lý có trách nhiệm. | TBD — SA/đối tác/vận hành. |
-| OI-023 | Open Question | Kênh/người nhận cảnh báo, chống lặp, ngưỡng max, quy đổi đơn vị/lô/FEFO và phạm vi nhiều kho. | UC-019–UC-028; không tự chọn chiến lược kho. | TBD — quản lý kho. |
+| ID | Description | Impact | Status |
+| --- | --- | --- | --- |
+| OI-008 | Quy trình bù trừ khi sửa đơn/đổi mã/checkout lại thất bại (thứ tự tạo hold mới, release hold cũ). | UC-015, UC-036. | Pending |
+| OI-015 | Quy tắc duy trì liên kết giữa các phiên bản tài liệu và bảng chuyển đổi ID. | Truy vết lịch sử. | Pending |
+| OI-023 | Chi tiết kỹ thuật về ngưỡng cảnh báo kho (ngưỡng cụ thể cho từng loại nguyên liệu). | UC-026. | Pending |
 
 ## 10. Quality Check
 
-Đây là **tiêu chí rà soát tài liệu thiết kế**, không phải bảng kết quả chạy kiểm thử. Việc kiểm tra cấu trúc/liên kết không thay thế phê duyệt nghiệp vụ hoặc nghiệm thu hệ thống.
-
 | Check | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
-| Phạm vi | Sáu miền; Cart quản lý giỏ/đơn/quote, Payment quản lý tiền; không tự mở rộng UC. | Phần 2, OI-001, OI-014 |
-| Định danh | Bảo toàn 15 ACT, 38 UC, 47 FR, 20 BR, 23 OI; không tái dùng ID đã rút. | Phần 3–4, 7–9 |
-| Chỉ mục | Phần 5 dẫn sáu đặc tả service và danh mục; không lặp khối UC chi tiết tại trung tâm. | Phần 5 |
-| Convention | Mỗi UC chi tiết có một bảng Field / Description, đủ luồng/nhánh/BR/dữ liệu/AC. | Sáu đặc tả service; CONSTRAINTS mục 13 |
-| Truy vết | Mọi UC có FR thiết kế; ba FR Withdrawn chỉ giữ liên kết lịch sử; BR/OI được tham chiếu đúng ID. | Phần 7–9 |
-| Quan hệ | Đúng hướng Include/Extend/Generalization; không dùng phụ thuộc sự kiện thay Include. | Phần 6 |
-| An toàn nghiệp vụ | Không giải phóng pending chưa rõ tiền, không xác nhận đơn sớm, không trừ tồn hoặc lượt hai lần. | BR-008–BR-012, BR-015 |
-| Chính sách đề xuất | Giữ TBD cho khóa quote, trạng thái, tiền, bàn, refund, ưu đãi và UI đến khi được duyệt. | Phần 9 |
-| Markdown và liên kết | Bảng đủ cột; liên kết tương đối tính từ tài liệu; đối chiếu tên/ID với đặc tả service. | Phần 4–5; quy chuẩn tài liệu |
-| Chất lượng hệ thống | Áp dụng chính sách có thẩm quyền, không suy kết quả đạt từ tài liệu thiết kế. | [CONSTRAINTS](../CONSTRAINTS.md), OI-020 |
+| Phạm vi | Sáu miền; Cart quản lý giỏ/đơn/quote, Payment quản lý tiền. | Phần 2 |
+| Định danh | Bảo toàn 15 ACT, 38 UC, 47 FR, 20 BR. | Phần 3–4, 7–8 |
+| Choreography | Tuân thủ State Machine và hợp đồng sự kiện qua Message Broker. | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
+| An toàn | Xóa mềm, bảo vệ hold, không trừ tồn hai lần, xác thực JWT/Bitmask. | BR-003, BR-008, BR-018 |
+| Hiệu năng | SLA phản hồi < 500ms, 10.000 người dùng đồng thời. | BR-020 |
+| UI/UX | Stack: Vite, Shadcn, React, Tailwind. Phân tách giao diện Khách và Quản trị. | [UI Design](usecase/README.md) |
 
-Bước tiếp theo: phê duyệt các OI/Assumption, thống nhất hợp đồng trạng thái và trách nhiệm liên service, hoàn thiện thiết kế UI, lập kế hoạch xác minh AC cùng chính sách chất lượng. Tài liệu tiếp tục là Draft cho đến khi có quyết định phê duyệt.
+Bước tiếp theo: Hoàn thiện các sơ đồ State Machine chi tiết và Choreography Flow. Tài liệu tiếp tục là Draft cho đến khi có quyết định phê duyệt các Pending Decisions.

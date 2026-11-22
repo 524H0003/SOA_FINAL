@@ -1,0 +1,11 @@
+@startuml user-state
+title User Account Lifecycle
+
+[*] --> INACTIVE : Register
+INACTIVE --> ACTIVE : Verify Email/Phone
+ACTIVE --> SUSPENDED : Admin Action / Policy Violation
+SUSPENDED --> ACTIVE : Admin Restore
+ACTIVE --> DELETED : GDPR Request / Admin Delete (Soft Delete)
+SUSPENDED --> DELETED : Admin Delete (Soft Delete)
+DELETED --> [*]
+@enduml

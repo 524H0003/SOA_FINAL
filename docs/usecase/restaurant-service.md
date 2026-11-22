@@ -2,7 +2,9 @@
 
 [Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
 
-Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo quy định tại §13.9 CONSTRAINTS.md; đây là quy ước tài liệu, không phải định dạng bảng do ISO quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Cart là miền quản lý giỏ, đơn và báo giá được tham chiếu trong các luồng liên service. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018).
+**Sơ đồ trạng thái:** [Menu Item Lifecycle](../diagrams/07-architecture/state-machines/menu-item-state.puml)
+
+Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo quy định tại §13.9 CONSTRAINTS.md; đây là quy ước tài liệu, không phải định dạng bảng do ISO quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Cart là miền quản lý giỏ, đơn và báo giá được tham chiếu trong các luồng liên service. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018). **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp. Cho phép gộp/chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn
 
@@ -24,6 +26,10 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-005 |
 | Non-Functional Req (NFR) | Không có |
 
+**Sơ đồ hoạt động:** ![UC-007 Activity](../public/05-activities/02-restaurant-service/uc_007_view_menu.png)
+
+**Sơ đồ trình tự:** ![UC-007 Sequence](../public/06-sequences/02-restaurant-service/uc-007-view-menu.png)
+
 ## UC-008: Quản lý chi nhánh
 
 | Trường thông tin | Nội dung chi tiết |
@@ -36,13 +42,17 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị được cấp quyền tạo, tra cứu và cập nhật thông tin chi nhánh, bao gồm trạng thái phục vụ; thay đổi phải xét ảnh hưởng tới phiên và đơn liên quan. |
 | Trigger | Cần khai báo hoặc điều chỉnh điểm phục vụ. |
-| Preconditions | Quản trị có quyền cấu hình chi nhánh; chính sách quyền cụ thể TBD tại OI-002/OI-016. |
+| Preconditions | Quản trị có quyền cấu hình chi nhánh; chính sách quyền cụ thể TBD. |
 | Postconditions (Success) | Dữ liệu chi nhánh hợp lệ được lưu; không tự thay đổi tồn kho hoặc đơn ở service khác. |
 | Basic Flow | 1. Quản trị nhập tên, địa chỉ và liên hệ chi nhánh mới.<br>2. Hệ thống kiểm tra quyền và tính hợp lệ của dữ liệu.<br>3. Hệ thống lưu chi nhánh và trả mã định danh.<br>**Dữ liệu:** Thông tin chi nhánh, quyền truy cập của quản trị viên.<br> |
 | Alternative Flows | AF-008-01: Bước 1; điều kiện: quản trị sửa thông tin hoặc đổi trạng thái phục vụ. Quản trị chọn chi nhánh có sẵn; hệ thống kiểm tra quyền, dữ liệu và ảnh hưởng tới phiên/đơn trước khi lưu. Chính sách cho phép đóng/mở khi còn phiên hoặc đơn TBD tại OI-004; không tự thay đổi lịch sử liên quan. |
 | Exception Flows | EF-008-01: Bước 2; điều kiện: tên rỗng/quá dài hoặc người thao tác không có quyền. Hệ thống không lưu và nêu lý do phù hợp với quyền được phép biết. |
 | Business Rules (BR) | BR-004, BR-005, BR-020 |
 | Non-Functional Req (NFR) | Không có |
+
+**Sơ đồ hoạt động:** ![UC-008 Activity](../public/05-activities/02-restaurant-service/uc_008_manage_branches.png)
+
+**Sơ đồ trình tự:** ![UC-008 Sequence](../public/06-sequences/02-restaurant-service/uc-008-manage-branches.png)
 
 ## UC-009: Quản lý thực đơn và trạng thái bán
 
@@ -64,6 +74,10 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 | Non-Functional Req (NFR) | Không có |
 
+**Sơ đồ hoạt động:** ![UC-009 Activity](../public/05-activities/02-restaurant-service/uc_009_manage_menu.png)
+
+**Sơ đồ trình tự:** ![UC-009 Sequence](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
+
 ## UC-010: Quản lý bàn
 
 | Trường thông tin | Nội dung chi tiết |
@@ -74,7 +88,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Priority | Medium — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-05 |
-| Brief Description | Nhân viên xem tình trạng bàn và phiên phục vụ, khai báo hoặc chỉnh thông tin bàn trong phạm vi chi nhánh được phép mà không làm mất liên kết phục vụ đang hoạt động. |
+| Brief Description | Nhân viên xem tình trạng bàn và phiên phục vụ, khai báo hoặc chỉnh thông tin bàn trong phạm vi chi nhánh được phép mà không làm mất liên kết phục vụ đang hoạt động. **Cho phép gộp/chuyển bàn trong phiên phục vụ.** |
 | Trigger | Nhân viên mở sơ đồ/danh sách bàn hoặc cấu hình bàn. |
 | Preconditions | Nhân viên có quyền trong chi nhánh được chọn. |
 | Postconditions (Success) | Xem đúng trạng thái hoặc lưu cấu hình bàn; không tự mở/đóng phiên. |
@@ -83,6 +97,10 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Exception Flows | EF-010-01: Bước 4; điều kiện: thay đổi làm mất liên kết phiên đang mở. Hệ thống từ chối hoặc yêu cầu xử lý phiên theo chính sách được duyệt; không xóa âm thầm phiên/đơn. Chính sách xử lý cụ thể TBD tại OI-004. |
 | Business Rules (BR) | BR-004, BR-006 |
 | Non-Functional Req (NFR) | Không có |
+
+**Sơ đồ hoạt động:** ![UC-010 Activity](../public/05-activities/02-restaurant-service/uc_010_manage_tables.png)
+
+**Sơ đồ trình tự:** ![UC-010 Sequence](../public/06-sequences/02-restaurant-service/uc-010-manage-tables.png)
 
 ## UC-011: Mở phiên phục vụ bàn
 
@@ -94,7 +112,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Priority | High — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09 |
-| Brief Description | Nhân viên bắt đầu lượt phục vụ tại bàn bằng phiên gắn đúng bàn/chi nhánh, có kiểm tra xung đột. Tối đa một phiên hoạt động trên một bàn là giả định chờ phê duyệt tại OI-004/OI-017. |
+| Brief Description | Nhân viên bắt đầu lượt phục vụ tại bàn bằng phiên gắn đúng bàn/chi nhánh, có kiểm tra xung đột. Tối đa một phiên hoạt động trên một bàn; **cho phép gộp/chuyển bàn trong phiên.** |
 | Trigger | Nhận khách tại bàn. |
 | Preconditions | Bàn thuộc chi nhánh đang phục vụ; nhân viên có quyền. |
 | Postconditions (Success) | Có phiên mở liên kết bàn/chi nhánh, có thể dùng cho giỏ tại Cart; không tự tạo thanh toán. |
@@ -103,6 +121,10 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Exception Flows | EF-011-01: Bước 2; điều kiện: chi nhánh đóng hoặc yêu cầu mở đồng thời gây xung đột. Hệ thống từ chối thao tác xung đột và trả trạng thái hiện tại. |
 | Business Rules (BR) | BR-006 |
 | Non-Functional Req (NFR) | Không có |
+
+**Sơ đồ hoạt động:** ![UC-011 Activity](../public/05-activities/02-restaurant-service/uc_011_open_table_session.png)
+
+**Sơ đồ trình tự:** ![UC-011 Sequence](../public/06-sequences/02-restaurant-service/uc-011-open-table-session.png)
 
 ## UC-012: Đóng phiên phục vụ bàn
 
@@ -114,7 +136,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Priority | High — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09, ACT-11 |
-| Brief Description | Nhân viên kết thúc lượt phục vụ khi điều kiện đóng phiên được xác nhận đáng tin cậy. Yêu cầu tất toán và không còn đơn đang xử lý là giả định cần phê duyệt tại OI-004. |
+| Brief Description | Nhân viên kết thúc lượt phục vụ khi điều kiện đóng phiên được xác nhận đáng tin cậy. Yêu cầu tất toán và không còn đơn đang xử lý; **cho phép gộp/chuyển bàn trước khi đóng.** |
 | Trigger | Nhân viên kết thúc lượt khách. |
 | Preconditions | Phiên tồn tại; người thao tác có quyền. |
 | Postconditions (Success) | Phiên đóng khi điều kiện được xác nhận; lịch sử đơn và thanh toán được giữ nguyên. |
@@ -123,3 +145,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Exception Flows | EF-012-01: Bước 2; điều kiện: chưa tất toán hoặc không lấy được trạng thái đáng tin cậy. Hệ thống chưa đóng phiên, chỉ rõ khoản/đơn cần xử lý hoặc yêu cầu thử lại; không coi việc chờ quá hạn hay chưa rõ kết quả thanh toán là đã tất toán. |
 | Business Rules (BR) | BR-006, BR-020 |
 | Non-Functional Req (NFR) | Không có |
+
+**Sơ đồ hoạt động:** ![UC-012 Activity](../public/05-activities/02-restaurant-service/uc_012_close_table_session.png)
+
+**Sơ đồ trình tự:** ![UC-012 Sequence](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)

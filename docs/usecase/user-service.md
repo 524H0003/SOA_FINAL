@@ -2,7 +2,9 @@
 
 [Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
 
-Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo định dạng do CONSTRAINTS.md §13.9 quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018).
+**Sơ đồ trạng thái:** [User Account Lifecycle](../diagrams/07-architecture/state-machines/user-state.puml)
+
+Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo định dạng do CONSTRAINTS.md §13.9 quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018). **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp.**
 
 ## UC-001: Đăng ký tài khoản
 
@@ -24,6 +26,10 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-002 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-001 Activity](../public/05-activities/01-user-service/uc_001_register.png)
+
+**Sơ đồ trình tự:** ![UC-001 Sequence](../public/06-sequences/01-user-service/uc-001-register.png)
+
 ## UC-002: Đăng nhập hệ thống
 
 | Trường thông tin | Nội dung chi tiết |
@@ -43,6 +49,10 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Exception Flows | EF-002-01: Bước 2; điều kiện: không tìm thấy tài khoản hoặc mật khẩu sai. Hệ thống trả thông báo xác thực thất bại chung, không phân biệt hai nguyên nhân và không cấp phiên mới. |
 | Business Rules (BR) | BR-002, BR-003 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-002 Activity](../public/05-activities/01-user-service/uc_002_login.png)
+
+**Sơ đồ trình tự:** ![UC-002 Sequence](../public/06-sequences/01-user-service/uc-002-login.png)
 
 ## UC-003: Đăng xuất phiên
 
@@ -64,6 +74,10 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-003 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-003 Activity](../public/05-activities/01-user-service/uc_003_logout.png)
+
+**Sơ đồ trình tự:** ![UC-003 Sequence](../public/06-sequences/01-user-service/uc-003-logout.png)
+
 ## UC-004: Xem và cập nhật hồ sơ
 
 | Trường thông tin | Nội dung chi tiết |
@@ -83,6 +97,10 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Exception Flows | EF-004-01: Bước 2; điều kiện: thiếu thông tin xác thực, thông tin xác thực sai/hết hạn hoặc không xác định được chủ thể. Hệ thống từ chối truy cập và không trả hồ sơ.<br>EF-004-02: Bước 2; điều kiện: tài khoản gắn với phiên không còn tồn tại. Hệ thống thông báo không thể cung cấp hồ sơ tương ứng, không trả dữ liệu của tài khoản khác.<br>EF-004-03: Bước 4; điều kiện: thay đổi gây trùng định danh hoặc yêu cầu sửa quyền qua hồ sơ. Hệ thống từ chối thay đổi; chính sách cho phép đổi email/số điện thoại TBD tại OI-003. |
 | Business Rules (BR) | BR-001, BR-004 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-004 Activity](../public/05-activities/01-user-service/uc_004_profile.png)
+
+**Sơ đồ trình tự:** ![UC-004 Sequence](../public/06-sequences/01-user-service/uc-004-profile.png)
 
 ## UC-005: Quản trị tài khoản người dùng
 
@@ -104,6 +122,10 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-002, BR-004 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-005 Activity](../public/05-activities/01-user-service/uc_005_admin_users.png)
+
+**Sơ đồ trình tự:** ![UC-005 Sequence](../public/06-sequences/01-user-service/uc-005-admin-users.png)
+
 ## UC-006: Phân quyền người dùng
 
 | Trường thông tin | Nội dung chi tiết |
@@ -123,3 +145,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc cấp quyền ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên quyền. |
 | Business Rules (BR) | BR-004 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-006 Activity](../public/05-activities/01-user-service/uc_006_manage_roles.png)
+
+**Sơ đồ trình tự:** ![UC-006 Sequence](../public/06-sequences/01-user-service/uc-006-manage-roles.png)

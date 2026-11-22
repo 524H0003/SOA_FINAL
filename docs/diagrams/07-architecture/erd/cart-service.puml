@@ -9,6 +9,7 @@ entity "carts" as carts {
   session_id : UUID
   branch_id : UUID
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -21,6 +22,7 @@ entity "cart_items" as cart_items {
   quantity : INTEGER
   unit_price : DECIMAL(12,2)
   note : TEXT
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -34,6 +36,7 @@ entity "orders" as orders {
   status : VARCHAR(20)
   total_amount : DECIMAL(12,2)
   quote_version : INTEGER
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
 }
@@ -46,6 +49,7 @@ entity "order_items" as order_items {
   quantity : INTEGER
   unit_price : DECIMAL(12,2)
   note : TEXT
+  is_deleted : BOOLEAN
 }
 
 entity "quotes" as quotes {
@@ -59,6 +63,7 @@ entity "quotes" as quotes {
   hold_references : JSON
   expires_at : TIMESTAMP
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
 }
 

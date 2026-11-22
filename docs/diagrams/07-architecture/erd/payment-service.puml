@@ -13,6 +13,7 @@ entity "payment_attempts" as payment_attempts {
   idempotency_key : VARCHAR(255) <<UK>>
   status : VARCHAR(20)
   gateway_ref : VARCHAR(255)
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
   completed_at : TIMESTAMP
 }
@@ -25,6 +26,7 @@ entity "payment_results" as payment_results {
   gateway_response : JSON
   paid_at : TIMESTAMP
   verified_by : VARCHAR(50)
+  is_deleted : BOOLEAN
 }
 
 entity "refunds" as refunds {
@@ -34,6 +36,7 @@ entity "refunds" as refunds {
   amount : DECIMAL(12,2)
   reason : VARCHAR(255)
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
   processed_at : TIMESTAMP
 }
 

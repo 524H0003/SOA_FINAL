@@ -32,6 +32,9 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![Layered Class Diagram](docs/public/07-architecture/layered-class-diagram.png)
 
+![Choreography Flow](docs/public/07-architecture/choreography-flow.png)
+
+
 ### ERD theo service
 
 - [User Auth ERD](docs/public/07-architecture/erd/user-service.png)

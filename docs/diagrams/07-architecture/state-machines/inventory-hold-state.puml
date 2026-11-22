@@ -1,0 +1,9 @@
+@startuml inventory-hold-state
+title Inventory Hold Lifecycle
+
+[*] --> ON_HAND : Stock Available
+ON_HAND --> RESERVED : Create Hold (Reserve)
+RESERVED --> ON_HAND : Release Hold
+RESERVED --> CONSUMED : Confirm Consume (Payment Success)
+CONSUMED --> [*]
+@enduml

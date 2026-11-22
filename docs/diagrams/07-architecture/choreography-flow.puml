@@ -1,0 +1,35 @@
+@startuml choreography-flow
+title Microservices Choreography Flow (Event-Driven)
+
+participant "Cart Service" as Cart
+participant "Message Broker" as Broker
+participant "Order Service" as Order
+participant "Inventory Service" as Inventory
+participant "Payment Service" as Payment
+participant "Promotion Service" as Promo
+
+== Giai đoạn: Khởi tạo đơn hàng ==
+Cart -> Broker : Publish: OrderCreated
+Broker -> Order : Listen: OrderCreated (Create PENDING)
+Broker -> Inventory : Listen: OrderCreated (Reserve Stock)
+Broker -> Promo : Listen: OrderCreated (Reserve Voucher)
+
+== Giai đoạn: Xác nhận tài nguyên ==
+Inventory -> Broker : Publish: InventoryReserved
+Broker -> Order : Listen: InventoryReserved (Update state)
+
+== Giai đoạn: Thanh toán ==
+Order -> Broker : Publish: PaymentAttempted
+Broker -> Payment : Listen: PaymentAttempted (Process Payment)
+
+Payment -> Broker : Publish: PaymentSucceeded
+Broker -> Order : Listen: PaymentSucceeded (Update PAID)
+Broker -> Inventory : Listen: PaymentSucceeded (Consume Stock)
+Broker -> Promo : Listen: PaymentSucceeded (Consume Voucher)
+
+== Giai đoạn: Xử lý lỗi (Compensating Transactions) ==
+Payment -> Broker : Publish: PaymentFailed
+Broker -> Order : Listen: PaymentFailed (Update CANCELLED)
+Broker -> Inventory : Listen: PaymentFailed (Release Stock)
+Broker -> Promo : Listen: PaymentFailed (Release Voucher)
+@enduml

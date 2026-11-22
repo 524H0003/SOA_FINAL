@@ -16,6 +16,7 @@ entity "campaigns" as campaigns {
   usage_limit : INTEGER
   per_customer_limit : INTEGER
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
   version : INTEGER
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
@@ -29,6 +30,7 @@ entity "voucher_holds" as voucher_holds {
   quote_version : INTEGER
   hold_type : VARCHAR(20)
   status : VARCHAR(20)
+  is_deleted : BOOLEAN
   expires_at : TIMESTAMP
   created_at : TIMESTAMP
   consumed_at : TIMESTAMP
@@ -42,6 +44,7 @@ entity "voucher_usages" as voucher_usages {
   customer_id : UUID
   order_id : UUID
   discount_applied : DECIMAL(12,2)
+  is_deleted : BOOLEAN
   used_at : TIMESTAMP
 }
 

@@ -2,9 +2,11 @@
 
 [Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
 
+**Sơ đồ trạng thái:** [Inventory Hold Lifecycle](../diagrams/07-architecture/state-machines/inventory-hold-state.puml)
+
 Phạm vi: UC-019–UC-028, danh mục nguyên liệu, kho, định mức, nhập/xuất, kiểm kê, cảnh báo và vòng đời giữ nguyên liệu. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR và OI giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng TBD. Các giả định nghiệp vụ và mục TBD cần được phê duyệt trước nghiệm thu.
 
-Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Cart sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Không tạo khóa ngoại hay giao dịch cơ sở dữ liệu xuyên service. Hợp đồng trạng thái, phiên bản sự kiện, TTL/retry và xử lý kết quả trễ cần thống nhất tại OI-006; dedup, thay đổi tồn và outbox được ghi nhất quán trong giao dịch nội bộ, chỉ ack sau commit. Hold PAYMENT_PENDING không tự hết hạn khi chưa rõ kết quả thanh toán; pick vật lý sau consume không trừ tồn lần hai.
+Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Cart sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Không tạo khóa ngoại hay giao dịch cơ sở dữ liệu xuyên service. Hợp đồng trạng thái, phiên bản sự kiện, TTL/retry và xử lý kết quả trễ cần thống nhất tại OI-006; dedup, thay đổi tồn và outbox được ghi nhất quán trong giao dịch nội bộ, chỉ ack sau commit. Hold PAYMENT_PENDING không tự hết hạn khi chưa rõ kết quả thanh toán; pick vật lý sau consume không trừ tồn lần hai. **Trừ physical chỉ cuối ngày khi đối chiếu; trong ngày chỉ trừ available (reserved).**
 
 ## UC-019: Quản lý danh mục nguyên liệu
 
@@ -26,6 +28,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-004, BR-012, BR-018 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-019 Activity](../public/05-activities/04-inventory-service/uc_019_manage_materials.png)
+
+**Sơ đồ trình tự:** ![UC-019 Sequence](../public/06-sequences/04-inventory-service/uc-019-manage-materials.png)
+
 ## UC-020: Quản lý kho lưu trữ
 
 | Trường thông tin | Nội dung chi tiết |
@@ -45,6 +51,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Exception Flows | EF-020-01: Bước 2 — Kho trùng hoặc chi nhánh không hợp lệ: Từ chối lưu và chỉ rõ cấu hình cần sửa. |
 | Business Rules (BR) | BR-012, BR-020 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-020 Activity](../public/05-activities/04-inventory-service/uc_020_manage_warehouses.png)
+
+**Sơ đồ trình tự:** ![UC-020 Sequence](../public/06-sequences/04-inventory-service/uc-020-manage-warehouses.png)
 
 ## UC-021: Thiết lập định mức món
 
@@ -66,6 +76,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-012 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-021 Activity](../public/05-activities/04-inventory-service/uc_021_setup_bom.png)
+
+**Sơ đồ trình tự:** ![UC-021 Sequence](../public/06-sequences/04-inventory-service/uc-021-setup-bom.png)
+
 ## UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
 | Trường thông tin | Nội dung chi tiết |
@@ -86,6 +100,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-010, BR-012, BR-013 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-022 Activity](../public/05-activities/04-inventory-service/uc_022_receive_materials.png)
+
+**Sơ đồ trình tự:** ![UC-022 Sequence](../public/06-sequences/04-inventory-service/uc-022-receive-materials.png)
+
 ## UC-023: Xuất và lấy nguyên liệu
 
 | Trường thông tin | Nội dung chi tiết |
@@ -96,15 +114,19 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Priority | High — đề xuất |
 | Primary Actor | ACT-03; ACT-06 cho thao tác lấy theo phân quyền TBD |
 | Secondary Actors | ACT-09 |
-| Brief Description | Ghi phiếu xuất có kiểm soát hoặc xác nhận lấy nguyên liệu vật lý cho đơn; đối chiếu tồn khả dụng, hold và ledger để phân biệt xuất giảm kho với pick sau khi nguyên liệu đã được consume khi trả tiền. |
+| Brief Description | Ghi phiếu xuất có kiểm soát hoặc xác nhận lấy nguyên liệu vật lý cho đơn; đối chiếu tồn khả dụng, hold và ledger để phân biệt xuất giảm kho với pick sau khi nguyên liệu đã được consume khi trả tiền. **Trừ physical cuối ngày khi đối chiếu; trong ngày chỉ trừ available.** |
 | Trigger | Cần xuất nguyên liệu hợp lệ hoặc xác nhận lấy cho đơn. |
 | Preconditions | Có quyền, kho/nguyên liệu tồn tại; biết lượng đã trừ/giữ cho đơn nếu có. |
 | Postconditions (Success) | Có phiếu xuất hoặc bản ghi pick; mỗi lượng được hạch toán giảm tồn không quá một lần; không lấy phần đã giữ cho đơn khác. |
 | Basic Flow | 1. Người thao tác: Gửi nhu cầu xuất, nguyên liệu, lượng và mục đích/đơn tham chiếu.<br>2. Hệ thống: Kiểm tra quyền, số khả dụng, hold và lượng đã được hạch toán cho đơn.<br>3. Người thao tác: Xác nhận lượng thực xuất/lấy.<br>4. Hệ thống: Ghi phiếu và tác động tồn cần thiết đúng một lần, đánh giá ngưỡng. |
-| Alternative Flows | AF-023-01: Bước 2 — Nguyên liệu đơn đã bị trừ bởi PaymentSucceeded: Chỉ ghi nhận pick vật lý/đối chiếu, không trừ thêm. Chính sách nghiệp vụ cần duyệt OI-010. |
+| Alternative Flows | AF-023-01: Bước 2 — Nguyên liệu đơn đã bị trừ bởi PaymentSucceeded: Chỉ ghi nhận pick vật lý/đối chiếu, không trừ thêm. **Trừ physical cuối ngày khi đối chiếu.** |
 | Exception Flows | EF-023-01: Bước 2 — Không đủ khả dụng hoặc xung đột hold: Từ chối lượng không thể xuất, không dùng tồn đã giữ cho đơn khác. |
 | Business Rules (BR) | BR-008, BR-010, BR-012, BR-013 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-023 Activity](../public/05-activities/04-inventory-service/uc_023_issue_pick_materials.png)
+
+**Sơ đồ trình tự:** ![UC-023 Sequence](../public/06-sequences/04-inventory-service/uc-023-issue-pick-materials.png)
 
 ## UC-024: Kiểm kê tồn kho
 
@@ -126,6 +148,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-012, BR-017 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-024 Activity](../public/05-activities/04-inventory-service/uc_024_stocktake.png)
+
+**Sơ đồ trình tự:** ![UC-024 Sequence](../public/06-sequences/04-inventory-service/uc-024-stocktake.png)
+
 ## UC-025: Điều chỉnh sai lệch tồn
 
 | Trường thông tin | Nội dung chi tiết |
@@ -142,9 +168,13 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Postconditions (Success) | Tồn và ledger phản ánh đúng điều chỉnh một lần, giữ dấu vết trước/sau/lý do; hold bị ảnh hưởng được báo xử lý, không âm thầm mất. |
 | Basic Flow | 1. Quản lý kho: Chọn sai lệch, nhập lý do và tham chiếu phê duyệt.<br>2. Hệ thống: Kiểm tra phê duyệt, phiên bản tồn và ảnh hưởng reservation.<br>3. Hệ thống: Ghi điều chỉnh cùng số trước/sau, cập nhật tồn nhất quán.<br>4. Hệ thống: Đánh giá ngưỡng và trả kết quả điều chỉnh. |
 | Alternative Flows | Bước 2 — Kết quả cần sửa trước khi duyệt: Trở lại kiểm kê; chưa đổi tồn. |
-| Exception Flows | Bước 2 — Chưa duyệt hoặc số tồn đã đổi: Từ chối, yêu cầu đối soát/duyệt lại.<br>Bước 2 — Tồn thực tế không đủ bảo đảm hold hiện hữu: Báo xung đột và chuyển xử lý theo OI-010; không giả định các đơn vẫn đủ nguyên liệu. |
+| Exception Flows | Bước 2 — Chưa duyệt hoặc số tồn đã đổi: Từ chối, yêu cầu đối soát/duyệt lại.<br>Bước 2 — Tồn thực tế không đủ bảo đảm hold hiện hữu: Báo xung đột và chuyển xử lý theo **trừ physical cuối ngày**; không giả định các đơn vẫn đủ nguyên liệu. |
 | Business Rules (BR) | BR-010, BR-013, BR-017 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-025 Activity](../public/05-activities/04-inventory-service/uc_025_adjust_variance.png)
+
+**Sơ đồ trình tự:** ![UC-025 Sequence](../public/06-sequences/04-inventory-service/uc-025-adjust-variance.png)
 
 ## UC-026: Tra cứu tồn và cảnh báo thiếu
 
@@ -166,6 +196,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-013, BR-018 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-026 Activity](../public/05-activities/04-inventory-service/uc_026_query_stock_alerts.png)
+
+**Sơ đồ trình tự:** ![UC-026 Sequence](../public/06-sequences/04-inventory-service/uc-026-query-stock-alerts.png)
+
 ## UC-027: Giữ nguyên liệu cho checkout
 
 | Trường thông tin | Nội dung chi tiết |
@@ -186,6 +220,10 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-010, BR-012 |
 | Non-Functional Req (NFR) |  |
 
+**Sơ đồ hoạt động:** ![UC-027 Activity](../public/05-activities/04-inventory-service/uc_027_hold_materials.png)
+
+**Sơ đồ trình tự:** ![UC-027 Sequence](../public/06-sequences/04-inventory-service/uc-027-hold-materials.png)
+
 ## UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
 | Trường thông tin | Nội dung chi tiết |
@@ -205,3 +243,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Exception Flows | EF-028-01: Bước 2 — Hold hết hạn/không khớp order/quote: Từ chối xác nhận, không cho bắt đầu thu tiền theo quote đó.<br>EF-028-02: Bước 3 — Chưa biết kết quả payment: Giữ PAYMENT_PENDING, đối soát; không tự expire/release.<br>EF-028-03: Bước 4 — Thiếu dữ liệu, mâu thuẫn trạng thái hoặc commit thất bại: Không ack thành công; rollback/retry/escalate có theo dõi, không xác nhận đơn sớm. |
 | Business Rules (BR) | BR-008, BR-009, BR-010, BR-011, BR-013 |
 | Non-Functional Req (NFR) |  |
+
+**Sơ đồ hoạt động:** ![UC-028 Activity](../public/05-activities/04-inventory-service/uc_028_confirm_release_hold.png)
+
+**Sơ đồ trình tự:** ![UC-028 Sequence](../public/06-sequences/04-inventory-service/uc-028-confirm-release-hold.png)

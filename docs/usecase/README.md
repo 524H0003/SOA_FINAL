@@ -19,7 +19,7 @@ Các bảng gồm đúng 15 trường: thông tin nhận diện và trạng thá
 
 1. [Tổng quan chung](../USE_CASE.md) — actors, business rules, yêu cầu truy vết, vấn đề mở và kiểm tra chất lượng.
 2. [Sơ đồ use-case](../use-case-diagram.puml) và [sơ đồ theo service](../diagrams/04-use-cases/) — ý định thiết kế, không chứng minh triển khai.
-3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán; có bất nhất được ghi ở OI-007.
+3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán.
 4. Mỗi file service — chi tiết từng use case theo bảng.
 
 ## Quy ước
