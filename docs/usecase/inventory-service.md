@@ -4,6 +4,8 @@
 
 **Sơ đồ trạng thái:** [Inventory Hold Lifecycle](../diagrams/07-architecture/state-machines/inventory-hold-state.puml)
 
+![Inventory Hold State Machine](../public/07-architecture/state-machines/inventory-hold-state.png)
+
 Phạm vi: UC-019–UC-028, danh mục nguyên liệu, kho, định mức, nhập/xuất, kiểm kê, cảnh báo và vòng đời giữ nguyên liệu. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR và OI giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng TBD. Các giả định nghiệp vụ và mục TBD cần được phê duyệt trước nghiệm thu.
 
 Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Cart sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Không tạo khóa ngoại hay giao dịch cơ sở dữ liệu xuyên service. Hợp đồng trạng thái, phiên bản sự kiện, TTL/retry và xử lý kết quả trễ cần thống nhất tại OI-006; dedup, thay đổi tồn và outbox được ghi nhất quán trong giao dịch nội bộ, chỉ ack sau commit. Hold PAYMENT_PENDING không tự hết hạn khi chưa rõ kết quả thanh toán; pick vật lý sau consume không trừ tồn lần hai. **Trừ physical chỉ cuối ngày khi đối chiếu; trong ngày chỉ trừ available (reserved).**

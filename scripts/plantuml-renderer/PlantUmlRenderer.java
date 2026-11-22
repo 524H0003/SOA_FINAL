@@ -110,13 +110,12 @@ public final class PlantUmlRenderer {
                 "-jar",
                 plantUmlJar.toString(),
                 "-tpng",
-                "-o",
-                expectedOutput.getParent().toString(),
-                source.toString());
+                "-pipe");
         Process process = new ProcessBuilder(command)
                 .directory(repositoryRoot.toFile())
                 .redirectErrorStream(true)
-                .inheritIO()
+                .redirectInput(source.toFile())
+                .redirectOutput(expectedOutput.toFile())
                 .start();
         int exitCode = process.waitFor();
         if (exitCode != 0) {

@@ -4,6 +4,8 @@
 
 **Sơ đồ trạng thái:** [User Account Lifecycle](../diagrams/07-architecture/state-machines/user-state.puml)
 
+![User Account State Machine](../public/07-architecture/state-machines/user-state.png)
+
 Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo định dạng do CONSTRAINTS.md §13.9 quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018). **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp.**
 
 ## UC-001: Đăng ký tài khoản

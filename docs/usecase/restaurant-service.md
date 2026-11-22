@@ -4,6 +4,8 @@
 
 **Sơ đồ trạng thái:** [Menu Item Lifecycle](../diagrams/07-architecture/state-machines/menu-item-state.puml)
 
+![Menu Item State Machine](../public/07-architecture/state-machines/menu-item-state.png)
+
 Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo quy định tại §13.9 CONSTRAINTS.md; đây là quy ước tài liệu, không phải định dạng bảng do ISO quy định. Tác nhân, quy tắc nghiệp vụ chung và vấn đề mở được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Cart là miền quản lý giỏ, đơn và báo giá được tham chiếu trong các luồng liên service. Các chính sách chưa được phê duyệt được ghi TBD, không được coi là quyết định đã chốt. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA (OI-018). **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp. Cho phép gộp/chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn

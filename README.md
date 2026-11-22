@@ -37,22 +37,33 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ### ERD theo service
 
-- [User Auth ERD](docs/public/07-architecture/erd/user-service.png)
-- [Restaurant ERD](docs/public/07-architecture/erd/restaurant-service.png)
-- [Order/Cart ERD](docs/public/07-architecture/erd/cart-service.png)
-- [Inventory ERD](docs/public/07-architecture/erd/inventory-service.png)
-- [Payment ERD](docs/public/07-architecture/erd/payment-service.png)
-- [Promotion ERD](docs/public/07-architecture/erd/promotion-service.png)
+![User Auth ERD](docs/public/07-architecture/erd/user-service.png)
+
+![Restaurant ERD](docs/public/07-architecture/erd/restaurant-service.png)
+
+![Order/Cart ERD](docs/public/07-architecture/erd/cart-service.png)
+
+![Inventory ERD](docs/public/07-architecture/erd/inventory-service.png)
+
+![Payment ERD](docs/public/07-architecture/erd/payment-service.png)
+
+![Promotion ERD](docs/public/07-architecture/erd/promotion-service.png)
 
 ### Use-case diagrams
 
-- [Restaurant system](docs/public/04-use-cases/01-restaurant-system.png)
-- [User service](docs/public/04-use-cases/02-user-service.png)
-- [Restaurant service](docs/public/04-use-cases/03-restaurant-service.png)
-- [Inventory service](docs/public/04-use-cases/04-inventory-service.png)
-- [Cart service](docs/public/04-use-cases/05-cart-service.png)
-- [Payment service](docs/public/04-use-cases/06-payment-service.png)
-- [Promotion service](docs/public/04-use-cases/07-promotion-service.png)
+![Restaurant system](docs/public/04-use-cases/01-restaurant-system.png)
+
+![User service](docs/public/04-use-cases/02-user-service.png)
+
+![Restaurant service](docs/public/04-use-cases/03-restaurant-service.png)
+
+![Inventory service](docs/public/04-use-cases/04-inventory-service.png)
+
+![Cart service](docs/public/04-use-cases/05-cart-service.png)
+
+![Payment service](docs/public/04-use-cases/06-payment-service.png)
+
+![Promotion service](docs/public/04-use-cases/07-promotion-service.png)
 
 ---
 

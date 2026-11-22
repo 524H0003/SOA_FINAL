@@ -4,6 +4,10 @@
 
 **Sơ đồ trạng thái:** [Cart Session Lifecycle](../diagrams/07-architecture/state-machines/cart-state.puml) · [Order State Machine](../diagrams/07-architecture/state-machines/order-state.puml)
 
+![Cart Session State Machine](../public/07-architecture/state-machines/cart-state.png)
+
+![Order State Machine](../public/07-architecture/state-machines/order-state.png)
+
 Phạm vi: UC-013–UC-018, quản lý giỏ, đơn, báo giá và tiến độ bếp. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR và OI giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng TBD. Các giả định nghiệp vụ và mục TBD cần được phê duyệt trước nghiệm thu.
 
 Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ cần thống nhất tại OI-006; không giả định giao dịch cơ sở dữ liệu xuyên service. **Cart theo hướng Event-driven: chỉ quản lý trạng thái giỏ/đơn/quote, các service khác tự xử lý logic nghiệp vụ qua sự kiện.**

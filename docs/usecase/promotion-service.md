@@ -4,6 +4,8 @@
 
 **Sơ đồ trạng thái:** [Voucher Hold Lifecycle](../diagrams/07-architecture/state-machines/inventory-hold-state.puml) (shared pattern with Inventory holds)
 
+![Voucher Hold State Machine (shared with Inventory)](../public/07-architecture/state-machines/inventory-hold-state.png)
+
 Phạm vi: UC-035–UC-038 của Promotion. Tài liệu chỉ đặc tả thiết kế mục tiêu, không đánh giá mã nguồn hay xác nhận kết quả triển khai/kiểm thử. Mỗi use case dùng một bảng theo định dạng 15 trường; đây là khuôn bảng do CONSTRAINTS.md §13.9 quy định. ACT, BR và OI tham chiếu định nghĩa trong tài liệu tổng quan; ACT-09 được gọi là **Cart Service** trong tài liệu này.
 
 Priority và Acceptance Criteria là đề xuất; Frequency chưa định lượng tải. Loại ưu đãi, miền giá trị, cộng dồn mã, phạm vi áp dụng, hạn mức theo khách và biên thời gian/timezone tiếp tục **TBD**; quy tắc tiền TBD. UC-014 chốt snapshot, UC-029 khóa báo giá phục vụ thanh toán: phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có trước thu tiền. Tiền chưa rõ thì giữ pending, không tự giải phóng; thất bại/hủy cuối cùng hợp lệ thì giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Đơn chỉ được xác nhận sau thanh toán thành công và Inventory xác nhận tiêu thụ nguyên liệu. Chi tiết trạng thái, thời điểm khóa và đối soát chờ phê duyệt; hoàn tiền không tự phục hồi lượt voucher khi chưa có chính sách. **Cho phép cộng dồn ưu đãi theo thứ tự ưu tiên.**

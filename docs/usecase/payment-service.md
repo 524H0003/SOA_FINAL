@@ -4,6 +4,8 @@
 
 **Sơ đồ trạng thái:** [Payment Attempt Lifecycle](../diagrams/07-architecture/state-machines/payment-attempt-state.puml)
 
+![Payment Attempt State Machine](../public/07-architecture/state-machines/payment-attempt-state.png)
+
 Phạm vi: UC-029–UC-034 của Payment. Tài liệu chỉ đặc tả thiết kế mục tiêu, không đánh giá mã nguồn hay xác nhận kết quả triển khai/kiểm thử. Mỗi use case dùng một bảng 15 cột theo convention mới; đây là yêu cầu bắt buộc theo CONSTRAINTS.md §13.9. ACT, BR và OI tham chiếu định nghĩa trong tài liệu tổng quan; ACT-09 được gọi là **Cart Service** trong tài liệu này.
 
 Priority và Acceptance Criteria là đề xuất; Frequency chưa định lượng tải. Các chính sách chưa được duyệt tiếp tục là **TBD**. UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Chỉ xác nhận đơn khi thanh toán thành công **và** Inventory xác nhận tiêu thụ nguyên liệu. Chi tiết thời điểm khóa, chuyển trạng thái, TTL, retry và đối soát chờ phê duyệt. **Payment Service ghi nhận và tạo hóa đơn; tích hợp cổng thanh toán bên thứ ba xử lý giao dịch thực tế.**

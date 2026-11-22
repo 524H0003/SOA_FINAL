@@ -36,16 +36,25 @@ Các bảng gồm đúng 15 trường: thông tin nhận diện và trạng thá
 
 Các hình bên dưới được sinh từ PlantUML, không dùng Mermaid và không có styling. Nguồn `.puml` nằm trong [docs/diagrams](../diagrams/).
 
-- [Component Diagram](../public/07-architecture/component-diagram.png)
-- [Domain Class Diagram](../public/07-architecture/domain-class-diagram.png)
-- [State Machine Diagram](../public/07-architecture/state-machine-diagram.png)
-- [Layered Class Diagram](../public/07-architecture/layered-class-diagram.png)
-- [User Auth ERD](../public/07-architecture/erd/user-service.png)
-- [Restaurant ERD](../public/07-architecture/erd/restaurant-service.png)
-- [Order/Cart ERD](../public/07-architecture/erd/cart-service.png)
-- [Inventory ERD](../public/07-architecture/erd/inventory-service.png)
-- [Payment ERD](../public/07-architecture/erd/payment-service.png)
-- [Promotion ERD](../public/07-architecture/erd/promotion-service.png)
+![Component Diagram](../public/07-architecture/component-diagram.png)
+
+![Domain Class Diagram](../public/07-architecture/domain-class-diagram.png)
+
+![State Machine Diagram](../public/07-architecture/state-machine-diagram.png)
+
+![Layered Class Diagram](../public/07-architecture/layered-class-diagram.png)
+
+![User Auth ERD](../public/07-architecture/erd/user-service.png)
+
+![Restaurant ERD](../public/07-architecture/erd/restaurant-service.png)
+
+![Order/Cart ERD](../public/07-architecture/erd/cart-service.png)
+
+![Inventory ERD](../public/07-architecture/erd/inventory-service.png)
+
+![Payment ERD](../public/07-architecture/erd/payment-service.png)
+
+![Promotion ERD](../public/07-architecture/erd/promotion-service.png)
 
 ## Activity and sequence diagrams
 
