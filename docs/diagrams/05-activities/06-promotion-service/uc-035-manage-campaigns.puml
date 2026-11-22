@@ -1,7 +1,7 @@
 @startuml uc_035_manage_campaigns
 title Activity - UC-035: Quản lý chiến dịch và voucher
 
-|Quản trị marketing (ACT-09)|
+|Quản trị marketing|
 start
 :Gửi yêu cầu quản lý chiến dịch/voucher kèm phiên;
 

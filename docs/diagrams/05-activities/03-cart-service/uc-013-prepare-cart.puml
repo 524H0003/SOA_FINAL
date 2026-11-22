@@ -1,7 +1,7 @@
 @startuml uc_013_prepare_cart
 title Activity - UC-013: Chuẩn bị giỏ hàng
 
-|Khách hàng / Nhân viên phục vụ (ACT-01, ACT-02)|
+|Khách hàng / Nhân viên phục vụ|
 start
 :Thêm / sửa / xóa món trong giỏ;
 

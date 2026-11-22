@@ -1,7 +1,7 @@
 @startuml uc_012_close_table_session
 title Activity - UC-012: Đóng phiên phục vụ bàn
 
-|Nhân viên phục vụ / Thu ngân (ACT-05, ACT-06)|
+|Nhân viên phục vụ / Thu ngân|
 start
 :Yêu cầu đóng phiên phục vụ bàn;
 

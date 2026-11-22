@@ -1,7 +1,7 @@
 @startuml uc_024_stocktake
 title Activity - UC-024: Kiểm kê tồn kho
 
-|Quản lý kho / Nhân viên kho (ACT-03, ACT-08)|
+|Quản lý kho / Nhân viên kho|
 start
 :Tạo phiên kiểm kê (kho, khu vực, người kiểm, loại: đầy đủ/chu kỳ);
 

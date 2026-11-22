@@ -1,7 +1,7 @@
 @startuml uc_033_query_transactions
 title Activity - UC-033: Tra cứu giao dịch và biên nhận
 
-|Khách hàng / Thu ngân / Quản trị (ACT-01, ACT-06, ACT-03)|
+|Khách hàng / Thu ngân / Quản trị|
 start
 :Gửi yêu cầu tra cứu (orderId, transactionId, khoảng thời gian, trạng thái);
 

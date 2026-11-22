@@ -1,7 +1,7 @@
 @startuml uc_008_manage_branches
 title Activity - UC-008: Quản lý chi nhánh
 
-|Quản lý nhà hàng (ACT-04)|
+|Quản lý nhà hàng|
 start
 :Gửi yêu cầu quản lý chi nhánh kèm phiên;
 

@@ -1,7 +1,7 @@
 @startuml uc_020_manage_warehouses
 title Activity - UC-020: Quản lý kho lưu trữ
 
-|Quản lý kho (ACT-03)|
+|Quản lý kho|
 start
 :Gửi yêu cầu quản lý kho kèm phiên;
 

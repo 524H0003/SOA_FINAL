@@ -1,7 +1,7 @@
 @startuml uc_027_hold_ingredients
 title Activity - UC-027: Giữ nguyên liệu cho checkout
 
-|Cart Service (ACT-10)|
+|Cart Service|
 start
 :Gọi Inventory API giữ nguyên liệu (orderId, lines, idempotency_key);
 

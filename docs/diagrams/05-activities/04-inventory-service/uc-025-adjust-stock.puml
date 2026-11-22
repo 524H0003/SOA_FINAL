@@ -1,7 +1,7 @@
 @startuml uc_025_adjust_stock
 title Activity - UC-025: Điều chỉnh sai lệch tồn
 
-|Quản lý kho (ACT-03)|
+|Quản lý kho|
 start
 :Tạo yêu cầu điều chỉnh (nguyên liệu, kho, vị trí, lô, số lượng +/- , lý do, chứng từ);
 

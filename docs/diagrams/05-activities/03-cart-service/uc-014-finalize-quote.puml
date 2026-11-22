@@ -1,7 +1,7 @@
 @startuml uc_014_finalize_quote
 title Activity - UC-014: Chốt đơn và báo giá
 
-|Khách hàng / Nhân viên phục vụ (ACT-01, ACT-02)|
+|Khách hàng / Nhân viên phục vụ|
 start
 :Xác nhận giỏ, chọn checkout;
 

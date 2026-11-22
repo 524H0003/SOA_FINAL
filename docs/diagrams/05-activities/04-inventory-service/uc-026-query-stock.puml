@@ -1,7 +1,7 @@
 @startuml uc_026_query_stock
 title Activity - UC-026: Tra cứu tồn và cảnh báo thiếu
 
-|Quản lý kho / Hệ thống khác (ACT-03, ACT-10, ACT-12)|
+|Quản lý kho / Hệ thống khác|
 start
 :Gửi yêu cầu tra cứu tồn (nguyên liệu, kho, lô, hoặc cảnh báo);
 

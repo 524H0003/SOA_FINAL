@@ -1,7 +1,7 @@
 @startuml uc_028_confirm_release_hold
 title Activity - UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
-|Cart Service (ACT-10)|
+|Cart Service|
 start
 fork
   :Trước thanh toán: Gọi API xác nhận hold (orderId, reservationId);

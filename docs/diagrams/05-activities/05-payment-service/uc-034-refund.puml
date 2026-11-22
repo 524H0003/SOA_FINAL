@@ -1,7 +1,7 @@
 @startuml uc_034_refund
 title Activity - UC-034: Hoàn tiền giao dịch
 
-|Quản trị / Thu ngân có quyền (ACT-03, ACT-06)|
+|Quản trị / Thu ngân có quyền|
 start
 :Gửi yêu cầu hoàn tiền (transactionId, orderId, số tiền, lý do, chứng từ);
 

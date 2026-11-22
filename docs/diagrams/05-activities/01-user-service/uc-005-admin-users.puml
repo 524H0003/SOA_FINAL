@@ -1,7 +1,7 @@
 @startuml uc_005_admin_users
 title Activity - UC-005: Quản trị tài khoản người dùng
 
-|Quản trị viên (ACT-03)|
+|Quản trị viên|
 start
 :Gửi yêu cầu quản trị tài khoản kèm phiên admin;
 

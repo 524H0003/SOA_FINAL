@@ -1,7 +1,7 @@
 @startuml uc_019_manage_ingredients
 title Activity - UC-019: Quản lý danh mục nguyên liệu
 
-|Quản lý kho (ACT-03)|
+|Quản lý kho|
 start
 :Gửi yêu cầu quản lý nguyên liệu kèm phiên;
 

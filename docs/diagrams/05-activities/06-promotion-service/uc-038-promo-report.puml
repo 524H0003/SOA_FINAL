@@ -1,7 +1,7 @@
 @startuml uc_038_promo_report
 title Activity - UC-038: Xem báo cáo sử dụng ưu đãi
 
-|Quản trị marketing / Quản trị (ACT-09, ACT-03)|
+|Quản trị marketing / Quản trị|
 start
 :Gửi yêu cầu báo cáo (chiến dịch, voucher, khoảng thời gian, chi nhánh);
 

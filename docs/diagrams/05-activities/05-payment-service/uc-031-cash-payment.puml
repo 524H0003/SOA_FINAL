@@ -1,7 +1,7 @@
 @startuml uc_031_cash_payment
 title Activity - UC-031: Ghi nhận thanh toán tiền mặt
 
-|Thu ngân (ACT-06)|
+|Thu ngân|
 start
 :Chọn thanh toán tiền mặt cho đơn;
 :Nhập số tiền khách đưa, xác nhận đã nhận đủ;

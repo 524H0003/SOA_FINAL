@@ -1,7 +1,7 @@
 @startuml uc_010_manage_tables
 title Activity - UC-010: Quản lý bàn
 
-|Quản lý nhà hàng / Nhân viên phục vụ (ACT-04, ACT-05)|
+|Quản lý nhà hàng / Nhân viên phục vụ|
 start
 :Gửi yêu cầu quản lý bàn kèm phiên;
 

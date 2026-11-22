@@ -1,7 +1,7 @@
 @startuml uc_006_manage_roles
 title Activity - UC-006: Phân quyền người dùng
 
-|Quản trị viên (ACT-03)|
+|Quản trị viên|
 start
 :Gửi yêu cầu phân quyền kèm phiên admin;
 

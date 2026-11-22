@@ -1,7 +1,7 @@
 @startuml uc_018_kitchen_workflow
 title Activity - UC-018: Xử lý công việc bếp
 
-|Nhân viên bếp (ACT-07)|
+|Nhân viên bếp|
 start
 :Xem danh sách đơn cần chế biến (lọc theo chi nhánh, trạng thái);
 
