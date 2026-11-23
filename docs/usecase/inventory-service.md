@@ -6,7 +6,7 @@
 
 ![Vòng đời giữ tồn kho](../public/07-architecture/state-machines/inventory-hold-state.png)
 
-Phạm vi: UC-019–UC-028 gồm danh mục nguyên liệu, kho, định mức, nhập xuất, kiểm kê, cảnh báo và giữ tồn. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Mã ACT và BR giống tài liệu tổng quan. Mức ưu tiên chỉ là đề xuất lập kế hoạch. Giả định nghiệp vụ và quyết định thiết kế đã được duyệt.
+Phạm vi: UC-019–UC-028 gồm danh mục nguyên liệu, kho, định mức, nhập xuất, kiểm kê, cảnh báo và giữ tồn. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Mã ACT và BR giống tài liệu tổng quan. Mức ưu tiên chỉ là giá trị lập kế hoạch. Giả định nghiệp vụ và quyết định thiết kế đã được chốt.
 
 Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Order sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Không tạo khóa ngoại hay giao dịch cơ sở dữ liệu xuyên service. Hợp đồng trạng thái, phiên bản sự kiện, TTL/retry và xử lý kết quả trễ đã chốt; dedup, thay đổi tồn và outbox được ghi nhất quán trong giao dịch nội bộ, chỉ ack sau commit. Hold PAYMENT_PENDING không tự hết hạn khi chưa rõ kết quả thanh toán; pick vật lý sau consume không trừ tồn lần hai.
 
@@ -20,8 +20,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-019 |
 | Use Case Name | Quản lý danh mục nguyên liệu |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản lý khai báo, tra cứu và cập nhật các trường được phép của nguyên liệu; kiểm soát tên duy nhất, đơn vị và chi phí, bảo toàn liên kết định mức và lịch sử khi xóa/ngừng dùng. |
@@ -43,8 +43,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-020 |
 | Use Case Name | Quản lý kho lưu trữ |
-| Version / Status | v1.0 — Nháp |
-| Priority | Trung bình — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Trung bình |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-08 |
 | Brief Description | Khai báo và cập nhật nơi lưu nguyên liệu bằng định danh kho và phạm vi phục vụ, để tồn và hold được phân biệt đúng kho; thay đổi cấu hình không tự tạo chuyển kho. |
@@ -66,8 +66,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-021 |
 | Use Case Name | Thiết lập định mức món |
-| Version / Status | v1.0 — Đã duyệt |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-08, ACT-06 |
 | Brief Description | Thiết lập quan hệ món–nguyên liệu và lượng cho một phần theo định mức/BOM có phiên bản; dùng định mức để tính reservation mà không thay đổi snapshot của hold đang có. |
@@ -89,8 +89,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-022 |
 | Use Case Name | Nhận hàng và ghi nguồn nguyên liệu |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-03 |
 | Secondary Actors | Không có hệ thống nhà cung cấp được xác nhận trong phạm vi tích hợp. |
 | Brief Description | Ghi nhận lượng hàng thực nhận theo chứng từ, nguồn và lô; lưu phiếu nhập cùng biến động tồn nhất quán, chống nhập trùng và hỗ trợ truy xuất từng dòng nhận hàng. |
@@ -112,8 +112,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-023 |
 | Use Case Name | Xuất và lấy nguyên liệu |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-03; ACT-06 (Quản lý đơn hàng) cho thao tác lấy theo phân quyền |
 | Secondary Actors | ACT-09 |
 | Brief Description | Ghi phiếu xuất có kiểm soát hoặc xác nhận lấy nguyên liệu vật lý cho đơn; đối chiếu tồn khả dụng, hold và ledger để phân biệt xuất giảm kho với pick sau khi nguyên liệu đã được consume khi trả tiền. **Trong ngày chỉ trừ available (reserved); trừ physical cuối ngày sau khi Quản lý xác nhận đối chiếu.** |
@@ -135,8 +135,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-024 |
 | Use Case Name | Kiểm kê tồn kho |
-| Version / Status | v1.0 — Đã duyệt |
-| Priority | Trung bình — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Trung bình |
 | Primary Actor | ACT-03 |
 | Secondary Actors | Không có |
 | Brief Description | Ghi nhận số lượng thực đếm và số sổ sách tại cùng mốc, lưu sai lệch để đối chiếu; thực hiện chốt sổ cuối ngày cho hai cơ chế: xác nhận lượng đã giữ của nguyên liệu định lượng và nhập hao hụt của nguyên liệu không định lượng. Chỉ mở rộng sang điều chỉnh tồn khi sai lệch được phê duyệt. |
@@ -158,8 +158,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-025 |
 | Use Case Name | Điều chỉnh sai lệch tồn |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-03 |
 | Secondary Actors | Không có |
 | Brief Description | Áp dụng sai lệch kiểm kê đã được duyệt vào đúng phiên bản tồn, ghi ledger cùng số trước/sau và lý do; kiểm tra ảnh hưởng reservation, không thay lượng tồn chỉ dựa trên một giá trị tuyệt đối thiếu phê duyệt. |
@@ -181,8 +181,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-026 |
 | Use Case Name | Tra cứu tồn và cảnh báo thiếu |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-10, ACT-14 |
 | Brief Description | Tra cứu tồn theo nguyên liệu/phạm vi kho, phân biệt tồn vật lý, lượng giữ và khả dụng; đánh giá cảnh báo dưới ngưỡng khi xem hoặc sau biến động, không công bố lượng khả dụng có tính cam kết khi dữ liệu chưa đầy đủ. |
@@ -204,8 +204,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-027 |
 | Use Case Name | Giữ nguyên liệu cho checkout |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-09 |
 | Secondary Actors | ACT-10 |
 | Brief Description | Inventory tiếp nhận yêu cầu giữ nguyên liệu từ Order qua giao diện service, tính nhu cầu theo BOM và tạo reservation nguyên tử, idempotent có thời hạn; chỉ giảm khả dụng, chưa giảm tồn vật lý. |
@@ -227,8 +227,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-028 |
 | Use Case Name | Chốt hoặc giải phóng giữ nguyên liệu |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-09 hoặc ACT-11 tùy trigger |
 | Secondary Actors | ACT-14 |
 | Brief Description | Xác nhận hold sang PAYMENT_PENDING trước thu tiền, đánh dấu tiêu thụ ở mức reserved sau PaymentSucceeded đáng tin cậy hoặc release khi thất bại/hủy được xác nhận hay hết hạn đủ điều kiện. Inventory xử lý idempotent, lưu kết quả và outbox cùng giao dịch nội bộ để phát cho Order an toàn. Sau PaymentSucceeded, lượng đã giữ chuyển sang trạng thái chờ đối soát cuối ngày, chưa trừ physical ngay. |

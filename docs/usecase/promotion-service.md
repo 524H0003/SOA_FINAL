@@ -8,7 +8,7 @@
 
 Phạm vi: UC-034–UC-037 thuộc Promotion Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa ACT và BR. Tài liệu này gọi ACT-09 là **Order Service**.
 
-Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, miền giá trị, cộng dồn mã, phạm vi áp dụng, hạn mức theo khách và biên thời gian/timezone đã chốt: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn không giới hạn theo thứ tự ưu tiên toàn cục do Marketing định nghĩa, VNĐ không làm tròn, timezone Asia/Ho_Chi_Minh, không hạn mức theo khách. UC-014 chốt snapshot, UC-029 khóa báo giá phục vụ thanh toán: phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có trước thu tiền. Tiền chưa rõ thì giữ pending, không tự giải phóng; thất bại/hủy cuối cùng hợp lệ thì giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Đơn chỉ được xác nhận sau thanh toán thành công và Inventory xác nhận tiêu thụ nguyên liệu. **Cho phép cộng dồn ưu đãi theo thứ tự ưu tiên.**
+Mức ưu tiên chỉ là giá trị lập kế hoạch. Loại ưu đãi, miền giá trị, cộng dồn mã, phạm vi áp dụng, hạn mức theo khách và biên thời gian/timezone đã chốt: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn không giới hạn theo thứ tự ưu tiên toàn cục do Marketing định nghĩa, VNĐ không làm tròn, timezone Asia/Ho_Chi_Minh, không hạn mức theo khách. UC-014 chốt snapshot, UC-029 khóa báo giá phục vụ thanh toán: phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có trước thu tiền. Tiền chưa rõ thì giữ pending, không tự giải phóng; thất bại/hủy cuối cùng hợp lệ thì giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Đơn chỉ được xác nhận sau thanh toán thành công và Inventory xác nhận tiêu thụ nguyên liệu. **Cho phép cộng dồn ưu đãi theo thứ tự ưu tiên.**
 
 ## UC-034: Quản lý chiến dịch và voucher
 
@@ -16,8 +16,8 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, mi�
 | --- | --- |
 | Use Case ID | UC-034 |
 | Use Case Name | Quản lý chiến dịch và voucher |
-| Version / Status | v1.0 — Nháp |
-| Priority | Trung bình — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Trung bình |
 | Primary Actor | ACT-04 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Cho phép nhân viên marketing có quyền thiết lập, tra cứu, điều chỉnh hoặc ngừng kích hoạt chiến dịch và voucher với điều kiện sử dụng hợp lệ, đồng thời bảo toàn các lượt đã cam kết và lịch sử ưu đãi đã dùng. |
@@ -39,8 +39,8 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, mi�
 | --- | --- |
 | Use Case ID | UC-035 |
 | Use Case Name | Áp dụng mã khuyến mãi |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01 hoặc ACT-02 |
 | Secondary Actors | ACT-09, ACT-12 |
 | Brief Description | Cho phép khách hàng hoặc thu ngân áp dụng mã đủ điều kiện vào báo giá chưa khóa, nhận mức giảm được tính từ dữ liệu tin cậy và giữ lượt voucher để xác nhận tổng phải trả mới trước thanh toán. |
@@ -62,8 +62,8 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, mi�
 | --- | --- |
 | Use Case ID | UC-036 |
 | Use Case Name | Giữ và chốt lượt voucher |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-09 hoặc ACT-11 |
 | Secondary Actors | ACT-14 |
 | Brief Description | Bảo đảm lượt voucher cho checkout bằng việc giữ lượt có kiểm soát cạnh tranh, bảo vệ cam kết trước thu tiền và chỉ tiêu thụ hoặc giải phóng theo kết quả đáng tin cậy, không nhân đôi tác động khi yêu cầu hay sự kiện lặp. |
@@ -85,8 +85,8 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, mi�
 | --- | --- |
 | Use Case ID | UC-037 |
 | Use Case Name | Xem báo cáo sử dụng ưu đãi |
-| Version / Status | v1.0 — Nháp |
-| Priority | Thấp — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Thấp |
 | Primary Actor | ACT-04 |
 | Secondary Actors | ACT-09, ACT-11 nếu cần dữ liệu tổng hợp qua giao diện |
 | Brief Description | Cho phép marketing theo dõi và đối chiếu việc sử dụng ưu đãi theo chiến dịch, kỳ và phạm vi được phép, phân biệt lượt đang giữ, đã dùng, đã giải phóng và nhận biết giới hạn hoặc độ trễ của số liệu. |

@@ -40,7 +40,8 @@ package "Infrastructure" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
-  [sepay.vn] as Sepay
+  [sepay.vn (default demo)] as Sepay
+  [Other Payment Providers (extended)] as OtherProviders
 }
 
 WebApp --> Tunnel : HTTPS
@@ -68,8 +69,10 @@ Order --> Inventory : Hold/release ingredients
 Order --> Promotion : Apply/reserve vouchers
 Order --> Payment : Initiate payment
 Order --> Email : Request transactional email
-Payment --> Sepay : Create/query payment
+Payment --> Sepay : Create/query payment (default)
+Payment --> OtherProviders : Create/query payment (extended)
 Sepay --> Payment : Signed webhook
+OtherProviders --> Payment : Signed webhook (extended)
 Email --> GmailSMTP : Send mail
 
 Payment --> Broker : Payment result events

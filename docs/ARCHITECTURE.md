@@ -2,7 +2,7 @@
 
 ## 1. Mục đích và phạm vi
 
-Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng theo hướng service. Đây là thiết kế đề xuất, độc lập với hiện trạng mã nguồn. Mọi giá trị chưa được phê duyệt được giữ ở mức nguyên tắc hoặc đánh dấu là đề xuất.
+Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng theo hướng service. Đây là baseline thiết kế, độc lập với hiện trạng mã nguồn. Các giá trị đã chốt được ghi trực tiếp; giá trị mang tính triển khai được giữ ở mức nguyên tắc.
 
 Hệ thống gồm bảy service: sáu service nghiệp vụ và một service hỗ trợ. Email Service không có Use Case nghiệp vụ riêng; Email chỉ nhận yêu cầu gửi thông báo từ service khác.
 
@@ -23,7 +23,7 @@ Hệ thống gồm bảy service: sáu service nghiệp vụ và một service h
 | Restaurant | Chi nhánh, thực đơn, giá, trạng thái bán, bàn và phiên phục vụ. | Chi nhánh, danh mục, món, bàn, phiên phục vụ. | UC-007–UC-012 |
 | Order | Chủ đơn và báo giá; chuẩn bị, chốt, sửa, hủy và theo dõi tiến độ. | Đơn, dòng món, quote có phiên bản, tiến độ phục vụ. | UC-013–UC-018 |
 | Inventory | Chủ nguyên liệu, kho, định mức, tồn và giữ chỗ. | Nguyên liệu, kho, lô/nguồn, tồn, ledger, BOM, hold, chốt sổ. | UC-019–UC-028 |
-| Payment | Chủ giao dịch tiền; tạo lần thử thu, xác minh kết quả và lưu chứng cứ. | Attempt, giao dịch, kết quả, biên nhận, outbox sự kiện tiền. | UC-029–UC-033 |
+| Payment | Chủ giao dịch tiền; tạo lần thử thu, xác minh kết quả và lưu chứng cứ. | Attempt, giao dịch, kết quả, biên nhận, cấu hình cổng, outbox sự kiện tiền. | UC-029–UC-033 |
 | Promotion | Chủ điều kiện ưu đãi và lượt voucher. | Chiến dịch, voucher, hold voucher, lịch sử sử dụng. | UC-034–UC-037 |
 | Email | Service hỗ trợ gửi email giao dịch và thông báo hệ thống. | Email đã gửi, trạng thái gửi, cấu hình nhà cung cấp. | Không có UC nghiệp vụ |
 
@@ -64,7 +64,7 @@ Trình tự khóa đã chốt:
 
 1. Order chốt snapshot món, giá, phiên bản quote và bàn/chi nhánh.
 2. Inventory giữ nguyên liệu theo BOM; Promotion giữ lượt voucher nếu có.
-3. Payment khóa attempt từ quote đã khóa, bảo vệ hold và chọn phương thức thu.
+3. Payment khóa attempt từ quote đã khóa, bảo vệ hold, chọn phương thức thu và resolve cấu hình cổng active theo FR-044/BR-021.
 4. Khi kết quả tiền rõ và thành công, Inventory chuyển reserved sang consumed, Promotion chốt lượt, Order chỉ chuyển `CONFIRMED` sau khi nhận xác nhận consume.
 5. Khi thất bại cuối cùng hoặc hủy hợp lệ, hold chưa consume được release có định danh.
 6. Khi tiền chưa rõ, giữ `PAYMENT_PENDING`, tiếp tục bảo vệ hold và chuyển đối soát. Không tự expire hay release hold dù quá TTL gốc.
@@ -105,7 +105,7 @@ Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và ph�
 | Outbox + dedup | Giảm tác động kép khi retry và phát lại sự kiện. |
 | Chốt sổ cuối ngày | Phản ánh đúng nghiệp vụ kiểm kê và tránh trừ tồn vật lý nhiều lần trong ngày. |
 | Không hoàn tiền | Phù hợp phạm vi đã chốt; mọi sai lệch đi qua đối soát. |
-| RabbitMQ, ngrok, sepay.vn, Gmail SMTP | Lựa chọn hạ tầng đề xuất cho broker, truy cập công khai, thanh toán trực tuyến và email giao dịch. |
+| RabbitMQ, ngrok, sepay.vn, Gmail SMTP | Baseline hạ tầng cho broker, truy cập công khai, thanh toán trực tuyến và email giao dịch. sepay.vn là cổng demo mặc định; provider khác là mở rộng. |
 
 ## 9. Truy vết
 

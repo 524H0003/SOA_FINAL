@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch kiểm thử bảo đảm các Use Case UC-001–UC-037 và yêu cầu FR-001–FR-043 có ca kiểm thử tương ứng ở mức API/chức năng. Đây là thiết kế kiểm thử, không phải báo cáo kết quả. Việc chạy và báo cáo kết quả thực tế phải thực hiện riêng trong từng môi trường dịch vụ.
+Kế hoạch kiểm thử bảo đảm các Use Case UC-001–UC-037 và yêu cầu FR-001–FR-044 có ca kiểm thử tương ứng ở mức API/chức năng. Đây là thiết kế kiểm thử, không phải báo cáo kết quả. Việc chạy và báo cáo kết quả thực tế phải thực hiện riêng trong từng môi trường dịch vụ.
 
 Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 
@@ -41,7 +41,7 @@ Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 | FR-029 / UC-028 / BR-019 | TC-024 consume/release | Integration | Consume reserved sau tiền rõ; release chỉ hold chưa consume. |
 | FR-029 / BR-008 / BR-019 | TC-025 chốt sổ cuối ngày | Integration | Physical chỉ giảm khi Quản lý đối soát. |
 | FR-030 / UC-029 | TC-026 khóa attempt | Integration | Quote khóa, hold được bảo vệ, idempotency key có hiệu lực. |
-| FR-031 / UC-030 | TC-027 cổng thanh toán | Integration | Định tuyến theo phương thức; không có luồng hoàn tiền. |
+| FR-031 / FR-044 / BR-021 / UC-030 | TC-027 cổng thanh toán | Integration | sepay.vn là mặc định; định tuyến theo method/provider/priority; chứng cứ riêng từng provider; không có luồng hoàn tiền. |
 | FR-032 / UC-031 | TC-028 tiền mặt | API | Thu ngân có quyền xác nhận; chặn xác nhận lặp. |
 | FR-033 / UC-032 | TC-029 xác nhận kết quả | Integration | Xác minh nguồn/chữ ký; `paid_at` ổn định; outbox được ghi. |
 | FR-042 / BR-009 | TC-030 tiền chưa rõ | Integration | Giữ `PAYMENT_PENDING`; không expire/release hold; phát đối soát. |
@@ -83,7 +83,7 @@ Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 
 ### 3.4. Load và SLA
 
-| Kịch bản | Mục tiêu đề xuất | Metric quan sát |
+| Kịch bản | Mục tiêu baseline | Metric quan sát |
 | --- | --- | --- |
 | 50–100 người dùng đồng thời trên Docker Compose local | Theo NFR-001 | `http_request_duration_seconds` p95 < 500ms. |
 | Checkout cao điểm | Không vượt tồn | `stock_holds_active`, `dedup_duplicates_total`. |
@@ -91,7 +91,7 @@ Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 | Email backlog | Không mất email | `email_queue_depth`, `email_delivery_failures_total`. |
 | Public access | Ổn định qua tunnel | Error rate qua Nginx/tunnel. |
 
-Ngưỡng SLA trên là đề xuất; cần phê duyệt trước khi dùng làm tiêu chí nghiệm thu.
+Ngưỡng SLA trên là baseline thiết kế cho phạm vi đồ án; dùng làm tiêu chí quan sát trong demo và kiểm thử.
 
 ## 4. Tiêu chí dừng và báo cáo
 

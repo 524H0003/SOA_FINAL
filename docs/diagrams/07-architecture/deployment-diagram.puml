@@ -38,6 +38,11 @@ node "Infrastructure" {
   [Grafana] as Grafana
 }
 
+node "External Payment Providers" {
+  [sepay.vn (default demo)] as Sepay
+  [Other providers (extended)] as OtherProviders
+}
+
 Internet --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
 
@@ -55,6 +60,9 @@ Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 Email --> EmailDB : SQL
+
+Payment --> Sepay : HTTPS + webhook (default)
+Payment --> OtherProviders : HTTPS + webhook (extended)
 
 Order --> Broker : Order events
 Inventory --> Broker : Stock events

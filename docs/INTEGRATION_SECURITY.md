@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi
 
-Tài liệu định nghĩa hợp đồng REST, hợp đồng sự kiện và chính sách bảo mật ở mức thiết kế. Các tên endpoint và topic dưới đây là danh mục đề xuất để lập kế hoạch kiểm thử và demo; không phải khẳng định cấu hình triển khai hiện tại.
+Tài liệu định nghĩa hợp đồng REST, hợp đồng sự kiện và chính sách bảo mật ở mức thiết kế. Các tên endpoint và topic dưới đây là danh mục baseline thiết kế để lập kế hoạch kiểm thử và demo; không phải khẳng định cấu hình triển khai hiện tại.
 
 ## 2. REST API catalog
 
@@ -14,7 +14,7 @@ Quy ước chung:
 - Idempotency key được gửi ở header `Idempotency-Key` cho thao tác tạo attempt, giữ hold và chốt kết quả.
 - Correlation ID được gửi ở header `X-Request-ID` và lan truyền qua log, event và metric.
 
-| Service | Endpoint đề xuất | UC | Mục đích |
+| Service | Endpoint | UC | Mục đích |
 | --- | --- | --- | --- |
 | User Auth | `POST /api/v1/auth/register` | UC-001 | Đăng ký tài khoản. |
 | User Auth | `POST /api/v1/auth/login` | UC-002 | Đăng nhập và cấp phiên. |
@@ -43,10 +43,10 @@ Quy ước chung:
 | Inventory | `GET /api/v1/stock` | UC-026 | Tra cứu tồn. |
 | Inventory | `POST /api/v1/holds` | UC-027 | Giữ nguyên liệu. |
 | Inventory | `POST /api/v1/holds/{id}/consume`, `POST /api/v1/holds/{id}/release` | UC-028 | Chốt hoặc giải phóng hold. |
-| Payment | `POST /api/v1/payments/attempts` | UC-029 | Tạo lần thử thu. |
-| Payment | `POST /api/v1/payments/online` | UC-030 | Thanh toán trực tuyến. |
+| Payment | `POST /api/v1/payments/attempts` | UC-029 | Tạo lần thử thu; body gồm `payment_method` và `provider` tùy chọn. |
+| Payment | `POST /api/v1/payments/online` | UC-030 | Thanh toán trực tuyến; response gồm `provider` và `gateway_config_id` đã chọn. |
 | Payment | `POST /api/v1/payments/cash` | UC-031 | Xác nhận tiền mặt. |
-| Payment | `POST /api/v1/payments/results` | UC-032 | Ghi nhận kết quả có xác minh. |
+| Payment | `POST /api/v1/payments/results` | UC-032 | Ghi nhận kết quả có xác minh; payload gồm `provider`, `gateway_config_id` và chứng cứ riêng của provider. |
 | Payment | `GET /api/v1/payments/transactions` | UC-033 | Tra cứu giao dịch và biên nhận. |
 | Promotion | `POST/PATCH /api/v1/campaigns`, `POST/PATCH /api/v1/vouchers` | UC-034 | Quản lý chiến dịch và voucher. |
 | Promotion | `POST /api/v1/promotions/apply` | UC-035 | Áp mã vào báo giá. |
@@ -54,7 +54,11 @@ Quy ước chung:
 | Promotion | `GET /api/v1/promotions/usage-report` | UC-037 | Báo cáo sử dụng ưu đãi. |
 | Email | `POST /api/v1/email/send` | Không có UC nghiệp vụ | Nhận yêu cầu gửi email từ service khác. |
 
-### 2.1. Error envelope
+### 2.1. Payment gateway resolution
+
+Payment chọn cấu hình active theo `payment_method`, `provider` (nếu có) và `priority`; sepay.vn là mặc định demo. Mỗi cấu hình gồm `gateway_config_id`, `provider`, `payment_method`, `supported_currency`, `webhook_secret_ref`, `priority` và `active`. Không trả secret trong API. Mọi attempt, result và sự kiện payment lưu `provider` cùng `gateway_config_id` để đối soát; chứng cứ webhook không dùng chung giữa provider.
+
+### 2.2. Error envelope
 
 ```json
 {
@@ -96,13 +100,13 @@ Quy ước:
 - `correlation_id` nối toàn bộ luồng nghiệp vụ; `causation_id` nối sự kiện gây ra sự kiện hiện tại.
 - Consumer ghi `processed_events` trong cùng giao dịch với thay đổi nghiệp vụ; ack sau commit.
 
-### 3.2. Topic và luồng đề xuất
+### 3.2. Topic và luồng
 
 | Topic/Exchange | Producer | Consumer chính | Sự kiện |
 | --- | --- | --- | --- |
 | `order.events` | Order | Inventory, Promotion, Payment, Email | `OrderQuoteLocked`, `OrderConfirmed`, `OrderCancelled` |
 | `inventory.events` | Inventory | Order, Payment, Email | `StockReserved`, `StockConsumed`, `StockHoldReleased`, `StockReconciled` |
-| `payment.events` | Payment | Order, Inventory, Promotion, Email | `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
+| `payment.events` | Payment | Order, Inventory, Promotion, Email | `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired`; payload có `provider` và `gateway_config_id` |
 | `promotion.events` | Promotion | Order, Payment, Email | `VoucherReserved`, `VoucherConsumed`, `VoucherHoldReleased` |
 | `email.events` | Email | Không có nghiệp vụ | `EmailSent`, `EmailDeliveryFailed` |
 | `dlq.events` | Broker/consumer | Operator đối soát | Sự kiện vượt retry |
@@ -125,16 +129,16 @@ Bảng tra cứu `user_role` có đúng hai trường:
 
 `users.role_name : VARCHAR(50) <<FK>>` trỏ tới `user_role.role_name`. Không lưu bitmask trực tiếp trên `users`. Khi cần kiểm tra quyền, service đọc bitmask từ bảng tra cứu hoặc từ claims được User Auth phát ra trong phiên.
 
-| Vai trò | Bitmask đề xuất | Quyền tiêu biểu |
+| Vai trò | Bitmask baseline | Quyền tiêu biểu |
 | --- | --- | --- |
 | `CUSTOMER` | `0` | Khách tự phục vụ theo phiên xác thực và ownership; không có quyền nghiệp vụ nội bộ. |
 | `CASHIER` | `USER_READ + ORDER_CREATE + ORDER_PROCESS + PAYMENT_MAN` | Bàn, đơn, thu tiền mặt. |
 | `MANAGER` | `USER_READ + MENU_MANAGE + INVENTORY_MAN + PAYMENT_MAN + PROMO_MANAGE` | Vận hành nhà hàng, kho, ưu đãi. |
 | `MARKETING` | `USER_READ + PROMO_MANAGE` | Chiến dịch, voucher, báo cáo ưu đãi. |
 | `ORDER_MANAGER` | `USER_READ + ORDER_PROCESS + INVENTORY_MAN` | Công việc bếp và lấy nguyên liệu. |
-| `IT_ADMIN` | `USER_READ + USER_WRITE + MENU_MANAGE` | Quản trị tài khoản, cấu hình hệ thống. |
+| `IT_ADMIN` | `USER_READ + USER_WRITE + MENU_MANAGE` | Quản trị tài khoản, cấu hình hệ thống; không phải actor chính của UC-008/UC-009. |
 
-Bitmask trên là ánh xạ đề xuất; giá trị cuối cùng phải được phê duyệt cùng ma trận quyền.
+Bitmask trên là ánh xạ baseline thiết kế cho phạm vi đồ án; không thay đổi mã vai trò khi mở rộng quyền.
 
 ### 4.1. UC/Endpoint → Permission
 
@@ -146,14 +150,14 @@ Bitmask trên là ánh xạ đề xuất; giá trị cuối cùng phải đượ
 | UC-007 | Không yêu cầu hoặc phiên hợp lệ | Theo chính sách công bố thực đơn. |
 | UC-008, UC-009 | `MENU_MANAGE` | ACT-03/Quản lý; chi nhánh được phép. |
 | UC-010–UC-012 | `ORDER_CREATE` | ACT-02/Thu ngân; chi nhánh/phạm vi bàn. |
-| UC-013–UC-017 | Phiên hợp lệ + ownership, hoặc `ORDER_CREATE` | Khách tự phục vụ theo chủ đơn; nhân viên theo phạm vi phục vụ. |
+| UC-013–UC-017 | Phiên hợp lệ + ownership | Khách tự phục vụ theo chủ đơn; nhân viên theo phạm vi phục vụ với quyền riêng. |
 | UC-018 | `ORDER_PROCESS` | Chi nhánh bếp được phép. |
 | UC-019–UC-026 | `INVENTORY_MAN` | Kho được phép. |
 | UC-027, UC-028 | `ORDER_CREATE` hoặc `INVENTORY_MAN` | Theo ranh giới service gọi. |
-| UC-029, UC-030, UC-033 | Phiên hợp lệ + ownership, hoặc `ORDER_CREATE` | Khách tự phục vụ theo chủ đơn; thu ngân hỗ trợ. |
+| UC-029, UC-030, UC-033 | Phiên hợp lệ + ownership | Khách tự phục vụ theo chủ đơn; thu ngân hỗ trợ theo phạm vi. |
 | UC-031, UC-032 | `PAYMENT_MAN` | Thu ngân hoặc cổng được xác minh. |
 | UC-034, UC-037 | `PROMO_MANAGE` | ACT-04/Marketing; chiến dịch được phép. |
-| UC-035, UC-036 | Phiên hợp lệ + ownership, hoặc `ORDER_CREATE` | Checkout hiện tại. |
+| UC-035, UC-036 | Phiên hợp lệ + ownership | Checkout hiện tại. |
 
 ## 5. Cookie, phiên và truyền tải
 
@@ -169,7 +173,7 @@ Bitmask trên là ánh xạ đề xuất; giá trị cuối cùng phải đượ
 | --- | --- |
 | CORS | Danh sách origin được phê duyệt; không dùng wildcard cho request có credential. |
 | Rate limit | Giới hạn theo IP và tài khoản cho đăng nhập, refresh, thanh toán và gửi email. |
-| Webhook HMAC | Chữ ký HMAC trên raw body và timestamp; chống replay bằng cửa sổ thời gian và định danh kết quả. sepay.vn là nhà cung cấp thanh toán đề xuất cho luồng trực tuyến. |
+| Webhook HMAC | Chữ ký HMAC trên raw body và timestamp theo cấu hình của từng provider; sepay.vn là provider demo mặc định. Chống replay theo provider, timestamp và định danh kết quả. |
 | Concurrency locking | Optimistic lock theo `version` cho quote, hold và tồn; pessimistic/atomic update cho reserve và consume. |
 | Input validation | Pydantic schema cho mọi request; từ chối field không xác định. |
 | Secret handling | Secret chỉ nằm ở secret store/biến môi trường; không log token, mật khẩu hay payload nhạy cảm. |

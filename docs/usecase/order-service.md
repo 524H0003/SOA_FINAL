@@ -6,7 +6,7 @@
 
 ![Vòng đời phiên đơn hàng](../public/07-architecture/state-machines/order-state.png)
 
-Phạm vi: UC-013–UC-018 gồm đơn hàng, báo giá và tiến độ đơn hàng. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Mã ACT và BR giống tài liệu tổng quan. Mức ưu tiên chỉ là đề xuất lập kế hoạch. Giả định nghiệp vụ và quyết định thiết kế đã được duyệt.
+Phạm vi: UC-013–UC-018 gồm đơn hàng, báo giá và tiến độ đơn hàng. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Mã ACT và BR giống tài liệu tổng quan. Mức ưu tiên chỉ là giá trị lập kế hoạch. Giả định nghiệp vụ và quyết định thiết kế đã được chốt.
 
 Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ đã chốt; không giả định giao dịch cơ sở dữ liệu xuyên service. **Order theo hướng Event-driven: chỉ quản lý trạng thái đơn/quote, các service khác tự xử lý logic nghiệp vụ qua sự kiện.**
 
@@ -16,8 +16,8 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-013 |
 | Use Case Name | Chuẩn bị đơn hàng |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-08 |
 | Brief Description | Người dùng thêm, thay số lượng hoặc bỏ món trong đơn thuộc quyền thao tác; Order lưu các dòng món và tổng tạm tính từ dữ liệu giá hợp lệ, tách biệt với báo giá thanh toán được xác nhận tại checkout. |
@@ -39,8 +39,8 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-014 |
 | Use Case Name | Chốt đơn và báo giá |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-08, ACT-10, ACT-12 |
 | Brief Description | Order xác thực món, giá và phiên phục vụ với Restaurant, giữ nguyên liệu qua Inventory, áp dụng voucher tùy chọn qua Promotion và lập quote có phiên bản để người dùng xác nhận trước thanh toán. |
@@ -62,8 +62,8 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-015 |
 | Use Case Name | Chỉnh sửa đơn chưa khóa |
-| Version / Status | v1.0 — Nháp |
-| Priority | Trung bình — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Trung bình |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-08, ACT-10, ACT-12 |
 | Brief Description | Người dùng sửa món/số lượng sau khi chốt đơn nhưng trước khi khóa thanh toán; Order báo giá lại và phối hợp thay thế hold để quote cũ không còn được dùng trả tiền. Sửa đơn trước checkout thuộc UC-013. |
@@ -85,8 +85,8 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-016 |
 | Use Case Name | Hủy đơn chưa thanh toán |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-10, ACT-12, ACT-11 |
 | Brief Description | Hủy đơn chưa trả tiền sau khi kiểm tra quyền và kết quả thanh toán đáng tin cậy, vô hiệu quote và giải phóng các hold chưa tiêu thụ bằng yêu cầu có định danh; theo dõi bù trừ nếu chưa giải phóng xong. |
@@ -108,8 +108,8 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-017 |
 | Use Case Name | Theo dõi đơn hàng |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-11, ACT-10, ACT-14 |
 | Brief Description | Người dùng xem danh sách, chi tiết và dòng món của đơn trong phạm vi quyền. Order đồng bộ kết quả payment/stock bằng sự kiện có định danh, thể hiện riêng tiến độ phục vụ và chỉ xác nhận đơn khi đủ điều kiện thanh toán, tiêu thụ tồn. |
@@ -131,8 +131,8 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-018 |
 | Use Case Name | Xử lý công việc bếp |
-| Version / Status | v1.0 — Đã duyệt |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-06 |
 | Secondary Actors | ACT-02, ACT-10 |
 | Brief Description | Quản lý đơn hàng nhận đơn đủ điều kiện, cập nhật tiến độ chế biến và món sẵn sàng qua các chuyển trạng thái được duyệt. Việc lấy nguyên liệu phải đối chiếu lượng đã tiêu thụ để không trừ kho lần hai. |

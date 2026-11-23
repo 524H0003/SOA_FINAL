@@ -2,11 +2,11 @@
 
 ## 1. Phạm vi
 
-Tài liệu mô tả topology triển khai đề xuất, cách công khai hệ thống qua Internet và thiết kế giám sát bằng Prometheus/Grafana. Đây là cấu hình thiết kế, không phải báo cáo hiện trạng. Mọi giá trị cụ thể cần được phê duyệt trước khi áp dụng.
+Tài liệu mô tả topology triển khai baseline, cách công khai hệ thống qua Internet và thiết kế giám sát bằng Prometheus/Grafana. Đây là cấu hình thiết kế, không phải báo cáo hiện trạng. Các giá trị cụ thể là baseline cho phạm vi đồ án.
 
 Sơ đồ minh họa: [Deployment Topology](diagrams/07-architecture/deployment-diagram.puml) / [PNG](public/07-architecture/deployment-diagram.png).
 
-## 2. Topology đề xuất
+## 2. Topology baseline
 
 | Tầng | Thành phần | Vai trò |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Sơ đồ minh họa: [Deployment Topology](diagrams/07-architecture/deployment-
 
 Luồng công khai: `Internet → Public Tunnel → Nginx → service`. Service và database chỉ liên lạc qua tên service nội bộ trong mạng Compose. Không công khai trực tiếp cổng database.
 
-## 3. Docker Compose — cấu hình đề xuất
+## 3. Docker Compose — cấu hình baseline
 
 ### 3.1. Service và database
 
@@ -33,14 +33,14 @@ Luồng công khai: `Internet → Public Tunnel → Nginx → service`. Service 
 
 ### 3.2. Biến môi trường
 
-Nhóm biến môi trường đề xuất, quản lý qua `pydantic_settings.BaseSettings`:
+Nhóm biến môi trường baseline, quản lý qua `pydantic_settings.BaseSettings`:
 
 | Nhóm | Ví dụ tên biến | Mục đích |
 | --- | --- | --- |
 | Database | `DATABASE_URL` | Kết nối database riêng của service. |
 | Broker | `RABBITMQ_URL`, `EXCHANGE_NAME`, `DLQ_NAME` | Kết nối và hợp đồng sự kiện. |
 | Auth | `SESSION_SECRET`, `SESSION_TTL`, `REFRESH_TTL` | Bảo vệ và quản lý vòng đời phiên cookie. |
-| Payment | `SEPAY_CONFIG` | Định tuyến thanh toán trực tuyến qua sepay.vn. |
+| Payment | `PAYMENT_GATEWAY_CONFIG`, `SEPAY_CONFIG` | Danh sách cấu hình provider active; `SEPAY_CONFIG` là cổng demo mặc định. |
 | Email | `GMAIL_SMTP_HOST`, `GMAIL_SMTP_PORT`, `GMAIL_SMTP_USER` | Cấu hình Gmail SMTP cho email giao dịch. |
 | Observability | `METRICS_ENABLED`, `LOG_LEVEL` | Bật `/metrics` và mức log. |
 | Public access | `PUBLIC_BASE_URL`, `TUNNEL_TOKEN` | URL công khai và token tunnel. |
@@ -71,7 +71,7 @@ Không mount source code vào container production. Không dùng volume dùng ch
 
 ### 4.1. Prometheus
 
-Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheus scrape theo tên service nội bộ. Cấu hình đề xuất:
+Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheus scrape theo tên service nội bộ. Cấu hình baseline:
 
 | Job | Target | Interval | Timeout |
 | --- | --- | --- | --- |
@@ -128,9 +128,9 @@ Mọi metric có nhãn `service`, `operation` và `env`. Metric nghiệp vụ c�
 
 Dashboard có biến `service`, `env` và `window` để lọc nhanh trong demo và sự cố.
 
-### 4.4. Ngưỡng cảnh báo đề xuất
+### 4.4. Ngưỡng cảnh báo baseline
 
-| Cảnh báo | Điều kiện đề xuất | Hành vi |
+| Cảnh báo | Điều kiện baseline | Hành vi |
 | --- | --- | --- |
 | High error rate | Error rate > 5% trong 5 phút | Kiểm tra log correlate bằng `X-Request-ID`. |
 | High latency | p95 > 500ms trong 10 phút | Đối chiếu NFR-001 và truy vết operation chậm. |
@@ -141,7 +141,7 @@ Dashboard có biến `service`, `env` và `window` để lọc nhanh trong demo 
 | Email backlog | `email_queue_depth` tăng 15 phút | Kiểm tra Gmail SMTP. |
 | Public endpoint down | `/health` qua tunnel thất bại 2 lần liên tiếp | Kiểm tra tunnel và Nginx. |
 
-Các ngưỡng trên là đề xuất; ngưỡng chính thức cần phê duyệt cùng SLA vận hành.
+Các ngưỡng trên là baseline thiết kế cho phạm vi đồ án; có thể tinh chỉnh khi có SLA vận hành chính thức.
 
 ## 5. Kiểm tra triển khai
 

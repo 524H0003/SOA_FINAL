@@ -2,13 +2,13 @@
 
 ## 1. Mục đích
 
-Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana. Đây là kịch bản demo đề xuất; số liệu và tài khoản cần được chuẩn bị trong môi trường demo trước khi trình bày. Không dùng dữ liệu thật của khách hàng.
+Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana. Đây là kịch bản demo baseline; số liệu và tài khoản cần được chuẩn bị trong môi trường demo trước khi trình bày. Không dùng dữ liệu thật của khách hàng.
 
 ## 2. Chuẩn bị
 
 ### 2.1. Điều kiện trước demo
 
-- Topology đề xuất trong [Triển khai và giám sát](DEPLOYMENT_MONITORING.md) đã được dựng: bảy service, bảy database, broker, Prometheus, Grafana, Nginx và public tunnel.
+- Topology baseline trong [Triển khai và giám sát](DEPLOYMENT_MONITORING.md) đã được dựng: bảy service, bảy database, broker, Prometheus, Grafana, Nginx và public tunnel.
 - `/health` của bảy service phản hồi qua mạng nội bộ và qua URL công khai.
 - Prometheus thấy tất cả target `UP`; Grafana đã chọn datasource Prometheus.
 - Dữ liệu mẫu được seed theo từng service bằng CLI/helper riêng của service đó.
@@ -21,9 +21,9 @@ Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng l�
 | `demo.customer@example.test` | `CUSTOMER` (bitmask 0) | UC-001, UC-002, UC-007, UC-013–UC-017, UC-029, UC-035. |
 | `demo.cashier@example.test` | `CASHIER` | UC-010–UC-012, UC-031, UC-032. |
 | `demo.manager@example.test` | `MANAGER` | UC-008, UC-009, UC-019–UC-026, UC-034, UC-037, chốt sổ cuối ngày. |
+| `demo.it@example.test` | `IT_ADMIN` | UC-005, UC-006, cấu hình hệ thống. |
 | `demo.marketing@example.test` | `MARKETING` | UC-034, UC-035, UC-037. |
 | `demo.kitchen@example.test` | `ORDER_MANAGER` | UC-018, UC-023. |
-| `demo.admin@example.test` | `IT_ADMIN` | UC-005, UC-006. |
 
 Mật khẩu demo do người trình bày đặt trong môi trường demo; không ghi vào tài liệu công khai.
 
@@ -32,7 +32,7 @@ Mật khẩu demo do người trình bày đặt trong môi trường demo; khô
 - Một chi nhánh đang phục vụ, ít nhất hai bàn, một bàn có mã QR.
 - Ba món có giá và BOM; một nguyên liệu có tồn khả dụng đủ cho hai đơn.
 - Một chiến dịch voucher còn hiệu lực và một mã không hợp lệ để demo nhánh lỗi.
-- sepay.vn sandbox có thể trả thành công, thất bại và trễ/mâu thuẫn.
+- sepay.vn sandbox là cổng demo mặc định và có thể trả thành công, thất bại và trễ/mâu thuẫn.
 
 ## 3. Luồng happy path
 
@@ -120,6 +120,7 @@ Dùng bộ lọc `service`, `env` và `window` để thu hẹp đúng thời đi
 | Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận `StockConsumed`. |
 | Xử lý kết quả thanh toán trễ? | Giữ `PAYMENT_PENDING`, bảo vệ hold, phát đối soát; không suy diễn thất bại. |
 | Có hoàn tiền không? | Không. Sai lệch đi qua đối soát theo phạm vi đã chốt. |
+| Có thể thêm cổng thanh toán khác không? | Có. FR-044/BR-021 mô tả cấu hình và định tuyến provider; sepay.vn vẫn là cổng demo mặc định, provider khác nằm ở Extended/Deferred. |
 | Vì sao có outbox và dedup? | Để bảo đảm phát sự kiện sau commit và chặn tác động kép khi retry/phát lại. |
 | RBAC lưu bitmask ở đâu? | Trong bảng tra cứu `user_role`; `users` chỉ lưu `role_name` làm FK. |
 | Email có phải service nghiệp vụ? | Không. Email là service hỗ trợ, không có UC riêng. |

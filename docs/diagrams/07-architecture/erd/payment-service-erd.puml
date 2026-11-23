@@ -2,6 +2,19 @@
 
 title ERD - Payment Service Database
 
+entity "payment_gateway_configs" as payment_gateway_configs {
+  * id : UUID <<PK>>
+  --
+  provider : VARCHAR(50)
+  payment_method : VARCHAR(20)
+  supported_currency : VARCHAR(3)
+  webhook_secret_ref : VARCHAR(255)
+  priority : INTEGER
+  active : BOOLEAN
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+}
+
 entity "payment_attempts" as payment_attempts {
   * id : UUID <<PK>>
   --
@@ -10,6 +23,8 @@ entity "payment_attempts" as payment_attempts {
   amount : DECIMAL(12,2)
   currency : VARCHAR(3)
   method : VARCHAR(20)
+  gateway_config_id : UUID <<FK>>
+  provider : VARCHAR(50)
   idempotency_key : VARCHAR(255) <<UK>>
   status : VARCHAR(20)
   gateway_ref : VARCHAR(255)
@@ -58,6 +73,7 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
+payment_gateway_configs ||--o{ payment_attempts : "routes"
 payment_attempts ||--o| payment_results : "has result"
 payment_results ||--o| receipts : "issues"
 
