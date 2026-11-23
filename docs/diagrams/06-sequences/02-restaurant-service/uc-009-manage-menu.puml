@@ -61,7 +61,7 @@ group Cập nhật món ăn
 end
 
 group Xem món ăn
-  Admin -> Gateway: GET /menu-items/{itemId}
+  Admin -> Gateway: GET /api/v1/menu-items/{itemId}
   Gateway -> RestaurantService: getMenuItem(itemId)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)

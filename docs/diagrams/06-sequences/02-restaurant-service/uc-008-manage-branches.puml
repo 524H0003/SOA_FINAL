@@ -57,7 +57,7 @@ group Cập nhật chi nhánh
 end
 
 group Xem chi nhánh
-  Admin -> Gateway: GET /branches/{branchId}
+  Admin -> Gateway: GET /api/v1/branches/{branchId}
   Gateway -> RestaurantService: getBranch(branchId)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)

@@ -20,7 +20,7 @@ group Xem hồ sơ
 end
 
 group Cập nhật hồ sơ
-  User -> Gateway: PATCH /api/v1/users/me\nCookie: session=<session_cookie>\n{full_name, addresses}
+  User -> Gateway: PATCH /api/v1/users/me\nCookie: session=<session_cookie>\n{full_name, phone}
   Gateway -> AuthService: updateProfile(userId, cmd)
   activate AuthService
   AuthService -> UserRepo: findById(userId)
@@ -36,7 +36,7 @@ group Cập nhật hồ sơ
     EmailService --> AuthService: queued
     AuthService --> Gateway: 200 OK\n{updatedProfile}
     Gateway --> User: 200 OK
-  else Update name/addresses only
+  else Update name/phone only
     AuthService -> UserRepo: save(user)
     AuthService --> Gateway: 200 OK\n{updatedProfile}
     Gateway --> User: 200 OK

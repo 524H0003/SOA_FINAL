@@ -128,8 +128,7 @@ ITAdmin --> UC003
 ITAdmin --> UC004
 ITAdmin --> UC005
 ITAdmin --> UC006
-ITAdmin --> UC008
-ITAdmin --> UC009
+
 
 KitchenManager --> UC002
 KitchenManager --> UC003

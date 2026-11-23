@@ -30,8 +30,8 @@ group Xác nhận hold trước khi thu tiền
 end
 
 group Xử lý kết quả thanh toán
-  PaymentService -> Broker: publish(PaymentSucceededEvent or PaymentFailedEvent, eventId, orderId, holdId)
-  Broker -> InventoryService: consume(paymentResultEvent)
+  PaymentService -> Broker: publish(PaymentSucceeded or PaymentFailed, eventId, orderId, holdId)
+  Broker -> InventoryService: consume(PaymentSucceeded/PaymentFailed)
   activate InventoryService
   InventoryService -> HoldRepo: findByEventId(eventId)
   HoldRepo --> InventoryService: processed
@@ -39,13 +39,13 @@ group Xử lý kết quả thanh toán
     InventoryService -> Broker: ack(eventId)
   else PaymentSucceeded
     InventoryService -> HoldRepo: markConsumed(holdId, reservedQty)
-    InventoryService -> OutboxRepo: save(StockConsumedEvent, eventId, orderId, holdId)
-    InventoryService -> Broker: publishFromOutbox(StockConsumedEvent)
+    InventoryService -> OutboxRepo: save(StockConsumed, eventId, orderId, holdId)
+    InventoryService -> Broker: publishFromOutbox(StockConsumed)
     InventoryService -> Broker: ack(eventId)
   else PaymentFailed hoặc hủy được xác nhận
     InventoryService -> HoldRepo: release(holdId)
-    InventoryService -> OutboxRepo: save(StockHoldReleasedEvent, eventId, orderId, holdId)
-    InventoryService -> Broker: publishFromOutbox(StockHoldReleasedEvent)
+    InventoryService -> OutboxRepo: save(StockHoldReleased, eventId, orderId, holdId)
+    InventoryService -> Broker: publishFromOutbox(StockHoldReleased)
     InventoryService -> Broker: ack(eventId)
   else Kết quả chưa rõ
     InventoryService -> InventoryService: keepStatus(PAYMENT_PENDING)

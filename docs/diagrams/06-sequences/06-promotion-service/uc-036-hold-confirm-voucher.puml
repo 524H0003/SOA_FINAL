@@ -33,7 +33,7 @@ group Giữ voucher cho checkout
 end
 
 group Chốt hoặc giải phóng lượt voucher
-  Broker -> PromotionService: consume(PaymentSucceededEvent or PaymentFailedEvent, eventId)
+  Broker -> PromotionService: consume(PaymentSucceeded or PaymentFailed, eventId)
   activate PromotionService
   PromotionService -> HoldRepo: findByEventId(eventId)
   HoldRepo --> PromotionService: processed
@@ -43,13 +43,13 @@ group Chốt hoặc giải phóng lượt voucher
     PromotionService -> UsageRepo: saveUsage(holdId, orderId, discount)
     UsageRepo --> PromotionService: usageId
     PromotionService -> HoldRepo: markConsumed(holdId)
-    PromotionService -> OutboxRepo: save(VoucherConsumedEvent, eventId, orderId)
-    PromotionService -> Broker: publishFromOutbox(VoucherConsumedEvent)
+    PromotionService -> OutboxRepo: save(VoucherConsumed, eventId, orderId)
+    PromotionService -> Broker: publishFromOutbox(VoucherConsumed)
     PromotionService -> Broker: ack(eventId)
   else PaymentFailed hoặc hủy được xác nhận
     PromotionService -> HoldRepo: release(holdId)
-    PromotionService -> OutboxRepo: save(VoucherReleasedEvent, eventId, orderId)
-    PromotionService -> Broker: publishFromOutbox(VoucherReleasedEvent)
+    PromotionService -> OutboxRepo: save(VoucherHoldReleased, eventId, orderId)
+    PromotionService -> Broker: publishFromOutbox(VoucherHoldReleased)
     PromotionService -> Broker: ack(eventId)
   else Kết quả chưa rõ
     PromotionService -> PromotionService: keepHold(HELD)

@@ -8,7 +8,7 @@ participant "User Auth Service" as AuthService
 participant "User Repository" as UserRepo
 participant "Email Service" as EmailService
 
-Customer -> Gateway: POST /auth/register\n{email, phone, password, full_name}
+Customer -> Gateway: POST /api/v1/auth/register\n{email, phone, password, full_name}
 Gateway -> AuthService: register(cmd)
 
 activate AuthService

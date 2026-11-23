@@ -15,14 +15,15 @@ group Khởi tạo giao dịch trực tuyến
   activate PaymentService
   PaymentService -> AttemptRepo: findById(attemptId)
   AttemptRepo --> PaymentService: attempt
+  PaymentService -> PaymentService: resolveGatewayConfig(method, provider, priority)
   alt Attempt không ở trạng thái PENDING
     PaymentService --> Gateway: 409 Conflict\n"Giao dịch không thể khởi tạo"
     Gateway --> Customer: 409 Conflict
   else Hợp lệ
-    PaymentService -> PaymentGateway: createPayment(attemptId, amount, currency, returnUrl)
+    PaymentService -> PaymentGateway: createPayment(attemptId, amount, currency, returnUrl, config)
     PaymentGateway --> PaymentService: {paymentUrl, gatewayRef, expiresAt}
-    PaymentService -> AttemptRepo: updateGatewayRef(attemptId, gatewayRef, expiresAt)
-    PaymentService --> Gateway: 200 OK\n{paymentUrl, expiresAt}
+    PaymentService -> AttemptRepo: updateGatewayRef(attemptId, gatewayRef, expiresAt, provider, gateway_config_id)
+    PaymentService --> Gateway: 200 OK\n{paymentUrl, expiresAt, provider, gateway_config_id}
     Gateway --> Customer: 200 OK\n{paymentUrl}
   end
   deactivate PaymentService
@@ -33,10 +34,10 @@ group Khách hàng thanh toán tại cổng và quay lại
   PaymentGateway -> Gateway: POST /api/v1/payments/results?{gateway_params}
   Gateway -> PaymentService: receiveGatewayResult(gatewayParams)
   activate PaymentService
-  PaymentService -> PaymentService: verifySignature(gatewayParams)
+  PaymentService -> PaymentService: verifySignature(provider, gatewayParams)
   PaymentService -> AttemptRepo: findByGatewayRef(gatewayRef)
-  PaymentService -> PaymentService: recordRawResult(attemptId, gatewayParams)
-  PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId)
+  PaymentService -> PaymentService: recordRawResult(attemptId, provider, gateway_config_id, gatewayParams)
+  PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, provider, gateway_config_id)
   PaymentService --> Gateway: 200 OK\n"Đã tiếp nhận; kết quả xác nhận tại UC-032"
   Gateway --> PaymentGateway: 200 OK
   deactivate PaymentService

@@ -15,7 +15,7 @@ group Đối soát thủ công
   Accountant -> Gateway: GET /api/v1/payments/transactions\nCookie: session=<accountant_session>\n{from_date, to_date, provider: SEPAY|ALL}
   Gateway -> PaymentService: reconcilePayments(cmd)
   activate PaymentService
-  PaymentService -> AttemptRepo: findByDateRangeAndGateway(fromDate, toDate, gateway)
+  PaymentService -> AttemptRepo: findByDateRangeAndProvider(fromDate, toDate, provider)
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
   ResultRepo --> PaymentService: results
@@ -59,7 +59,7 @@ group Đối soát tự động (Scheduler)
 end
 
 group Xem lịch sử đối soát
-  Accountant -> Gateway: GET /payments/reconciliation-history?from={date}&to={date}
+  Accountant -> Gateway: GET /api/v1/payments/reconciliation-history?from={date}&to={date}
   Gateway -> PaymentService: getReconciliationHistory(filters)
   activate PaymentService
   PaymentService -> PaymentService: queryReconciliationLog(filters)

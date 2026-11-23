@@ -28,7 +28,8 @@ group Kiểm tra điều kiện thanh toán
 
     Gateway -> PaymentService: Tạo lần thử thanh toán
     activate PaymentService
-    PaymentService -> PaymentService: Ghi nhận attempt có khóa idempotency
+    PaymentService -> PaymentService: Chọn gateway_config active theo method/provider/priority
+    PaymentService -> PaymentService: Ghi nhận attempt có khóa idempotency, provider, gateway_config_id
 
     alt Thanh toán tại quầy
       PaymentService -> PaymentService: Giữ trạng thái chờ thu tiền

@@ -62,7 +62,7 @@ group Cập nhật chiến dịch
 end
 
 group Xem chiến dịch
-  MarketingManager -> Gateway: GET /campaigns/{campaignId}
+  MarketingManager -> Gateway: GET /api/v1/campaigns/{campaignId}
   Gateway -> PromotionService: getCampaign(campaignId)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)

@@ -55,7 +55,7 @@ group Tạo/Cập nhật định mức
 end
 
 group Xem định mức
-  WarehouseManager -> Gateway: GET /recipes?menu_item_id={menuItemId}
+  WarehouseManager -> Gateway: GET /api/v1/recipes?menu_item_id={menuItemId}
   Gateway -> InventoryService: getRecipe(menuItemId)
   activate InventoryService
   InventoryService -> RecipeRepo: findActiveByMenuItemId(menuItemId)

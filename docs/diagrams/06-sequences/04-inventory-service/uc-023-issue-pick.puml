@@ -22,7 +22,7 @@ group Yêu cầu xuất hoặc lấy nguyên liệu
     InventoryService --> Gateway: 409 Conflict\n"Không đủ tồn khả dụng hoặc xung đột hold"
     Gateway --> Operator: 409 Conflict
   else Đủ khả dụng
-    Operator -> Gateway: POST /inventory/issues/{issueId}/confirm\n{actual_lines: [{ingredient_id, actual_qty, lot_no}]}
+    Operator -> Gateway: POST /api/v1/stock-issues/{issueId}/confirm\n{actual_lines: [{ingredient_id, actual_qty, lot_no}]}
     Gateway -> InventoryService: confirmIssue(issueId, actualLines)
     alt Đơn đã có PaymentSucceeded và hold đã consume
       InventoryService -> PickRepo: savePhysicalPick(issueId, orderId, actualLines)

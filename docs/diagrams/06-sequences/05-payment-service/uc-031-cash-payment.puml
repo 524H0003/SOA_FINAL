@@ -28,7 +28,7 @@ else Found
     else Amount valid
       PaymentService -> PaymentService: createCashEvidence(attemptId, received_amount, cashier_token)
       PaymentService -> AttemptRepo: saveEvidence(attemptId, evidenceId, status: PAYMENT_PENDING)
-      PaymentService -> Broker: publish(PaymentEvidenceReceivedEvent, eventId, attemptId, evidenceId)
+      PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, evidenceId, provider: CASH, gateway_config_id)
       PaymentService --> Gateway: 200 OK\n{attemptId, evidenceId, status: PAYMENT_PENDING,\nmessage: "Đang xác nhận tại UC-032"}
       Gateway --> Cashier: 200 OK
     end

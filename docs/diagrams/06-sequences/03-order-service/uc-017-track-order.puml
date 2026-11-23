@@ -11,7 +11,7 @@ participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 
 group Xem danh sách đơn
-  User -> Gateway: GET /orders?user_id={userId}&status={status}
+  User -> Gateway: GET /api/v1/orders?user_id={userId}&status={status}
   Gateway -> OrderService: listOrders(userId, filters)
   activate OrderService
   OrderService -> OrderRepo: findByUserId(userId, filters)
@@ -22,7 +22,7 @@ group Xem danh sách đơn
 end
 
 group Xem chi tiết đơn
-  User -> Gateway: GET /orders/{orderId}
+  User -> Gateway: GET /api/v1/orders/{orderId}
   Gateway -> OrderService: getOrder(orderId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
@@ -46,7 +46,7 @@ end
 group Đồng bộ trạng thái (Event-driven)
   participant "Message Broker" as Broker
 
-  Broker -> OrderService: PaymentSucceededEvent(orderId)
+  Broker -> OrderService: PaymentSucceeded(orderId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
   OrderService -> OrderRepo: updateStatus(orderId, CONFIRMED)
@@ -56,7 +56,7 @@ group Đồng bộ trạng thái (Event-driven)
   PromotionService --> OrderService: consumed
   deactivate OrderService
 
-  Broker -> OrderService: PaymentFailedEvent(orderId)
+  Broker -> OrderService: PaymentFailed(orderId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
   OrderService -> InventoryService: releaseHolds(orderId)

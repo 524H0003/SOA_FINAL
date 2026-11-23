@@ -24,7 +24,7 @@ group Mở phiên kiểm kê và ghi mốc đối chiếu
 end
 
 group Nhập số đếm và đối soát
-  Manager -> Gateway: POST /inventory/stock-takes/{stockTakeId}/counts\n{lines: [{ingredient_id, actual_qty}]}
+  Manager -> Gateway: POST /api/v1/stocktakes/{stockTakeId}/counts\n{lines: [{ingredient_id, actual_qty}]}
   Gateway -> InventoryService: recordCounts(stockTakeId, lines)
   activate InventoryService
   InventoryService -> StockTakeRepo: saveCounts(lines, variance)
@@ -35,7 +35,7 @@ group Nhập số đếm và đối soát
 end
 
 group Chốt sổ cuối ngày cho hai cơ chế tồn kho
-  Manager -> Gateway: POST /inventory/stock-takes/{stockTakeId}/close\n{quantified_confirmations: [{ingredient_id, consumed_qty}],\nnon_quantified_losses: [{ingredient_id, loss_qty}]}
+  Manager -> Gateway: POST /api/v1/stocktakes/{stockTakeId}/close\n{quantified_confirmations: [{ingredient_id, consumed_qty}],\nnon_quantified_losses: [{ingredient_id, loss_qty}]}
   Gateway -> InventoryService: closeStockTake(stockTakeId, cmd)
   activate InventoryService
   InventoryService -> StockTakeRepo: findById(stockTakeId)
@@ -49,7 +49,7 @@ group Chốt sổ cuối ngày cho hai cơ chế tồn kho
     InventoryService -> LedgerRepo: saveBatch(CONSUME_CONFIRM, MANUAL_LOSS, before, after)
     LedgerRepo --> InventoryService: ledgerEntries
     InventoryService -> StockTakeRepo: markClosed(stockTakeId, ledgerEntries)
-    InventoryService -> Broker: publish(StockClosedEvent, stockTakeId, version)
+    InventoryService -> Broker: publish(StockReconciled, stockTakeId, version)
     InventoryService --> Gateway: 200 OK\n{physicalStock, ledgerEntries}
     Gateway --> Manager: 200 OK
   end

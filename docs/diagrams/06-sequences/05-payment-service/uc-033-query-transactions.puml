@@ -10,7 +10,7 @@ participant "PaymentResult Repository" as ResultRepo
 participant "Receipt Repository" as ReceiptRepo
 
 group Tra cứu giao dịch
-  Requester -> Gateway: GET /payments?order_id={oid}&from={date}&to={date}&status={status}
+  Requester -> Gateway: GET /api/v1/payments/transactions?order_id={oid}&from={date}&to={date}&status={status}
   Gateway -> PaymentService: queryTransactions(filters)
   activate PaymentService
   PaymentService -> AttemptRepo: findByFilters(filters)
@@ -23,7 +23,7 @@ group Tra cứu giao dịch
 end
 
 group Xem biên nhận hợp lệ
-  Requester -> Gateway: GET /payments/{attemptId}/receipt
+  Requester -> Gateway: GET /api/v1/payments/transactions/{attemptId}/receipt
   Gateway -> PaymentService: getReceipt(attemptId)
   activate PaymentService
   PaymentService -> ResultRepo: findConfirmedByAttemptId(attemptId)

@@ -57,7 +57,7 @@ group Cập nhật kho
 end
 
 group Xem kho
-  WarehouseManager -> Gateway: GET /warehouses/{warehouseId}
+  WarehouseManager -> Gateway: GET /api/v1/warehouses/{warehouseId}
   Gateway -> InventoryService: getWarehouse(warehouseId)
   activate InventoryService
   InventoryService -> WarehouseRepo: findById(warehouseId)

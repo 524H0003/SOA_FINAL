@@ -13,7 +13,7 @@ participant "Message Broker" as Broker
 participant "Scheduler" as Scheduler
 
 group Tra cứu tồn và cảnh báo
-  Requester -> Gateway: GET /inventory/stock?warehouse_id={wid}&ingredient_id={iid}
+  Requester -> Gateway: GET /api/v1/stock?warehouse_id={wid}&ingredient_id={iid}
   Gateway -> InventoryService: queryStock(filters)
   activate InventoryService
   InventoryService -> StockRepo: findByFilters(filters)
@@ -37,7 +37,7 @@ group Đánh giá ngưỡng theo lịch hoặc sự kiện
   StockRepo --> InventoryService: lowStockItems
   deactivate InventoryService
 
-  Broker -> InventoryService: StockChangedEvent(ingredientId, warehouseId, newQty, version)
+  Broker -> InventoryService: StockReconciled(ingredientId, warehouseId, newQty, version)
   activate InventoryService
   InventoryService -> InventoryService: checkReorderLevel(ingredientId, warehouseId, newQty)
   alt Dưới ngưỡng và chưa có cảnh báo trùng lặp

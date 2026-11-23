@@ -7,6 +7,7 @@ start
 
 |Payment Service|
 :Xác thực quyền;
+:Chọn gateway_config active theo method/provider/priority;
 :Kiểm tra idempotency_key đã có giao dịch?;
 if (Đã có?) then (Có)
   :Trả giao dịch hiện có, không thu tiền lại;
@@ -14,7 +15,7 @@ if (Đã có?) then (Có)
 else (Chưa)
   :Gọi Order Service lấy đơn đã khóa, tổng phải trả, quote version (UC-017);
   if (Đơn PAYMENT_IN_PROGRESS, quote version khớp?) then (Có)
-    :Tạo giao dịch PENDING trong database riêng;
+    :Tạo giao dịch PENDING trong database riêng với provider và gateway_config_id;
   else (Không)
     :Trả lỗi (đơn không sẵn sàng, version sai);
     stop
@@ -26,7 +27,7 @@ endif
 
 |Payment Service|
 if (Thanh toán trực tuyến?) then (Có)
-  :Gọi cổng thanh toán với mã giao dịch duy nhất;
+  :Gọi cổng thanh toán đã chọn với mã giao dịch duy nhất;
   |Cổng thanh toán|
   :Xử lý, trả callback / kết quả truy vấn;
   |Payment Service|

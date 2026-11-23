@@ -26,7 +26,7 @@ group Tạo nguyên liệu
 end
 
 group Xem/Sửa nguyên liệu
-  WarehouseManager -> Gateway: GET /ingredients/{ingredientId}
+  WarehouseManager -> Gateway: GET /api/v1/ingredients/{ingredientId}
   Gateway -> InventoryService: getIngredient(ingredientId)
   activate InventoryService
   InventoryService -> IngredientRepo: findById(ingredientId)

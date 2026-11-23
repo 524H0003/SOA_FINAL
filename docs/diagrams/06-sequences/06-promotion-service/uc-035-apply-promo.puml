@@ -64,7 +64,7 @@ deactivate OrderService
 group Xác nhận sử dụng (khi thanh toán thành công)
   participant "Message Broker" as Broker
   
-  Broker -> PromotionService: PaymentSucceededEvent(orderId, voucherId)
+  Broker -> PromotionService: PaymentSucceeded(orderId, voucherId)
   activate PromotionService
   PromotionService -> VoucherHoldRepo: findById(voucherId)
   alt Found and held
@@ -77,7 +77,7 @@ group Xác nhận sử dụng (khi thanh toán thành công)
 end
 
 group Giải phóng voucher (khi hủy đơn/thanh toán thất bại)
-  Broker -> PromotionService: PaymentFailedEvent(orderId, voucherId)
+  Broker -> PromotionService: PaymentFailed(orderId, voucherId)
   activate PromotionService
   PromotionService -> VoucherHoldRepo: findById(voucherId)
   alt Found and held

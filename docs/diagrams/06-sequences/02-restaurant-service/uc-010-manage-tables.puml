@@ -10,7 +10,7 @@ participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
 
 group Xem danh sách bàn
-  Staff -> Gateway: GET /branches/{branchId}/tables
+  Staff -> Gateway: GET /api/v1/branches/{branchId}/tables
   Gateway -> RestaurantService: listTables(branchId)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
