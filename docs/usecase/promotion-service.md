@@ -77,7 +77,7 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, mi�
 
 ![UC-036 Hoạt động](../public/05-activities/06-promotion-service/uc-036-hold-confirm-voucher.png)
 
-![UC-036 Trình tự](../public/06-sequences/06-promotion-service/uc-036-voucher-usage.png)
+![UC-036 Trình tự](../public/06-sequences/06-promotion-service/uc-036-hold-confirm-voucher.png)
 
 ## UC-037: Xem báo cáo sử dụng ưu đãi
 
@@ -100,4 +100,4 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Loại ưu đãi, mi�
 
 ![UC-037 Hoạt động](../public/05-activities/06-promotion-service/uc-037-promo-report.png)
 
-![UC-037 Trình tự](../public/06-sequences/06-promotion-service/uc-037-promotion-notifications.png)
+![UC-037 Trình tự](../public/06-sequences/06-promotion-service/uc-037-promo-report.png)

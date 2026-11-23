@@ -1,6 +1,6 @@
 @startuml uc-035-apply-voucher
 
-title UC-035: Áp dụng voucher - Sequence Diagram
+title UC-035: Áp dụng mã khuyến mãi - Sequence Diagram
 
 actor "Khách hàng" as Customer
 participant "API Gateway" as Gateway

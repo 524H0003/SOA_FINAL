@@ -1,0 +1,47 @@
+@startuml uc-006-assign-permissions
+
+title UC-006: Phân quyền người dùng - Sequence Diagram
+
+actor "Quản trị viên" as Admin
+participant "API Gateway" as Gateway
+participant "User Auth Service" as AuthService
+participant "User Repository" as UserRepo
+participant "Role Repository" as RoleRepo
+participant "Permission Repository" as PermissionRepo
+
+group Xem vai trò và quyền hiện có
+  Admin -> Gateway: GET /admin/permissions/catalog\nAuthorization: Bearer <admin_token>
+  Gateway -> AuthService: listPermissionCatalog()
+  activate AuthService
+  AuthService -> RoleRepo: findAll()
+  RoleRepo --> AuthService: roles
+  AuthService -> PermissionRepo: findAll()
+  PermissionRepo --> AuthService: permissions
+  AuthService --> Gateway: 200 OK\n{roles, permissions}
+  Gateway --> Admin: 200 OK
+  deactivate AuthService
+end
+
+group Gán hoặc thu hồi quyền của người dùng
+  Admin -> Gateway: PATCH /admin/users/{userId}/permissions\nAuthorization: Bearer <admin_token>\n{grant: [{role_id|permission_id}], revoke: [{role_id|permission_id}], reason}
+  Gateway -> AuthService: updateUserPermissions(userId, cmd)
+  activate AuthService
+  AuthService -> UserRepo: findById(userId)
+  UserRepo --> AuthService: user
+  AuthService -> RoleRepo: findByIds(roleIds)
+  RoleRepo --> AuthService: roles
+  AuthService -> PermissionRepo: findByIds(permissionIds)
+  PermissionRepo --> AuthService: permissions
+  alt Người dùng, vai trò hoặc quyền không hợp lệ
+    AuthService --> Gateway: 404 Not Found\n"Định danh không hợp lệ"
+    Gateway --> Admin: 404 Not Found
+  else Hợp lệ
+    AuthService -> UserRepo: applyPermissionChanges(userId, grant, revoke, reason, adminId)
+    UserRepo --> AuthService: updatedPermissions
+    AuthService --> Gateway: 200 OK\n{userId, roles, permissions, version}
+    Gateway --> Admin: 200 OK
+  end
+  deactivate AuthService
+end
+
+@enduml

@@ -1,0 +1,39 @@
+@startuml uc-037-promo-report
+
+title UC-037: Xem báo cáo sử dụng ưu đãi - Sequence Diagram
+
+actor "Quản lý marketing" as MarketingManager
+participant "API Gateway" as Gateway
+participant "Promotion Service" as PromotionService
+participant "Campaign Repository" as CampaignRepo
+participant "VoucherHold Repository" as HoldRepo
+participant "VoucherUsage Repository" as UsageRepo
+
+group Xem báo cáo sử dụng ưu đãi
+  MarketingManager -> Gateway: GET /promotions/reports?campaign_ids={ids}&from={date}&to={date}
+  Gateway -> PromotionService: getUsageReport(filters)
+  activate PromotionService
+  PromotionService -> CampaignRepo: findByIds(campaignIds)
+  CampaignRepo --> PromotionService: campaigns
+  PromotionService -> HoldRepo: countByCampaignAndStatus(campaignIds)
+  HoldRepo --> PromotionService: holdCounts
+  PromotionService -> UsageRepo: findByCampaigns(campaignIds, fromDate, toDate)
+  UsageRepo --> PromotionService: usages
+  PromotionService -> PromotionService: aggregateUsage(campaigns, holdCounts, usages)
+  PromotionService --> Gateway: 200 OK\n{campaigns, holdCounts, usageCount, totalDiscount, redemptionRate}
+  Gateway --> MarketingManager: 200 OK
+  deactivate PromotionService
+end
+
+group Xem chi tiết lượt sử dụng
+  MarketingManager -> Gateway: GET /promotions/usages?campaign_id={cid}&order_id={oid}
+  Gateway -> PromotionService: queryUsages(filters)
+  activate PromotionService
+  PromotionService -> UsageRepo: findByFilters(filters)
+  UsageRepo --> PromotionService: usages
+  PromotionService --> Gateway: 200 OK\n{usages, pagination}
+  Gateway --> MarketingManager: 200 OK
+  deactivate PromotionService
+end
+
+@enduml

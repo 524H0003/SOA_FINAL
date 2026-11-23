@@ -142,6 +142,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc cấp quyền ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên quyền. |
 | Business Rules (BR) | BR-004 |
 
-![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-manage-roles.png)
+![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-assign-permissions.png)
 
-![UC-006 Trình tự](../public/06-sequences/01-user-service/uc-006-manage-roles.png)
+![UC-006 Trình tự](../public/06-sequences/01-user-service/uc-006-assign-permissions.png)

@@ -1,0 +1,50 @@
+@startuml uc-027-hold-ingredients
+
+title UC-027: Giữ nguyên liệu cho checkout - Sequence Diagram
+
+actor "Order Service" as OrderService
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Recipe Repository" as RecipeRepo
+participant "Stock Repository" as StockRepo
+participant "Hold Repository" as HoldRepo
+
+group Yêu cầu giữ nguyên liệu theo BOM
+  OrderService -> Gateway: POST /inventory/holds\nAuthorization: Bearer <service_token>\n{request_id, order_id, quote_version,\nitems: [{dish_id, qty}], warehouse_scope}
+  Gateway -> InventoryService: createHold(cmd)
+  activate InventoryService
+  InventoryService -> HoldRepo: findByRequestId(request_id)
+  HoldRepo --> InventoryService: existingHold
+  alt Retry cùng request_id và payload
+    InventoryService --> Gateway: 200 OK\n{hold_id, expiresAt, replayed: true}
+    Gateway --> OrderService: 200 OK
+  else Cùng request_id nhưng khác payload
+    InventoryService --> Gateway: 409 Conflict\n"request_id đã dùng cho nội dung khác"
+    Gateway --> OrderService: 409 Conflict
+  else Yêu cầu mới
+    InventoryService -> RecipeRepo: findActiveBom(dishIds)
+    RecipeRepo --> InventoryService: bomVersions
+    alt Thiếu BOM hoặc đơn vị không quy đổi được
+      InventoryService --> Gateway: 422 Unprocessable Entity\n"Món chưa có định mức khả dụng"
+      Gateway --> OrderService: 422
+    else Có BOM
+      InventoryService -> InventoryService: calculateRequirements(items, bomVersions)
+      InventoryService -> StockRepo: reserveAtomic(requirements, warehouseScope)
+      alt Không đủ tồn hoặc cạnh tranh checkout khác
+        StockRepo --> InventoryService: insufficientItems
+        InventoryService -> StockRepo: rollbackPartialReservation()
+        InventoryService --> Gateway: 409 Conflict\n{insufficientItems, rolledBack: true}
+        Gateway --> OrderService: 409 Conflict
+      else Giữ đủ
+        StockRepo --> InventoryService: reserved
+        InventoryService -> HoldRepo: saveHold(request_id, order_id, quote_version, requirements, expiresAt)
+        HoldRepo --> InventoryService: holdId
+        InventoryService --> Gateway: 201 Created\n{hold_id, expiresAt, requirements}
+        Gateway --> OrderService: 201 Created
+      end
+    end
+  end
+  deactivate InventoryService
+end
+
+@enduml

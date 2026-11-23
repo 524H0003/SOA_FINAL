@@ -1,13 +1,12 @@
 @startuml uc-018-kitchen-workflow
 
-title UC-018: Quy trình quản lý đơn hàng - Sequence Diagram
+title UC-018: Xử lý công việc bếp - Sequence Diagram
 
 actor "Quản lý đơn hàng" as KitchenStaff
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
 participant "Order Repository" as OrderRepo
 participant "Kitchen Display" as KitchenDisplay
-participant "Inventory Service" as InventoryService
 participant "Email Service" as EmailService
 
 group Xem đơn cần chế biến
@@ -43,17 +42,6 @@ group Cập nhật tiến độ món
     Gateway --> KitchenStaff: 200 OK
   end
   deactivate OrderService
-group Theo dõi nguyên liệu (tự động)
-  participant "Message Broker" as Broker
-  
-  Broker -> InventoryService: StockLowEvent(ingredientId, warehouseId)
-  activate InventoryService
-  InventoryService -> InventoryService: checkReorderLevel()
-  alt Below reorder level
-    InventoryService -> EmailService: sendTemplatedEmail(LOW_STOCK_ALERT, ingredientId)
-    EmailService --> InventoryService: queued
-  end
-  deactivate InventoryService
 end
 
 @enduml

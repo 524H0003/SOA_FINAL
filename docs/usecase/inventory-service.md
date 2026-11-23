@@ -104,7 +104,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-022 Hoạt động](../public/05-activities/04-inventory-service/uc-022-receive-stock.png)
 
-![UC-022 Trình tự](../public/06-sequences/04-inventory-service/uc-022-stock-take.png)
+![UC-022 Trình tự](../public/06-sequences/04-inventory-service/uc-022-receive-stock.png)
 
 ## UC-023: Xuất và lấy nguyên liệu
 
@@ -127,7 +127,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-023 Hoạt động](../public/05-activities/04-inventory-service/uc-023-issue-pick.png)
 
-![UC-023 Trình tự](../public/06-sequences/04-inventory-service/uc-023-stock-adjustment.png)
+![UC-023 Trình tự](../public/06-sequences/04-inventory-service/uc-023-issue-pick.png)
 
 ## UC-024: Kiểm kê tồn kho
 
@@ -150,7 +150,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-024 Hoạt động](../public/05-activities/04-inventory-service/uc-024-stocktake.png)
 
-![UC-024 Trình tự](../public/06-sequences/04-inventory-service/uc-024-stock-transfer.png)
+![UC-024 Trình tự](../public/06-sequences/04-inventory-service/uc-024-stocktake.png)
 
 ## UC-025: Điều chỉnh sai lệch tồn
 
@@ -173,7 +173,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-025 Hoạt động](../public/05-activities/04-inventory-service/uc-025-adjust-stock.png)
 
-![UC-025 Trình tự](../public/06-sequences/04-inventory-service/uc-025-stock-hold.png)
+![UC-025 Trình tự](../public/06-sequences/04-inventory-service/uc-025-adjust-stock.png)
 
 ## UC-026: Tra cứu tồn và cảnh báo thiếu
 
@@ -196,7 +196,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-026 Hoạt động](../public/05-activities/04-inventory-service/uc-026-query-stock.png)
 
-![UC-026 Trình tự](../public/06-sequences/04-inventory-service/uc-026-stock-ledger.png)
+![UC-026 Trình tự](../public/06-sequences/04-inventory-service/uc-026-query-stock.png)
 
 ## UC-027: Giữ nguyên liệu cho checkout
 
@@ -219,7 +219,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-027 Hoạt động](../public/05-activities/04-inventory-service/uc-027-hold-ingredients.png)
 
-![UC-027 Trình tự](../public/06-sequences/04-inventory-service/uc-027-low-stock-alerts.png)
+![UC-027 Trình tự](../public/06-sequences/04-inventory-service/uc-027-hold-ingredients.png)
 
 ## UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
@@ -242,4 +242,4 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 
 ![UC-028 Hoạt động](../public/05-activities/04-inventory-service/uc-028-confirm-release-hold.png)
 
-![UC-028 Trình tự](../public/06-sequences/04-inventory-service/uc-028-supplier-orders.png)
+![UC-028 Trình tự](../public/06-sequences/04-inventory-service/uc-028-confirm-release-hold.png)

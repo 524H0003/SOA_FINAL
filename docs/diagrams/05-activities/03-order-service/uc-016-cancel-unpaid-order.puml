@@ -18,7 +18,7 @@ if (Đơn chưa thanh toán thành công, payment không unclear?) then (Có)
 else (Không)
   :Trả lỗi (đã thanh toán, payment unclear);
   |Khách hàng / Thu ngân|
-  :Nhận lỗi, hướng tra cứu/đối soát thanh toán (UC-034);
+  :Nhận lỗi, hướng tra cứu/đối soát thanh toán (UC-032, UC-033);
   stop
 endif
 

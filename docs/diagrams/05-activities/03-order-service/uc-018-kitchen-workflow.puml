@@ -1,5 +1,5 @@
 @startuml uc_018_kitchen_workflow
-title Activity - UC-018: Xử lý đơn hàng trong bếp
+title Activity - UC-018: Xử lý công việc bếp
 
 |Quản lý đơn hàng|
 start

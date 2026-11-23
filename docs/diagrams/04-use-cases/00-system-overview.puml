@@ -7,6 +7,7 @@ actor "Thu ngân" as Staff
 actor "Quản lý" as InvManager
 actor "Nhân viên Marketing" as MktStaff
 actor "Quản trị IT" as Admin
+actor "Email Service" as EmailService
 
 rectangle "User & Auth Service" {
     usecase "Đăng nhập / Đăng ký" as UC_Login
@@ -40,6 +41,10 @@ rectangle "Payment Service" {
     usecase "Tích hợp cổng thanh toán" as UC_GatewayIntegration
 }
 
+rectangle "Email Service" {
+    usecase "Gửi email giao dịch" as UC_SendEmail
+}
+
 Customer --> UC_Login
 Customer --> UC_BrowseMenu
 Customer --> UC_AddToOrder
@@ -63,6 +68,8 @@ MktStaff --> UC_ManagePromotion
 
 Admin --> UC_Login
 Admin --> UC_ManageProfile
+
+EmailService --> UC_SendEmail
 
 UC_AddToOrder ..> UC_BrowseMenu : <<include>>
 UC_CreateOrder ..> UC_AddToOrder : <<include>>

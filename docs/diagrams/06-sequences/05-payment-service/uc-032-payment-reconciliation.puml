@@ -1,6 +1,6 @@
 @startuml uc-032-payment-reconciliation
 
-title UC-032: Đối soát thanh toán (nhánh xử lý kết quả trễ/mâu thuẫn) - Sequence Diagram
+title UC-032: Xác nhận kết quả thanh toán - nhánh đối soát kết quả trễ/mâu thuẫn
 
 actor "Kế toán / Quản lý" as Accountant
 participant "API Gateway" as Gateway

@@ -1,0 +1,49 @@
+@startuml uc-029-pay-order
+
+title UC-029: Thanh toán đơn hàng - Sequence Diagram
+
+actor "Khách hàng" as Customer
+participant "API Gateway" as Gateway
+participant "Order Service" as OrderService
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+participant "Payment Gateway" as PaymentGateway
+
+group Kiểm tra điều kiện thanh toán
+  Customer -> Gateway: POST /payments\nAuthorization: Bearer <token>\n{order_id, method: VNPAY|MOMO|CARD|CASH}
+  Gateway -> OrderService: getPayableOrder(orderId)
+  activate OrderService
+  OrderService -> OrderService: validateQuoteLocked(orderId, quoteVersion)
+  OrderService -> InventoryService: getHoldStatus(orderId)
+  InventoryService --> OrderService: {status: PAYMENT_PENDING, holdId}
+  OrderService -> PromotionService: getVoucherHoldStatus(orderId)
+  PromotionService --> OrderService: {status: HELD, voucherHoldId}
+  alt Đơn chưa khóa, hold/voucher không được bảo vệ hoặc tổng tiền đổi
+    OrderService --> Gateway: 409 Conflict\n"Đơn không thể thanh toán"
+    Gateway --> Customer: 409 Conflict
+  else Đơn sẵn sàng
+    OrderService --> Gateway: 200 OK\n{orderId, amount, currency, quoteVersion, customerInfo}
+    deactivate OrderService
+
+    Gateway -> PaymentService: createPaymentAttempt(cmd)
+    activate PaymentService
+    PaymentService -> AttemptRepo: save(new PaymentAttempt, PENDING)
+    AttemptRepo --> PaymentService: attemptId
+
+    alt Method = CASH
+      PaymentService -> AttemptRepo: updateStatus(attemptId, PENDING_CASH)
+      PaymentService --> Gateway: 201 Created\n{attemptId, status: PENDING_CASH, instruction: "Thanh toán tại quầy"}
+    else Method = VNPAY|MOMO|CARD
+      PaymentService -> PaymentGateway: createPayment(attemptId, amount, currency, returnUrl)
+      PaymentGateway --> PaymentService: {paymentUrl, gatewayRef}
+      PaymentService -> AttemptRepo: updateGatewayRef(attemptId, gatewayRef)
+      PaymentService --> Gateway: 201 Created\n{attemptId, paymentUrl}
+    end
+    Gateway --> Customer: 201 Created
+    deactivate PaymentService
+  end
+end
+
+@enduml

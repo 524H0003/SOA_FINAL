@@ -1,4 +1,4 @@
-@startuml uc_006_manage_roles
+@startuml uc_006_assign_permissions
 title Activity - UC-006: Phân quyền người dùng
 
 |Quản trị viên|

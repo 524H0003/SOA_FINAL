@@ -1,15 +1,11 @@
 @startuml uc-031-cash-payment
 
-title UC-031: Xác nhận thanh toán tiền mặt - Sequence Diagram
+title UC-031: Ghi nhận thanh toán tiền mặt - Sequence Diagram
 
 actor "Nhân viên thu ngân" as Cashier
 participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
-participant "Order Service" as OrderService
-participant "Inventory Service" as InventoryService
-participant "Promotion Service" as PromotionService
-participant "Email Service" as EmailService
 participant "Message Broker" as Broker
 
 Cashier -> Gateway: POST /payments/{attemptId}/confirm-cash\nAuthorization: Bearer <cashier_token>\n{received_amount, note}
@@ -30,23 +26,10 @@ else Found
       PaymentService --> Gateway: 400 Bad Request\n"Số tiền không khớp"
       Gateway --> Cashier: 400 Bad Request
     else Amount valid
-      PaymentService -> AttemptRepo: updateStatus(attemptId, SUCCEEDED)
-      PaymentService -> OrderService: confirmPayment(attempt.orderId, attemptId)
-      activate OrderService
-      OrderService -> OrderService: updateOrderStatus(attempt.orderId, PAID)
-      OrderService -> InventoryService: confirmConsumeHolds(attempt.orderId)
-      InventoryService --> OrderService: consumed
-      OrderService -> PromotionService: confirmConsumeVouchers(attempt.orderId)
-      PromotionService --> OrderService: consumed
-      OrderService -> EmailService: sendTemplatedEmail(PAYMENT_SUCCESS, attempt.orderId)
-      EmailService --> OrderService: queued
-      OrderService --> PaymentService: confirmed
-      deactivate OrderService
-      
-      PaymentService -> Broker: publish PaymentSucceededEvent(attempt.orderId)
-      Broker --> PaymentService: published
-      
-      PaymentService --> Gateway: 200 OK\n{attemptId, status: SUCCEEDED}
+      PaymentService -> PaymentService: createCashEvidence(attemptId, received_amount, cashier_token)
+      PaymentService -> AttemptRepo: saveEvidence(attemptId, evidenceId, status: PAYMENT_PENDING)
+      PaymentService -> Broker: publish(PaymentEvidenceReceivedEvent, eventId, attemptId, evidenceId)
+      PaymentService --> Gateway: 200 OK\n{attemptId, evidenceId, status: PAYMENT_PENDING,\nmessage: "Đang xác nhận tại UC-032"}
       Gateway --> Cashier: 200 OK
     end
   end

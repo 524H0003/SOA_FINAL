@@ -31,7 +31,7 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Quyết định thi�
 
 ![UC-029 Hoạt động](../public/05-activities/05-payment-service/uc-029-pay-order.png)
 
-![UC-029 Trình tự](../public/06-sequences/05-payment-service/uc-029-initiate-payment.png)
+![UC-029 Trình tự](../public/06-sequences/05-payment-service/uc-029-pay-order.png)
 
 ## UC-030: Thanh toán trực tuyến
 
@@ -54,7 +54,7 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Quyết định thi�
 
 ![UC-030 Hoạt động](../public/05-activities/05-payment-service/uc-030-online-payment.png)
 
-![UC-030 Trình tự](../public/06-sequences/05-payment-service/uc-030-payment-callback.png)
+![UC-030 Trình tự](../public/06-sequences/05-payment-service/uc-030-online-payment.png)
 
 ## UC-031: Ghi nhận thanh toán tiền mặt
 
@@ -125,4 +125,4 @@ Mức ưu tiên chỉ là đề xuất lập kế hoạch. Quyết định thi�
 
 ![UC-033 Hoạt động](../public/05-activities/05-payment-service/uc-033-query-transactions.png)
 
-![UC-033 Trình tự](../public/06-sequences/05-payment-service/uc-033-payment-history.png)
+![UC-033 Trình tự](../public/06-sequences/05-payment-service/uc-033-query-transactions.png)
