@@ -1,0 +1,91 @@
+@startuml uc-013-prepare-order
+
+title UC-013: Chuẩn bị đơn hàng - Sequence Diagram
+
+actor "Khách hàng / Thu ngân" as User
+participant "API Gateway" as Gateway
+participant "Order Service" as OrderService
+participant "Order Session Repository" as OrderRepo
+participant "Restaurant Service" as RestaurantService
+participant "Email Service" as EmailService
+
+group Thêm món vào đơn
+  User -> Gateway: POST /api/v1/order-items/?order_id={orderId}\nAuthorization: Bearer <token>\n{menu_item_id, quantity, note}
+  Gateway -> OrderService: addItem(orderId, cmd)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
+  alt Order not found
+    OrderService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Order found
+    alt Order locked
+      OrderService --> Gateway: 409 Conflict\n"Đơn đã khóa, không thể sửa"
+      Gateway --> User: 409 Conflict
+    else Order active
+      OrderService -> RestaurantService: getMenuItem(menuItemId)
+      RestaurantService --> OrderService: menuItem
+      alt Item not available
+        OrderService --> Gateway: 400 Bad Request\n"Món không còn bán"
+        Gateway --> User: 400 Bad Request
+      else Item available
+        OrderService -> OrderRepo: save(new OrderItem)
+        OrderRepo --> OrderService: itemId
+        OrderService -> OrderRepo: updateOrderSubtotal(orderId)
+        OrderRepo --> OrderService: updated
+        OrderService --> Gateway: 201 Created\n{orderItem, subtotal}
+        Gateway --> User: 201 Created
+      end
+    end
+  end
+  deactivate OrderService
+end
+
+group Cập nhật số lượng
+  User -> Gateway: PATCH /api/v1/order-items/{itemId}\nAuthorization: Bearer <token>\n{quantity}
+  Gateway -> OrderService: updateItem(orderId, itemId, cmd)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
+  alt Order not found or locked
+    OrderService --> Gateway: 404/409
+    Gateway --> User: 404/409
+  else Order active
+    OrderService -> OrderRepo: findItemById(itemId)
+    alt Item not found
+      OrderService --> Gateway: 404 Not Found
+      Gateway --> User: 404 Not Found
+    else Item found
+      alt Quantity < 1
+        OrderService -> OrderRepo: deleteItem(itemId)
+      else Quantity >= 1
+        OrderService -> RestaurantService: getMenuItem(menuItemId)
+        RestaurantService --> OrderService: menuItem
+        OrderService -> OrderRepo: updateItemQuantity(itemId, quantity)
+        OrderService -> OrderRepo: updateOrderSubtotal(orderId)
+        OrderRepo --> OrderService: updated
+      end
+      OrderService --> Gateway: 200 OK\n{order, subtotal}
+      Gateway --> User: 200 OK
+    end
+  end
+  deactivate OrderService
+end
+
+group Xóa món
+  User -> Gateway: DELETE /api/v1/order-items/{itemId}\nAuthorization: Bearer <token>
+  Gateway -> OrderService: removeItem(orderId, itemId)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
+  alt Order not found or locked
+    OrderService --> Gateway: 404/409
+    Gateway --> User: 404/409
+  else Order active
+    OrderService -> OrderRepo: deleteItem(itemId)
+    OrderService -> OrderRepo: updateOrderSubtotal(orderId)
+    OrderRepo --> OrderService: updated
+    OrderService --> Gateway: 200 OK\n{order, subtotal}
+    Gateway --> User: 200 OK
+  end
+  deactivate OrderService
+end
+
+@enduml

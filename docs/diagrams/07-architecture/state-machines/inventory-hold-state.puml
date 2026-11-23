@@ -4,6 +4,11 @@ title Inventory Hold Lifecycle
 [*] --> ON_HAND : Stock Available
 ON_HAND --> RESERVED : Create Hold (Reserve)
 RESERVED --> ON_HAND : Release Hold
-RESERVED --> CONSUMED : Confirm Consume (Payment Success)
+RESERVED --> PAYMENT_PENDING : Payment Attempted
+PAYMENT_PENDING --> CONSUMED : PaymentSucceeded & InventoryConfirmed
+PAYMENT_PENDING --> ON_HAND : PaymentFailed / Cancelled
+PAYMENT_PENDING --> RECONCILING : End-of-Day / Timeout
+RECONCILING --> CONSUMED : Reconciled Success
+RECONCILING --> ON_HAND : Reconciled Failure / Cancelled
 CONSUMED --> [*]
 @enduml

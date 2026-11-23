@@ -12,13 +12,13 @@ if (Đơn chưa thanh toán thành công, payment không unclear?) then (Có)
   :Đánh dấu đơn CANCELLED;
   :Vô hiệu hóa quote;
   :Gọi Inventory Service release hold chưa tiêu thụ (UC-028);
-  :Gọi Promotion Service release voucher hold nếu có (UC-037);
+  :Gọi Promotion Service release voucher hold nếu có (UC-036);
   :Theo dõi bù trừ nếu service tạm lỗi;
   :Trả kết quả hủy và tình trạng bù trừ;
 else (Không)
   :Trả lỗi (đã thanh toán, payment unclear);
   |Khách hàng / Thu ngân|
-  :Nhận lỗi, hướng tra cứu/đối soát hoặc hoàn tiền (UC-034);
+  :Nhận lỗi, hướng tra cứu/đối soát thanh toán (UC-034);
   stop
 endif
 

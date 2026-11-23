@@ -2,7 +2,7 @@
 title Use Case - Promotion Service
 
 actor "Nhân viên marketing" as Marketing
-actor "Order Service\n(REST/gRPC)" as Cart
+actor "Order Service\n(REST/gRPC)" as Order
 actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
 
 rectangle "Promotion Service" {
@@ -22,9 +22,9 @@ rectangle "Promotion Service" {
 Marketing --> ManageCampaign
 Marketing --> ManageVoucher
 Marketing --> PromotionReport
-Cart --> ValidatePromotion
-Cart --> ReserveVoucher
-Cart --> ReleaseVoucher
+Order --> ValidatePromotion
+Order --> ReserveVoucher
+Order --> ReleaseVoucher
 Broker --> ConsumeVoucher : PaymentSucceeded
 Broker --> ReleaseVoucher : PaymentFailed / OrderCancelled
 ManageCampaign ..> ConfigureConditions : <<include>>

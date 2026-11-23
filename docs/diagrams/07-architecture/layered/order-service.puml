@@ -5,11 +5,11 @@ title Layered Class Diagram - Order Service Internal Structure
 package "Order Service" {
   package "API Layer" {
     interface OrderController {
-      +getCart(cartId)
-      +addItem(cartId, AddItemRequest)
-      +updateItem(cartId, itemId, UpdateItemRequest)
-      +removeItem(cartId, itemId)
-      +checkout(cartId, CheckoutRequest)
+      +prepareOrder(sessionId, PrepareOrderRequest)
+      +addItem(orderId, AddItemRequest)
+      +updateItem(orderId, itemId, UpdateItemRequest)
+      +removeItem(orderId, itemId)
+      +finalizeQuote(orderId)
       +getOrder(orderId)
       +updateOrder(orderId, UpdateOrderRequest)
       +cancelOrder(orderId)
@@ -18,16 +18,16 @@ package "Order Service" {
   }
 
   package "Application Layer" {
-    class CartSessionService {
-      +getOrCreateCart(userId, sessionId, branchId)
-      +addItem(cartId, menuItemId, quantity)
-      +updateItem(cartId, itemId, quantity)
-      +removeItem(cartId, itemId)
-      +checkout(cartId, cmd)
+    class OrderSessionService {
+      +getOrCreateOrder(userId, sessionId, branchId)
+      +addItem(orderId, menuItemId, quantity)
+      +updateItem(orderId, itemId, quantity)
+      +removeItem(orderId, itemId)
+      +finalizeQuote(orderId, cmd)
     }
 
     class OrderService {
-      +createOrder(cartId, cmd)
+      +createOrder(sessionId, cmd)
       +updateOrder(orderId, cmd)
       +cancelOrder(orderId)
       +getOrder(orderId)
@@ -43,34 +43,10 @@ package "Order Service" {
   }
 
   package "Domain Layer" {
-    entity Cart {
+    entity Order {
       +id: UUID
       +userId: UUID
       +sessionId: UUID
-      +branchId: UUID
-      +status: CartStatus
-      +items: List<CartItem>
-      +addItem(item)
-      +updateItem(itemId, quantity)
-      +removeItem(itemId)
-      +calculateSubtotal()
-      +lock()
-      +unlock()
-    }
-
-    entity CartItem {
-      +id: UUID
-      +cartId: UUID
-      +menuItemId: UUID
-      +quantity: Integer
-      +unitPrice: Money
-      +note: String
-    }
-
-    entity Order {
-      +id: UUID
-      +cartId: UUID
-      +userId: UUID
       +branchId: UUID
       +status: OrderStatus
       +totalAmount: Money
@@ -109,17 +85,11 @@ package "Order Service" {
   }
 
   package "Infrastructure Layer" {
-    interface CartSessionRepository {
-      +save()
-      +findById()
-      +findByUserId()
-      +findBySessionId()
-    }
     interface OrderRepository {
       +save()
       +findById()
       +findByUserId()
-      +findByCartId()
+      +findBySessionId()
     }
     interface QuoteRepository {
       +save()

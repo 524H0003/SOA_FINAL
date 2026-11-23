@@ -1,9 +1,0 @@
-@startuml cart-state
-title Cart Session Lifecycle
-
-[*] --> EMPTY : Start Session
-EMPTY --> LOCKED : Initiate Checkout
-LOCKED --> CONVERTED : Confirm Quote
-LOCKED --> EMPTY : Cancel / Timeout
-CONVERTED --> [*]
-@enduml

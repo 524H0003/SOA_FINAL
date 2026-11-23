@@ -3,10 +3,10 @@ title Activity - UC-014: Chốt đơn và báo giá
 
 |Khách hàng / Thu ngân|
 start
-:Xác nhận giỏ, chọn checkout;
+:Xác nhận đơn, chọn checkout;
 
 |Order Service|
-:Xác thực quyền, giỏ có món, chưa khóa;
+:Xác thực quyền, đơn có món, chưa khóa;
 :Gọi Restaurant Service xác thực món, giá, phiên bàn (UC-007);
 if (Món, giá, bàn hợp lệ?) then (Có)
   :Gọi Inventory Service giữ nguyên liệu cho các dòng món (UC-027);
@@ -17,19 +17,19 @@ if (Món, giá, bàn hợp lệ?) then (Có)
   else (Thiếu nguyên liệu)
     :Trả danh sách món thiếu nguyên liệu;
     |Khách hàng / Thu ngân|
-    :Nhận lỗi, sửa giỏ;
+    :Nhận lỗi, sửa đơn;
     stop
   endif
 else (Không)
   :Trả lỗi (món ngừng bán, sai phiên bàn, giá không khớp);
   |Khách hàng / Thu ngân|
-  :Nhận lỗi, cập nhật giỏ;
+  :Nhận lỗi, cập nhật đơn;
   stop
 endif
 
 |Khách hàng / Thu ngân|
 if (Có mã giảm giá?) then (Có)
-  :Nhập mã, yêu cầu áp dụng (UC-036);
+  :Nhập mã, yêu cầu áp dụng (UC-035);
   |Order Service|
   :Gọi Promotion Service kiểm tra và giữ lượt voucher;
   if (Mã hợp lệ?) then (Có)

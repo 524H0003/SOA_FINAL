@@ -14,7 +14,6 @@ package "Promotion Service" {
     +starts_at: DateTime
     +ends_at: DateTime
     +usage_limit: Integer
-    +per_customer_limit: Integer
     +is_active: Boolean
     +version: Integer
     +created_at: DateTime

@@ -29,18 +29,6 @@ entity "payment_results" as payment_results {
   is_deleted : BOOLEAN
 }
 
-entity "refunds" as refunds {
-  * id : UUID <<PK>>
-  --
-  payment_attempt_id : UUID <<FK>>
-  amount : DECIMAL(12,2)
-  reason : VARCHAR(255)
-  status : VARCHAR(20)
-  is_deleted : BOOLEAN
-  processed_at : TIMESTAMP
-}
-
 payment_attempts ||--o| payment_results : "has result"
-payment_attempts ||--o{ refunds : "may have refunds"
 
 @enduml

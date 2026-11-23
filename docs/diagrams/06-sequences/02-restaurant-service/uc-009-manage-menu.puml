@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Category Repository" as CategoryRepo
 participant "MenuItem Repository" as MenuItemRepo
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 participant "Email Service" as EmailService
 
 group Tạo món ăn
@@ -39,16 +39,16 @@ group Cập nhật món ăn
     alt Price changed
       RestaurantService -> MenuItemRepo: save(item with new version)
       MenuItemRepo --> RestaurantService: saved
-      RestaurantService -> CartService: notifyPriceChange(itemId, newPrice, newVersion)
-      CartService --> RestaurantService: acknowledged
+      RestaurantService -> OrderService: notifyPriceChange(itemId, newPrice, newVersion)
+      OrderService --> RestaurantService: acknowledged
       RestaurantService -> EmailService: sendTemplatedEmail(MENU_PRICE_CHANGED, itemId)
       EmailService --> RestaurantService: queued
       RestaurantService --> Gateway: 200 OK\n{updatedItem}
       Gateway --> Admin: 200 OK
     else Availability changed
       RestaurantService -> MenuItemRepo: save(item)
-      RestaurantService -> CartService: notifyAvailabilityChange(itemId, isAvailable)
-      CartService --> RestaurantService: acknowledged
+      RestaurantService -> OrderService: notifyAvailabilityChange(itemId, isAvailable)
+      OrderService --> RestaurantService: acknowledged
       RestaurantService --> Gateway: 200 OK\n{updatedItem}
       Gateway --> Admin: 200 OK
     else Other updates

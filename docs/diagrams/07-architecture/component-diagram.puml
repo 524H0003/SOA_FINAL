@@ -9,13 +9,13 @@ package "Client Layer" {
 }
 
 package "API Gateway" {
-  [API Gateway] as APIGateway
+  [Nginx] as Nginx
 }
 
 package "Core Services" {
   [User Auth Service] as UserAuth
   [Restaurant Service] as Restaurant
-  [Order Service] as Cart
+  [Order Service] as Order
   [Inventory Service] as Inventory
   [Payment Service] as Payment
   [Promotion Service] as Promotion
@@ -25,62 +25,53 @@ package "Core Services" {
 package "Data Layer" {
   database "User Auth DB" as UserAuthDB
   database "Restaurant DB" as RestaurantDB
-  database "Order DB" as CartDB
+  database "Order DB" as OrderDB
   database "Inventory DB" as InventoryDB
   database "Payment DB" as PaymentDB
   database "Promotion DB" as PromotionDB
+  database "Email DB" as EmailDB
 }
 
 package "Infrastructure" {
   [Message Broker] as Broker
-  [Cache] as Cache
-  [Object Storage] as Storage
 }
 
-WebApp --> APIGateway : HTTPS
-MobileApp --> APIGateway : HTTPS
-AdminPortal --> APIGateway : HTTPS
+WebApp --> Nginx : HTTPS
+MobileApp --> Nginx : HTTPS
+AdminPortal --> Nginx : HTTPS
 
-APIGateway --> UserAuth : REST/gRPC
-APIGateway --> Restaurant : REST/gRPC
-APIGateway --> Cart : REST/gRPC
-APIGateway --> Inventory : REST/gRPC
-APIGateway --> Payment : REST/gRPC
-APIGateway --> Promotion : REST/gRPC
+Nginx --> UserAuth : REST/gRPC
+Nginx --> Restaurant : REST/gRPC
+Nginx --> Order : REST/gRPC
+Nginx --> Inventory : REST/gRPC
+Nginx --> Payment : REST/gRPC
+Nginx --> Promotion : REST/gRPC
 
 UserAuth --> UserAuthDB : SQL
 Restaurant --> RestaurantDB : SQL
-Cart --> CartDB : SQL
+Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
+Email --> EmailDB : SQL
 
-Cart --> UserAuth : Validate Session
-Cart --> Restaurant : Validate Menu/Price/Session
-Cart --> Inventory : Hold/Release Ingredients
-Cart --> Promotion : Apply/Reserve Vouchers
-Cart --> Payment : Initiate Payment
-Cart --> Email : Send Confirmations
+Order --> UserAuth : Validate Session
+Order --> Restaurant : Validate Menu/Price/Session
+Order --> Inventory : Hold/Release Ingredients
+Order --> Promotion : Apply/Reserve Vouchers
+Order --> Payment : Initiate Payment
+Order --> Email : Send Confirmations
 
-Payment --> Cart : Payment Result Callback
-Payment --> Inventory : Consume/Release Holds (via Event)
-Payment --> Promotion : Consume/Release Vouchers (via Event)
+Payment --> Broker : Payment Result Event
+Inventory --> Broker : Stock Events
+Promotion --> Broker : Voucher Events
 
 Inventory --> Restaurant : Validate Recipe (Menu Item ID)
-Inventory --> Cart : Stock Events
 
-Promotion --> Cart : Voucher Events
-
-Email --> Broker : Consume Email Events
-Email --> Storage : Attachments/Templates
-
-Broker <.. Cart : Publish Events
+Broker <.. Order : Publish Events
 Broker <.. Payment : Publish Events
 Broker <.. Inventory : Publish Events
 Broker <.. Promotion : Publish Events
-
-Cache <.. UserAuth : Session Cache
-Cache <.. Restaurant : Menu Cache
-Cache <.. Cart : Quote Cache
+Broker <.. Email : Consume Email Events
 
 @enduml

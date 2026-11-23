@@ -2,7 +2,7 @@
 title Use Case - Inventory Service
 
 actor "Quản lý" as InventoryManager
-actor "Order Service\n(REST/gRPC)" as Cart
+actor "Order Service\n(REST/gRPC)" as Order
 actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
 
 rectangle "Inventory Service" {
@@ -30,9 +30,9 @@ InventoryManager --> IssueStock
 InventoryManager --> Stocktake
 InventoryManager --> AdjustStock
 InventoryManager --> ViewStock
-Cart --> ReserveStock
-Cart --> ReleaseStock
-Cart --> ConfirmReservation
+Order --> ReserveStock
+Order --> ReleaseStock
+Order --> ConfirmReservation
 Broker --> DeductStock : PaymentSucceeded
 Broker --> ReleaseStock : PaymentFailed / OrderCancelled
 ReceiveStock ..> RecordSource : <<include>>

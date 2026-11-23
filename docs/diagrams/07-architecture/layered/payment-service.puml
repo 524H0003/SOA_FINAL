@@ -11,8 +11,7 @@ package "Payment Service" {
       +confirmPayment(ConfirmPaymentRequest)
       +getPaymentAttempt(attemptId)
       +getPaymentHistory(orderId)
-      +refund(RefundRequest)
-      +getRefund(refundId)
+      +reconcilePayments(filters)
     }
   }
 
@@ -26,11 +25,6 @@ package "Payment Service" {
       +reconcilePayment(attemptId)
     }
 
-    class RefundService {
-      +processRefund(cmd)
-      +getRefund(refundId)
-      +listRefunds(paymentAttemptId)
-    }
   }
 
   package "Domain Layer" {
@@ -59,15 +53,6 @@ package "Payment Service" {
       +verifiedBy: String
     }
 
-    entity Refund {
-      +id: UUID
-      +paymentAttemptId: UUID
-      +amount: Money
-      +reason: String
-      +status: RefundStatus
-      +processedAt: DateTime
-    }
-
     class Money {
       +amount: Decimal
       +currency: String
@@ -85,17 +70,11 @@ package "Payment Service" {
       +save()
       +findByAttemptId()
     }
-    interface RefundRepository {
-      +save()
-      +findById()
-      +findByPaymentAttemptId()
-    }
     class GatewayClient {
       +charge()
-      +refund()
       +query()
     }
-    class CartClient {
+    class OrderClient {
       +confirmOrder()
       +getQuote()
     }

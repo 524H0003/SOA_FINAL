@@ -1,8 +1,8 @@
 # Mô tả Use Case
 
-Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service có một tệp đặc tả riêng. 38 Use Case dùng mẫu 15 trường theo `CONSTRAINTS.md` §13.9. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường theo `CONSTRAINTS.md` §13.9. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
 
-Mỗi bảng có đúng 15 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ, quy tắc nghiệp vụ và yêu cầu phi chức năng. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
+Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ, quy tắc nghiệp vụ và yêu cầu phi chức năng được tập trung tại tài liệu tổng quan. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
 
 ## Các service
 
@@ -10,17 +10,17 @@ Mỗi bảng có đúng 15 trường theo thứ tự bắt buộc. Các trườn
 | --- | --- | --- | --- |
 | User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng ký, đăng nhập, đăng xuất, quản lý hồ sơ, quản trị tài khoản và phân quyền. |
 | Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012 | Xem nhà hàng và thực đơn. Quản lý chi nhánh, thực đơn, bàn và phiên phục vụ. |
-| Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị giỏ, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý đơn hàng trong bếp. |
-| Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028 | Quản lý nguyên liệu, kho, định mức, nhập xuất, kiểm kê, giữ chỗ và tiêu thụ tồn. |
-| Payment | [payment-service.md](payment-service.md) | UC-029–UC-034 | Thanh toán đơn, xử lý trực tuyến và tiền mặt, xác nhận kết quả, tra cứu giao dịch và hoàn tiền. |
-| Promotion | [promotion-service.md](promotion-service.md) | UC-035–UC-038 | Quản lý chiến dịch, áp mã, giữ và chốt lượt ưu đãi, báo cáo sử dụng. |
+| Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị đơn, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý đơn hàng trong bếp. |
+| Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028 | Quản lý nguyên liệu, kho, định mức, nhập xuất, kiểm kê, giữ chỗ, tiêu thụ tồn và đối soát cuối ngày. |
+| Payment | [payment-service.md](payment-service.md) | UC-029–UC-033 | Thanh toán đơn, xử lý trực tuyến và tiền mặt, xác nhận kết quả, tra cứu giao dịch. Không hỗ trợ hoàn tiền. |
+| Promotion | [promotion-service.md](promotion-service.md) | UC-034–UC-037 | Quản lý chiến dịch, áp mã, giữ và chốt lượt ưu đãi, báo cáo sử dụng. |
 
 ## Thứ tự đọc
 
 1. [Tổng quan chung](../USE_CASE.md) — tác nhân, quy tắc nghiệp vụ, truy vết, vấn đề mở và kiểm tra chất lượng.
 2. [Tổng quan Use Case hệ thống](../diagrams/04-use-cases/00-system-overview.puml) và [Use Case theo service](../diagrams/04-use-cases/) — ý định thiết kế và quan hệ.
 3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán.
-4. Tệp từng service — đặc tả chi tiết trong bảng 15 trường.
+4. Tệp từng service — đặc tả chi tiết trong bảng 14 trường.
 
 ## Quy ước
 

@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 participant "Email Service" as EmailService
@@ -32,40 +32,40 @@ else Valid signature
     
     alt Payment SUCCESS
       PaymentService -> AttemptRepo: updateStatus(attemptId, SUCCEEDED)
-      PaymentService -> CartService: confirmPayment(orderId, attemptId)
-      activate CartService
-      CartService -> CartService: updateOrderStatus(orderId, PAID)
-      CartService -> InventoryService: confirmConsumeHolds(orderId)
-      InventoryService --> CartService: consumed
-      CartService -> PromotionService: confirmConsumeVouchers(orderId)
-      PromotionService --> CartService: consumed
-      CartService -> EmailService: sendTemplatedEmail(PAYMENT_SUCCESS, orderId)
-      EmailService --> CartService: queued
-      CartService --> PaymentService: confirmed
-      deactivate CartService
-      
+      PaymentService -> OrderService: confirmPayment(orderId, attemptId)
+      activate OrderService
+      OrderService -> OrderService: updateOrderStatus(orderId, PAID)
+      OrderService -> InventoryService: confirmConsumeHolds(orderId)
+      InventoryService --> OrderService: consumed
+      OrderService -> PromotionService: confirmConsumeVouchers(orderId)
+      PromotionService --> OrderService: consumed
+      OrderService -> EmailService: sendTemplatedEmail(PAYMENT_SUCCESS, orderId)
+      EmailService --> OrderService: queued
+      OrderService --> PaymentService: confirmed
+      deactivate OrderService
+
       PaymentService -> Broker: publish PaymentSucceededEvent(orderId)
       Broker --> PaymentService: published
-      
+
       PaymentService --> Gateway: 200 OK\n{status: SUCCESS}
       Gateway --> PaymentGateway: 200 OK
-      
+
     else Payment FAILED
       PaymentService -> AttemptRepo: updateStatus(attemptId, FAILED)
-      PaymentService -> CartService: failPayment(orderId, attemptId)
-      activate CartService
-      CartService -> InventoryService: releaseHolds(orderId)
-      InventoryService --> CartService: released
-      CartService -> PromotionService: releaseVouchers(orderId)
-      PromotionService --> CartService: released
-      CartService -> EmailService: sendTemplatedEmail(PAYMENT_FAILED, orderId)
-      EmailService --> CartService: queued
-      CartService --> PaymentService: failed
-      deactivate CartService
-      
+      PaymentService -> OrderService: failPayment(orderId, attemptId)
+      activate OrderService
+      OrderService -> InventoryService: releaseHolds(orderId)
+      InventoryService --> OrderService: released
+      OrderService -> PromotionService: releaseVouchers(orderId)
+      PromotionService --> OrderService: released
+      OrderService -> EmailService: sendTemplatedEmail(PAYMENT_FAILED, orderId)
+      EmailService --> OrderService: queued
+      OrderService --> PaymentService: failed
+      deactivate OrderService
+
       PaymentService -> Broker: publish PaymentFailedEvent(orderId)
       Broker --> PaymentService: published
-      
+
       PaymentService --> Gateway: 200 OK\n{status: FAILED}
       Gateway --> PaymentGateway: 200 OK
     end

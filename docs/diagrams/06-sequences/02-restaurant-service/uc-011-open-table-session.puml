@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 
 Staff -> Gateway: POST /tables/{tableId}/open-session\nAuthorization: Bearer <staff_token>\n{branch_id}
 Gateway -> RestaurantService: openTableSession(tableId, branchId, staffId)
@@ -30,10 +30,10 @@ else Table found
       RestaurantService -> SessionRepo: save(new TableSession)
       SessionRepo --> RestaurantService: sessionId
       
-      RestaurantService -> CartService: createCartForSession(sessionId, branchId)
-      CartService --> RestaurantService: cartId
+      RestaurantService -> OrderService: createOrderForSession(sessionId, branchId)
+      OrderService --> RestaurantService: orderId
       
-      RestaurantService --> Gateway: 201 Created\n{sessionId, cartId, tableId, openedAt}
+      RestaurantService --> Gateway: 201 Created\n{sessionId, orderId, tableId, openedAt}
       Gateway --> Staff: 201 Created
     end
   end

@@ -6,7 +6,7 @@ actor "Nhân viên" as Staff
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "TableSession Repository" as SessionRepo
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 participant "Payment Service" as PaymentService
 
 Staff -> Gateway: POST /table-sessions/{sessionId}/close\nAuthorization: Bearer <staff_token>
@@ -22,11 +22,11 @@ else Session found
     RestaurantService --> Gateway: 409 Conflict\n"Phiên đã đóng"
     Gateway --> Staff: 409 Conflict
   else Session open
-    RestaurantService -> CartService: getCartBySession(sessionId)
-    CartService --> RestaurantService: cart
-    
-    alt Cart has unpaid order
-      RestaurantService -> PaymentService: getPaymentStatus(cart.orderId)
+    RestaurantService -> OrderService: getOrderBySession(sessionId)
+    OrderService --> RestaurantService: order
+
+    alt Order has unpaid order
+      RestaurantService -> PaymentService: getPaymentStatus(order.orderId)
       PaymentService --> RestaurantService: paymentStatus
       alt Payment pending or failed
         RestaurantService --> Gateway: 409 Conflict\n"Đơn chưa thanh toán"
@@ -37,7 +37,7 @@ else Session found
         RestaurantService --> Gateway: 200 OK\n"Phiên đã đóng"
         Gateway --> Staff: 200 OK
       end
-    else Cart empty or no order
+    else Order empty or no order
       RestaurantService -> SessionRepo: close(sessionId)
       SessionRepo --> RestaurantService: closed
       RestaurantService --> Gateway: 200 OK\n"Phiên đã đóng"

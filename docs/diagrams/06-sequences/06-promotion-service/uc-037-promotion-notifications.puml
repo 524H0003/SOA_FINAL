@@ -1,6 +1,6 @@
-@startuml uc-038-promotion-notifications
+@startuml uc-037-promotion-notifications
 
-title UC-038: Thông báo khuyến mãi - Sequence Diagram
+title UC-037: Thông báo khuyến mãi - Sequence Diagram
 
 actor "Quản lý marketing" as MarketingManager
 actor "Khách hàng" as Customer

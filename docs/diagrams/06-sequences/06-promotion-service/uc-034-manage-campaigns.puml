@@ -1,6 +1,6 @@
-@startuml uc-035-manage-campaigns
+@startuml uc-034-manage-campaigns
 
-title UC-035: Quản lý chiến dịch khuyến mãi - Sequence Diagram
+title UC-034: Quản lý chiến dịch khuyến mãi - Sequence Diagram
 
 actor "Quản lý marketing" as MarketingManager
 participant "API Gateway" as Gateway

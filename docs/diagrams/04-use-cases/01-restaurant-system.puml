@@ -36,8 +36,8 @@ rectangle "Inventory Service" {
 }
 
 rectangle "Order Service" {
-  usecase "Quản lý giỏ hàng khách / bàn" as ManageCart
-  usecase "Thêm / Sửa / Xóa món" as EditCart
+  usecase "Quản lý đơn hàng khách / bàn" as ManageOrder
+  usecase "Thêm / Sửa / Xóa món" as EditOrder
   usecase "Checkout và tạo đơn chờ thanh toán" as Checkout
   usecase "Theo dõi đơn hàng" as TrackOrder
   usecase "Hủy đơn chưa thanh toán" as CancelOrder
@@ -58,14 +58,14 @@ rectangle "Payment Service" {
   usecase "Xác minh đơn và số tiền qua Order API" as VerifyOrder
   usecase "Xử lý giao dịch và xác nhận kết quả" as ProcessPayment
   usecase "Tra cứu giao dịch / Biên nhận" as PaymentHistory
-  usecase "Hoàn tiền" as Refund
+  usecase "Đối soát thanh toán" as ReconcilePayment
 }
 
 Customer --> Register
 Customer --> Login
 Customer --> Profile
 Customer --> BrowseMenu
-Customer --> ManageCart
+Customer --> ManageOrder
 Customer --> Checkout
 Customer --> TrackOrder
 Customer --> CancelOrder
@@ -75,13 +75,13 @@ Staff --> Login
 Staff --> Profile
 Staff --> BrowseMenu
 Staff --> ManageTables
-Staff --> ManageCart
+Staff --> ManageOrder
 Staff --> Checkout
 Staff --> TrackOrder
 Staff --> CancelOrder
 Staff --> Pay
 Staff --> PaymentHistory
-Staff --> Refund
+Staff --> ReconcilePayment
 InventoryManager --> Login
 InventoryManager --> Profile
 InventoryManager --> ManageIngredients
@@ -100,9 +100,9 @@ IT --> ManageRoles
 IT --> ManageBranches
 IT --> ManageMenu
 Gateway --> ProcessPayment
-Gateway --> Refund
+Gateway --> ReconcilePayment
 
-ManageCart ..> EditCart : <<include>>
+ManageOrder ..> EditOrder : <<include>>
 Checkout ..> LookupMenu : <<include>>
 Checkout ..> ReserveStock : <<include>>
 CancelOrder ..> ReleaseStock : <<include>>

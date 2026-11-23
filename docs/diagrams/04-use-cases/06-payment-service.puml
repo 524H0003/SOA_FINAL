@@ -3,7 +3,7 @@ title Use Case - Payment Service
 
 actor "Khách hàng" as Customer
 actor "Thu ngân" as Staff
-actor "Order Service\n(REST/gRPC)" as Cart
+actor "Order Service\n(REST/gRPC)" as Order
 actor "Cổng thanh toán" as Gateway
 actor "Message Broker" as Broker
 
@@ -18,8 +18,7 @@ rectangle "Payment Service" {
   usecase "Xác minh callback / Đối soát kết quả" as VerifyResult
   usecase "Phát kết quả thanh toán qua Message Broker" as PublishResult
   usecase "Tra cứu giao dịch / Biên nhận" as PaymentHistory
-  usecase "Hoàn tiền" as Refund
-  usecase "Kiểm tra giao dịch và hạn mức hoàn" as ValidateRefund
+  usecase "Đối soát thanh toán" as ReconcilePayment
 }
 
 Customer --> Pay
@@ -29,12 +28,12 @@ Staff --> Pay
 Staff --> OnlinePayment
 Staff --> CashPayment
 Staff --> PaymentHistory
-Staff --> Refund
-Cart --> VerifyOrder
-Cart --> RequestPromotion
+Staff --> ReconcilePayment
+Order --> VerifyOrder
+Order --> RequestPromotion
 Gateway --> OnlinePayment
 Gateway --> VerifyResult
-Gateway --> Refund
+Gateway --> ReconcilePayment
 Broker --> PublishResult
 Pay ..> VerifyOrder : <<include>>
 Pay ..> ProcessPayment : <<include>>
@@ -44,5 +43,4 @@ OnlinePayment -|> ProcessPayment
 CashPayment -|> ProcessPayment
 OnlinePayment ..> VerifyResult : <<include>>
 ProcessPayment ..> PublishResult : <<include>>
-Refund ..> ValidateRefund : <<include>>
 @enduml

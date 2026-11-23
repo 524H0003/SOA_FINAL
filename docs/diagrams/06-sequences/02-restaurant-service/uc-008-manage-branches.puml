@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
 participant "Branch Repository" as BranchRepo
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 participant "Email Service" as EmailService
 
 group Tạo chi nhánh
@@ -37,8 +37,8 @@ group Cập nhật chi nhánh
     Gateway --> Admin: 404 Not Found
   else Branch found
     alt Change is_serving to false
-      RestaurantService -> CartService: checkActiveSessions(branchId)
-      CartService --> RestaurantService: hasActiveSessions
+      RestaurantService -> OrderService: checkActiveSessions(branchId)
+      OrderService --> RestaurantService: hasActiveSessions
       alt Has active sessions
         RestaurantService --> Gateway: 409 Conflict\n"Còn phiên đang phục vụ"
         Gateway --> Admin: 409 Conflict

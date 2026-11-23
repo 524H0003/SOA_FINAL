@@ -32,7 +32,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
     - [13.6. Giới hạn phạm vi](#136-giới-hạn-phạm-vi)
     - [13.7. Cập nhật instructions/rules](#137-cập-nhật-instructionsrules)
     - [13.8. Nội dung thiết kế độc lập với mã nguồn hiện tại](#138-nội-dung-thiết-kế-độc-lập-với-mã-nguồn-hiện-tại)
-    - [13.9. Quy chuẩn bảng Use Case Description (15 trường)](#139-quy-chuẩn-bảng-use-case-description-15-trường)
+    - [13.9. Quy chuẩn bảng Use Case Description (14 trường)](#139-quy-chuẩn-bảng-use-case-description-14-trường)
 14. [Quy chuẩn sơ đồ PlantUML và tài liệu minh họa](#14-quy-chuẩn-sơ-plantuml-và-tài-liệu-minh-họa)
     - [14.1. Renderer Java và mapping source–output](#141-renderer-java-và-mapping-sourceoutput)
     - [14.2. Cấm sử dụng lệnh note trong file PlantUML](#142-cấm-sử-dụng-lệnh-note-trong-file-plantuml)
@@ -71,7 +71,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 
 ### 1.4. Pytest và coverage tối thiểu 80% từng service
 
-- Cả sáu service phải có unit test và integration test bằng pytest, phân loại bằng marker `unit`/`integration`; kiểm tra happy path, edge cases, lỗi, xác thực/phân quyền và rollback khi phù hợp.
+- Cả bảy service phải có unit test và integration test bằng pytest, phân loại bằng marker `unit`/`integration`; kiểm tra happy path, edge cases, lỗi, xác thực/phân quyền và rollback khi phù hợp.
 - Cấu hình pytest/pytest-cov/coverage trong `pyproject.toml`, dùng `--strict-config`, `--strict-markers` và `--cov-fail-under=80`.
 - Đo toàn bộ `app/` của từng service, kể cả module chưa import và seed helper. Do không có `__init__.py`, coverage phải bật `include_namespace_packages = true`.
 - Chạy từng service trong process riêng vì cùng namespace `app`. Không cộng gộp coverage giữa các service, không lấy coverage shared/test-utils bù cho service thiếu test, không dùng omit/no-cover hoặc test giả để đạt ngưỡng.
@@ -81,7 +81,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 
 - Đọc tài liệu này trước mọi thay đổi; chạy mypy, Ruff check/format và pytest coverage cho mỗi service bị ảnh hưởng, cùng kiểm tra shared/test-utils khi liên quan. Lệnh chuẩn và cách cô lập namespace được ghi trong `README.md` và CI.
 - Không báo hoàn thành chất lượng nếu bất kỳ gate nào chưa đạt. Báo lệnh, exit code, coverage từng service, lỗi có sẵn và giới hạn môi trường một cách trung thực; không dùng cờ bỏ qua lỗi hoặc giảm ngưỡng.
-- Khi triển khai cấu hình này, năm service ngoài user-auth chưa có suite test; code cũ còn cần sửa typing/lint. Cấu hình bắt buộc không đồng nghĩa mã hiện tại đã đạt; các thiếu sót phải được xử lý trước khi CI xanh.
+- Khi triển khai cấu hình này, sáu service ngoài user-auth chưa có suite test; code cũ còn cần sửa typing/lint. Cấu hình bắt buộc không đồng nghĩa mã hiện tại đã đạt; các thiếu sót phải được xử lý trước khi CI xanh.
 
 ---
 
@@ -236,9 +236,9 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Các chính sách chưa được phê duyệt phải giữ thẻ **TBD**; không tự điền ngưỡng, tiền tệ, thời gian, quyền hay quy trình cụ thể dựa trên hiện trạng hệ thống.
 - Tài liệu thiết kế không thay thế phê duyệt nghiệp vụ, nghiệm thu hệ thống hay báo cáo chất lượng; nó là cơ sở để lập kế hoạch và thống nhất ý định thiết kế.
 
-### 13.9. Quy chuẩn bảng Use Case Description (15 trường)
+### 13.9. Quy chuẩn bảng Use Case Description (14 trường)
 
-- Mỗi Use Case phải được trình bày dưới dạng **bảng Markdown 2 cột** (`Trường thông tin` | `Nội dung chi tiết`) với **đầy đủ 15 trường chuẩn** dưới đây, theo thứ tự:
+- Mỗi Use Case phải được trình bày dưới dạng **bảng Markdown 2 cột** (`Trường thông tin` | `Nội dung chi tiết`) với **đầy đủ 14 trường chuẩn** dưới đây, theo thứ tự:
   1. **Use Case ID** — mã UC theo convention UC-XXX-001, giữ nguyên giữa các tài liệu.
   2. **Use Case Name** — theo cấu trúc Verb + Object (Động từ + Đối tượng).
   3. **Version / Status** — phiên bản và trạng thái (ví dụ: `v1.0 — Draft`).
@@ -253,7 +253,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
   12. **Alternative Flows** — các nhánh rẽ thay thế, tham chiếu đúng số bước ở Basic Flow (ví dụ: `3a`, `3a.1`, `5a`).
   13. **Exception Flows** — các luồng xử lý lỗi, tham chiếu đúng số bước ở Basic Flow (ví dụ: `3a`, `3a.1`, `5a`).
   14. **Business Rules (BR)** — các quy tắc nghiệp vụ áp dụng.
-  15. **Non-Functional Req (NFR)** — yêu cầu hiệu năng, bảo mật, độ khả dụng, tích hợp và các tiêu chuẩn chất lượng khác.
+- Yêu cầu phi chức năng (NFR) được tập trung tại tài liệu tổng quan Use Case; bảng đặc tả Use Case không lặp lại NFR.
 - **Văn phong kỹ thuật:** Sử dụng câu chủ động, rõ ràng, chỉ rõ chủ thể thực hiện hành động (ví dụ: "Người dùng nhập...", "Hệ thống kiểm tra..."). Không dùng từ ngữ mơ hồ như "v.v.", "có thể", "tùy trường hợp".
 - **Chống bịa đặt (Anti-Hallucination):** Chỉ suy luận các luồng dựa trên logic phần mềm tiêu chuẩn. Nếu thiếu quy tắc nghiệp vụ (Business Rules) quan trọng, phải đánh dấu `[CẦN BA XÁC NHẬN]` ngay tại vị trí đó; không tự điền ngưỡng, tiền tệ, thời gian, quyền hay quy trình cụ thể nếu chưa được phê duyệt.
 - **Tính nhất quán:** Các UC cùng loại phải có cấu trúc bảng nhất quán. Các ID UC, AF, EF, BR, FR, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
@@ -277,7 +277,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
   - **Sơ đồ thành phần dịch vụ (Service Component Diagram)** — `service_component_diagram.png`: Mô tả các thành phần dịch vụ, database, message broker và các mối liên hệ.
   - **Sơ đồ trạng thái (State Machine Diagram)** — `order_payment_state_machine.png`: Mô tả các trạng thái và chuyển tiếp trạng thái của các đối tượng nghiệp vụ (ví dụ: Order và Payment).
   - **Sơ đồ trình tự (Sequence Diagram)** — `checkout_payment_sequence.png`: Mô tả các tương tác giữa các service trong một use case cụ thể (ví dụ: Checkout).
-  - **Sơ đồ thiết kế class (Design Class Diagram)** — `cart_payment_design_class.png`: Mô tả chi tiết thiết kế class cho các service liên quan (ví dụ: Cart và Payment).
+  - **Sơ đồ thiết kế class (Design Class Diagram)** — `order_payment_design_class.png`: Mô tả chi tiết thiết kế class cho các service liên quan (ví dụ: Order và Payment).
 
 ### 14.1. Renderer Java và mapping source–output
 

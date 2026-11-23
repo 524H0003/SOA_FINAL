@@ -4,22 +4,22 @@ title UC-029: Khởi tạo thanh toán - Sequence Diagram
 
 actor "Khách hàng" as Customer
 participant "API Gateway" as Gateway
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "Payment Gateway" as PaymentGateway
 participant "Email Service" as EmailService
 
 Customer -> Gateway: POST /payments/initiate\nAuthorization: Bearer <token>\n{order_id, method: VNPAY|MOMO|CASH|CARD}
-Gateway -> CartService: getOrderForPayment(orderId)
-activate CartService
-CartService -> CartService: validateOrderPayable(orderId)
+Gateway -> OrderService: getOrderForPayment(orderId)
+activate OrderService
+OrderService -> OrderService: validateOrderPayable(orderId)
 alt Order not payable
-  CartService --> Gateway: 409 Conflict\n"Đơn không thể thanh toán"
+  OrderService --> Gateway: 409 Conflict\n"Đơn không thể thanh toán"
   Gateway --> Customer: 409 Conflict
 else Order payable
-  CartService --> Gateway: 200 OK\n{order, amount, customerInfo}
-  deactivate CartService
+  OrderService --> Gateway: 200 OK\n{order, amount, customerInfo}
+  deactivate OrderService
   
   Gateway -> PaymentService: createPaymentAttempt(cmd)
   activate PaymentService

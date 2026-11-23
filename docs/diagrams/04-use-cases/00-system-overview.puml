@@ -26,7 +26,7 @@ rectangle "Inventory Service" {
 }
 
 rectangle "Order Service" {
-    usecase "Thêm món vào giỏ hàng" as UC_AddToCart
+    usecase "Thêm món vào đơn hàng" as UC_AddToOrder
     usecase "Tạo đơn hàng" as UC_CreateOrder
 }
 
@@ -42,14 +42,14 @@ rectangle "Payment Service" {
 
 Customer --> UC_Login
 Customer --> UC_BrowseMenu
-Customer --> UC_AddToCart
+Customer --> UC_AddToOrder
 Customer --> UC_CreateOrder
 Customer --> UC_ApplyPromotion
 Customer --> UC_ProcessPayment
 
 Staff --> UC_Login
 Staff --> UC_ManageTables
-Staff --> UC_AddToCart
+Staff --> UC_AddToOrder
 Staff --> UC_CreateOrder
 Staff --> UC_ProcessPayment
 
@@ -64,8 +64,8 @@ MktStaff --> UC_ManagePromotion
 Admin --> UC_Login
 Admin --> UC_ManageProfile
 
-UC_AddToCart ..> UC_BrowseMenu : <<include>>
-UC_CreateOrder ..> UC_AddToCart : <<include>>
+UC_AddToOrder ..> UC_BrowseMenu : <<include>>
+UC_CreateOrder ..> UC_AddToOrder : <<include>>
 UC_ProcessPayment <.. UC_ApplyPromotion : <<extend>>
 UC_StockMovement ..> UC_ManageInventory : <<include>>
 

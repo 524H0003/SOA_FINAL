@@ -6,7 +6,7 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Order sở hữu giỏ, đơn và báo giá. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. Cho phép gộp bàn và chuyển bàn.**
+Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Order sở hữu đơn và báo giá. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. Cho phép gộp bàn và chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn
 
@@ -26,7 +26,6 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Alternative Flows | AF-007-01: Bước 2; điều kiện: chưa có món trong phạm vi xem. Hệ thống trả danh sách rỗng, không coi việc chưa có món là lỗi hệ thống.<br>AF-009-01: Bước 1; điều kiện: quản trị sửa giá/danh mục hoặc tạm ngừng bán. Hệ thống kiểm tra như bước 2 và công bố phiên bản thực đơn cập nhật; không sửa báo giá đã khóa hoặc số tiền của giao dịch đang thanh toán.<br>AF-009-02: Bước 1; điều kiện: quản trị cấu hình lựa chọn bổ sung cho món. Hệ thống gắn lựa chọn với món và chỉ áp dụng quy tắc giá/định mức được duyệt; không mặc định phát sinh phụ thu. Giá lựa chọn món do ACT-05 chốt, thống nhất với UC-021. |
 | Exception Flows | EF-007-01: Bước 4; điều kiện: định danh nhà hàng hoặc món không tồn tại. Hệ thống thông báo không tìm thấy đối tượng đã chọn, không trả chi tiết giả hoặc gián đoạn ngoài kiểm soát; người dùng có thể chọn lại từ danh sách.<br>EF-009-01: Bước 2; điều kiện: danh mục không tồn tại hoặc giá trái quy tắc được duyệt. Hệ thống từ chối lưu, không tạo món không gắn danh mục hợp lệ. |
 | Business Rules (BR) | BR-005 |
-| Non-Functional Req (NFR) | Không có |
 
 ![UC-007 Hoạt động](../public/05-activities/02-restaurant-service/uc-007-view-menu.png)
 
@@ -49,8 +48,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Basic Flow | 1. Quản trị nhập tên, địa chỉ và liên hệ chi nhánh mới.<br>2. Hệ thống kiểm tra quyền và tính hợp lệ của dữ liệu.<br>3. Hệ thống lưu chi nhánh và trả mã định danh.<br>**Dữ liệu:** Thông tin chi nhánh, quyền truy cập của quản trị viên.<br> |
 | Alternative Flows | AF-008-01: Bước 1; điều kiện: quản trị sửa thông tin hoặc đổi trạng thái phục vụ. Quản trị chọn chi nhánh có sẵn; hệ thống kiểm tra quyền, dữ liệu và ảnh hưởng tới phiên/đơn trước khi lưu. Đóng/mở khi còn phiên hoặc đơn: cho phép gộp/chuyển bàn, đóng phiên chỉ khi đã thanh toán và bếp xong; không tự thay đổi lịch sử liên quan. |
 | Exception Flows | EF-008-01: Bước 2; điều kiện: tên rỗng/quá dài hoặc người thao tác không có quyền. Hệ thống không lưu và nêu lý do phù hợp với quyền được phép biết. |
-| Business Rules (BR) | BR-004, BR-005, BR-020 |
-| Non-Functional Req (NFR) | Không có |
+| Business Rules (BR) | BR-004, BR-005, BR-018 |
 
 ![UC-008 Hoạt động](../public/05-activities/02-restaurant-service/uc-008-manage-branches.png)
 
@@ -74,7 +72,6 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Alternative Flows | Không có |
 | Exception Flows | EF-009-01: Bước 2; điều kiện: danh mục không tồn tại hoặc giá trái quy tắc được duyệt. Hệ thống từ chối lưu, không tạo món không gắn danh mục hợp lệ. |
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
-| Non-Functional Req (NFR) | Không có |
 
 ![UC-009 Hoạt động](../public/05-activities/02-restaurant-service/uc-009-manage-menu.png)
 
@@ -98,7 +95,6 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Alternative Flows | AF-010-01: Bước 2; điều kiện: Thu ngân chỉ xem tình trạng bàn. Hệ thống kết thúc sau khi trả danh sách, không thay đổi dữ liệu. |
 | Exception Flows | EF-010-01: Bước 4; điều kiện: thay đổi làm mất liên kết phiên đang mở. Hệ thống từ chối hoặc yêu cầu xử lý phiên theo chính sách được duyệt; không xóa âm thầm phiên/đơn. Gộp/chuyển bàn được phép, đóng phiên chỉ khi đã thanh toán và bếp xong. |
 | Business Rules (BR) | BR-004, BR-006 |
-| Non-Functional Req (NFR) | Không có |
 
 ![UC-010 Hoạt động](../public/05-activities/02-restaurant-service/uc-010-manage-tables.png)
 
@@ -117,12 +113,11 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Brief Description | Thu ngân bắt đầu lượt phục vụ tại bàn bằng phiên gắn đúng bàn/chi nhánh, có kiểm tra xung đột. Tối đa một phiên hoạt động trên một bàn; **cho phép gộp/chuyển bàn trong phiên.** |
 | Trigger | Nhận khách tại bàn. |
 | Preconditions | Bàn thuộc chi nhánh đang phục vụ; Thu ngân có quyền. |
-| Postconditions (Success) | Có phiên mở liên kết bàn/chi nhánh, có thể dùng cho giỏ tại Order; không tự tạo thanh toán. |
+| Postconditions (Success) | Có phiên mở liên kết bàn/chi nhánh, có thể dùng cho đơn tại Order; không tự tạo thanh toán. |
 | Basic Flow | 1. Thu ngân chọn bàn và yêu cầu mở phiên.<br>2. Hệ thống kiểm tra chi nhánh, bàn và xung đột phiên.<br>3. Hệ thống tạo phiên mở và trả mã phiên.<br>**Dữ liệu:** Thông tin bàn, phiên phục vụ, quyền truy cập của Thu ngân.<br> |
 | Alternative Flows | AF-011-01: Bước 2; điều kiện: bàn đã có phiên phù hợp. Hệ thống cho xem hoặc tiếp tục phiên hiện tại nếu có quyền, không tự tạo phiên trùng. |
 | Exception Flows | EF-011-01: Bước 2; điều kiện: chi nhánh đóng hoặc yêu cầu mở đồng thời gây xung đột. Hệ thống từ chối thao tác xung đột và trả trạng thái hiện tại. |
 | Business Rules (BR) | BR-006 |
-| Non-Functional Req (NFR) | Không có |
 
 ![UC-011 Hoạt động](../public/05-activities/02-restaurant-service/uc-011-open-table-session.png)
 
@@ -145,8 +140,7 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Basic Flow | 1. Thu ngân yêu cầu đóng phiên.<br>2. Hệ thống lấy tình trạng đơn/công nợ qua giao diện được công bố của Order và Payment để kiểm tra điều kiện đóng được duyệt.<br>3. Hệ thống đóng phiên, cập nhật tình trạng bàn và trả kết quả.<br>**Dữ liệu:** Thông tin phiên, đơn hàng, công nợ.<br> |
 | Alternative Flows | Không có |
 | Exception Flows | EF-012-01: Bước 2; điều kiện: chưa tất toán hoặc không lấy được trạng thái đáng tin cậy. Hệ thống chưa đóng phiên, chỉ rõ khoản/đơn cần xử lý hoặc yêu cầu thử lại; không coi việc chờ quá hạn hay chưa rõ kết quả thanh toán là đã tất toán. |
-| Business Rules (BR) | BR-006, BR-020 |
-| Non-Functional Req (NFR) | Không có |
+| Business Rules (BR) | BR-006, BR-018 |
 
 ![UC-012 Hoạt động](../public/05-activities/02-restaurant-service/uc-012-close-table-session.png)
 

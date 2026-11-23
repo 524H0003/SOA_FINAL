@@ -101,7 +101,7 @@ package "Promotion Service" {
       +findByCustomerId()
       +countByCampaignId()
     }
-    class CartClient {
+    class OrderClient {
       +getQuote()
       +recalculateQuote()
     }

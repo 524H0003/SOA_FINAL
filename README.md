@@ -2,7 +2,7 @@
 
 Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
 
-> Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Năm service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
+> Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Sáu service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
 
 ---
 
@@ -30,7 +30,7 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![User Auth Domain](docs/public/07-architecture/domain/user-service.png)
 ![Restaurant Domain](docs/public/07-architecture/domain/restaurant-service.png)
-![Cart Domain](docs/public/07-architecture/domain/cart-service.png)
+![Order Domain](docs/public/07-architecture/domain/order-service.png)
 ![Inventory Domain](docs/public/07-architecture/domain/inventory-service.png)
 ![Payment Domain](docs/public/07-architecture/domain/payment-service.png)
 ![Promotion Domain](docs/public/07-architecture/domain/promotion-service.png)
@@ -42,7 +42,7 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![User Auth Layered](docs/public/07-architecture/layered/user-service.png)
 ![Restaurant Layered](docs/public/07-architecture/layered/restaurant-service.png)
-![Cart Layered](docs/public/07-architecture/layered/cart-service.png)
+![Order Layered](docs/public/07-architecture/layered/order-service.png)
 ![Inventory Layered](docs/public/07-architecture/layered/inventory-service.png)
 ![Payment Layered](docs/public/07-architecture/layered/payment-service.png)
 ![Promotion Layered](docs/public/07-architecture/layered/promotion-service.png)
@@ -57,7 +57,7 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![Restaurant ERD](docs/public/07-architecture/erd/restaurant-service-erd.png)
 
-![Order/Cart ERD](docs/public/07-architecture/erd/cart-service-erd.png)
+![Order ERD](docs/public/07-architecture/erd/order-service-erd.png)
 
 ![Inventory ERD](docs/public/07-architecture/erd/inventory-service-erd.png)
 
@@ -75,7 +75,7 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![Inventory service](docs/public/04-use-cases/04-inventory-service.png)
 
-![Cart service](docs/public/04-use-cases/05-cart-service.png)
+![Order service](docs/public/04-use-cases/05-order-service.png)
 
 ![Payment service](docs/public/04-use-cases/06-payment-service.png)
 

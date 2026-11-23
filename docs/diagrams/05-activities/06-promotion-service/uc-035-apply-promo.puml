@@ -1,5 +1,5 @@
-@startuml uc_036_apply_promo
-title Activity - UC-036: Áp dụng mã khuyến mãi
+@startuml uc_035_apply_promo
+title Activity - UC-035: Áp dụng mã khuyến mãi
 
 |Khách hàng / Thu ngân|
 start

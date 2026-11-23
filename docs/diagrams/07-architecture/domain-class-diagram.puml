@@ -108,31 +108,10 @@ package "Restaurant Service" {
 }
 
 package "Order Service" {
-  class Cart {
+  class Order {
     +id: UUID
     +user_id: UUID
     +session_id: UUID
-    +branch_id: UUID
-    +status: String
-    +created_at: DateTime
-    +updated_at: DateTime
-  }
-  
-  class CartItem {
-    +id: UUID
-    +cart_id: UUID
-    +menu_item_id: UUID
-    +quantity: Integer
-    +unit_price: Decimal
-    +note: String
-    +created_at: DateTime
-    +updated_at: DateTime
-  }
-  
-  class Order {
-    +id: UUID
-    +cart_id: UUID
-    +user_id: UUID
     +branch_id: UUID
     +status: String
     +total_amount: Decimal
@@ -140,7 +119,7 @@ package "Order Service" {
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class OrderItem {
     +id: UUID
     +order_id: UUID
@@ -148,8 +127,10 @@ package "Order Service" {
     +quantity: Integer
     +unit_price: Decimal
     +note: String
+    +created_at: DateTime
+    +updated_at: DateTime
   }
-  
+
   class Quote {
     +id: UUID
     +order_id: UUID
@@ -162,10 +143,7 @@ package "Order Service" {
     +status: String
     +created_at: DateTime
   }
-  
-  Cart "1" -- "*" CartItem
-  Cart "1" -- "0..1" Order
-  Order "1" -- "*" OrderItem
+
   Order "1" -- "0..1" Quote
 }
 
@@ -277,17 +255,7 @@ package "Payment Service" {
     +verified_by: String
   }
   
-  class Refund {
-    +id: UUID
-    +payment_attempt_id: UUID
-    +amount: Decimal
-    +reason: String
-    +status: String
-    +processed_at: DateTime
-  }
-  
   PaymentAttempt "1" -- "0..1" PaymentResult
-  PaymentAttempt "1" -- "*" Refund
 }
 
 package "Promotion Service" {
@@ -302,17 +270,15 @@ package "Promotion Service" {
     +starts_at: DateTime
     +ends_at: DateTime
     +usage_limit: Integer
-    +per_customer_limit: Integer
     +is_active: Boolean
     +version: Integer
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class VoucherHold {
     +id: UUID
     +campaign_id: UUID
-    +order_id: UUID
     +quote_version: Integer
     +hold_type: String
     +status: String

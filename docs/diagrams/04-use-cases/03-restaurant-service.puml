@@ -4,7 +4,7 @@ title Use Case - Restaurant Service
 actor "Khách hàng" as Customer
 actor "Thu ngân" as Staff
 actor "Quản trị IT" as IT
-actor "Order Service\n(REST/gRPC)" as Cart
+actor "Order Service\n(REST/gRPC)" as Order
 
 rectangle "Restaurant Service" {
   usecase "Xem thực đơn và giá món" as BrowseMenu
@@ -27,7 +27,7 @@ Staff --> CloseSession
 IT --> ManageBranches
 IT --> ManageMenu
 IT --> UpdateAvailability
-Cart --> LookupMenu
+Order --> LookupMenu
 OpenSession ..> CheckTableSession : <<include>>
 CloseSession ..> CheckTableSession : <<include>>
 LookupMenu ..> CheckAvailability : <<include>>

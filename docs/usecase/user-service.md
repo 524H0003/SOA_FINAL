@@ -6,7 +6,7 @@
 
 ![Vòng đời tài khoản người dùng](../public/07-architecture/state-machines/user-state.png)
 
-Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng.**
+Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng.**
 
 ## UC-001: Đăng ký tài khoản
 
@@ -26,7 +26,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Alternative Flows | AF-001-01: Bước 1; điều kiện: khách gửi danh sách địa chỉ. Hệ thống từ chối lưu địa chỉ khi đăng ký; thông báo địa chỉ không được tiếp nhận tại UC-001, việc tạo tài khoản tiếp tục. |
 | Exception Flows | EF-001-01: Bước 2; điều kiện: email hoặc số điện thoại đã đăng ký. Hệ thống từ chối đăng ký và không tạo thêm tài khoản trùng.<br>EF-001-02: Bước 2; điều kiện: email sai định dạng hoặc mật khẩu không hợp lệ. Hệ thống chỉ rõ trường cần sửa, không tạo tài khoản và áp dụng nhất quán quy tắc kiểm tra; email chuẩn hóa lowercase, SĐT chuẩn hóa vùng VN (BR-001). |
 | Business Rules (BR) | BR-001, BR-002 |
-| Non-Functional Req (NFR) |  |
 
 ![UC-001 Hoạt động](../public/05-activities/01-user-service/uc-001-register.png)
 
@@ -50,7 +49,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Alternative Flows | AF-002-01: Bước 1; điều kiện: người dùng dùng số điện thoại thay email. Hệ thống xác định tài khoản theo số điện thoại và tiếp tục bước 2.<br>AF-002-02: Bước 1; điều kiện: người dùng cung cấp cả email và số điện thoại. Hệ thống ưu tiên email nếu cả hai khớp cùng tài khoản; nếu chỉ khớp một, dùng định danh khớp đó; không tự xác thực nhầm chủ thể. |
 | Exception Flows | EF-002-01: Bước 2; điều kiện: không tìm thấy tài khoản hoặc mật khẩu sai. Hệ thống trả thông báo xác thực thất bại chung, không phân biệt hai nguyên nhân và không cấp phiên mới. |
 | Business Rules (BR) | BR-002, BR-003 |
-| Non-Functional Req (NFR) |  |
 
 ![UC-002 Hoạt động](../public/05-activities/01-user-service/uc-002-login.png)
 
@@ -74,7 +72,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Alternative Flows | AF-003-01: Bước 2; điều kiện: phiên đã hết hạn hoặc không còn dấu vết phiên. Hệ thống xóa dấu vết còn lại trên thiết bị và trả kết quả kết thúc phiên, không tác động đến phiên khác; đăng xuất lặp không gây thêm tác động. |
 | Exception Flows | EF-003-01: Bước 2; điều kiện: không thể ghi nhận việc thu hồi. Hệ thống thông báo chưa bảo đảm phiên đã bị vô hiệu hóa, không tuyên bố thu hồi thành công; thử lại theo cơ chế idempotency. |
 | Business Rules (BR) | BR-003 |
-| Non-Functional Req (NFR) |  |
 
 ![UC-003 Hoạt động](../public/05-activities/01-user-service/uc-003-logout.png)
 
@@ -98,7 +95,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Alternative Flows | AF-004-01: Bước 2; điều kiện: người dùng chỉ xem hồ sơ. Hệ thống kết thúc sau khi trả hồ sơ, không thay đổi dữ liệu. |
 | Exception Flows | EF-004-01: Bước 2; điều kiện: thiếu thông tin xác thực, thông tin xác thực sai/hết hạn hoặc không xác định được chủ thể. Hệ thống từ chối truy cập và không trả hồ sơ.<br>EF-004-02: Bước 2; điều kiện: tài khoản gắn với phiên không còn tồn tại. Hệ thống thông báo không thể cung cấp hồ sơ tương ứng, không trả dữ liệu của tài khoản khác.<br>EF-004-03: Bước 4; điều kiện: thay đổi gây trùng định danh hoặc yêu cầu sửa quyền qua hồ sơ. Hệ thống từ chối thay đổi; cho phép đổi email/SĐT với kiểm tra trùng lặp và chuẩn hóa (BR-001). |
 | Business Rules (BR) | BR-001, BR-004 |
-| Non-Functional Req (NFR) |  |
 
 ![UC-004 Hoạt động](../public/05-activities/01-user-service/uc-004-profile.png)
 
@@ -122,7 +118,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Alternative Flows | AF-005-01: Bước 1; điều kiện: quản trị cần điều chỉnh hoặc khóa tài khoản hiện có. Quản trị tra cứu và chọn tài khoản; hệ thống kiểm tra quyền, dữ liệu thay đổi và điều kiện khóa, lưu thay đổi cùng dấu vết người thao tác. Khóa tài khoản thu hồi phiên hiện có; lưu vĩnh viễn, không ẩn danh, soft delete. |
 | Exception Flows | EF-005-01: Bước 2; điều kiện: người thao tác không đủ quyền. Hệ thống từ chối, không tạo hoặc sửa tài khoản.<br>EF-005-02: Bước 2; điều kiện: email hoặc số điện thoại bị trùng. Hệ thống thông báo định danh không hợp lệ cho thao tác và không tạo bản ghi thứ hai; email chuẩn hóa lowercase, SĐT chuẩn hóa vùng VN (BR-001). |
 | Business Rules (BR) | BR-001, BR-002, BR-004 |
-| Non-Functional Req (NFR) |  |
 
 ![UC-005 Hoạt động](../public/05-activities/01-user-service/uc-005-admin-users.png)
 
@@ -146,7 +141,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Alternative Flows | AF-006-01: Bước 1; điều kiện: quản trị thu hồi quyền. Hệ thống giảm bộ quyền, kiểm tra thẩm quyền và ghi lịch sử như bước 2–3; áp dụng hiệu lực lên phiên hiện có ngay lập tức và thông báo theo bước 4, không chỉ ẩn chức năng trên giao diện. |
 | Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc cấp quyền ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên quyền. |
 | Business Rules (BR) | BR-004 |
-| Non-Functional Req (NFR) |  |
 
 ![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-manage-roles.png)
 

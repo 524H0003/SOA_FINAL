@@ -2,36 +2,11 @@
 
 title ERD - Order Service Database
 
-entity "carts" as carts {
+entity "orders" as orders {
   * id : UUID <<PK>>
   --
   user_id : UUID
   session_id : UUID
-  branch_id : UUID
-  status : VARCHAR(20)
-  is_deleted : BOOLEAN
-  created_at : TIMESTAMP
-  updated_at : TIMESTAMP
-}
-
-entity "cart_items" as cart_items {
-  * id : UUID <<PK>>
-  --
-  cart_id : UUID <<FK>>
-  menu_item_id : UUID
-  quantity : INTEGER
-  unit_price : DECIMAL(12,2)
-  note : TEXT
-  is_deleted : BOOLEAN
-  created_at : TIMESTAMP
-  updated_at : TIMESTAMP
-}
-
-entity "orders" as orders {
-  * id : UUID <<PK>>
-  --
-  cart_id : UUID <<FK, UK>>
-  user_id : UUID
   branch_id : UUID
   status : VARCHAR(20)
   total_amount : DECIMAL(12,2)
@@ -67,8 +42,6 @@ entity "quotes" as quotes {
   created_at : TIMESTAMP
 }
 
-carts ||--o{ cart_items : "contains"
-carts ||--o| orders : "converts to"
 orders ||--o{ order_items : "contains"
 orders ||--o| quotes : "has quote"
 

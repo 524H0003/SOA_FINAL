@@ -26,17 +26,7 @@ package "Payment Service" {
     +verified_by: String
   }
 
-  class Refund {
-    +id: UUID
-    +payment_attempt_id: UUID
-    +amount: Decimal
-    +reason: String
-    +status: String
-    +processed_at: DateTime
-  }
-
   PaymentAttempt "1" -- "0..1" PaymentResult
-  PaymentAttempt "1" -- "*" Refund
 }
 
 @enduml

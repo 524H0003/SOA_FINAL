@@ -4,7 +4,7 @@ title UC-018: Quy trình quản lý đơn hàng - Sequence Diagram
 
 actor "Quản lý đơn hàng" as KitchenStaff
 participant "API Gateway" as Gateway
-participant "Order Service" as CartService
+participant "Order Service" as OrderService
 participant "Order Repository" as OrderRepo
 participant "Kitchen Display" as KitchenDisplay
 participant "Inventory Service" as InventoryService
@@ -12,39 +12,37 @@ participant "Email Service" as EmailService
 
 group Xem đơn cần chế biến
   KitchenStaff -> Gateway: GET /kitchen/orders?branch_id={branchId}&status=PAID
-  Gateway -> CartService: getKitchenOrders(branchId)
-  activate CartService
-  CartService -> OrderRepo: findPaidOrdersByBranch(branchId)
-  OrderRepo --> CartService: orders
-  CartService --> Gateway: 200 OK\n{orders with items}
+  Gateway -> OrderService: getKitchenOrders(branchId)
+  activate OrderService
+  OrderService -> OrderRepo: findPaidOrdersByBranch(branchId)
+  OrderRepo --> OrderService: orders
+  OrderService --> Gateway: 200 OK\n{orders with items}
   Gateway --> KitchenStaff: 200 OK
-  deactivate CartService
+  deactivate OrderService
 end
 
 group Cập nhật tiến độ món
   KitchenStaff -> Gateway: PATCH /kitchen/orders/{orderId}/items/{itemId}\nAuthorization: Bearer <kitchen_token>\n{status: PREPARING|READY|SERVED}
-  Gateway -> CartService: updateItemStatus(orderId, itemId, status)
-  activate CartService
-  CartService -> OrderRepo: findById(orderId)
+  Gateway -> OrderService: updateItemStatus(orderId, itemId, status)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
   alt Order not found
-    CartService --> Gateway: 404 Not Found
+    OrderService --> Gateway: 404 Not Found
     Gateway --> KitchenStaff: 404 Not Found
   else Order found
-    CartService -> OrderRepo: updateItemStatus(orderId, itemId, status)
-    OrderRepo --> CartService: updated
-    
+    OrderService -> OrderRepo: updateItemStatus(orderId, itemId, status)
+    OrderRepo --> OrderService: updated
+
     alt All items READY
-      CartService -> OrderRepo: updateOrderStatus(orderId, READY_TO_SERVE)
-      CartService -> EmailService: sendTemplatedEmail(ORDER_READY, orderId)
-      EmailService --> CartService: queued
+      OrderService -> OrderRepo: updateOrderStatus(orderId, READY_TO_SERVE)
+      OrderService -> EmailService: sendTemplatedEmail(ORDER_READY, orderId)
+      EmailService --> OrderService: queued
     end
-    
-    CartService --> Gateway: 200 OK\n{order, itemStatus}
+
+    OrderService --> Gateway: 200 OK\n{order, itemStatus}
     Gateway --> KitchenStaff: 200 OK
   end
-  deactivate CartService
-end
-
+  deactivate OrderService
 group Theo dõi nguyên liệu (tự động)
   participant "Message Broker" as Broker
   

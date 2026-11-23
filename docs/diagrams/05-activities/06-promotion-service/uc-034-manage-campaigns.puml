@@ -1,5 +1,5 @@
-@startuml uc_035_manage_campaigns
-title Activity - UC-035: Quản lý chiến dịch và voucher
+@startuml uc_034_manage_campaigns
+title Activity - UC-034: Quản lý chiến dịch và voucher
 
 |Quản trị marketing|
 start
@@ -20,7 +20,7 @@ if (Có quyền?) then (Có)
   fork again
     :Kích hoạt / tạm dừng / kết thúc chiến dịch;
   fork again
-    :Xem báo cáo sử dụng (UC-038);
+    :Xem báo cáo sử dụng (UC-037);
   end fork
   :Trả kết quả;
 else (Không)

@@ -7,7 +7,6 @@ participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
-participant "Refund Repository" as RefundRepo
 
 group Xem lịch sử thanh toán của đơn hàng
   User -> Gateway: GET /orders/{orderId}/payments
@@ -17,9 +16,7 @@ group Xem lịch sử thanh toán của đơn hàng
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
   ResultRepo --> PaymentService: results
-  PaymentService -> RefundRepo: findByOrderId(orderId)
-  RefundRepo --> PaymentService: refunds
-  PaymentService --> Gateway: 200 OK\n{attempts, results, refunds}
+  PaymentService --> Gateway: 200 OK\n{attempts, results}
   Gateway --> User: 200 OK
   deactivate PaymentService
 end
@@ -32,9 +29,7 @@ group Xem lịch sử thanh toán của khách hàng
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
   ResultRepo --> PaymentService: results
-  PaymentService -> RefundRepo: findByCustomerId(customerId, filters)
-  RefundRepo --> PaymentService: refunds
-  PaymentService --> Gateway: 200 OK\n{attempts, results, refunds, pagination}
+  PaymentService --> Gateway: 200 OK\n{attempts, results, pagination}
   Gateway --> User: 200 OK
   deactivate PaymentService
 end
@@ -47,9 +42,7 @@ group Xuất báo cáo thanh toán
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByDateRange(fromDate, toDate)
   ResultRepo --> PaymentService: results
-  PaymentService -> RefundRepo: findByDateRange(fromDate, toDate)
-  RefundRepo --> PaymentService: refunds
-  PaymentService -> PaymentService: aggregateReport(attempts, results, refunds, groupBy)
+  PaymentService -> PaymentService: aggregateReport(attempts, results, groupBy)
   PaymentService --> Gateway: 200 OK\n{reportUrl, expiresAt}
   Gateway --> User: 200 OK
   deactivate PaymentService
