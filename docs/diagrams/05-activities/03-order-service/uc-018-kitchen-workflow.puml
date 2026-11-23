@@ -1,0 +1,30 @@
+@startuml uc_018_kitchen_workflow
+title Activity - UC-018: Xử lý đơn hàng trong bếp
+
+|Quản lý đơn hàng|
+start
+:Xem danh sách đơn cần chế biến (lọc theo chi nhánh, trạng thái);
+
+|Order Service|
+:Đọc đơn có trạng thái CONFIRMED / PREPARING từ database riêng;
+:Trả danh sách đơn, món, số lượng, ghi chú;
+
+|Quản lý đơn hàng|
+:Chọn đơn, cập nhật trạng thái món;
+fork
+  :Bắt đầu chế biến (PREPARING);
+fork again
+  :Hoàn thành món (READY);
+fork again
+  :Trả món / Hủy món (kèm lý do);
+end fork
+
+|Order Service|
+:Nhận cập nhật trạng thái món;
+:Cập nhật trạng thái đơn tổng thể;
+:Trả xác nhận;
+
+|Quản lý đơn hàng|
+:Tiếp tục xử lý đơn khác;
+stop
+@enduml

@@ -1,7 +1,7 @@
 @startuml uc_024_stocktake
 title Activity - UC-024: Kiểm kê tồn kho
 
-|Quản lý kho / Nhân viên kho|
+|Quản lý|
 start
 :Tạo phiên kiểm kê (kho, khu vực, người kiểm, loại: đầy đủ/chu kỳ);
 
@@ -23,7 +23,7 @@ start
   :Kiểm tra ngưỡng tồn, ghi outbox LowStockDetected nếu cần;
   :Trả kết quả kiểm kê và chênh lệch;
 
-|Quản lý kho / Nhân viên kho|
+|Quản lý|
 :Xem biên bản, phê duyệt hoặc yêu cầu kiểm lại;
 stop
 @enduml

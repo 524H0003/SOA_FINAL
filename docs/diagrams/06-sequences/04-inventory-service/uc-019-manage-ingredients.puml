@@ -2,7 +2,7 @@
 
 title UC-019: Quản lý danh mục nguyên liệu - Sequence Diagram
 
-actor "Quản lý kho" as WarehouseManager
+actor "Quản lý" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Ingredient Repository" as IngredientRepo

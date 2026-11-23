@@ -1,0 +1,75 @@
+@startuml order-service-erd
+
+title ERD - Order Service Database
+
+entity "carts" as carts {
+  * id : UUID <<PK>>
+  --
+  user_id : UUID
+  session_id : UUID
+  branch_id : UUID
+  status : VARCHAR(20)
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "cart_items" as cart_items {
+  * id : UUID <<PK>>
+  --
+  cart_id : UUID <<FK>>
+  menu_item_id : UUID
+  quantity : INTEGER
+  unit_price : DECIMAL(12,2)
+  note : TEXT
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "orders" as orders {
+  * id : UUID <<PK>>
+  --
+  cart_id : UUID <<FK, UK>>
+  user_id : UUID
+  branch_id : UUID
+  status : VARCHAR(20)
+  total_amount : DECIMAL(12,2)
+  quote_version : INTEGER
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "order_items" as order_items {
+  * id : UUID <<PK>>
+  --
+  order_id : UUID <<FK>>
+  menu_item_id : UUID
+  quantity : INTEGER
+  unit_price : DECIMAL(12,2)
+  note : TEXT
+  is_deleted : BOOLEAN
+}
+
+entity "quotes" as quotes {
+  * id : UUID <<PK>>
+  --
+  order_id : UUID <<FK>>
+  version : INTEGER
+  subtotal : DECIMAL(12,2)
+  discount_amount : DECIMAL(12,2)
+  total_amount : DECIMAL(12,2)
+  hold_references : JSON
+  expires_at : TIMESTAMP
+  status : VARCHAR(20)
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+carts ||--o{ cart_items : "contains"
+carts ||--o| orders : "converts to"
+orders ||--o{ order_items : "contains"
+orders ||--o| quotes : "has quote"
+
+@enduml

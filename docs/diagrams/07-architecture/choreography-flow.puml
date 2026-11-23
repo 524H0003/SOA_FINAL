@@ -1,7 +1,6 @@
 @startuml choreography-flow
 title Microservices Choreography Flow (Event-Driven)
 
-participant "Cart Service" as Cart
 participant "Message Broker" as Broker
 participant "Order Service" as Order
 participant "Inventory Service" as Inventory
@@ -9,7 +8,7 @@ participant "Payment Service" as Payment
 participant "Promotion Service" as Promo
 
 == Giai đoạn: Khởi tạo đơn hàng ==
-Cart -> Broker : Publish: OrderCreated
+Order -> Broker : Publish: OrderCreated
 Broker -> Order : Listen: OrderCreated (Create PENDING)
 Broker -> Inventory : Listen: OrderCreated (Reserve Stock)
 Broker -> Promo : Listen: OrderCreated (Reserve Voucher)

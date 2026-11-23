@@ -1,7 +1,7 @@
 @startuml uc_019_manage_ingredients
 title Activity - UC-019: Quản lý danh mục nguyên liệu
 
-|Quản lý kho|
+|Quản lý|
 start
 :Gửi yêu cầu quản lý nguyên liệu kèm phiên;
 
@@ -21,12 +21,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý kho|
+  |Quản lý|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý kho|
+|Quản lý|
 :Nhận kết quả;
 stop
 @enduml

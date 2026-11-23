@@ -3,8 +3,8 @@
 left to right direction
 
 actor "Khách hàng" as Customer
-actor "Nhân viên Phục vụ / Thu ngân" as Staff
-actor "Quản lý kho" as InvManager
+actor "Thu ngân" as Staff
+actor "Quản lý" as InvManager
 actor "Nhân viên Marketing" as MktStaff
 actor "Quản trị IT" as Admin
 
@@ -25,7 +25,7 @@ rectangle "Inventory Service" {
     usecase "Nhận cảnh báo hết hàng" as UC_LowStockAlert
 }
 
-rectangle "Cart Service" {
+rectangle "Order Service" {
     usecase "Thêm món vào giỏ hàng" as UC_AddToCart
     usecase "Tạo đơn hàng" as UC_CreateOrder
 }

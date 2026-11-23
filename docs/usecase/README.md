@@ -10,7 +10,7 @@ Mỗi bảng có đúng 15 trường theo thứ tự bắt buộc. Các trườn
 | --- | --- | --- | --- |
 | User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng ký, đăng nhập, đăng xuất, quản lý hồ sơ, quản trị tài khoản và phân quyền. |
 | Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012 | Xem nhà hàng và thực đơn. Quản lý chi nhánh, thực đơn, bàn và phiên phục vụ. |
-| Cart | [cart-service.md](cart-service.md) | UC-013–UC-018 | Chuẩn bị giỏ, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý công việc bếp. |
+| Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị giỏ, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý đơn hàng trong bếp. |
 | Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028 | Quản lý nguyên liệu, kho, định mức, nhập xuất, kiểm kê, giữ chỗ và tiêu thụ tồn. |
 | Payment | [payment-service.md](payment-service.md) | UC-029–UC-034 | Thanh toán đơn, xử lý trực tuyến và tiền mặt, xác nhận kết quả, tra cứu giao dịch và hoàn tiền. |
 | Promotion | [promotion-service.md](promotion-service.md) | UC-035–UC-038 | Quản lý chiến dịch, áp mã, giữ và chốt lượt ưu đãi, báo cáo sử dụng. |
@@ -39,7 +39,7 @@ Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không d
 
 ![Miền User Auth](../public/07-architecture/domain/user-service.png)
 ![Miền Restaurant](../public/07-architecture/domain/restaurant-service.png)
-![Miền Cart](../public/07-architecture/domain/cart-service.png)
+![Miền Order](../public/07-architecture/domain/order-service.png)
 ![Miền Inventory](../public/07-architecture/domain/inventory-service.png)
 ![Miền Payment](../public/07-architecture/domain/payment-service.png)
 ![Miền Promotion](../public/07-architecture/domain/promotion-service.png)
@@ -53,7 +53,7 @@ Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không d
 
 ![User Auth phân tầng](../public/07-architecture/layered/user-service.png)
 ![Restaurant phân tầng](../public/07-architecture/layered/restaurant-service.png)
-![Cart phân tầng](../public/07-architecture/layered/cart-service.png)
+![Order phân tầng](../public/07-architecture/layered/order-service.png)
 ![Inventory phân tầng](../public/07-architecture/layered/inventory-service.png)
 ![Payment phân tầng](../public/07-architecture/layered/payment-service.png)
 ![Promotion phân tầng](../public/07-architecture/layered/promotion-service.png)
@@ -65,7 +65,7 @@ Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không d
 
 ![ERD Restaurant](../public/07-architecture/erd/restaurant-service-erd.png)
 
-![ERD Order/Cart](../public/07-architecture/erd/cart-service-erd.png)
+![ERD Order](../public/07-architecture/erd/order-service-erd.png)
 
 ![ERD Inventory](../public/07-architecture/erd/inventory-service-erd.png)
 

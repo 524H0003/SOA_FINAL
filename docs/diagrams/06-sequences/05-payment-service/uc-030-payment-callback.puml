@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
-participant "Cart Service" as CartService
+participant "Order Service" as CartService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 participant "Email Service" as EmailService

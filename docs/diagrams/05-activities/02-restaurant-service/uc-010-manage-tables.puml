@@ -1,7 +1,7 @@
 @startuml uc_010_manage_tables
 title Activity - UC-010: Quản lý bàn
 
-|Quản lý nhà hàng / Nhân viên phục vụ|
+|Quản lý / Thu ngân|
 start
 :Gửi yêu cầu quản lý bàn kèm phiên;
 
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý nhà hàng / Nhân viên phục vụ|
+  |Quản lý / Thu ngân|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý nhà hàng / Nhân viên phục vụ|
+|Quản lý / Thu ngân|
 :Nhận kết quả;
 stop
 @enduml

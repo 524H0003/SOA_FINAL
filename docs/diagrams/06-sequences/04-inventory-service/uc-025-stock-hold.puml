@@ -2,14 +2,14 @@
 
 title UC-025: Đặt trước nguyên liệu (Stock Hold) - Sequence Diagram
 
-actor "Cart Service" as CartService
+actor "Order Service" as CartService
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Stock Repository" as StockRepo
 participant "StockHold Repository" as HoldRepo
 participant "Email Service" as EmailService
 
-group Tạo hold (từ Cart Service khi tạo Quote)
+group Tạo hold (từ Order Service khi tạo Quote)
   CartService -> Gateway: POST /stock/holds\nAuthorization: Bearer <service_token>\n{order_id, items: [{ingredient_id, warehouse_id, qty}], ttl_minutes}
   Gateway -> InventoryService: createHolds(cmd)
   activate InventoryService

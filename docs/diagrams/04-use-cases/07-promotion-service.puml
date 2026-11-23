@@ -2,7 +2,7 @@
 title Use Case - Promotion Service
 
 actor "Nhân viên marketing" as Marketing
-actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Order Service\n(REST/gRPC)" as Cart
 actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
 
 rectangle "Promotion Service" {

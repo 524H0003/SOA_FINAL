@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
-participant "Cart Service" as CartService
+participant "Order Service" as CartService
 
 Staff -> Gateway: POST /tables/{tableId}/open-session\nAuthorization: Bearer <staff_token>\n{branch_id}
 Gateway -> RestaurantService: openTableSession(tableId, branchId, staffId)

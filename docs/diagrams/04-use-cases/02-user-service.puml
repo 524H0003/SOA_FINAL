@@ -2,8 +2,8 @@
 title Use Case - User Service
 
 actor "Khách hàng" as Customer
-actor "Phục vụ / Thu ngân" as Staff
-actor "Quản lý kho" as InventoryManager
+actor "Thu ngân" as Staff
+actor "Quản lý" as InventoryManager
 actor "Nhân viên marketing" as Marketing
 actor "Quản trị IT" as IT
 

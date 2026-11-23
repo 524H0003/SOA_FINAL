@@ -2,16 +2,16 @@
 title Use Case - Payment Service
 
 actor "Khách hàng" as Customer
-actor "Phục vụ / Thu ngân" as Staff
-actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Thu ngân" as Staff
+actor "Order Service\n(REST/gRPC)" as Cart
 actor "Cổng thanh toán" as Gateway
 actor "Message Broker" as Broker
 
 rectangle "Payment Service" {
   usecase "Thanh toán đơn hàng" as Pay
   usecase "Áp dụng khuyến mãi khi thanh toán" as ApplyPromotion
-  usecase "Yêu cầu Cart áp mã qua API" as RequestPromotion
-  usecase "Xác minh đơn và số tiền qua Cart API" as VerifyOrder
+  usecase "Yêu cầu Order áp mã qua API" as RequestPromotion
+  usecase "Xác minh đơn và số tiền qua Order API" as VerifyOrder
   usecase "Xử lý giao dịch và xác nhận kết quả" as ProcessPayment
   usecase "Thanh toán trực tuyến" as OnlinePayment
   usecase "Ghi nhận thanh toán tiền mặt" as CashPayment

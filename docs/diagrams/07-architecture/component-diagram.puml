@@ -15,7 +15,7 @@ package "API Gateway" {
 package "Core Services" {
   [User Auth Service] as UserAuth
   [Restaurant Service] as Restaurant
-  [Cart Service] as Cart
+  [Order Service] as Cart
   [Inventory Service] as Inventory
   [Payment Service] as Payment
   [Promotion Service] as Promotion
@@ -25,7 +25,7 @@ package "Core Services" {
 package "Data Layer" {
   database "User Auth DB" as UserAuthDB
   database "Restaurant DB" as RestaurantDB
-  database "Cart DB" as CartDB
+  database "Order DB" as CartDB
   database "Inventory DB" as InventoryDB
   database "Payment DB" as PaymentDB
   database "Promotion DB" as PromotionDB

@@ -59,7 +59,7 @@ endif
   :Không hoàn lượt voucher (hoàn tiền không phục hồi voucher);
   :Ack sự kiện;
 
-|Cart Service|
+|Order Service|
 :Nhận RefundSucceeded:
   :Cập nhật đơn REFUNDED (hoặc PARTIAL_REFUNDED);
   :Ack sự kiện;

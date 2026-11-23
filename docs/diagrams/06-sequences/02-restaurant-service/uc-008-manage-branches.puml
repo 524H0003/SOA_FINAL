@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
 participant "Branch Repository" as BranchRepo
-participant "Cart Service" as CartService
+participant "Order Service" as CartService
 participant "Email Service" as EmailService
 
 group Tạo chi nhánh

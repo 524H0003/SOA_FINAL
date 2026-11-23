@@ -2,7 +2,7 @@
 
 title UC-028: Đặt hàng nhà cung cấp - Sequence Diagram
 
-actor "Quản lý kho" as WarehouseManager
+actor "Quản lý" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "PurchaseOrder Repository" as PORepo

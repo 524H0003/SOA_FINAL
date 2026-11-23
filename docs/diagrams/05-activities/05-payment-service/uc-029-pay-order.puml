@@ -12,7 +12,7 @@ if (Đã có?) then (Có)
   :Trả giao dịch hiện có, không thu tiền lại;
   stop
 else (Chưa)
-  :Gọi Cart Service lấy đơn đã khóa, tổng phải trả, quote version (UC-017);
+  :Gọi Order Service lấy đơn đã khóa, tổng phải trả, quote version (UC-017);
   if (Đơn PAYMENT_IN_PROGRESS, quote version khớp?) then (Có)
     :Tạo giao dịch PENDING trong database riêng;
   else (Không)

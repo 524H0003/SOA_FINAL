@@ -1,7 +1,7 @@
 @startuml uc_011_open_table_session
 title Activity - UC-011: Mở phiên phục vụ bàn
 
-|Nhân viên phục vụ|
+|Thu ngân|
 start
 :Chọn bàn trống và mở phiên phục vụ;
 
@@ -14,12 +14,12 @@ if (Bàn hợp lệ?) then (Có)
   :Trả session_id và thông tin phiên;
 else (Không)
   :Trả lỗi (bàn không trống, sai chi nhánh, v.v.);
-  |Nhân viên phục vụ|
+  |Thu ngân|
   :Nhận lỗi;
   stop
 endif
 
-|Nhân viên phục vụ|
+|Thu ngân|
 :Nhận session_id;
 :Bắt đầu nhận đơn cho bàn (UC-013);
 stop

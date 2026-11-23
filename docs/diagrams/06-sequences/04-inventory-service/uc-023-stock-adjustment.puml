@@ -2,7 +2,7 @@
 
 title UC-023: Điều chỉnh tồn kho thủ công - Sequence Diagram
 
-actor "Quản lý kho" as WarehouseManager
+actor "Quản lý" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Stock Repository" as StockRepo

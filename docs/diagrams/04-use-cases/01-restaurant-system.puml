@@ -2,8 +2,8 @@
 title Use Case - Hệ thống quản lý nhà hàng
 
 actor "Khách hàng\n(Customer)" as Customer
-actor "Phục vụ / Thu ngân\n(Staff)" as Staff
-actor "Quản lý kho\n(Inventory Manager)" as InventoryManager
+actor "Thu ngân\n(Staff)" as Staff
+actor "Quản lý\n(Inventory Manager)" as InventoryManager
 actor "Nhân viên marketing" as Marketing
 actor "Quản trị IT" as IT
 actor "Cổng thanh toán" as Gateway
@@ -35,7 +35,7 @@ rectangle "Inventory Service" {
   usecase "Đánh giá ngưỡng cảnh báo" as CheckThreshold
 }
 
-rectangle "Cart Service" {
+rectangle "Order Service" {
   usecase "Quản lý giỏ hàng khách / bàn" as ManageCart
   usecase "Thêm / Sửa / Xóa món" as EditCart
   usecase "Checkout và tạo đơn chờ thanh toán" as Checkout
@@ -55,7 +55,7 @@ rectangle "Promotion Service" {
 rectangle "Payment Service" {
   usecase "Thanh toán đơn hàng" as Pay
   usecase "Áp dụng khuyến mãi khi thanh toán" as ApplyPromotion
-  usecase "Xác minh đơn và số tiền qua Cart API" as VerifyOrder
+  usecase "Xác minh đơn và số tiền qua Order API" as VerifyOrder
   usecase "Xử lý giao dịch và xác nhận kết quả" as ProcessPayment
   usecase "Tra cứu giao dịch / Biên nhận" as PaymentHistory
   usecase "Hoàn tiền" as Refund

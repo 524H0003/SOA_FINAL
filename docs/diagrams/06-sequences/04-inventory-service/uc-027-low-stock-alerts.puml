@@ -2,7 +2,7 @@
 
 title UC-027: Cảnh báo tồn kho thấp - Sequence Diagram
 
-actor "Quản lý kho" as WarehouseManager
+actor "Quản lý" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Stock Repository" as StockRepo

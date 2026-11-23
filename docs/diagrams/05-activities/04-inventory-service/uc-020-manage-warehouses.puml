@@ -1,7 +1,7 @@
 @startuml uc_020_manage_warehouses
 title Activity - UC-020: Quản lý kho lưu trữ
 
-|Quản lý kho|
+|Quản lý|
 start
 :Gửi yêu cầu quản lý kho kèm phiên;
 
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý kho|
+  |Quản lý|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý kho|
+|Quản lý|
 :Nhận kết quả;
 stop
 @enduml

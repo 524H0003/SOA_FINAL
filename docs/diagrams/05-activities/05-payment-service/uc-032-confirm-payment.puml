@@ -32,7 +32,7 @@ end fork
   :Trong giao dịch database riêng: release hold voucher;
   :Ack sự kiện;
 
-|Cart Service|
+|Order Service|
 :Nhận PaymentSucceeded và StockDeducted (thứ tự bất kỳ):
   :Khử trùng eventId;
   :Lưu độc lập trạng thái payment và stock;

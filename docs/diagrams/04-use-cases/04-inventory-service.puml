@@ -1,8 +1,8 @@
 @startuml inventory_service_use_cases
 title Use Case - Inventory Service
 
-actor "Quản lý kho" as InventoryManager
-actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Quản lý" as InventoryManager
+actor "Order Service\n(REST/gRPC)" as Cart
 actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
 
 rectangle "Inventory Service" {

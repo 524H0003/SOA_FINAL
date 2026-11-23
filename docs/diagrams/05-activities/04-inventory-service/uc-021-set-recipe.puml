@@ -1,7 +1,7 @@
 @startuml uc_021_set_recipe
 title Activity - UC-021: Thiết lập định mức món
 
-|Quản lý kho / Quản lý nhà hàng|
+|Quản lý|
 start
 :Gửi yêu cầu thiết lập định mức món kèm phiên;
 
@@ -21,12 +21,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý kho / Quản lý nhà hàng|
+  |Quản lý|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý kho / Quản lý nhà hàng|
+|Quản lý|
 :Nhận kết quả;
 stop
 @enduml

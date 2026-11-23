@@ -1,7 +1,7 @@
 @startuml uc_037_hold_confirm_voucher
 title Activity - UC-037: Giữ và chốt lượt voucher
 
-|Cart Service|
+|Order Service|
 start
 fork
   :Trước thanh toán: Gọi API bảo đảm lượt (orderId, discountReservationId, quote_version);
@@ -40,7 +40,7 @@ else (Yêu cầu release)
   endif
 endif
 
-|Cart Service|
+|Order Service|
 :Nhận kết quả;
 if (Bảo đảm thành công?) then (Có)
   :Tiếp tục tạo thanh toán (UC-029);

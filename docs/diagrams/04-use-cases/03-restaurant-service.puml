@@ -2,9 +2,9 @@
 title Use Case - Restaurant Service
 
 actor "Khách hàng" as Customer
-actor "Phục vụ / Thu ngân" as Staff
+actor "Thu ngân" as Staff
 actor "Quản trị IT" as IT
-actor "Cart Service\n(REST/gRPC)" as Cart
+actor "Order Service\n(REST/gRPC)" as Cart
 
 rectangle "Restaurant Service" {
   usecase "Xem thực đơn và giá món" as BrowseMenu

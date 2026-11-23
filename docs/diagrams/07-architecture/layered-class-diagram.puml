@@ -276,9 +276,9 @@ package "Restaurant Service" {
     }
 }
 
-package "Cart Service" {
+package "Order Service" {
   package "API Layer" {
-    interface CartController {
+    interface OrderController {
       +getCart(cartId)
       +addItem(cartId, AddItemRequest)
       +updateItem(cartId, itemId, UpdateItemRequest)
@@ -292,7 +292,7 @@ package "Cart Service" {
   }
   
   package "Application Layer" {
-    class CartService {
+    class CartSessionService {
       +getOrCreateCart(userId, sessionId, branchId)
       +addItem(cartId, menuItemId, quantity)
       +updateItem(cartId, itemId, quantity)
@@ -383,7 +383,7 @@ package "Cart Service" {
   }
 
   package "Infrastructure Layer" {
-    interface CartRepository {
+    interface CartSessionRepository {
       +save()
       +findById()
       +findByUserId()

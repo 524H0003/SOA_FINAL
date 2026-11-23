@@ -4,13 +4,13 @@ title UC-036: Áp dụng voucher - Sequence Diagram
 
 actor "Khách hàng" as Customer
 participant "API Gateway" as Gateway
-participant "Cart Service" as CartService
+participant "Order Service" as CartService
 participant "Promotion Service" as PromotionService
 participant "Campaign Repository" as CampaignRepo
 participant "VoucherHold Repository" as VoucherHoldRepo
 participant "VoucherUsage Repository" as VoucherUsageRepo
 
-Customer -> Gateway: POST /carts/{cartId}/apply-voucher\nAuthorization: Bearer <token>\n{voucher_code}
+Customer -> Gateway: POST /api/v1/orders/{orderId}/apply-voucher\nAuthorization: Bearer <token>\n{voucher_code}
 Gateway -> CartService: applyVoucher(cartId, voucherCode)
 activate CartService
 

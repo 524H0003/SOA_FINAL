@@ -1,0 +1,69 @@
+@startuml uc-016-cancel-unpaid-order
+
+title UC-016: Hủy đơn chưa thanh toán - Sequence Diagram
+
+actor "Khách hàng / Thu ngân" as User
+participant "API Gateway" as Gateway
+participant "Order Service" as CartService
+participant "Order Repository" as OrderRepo
+participant "Quote Repository" as QuoteRepo
+participant "Payment Service" as PaymentService
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+
+User -> Gateway: DELETE /orders/{orderId}\nAuthorization: Bearer <token>
+Gateway -> CartService: cancelOrder(orderId)
+activate CartService
+
+CartService -> OrderRepo: findById(orderId)
+alt Order not found
+  CartService --> Gateway: 404 Not Found
+  Gateway --> User: 404 Not Found
+else Order found
+  CartService -> PaymentService: getPaymentStatus(orderId)
+  PaymentService --> CartService: paymentStatus
+  alt Payment succeeded or pending
+    CartService --> Gateway: 409 Conflict\n"Đơn đã thanh toán hoặc đang xử lý"
+    Gateway --> User: 409 Conflict
+  else No payment or failed
+    CartService -> QuoteRepo: findByOrderId(orderId)
+    QuoteRepo --> CartService: quote
+    
+    CartService -> QuoteRepo: invalidateQuote(quote.id)
+    QuoteRepo --> CartService: invalidated
+    
+    CartService -> InventoryService: releaseHolds(quote.holdReferences.stockHoldIds)
+    activate InventoryService
+    InventoryService -> InventoryService: releaseHolds()
+    alt Release failed
+      InventoryService --> CartService: releasePartial(failedHoldIds)
+      CartService -> CartService: scheduleCompensation(failedHoldIds)
+    else Release successful
+      InventoryService --> CartService: allReleased
+    end
+    deactivate InventoryService
+    
+    alt Voucher holds exist
+      CartService -> PromotionService: releaseVouchers(quote.holdReferences.voucherHoldIds)
+      activate PromotionService
+      PromotionService -> PromotionService: releaseHolds()
+      alt Release failed
+        PromotionService --> CartService: releasePartial(failedHoldIds)
+        CartService -> CartService: scheduleCompensation(failedHoldIds)
+      else Release successful
+        PromotionService --> CartService: allReleased
+      end
+      deactivate PromotionService
+    end
+    
+    CartService -> OrderRepo: updateStatus(orderId, CANCELLED)
+    OrderRepo --> CartService: updated
+    
+    CartService --> Gateway: 200 OK\n{orderId, status: CANCELLED, compensationTasks}
+    Gateway --> User: 200 OK
+  end
+end
+
+deactivate CartService
+
+@enduml

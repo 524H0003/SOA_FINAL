@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Category Repository" as CategoryRepo
 participant "MenuItem Repository" as MenuItemRepo
-participant "Cart Service" as CartService
+participant "Order Service" as CartService
 participant "Email Service" as EmailService
 
 group Tạo món ăn

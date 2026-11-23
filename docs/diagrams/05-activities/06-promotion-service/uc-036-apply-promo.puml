@@ -1,11 +1,11 @@
 @startuml uc_036_apply_promo
 title Activity - UC-036: Áp dụng mã khuyến mãi
 
-|Khách hàng / Nhân viên phục vụ|
+|Khách hàng / Thu ngân|
 start
 :Nhập mã voucher tại checkout (UC-014);
 
-|Cart Service|
+|Order Service|
 :Gọi Promotion API (mã, orderId, khách hàng, chi nhánh, lines, total, idempotency_key);
 
 |Promotion Service|
@@ -38,7 +38,7 @@ else (Chưa)
   endif
 endif
 
-|Cart Service|
+|Order Service|
 :Nhận kết quả, lưu discountReservationId, mức giảm;
 :Cập nhật quote (UC-014);
 stop

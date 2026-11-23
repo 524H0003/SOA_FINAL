@@ -107,7 +107,7 @@ package "Restaurant Service" {
   Table "1" -- "0..1" TableSession
 }
 
-package "Cart Service" {
+package "Order Service" {
   class Cart {
     +id: UUID
     +user_id: UUID

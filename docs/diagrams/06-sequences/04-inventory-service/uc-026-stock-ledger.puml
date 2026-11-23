@@ -2,7 +2,7 @@
 
 title UC-026: Nhật ký tồn kho (Stock Ledger) - Sequence Diagram
 
-actor "Quản lý kho" as WarehouseManager
+actor "Quản lý" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "StockLedger Repository" as LedgerRepo

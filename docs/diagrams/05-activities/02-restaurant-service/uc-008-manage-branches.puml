@@ -1,7 +1,7 @@
 @startuml uc_008_manage_branches
 title Activity - UC-008: Quản lý chi nhánh
 
-|Quản lý nhà hàng|
+|Quản lý|
 start
 :Gửi yêu cầu quản lý chi nhánh kèm phiên;
 
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý nhà hàng|
+  |Quản lý|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý nhà hàng|
+|Quản lý|
 :Nhận kết quả;
 stop
 @enduml

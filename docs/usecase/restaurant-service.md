@@ -6,7 +6,7 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Cart sở hữu giỏ, đơn và báo giá. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: phục vụ, thu ngân, quản lý kho, marketing và bếp. Cho phép gộp bàn và chuyển bàn.**
+Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Order sở hữu giỏ, đơn và báo giá. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. Cho phép gộp bàn và chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn
 
@@ -90,12 +90,12 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-05 |
-| Brief Description | Nhân viên xem tình trạng bàn và phiên phục vụ, khai báo hoặc chỉnh thông tin bàn trong phạm vi chi nhánh được phép mà không làm mất liên kết phục vụ đang hoạt động. **Cho phép gộp/chuyển bàn trong phiên phục vụ.** |
-| Trigger | Nhân viên mở sơ đồ/danh sách bàn hoặc cấu hình bàn. |
-| Preconditions | Nhân viên có quyền trong chi nhánh được chọn. |
+| Brief Description | Thu ngân xem tình trạng bàn và phiên phục vụ, khai báo hoặc chỉnh thông tin bàn trong phạm vi chi nhánh được phép mà không làm mất liên kết phục vụ đang hoạt động. **Cho phép gộp/chuyển bàn trong phiên phục vụ.** |
+| Trigger | Thu ngân mở sơ đồ/danh sách bàn hoặc cấu hình bàn. |
+| Preconditions | Thu ngân có quyền trong chi nhánh được chọn. |
 | Postconditions (Success) | Xem đúng trạng thái hoặc lưu cấu hình bàn; không tự mở/đóng phiên. |
-| Basic Flow | 1. Nhân viên chọn chi nhánh và yêu cầu danh sách bàn.<br>2. Hệ thống trả thông tin bàn và phiên đang phục vụ nếu có.<br>3. Nhân viên khai báo hoặc chỉnh thông tin bàn trong phạm vi quyền.<br>4. Hệ thống kiểm tra tính hợp lệ và lưu cấu hình.<br>**Dữ liệu:** Thông tin bàn, quyền truy cập của nhân viên.<br> |
-| Alternative Flows | AF-010-01: Bước 2; điều kiện: nhân viên chỉ xem tình trạng bàn. Hệ thống kết thúc sau khi trả danh sách, không thay đổi dữ liệu. |
+| Basic Flow | 1. Thu ngân chọn chi nhánh và yêu cầu danh sách bàn.<br>2. Hệ thống trả thông tin bàn và phiên đang phục vụ nếu có.<br>3. Thu ngân khai báo hoặc chỉnh thông tin bàn trong phạm vi quyền.<br>4. Hệ thống kiểm tra tính hợp lệ và lưu cấu hình.<br>**Dữ liệu:** Thông tin bàn, quyền truy cập của Thu ngân.<br> |
+| Alternative Flows | AF-010-01: Bước 2; điều kiện: Thu ngân chỉ xem tình trạng bàn. Hệ thống kết thúc sau khi trả danh sách, không thay đổi dữ liệu. |
 | Exception Flows | EF-010-01: Bước 4; điều kiện: thay đổi làm mất liên kết phiên đang mở. Hệ thống từ chối hoặc yêu cầu xử lý phiên theo chính sách được duyệt; không xóa âm thầm phiên/đơn. Gộp/chuyển bàn được phép, đóng phiên chỉ khi đã thanh toán và bếp xong. |
 | Business Rules (BR) | BR-004, BR-006 |
 | Non-Functional Req (NFR) | Không có |
@@ -114,11 +114,11 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Priority | Cao — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09 |
-| Brief Description | Nhân viên bắt đầu lượt phục vụ tại bàn bằng phiên gắn đúng bàn/chi nhánh, có kiểm tra xung đột. Tối đa một phiên hoạt động trên một bàn; **cho phép gộp/chuyển bàn trong phiên.** |
+| Brief Description | Thu ngân bắt đầu lượt phục vụ tại bàn bằng phiên gắn đúng bàn/chi nhánh, có kiểm tra xung đột. Tối đa một phiên hoạt động trên một bàn; **cho phép gộp/chuyển bàn trong phiên.** |
 | Trigger | Nhận khách tại bàn. |
-| Preconditions | Bàn thuộc chi nhánh đang phục vụ; nhân viên có quyền. |
-| Postconditions (Success) | Có phiên mở liên kết bàn/chi nhánh, có thể dùng cho giỏ tại Cart; không tự tạo thanh toán. |
-| Basic Flow | 1. Nhân viên chọn bàn và yêu cầu mở phiên.<br>2. Hệ thống kiểm tra chi nhánh, bàn và xung đột phiên.<br>3. Hệ thống tạo phiên mở và trả mã phiên.<br>**Dữ liệu:** Thông tin bàn, phiên phục vụ, quyền truy cập của nhân viên.<br> |
+| Preconditions | Bàn thuộc chi nhánh đang phục vụ; Thu ngân có quyền. |
+| Postconditions (Success) | Có phiên mở liên kết bàn/chi nhánh, có thể dùng cho giỏ tại Order; không tự tạo thanh toán. |
+| Basic Flow | 1. Thu ngân chọn bàn và yêu cầu mở phiên.<br>2. Hệ thống kiểm tra chi nhánh, bàn và xung đột phiên.<br>3. Hệ thống tạo phiên mở và trả mã phiên.<br>**Dữ liệu:** Thông tin bàn, phiên phục vụ, quyền truy cập của Thu ngân.<br> |
 | Alternative Flows | AF-011-01: Bước 2; điều kiện: bàn đã có phiên phù hợp. Hệ thống cho xem hoặc tiếp tục phiên hiện tại nếu có quyền, không tự tạo phiên trùng. |
 | Exception Flows | EF-011-01: Bước 2; điều kiện: chi nhánh đóng hoặc yêu cầu mở đồng thời gây xung đột. Hệ thống từ chối thao tác xung đột và trả trạng thái hiện tại. |
 | Business Rules (BR) | BR-006 |
@@ -138,11 +138,11 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng mộ
 | Priority | Cao — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09, ACT-11 |
-| Brief Description | Nhân viên kết thúc lượt phục vụ khi điều kiện đóng phiên được xác nhận đáng tin cậy. Yêu cầu tất toán và không còn đơn đang xử lý; **cho phép gộp/chuyển bàn trước khi đóng.** |
-| Trigger | Nhân viên kết thúc lượt khách. |
+| Brief Description | Thu ngân kết thúc lượt phục vụ khi điều kiện đóng phiên được xác nhận đáng tin cậy. Yêu cầu tất toán và không còn đơn đang xử lý; **cho phép gộp/chuyển bàn trước khi đóng.** |
+| Trigger | Thu ngân kết thúc lượt khách. |
 | Preconditions | Phiên tồn tại; người thao tác có quyền. |
 | Postconditions (Success) | Phiên đóng khi điều kiện được xác nhận; lịch sử đơn và thanh toán được giữ nguyên. |
-| Basic Flow | 1. Nhân viên yêu cầu đóng phiên.<br>2. Hệ thống lấy tình trạng đơn/công nợ qua giao diện được công bố của Cart và Payment để kiểm tra điều kiện đóng được duyệt.<br>3. Hệ thống đóng phiên, cập nhật tình trạng bàn và trả kết quả.<br>**Dữ liệu:** Thông tin phiên, đơn hàng, công nợ.<br> |
+| Basic Flow | 1. Thu ngân yêu cầu đóng phiên.<br>2. Hệ thống lấy tình trạng đơn/công nợ qua giao diện được công bố của Order và Payment để kiểm tra điều kiện đóng được duyệt.<br>3. Hệ thống đóng phiên, cập nhật tình trạng bàn và trả kết quả.<br>**Dữ liệu:** Thông tin phiên, đơn hàng, công nợ.<br> |
 | Alternative Flows | Không có |
 | Exception Flows | EF-012-01: Bước 2; điều kiện: chưa tất toán hoặc không lấy được trạng thái đáng tin cậy. Hệ thống chưa đóng phiên, chỉ rõ khoản/đơn cần xử lý hoặc yêu cầu thử lại; không coi việc chờ quá hạn hay chưa rõ kết quả thanh toán là đã tất toán. |
 | Business Rules (BR) | BR-006, BR-020 |
