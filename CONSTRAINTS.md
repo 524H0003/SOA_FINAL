@@ -256,7 +256,7 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
   15. **Non-Functional Req (NFR)** — yêu cầu hiệu năng, bảo mật, độ khả dụng, tích hợp và các tiêu chuẩn chất lượng khác.
 - **Văn phong kỹ thuật:** Sử dụng câu chủ động, rõ ràng, chỉ rõ chủ thể thực hiện hành động (ví dụ: "Người dùng nhập...", "Hệ thống kiểm tra..."). Không dùng từ ngữ mơ hồ như "v.v.", "có thể", "tùy trường hợp".
 - **Chống bịa đặt (Anti-Hallucination):** Chỉ suy luận các luồng dựa trên logic phần mềm tiêu chuẩn. Nếu thiếu quy tắc nghiệp vụ (Business Rules) quan trọng, phải đánh dấu `[CẦN BA XÁC NHẬN]` ngay tại vị trí đó; không tự điền ngưỡng, tiền tệ, thời gian, quyền hay quy trình cụ thể nếu chưa được phê duyệt.
-- **Tính nhất quán:** Các UC cùng loại phải có cấu trúc bảng nhất quán. Các ID UC, AF, EF, BR, FR, OI, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
+- **Tính nhất quán:** Các UC cùng loại phải có cấu trúc bảng nhất quán. Các ID UC, AF, EF, BR, FR, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
 - Quy chuẩn này **thay thế** các quy ước fully dressed use case cũ trong tài liệu service; không làm thay đổi nội dung nghiệp vụ, các ID đã tồn tại hay các tham chiếu liên tài liệu.
 
 ---

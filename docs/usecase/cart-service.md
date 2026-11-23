@@ -8,9 +8,9 @@
 
 ![Order State Machine](../public/07-architecture/state-machines/order-state.png)
 
-Phạm vi: UC-013–UC-018, quản lý giỏ, đơn, báo giá và tiến độ bếp. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR và OI giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng đã chốt. Các giả định nghiệp vụ và quyết định đã được phê duyệt.
+Phạm vi: UC-013–UC-018, quản lý giỏ, đơn, báo giá và tiến độ bếp. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng đã chốt. Các giả định nghiệp vụ và quyết định đã được phê duyệt.
 
-Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ đã chốt (OI-006: khóa trước khi gửi cổng); không giả định giao dịch cơ sở dữ liệu xuyên service. **Cart theo hướng Event-driven: chỉ quản lý trạng thái giỏ/đơn/quote, các service khác tự xử lý logic nghiệp vụ qua sự kiện.**
+Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ đã chốt; không giả định giao dịch cơ sở dữ liệu xuyên service. **Cart theo hướng Event-driven: chỉ quản lý trạng thái giỏ/đơn/quote, các service khác tự xử lý logic nghiệp vụ qua sự kiện.**
 
 ## UC-013: Chuẩn bị giỏ hàng
 
@@ -24,7 +24,7 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Secondary Actors | ACT-08 |
 | Brief Description | Người dùng thêm, thay số lượng hoặc bỏ món trong giỏ thuộc quyền thao tác; Cart lưu các dòng món và tổng tạm tính từ dữ liệu giá hợp lệ, tách biệt với báo giá thanh toán được xác nhận tại checkout. |
 | Trigger | Người dùng chọn món để đặt. |
-| Preconditions | Có món; người dùng được phép sửa giỏ của mình/phiên bàn; giỏ khách chưa đăng nhập (OI-003 đã chốt: không lưu địa chỉ, bỏ giao hàng). |
+| Preconditions | Có món; người dùng được phép sửa giỏ của mình/phiên bàn; giỏ khách chưa đăng nhập. |
 | Postconditions (Success) | Giỏ lưu đúng món/số lượng mong muốn, chưa khóa và chưa thu tiền; lỗi không thay giỏ trái phép. |
 | Basic Flow | Người dùng: Chọn món và số lượng cho giỏ cá nhân hoặc phiên bàn. Hệ thống: Kiểm tra sở hữu/phạm vi phiên và tính hợp lệ của món, số lượng. Hệ thống: Lưu dòng giỏ và tính tổng tạm tính theo dữ liệu giá hợp lệ. Hệ thống: Trả giỏ hiện tại và nhắc giá/tồn được xác nhận tại checkout. |
 | Alternative Flows | AF-013-01: Bước 1 — Thay số lượng hoặc bỏ món: Kiểm tra giỏ chưa khóa, lưu thay đổi và tính lại tổng tạm. Xóa món không dùng quantity âm. <br> AF-013-02: Bước 1 — Thêm dòng vào đơn đã có nhưng chưa khóa: Xác minh quyền đối với order_id, kiểm tra món/số lượng và dùng giá từ Restaurant để tính tổng tạm; việc thêm dòng không thay thế xác nhận giá/tồn tại checkout. |
@@ -72,11 +72,11 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Secondary Actors | ACT-08, ACT-10, ACT-12 |
 | Brief Description | Người dùng sửa món/số lượng sau khi chốt đơn nhưng trước khi khóa thanh toán; Cart báo giá lại và phối hợp thay thế hold để quote cũ không còn được dùng trả tiền. Sửa giỏ trước checkout thuộc UC-013. |
 | Trigger | Người dùng muốn thay món/số lượng sau khi đã chốt nhưng chưa thanh toán. |
-| Preconditions | Có quyền với đơn; đơn chưa khóa, chưa có thanh toán chưa rõ kết quả; hợp đồng trạng thái/sự kiện liên service đã chốt (OI-006: khóa trước khi gửi cổng). |
+| Preconditions | Có quyền với đơn; đơn chưa khóa, chưa có thanh toán chưa rõ kết quả; hợp đồng trạng thái/sự kiện liên service đã chốt. |
 | Postconditions (Success) | Có phiên bản quote/hold mới được xác nhận; quote cũ không thể dùng để trả tiền. Lỗi: không mất trạng thái nhất quán của đơn cũ hoặc có bù trừ rõ ràng. |
-| Basic Flow | Người dùng: Chọn đơn và gửi thay đổi món/số lượng. Hệ thống: Kiểm tra quyền, trạng thái thanh toán và phiên bản hiện tại. Hệ thống: Vô hiệu hóa khả năng thanh toán quote cũ và **giữ hold mới rồi release hold cũ, ack sau commit** (OI-008 đã chốt). Hệ thống: Thực hiện UC-014 với nội dung mới; người dùng xác nhận quote mới. Hệ thống: Trả đơn cập nhật và trạng thái các hold. |
+| Basic Flow | Người dùng: Chọn đơn và gửi thay đổi món/số lượng. Hệ thống: Kiểm tra quyền, trạng thái thanh toán và phiên bản hiện tại. Hệ thống: Vô hiệu hóa khả năng thanh toán quote cũ và **giữ hold mới rồi release hold cũ, ack sau commit**. Hệ thống: Thực hiện UC-014 với nội dung mới; người dùng xác nhận quote mới. Hệ thống: Trả đơn cập nhật và trạng thái các hold. |
 | Alternative Flows | AF-015-01: Bước 4 — Mã cũ không còn đủ điều kiện: Cho bỏ mã hoặc hủy thay đổi; không tự giữ giá giảm cũ. |
-| Exception Flows | EF-015-01: Bước 2 — Quote đã khóa hoặc phiên bản đã thay đổi: Từ chối và yêu cầu tải lại; không sửa amount của payment. <br> EF-015-02: Bước 4 — Checkout lại thiếu tồn: Không tạo quote trả tiền sai; chính sách bù trừ đã chốt (OI-008: giữ hold mới rồi release hold cũ, ack sau commit). |
+| Exception Flows | EF-015-01: Bước 2 — Quote đã khóa hoặc phiên bản đã thay đổi: Từ chối và yêu cầu tải lại; không sửa amount của payment. <br> EF-015-02: Bước 4 — Checkout lại thiếu tồn: Không tạo quote trả tiền sai; chính sách bù trừ đã chốt. |
 | Business Rules (BR) | BR-007, BR-009, BR-014 |
 | Non-Functional Req (NFR) |  |
 

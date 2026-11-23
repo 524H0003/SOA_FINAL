@@ -16,9 +16,9 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 | **inventory-service** | 8004 | inventory_db | Nguyên liệu, Recipes (BOM), Nhà cung cấp, Batches, Tồn kho |
 | **payment-service** | 8005 | payment_db | Hóa đơn, Phương thức thanh toán, Giao dịch |
 | **promotion-service** | 8006 | promotion_db | Khuyến mãi, Voucher, Điều kiện áp dụng, Lịch sử sử dụng |
-| **email-service** | TBD | email_db: TBD | Gửi hóa đơn, thông báo đăng nhập và báo cáo hệ thống; nhận title, to_email và nội dung text/html |
+| **email-service** | 8007 | email_db | Gửi hóa đơn, thông báo đăng nhập và báo cáo hệ thống; nhận title, to_email và nội dung text/html |
 
-**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý. Cổng, lưu trữ email và nhà cung cấp gửi email của Email Service là **TBD**.
+**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý. Cổng, lưu trữ email và nhà cung cấp gửi email của Email Service do ACT-05 (Quản trị hệ thống) cấu hình qua biến môi trường khi triển khai.
 
 ### Sơ đồ kiến trúc và thiết kế
 

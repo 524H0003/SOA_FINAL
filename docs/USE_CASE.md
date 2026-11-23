@@ -10,8 +10,7 @@
 - [6. Relationship Matrix](#6-relationship-matrix)
 - [7. Requirement Traceability Matrix](#7-requirement-traceability-matrix)
 - [8. Business Rules Summary](#8-business-rules-summary)
-- [9. Open Issues & Assumptions](#9-open-issues--assumptions)
-- [10. Quality Check](#10-quality-check)
+- [9. Quality Check](#9-quality-check)
 
 ## 1. Document Information
 
@@ -23,7 +22,7 @@
 | Status | Draft — Design-only; chờ phê duyệt nghiệp vụ |
 | Created Date | 2026-11-22 |
 | Author | AI Agent |
-| Document Role | Định nghĩa chung ACT, UC, FR, BR, OI và quan hệ; đặc tả chi tiết thuộc sáu tài liệu service tại phần 5. |
+| Document Role | Định nghĩa chung ACT, UC, FR, BR và quan hệ; đặc tả chi tiết thuộc sáu tài liệu service tại phần 5. |
 
 ## 2. Introduction
 
@@ -39,7 +38,7 @@ Luồng trọng tâm: chọn món → chuẩn bị giỏ → xác thực giá/m�
 
 Phạm vi bao gồm tài khoản và quyền, chi nhánh/thực đơn/bàn, giỏ/đơn/bếp, kho/nguyên liệu, thanh toán và khuyến mãi. **Cart** sở hữu giỏ, đơn và báo giá; Payment sở hữu giao dịch tiền, không sở hữu nội dung đơn.
 
-Kế toán, hóa đơn thuế, giao vận bên thứ ba, đặt bàn theo lịch, mua vật tư và phê duyệt nhà cung cấp nằm ngoài đặc tả chi tiết; việc mở rộng cần quyết định phạm vi riêng (OI-014 đã chốt: 1 chi nhánh trước, mở rộng sau). Năng lực vận hành và ràng buộc chất lượng không được tạo thành UC nghiệp vụ độc lập.
+Kế toán, hóa đơn thuế, giao vận bên thứ ba, đặt bàn theo lịch, mua vật tư và phê duyệt nhà cung cấp nằm ngoài đặc tả chi tiết; việc mở rộng cần quyết định phạm vi riêng. Năng lực vận hành và ràng buộc chất lượng không được tạo thành UC nghiệp vụ độc lập.
 
 ### Definitions and Abbreviations
 
@@ -48,7 +47,7 @@ Kế toán, hóa đơn thuế, giao vận bên thứ ba, đặt bàn theo lịch
 | Business Use Case | Mục tiêu tổ chức, có thể gồm công việc ngoài phần mềm; dùng để nhóm các mục tiêu, không tạo bản ghi UC trùng. |
 | System Use Case | Tương tác tác nhân–hệ thống đạt mục tiêu quan sát được; UC-001–UC-038 thuộc loại này, kể cả tích hợp khi xét ranh giới một service. |
 | Functional Requirement / FR | Nghĩa vụ hành vi kiểm thử được, truy vết đến UC; một FR có thể liên quan nhiều UC. |
-| Assumption / TBD | Giả định đề xuất / quyết định còn để ngỏ; không mặc định là chính sách đã được duyệt. Hiện không còn mục TBD mở; mọi quyết định đã chốt được ghi tại mục “Quyết định đã chốt”. |
+| Assumption / TBD | Giả định đề xuất / quyết định còn để ngỏ; không mặc định là chính sách đã được duyệt. Hiện không còn mục TBD mở; mọi quy tắc hiện hành được ghi trực tiếp tại các trường quy tắc nghiệp vụ và luồng. |
 | Reservation / Hold | Giữ lượng nguyên liệu khả dụng hoặc lượt voucher; chưa trừ tồn vật lý hoặc tiêu thụ lượt. |
 | Quote | Snapshot báo giá có phiên bản do Cart quản lý: món, giá, giảm giá, thuế, tiền tệ và tổng phải trả. |
 | Payment attempt | Một lần thử thanh toán gắn quote đã khóa; retry cùng định danh không tự trở thành lần thu mới. |
@@ -65,10 +64,10 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (UC-007
 | --- | --- | --- |
 | R01 | [README](../README.md), [AGENTS](../AGENTS.md), [CONSTRAINTS](../CONSTRAINTS.md) | Giới thiệu dự án, quy chuẩn tài liệu và chính sách kỹ thuật có thẩm quyền. |
 | R02 | [Use-case tổng quát](use-case-diagram.puml), [use-case theo service](diagrams/04-use-cases/) | Tham chiếu mô hình tác nhân, mục tiêu và quan hệ thiết kế. |
-| R03 | [Activity theo service](diagrams/05-activities/) | Tham chiếu luồng thiết kế; thời điểm khóa/hold đã chốt (OI-007: khóa trước khi gửi cổng). |
+| R03 | [Activity theo service](diagrams/05-activities/) | Tham chiếu luồng thiết kế; thời điểm khóa/hold đã chốt. |
 | R12 | Phạm vi thiết kế được yêu cầu | Sáu service, tách Cart/Payment, mỗi service sở hữu DB; giao tiếp REST/gRPC hoặc broker. |
 
-Namespace UC-001–UC-038 được bảo toàn; không tự thay thế ID UC-01… trong tài liệu khác. Bảng chuyển đổi định danh đã chốt (OI-015: lập bảng chuyển đổi ID và duy trì liên kết phiên bản tài liệu).
+Namespace UC-001–UC-038 được bảo toàn; không tự thay thế ID UC-01… trong tài liệu khác. Bảng chuyển đổi định danh đã chốt.
 
 ### System Overview
 
@@ -90,9 +89,9 @@ Mỗi service chỉ đọc/ghi DB của mình; không đọc hoặc JOIN DB ché
 - Tiền chưa rõ thì giữ `PAYMENT_PENDING`, đối soát và không tự expire/release hold dù quá TTL gốc.
 - Thành công đáng tin cậy dẫn đến consume; thất bại/hủy cuối cùng hợp lệ hoặc hết hạn đủ điều kiện chỉ release hold chưa consume.
 - Cart chỉ xác nhận đơn khi payment thành công **và** Inventory xác nhận consume; pick vật lý sau consume không trừ tồn lần hai.
-- Dedup, thay đổi nghiệp vụ và outbox được ghi nhất quán trong giao dịch nội bộ; ack sau commit. Refund không tự phục hồi tồn/voucher; chính sách hoàn đã chốt (OI-011: cho một phần, không hạn mức, cần biên nhận + bếp chưa chế biến, không phục hồi tồn/voucher).
-- **Trừ tồn kho vật lý**: Thực hiện cuối ngày khi nhà hàng đóng cửa, nhân viên kiểm tra và đối chiếu số liệu (OI-010 đã chốt: trừ physical cuối ngày, trong ngày chỉ trừ available). Trong ngày, chỉ trừ `available` (reserved), không trừ `physical`.
-- **Thanh toán**: Payment Service ghi nhận và tạo hóa đơn; tích hợp nhiều cổng thanh toán cấu hình được, định tuyến theo phương thức, hoàn về cổng gốc (OI-022 đã chốt).
+- Dedup, thay đổi nghiệp vụ và outbox được ghi nhất quán trong giao dịch nội bộ; ack sau commit. Refund không tự phục hồi tồn/voucher; chính sách hoàn đã chốt.
+- **Trừ tồn kho vật lý**: Thực hiện cuối ngày khi nhà hàng đóng cửa, nhân viên kiểm tra và đối chiếu số liệu. Trong ngày, chỉ trừ `available` (reserved), không trừ `physical`.
+- **Thanh toán**: Payment Service ghi nhận và tạo hóa đơn; tích hợp nhiều cổng thanh toán cấu hình được, định tuyến theo phương thức, hoàn về cổng gốc.
 
 ## 3. Actors
 
@@ -176,7 +175,7 @@ Priority là đề xuất lập kế hoạch, không phải cam kết đã đư�
 
 **Quy ước fully dressed:** mỗi UC dùng **một bảng Markdown duy nhất, hai cột `Field | Description`**, chứa thông tin UC, trigger, preconditions/postconditions, main flow, alternative/exception flows, BR, data requirements và acceptance criteria. Đây là convention trình bày của dự án để mô tả đầy đủ mục tiêu và các nhánh, **không phải định dạng bảng bắt buộc theo ISO hay một chuẩn quốc tế duy nhất**.
 
-ACT/BR/OI dùng định nghĩa chung tại đây; dòng BR trong từng UC diễn giải cách áp dụng, không cấp ID mới. Priority và AC là đề xuất; Frequency là ngữ cảnh kích hoạt, tải định lượng chưa đo. Mọi chính sách đã được phê duyệt và ghi tại mục “Quyết định đã chốt”.
+ACT/BR dùng định nghĩa chung tại đây; dòng BR trong từng UC diễn giải cách áp dụng, không cấp ID mới. Priority và AC là đề xuất; Frequency là ngữ cảnh kích hoạt, tải định lượng chưa đo. Mọi chính sách đã được phê duyệt được ghi trực tiếp trong các đặc tả.
 
 ## 6. Relationship Matrix
 
@@ -196,7 +195,7 @@ Extend hướng từ UC mở rộng tới UC cơ sở; Generalization từ chuy�
 
 ## 7. Requirement Traceability Matrix
 
-Coverage Status chỉ biểu thị **truy vết đặc tả thiết kế**, không phải kết quả kiểm thử hoặc phê duyệt chính sách. `Design` nghĩa là có đặc tả liên quan; các quyết định đã chốt áp dụng. `Withdrawn` chỉ giữ ID và liên kết truy vết lịch sử, không giữ nội dung yêu cầu và không tạo nghĩa vụ mới cho UC liên quan.
+Coverage Status chỉ biểu thị **truy vết đặc tả thiết kế**, không phải kết quả kiểm thử hoặc phê duyệt chính sách. `Design` nghĩa là có đặc tả liên quan. `Withdrawn` chỉ giữ ID và liên kết truy vết lịch sử, không giữ nội dung yêu cầu và không tạo nghĩa vụ mới cho UC liên quan.
 
 | Requirement ID | Requirement Description | Use Case ID | Coverage Status |
 | --- | --- | --- | --- |
@@ -248,7 +247,7 @@ Coverage Status chỉ biểu thị **truy vết đặc tả thiết kế**, khô
 | FR-046 | Dedup/outbox/retry, không hết hạn hold khi tiền chưa rõ; giữ PAYMENT_PENDING khi kết quả trễ/mâu thuẫn. | UC-027, UC-028, UC-029, UC-030, UC-032, UC-034, UC-037 | Design |
 | FR-047 | Bảo toàn lịch sử tài chính/tồn/ưu đãi và audit; lưu vĩnh viễn, giữ nguyên mọi dữ liệu, không ẩn danh, soft delete. | UC-019, UC-022, UC-023, UC-025, UC-033, UC-034, UC-035, UC-037 | Design |
 
-FR-028, FR-036, FR-042 không tính vào độ bao phủ yêu cầu có hiệu lực. Có 44 FR thiết kế và ba ID dành riêng; tất cả 38 UC đều được truy vết bởi FR thiết kế. Phạm vi mở rộng theo OI-014 (đã chốt: 1 chi nhánh trước, mở rộng sau) và ràng buộc chất lượng theo OI-020 (đã chốt: không tạo UC nghiệp vụ độc lập) không tạo thêm UC.
+FR-028, FR-036, FR-042 không tính vào độ bao phủ yêu cầu có hiệu lực. Có 44 FR thiết kế và ba ID dành riêng; tất cả 38 UC đều được truy vết bởi FR thiết kế.
 
 ## 8. Business Rules Summary
 
@@ -275,32 +274,7 @@ FR-028, FR-036, FR-042 không tính vào độ bao phủ yêu cầu có hiệu l
 | BR-019 | Xác minh tiền và refund | Hoàn tiền chỉ khi bếp xác nhận chưa chế biến. Payment Service ghi nhận/hóa đơn; cổng bên thứ ba xử lý giao dịch. | UC-029, UC-030, UC-031, UC-032, UC-033, UC-034 |
 | BR-020 | Ownership service | Mỗi service sở hữu DB riêng; không JOIN chéo. SLA: Phản hồi < 500ms, 10.000 người dùng đồng thời. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-038 |
 
-## 9. Closed Decisions
-
-Các vấn đề thiết kế đã được phê duyệt và chốt; không còn mục Pending.
-
-| ID | Description | Impact | Status | Approved Date | Approved By |
-| --- | --- | --- | --- | --- | --- |
-| OI-002 | Phân quyền phiên/đăng nhập/đăng xuất; ACT-02 duyệt hoàn tiền; ACT-05 quản trị toàn hệ thống. | UC-002, UC-003, UC-004, UC-005, UC-006, UC-034. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-003 | Định danh email/SĐT; không lưu địa chỉ khi đăng ký; bỏ giao hàng. | UC-001, UC-004. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-004 | Gộp/chuyển bàn; đóng phiên chỉ khi đã thanh toán và bếp xong. | UC-011, UC-012. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-005 | Giá lựa chọn món do ACT-05 chốt; ngưỡng kho do ACT-03 chốt theo từng nguyên liệu. | UC-009, UC-021, UC-026. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-006 | Hợp đồng trạng thái/sự kiện liên service; khóa trước khi gửi cổng. | UC-014, UC-027, UC-029. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-007 | Thời điểm khóa báo giá: trước khi gửi cổng thanh toán. | UC-014, UC-029. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-008 | Bù trừ khi sửa đơn: giữ hold mới rồi release hold cũ, ack sau commit. | UC-015, UC-036. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-010 | Trừ tồn vật lý cuối ngày; trong ngày chỉ trừ available. | UC-023, UC-025, UC-028. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-011 | Hoàn tiền: cho một phần, không hạn mức, cần biên nhận + bếp chưa chế biến, không phục hồi tồn/voucher. | UC-034. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-013 | Lưu vĩnh viễn, giữ nguyên mọi dữ liệu, không ẩn danh, soft delete. | UC-005, UC-008, UC-009, UC-019, UC-020, UC-022, UC-023, UC-025, UC-026, UC-033, UC-034, UC-035, UC-038. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-014 | Phạm vi 1 chi nhánh trước, mở rộng nhiều chi nhánh sau; bàn có định danh + QR. | UC-007, UC-008, UC-010, UC-011. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-015 | Lập bảng chuyển đổi ID và duy trì liên kết phiên bản tài liệu. | Truy vết lịch sử. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-016 | ACT-06 (Nhân viên bếp) giữ lại như actor đã phê duyệt. | UC-018, UC-023. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-017 | Giới hạn phiên chờ: cho phép gộp/chuyển bàn, không tạo phiên chờ riêng. | UC-011. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-018 | SLA <500ms, 10.000 người dùng đồng thời giữ nguyên như BR-020. | Toàn hệ thống. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-020 | Ràng buộc chất lượng không tạo UC nghiệp vụ độc lập. | Toàn hệ thống. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-022 | Cổng thanh toán: nhiều cổng cấu hình được, định tuyến theo phương thức, hoàn về cổng gốc. | UC-030, UC-032. | Closed | 2026-11-22 | Chủ tài liệu |
-| OI-023 | Ngưỡng cảnh báo kho: ACT-03 chốt theo từng nguyên liệu; cảnh báo trong ứng dụng, dedup theo nguyên liệu–kho. | UC-026. | Closed | 2026-11-22 | Chủ tài liệu |
-
-## 10. Quality Check
+## 9. Quality Check
 
 | Check | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |

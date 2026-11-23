@@ -56,7 +56,7 @@ endif
 |Promotion Service|
 :Nhận RefundSucceeded:
   :Kiểm tra eventId;
-  :Không hoàn lượt voucher (OI-011 đã chốt: hoàn tiền không phục hồi voucher);
+  :Không hoàn lượt voucher (hoàn tiền không phục hồi voucher);
   :Ack sự kiện;
 
 |Cart Service|
