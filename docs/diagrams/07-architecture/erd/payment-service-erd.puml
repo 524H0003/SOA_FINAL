@@ -29,6 +29,36 @@ entity "payment_results" as payment_results {
   is_deleted : BOOLEAN
 }
 
+entity "receipts" as receipts {
+  * id : UUID <<PK>>
+  --
+  attempt_id : UUID <<FK, UK>>
+  receipt_no : VARCHAR(50) <<UK>>
+  issued_at : TIMESTAMP
+  template_version : VARCHAR(20)
+  is_deleted : BOOLEAN
+}
+
+entity "event_outbox" as event_outbox {
+  * id : UUID <<PK>>
+  --
+  event_id : UUID <<UK>>
+  aggregate_type : VARCHAR(50)
+  aggregate_id : UUID
+  event_type : VARCHAR(100)
+  payload : JSON
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed_events {
+  * event_id : UUID <<PK>>
+  --
+  consumer_name : VARCHAR(100)
+  processed_at : TIMESTAMP
+}
+
 payment_attempts ||--o| payment_results : "has result"
+payment_results ||--o| receipts : "issues"
 
 @enduml

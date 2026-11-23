@@ -1,46 +1,32 @@
 @startuml payment_service_use_cases
-title Use Case - Payment Service
+title Use Case - Payment Service (UC-029–UC-033)
 
-actor "Khách hàng" as Customer
-actor "Thu ngân" as Staff
-actor "Order Service\n(REST/gRPC)" as Order
-actor "Cổng thanh toán" as Gateway
-actor "Message Broker" as Broker
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Order Service (ACT-09)" as OrderService
+actor "Cổng/hệ thống thanh toán ngoài (ACT-13)" as Gateway
+actor "Message Broker (ACT-14)" as Broker
 
 rectangle "Payment Service" {
-  usecase "Thanh toán đơn hàng" as Pay
-  usecase "Áp dụng khuyến mãi khi thanh toán" as ApplyPromotion
-  usecase "Yêu cầu Order áp mã qua API" as RequestPromotion
-  usecase "Xác minh đơn và số tiền qua Order API" as VerifyOrder
-  usecase "Xử lý giao dịch và xác nhận kết quả" as ProcessPayment
-  usecase "Thanh toán trực tuyến" as OnlinePayment
-  usecase "Ghi nhận thanh toán tiền mặt" as CashPayment
-  usecase "Xác minh callback / Đối soát kết quả" as VerifyResult
-  usecase "Phát kết quả thanh toán qua Message Broker" as PublishResult
-  usecase "Tra cứu giao dịch / Biên nhận" as PaymentHistory
-  usecase "Đối soát thanh toán" as ReconcilePayment
+  usecase "UC-029: Thanh toán đơn hàng" as UC029
+  usecase "UC-030: Thanh toán trực tuyến" as UC030
+  usecase "UC-031: Ghi nhận thanh toán tiền mặt" as UC031
+  usecase "UC-032: Xác nhận kết quả thanh toán" as UC032
+  usecase "UC-033: Tra cứu giao dịch và biên nhận" as UC033
 }
 
-Customer --> Pay
-Customer --> OnlinePayment
-Customer --> PaymentHistory
-Staff --> Pay
-Staff --> OnlinePayment
-Staff --> CashPayment
-Staff --> PaymentHistory
-Staff --> ReconcilePayment
-Order --> VerifyOrder
-Order --> RequestPromotion
-Gateway --> OnlinePayment
-Gateway --> VerifyResult
-Gateway --> ReconcilePayment
-Broker --> PublishResult
-Pay ..> VerifyOrder : <<include>>
-Pay ..> ProcessPayment : <<include>>
-ApplyPromotion ..> Pay : <<extend>>\n[có mã, trước khi chốt số tiền]
-ApplyPromotion ..> RequestPromotion : <<include>>
-OnlinePayment -|> ProcessPayment
-CashPayment -|> ProcessPayment
-OnlinePayment ..> VerifyResult : <<include>>
-ProcessPayment ..> PublishResult : <<include>>
+Customer --> UC029
+Customer --> UC030
+Customer --> UC032
+Customer --> UC033
+Staff --> UC029
+Staff --> UC030
+Staff --> UC031
+Staff --> UC032
+Staff --> UC033
+OrderService --> UC029
+Gateway --> UC030
+Gateway --> UC032
+Broker --> UC032
+
 @enduml

@@ -56,6 +56,7 @@ entity "tables" as tables {
   --
   branch_id : UUID <<FK>>
   table_number : VARCHAR(20)
+  qr_token : VARCHAR(255) <<UK>>
   capacity : INTEGER
   status : VARCHAR(20)
   is_deleted : BOOLEAN
@@ -79,6 +80,6 @@ restaurants ||--o{ branches : "has"
 restaurants ||--o{ categories : "has"
 categories ||--o{ menu_items : "contains"
 branches ||--o{ tables : "has"
-tables ||--o| table_sessions : "has session"
+tables ||--o{ table_sessions : "has sessions"
 
 @enduml

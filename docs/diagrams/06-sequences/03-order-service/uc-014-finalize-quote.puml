@@ -5,81 +5,64 @@ title UC-014: Chốt đơn và báo giá - Sequence Diagram
 actor "Khách hàng / Thu ngân" as User
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
-participant "Order Session Repository" as OrderSessionRepo
-participant "Order Repository" as OrderRepo
-participant "Quote Repository" as QuoteRepo
 participant "Restaurant Service" as RestaurantService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
-participant "Email Service" as EmailService
 
-User -> Gateway: POST /api/v1/orders/\nAuthorization: Bearer <token>\n{branch_id, session_id, delivery_info, promo_code}
-Gateway -> OrderService: checkout(orderId, cmd)
+User -> Gateway: Yêu cầu chốt đơn từ giỏ hàng hiện tại
+Gateway -> OrderService: Chốt đơn và báo giá
 activate OrderService
 
-OrderService -> OrderSessionRepo: findById(orderId)
-alt Order not found or empty
-  OrderService --> Gateway: 400 Bad Request\n"Đơn trống hoặc không tồn tại"
-  Gateway --> User: 400 Bad Request
-else Order valid
-  OrderService -> RestaurantService: validateBranchAndSession(branchId, sessionId)
-  RestaurantService --> OrderService: validationResult
-  alt Invalid branch/session
-    OrderService --> Gateway: 400 Bad Request\n"Chi nhánh/phiên không hợp lệ"
-    Gateway --> User: 400 Bad Request
-  else Valid
-    OrderService -> RestaurantService: validateMenuItemsAndPrices(orderItems)
-    RestaurantService --> OrderService: priceValidation
-    alt Price mismatch or item unavailable
-      OrderService --> Gateway: 409 Conflict\n"Giá thay đổi hoặc món không còn bán"
-      Gateway --> User: 409 Conflict
-    else Prices valid
-      OrderService -> InventoryService: holdIngredients(orderItems)
+OrderService -> OrderService: Kiểm tra giỏ hàng có nội dung
+alt Giỏ hàng trống hoặc không tồn tại
+  OrderService --> Gateway: Từ chối: đơn trống hoặc không tồn tại
+  Gateway --> User: Thông báo lỗi
+else Giỏ hàng hợp lệ
+  OrderService -> RestaurantService: Kiểm tra chi nhánh, phiên và món
+  RestaurantService --> OrderService: Kết quả kiểm tra
+
+  alt Chi nhánh/phiên hoặc món không hợp lệ
+    OrderService --> Gateway: Từ chối: dữ liệu nhà hàng không hợp lệ
+    Gateway --> User: Thông báo lỗi
+  else Dữ liệu nhà hàng hợp lệ
+    OrderService -> RestaurantService: Kiểm tra giá hiện hành
+    RestaurantService --> OrderService: Kết quả giá
+
+    alt Giá thay đổi hoặc món ngừng bán
+      OrderService --> Gateway: Từ chối: báo giá cần làm mới
+      Gateway --> User: Thông báo lỗi
+    else Giá còn hiệu lực
+      OrderService -> InventoryService: Yêu cầu giữ nguyên liệu theo công thức
       activate InventoryService
-      InventoryService -> InventoryService: checkAvailabilityAndHold()
-      alt Insufficient stock
-        InventoryService --> OrderService: holdFailed(items)
-        OrderService --> Gateway: 409 Conflict\n"Thiếu nguyên liệu"
-        Gateway --> User: 409 Conflict
-      else Hold successful
-        InventoryService --> OrderService: holdReferences(stockHoldIds)
+      InventoryService -> InventoryService: Kiểm tra khả dụng và tạo hold
+      alt Thiếu nguyên liệu
+        InventoryService --> OrderService: Không thể giữ chỗ
+        OrderService --> Gateway: Từ chối: thiếu nguyên liệu
+        Gateway --> User: Thông báo lỗi
+      else Giữ chỗ thành công
+        InventoryService --> OrderService: Thông tin hold
         deactivate InventoryService
 
-        alt Promo code provided
-          OrderService -> PromotionService: applyVoucher(promoCode, orderData)
+        alt Có mã khuyến mãi
+          OrderService -> PromotionService: Yêu cầu kiểm tra và giữ voucher
           activate PromotionService
-          PromotionService -> PromotionService: validateAndReserve()
-          alt Voucher invalid
-            PromotionService --> OrderService: voucherFailed(reason)
-            OrderService -> InventoryService: releaseHolds(stockHoldIds)
-            OrderService --> Gateway: 400 Bad Request\n"Mã không hợp lệ"
-            Gateway --> User: 400 Bad Request
-          else Voucher valid
-            PromotionService --> OrderService: voucherHoldId, discount
+          PromotionService -> PromotionService: Kiểm tra điều kiện và tạo hold
+          alt Voucher không hợp lệ
+            PromotionService --> OrderService: Từ chối voucher
+            OrderService -> InventoryService: Giải phóng hold nguyên liệu
+            OrderService --> Gateway: Từ chối: mã không hợp lệ
+            Gateway --> User: Thông báo lỗi
+          else Voucher hợp lệ
+            PromotionService --> OrderService: Thông tin giữ voucher và chiết khấu
             deactivate PromotionService
-
-            OrderService -> OrderRepo: save(new Order)
-            OrderRepo --> OrderService: orderId
-            OrderService -> QuoteRepo: save(new Quote with holds)
-            QuoteRepo --> OrderService: quoteId
-
-            OrderService -> OrderSessionRepo: lockOrder(orderId)
-            OrderSessionRepo --> OrderService: locked
-
-            OrderService --> Gateway: 201 Created\n{orderId, quoteId, quoteDetails, expiresAt}
-            Gateway --> User: 201 Created
+            OrderService -> OrderService: Lưu snapshot báo giá có phiên bản
+            OrderService --> Gateway: Báo giá đã chốt
+            Gateway --> User: Hiển thị báo giá đã chốt
           end
-        else No promo code
-          OrderService -> OrderRepo: save(new Order)
-          OrderRepo --> OrderService: orderId
-          OrderService -> QuoteRepo: save(new Quote with holds)
-          QuoteRepo --> OrderService: quoteId
-
-          OrderService -> OrderSessionRepo: lockOrder(orderId)
-          OrderSessionRepo --> OrderService: locked
-
-          OrderService --> Gateway: 201 Created\n{orderId, quoteId, quoteDetails, expiresAt}
-          Gateway --> User: 201 Created
+        else Không có mã khuyến mãi
+          OrderService -> OrderService: Lưu snapshot báo giá có phiên bản
+          OrderService --> Gateway: Báo giá đã chốt
+          Gateway --> User: Hiển thị báo giá đã chốt
         end
       end
     end

@@ -1,4 +1,4 @@
-@startuml uc-035-apply-voucher
+@startuml uc-035-apply-promo
 
 title UC-035: Áp dụng mã khuyến mãi - Sequence Diagram
 

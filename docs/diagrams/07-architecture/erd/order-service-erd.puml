@@ -2,13 +2,30 @@
 
 title ERD - Order Service Database
 
+entity "addresses" as addresses {
+  * id : UUID <<PK>>
+  --
+  user_id : UUID
+  label : VARCHAR(50)
+  line1 : VARCHAR(255)
+  line2 : VARCHAR(255)
+  city : VARCHAR(100)
+  delivery_note : TEXT
+  is_default : BOOLEAN
+  is_deleted : BOOLEAN
+}
+
 entity "orders" as orders {
   * id : UUID <<PK>>
   --
   user_id : UUID
   session_id : UUID
   branch_id : UUID
+  address_id : UUID <<FK>>
   status : VARCHAR(20)
+  priority : VARCHAR(20)
+  subtotal_amount : DECIMAL(12,2)
+  tax_amount : DECIMAL(12,2)
   total_amount : DECIMAL(12,2)
   quote_version : INTEGER
   is_deleted : BOOLEAN
@@ -23,7 +40,7 @@ entity "order_items" as order_items {
   menu_item_id : UUID
   quantity : INTEGER
   unit_price : DECIMAL(12,2)
-  note : TEXT
+  item_note : TEXT
   is_deleted : BOOLEAN
 }
 
@@ -34,6 +51,7 @@ entity "quotes" as quotes {
   version : INTEGER
   subtotal : DECIMAL(12,2)
   discount_amount : DECIMAL(12,2)
+  tax_amount : DECIMAL(12,2)
   total_amount : DECIMAL(12,2)
   hold_references : JSON
   expires_at : TIMESTAMP
@@ -42,7 +60,27 @@ entity "quotes" as quotes {
   created_at : TIMESTAMP
 }
 
+entity "event_outbox" as event_outbox {
+  * id : UUID <<PK>>
+  --
+  event_id : UUID <<UK>>
+  aggregate_type : VARCHAR(50)
+  aggregate_id : UUID
+  event_type : VARCHAR(100)
+  payload : JSON
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed_events {
+  * event_id : UUID <<PK>>
+  --
+  consumer_name : VARCHAR(100)
+  processed_at : TIMESTAMP
+}
+
+addresses ||--o{ orders : "delivery address"
 orders ||--o{ order_items : "contains"
-orders ||--o| quotes : "has quote"
+orders ||--o{ quotes : "has versions"
 
 @enduml

@@ -167,8 +167,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Phiếu kiểm kê và chênh lệch còn hợp lệ; phê duyệt hợp lệ; đủ quyền. |
 | Postconditions (Success) | Tồn và ledger phản ánh đúng điều chỉnh một lần, giữ dấu vết trước/sau/lý do; hold bị ảnh hưởng được báo xử lý, không âm thầm mất. |
 | Basic Flow | 1. Quản lý: Chọn sai lệch, nhập lý do và tham chiếu phê duyệt.<br>2. Hệ thống: Kiểm tra phê duyệt, phiên bản tồn và ảnh hưởng reservation.<br>3. Hệ thống: Ghi điều chỉnh cùng số trước/sau, cập nhật tồn nhất quán.<br>4. Hệ thống: Đánh giá ngưỡng và trả kết quả điều chỉnh. |
-| Alternative Flows | Bước 2 — Kết quả cần sửa trước khi duyệt: Trở lại kiểm kê; chưa đổi tồn. |
-| Exception Flows | Bước 2 — Chưa duyệt hoặc số tồn đã đổi: Từ chối, yêu cầu đối soát/duyệt lại.<br>Bước 2 — Tồn thực tế không đủ bảo đảm hold hiện hữu: Báo xung đột và chuyển xử lý theo **trừ physical cuối ngày**; không giả định các đơn vẫn đủ nguyên liệu. |
+| Alternative Flows | AF-025-01: Bước 2 — Kết quả cần sửa trước khi duyệt: Trở lại kiểm kê; chưa đổi tồn. |
+| Exception Flows | EF-025-01: Bước 2 — Chưa duyệt hoặc số tồn đã đổi: Từ chối, yêu cầu đối soát/duyệt lại.<br>EF-025-02: Bước 2 — Tồn thực tế không đủ bảo đảm hold hiện hữu: Báo xung đột và chuyển xử lý theo **trừ physical cuối ngày**; không giả định các đơn vẫn đủ nguyên liệu. |
 | Business Rules (BR) | BR-010, BR-013, BR-016 |
 
 ![UC-025 Hoạt động](../public/05-activities/04-inventory-service/uc-025-adjust-stock.png)
@@ -213,8 +213,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Client service được xác thực; món/định mức/phạm vi kho xác định; có request id ổn định. |
 | Postconditions (Success) | Thành công: một hold đủ các nguyên liệu, có expiry; available giảm, physical không đổi. Thiếu tồn: không giữ một phần ngoài chính sách. |
 | Basic Flow | 1. Order: Gửi định danh yêu cầu, món/số lượng và phạm vi phục vụ.<br>2. Inventory: Quy đổi nhu cầu theo BOM, cộng gộp từng nguyên liệu.<br>3. Inventory: Kiểm tra và giữ đủ lượng khả dụng một cách nguyên tử.<br>4. Inventory: Trả hold_id, lượng giữ và thời hạn. |
-| Alternative Flows | AF-027-01: Bước 1 — Retry cùng request/payload: Trả hold/kết quả cũ, không giữ thêm.<br>EF-027-01: Bước 2 — Thiếu BOM hoặc đơn vị không xác định: Từ chối, chỉ rõ món chưa thể tính tồn.<br>EF-027-02: Bước 3 — Không đủ tồn hoặc cạnh tranh với checkout khác: Không overbook; rollback phần đã giữ, trả thiếu nguyên liệu/món phù hợp.<br>EF-027-03: Bước 1 — Cùng request_id khác nội dung: Trả xung đột, không tái sử dụng hold sai. |
-| Exception Flows |  |
+| Alternative Flows | AF-027-01: Bước 1 — Retry cùng request/payload: Trả hold/kết quả cũ, không giữ thêm. |
+| Exception Flows | EF-027-01: Bước 2 — Thiếu BOM hoặc đơn vị không xác định: Từ chối, chỉ rõ món chưa thể tính tồn.<br>EF-027-02: Bước 3 — Không đủ tồn hoặc cạnh tranh với checkout khác: Không overbook; rollback phần đã giữ, trả thiếu nguyên liệu/món phù hợp.<br>EF-027-03: Bước 1 — Cùng request_id khác nội dung: Trả xung đột, không tái sử dụng hold sai. |
 | Business Rules (BR) | BR-008, BR-010, BR-012 |
 
 ![UC-027 Hoạt động](../public/05-activities/04-inventory-service/uc-027-hold-ingredients.png)

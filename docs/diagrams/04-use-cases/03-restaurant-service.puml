@@ -1,35 +1,27 @@
 @startuml restaurant_service_use_cases
-title Use Case - Restaurant Service
+title Use Case - Restaurant Service (UC-007–UC-012)
 
-actor "Khách hàng" as Customer
-actor "Thu ngân" as Staff
-actor "Quản trị IT" as IT
-actor "Order Service\n(REST/gRPC)" as Order
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Quản trị IT (ACT-05)" as ITAdmin
+actor "Order Service (ACT-09)" as OrderService
 
 rectangle "Restaurant Service" {
-  usecase "Xem thực đơn và giá món" as BrowseMenu
-  usecase "Quản lý chi nhánh nhà hàng" as ManageBranches
-  usecase "Quản lý bàn và phiên phục vụ" as ManageTables
-  usecase "Mở phiên phục vụ bàn" as OpenSession
-  usecase "Đóng phiên phục vụ bàn" as CloseSession
-  usecase "Quản lý món, danh mục và giá" as ManageMenu
-  usecase "Cập nhật trạng thái bán món" as UpdateAvailability
-  usecase "Tra cứu món, giá và bàn cho checkout" as LookupMenu
-  usecase "Kiểm tra món còn được bán" as CheckAvailability
-  usecase "Kiểm tra phiên bàn hợp lệ" as CheckTableSession
+  usecase "UC-007: Xem nhà hàng và thực đơn" as UC007
+  usecase "UC-008: Quản lý chi nhánh" as UC008
+  usecase "UC-009: Quản lý thực đơn và trạng thái bán" as UC009
+  usecase "UC-010: Quản lý bàn" as UC010
+  usecase "UC-011: Mở phiên phục vụ bàn" as UC011
+  usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
 }
 
-Customer --> BrowseMenu
-Staff --> BrowseMenu
-Staff --> ManageTables
-Staff --> OpenSession
-Staff --> CloseSession
-IT --> ManageBranches
-IT --> ManageMenu
-IT --> UpdateAvailability
-Order --> LookupMenu
-OpenSession ..> CheckTableSession : <<include>>
-CloseSession ..> CheckTableSession : <<include>>
-LookupMenu ..> CheckAvailability : <<include>>
-LookupMenu ..> CheckTableSession : <<include>>
+Customer --> UC007
+Staff --> UC007
+Staff --> UC010
+Staff --> UC011
+Staff --> UC012
+ITAdmin --> UC008
+ITAdmin --> UC009
+OrderService --> UC007
+
 @enduml

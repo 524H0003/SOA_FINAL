@@ -14,7 +14,6 @@ entity "campaigns" as campaigns {
   starts_at : TIMESTAMP
   ends_at : TIMESTAMP
   usage_limit : INTEGER
-  per_customer_limit : INTEGER
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   version : INTEGER
@@ -46,6 +45,25 @@ entity "voucher_usages" as voucher_usages {
   discount_applied : DECIMAL(12,2)
   is_deleted : BOOLEAN
   used_at : TIMESTAMP
+}
+
+entity "event_outbox" as event_outbox {
+  * id : UUID <<PK>>
+  --
+  event_id : UUID <<UK>>
+  aggregate_type : VARCHAR(50)
+  aggregate_id : UUID
+  event_type : VARCHAR(100)
+  payload : JSON
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed_events {
+  * event_id : UUID <<PK>>
+  --
+  consumer_name : VARCHAR(100)
+  processed_at : TIMESTAMP
 }
 
 campaigns ||--o{ voucher_holds : "has holds"

@@ -13,8 +13,8 @@ package "User Auth Service" {
       +adminCreateUser(AdminCreateUserRequest)
       +adminUpdateUser(AdminUpdateUserRequest)
       +adminDeleteUser(userId)
-      +assignRole(AssignRoleRequest)
-      +revokeRole(RevokeRoleRequest)
+      +assignRole(roleName)
+      +revokeRole()
     }
   }
   
@@ -28,8 +28,8 @@ package "User Auth Service" {
       +adminCreateUser(cmd)
       +adminUpdateUser(userId, cmd)
       +adminDeleteUser(userId)
-      +assignRole(userId, roleId)
-      +revokeRole(userId, roleId)
+      +assignRole(userId, roleName)
+      +revokeRole(userId)
     }
     
     class SessionService {
@@ -49,18 +49,18 @@ package "User Auth Service" {
       +passwordHash: String
       +fullName: String
       +isActive: Boolean
+      +roleName: String
       +verifyPassword(password)
-      +assignRole(roleId)
-      +revokeRole(roleId)
+      +assignRole(roleName)
+      +revokeRole()
       +activate()
       +suspend()
       +delete()
     }
     
-    entity Role {
-      +id: UUID
-      +name: String
-      +description: String
+    entity UserRole {
+      +role_name: String
+      +role_bitmask: Integer
     }
     
     entity Session {
@@ -98,9 +98,8 @@ package "User Auth Service" {
       +existsByPhone(phone)
     }
     
-    interface RoleRepository {
-      +findById(id)
-      +findByName(name)
+    interface UserRoleRepository {
+      +findByRoleName(roleName)
       +findAll()
     }
     
@@ -118,7 +117,7 @@ package "User Auth Service" {
     }
     
     class JwtTokenGenerator {
-      +generate(userId, roles)
+      +generate(userId, roleName, roleBitmask)
       +validate(token)
     }
   }

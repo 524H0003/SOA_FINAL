@@ -2,7 +2,7 @@
 
 Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường theo `CONSTRAINTS.md` §13.9. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
 
-Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ, quy tắc nghiệp vụ và yêu cầu phi chức năng được tập trung tại tài liệu tổng quan. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
+Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại tài liệu tổng quan, không lặp lại trong bảng Use Case. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
 
 ## Các service
 
@@ -21,10 +21,15 @@ Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trườn
 2. [Tổng quan Use Case hệ thống](../diagrams/04-use-cases/00-system-overview.puml) và [Use Case theo service](../diagrams/04-use-cases/) — ý định thiết kế và quan hệ.
 3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán.
 4. Tệp từng service — đặc tả chi tiết trong bảng 14 trường.
+5. [Kiến trúc](../ARCHITECTURE.md) — trách nhiệm service, dữ liệu và giao tiếp.
+6. [Triển khai và giám sát](../DEPLOYMENT_MONITORING.md) — topology đề xuất, truy cập Internet, Prometheus và Grafana.
+7. [Tích hợp và bảo mật](../INTEGRATION_SECURITY.md) — REST/event contract, RBAC qua `user_role` và bảo vệ API.
+8. [Kế hoạch kiểm thử](../TEST_PLAN.md) — truy vết FR/UC sang ca kiểm thử.
+9. [Runbook demo](../DEMO_RUNBOOK.md) — luồng happy path, luồng lỗi và hướng dẫn xem dashboard.
 
 ## Quy ước
 
-- **TBD** — chính sách chưa được duyệt. Không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền. Hiện không còn TBD mở. Chính sách đã duyệt được ghi trực tiếp trong các trường.
+- **TBD** — chính sách chưa được duyệt. Không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền. Hiện không còn TBD mở ngoài các mục đã đánh dấu `[CẦN BA XÁC NHẬN]` tại UC-018 và UC-024. Chính sách đã duyệt được ghi trực tiếp trong các trường.
 - **Thiết kế** — yêu cầu đề xuất. Các bên liên quan phải phê duyệt trước khi chấp nhận.
 - **Giả định** — giả định khi mô hình hóa. Các bên liên quan phải xác nhận.
 - Mã UC, AF, EF, AC, BR, FR và ACT giữ nguyên giữa các tài liệu. Không tạo mã mới và không đổi nghĩa mã cũ.
@@ -34,6 +39,8 @@ Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trườn
 Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không dùng Mermaid hay kiểu tùy biến. Nguồn `.puml` nằm trong [docs/diagrams](../diagrams/).
 
 ![Sơ đồ thành phần](../public/07-architecture/component-diagram.png)
+
+![Sơ đồ triển khai](../public/07-architecture/deployment-diagram.png)
 
 ### Sơ đồ lớp miền theo service
 
@@ -72,6 +79,8 @@ Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không d
 ![ERD Payment](../public/07-architecture/erd/payment-service-erd.png)
 
 ![ERD Promotion](../public/07-architecture/erd/promotion-service-erd.png)
+
+![ERD Email](../public/07-architecture/erd/email-service-erd.png)
 
 ## Sơ đồ hoạt động và trình tự
 

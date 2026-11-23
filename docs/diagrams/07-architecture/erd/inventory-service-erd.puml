@@ -90,12 +90,56 @@ entity "stock_holds" as stock_holds {
   released_at : TIMESTAMP
 }
 
+entity "stocktakes" as stocktakes {
+  * id : UUID <<PK>>
+  --
+  warehouse_id : UUID <<FK>>
+  counted_by : UUID
+  counted_at : TIMESTAMP
+  status : VARCHAR(20)
+  is_deleted : BOOLEAN
+  closed_at : TIMESTAMP
+}
+
+entity "stock_adjustments" as stock_adjustments {
+  * id : UUID <<PK>>
+  --
+  stocktake_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
+  counted_quantity : DECIMAL(12,4)
+  difference : DECIMAL(12,4)
+  approved_by : UUID
+  reason : TEXT
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "event_outbox" as event_outbox {
+  * id : UUID <<PK>>
+  --
+  event_id : UUID <<UK>>
+  aggregate_type : VARCHAR(50)
+  aggregate_id : UUID
+  event_type : VARCHAR(100)
+  payload : JSON
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed_events {
+  * event_id : UUID <<PK>>
+  --
+  consumer_name : VARCHAR(100)
+  processed_at : TIMESTAMP
+}
+
 ingredients ||--o{ stock : "stocked in"
 warehouses ||--o{ stock : "holds"
-menu_items ||--o{ recipes : "has recipe"
 recipes ||--o{ recipe_items : "contains"
 recipe_items }o--|| ingredients : "uses"
 stock ||--o{ stock_ledger : "audit trail"
 stock ||--o{ stock_holds : "has holds"
+warehouses ||--o{ stocktakes : "counted in"
+stocktakes ||--o{ stock_adjustments : "produces"
 
 @enduml

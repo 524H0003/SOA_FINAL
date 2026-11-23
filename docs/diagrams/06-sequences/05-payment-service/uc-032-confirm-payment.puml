@@ -41,7 +41,7 @@ else Evidence valid
     else Payment finally failed
       PaymentService -> Broker: publish PaymentFailedEvent(eventId, orderId)
     else Result still unclear
-      PaymentService -> Broker: publish PaymentPendingEvent(eventId, orderId)
+      PaymentService -> Broker: publish PaymentReconciliationRequired(eventId, orderId)
     end
 
     Broker --> PaymentService: published
@@ -57,11 +57,11 @@ group Xử lý sự kiện độc lập bởi các service
   activate InventoryService
   InventoryService -> InventoryService: dedup(eventId)
   alt Succeeded
-    InventoryService -> InventoryService: consume hold, ghi outbox StockDeducted
+    InventoryService -> InventoryService: consume reserved hold, ghi outbox StockConsumed
   else Finally failed
     InventoryService -> InventoryService: release hold chưa consume
   end
-  InventoryService -> Broker: publish StockDeducted / StockHoldReleased
+  InventoryService -> Broker: publish StockConsumed / StockHoldReleased
   deactivate InventoryService
 
   Broker -> PromotionService: PaymentSucceededEvent / PaymentFailedEvent
@@ -74,10 +74,10 @@ group Xử lý sự kiện độc lập bởi các service
   end
   deactivate PromotionService
 
-  Broker -> OrderService: PaymentSucceededEvent / StockDeducted / PaymentFailedEvent
+  Broker -> OrderService: PaymentSucceededEvent / StockConsumed / PaymentFailedEvent
   activate OrderService
   OrderService -> OrderService: dedup(eventId), lưu trạng thái payment và stock độc lập
-  alt Có PaymentSucceeded và StockDeducted
+  alt Có PaymentSucceeded và StockConsumed
     OrderService -> OrderService: lưu đơn CONFIRMED
     OrderService -> Broker: publish OrderConfirmedEvent
   else PaymentFailed cuối cùng

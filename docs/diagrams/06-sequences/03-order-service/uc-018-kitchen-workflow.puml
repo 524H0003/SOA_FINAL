@@ -10,10 +10,10 @@ participant "Kitchen Display" as KitchenDisplay
 participant "Email Service" as EmailService
 
 group Xem đơn cần chế biến
-  KitchenStaff -> Gateway: GET /kitchen/orders?branch_id={branchId}&status=PAID
+  KitchenStaff -> Gateway: GET /kitchen/orders?branch_id={branchId}&status=CONFIRMED
   Gateway -> OrderService: getKitchenOrders(branchId)
   activate OrderService
-  OrderService -> OrderRepo: findPaidOrdersByBranch(branchId)
+  OrderService -> OrderRepo: findConfirmedOrdersByBranch(branchId)
   OrderRepo --> OrderService: orders
   OrderService --> Gateway: 200 OK\n{orders with items}
   Gateway --> KitchenStaff: 200 OK

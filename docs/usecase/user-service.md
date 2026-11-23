@@ -133,13 +133,13 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Priority | Cao — đề xuất |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
-| Brief Description | Quản trị cấp hoặc thu hồi quyền công việc cho tài khoản trong phạm vi được phép; thay đổi được truy vết và có thời điểm hiệu lực rõ ràng đối với các phiên. |
-| Trigger | Cần cấp hoặc thu hồi quyền công việc. |
-| Preconditions | Quản trị được phép phân quyền; tài khoản đích tồn tại. |
-| Postconditions (Success) | Quyền được cập nhật có kiểm soát và truy vết; thời điểm hiệu lực lên phiên hiện có phải được xác định. |
-| Basic Flow | 1. Quản trị chọn tài khoản và bộ quyền đề nghị.<br>2. Hệ thống kiểm tra quyền của quản trị và từng quyền được phép cấp trong phạm vi quản lý.<br>3. Hệ thống lưu bộ quyền và lịch sử thay đổi.<br>4. Hệ thống thông báo kết quả và hiệu lực của quyền trên phiên. |
-| Alternative Flows | AF-006-01: Bước 1; điều kiện: quản trị thu hồi quyền. Hệ thống giảm bộ quyền, kiểm tra thẩm quyền và ghi lịch sử như bước 2–3; áp dụng hiệu lực lên phiên hiện có ngay lập tức và thông báo theo bước 4, không chỉ ẩn chức năng trên giao diện. |
-| Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc cấp quyền ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên quyền. |
+| Brief Description | Quản trị gán hoặc thu hồi vai trò công việc cho tài khoản trong phạm vi được phép; thay đổi được truy vết và có thời điểm hiệu lực rõ ràng đối với các phiên. |
+| Trigger | Cần gán hoặc thu hồi vai trò công việc. |
+| Preconditions | Quản trị được phép phân quyền; tài khoản đích và vai trò công việc tồn tại. |
+| Postconditions (Success) | Vai trò được cập nhật có kiểm soát và truy vết; thời điểm hiệu lực lên phiên hiện có phải được xác định. |
+| Basic Flow | 1. Quản trị chọn tài khoản và vai trò công việc đề nghị.<br>2. Hệ thống kiểm tra thẩm quyền của quản trị và vai trò được phép gán trong phạm vi quản lý.<br>3. Hệ thống lưu vai trò và lịch sử thay đổi.<br>4. Hệ thống thông báo kết quả và hiệu lực của quyền trên phiên. |
+| Alternative Flows | AF-006-01: Bước 1; điều kiện: quản trị thu hồi vai trò. Hệ thống bỏ vai trò hiện tại, kiểm tra thẩm quyền và ghi lịch sử như bước 2–3; áp dụng hiệu lực lên phiên hiện có ngay lập tức và thông báo theo bước 4, không chỉ ẩn chức năng trên giao diện. |
+| Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc gán vai trò ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên vai trò. |
 | Business Rules (BR) | BR-004 |
 
 ![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-assign-permissions.png)

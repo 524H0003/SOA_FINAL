@@ -49,7 +49,7 @@ group Đồng bộ trạng thái (Event-driven)
   Broker -> OrderService: PaymentSucceededEvent(orderId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
-  OrderService -> OrderRepo: updateStatus(orderId, PAID)
+  OrderService -> OrderRepo: updateStatus(orderId, CONFIRMED)
   OrderService -> InventoryService: confirmConsumeHolds(orderId)
   InventoryService --> OrderService: consumed
   OrderService -> PromotionService: confirmConsumeVouchers(orderId)
