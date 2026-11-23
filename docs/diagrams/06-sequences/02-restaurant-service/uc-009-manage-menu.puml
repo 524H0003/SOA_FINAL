@@ -2,7 +2,7 @@
 
 title UC-009: Quản lý thực đơn và trạng thái bán - Sequence Diagram
 
-actor "Quản trị viên" as Admin
+actor "Quản lý" as Admin
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Category Repository" as CategoryRepo
@@ -11,7 +11,7 @@ participant "Order Service" as OrderService
 participant "Email Service" as EmailService
 
 group Tạo món ăn
-  Admin -> Gateway: POST /categories/{categoryId}/menu-items\nAuthorization: Bearer <admin_token>\n{name, description, price, prep_time_minutes}
+  Admin -> Gateway: POST /api/v1/admin/menu-items\nCookie: session=<admin_session>\n{name, description, price, prep_time_minutes}
   Gateway -> RestaurantService: createMenuItem(categoryId, cmd)
   activate RestaurantService
   RestaurantService -> CategoryRepo: findById(categoryId)
@@ -28,7 +28,7 @@ group Tạo món ăn
 end
 
 group Cập nhật món ăn
-  Admin -> Gateway: PATCH /menu-items/{itemId}\nAuthorization: Bearer <admin_token>\n{name, description, price, prep_time_minutes, is_available}
+  Admin -> Gateway: PATCH /api/v1/admin/menu-items/{itemId}\nCookie: session=<admin_session>\n{name, description, price, prep_time_minutes, is_available}
   Gateway -> RestaurantService: updateMenuItem(itemId, cmd)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)

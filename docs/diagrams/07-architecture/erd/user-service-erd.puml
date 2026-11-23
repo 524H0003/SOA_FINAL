@@ -26,8 +26,9 @@ entity "sessions" as sessions {
   * id : UUID <<PK>>
   --
   user_id : UUID <<FK>>
-  token_hash : VARCHAR(255)
+  session_hash : VARCHAR(255)
   expires_at : TIMESTAMP
+  last_seen_at : TIMESTAMP
   created_at : TIMESTAMP
   revoked_at : TIMESTAMP
 }

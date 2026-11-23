@@ -5,7 +5,7 @@ title Deployment Topology - Proposed
 node "Internet" as Internet
 
 node "Public Access" {
-  [ngrok / Cloudflare Tunnel] as Tunnel
+  [ngrok] as Tunnel
 }
 
 node "Edge" {
@@ -33,7 +33,7 @@ node "Databases" {
 }
 
 node "Infrastructure" {
-  [Message Broker] as Broker
+  [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
 }

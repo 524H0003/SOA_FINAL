@@ -12,7 +12,7 @@ participant "Stock Repository" as StockRepo
 participant "StockLedger Repository" as LedgerRepo
 
 group Ghi nhận phiếu nhập thực tế
-  WarehouseStaff -> Gateway: POST /inventory/receipts\nAuthorization: Bearer <staff_token>\n{document_no, supplier, warehouse_id,\nlines: [{ingredient_id, lot_no, received_qty, unit, expiry_date}]}
+  WarehouseStaff -> Gateway: POST /api/v1/receipts\nCookie: session=<staff_session>\n{document_no, supplier, warehouse_id,\nlines: [{ingredient_id, lot_no, received_qty, unit, expiry_date}]}
   Gateway -> InventoryService: createReceipt(cmd)
   activate InventoryService
   InventoryService -> IngredientRepo: findByIds(ingredientIds)

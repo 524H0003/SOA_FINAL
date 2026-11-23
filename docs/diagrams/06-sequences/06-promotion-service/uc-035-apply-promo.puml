@@ -10,7 +10,7 @@ participant "Campaign Repository" as CampaignRepo
 participant "VoucherHold Repository" as VoucherHoldRepo
 participant "VoucherUsage Repository" as VoucherUsageRepo
 
-Customer -> Gateway: POST /api/v1/orders/{orderId}/apply-voucher\nAuthorization: Bearer <token>\n{voucher_code}
+Customer -> Gateway: POST /api/v1/promotions/apply\nCookie: session=<session_cookie>\n{order_id, voucher_code}
 Gateway -> OrderService: applyVoucher(orderId, voucherCode)
 activate OrderService
 

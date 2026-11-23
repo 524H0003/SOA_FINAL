@@ -11,7 +11,7 @@ participant "Ingredient Repository" as IngredientRepo
 participant "Restaurant Service" as RestaurantService
 
 group Tạo/Cập nhật định mức
-  WarehouseManager -> Gateway: POST /recipes\nAuthorization: Bearer <manager_token>\n{menu_item_id, items: [{ingredient_id, quantity_per_unit, unit}]}
+  WarehouseManager -> Gateway: POST /api/v1/recipes\nCookie: session=<manager_session>\n{menu_item_id, items: [{ingredient_id, quantity_per_unit, unit}]}
   Gateway -> InventoryService: createOrUpdateRecipe(cmd)
   activate InventoryService
   InventoryService -> RestaurantService: getMenuItem(menuItemId)

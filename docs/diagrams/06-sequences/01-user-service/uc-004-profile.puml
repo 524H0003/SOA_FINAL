@@ -9,7 +9,7 @@ participant "User Repository" as UserRepo
 participant "Email Service" as EmailService
 
 group Xem hồ sơ
-  User -> Gateway: GET /users/me\nAuthorization: Bearer <token>
+  User -> Gateway: GET /api/v1/users/me\nCookie: session=<session_cookie>
   Gateway -> AuthService: getProfile(userId)
   activate AuthService
   AuthService -> UserRepo: findById(userId)
@@ -20,7 +20,7 @@ group Xem hồ sơ
 end
 
 group Cập nhật hồ sơ
-  User -> Gateway: PATCH /users/me\nAuthorization: Bearer <token>\n{full_name, addresses}
+  User -> Gateway: PATCH /api/v1/users/me\nCookie: session=<session_cookie>\n{full_name, addresses}
   Gateway -> AuthService: updateProfile(userId, cmd)
   activate AuthService
   AuthService -> UserRepo: findById(userId)

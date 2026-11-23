@@ -10,13 +10,13 @@ Sơ đồ minh họa: [Deployment Topology](diagrams/07-architecture/deployment-
 
 | Tầng | Thành phần | Vai trò |
 | --- | --- | --- |
-| Client | Web App, Mobile App, Admin Portal | Giao diện người dùng và quản trị. |
-| Public access | ngrok hoặc Cloudflare Tunnel | Công khai HTTPS mà không mở cổng inbound trực tiếp tới máy chủ. |
+| Client | Web App, Admin Portal | Giao diện người dùng và quản trị. |
+| Public access | ngrok | Công khai HTTPS mà không mở cổng inbound trực tiếp tới máy chủ. |
 | Edge | Nginx reverse proxy | TLS termination, route theo service, giới hạn request, header bảo mật. |
 | Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý nghiệp vụ. |
 | Support service | Email | Gửi email giao dịch. |
 | Data | Mỗi service một database | Database per Service theo BR-018. |
-| Infrastructure | Message Broker, Prometheus, Grafana | Chuyển sự kiện, thu thập và hiển thị metrics. |
+| Infrastructure | RabbitMQ, Prometheus, Grafana | Chuyển sự kiện, thu thập và hiển thị metrics. |
 
 Luồng công khai: `Internet → Public Tunnel → Nginx → service`. Service và database chỉ liên lạc qua tên service nội bộ trong mạng Compose. Không công khai trực tiếp cổng database.
 
@@ -38,10 +38,10 @@ Nhóm biến môi trường đề xuất, quản lý qua `pydantic_settings.Base
 | Nhóm | Ví dụ tên biến | Mục đích |
 | --- | --- | --- |
 | Database | `DATABASE_URL` | Kết nối database riêng của service. |
-| Broker | `BROKER_URL`, `EXCHANGE_NAME`, `DLQ_NAME` | Kết nối và hợp đồng sự kiện. |
-| Auth | `JWT_SECRET`, `ACCESS_TTL`, `REFRESH_TTL` | Ký và quản lý vòng đời phiên. |
-| Payment | `PAYMENT_PROVIDER_CONFIG` | Định tuyến cổng theo phương thức. |
-| Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `EMAIL_PROVIDER` | Cấu hình nhà cung cấp email. |
+| Broker | `RABBITMQ_URL`, `EXCHANGE_NAME`, `DLQ_NAME` | Kết nối và hợp đồng sự kiện. |
+| Auth | `SESSION_SECRET`, `SESSION_TTL`, `REFRESH_TTL` | Bảo vệ và quản lý vòng đời phiên cookie. |
+| Payment | `SEPAY_CONFIG` | Định tuyến thanh toán trực tuyến qua sepay.vn. |
+| Email | `GMAIL_SMTP_HOST`, `GMAIL_SMTP_PORT`, `GMAIL_SMTP_USER` | Cấu hình Gmail SMTP cho email giao dịch. |
 | Observability | `METRICS_ENABLED`, `LOG_LEVEL` | Bật `/metrics` và mức log. |
 | Public access | `PUBLIC_BASE_URL`, `TUNNEL_TOKEN` | URL công khai và token tunnel. |
 
@@ -64,7 +64,7 @@ Không mount source code vào container production. Không dùng volume dùng ch
 - Cấu hình `proxy_set_header` cho `X-Request-ID`, `X-Forwarded-For` và `X-Forwarded-Proto` để correlate log và metric.
 - Bật CORS theo danh sách origin được phê duyệt; không dùng wildcard cho credential request.
 - Giới hạn request theo IP và theo tài khoản cho thao tác nhạy cảm như đăng nhập và thanh toán.
-- ngrok hoặc Cloudflare Tunnel tạo URL HTTPS công khai trỏ tới Nginx. Không mở cổng service trực tiếp ra Internet.
+- ngrok tạo URL HTTPS công khai trỏ tới Nginx. Không mở cổng service trực tiếp ra Internet.
 - URL công khai được kiểm tra bằng request `/health` và một luồng demo tối thiểu trước khi bàn giao.
 
 ## 4. Chiến lược quan sát
@@ -82,7 +82,7 @@ Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheu
 | `payment-service` | service nội bộ | 15s | 5s |
 | `promotion-service` | service nội bộ | 15s | 5s |
 | `email-service` | service nội bộ | 15s | 5s |
-| `message-broker` | broker nội bộ | 15s | 5s |
+| `rabbitmq` | broker nội bộ | 15s | 5s |
 
 Mọi metric có nhãn `service`, `operation` và `env`. Metric nghiệp vụ có thêm nhãn `status`, `reason` hoặc `state` khi cần phân tích. Không đưa dữ liệu nhạy cảm như email, số điện thoại, token hay số tiền vào nhãn.
 
@@ -134,11 +134,11 @@ Dashboard có biến `service`, `env` và `window` để lọc nhanh trong demo 
 | --- | --- | --- |
 | High error rate | Error rate > 5% trong 5 phút | Kiểm tra log correlate bằng `X-Request-ID`. |
 | High latency | p95 > 500ms trong 10 phút | Đối chiếu NFR-001 và truy vết operation chậm. |
-| Pending payment growth | `payments_pending_total` tăng liên tục 10 phút | Kiểm tra cổng thanh toán và nhánh đối soát. |
+| Pending payment growth | `payments_pending_total` tăng liên tục 10 phút | Kiểm tra sepay.vn và nhánh đối soát. |
 | Reconciliation spike | `payment_reconciliation_required_total` tăng bất thường | Mở ca đối soát; không tự release hold. |
 | Outbox backlog | `outbox_pending_total` không giảm trong 5 phút | Kiểm tra broker và retry policy. |
 | DLQ message | `dlq_messages_total` tăng | Đối soát sự kiện theo `event_id`. |
-| Email backlog | `email_queue_depth` tăng 15 phút | Kiểm tra SMTP provider. |
+| Email backlog | `email_queue_depth` tăng 15 phút | Kiểm tra Gmail SMTP. |
 | Public endpoint down | `/health` qua tunnel thất bại 2 lần liên tiếp | Kiểm tra tunnel và Nginx. |
 
 Các ngưỡng trên là đề xuất; ngưỡng chính thức cần phê duyệt cùng SLA vận hành.

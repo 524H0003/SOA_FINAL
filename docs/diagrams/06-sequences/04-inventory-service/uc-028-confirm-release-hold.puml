@@ -12,8 +12,8 @@ participant "Outbox Repository" as OutboxRepo
 participant "Scheduler" as Scheduler
 
 group Xác nhận hold trước khi thu tiền
-  OrderService -> Gateway: POST /inventory/holds/{holdId}/confirm\nAuthorization: Bearer <service_token>\n{order_id, quote_version}
-  Gateway -> InventoryService: confirmHold(holdId, cmd)
+  OrderService -> Gateway: POST /api/v1/holds/{id}/consume\nCookie: session=<service_session>\n{order_id, quote_version}
+  Gateway -> InventoryService: consumeHold(holdId, cmd)
   activate InventoryService
   InventoryService -> HoldRepo: findById(holdId)
   HoldRepo --> InventoryService: hold
@@ -44,8 +44,8 @@ group Xử lý kết quả thanh toán
     InventoryService -> Broker: ack(eventId)
   else PaymentFailed hoặc hủy được xác nhận
     InventoryService -> HoldRepo: release(holdId)
-    InventoryService -> OutboxRepo: save(StockReleasedEvent, eventId, orderId, holdId)
-    InventoryService -> Broker: publishFromOutbox(StockReleasedEvent)
+    InventoryService -> OutboxRepo: save(StockHoldReleasedEvent, eventId, orderId, holdId)
+    InventoryService -> Broker: publishFromOutbox(StockHoldReleasedEvent)
     InventoryService -> Broker: ack(eventId)
   else Kết quả chưa rõ
     InventoryService -> InventoryService: keepStatus(PAYMENT_PENDING)

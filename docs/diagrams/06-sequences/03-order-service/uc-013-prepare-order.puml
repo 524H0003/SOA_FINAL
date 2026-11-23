@@ -10,7 +10,7 @@ participant "Restaurant Service" as RestaurantService
 participant "Email Service" as EmailService
 
 group Thêm món vào đơn
-  User -> Gateway: POST /api/v1/order-items/?order_id={orderId}\nAuthorization: Bearer <token>\n{menu_item_id, quantity, note}
+  User -> Gateway: POST /api/v1/orders/items\nCookie: session=<session_cookie>\n{order_id, menu_item_id, quantity, note}
   Gateway -> OrderService: addItem(orderId, cmd)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
@@ -41,7 +41,7 @@ group Thêm món vào đơn
 end
 
 group Cập nhật số lượng
-  User -> Gateway: PATCH /api/v1/order-items/{itemId}\nAuthorization: Bearer <token>\n{quantity}
+  User -> Gateway: PATCH /api/v1/orders/items/{itemId}\nCookie: session=<session_cookie>\n{quantity}
   Gateway -> OrderService: updateItem(orderId, itemId, cmd)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
@@ -71,7 +71,7 @@ group Cập nhật số lượng
 end
 
 group Xóa món
-  User -> Gateway: DELETE /api/v1/order-items/{itemId}\nAuthorization: Bearer <token>
+  User -> Gateway: DELETE /api/v1/orders/items/{itemId}\nCookie: session=<session_cookie>
   Gateway -> OrderService: removeItem(orderId, itemId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)

@@ -10,7 +10,7 @@ participant "User Role Lookup" as RoleLookup
 participant "Email Service" as EmailService
 
 group Tạo tài khoản
-  Admin -> Gateway: POST /admin/users\nAuthorization: Bearer <admin_token>\n{email, phone, password, full_name, role_name}
+  Admin -> Gateway: POST /api/v1/admin/users\nCookie: session=<admin_session>\n{email, phone, password, full_name, role_name}
   Gateway -> AuthService: adminCreateUser(cmd)
   activate AuthService
   AuthService -> UserRepo: existsByEmail(email)
@@ -40,7 +40,7 @@ group Tạo tài khoản
 end
 
 group Cập nhật tài khoản
-  Admin -> Gateway: PATCH /admin/users/{userId}\nAuthorization: Bearer <admin_token>\n{is_active, role_name}
+  Admin -> Gateway: PATCH /api/v1/admin/users/{userId}\nCookie: session=<admin_session>\n{is_active, role_name}
   Gateway -> AuthService: adminUpdateUser(userId, cmd)
   activate AuthService
   AuthService -> UserRepo: findById(userId)
@@ -63,7 +63,7 @@ group Cập nhật tài khoản
 end
 
 group Khóa tài khoản
-  Admin -> Gateway: DELETE /admin/users/{userId}\nAuthorization: Bearer <admin_token>
+  Admin -> Gateway: DELETE /api/v1/admin/users/{userId}\nCookie: session=<admin_session>
   Gateway -> AuthService: adminDeleteUser(userId)
   activate AuthService
   AuthService -> UserRepo: findById(userId)

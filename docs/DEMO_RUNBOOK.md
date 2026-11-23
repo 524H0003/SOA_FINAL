@@ -18,7 +18,7 @@ Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng l�
 
 | Tài khoản | Vai trò | Dùng cho |
 | --- | --- | --- |
-| `demo.customer@example.test` | Không có quyền nghiệp vụ | UC-001, UC-002, UC-007, UC-013–UC-017, UC-029, UC-035. |
+| `demo.customer@example.test` | `CUSTOMER` (bitmask 0) | UC-001, UC-002, UC-007, UC-013–UC-017, UC-029, UC-035. |
 | `demo.cashier@example.test` | `CASHIER` | UC-010–UC-012, UC-031, UC-032. |
 | `demo.manager@example.test` | `MANAGER` | UC-008, UC-009, UC-019–UC-026, UC-034, UC-037, chốt sổ cuối ngày. |
 | `demo.marketing@example.test` | `MARKETING` | UC-034, UC-035, UC-037. |
@@ -32,7 +32,7 @@ Mật khẩu demo do người trình bày đặt trong môi trường demo; khô
 - Một chi nhánh đang phục vụ, ít nhất hai bàn, một bàn có mã QR.
 - Ba món có giá và BOM; một nguyên liệu có tồn khả dụng đủ cho hai đơn.
 - Một chiến dịch voucher còn hiệu lực và một mã không hợp lệ để demo nhánh lỗi.
-- Một cổng thanh toán mô phỏng có thể trả thành công, thất bại và trễ/mâu thuẫn.
+- sepay.vn sandbox có thể trả thành công, thất bại và trễ/mâu thuẫn.
 
 ## 3. Luồng happy path
 
@@ -120,7 +120,7 @@ Dùng bộ lọc `service`, `env` và `window` để thu hẹp đúng thời đi
 | Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận `StockConsumed`. |
 | Xử lý kết quả thanh toán trễ? | Giữ `PAYMENT_PENDING`, bảo vệ hold, phát đối soát; không suy diễn thất bại. |
 | Có hoàn tiền không? | Không. Sai lệch đi qua đối soát theo phạm vi đã chốt. |
-| Vì sao có outbox và dedup? | Đ bảo đảm phát sự kiện sau commit và chặn tác động kép khi retry/phát lại. |
+| Vì sao có outbox và dedup? | Để bảo đảm phát sự kiện sau commit và chặn tác động kép khi retry/phát lại. |
 | RBAC lưu bitmask ở đâu? | Trong bảng tra cứu `user_role`; `users` chỉ lưu `role_name` làm FK. |
 | Email có phải service nghiệp vụ? | Không. Email là service hỗ trợ, không có UC riêng. |
 

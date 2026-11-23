@@ -4,13 +4,12 @@ title Component Diagram - Microservices Architecture
 
 package "Client Layer" {
   [Web App] as WebApp
-  [Mobile App] as MobileApp
   [Admin Portal] as AdminPortal
 }
 
 package "Edge Layer" {
   [Nginx / Reverse Proxy] as Nginx
-  [Public Tunnel\n(ngrok / Cloudflare Tunnel)] as Tunnel
+  [Public Tunnel\n(ngrok)] as Tunnel
 }
 
 package "Core Services" {
@@ -24,6 +23,7 @@ package "Core Services" {
 
 package "Support Services" {
   [Email Service] as Email
+  [Gmail SMTP] as GmailSMTP
 }
 
 package "Data Layer" {
@@ -37,13 +37,13 @@ package "Data Layer" {
 }
 
 package "Infrastructure" {
-  [Message Broker] as Broker
+  [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
+  [sepay.vn] as Sepay
 }
 
 WebApp --> Tunnel : HTTPS
-MobileApp --> Tunnel : HTTPS
 AdminPortal --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
 
@@ -68,6 +68,9 @@ Order --> Inventory : Hold/release ingredients
 Order --> Promotion : Apply/reserve vouchers
 Order --> Payment : Initiate payment
 Order --> Email : Request transactional email
+Payment --> Sepay : Create/query payment
+Sepay --> Payment : Signed webhook
+Email --> GmailSMTP : Send mail
 
 Payment --> Broker : Payment result events
 Inventory --> Broker : Stock events

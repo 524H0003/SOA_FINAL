@@ -10,7 +10,7 @@ participant "Kitchen Display" as KitchenDisplay
 participant "Email Service" as EmailService
 
 group Xem đơn cần chế biến
-  KitchenStaff -> Gateway: GET /kitchen/orders?branch_id={branchId}&status=CONFIRMED
+  KitchenStaff -> Gateway: GET /api/v1/orders/kitchen?branch_id={branchId}&status=CONFIRMED
   Gateway -> OrderService: getKitchenOrders(branchId)
   activate OrderService
   OrderService -> OrderRepo: findConfirmedOrdersByBranch(branchId)
@@ -21,7 +21,7 @@ group Xem đơn cần chế biến
 end
 
 group Cập nhật tiến độ món
-  KitchenStaff -> Gateway: PATCH /kitchen/orders/{orderId}/items/{itemId}\nAuthorization: Bearer <kitchen_token>\n{status: PREPARING|READY|SERVED}
+  KitchenStaff -> Gateway: POST /api/v1/orders/{orderId}/kitchen\nCookie: session=<kitchen_session>\n{item_id, status: PREPARING|READY|SERVED}
   Gateway -> OrderService: updateItemStatus(orderId, itemId, status)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)

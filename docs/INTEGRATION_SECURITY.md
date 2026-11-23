@@ -102,7 +102,7 @@ Quy ước:
 | --- | --- | --- | --- |
 | `order.events` | Order | Inventory, Promotion, Payment, Email | `OrderQuoteLocked`, `OrderConfirmed`, `OrderCancelled` |
 | `inventory.events` | Inventory | Order, Payment, Email | `StockReserved`, `StockConsumed`, `StockHoldReleased`, `StockReconciled` |
-| `payment.events` | Payment | Order, Inventory, Promotion, Email | `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
+| `payment.events` | Payment | Order, Inventory, Promotion, Email | `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
 | `promotion.events` | Promotion | Order, Payment, Email | `VoucherReserved`, `VoucherConsumed`, `VoucherHoldReleased` |
 | `email.events` | Email | Không có nghiệp vụ | `EmailSent`, `EmailDeliveryFailed` |
 | `dlq.events` | Broker/consumer | Operator đối soát | Sự kiện vượt retry |
@@ -127,6 +127,7 @@ Bảng tra cứu `user_role` có đúng hai trường:
 
 | Vai trò | Bitmask đề xuất | Quyền tiêu biểu |
 | --- | --- | --- |
+| `CUSTOMER` | `0` | Khách tự phục vụ theo phiên xác thực và ownership; không có quyền nghiệp vụ nội bộ. |
 | `CASHIER` | `USER_READ + ORDER_CREATE + ORDER_PROCESS + PAYMENT_MAN` | Bàn, đơn, thu tiền mặt. |
 | `MANAGER` | `USER_READ + MENU_MANAGE + INVENTORY_MAN + PAYMENT_MAN + PROMO_MANAGE` | Vận hành nhà hàng, kho, ưu đãi. |
 | `MARKETING` | `USER_READ + PROMO_MANAGE` | Chiến dịch, voucher, báo cáo ưu đãi. |
@@ -143,23 +144,23 @@ Bitmask trên là ánh xạ đề xuất; giá trị cuối cùng phải đượ
 | UC-002, UC-003, UC-004 | Phiên hợp lệ | Chủ thể của hồ sơ. |
 | UC-005, UC-006 | `USER_WRITE` | Không tự nâng quyền; ghi audit. |
 | UC-007 | Không yêu cầu hoặc phiên hợp lệ | Theo chính sách công bố thực đơn. |
-| UC-008, UC-009 | `MENU_MANAGE` | Chi nhánh được phép. |
-| UC-010–UC-012 | `ORDER_CREATE` | Chi nhánh/phạm vi bàn. |
-| UC-013–UC-017 | `ORDER_CREATE` | Chủ đơn hoặc phạm vi phục vụ. |
+| UC-008, UC-009 | `MENU_MANAGE` | ACT-03/Quản lý; chi nhánh được phép. |
+| UC-010–UC-012 | `ORDER_CREATE` | ACT-02/Thu ngân; chi nhánh/phạm vi bàn. |
+| UC-013–UC-017 | Phiên hợp lệ + ownership, hoặc `ORDER_CREATE` | Khách tự phục vụ theo chủ đơn; nhân viên theo phạm vi phục vụ. |
 | UC-018 | `ORDER_PROCESS` | Chi nhánh bếp được phép. |
 | UC-019–UC-026 | `INVENTORY_MAN` | Kho được phép. |
 | UC-027, UC-028 | `ORDER_CREATE` hoặc `INVENTORY_MAN` | Theo ranh giới service gọi. |
-| UC-029, UC-030, UC-033 | `ORDER_CREATE` | Chủ đơn hoặc thu ngân. |
+| UC-029, UC-030, UC-033 | Phiên hợp lệ + ownership, hoặc `ORDER_CREATE` | Khách tự phục vụ theo chủ đơn; thu ngân hỗ trợ. |
 | UC-031, UC-032 | `PAYMENT_MAN` | Thu ngân hoặc cổng được xác minh. |
-| UC-034, UC-037 | `PROMO_MANAGE` | Chiến dịch được phép. |
-| UC-035, UC-036 | `ORDER_CREATE` | Checkout hiện tại. |
+| UC-034, UC-037 | `PROMO_MANAGE` | ACT-04/Marketing; chiến dịch được phép. |
+| UC-035, UC-036 | Phiên hợp lệ + ownership, hoặc `ORDER_CREATE` | Checkout hiện tại. |
 
-## 5. Token, phiên và truyền tải
+## 5. Cookie, phiên và truyền tải
 
-- Access token dùng Bearer, thời hạn ngắn theo BR-003; refresh token có định danh lưu trong DB và có thể revoke.
-- Refresh rotation: mỗi lần refresh phát refresh token mới và vô hiệu token cũ; phát hiện dùng lại thì thu hồi cả chuỗi phiên.
-- Cookie chỉ được dùng khi cần cho luồng trình duyệt; phải có `HttpOnly`, `Secure`, `SameSite` phù hợp. API/service-to-service ưu tiên Bearer.
-- Mọi service kiểm tra `exp`, `iss`, `aud`, chữ ký và quyền cần thiết trước khi thực hiện thao tác.
+- Cookie HttpOnly/Secure/SameSite là cơ chế xác thực duy nhất được mô tả cho người dùng và cho luồng service nội bộ đã xác thực. Không dùng Bearer trong thiết kế này.
+- Refresh rotation: mỗi lần refresh phát cookie phiên mới và vô hiệu phiên cũ; phát hiện dùng lại thì thu hồi cả chuỗi phiên.
+- Phiên lưu trong DB với `last_seen` cho sliding inactivity và `revoked_at` cho thu hồi ngay. Không hoạt động quá 5 phút thì hết hạn; refresh có hiệu lực 60 ngày.
+- Mọi service kiểm tra trạng thái phiên, phạm vi và quyền cần thiết trước khi thực hiện thao tác. Không trả giá trị cookie hoặc credential trong response.
 - Thu hồi vai trò có hiệu lực trên phiên hiện tại theo UC-006; không chỉ ẩn chức năng trên giao diện.
 
 ## 6. Bảo vệ API và dữ liệu
@@ -168,7 +169,7 @@ Bitmask trên là ánh xạ đề xuất; giá trị cuối cùng phải đượ
 | --- | --- |
 | CORS | Danh sách origin được phê duyệt; không dùng wildcard cho request có credential. |
 | Rate limit | Giới hạn theo IP và tài khoản cho đăng nhập, refresh, thanh toán và gửi email. |
-| Webhook HMAC | Chữ ký HMAC trên raw body và timestamp; chống replay bằng cửa sổ thời gian và định danh kết quả. |
+| Webhook HMAC | Chữ ký HMAC trên raw body và timestamp; chống replay bằng cửa sổ thời gian và định danh kết quả. sepay.vn là nhà cung cấp thanh toán đề xuất cho luồng trực tuyến. |
 | Concurrency locking | Optimistic lock theo `version` cho quote, hold và tồn; pessimistic/atomic update cho reserve và consume. |
 | Input validation | Pydantic schema cho mọi request; từ chối field không xác định. |
 | Secret handling | Secret chỉ nằm ở secret store/biến môi trường; không log token, mật khẩu hay payload nhạy cảm. |

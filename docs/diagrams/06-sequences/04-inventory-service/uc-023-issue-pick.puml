@@ -11,7 +11,7 @@ participant "StockLedger Repository" as LedgerRepo
 participant "Pick Repository" as PickRepo
 
 group Yêu cầu xuất hoặc lấy nguyên liệu
-  Operator -> Gateway: POST /inventory/issues\nAuthorization: Bearer <operator_token>\n{warehouse_id, purpose, order_id,\nlines: [{ingredient_id, qty, lot_no}]}
+  Operator -> Gateway: POST /api/v1/stock-issues\nCookie: session=<operator_session>\n{warehouse_id, purpose, order_id,\nlines: [{ingredient_id, qty, lot_no}]}
   Gateway -> InventoryService: createIssue(cmd)
   activate InventoryService
   InventoryService -> StockRepo: findByWarehouseAndIngredient(warehouseId, ingredientId)

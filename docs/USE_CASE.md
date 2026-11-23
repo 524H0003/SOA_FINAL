@@ -76,6 +76,29 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (UC-007
 | R11 | [Kế hoạch kiểm thử](TEST_PLAN.md), [Runbook demo](DEMO_RUNBOOK.md), [Rubric](assignment_resources/rubric.md) | Tham chiếu truy vết kiểm thử, kịch bản demo và tiêu chí đánh giá. |
 | R12 | Phạm vi thiết kế được yêu cầu | Sáu service nghiệp vụ, tách Order và Payment, cộng Email service hỗ trợ. Mỗi service sở hữu DB. Giao tiếp qua REST/gRPC hoặc broker. |
 
+### Phạm vi Core MVP và Extended
+
+Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm rubric cao nhất trong thời gian có hạn. Không phải báo cáo trạng thái triển khai hiện tại. Không ghi trạng thái “đã triển khai/chưa triển khai” vào tài liệu thiết kế theo `CONSTRAINTS.md` §13.8.
+
+**Core MVP** (ưu tiên cao, demo được trong runbook):
+- UC-001–UC-004: Đăng ký, đăng nhập, đăng xuất, hồ sơ
+- UC-005/UC-006 (tối thiểu): Quản trị tài khoản, phân quyền
+- UC-007: Xem nhà hàng và thực đơn
+- UC-011/UC-012: Mở/đóng phiên phục vụ bàn
+- UC-013/UC-014: Chuẩn bị đơn, chốt báo giá
+- UC-017/UC-018: Theo dõi đơn, xử lý công việc bếp
+- UC-024: Kiểm kê tồn kho
+- UC-027–UC-032: Giữ nguyên liệu, chốt/giải phóng giữ, thanh toán đơn, trực tuyến, tiền mặt, xác nhận kết quả
+- UC-035/UC-036: Áp mã, giữ/chốt lượt voucher
+
+**Extended/Deferred** (ưu tiên thấp, có thể demo sau hoặc mô phỏng):
+- UC-008–UC-010: Quản lý chi nhánh, thực đơn, bàn
+- UC-015/UC-016: Sửa/hủy đơn chưa thanh toán
+- UC-019–UC-023: Quản lý nguyên liệu, kho, BOM, nhập/xuất
+- UC-025/UC-026: Điều chỉnh sai lệch, tra cứu tồn
+- UC-033: Tra cứu giao dịch và biên nhận
+- UC-034/UC-037: Quản lý chiến dịch, báo cáo sử dụng ưu đãi
+
 Hệ thống giữ nguyên dải ID UC-001–UC-037. Không tự thay bằng ID dạng UC-01 ở tài liệu khác. Bảng chuyển đổi định danh đã chốt.
 
 ### Tổng quan hệ thống
@@ -138,8 +161,8 @@ Một người có thể đóng nhiều vai trò. Tác nhân không đồng ngh�
 | UC-005 | Quản trị tài khoản người dùng | User | ACT-05 | Tạo, điều chỉnh hoặc khóa tài khoản theo quyền. | Cao |
 | UC-006 | Phân quyền người dùng | User | ACT-05 | Cấp hoặc thu hồi quyền có kiểm soát. | Cao |
 | UC-007 | Xem nhà hàng và thực đơn | Restaurant | ACT-01, ACT-02 | Xem chi nhánh, món, giá và trạng thái bán. Không cần đăng nhập. | Cao |
-| UC-008 | Quản lý chi nhánh | Restaurant | ACT-05 | Khai báo hoặc cập nhật điểm phục vụ. | Trung bình |
-| UC-009 | Quản lý thực đơn và trạng thái bán | Restaurant | ACT-05 | Quản lý món, danh mục, giá và khả năng bán. | Cao |
+| UC-008 | Quản lý chi nhánh | Restaurant | ACT-03 | Khai báo hoặc cập nhật điểm phục vụ. | Trung bình |
+| UC-009 | Quản lý thực đơn và trạng thái bán | Restaurant | ACT-03 | Quản lý món, danh mục, giá và khả năng bán. | Cao |
 | UC-010 | Quản lý bàn | Restaurant | ACT-02 | Cấu hình và theo dõi bàn. Bàn có định danh và mã QR đặt món. | Trung bình |
 | UC-011 | Mở phiên phục vụ bàn | Restaurant | ACT-02 | Bắt đầu lượt phục vụ gắn với bàn và chi nhánh. | Cao |
 | UC-012 | Đóng phiên phục vụ bàn | Restaurant | ACT-02 | Kết thúc lượt phục vụ khi đủ điều kiện. | Cao |
@@ -261,8 +284,8 @@ FR-028 và FR-036 là mã đã rút, không tính vào độ bao phủ yêu cầ
 | Mã BR | Tên quy tắc nghiệp vụ | Mô tả | UC liên quan |
 | --- | --- | --- | --- |
 | BR-001 | Định danh không trùng | Email/SĐT là duy nhất và có thể thay đổi; chuẩn hóa email (lowercase) và SĐT vùng VN. Mật khẩu tối thiểu 8 ký tự. | UC-001, UC-004, UC-005 |
-| BR-002 | Bảo vệ credential và quyền khởi tạo | Băm mật khẩu, không trả hash hoặc ghi mật khẩu/token rõ; tài khoản mới không tự có quyền nghiệp vụ. | UC-001, UC-002, UC-005 |
-| BR-003 | An toàn và vòng đời phiên | Sử dụng JWT (Access 5m sau request cuối, Refresh 60d). Refresh token lưu ID vào DB, có thể revoke. Phân quyền Bitmask RBAC. | UC-002, UC-003, UC-004, UC-006 |
+| BR-002 | Bảo vệ credential và quyền khởi tạo | Băm mật khẩu, không trả hash hoặc ghi mật khẩu/token rõ. Tài khoản mới không tự có quyền nghiệp vụ; khách hàng vẫn có thể tự phục vụ theo ownership của phiên xác thực. | UC-001, UC-002, UC-005 |
+| BR-003 | An toàn và vòng đời phiên | Cookie HttpOnly/Secure/SameSite là cơ chế xác thực duy nhất được mô tả. Phiên lưu trong DB, refresh rotation, không hoạt động quá 5 phút thì hết hạn, refresh có hiệu lực 60 ngày, thu hồi ngay qua `revoked_at`. Phân quyền Bitmask RBAC. | UC-002, UC-003, UC-004, UC-006 |
 | BR-004 | Phân quyền và scope | Kiểm tra danh tính, sở hữu, mọi quyền bắt buộc và chi nhánh; không tự cấp quyền. Mô hình vai trò: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. | UC-004, UC-005, UC-006, UC-008, UC-009, UC-010, UC-018, UC-019, UC-025, UC-031, UC-033, UC-034, UC-035, UC-037 |
 | BR-005 | Nguồn dữ liệu Restaurant | Restaurant quyết định giá/món/chi nhánh/bàn/phiên; Order xác minh qua giao diện. Thuế cấu hình tại Restaurant Service; không phí dịch vụ; không làm tròn. | UC-007, UC-008, UC-009, UC-013, UC-014 |
 | BR-006 | Nhất quán bàn và phiên | Tối đa một phiên hoạt động/bàn; cho phép gộp/chuyển bàn trong phiên. | UC-010, UC-011, UC-012, UC-014 |
@@ -277,7 +300,7 @@ FR-028 và FR-036 là mã đã rút, không tính vào độ bao phủ yêu cầ
 | BR-015 | Bảo toàn lượt voucher | Reserved + consumed không vượt hạn mức; cho phép cộng dồn theo thứ tự ưu tiên. | UC-034, UC-035, UC-036, UC-037 |
 | BR-016 | Kiểm kê không tự điều chỉnh | Lưu số đếm/sai lệch trước; đổi tồn qua điều chỉnh được duyệt. | UC-024, UC-025 |
 | BR-017 | Bảo toàn lịch sử | Thực hiện xóa mềm (soft delete) trên tất cả DB; không xóa vĩnh viễn. | UC-005, UC-008, UC-009, UC-019, UC-020, UC-022, UC-023, UC-025, UC-026, UC-033, UC-034, UC-035, UC-037 |
-| BR-018 | Ownership service | Mỗi service sở hữu DB riêng; không JOIN chéo. SLA: Phản hồi < 500ms, 10.000 người dùng đồng thời. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-037 |
+| BR-018 | Ownership service | Mỗi service sở hữu DB riêng; không JOIN chéo. SLA: phản hồi p95 < 500ms ở mức tải thiết kế 50–100 người dùng đồng thời trên Docker Compose local. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-037 |
 
 ## 9. Kiểm tra chất lượng
 
@@ -286,8 +309,8 @@ FR-028 và FR-036 là mã đã rút, không tính vào độ bao phủ yêu cầ
 | Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/quote, Payment quản lý tiền, Email hỗ trợ gửi thông báo. | Phần 2 |
 | Định danh | Giữ nguyên 15 ACT, 37 UC, 43 FR thiết kế cùng 2 FR đã rút và 18 BR. | Phần 3–4, 7–8 |
 | Choreography | Tuân thủ State Machine và hợp đồng sự kiện qua Message Broker. | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
-| An toàn | Xóa mềm, bảo vệ hold, không trừ tồn hai lần, xác thực JWT/Bitmask. | BR-003, BR-008, BR-017 |
-| Hiệu năng | SLA phản hồi < 500ms, 10.000 người dùng đồng thời. | BR-018, phần 10 |
+| An toàn | Xóa mềm, bảo vệ hold, không trừ tồn hai lần, xác thực bằng cookie HttpOnly/Secure/SameSite và Bitmask. | BR-003, BR-008, BR-017 |
+| Hiệu năng | SLA phản hồi p95 < 500ms, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |
 
 ## 10. Yêu cầu phi chức năng (NFR)
 
@@ -295,13 +318,13 @@ Yêu cầu phi chức năng được quản lý tập trung tại phần này. B
 
 | Mã NFR | Nhóm | Yêu cầu | Tham chiếu |
 | --- | --- | --- | --- |
-| NFR-001 | Hiệu năng | Mỗi API nội bộ phản hồi dưới 500ms ở mức tải thiết kế 10.000 người dùng đồng thời. | BR-018 |
+| NFR-001 | Hiệu năng | Mỗi API nội bộ phản hồi p95 dưới 500ms ở mức tải thiết kế 50–100 người dùng đồng thời trên Docker Compose local. | BR-018 |
 | NFR-002 | Khả năng mở rộng | Mỗi service có thể mở rộng độc lập theo số lượng phiên bàn, đơn hàng và giao dịch thanh toán; trạng thái phiên nghiệp vụ được lưu trong DB hoặc broker, không lưu trong bộ nhớ tiến trình. | Kiến trúc phần 2, BR-018 |
-| NFR-003 | Bảo mật | Mọi API nghiệp vụ kiểm tra JWT, phạm vi chi nhánh và quyền Bitmask RBAC theo BR-004; không trả credential hoặc token rõ. | BR-002, BR-003, BR-004 |
+| NFR-003 | Bảo mật | Mọi API nghiệp vụ kiểm tra phiên cookie HttpOnly/Secure/SameSite, phạm vi chi nhánh và quyền Bitmask RBAC theo BR-004; không trả credential hoặc token rõ. | BR-002, BR-003, BR-004 |
 | NFR-004 | Tính toàn vẹn dữ liệu | Giao dịch nội bộ ghi dedup, thay đổi nghiệp vụ và outbox trong cùng một giao dịch; ack sau commit. Không dùng giao dịch DB xuyên service. | BR-010, BR-018 |
 | NFR-005 | Độ tin cậy | Sự kiện lặp cùng định danh không tạo thêm tác động nghiệp vụ. Broker chuyển sự kiện và hỗ trợ phát lại; kết quả thanh toán chỉ được xác minh từ Payment hoặc cổng thanh toán. | BR-009, BR-010 |
 | NFR-006 | Khả dụng | Hệ thống thiết kế theo hướng không có điểm lỗi đơn lẻ ở tầng service; database và service có healthcheck; service phụ thuộc database healthy trước khi khởi động. | CONSTRAINTS.md §2, §5 |
 | NFR-007 | Khả năng quan sát | Mỗi service cung cấp endpoint `/health`; metrics được thu thập cho Prometheus và hiển thị trên Grafana theo [thiết kế triển khai và giám sát](DEPLOYMENT_MONITORING.md). | CONSTRAINTS.md §5, [rubric](assignment_resources/rubric.md) |
-| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua broker; cổng thanh toán được cấu hình và định tuyến theo phương thức. | BR-010, BR-018, CONSTRAINTS.md §9 |
+| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua RabbitMQ; sepay.vn là cổng thanh toán đề xuất, định tuyến theo phương thức. | BR-010, BR-018, CONSTRAINTS.md §9 |
 | NFR-009 | Khả năng bảo trì | Mã nguồn và tài liệu dùng chung một bộ định danh UC/ACT/FR/BR/NFR; mỗi thay đổi thiết kế cập nhật đồng thời sơ đồ và PNG tham chiếu. | Phần 3–8, CONSTRAINTS.md §13–14 |
 

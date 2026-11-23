@@ -11,7 +11,7 @@ participant "StockTake Repository" as StockTakeRepo
 participant "Message Broker" as Broker
 
 group Mở phiên kiểm kê và ghi mốc đối chiếu
-  Manager -> Gateway: POST /inventory/stock-takes\nAuthorization: Bearer <manager_token>\n{warehouse_id, scope, snapshot_at}
+  Manager -> Gateway: POST /api/v1/stocktakes\nCookie: session=<manager_session>\n{warehouse_id, scope, snapshot_at}
   Gateway -> InventoryService: createStockTake(cmd)
   activate InventoryService
   InventoryService -> StockRepo: snapshotByWarehouse(warehouseId, snapshotAt)

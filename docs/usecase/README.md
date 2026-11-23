@@ -4,6 +4,13 @@ Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service ng
 
 Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại tài liệu tổng quan, không lặp lại trong bảng Use Case. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
 
+## Phạm vi Core MVP và Extended
+
+Phân loại dưới đây là ưu tiên triển khai/demo, không phải báo cáo trạng thái triển khai hiện tại. Giữ nguyên 37 UC ID.
+
+- **Core MVP**: UC-001–UC-004, UC-005/UC-006 (tối thiểu), UC-007, UC-011/UC-012, UC-013/UC-014, UC-017/UC-018, UC-024, UC-027–UC-032, UC-035/UC-036.
+- **Extended/Deferred**: UC-008–UC-010, UC-015/UC-016, UC-019–UC-023, UC-025/UC-026, UC-033, UC-034/UC-037.
+
 ## Các service
 
 | Service | Tệp | Mã UC | Mô tả ngắn |
@@ -23,7 +30,7 @@ Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trườn
 4. Tệp từng service — đặc tả chi tiết trong bảng 14 trường.
 5. [Kiến trúc](../ARCHITECTURE.md) — trách nhiệm service, dữ liệu và giao tiếp.
 6. [Triển khai và giám sát](../DEPLOYMENT_MONITORING.md) — topology đề xuất, truy cập Internet, Prometheus và Grafana.
-7. [Tích hợp và bảo mật](../INTEGRATION_SECURITY.md) — REST/event contract, RBAC qua `user_role` và bảo vệ API.
+7. [Tích hợp và bảo mật](../INTEGRATION_SECURITY.md) — REST/event contract, RBAC qua `user_role`, xác thực cookie HttpOnly và bảo vệ API.
 8. [Kế hoạch kiểm thử](../TEST_PLAN.md) — truy vết FR/UC sang ca kiểm thử.
 9. [Runbook demo](../DEMO_RUNBOOK.md) — luồng happy path, luồng lỗi và hướng dẫn xem dashboard.
 

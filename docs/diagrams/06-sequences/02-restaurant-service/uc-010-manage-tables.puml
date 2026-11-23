@@ -29,7 +29,7 @@ group Xem danh sách bàn
 end
 
 group Tạo bàn
-  Staff -> Gateway: POST /branches/{branchId}/tables\nAuthorization: Bearer <staff_token>\n{table_number, capacity}
+  Staff -> Gateway: POST /api/v1/tables\nCookie: session=<staff_session>\n{branch_id, table_number, capacity}
   Gateway -> RestaurantService: createTable(branchId, cmd)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
@@ -52,7 +52,7 @@ group Tạo bàn
 end
 
 group Cập nhật bàn
-  Staff -> Gateway: PATCH /tables/{tableId}\nAuthorization: Bearer <staff_token>\n{table_number, capacity, status}
+  Staff -> Gateway: PATCH /api/v1/tables/{tableId}\nCookie: session=<staff_session>\n{table_number, capacity, status}
   Gateway -> RestaurantService: updateTable(tableId, cmd)
   activate RestaurantService
   RestaurantService -> TableRepo: findById(tableId)

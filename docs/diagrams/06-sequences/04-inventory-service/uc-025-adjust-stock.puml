@@ -11,7 +11,7 @@ participant "Hold Repository" as HoldRepo
 participant "StockLedger Repository" as LedgerRepo
 
 group Áp dụng sai lệch đã được phê duyệt
-  Manager -> Gateway: POST /inventory/stock-adjustments\nAuthorization: Bearer <manager_token>\n{stock_take_id, ingredient_id, delta_qty, reason, approval_ref, stock_version}
+  Manager -> Gateway: POST /api/v1/stock-adjustments\nCookie: session=<manager_session>\n{stock_take_id, ingredient_id, delta_qty, reason, approval_ref, stock_version}
   Gateway -> InventoryService: adjustVariance(cmd)
   activate InventoryService
   InventoryService -> StockTakeRepo: findVariance(stockTakeId, ingredientId)

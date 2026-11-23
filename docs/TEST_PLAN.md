@@ -85,7 +85,7 @@ Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 
 | Kịch bản | Mục tiêu đề xuất | Metric quan sát |
 | --- | --- | --- |
-| 10.000 người dùng đồng thời | Theo NFR-001 | `http_request_duration_seconds` p95 < 500ms. |
+| 50–100 người dùng đồng thời trên Docker Compose local | Theo NFR-001 | `http_request_duration_seconds` p95 < 500ms. |
 | Checkout cao điểm | Không vượt tồn | `stock_holds_active`, `dedup_duplicates_total`. |
 | Payment retry | Không thu trùng | `payments_succeeded_total`, `outbox_pending_total`. |
 | Email backlog | Không mất email | `email_queue_depth`, `email_delivery_failures_total`. |

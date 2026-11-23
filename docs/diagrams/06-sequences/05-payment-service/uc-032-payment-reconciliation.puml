@@ -12,7 +12,7 @@ participant "Email Service" as EmailService
 participant "Scheduler" as Scheduler
 
 group Đối soát thủ công
-  Accountant -> Gateway: POST /payments/reconcile\nAuthorization: Bearer <accountant_token>\n{from_date, to_date, gateway: VNPAY|MOMO|ALL}
+  Accountant -> Gateway: GET /api/v1/payments/transactions\nCookie: session=<accountant_session>\n{from_date, to_date, provider: SEPAY|ALL}
   Gateway -> PaymentService: reconcilePayments(cmd)
   activate PaymentService
   PaymentService -> AttemptRepo: findByDateRangeAndGateway(fromDate, toDate, gateway)

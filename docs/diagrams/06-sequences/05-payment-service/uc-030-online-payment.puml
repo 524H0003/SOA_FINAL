@@ -10,7 +10,7 @@ participant "PaymentAttempt Repository" as AttemptRepo
 participant "Message Broker" as Broker
 
 group Khởi tạo giao dịch trực tuyến
-  Customer -> Gateway: POST /payments/{attemptId}/online\n{provider: VNPAY|MOMO|CARD}
+  Customer -> Gateway: POST /api/v1/payments/online\n{attempt_id, provider: SEPAY}
   Gateway -> PaymentService: startOnlinePayment(attemptId, provider)
   activate PaymentService
   PaymentService -> AttemptRepo: findById(attemptId)
@@ -29,14 +29,14 @@ group Khởi tạo giao dịch trực tuyến
 end
 
 group Khách hàng thanh toán tại cổng và quay lại
-  Customer -> PaymentGateway: Xác nhận thanh toán
-  PaymentGateway -> Gateway: GET/POST /payments/callback?{gateway_params}
+  Customer -> PaymentGateway: Xác nhận thanh toán tại sepay.vn
+  PaymentGateway -> Gateway: POST /api/v1/payments/results?{gateway_params}
   Gateway -> PaymentService: receiveGatewayResult(gatewayParams)
   activate PaymentService
   PaymentService -> PaymentService: verifySignature(gatewayParams)
   PaymentService -> AttemptRepo: findByGatewayRef(gatewayRef)
   PaymentService -> PaymentService: recordRawResult(attemptId, gatewayParams)
-  PaymentService -> Broker: publish(PaymentEvidenceReceivedEvent, eventId, attemptId)
+  PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId)
   PaymentService --> Gateway: 200 OK\n"Đã tiếp nhận; kết quả xác nhận tại UC-032"
   Gateway --> PaymentGateway: 200 OK
   deactivate PaymentService

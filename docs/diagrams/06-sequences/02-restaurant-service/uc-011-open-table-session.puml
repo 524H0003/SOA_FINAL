@@ -9,7 +9,7 @@ participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
 participant "Order Service" as OrderService
 
-Staff -> Gateway: POST /tables/{tableId}/open-session\nAuthorization: Bearer <staff_token>\n{branch_id}
+Staff -> Gateway: POST /api/v1/table-sessions/open\nCookie: session=<staff_session>\n{table_id, branch_id}
 Gateway -> RestaurantService: openTableSession(tableId, branchId, staffId)
 activate RestaurantService
 

@@ -8,7 +8,7 @@ participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "Message Broker" as Broker
 
-Cashier -> Gateway: POST /payments/{attemptId}/confirm-cash\nAuthorization: Bearer <cashier_token>\n{received_amount, note}
+Cashier -> Gateway: POST /api/v1/payments/cash\nCookie: session=<cashier_session>\n{attempt_id, received_amount, note}
 Gateway -> PaymentService: confirmCashPayment(attemptId, cmd)
 activate PaymentService
 

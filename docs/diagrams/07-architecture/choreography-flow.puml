@@ -44,7 +44,8 @@ Inventory -> Inventory : Tiếp tục bảo vệ hold
 Promo -> Promo : Tiếp tục bảo vệ voucher hold
 
 == 5. Chốt sổ vật lý cuối ngày ==
-Order -> Inventory : Yêu cầu đối soát cuối ngày (Quản lý)
+actor "Quản lý (ACT-03)" as Manager
+Manager -> Inventory : Yêu cầu đối soát cuối ngày (UC-024)
 Inventory -> Inventory : Đối soát consumed/reserved, ghi chênh lệch
 Inventory -> Broker : StockReconciled (event_id)
 Broker -> Order : StockReconciled

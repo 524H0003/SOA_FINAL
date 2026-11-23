@@ -63,6 +63,7 @@ entity "recipe_items" as recipe_items {
 entity "stock_ledger" as stock_ledger {
   * id : UUID <<PK>>
   --
+  stock_id : UUID <<FK>>
   warehouse_id : UUID <<FK>>
   ingredient_id : UUID <<FK>>
   change_type : VARCHAR(20)
@@ -76,6 +77,7 @@ entity "stock_ledger" as stock_ledger {
 entity "stock_holds" as stock_holds {
   * id : UUID <<PK>>
   --
+  stock_id : UUID <<FK>>
   warehouse_id : UUID <<FK>>
   ingredient_id : UUID <<FK>>
   quantity : DECIMAL(12,4)
@@ -88,6 +90,42 @@ entity "stock_holds" as stock_holds {
   created_at : TIMESTAMP
   consumed_at : TIMESTAMP
   released_at : TIMESTAMP
+}
+
+entity "stock_receipts" as stock_receipts {
+  * id : UUID <<PK>>
+  --
+  document_no : VARCHAR(50) <<UK>>
+  supplier_ref : VARCHAR(255)
+  warehouse_id : UUID <<FK>>
+  received_by : UUID
+  received_at : TIMESTAMP
+  is_deleted : BOOLEAN
+}
+
+entity "stock_receipt_lines" as stock_receipt_lines {
+  * id : UUID <<PK>>
+  --
+  receipt_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
+  lot_no : VARCHAR(50)
+  expiry_date : DATE
+  received_qty : DECIMAL(12,4)
+  unit : VARCHAR(20)
+  is_deleted : BOOLEAN
+}
+
+entity "low_stock_alerts" as low_stock_alerts {
+  * id : UUID <<PK>>
+  --
+  stock_id : UUID <<FK>>
+  warehouse_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
+  threshold_type : VARCHAR(20)
+  threshold_value : DECIMAL(12,4)
+  status : VARCHAR(20)
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
 }
 
 entity "stocktakes" as stocktakes {
@@ -139,6 +177,8 @@ recipes ||--o{ recipe_items : "contains"
 recipe_items }o--|| ingredients : "uses"
 stock ||--o{ stock_ledger : "audit trail"
 stock ||--o{ stock_holds : "has holds"
+stock_receipts ||--o{ stock_receipt_lines : "contains"
+stock ||--o{ low_stock_alerts : "alerts"
 warehouses ||--o{ stocktakes : "counted in"
 stocktakes ||--o{ stock_adjustments : "produces"
 

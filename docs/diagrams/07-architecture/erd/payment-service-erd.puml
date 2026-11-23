@@ -32,7 +32,7 @@ entity "payment_results" as payment_results {
 entity "receipts" as receipts {
   * id : UUID <<PK>>
   --
-  attempt_id : UUID <<FK, UK>>
+  result_id : UUID <<FK, UK>>
   receipt_no : VARCHAR(50) <<UK>>
   issued_at : TIMESTAMP
   template_version : VARCHAR(20)

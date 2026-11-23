@@ -10,7 +10,7 @@ participant "Stock Repository" as StockRepo
 participant "Hold Repository" as HoldRepo
 
 group Yêu cầu giữ nguyên liệu theo BOM
-  OrderService -> Gateway: POST /inventory/holds\nAuthorization: Bearer <service_token>\n{request_id, order_id, quote_version,\nitems: [{dish_id, qty}], warehouse_scope}
+  OrderService -> Gateway: POST /api/v1/holds\nCookie: session=<service_session>\n{request_id, order_id, quote_version,\nitems: [{dish_id, qty}], warehouse_scope}
   Gateway -> InventoryService: createHold(cmd)
   activate InventoryService
   InventoryService -> HoldRepo: findByRequestId(request_id)

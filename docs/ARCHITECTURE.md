@@ -10,7 +10,7 @@ Hệ thống gồm bảy service: sáu service nghiệp vụ và một service h
 
 1. **Database per Service**: mỗi service sở hữu cơ sở dữ liệu riêng. Không đọc, ghi hoặc JOIN chéo database.
 2. **Ownership rõ**: service chủ sở hữu quyết định trạng thái và phát sự kiện; service khác chỉ gửi yêu cầu hoặc phản ứng qua sự kiện.
-3. **Choreography có hợp đồng**: Message Broker chuyển sự kiện có định danh; broker không quyết định kết quả nghiệp vụ.
+3. **Choreography có hợp đồng**: RabbitMQ chuyển sự kiện có định danh; broker không quyết định kết quả nghiệp vụ.
 4. **Idempotency và dedup**: mọi yêu cầu và sự kiện có định danh ổn định. Bản ghi dedup, thay đổi nghiệp vụ và outbox được ghi trong cùng giao dịch nội bộ; ack sau commit.
 5. **Không giao dịch xuyên service**: nhất quán cuối cùng đạt được qua sự kiện, retry có kiểm soát và đối soát.
 6. **Bảo toàn lịch sử**: xóa mềm theo BR-017; không ẩn danh hay xóa phá hủy dữ liệu tài chính, tồn kho và ưu đãi.
@@ -64,7 +64,7 @@ Trình tự khóa đã chốt:
 
 1. Order chốt snapshot món, giá, phiên bản quote và bàn/chi nhánh.
 2. Inventory giữ nguyên liệu theo BOM; Promotion giữ lượt voucher nếu có.
-3. Payment khóa attempt từ quote đã chóa, bảo vệ hold và chọn phương thức thu.
+3. Payment khóa attempt từ quote đã khóa, bảo vệ hold và chọn phương thức thu.
 4. Khi kết quả tiền rõ và thành công, Inventory chuyển reserved sang consumed, Promotion chốt lượt, Order chỉ chuyển `CONFIRMED` sau khi nhận xác nhận consume.
 5. Khi thất bại cuối cùng hoặc hủy hợp lệ, hold chưa consume được release có định danh.
 6. Khi tiền chưa rõ, giữ `PAYMENT_PENDING`, tiếp tục bảo vệ hold và chuyển đối soát. Không tự expire hay release hold dù quá TTL gốc.
@@ -92,7 +92,7 @@ Hệ thống chỉ nhận tiền. Khi kết quả mâu thuẫn hoặc đến tr�
 
 Mô hình phân quyền dùng một bảng tra cứu vai trò: `user_role(role_name, role_bitmask)`. Tài khoản lưu `role_name` làm khóa ngoại tới bảng tra cứu này; bitmask không được lưu trực tiếp trên tài khoản. Ánh xạ chi tiết xem [Tích hợp và bảo mật](INTEGRATION_SECURITY.md).
 
-Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và phạm vi chi nhánh theo BR-004. UC-006 chỉ thay đổi vai trò; không cho phép tự nâng quyền. Token và phiên tuân thủ BR-003.
+Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và phạm vi chi nhánh theo BR-004. UC-006 chỉ thay đổi vai trò; không cho phép tự nâng quyền. Phiên cookie HttpOnly/Secure/SameSite tuân thủ BR-003; không dùng Bearer.
 
 ## 8. Quyết định thiết kế và lý do
 
@@ -105,6 +105,7 @@ Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và ph�
 | Outbox + dedup | Giảm tác động kép khi retry và phát lại sự kiện. |
 | Chốt sổ cuối ngày | Phản ánh đúng nghiệp vụ kiểm kê và tránh trừ tồn vật lý nhiều lần trong ngày. |
 | Không hoàn tiền | Phù hợp phạm vi đã chốt; mọi sai lệch đi qua đối soát. |
+| RabbitMQ, ngrok, sepay.vn, Gmail SMTP | Lựa chọn hạ tầng đề xuất cho broker, truy cập công khai, thanh toán trực tuyến và email giao dịch. |
 
 ## 9. Truy vết
 

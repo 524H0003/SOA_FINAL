@@ -12,7 +12,7 @@ participant "Message Broker" as Broker
 participant "Outbox Repository" as OutboxRepo
 
 group Giữ voucher cho checkout
-  OrderService -> Gateway: POST /promotions/voucher-holds\nAuthorization: Bearer <service_token>\n{request_id, order_id, quote_version, voucher_code}
+  OrderService -> Gateway: POST /api/v1/voucher-holds\nCookie: session=<service_session>\n{request_id, order_id, quote_version, voucher_code}
   Gateway -> PromotionService: holdVoucher(cmd)
   activate PromotionService
   PromotionService -> HoldRepo: findByRequestId(request_id)

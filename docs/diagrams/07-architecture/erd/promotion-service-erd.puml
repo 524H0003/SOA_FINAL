@@ -14,6 +14,7 @@ entity "campaigns" as campaigns {
   starts_at : TIMESTAMP
   ends_at : TIMESTAMP
   usage_limit : INTEGER
+  priority : INTEGER
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   version : INTEGER
