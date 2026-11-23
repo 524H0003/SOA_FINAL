@@ -1,14 +1,14 @@
-# Cart Service — Đặc tả Use Case
+# Đặc tả Use Case — Cart Service
 
-[Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
+[Tổng quan](../USE_CASE.md) · [Chỉ mục](README.md)
 
-**Sơ đồ trạng thái:** [Cart Session Lifecycle](../diagrams/07-architecture/state-machines/cart-state.puml) · [Order State Machine](../diagrams/07-architecture/state-machines/order-state.puml)
+**Sơ đồ trạng thái:** [Vòng đời phiên giỏ hàng](../diagrams/07-architecture/state-machines/cart-state.puml) · [Vòng đời đơn hàng](../diagrams/07-architecture/state-machines/order-state.puml)
 
-![Cart Session State Machine](../public/07-architecture/state-machines/cart-state.png)
+![Vòng đời phiên giỏ hàng](../public/07-architecture/state-machines/cart-state.png)
 
-![Order State Machine](../public/07-architecture/state-machines/order-state.png)
+![Vòng đời đơn hàng](../public/07-architecture/state-machines/order-state.png)
 
-Phạm vi: UC-013–UC-018, quản lý giỏ, đơn, báo giá và tiến độ bếp. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng đã chốt. Các giả định nghiệp vụ và quyết định đã được phê duyệt.
+Phạm vi: UC-013–UC-018 gồm giỏ hàng, đơn hàng, báo giá và tiến độ bếp. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Mã ACT và BR giống tài liệu tổng quan. Mức ưu tiên chỉ là đề xuất lập kế hoạch. Giả định nghiệp vụ và quyết định thiết kế đã được duyệt.
 
 Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phiên bàn; Inventory sở hữu tồn và hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện và lượt ưu đãi. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Hợp đồng trạng thái, phiên bản sự kiện, retry và xử lý kết quả trễ đã chốt; không giả định giao dịch cơ sở dữ liệu xuyên service. **Cart theo hướng Event-driven: chỉ quản lý trạng thái giỏ/đơn/quote, các service khác tự xử lý logic nghiệp vụ qua sự kiện.**
 
@@ -18,8 +18,8 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | --- | --- |
 | Use Case ID | UC-013 |
 | Use Case Name | Chuẩn bị giỏ hàng |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-08 |
 | Brief Description | Người dùng thêm, thay số lượng hoặc bỏ món trong giỏ thuộc quyền thao tác; Cart lưu các dòng món và tổng tạm tính từ dữ liệu giá hợp lệ, tách biệt với báo giá thanh toán được xác nhận tại checkout. |
@@ -32,9 +32,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 | Non-Functional Req (NFR) |  |
 
-![UC-013 Activity](../public/05-activities/03-cart-service/uc-013-prepare-cart.png)
+![UC-013 Hoạt động](../public/05-activities/03-cart-service/uc-013-prepare-cart.png)
 
-![UC-013 Sequence](../public/06-sequences/03-cart-service/uc-013-prepare-cart.png)
+![UC-013 Trình tự](../public/06-sequences/03-cart-service/uc-013-prepare-cart.png)
 
 ## UC-014: Chốt đơn và báo giá
 
@@ -42,8 +42,8 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | --- | --- |
 | Use Case ID | UC-014 |
 | Use Case Name | Chốt đơn và báo giá |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-08, ACT-10, ACT-12 |
 | Brief Description | Cart xác thực món, giá và phiên phục vụ với Restaurant, giữ nguyên liệu qua Inventory, áp dụng voucher tùy chọn qua Promotion và lập quote có phiên bản để người dùng xác nhận trước thanh toán. |
@@ -56,9 +56,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-005, BR-007, BR-008, BR-014, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-![UC-014 Activity](../public/05-activities/03-cart-service/uc-014-finalize-quote.png)
+![UC-014 Hoạt động](../public/05-activities/03-cart-service/uc-014-finalize-quote.png)
 
-![UC-014 Sequence](../public/06-sequences/03-cart-service/uc-014-finalize-quote.png)
+![UC-014 Trình tự](../public/06-sequences/03-cart-service/uc-014-finalize-quote.png)
 
 ## UC-015: Chỉnh sửa đơn chưa khóa
 
@@ -66,8 +66,8 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | --- | --- |
 | Use Case ID | UC-015 |
 | Use Case Name | Chỉnh sửa đơn chưa khóa |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-08, ACT-10, ACT-12 |
 | Brief Description | Người dùng sửa món/số lượng sau khi chốt đơn nhưng trước khi khóa thanh toán; Cart báo giá lại và phối hợp thay thế hold để quote cũ không còn được dùng trả tiền. Sửa giỏ trước checkout thuộc UC-013. |
@@ -80,9 +80,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-007, BR-009, BR-014 |
 | Non-Functional Req (NFR) |  |
 
-![UC-015 Activity](../public/05-activities/03-cart-service/uc-015-edit-unlocked-order.png)
+![UC-015 Hoạt động](../public/05-activities/03-cart-service/uc-015-edit-unlocked-order.png)
 
-![UC-015 Sequence](../public/06-sequences/03-cart-service/uc-015-edit-unlocked-order.png)
+![UC-015 Trình tự](../public/06-sequences/03-cart-service/uc-015-edit-unlocked-order.png)
 
 ## UC-016: Hủy đơn chưa thanh toán
 
@@ -90,8 +90,8 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | --- | --- |
 | Use Case ID | UC-016 |
 | Use Case Name | Hủy đơn chưa thanh toán |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-10, ACT-12, ACT-11 |
 | Brief Description | Hủy đơn chưa trả tiền sau khi kiểm tra quyền và kết quả thanh toán đáng tin cậy, vô hiệu quote và giải phóng các hold chưa tiêu thụ bằng yêu cầu có định danh; theo dõi bù trừ nếu chưa giải phóng xong. |
@@ -104,9 +104,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-009, BR-010, BR-016 |
 | Non-Functional Req (NFR) |  |
 
-![UC-016 Activity](../public/05-activities/03-cart-service/uc-016-cancel-unpaid-order.png)
+![UC-016 Hoạt động](../public/05-activities/03-cart-service/uc-016-cancel-unpaid-order.png)
 
-![UC-016 Sequence](../public/06-sequences/03-cart-service/uc-016-cancel-unpaid-order.png)
+![UC-016 Trình tự](../public/06-sequences/03-cart-service/uc-016-cancel-unpaid-order.png)
 
 ## UC-017: Theo dõi đơn hàng
 
@@ -114,8 +114,8 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | --- | --- |
 | Use Case ID | UC-017 |
 | Use Case Name | Theo dõi đơn hàng |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | ACT-11, ACT-10, ACT-14 |
 | Brief Description | Người dùng xem danh sách, chi tiết và dòng món của đơn trong phạm vi quyền. Cart đồng bộ kết quả payment/stock bằng sự kiện có định danh, thể hiện riêng tiến độ phục vụ và chỉ xác nhận đơn khi đủ điều kiện thanh toán, tiêu thụ tồn. |
@@ -128,9 +128,9 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-010, BR-011 |
 | Non-Functional Req (NFR) |  |
 
-![UC-017 Activity](../public/05-activities/03-cart-service/uc-017-track-order.png)
+![UC-017 Hoạt động](../public/05-activities/03-cart-service/uc-017-track-order.png)
 
-![UC-017 Sequence](../public/06-sequences/03-cart-service/uc-017-track-order.png)
+![UC-017 Trình tự](../public/06-sequences/03-cart-service/uc-017-track-order.png)
 
 ## UC-018: Xử lý công việc bếp
 
@@ -138,8 +138,8 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | --- | --- |
 | Use Case ID | UC-018 |
 | Use Case Name | Xử lý công việc bếp |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-06 |
 | Secondary Actors | ACT-02, ACT-10 |
 | Brief Description | Nhân viên bếp nhận đơn đủ điều kiện, cập nhật tiến độ chế biến và món sẵn sàng qua các chuyển trạng thái được duyệt. Việc lấy nguyên liệu phải đối chiếu lượng đã tiêu thụ để không trừ kho lần hai; phân vai bếp cần phê duyệt. |
@@ -152,6 +152,6 @@ Cart sở hữu giỏ, đơn và quote; Restaurant sở hữu món, giá và phi
 | Business Rules (BR) | BR-004, BR-011, BR-012 |
 | Non-Functional Req (NFR) |  |
 
-![UC-018 Activity](../public/05-activities/03-cart-service/uc-018-kitchen-workflow.png)
+![UC-018 Hoạt động](../public/05-activities/03-cart-service/uc-018-kitchen-workflow.png)
 
-![UC-018 Sequence](../public/06-sequences/03-cart-service/uc-018-kitchen-workflow.png)
+![UC-018 Trình tự](../public/06-sequences/03-cart-service/uc-018-kitchen-workflow.png)

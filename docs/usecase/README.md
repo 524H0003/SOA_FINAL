@@ -1,82 +1,83 @@
-# Danh mục Use Case theo Service
+# Mô tả Use Case
 
-Tài liệu này tập trung vào **thiết kế phần mềm**, không mô tả hiện trạng mã nguồn hay kết quả kiểm thử. Mỗi service có một file đặc tả riêng với 38 use case theo quy chuẩn **Use Case Description 15 trường** tại `CONSTRAINTS.md` §13.9. Mỗi UC là một bảng Markdown hai cột `Field | Description`, dùng thống nhất giữa các service.
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service có một tệp đặc tả riêng. 38 Use Case dùng mẫu 15 trường theo `CONSTRAINTS.md` §13.9. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
 
-Các bảng gồm đúng 15 trường: thông tin nhận diện và trạng thái, tác nhân, mục tiêu, điều kiện, luồng cơ bản, luồng thay thế, luồng ngoại lệ, quy tắc nghiệp vụ và yêu cầu phi chức năng. Nội dung dữ liệu và tiêu chí nghiệm thu được tích hợp vào các trường phù hợp, không tạo thêm dòng ngoài template.
+Mỗi bảng có đúng 15 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ, quy tắc nghiệp vụ và yêu cầu phi chức năng. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
 
-## Danh sách service
+## Các service
 
-| Service | File | UC ID | Mô tả ngắn |
+| Service | Tệp | Mã UC | Mô tả ngắn |
 | --- | --- | --- | --- |
-| User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng ký, đăng nhập, đăng xuất, hồ sơ, quản trị tài khoản và phân quyền. |
-| Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012 | Xem nhà hàng/đơn, quản lý chi nhánh, thực đơn, bàn và phiên phục vụ. |
-| Cart | [cart-service.md](cart-service.md) | UC-013–UC-018 | Chuẩn bị giỏ, chốt báo giá, sửa/hủy đơn, theo dõi và xử lý công việc bếp. |
-| Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028 | Danh mục nguyên liệu, kho, định mức, nhập/xuất, kiểm kê, giữ và chốt tồn. |
-| Payment | [payment-service.md](payment-service.md) | UC-029–UC-034 | Thanh toán đơn, thanh toán trực tuyến, tiền mặt, xác nhận kết quả, tra cứu và hoàn tiền. |
-| Promotion | [promotion-service.md](promotion-service.md) | UC-035–UC-038 | Chiến dịch, áp dụng mã, giữ/chốt lượt và báo cáo sử dụng. |
+| User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng ký, đăng nhập, đăng xuất, quản lý hồ sơ, quản trị tài khoản và phân quyền. |
+| Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012 | Xem nhà hàng và thực đơn. Quản lý chi nhánh, thực đơn, bàn và phiên phục vụ. |
+| Cart | [cart-service.md](cart-service.md) | UC-013–UC-018 | Chuẩn bị giỏ, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý công việc bếp. |
+| Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028 | Quản lý nguyên liệu, kho, định mức, nhập xuất, kiểm kê, giữ chỗ và tiêu thụ tồn. |
+| Payment | [payment-service.md](payment-service.md) | UC-029–UC-034 | Thanh toán đơn, xử lý trực tuyến và tiền mặt, xác nhận kết quả, tra cứu giao dịch và hoàn tiền. |
+| Promotion | [promotion-service.md](promotion-service.md) | UC-035–UC-038 | Quản lý chiến dịch, áp mã, giữ và chốt lượt ưu đãi, báo cáo sử dụng. |
 
-## Đọc từ đầu
+## Thứ tự đọc
 
-1. [Tổng quan chung](../USE_CASE.md) — actors, business rules, yêu cầu truy vết, vấn đề mở và kiểm tra chất lượng.
-2. [Sơ đồ use-case](../use-case-diagram.puml) và [sơ đồ theo service](../diagrams/04-use-cases/) — ý định thiết kế, không chứng minh triển khai.
+1. [Tổng quan chung](../USE_CASE.md) — tác nhân, quy tắc nghiệp vụ, truy vết, vấn đề mở và kiểm tra chất lượng.
+2. [Tổng quan Use Case hệ thống](../diagrams/04-use-cases/00-system-overview.puml) và [Use Case theo service](../diagrams/04-use-cases/) — ý định thiết kế và quan hệ.
 3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán.
-4. Mỗi file service — chi tiết từng use case theo bảng.
+4. Tệp từng service — đặc tả chi tiết trong bảng 15 trường.
 
 ## Quy ước
 
-- **TBD** — chính sách chưa được phê duyệt; không tự điền ngưỡng, tiền tệ, thời gian hay quyền. Hiện không còn TBD mở trong các đặc tả; mọi chính sách đã chốt được ghi trực tiếp trong các đặc tả.
-- **Design** — yêu cầu đề xuất cần stakeholder duyệt trước nghiệm thu.
-- **Assumption** — giả định mô hình, cần xác nhận.
-- Các ID UC, AF, EF, AC, BR, FR, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
-- Không đề cập hiện trạng mã nguồn, endpoint, schema hay kết quả kiểm thử trong các file này.
-
-# Use Case Descriptions
+- **TBD** — chính sách chưa được duyệt. Không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền. Hiện không còn TBD mở. Chính sách đã duyệt được ghi trực tiếp trong các trường.
+- **Thiết kế** — yêu cầu đề xuất. Các bên liên quan phải phê duyệt trước khi chấp nhận.
+- **Giả định** — giả định khi mô hình hóa. Các bên liên quan phải xác nhận.
+- Mã UC, AF, EF, AC, BR, FR và ACT giữ nguyên giữa các tài liệu. Không tạo mã mới và không đổi nghĩa mã cũ.
 
 ## Kiến trúc và thiết kế
 
-Các hình bên dưới được sinh từ PlantUML, không dùng Mermaid và không có styling. Nguồn `.puml` nằm trong [docs/diagrams](../diagrams/).
+Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không dùng Mermaid hay kiểu tùy biến. Nguồn `.puml` nằm trong [docs/diagrams](../diagrams/).
 
-![Component Diagram](../public/07-architecture/component-diagram.png)
+![Sơ đồ thành phần](../public/07-architecture/component-diagram.png)
 
-#### Domain Class Diagram (theo service)
+### Sơ đồ lớp miền theo service
 
-![User Auth Domain](../public/07-architecture/domain/user-service.png)
-![Restaurant Domain](../public/07-architecture/domain/restaurant-service.png)
-![Cart Domain](../public/07-architecture/domain/cart-service.png)
-![Inventory Domain](../public/07-architecture/domain/inventory-service.png)
-![Payment Domain](../public/07-architecture/domain/payment-service.png)
-![Promotion Domain](../public/07-architecture/domain/promotion-service.png)
-![Email Domain](../public/07-architecture/domain/email-service.png)
+![Miền User Auth](../public/07-architecture/domain/user-service.png)
+![Miền Restaurant](../public/07-architecture/domain/restaurant-service.png)
+![Miền Cart](../public/07-architecture/domain/cart-service.png)
+![Miền Inventory](../public/07-architecture/domain/inventory-service.png)
+![Miền Payment](../public/07-architecture/domain/payment-service.png)
+![Miền Promotion](../public/07-architecture/domain/promotion-service.png)
+![Miền Email](../public/07-architecture/domain/email-service.png)
 
-![State Machine Diagram](../public/07-architecture/state-machine-diagram.png)
+### Sơ đồ trạng thái
 
-#### Layered Class Diagram (theo service)
+![Sơ đồ trạng thái](../public/07-architecture/state-machine-diagram.png)
 
-![User Auth Layered](../public/07-architecture/layered/user-service.png)
-![Restaurant Layered](../public/07-architecture/layered/restaurant-service.png)
-![Cart Layered](../public/07-architecture/layered/cart-service.png)
-![Inventory Layered](../public/07-architecture/layered/inventory-service.png)
-![Payment Layered](../public/07-architecture/layered/payment-service.png)
-![Promotion Layered](../public/07-architecture/layered/promotion-service.png)
-![Email Layered](../public/07-architecture/layered/email-service.png)
+### Sơ đồ lớp phân tầng theo service
 
-![User Auth ERD](../public/07-architecture/erd/user-service-erd.png)
+![User Auth phân tầng](../public/07-architecture/layered/user-service.png)
+![Restaurant phân tầng](../public/07-architecture/layered/restaurant-service.png)
+![Cart phân tầng](../public/07-architecture/layered/cart-service.png)
+![Inventory phân tầng](../public/07-architecture/layered/inventory-service.png)
+![Payment phân tầng](../public/07-architecture/layered/payment-service.png)
+![Promotion phân tầng](../public/07-architecture/layered/promotion-service.png)
+![Email phân tầng](../public/07-architecture/layered/email-service.png)
 
-![Restaurant ERD](../public/07-architecture/erd/restaurant-service-erd.png)
+### Sơ đồ thực thể quan hệ
 
-![Order/Cart ERD](../public/07-architecture/erd/cart-service-erd.png)
+![ERD User Auth](../public/07-architecture/erd/user-service-erd.png)
 
-![Inventory ERD](../public/07-architecture/erd/inventory-service-erd.png)
+![ERD Restaurant](../public/07-architecture/erd/restaurant-service-erd.png)
 
-![Payment ERD](../public/07-architecture/erd/payment-service-erd.png)
+![ERD Order/Cart](../public/07-architecture/erd/cart-service-erd.png)
 
-![Promotion ERD](../public/07-architecture/erd/promotion-service-erd.png)
+![ERD Inventory](../public/07-architecture/erd/inventory-service-erd.png)
 
-## Activity and sequence diagrams
+![ERD Payment](../public/07-architecture/erd/payment-service-erd.png)
 
-Each use case has an activity diagram and, where defined, a sequence diagram. The complete service-organized source and rendered image trees are available here:
+![ERD Promotion](../public/07-architecture/erd/promotion-service-erd.png)
 
-- [Activity diagrams](../diagrams/05-activities/)
-- [Activity diagram images](../public/05-activities/)
-- [Sequence diagrams](../diagrams/06-sequences/)
-- [Sequence diagram images](../public/06-sequences/)
+## Sơ đồ hoạt động và trình tự
+
+Mỗi Use Case có một sơ đồ hoạt động. Sơ đồ trình tự được tạo khi đã định nghĩa. Toàn bộ nguồn và hình ảnh được tổ chức theo service tại đây:
+
+- [Sơ đồ hoạt động](../diagrams/05-activities/)
+- [Hình ảnh sơ đồ hoạt động](../public/05-activities/)
+- [Sơ đồ trình tự](../diagrams/06-sequences/)
+- [Hình ảnh sơ đồ trình tự](../public/06-sequences/)

@@ -1,12 +1,12 @@
-# Inventory Service — Đặc tả Use Case
+# Đặc tả Use Case — Inventory Service
 
-[Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
+[Tổng quan](../USE_CASE.md) · [Chỉ mục](README.md)
 
-**Sơ đồ trạng thái:** [Inventory Hold Lifecycle](../diagrams/07-architecture/state-machines/inventory-hold-state.puml)
+**Sơ đồ trạng thái:** [Vòng đời giữ tồn kho](../diagrams/07-architecture/state-machines/inventory-hold-state.puml)
 
-![Inventory Hold State Machine](../public/07-architecture/state-machines/inventory-hold-state.png)
+![Vòng đời giữ tồn kho](../public/07-architecture/state-machines/inventory-hold-state.png)
 
-Phạm vi: UC-019–UC-028, danh mục nguyên liệu, kho, định mức, nhập/xuất, kiểm kê, cảnh báo và vòng đời giữ nguyên liệu. Mỗi UC được trình bày theo quy ước trong một bảng duy nhất; đây là quy ước tài liệu, không phải định dạng do ISO quy định. ACT, BR giữ nguyên định danh tham chiếu trong tài liệu tổng quan. Priority là đề xuất; Frequency mô tả ngữ cảnh, tải định lượng đã chốt. Các giả định nghiệp vụ và quyết định đã được phê duyệt.
+Phạm vi: UC-019–UC-028 gồm danh mục nguyên liệu, kho, định mức, nhập xuất, kiểm kê, cảnh báo và giữ tồn. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Mã ACT và BR giống tài liệu tổng quan. Mức ưu tiên chỉ là đề xuất lập kế hoạch. Giả định nghiệp vụ và quyết định thiết kế đã được duyệt.
 
 Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Cart sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập cơ sở dữ liệu của mình, trao đổi qua REST/gRPC hoặc sự kiện qua broker; HTTP liên service qua Client kế thừa BaseClient. Không tạo khóa ngoại hay giao dịch cơ sở dữ liệu xuyên service. Hợp đồng trạng thái, phiên bản sự kiện, TTL/retry và xử lý kết quả trễ đã chốt; dedup, thay đổi tồn và outbox được ghi nhất quán trong giao dịch nội bộ, chỉ ack sau commit. Hold PAYMENT_PENDING không tự hết hạn khi chưa rõ kết quả thanh toán; pick vật lý sau consume không trừ tồn lần hai. **Trừ physical chỉ cuối ngày khi đối chiếu; trong ngày chỉ trừ available (reserved).**
 
@@ -16,8 +16,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-019 |
 | Use Case Name | Quản lý danh mục nguyên liệu |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản lý kho khai báo, tra cứu và cập nhật các trường được phép của nguyên liệu; kiểm soát tên duy nhất, đơn vị và chi phí, bảo toàn liên kết định mức và lịch sử khi xóa/ngừng dùng. |
@@ -30,9 +30,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-004, BR-012, BR-018 |
 | Non-Functional Req (NFR) |  |
 
-![UC-019 Activity](../public/05-activities/04-inventory-service/uc-019-manage-ingredients.png)
+![UC-019 Hoạt động](../public/05-activities/04-inventory-service/uc-019-manage-ingredients.png)
 
-![UC-019 Sequence](../public/06-sequences/04-inventory-service/uc-019-manage-ingredients.png)
+![UC-019 Trình tự](../public/06-sequences/04-inventory-service/uc-019-manage-ingredients.png)
 
 ## UC-020: Quản lý kho lưu trữ
 
@@ -40,8 +40,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-020 |
 | Use Case Name | Quản lý kho lưu trữ |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-08 |
 | Brief Description | Khai báo và cập nhật nơi lưu nguyên liệu bằng định danh kho và phạm vi phục vụ, để tồn và hold được phân biệt đúng kho; thay đổi cấu hình không tự tạo chuyển kho. |
@@ -54,9 +54,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-012, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-![UC-020 Activity](../public/05-activities/04-inventory-service/uc-020-manage-warehouses.png)
+![UC-020 Hoạt động](../public/05-activities/04-inventory-service/uc-020-manage-warehouses.png)
 
-![UC-020 Sequence](../public/06-sequences/04-inventory-service/uc-020-manage-warehouses.png)
+![UC-020 Trình tự](../public/06-sequences/04-inventory-service/uc-020-manage-warehouses.png)
 
 ## UC-021: Thiết lập định mức món
 
@@ -64,8 +64,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-021 |
 | Use Case Name | Thiết lập định mức món |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-08, ACT-06 |
 | Brief Description | Thiết lập quan hệ món–nguyên liệu và lượng cho một phần theo định mức/BOM có phiên bản; dùng định mức để tính reservation mà không thay đổi snapshot của hold đang có. |
@@ -78,9 +78,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-012 |
 | Non-Functional Req (NFR) |  |
 
-![UC-021 Activity](../public/05-activities/04-inventory-service/uc-021-set-recipe.png)
+![UC-021 Hoạt động](../public/05-activities/04-inventory-service/uc-021-set-recipe.png)
 
-![UC-021 Sequence](../public/06-sequences/04-inventory-service/uc-021-set-recipe.png)
+![UC-021 Trình tự](../public/06-sequences/04-inventory-service/uc-021-set-recipe.png)
 
 ## UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
@@ -88,8 +88,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-022 |
 | Use Case Name | Nhận hàng và ghi nguồn nguyên liệu |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | Không có hệ thống nhà cung cấp được xác nhận trong phạm vi tích hợp. |
 | Brief Description | Ghi nhận lượng hàng thực nhận theo chứng từ, nguồn và lô; lưu phiếu nhập cùng biến động tồn nhất quán, chống nhập trùng và hỗ trợ truy xuất từng dòng nhận hàng. |
@@ -102,9 +102,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-010, BR-012, BR-013 |
 | Non-Functional Req (NFR) |  |
 
-![UC-022 Activity](../public/05-activities/04-inventory-service/uc-022-receive-stock.png)
+![UC-022 Hoạt động](../public/05-activities/04-inventory-service/uc-022-receive-stock.png)
 
-![UC-022 Sequence](../public/06-sequences/04-inventory-service/uc-022-stock-take.png)
+![UC-022 Trình tự](../public/06-sequences/04-inventory-service/uc-022-stock-take.png)
 
 ## UC-023: Xuất và lấy nguyên liệu
 
@@ -112,8 +112,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-023 |
 | Use Case Name | Xuất và lấy nguyên liệu |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-03; ACT-06 (Nhân viên bếp) cho thao tác lấy theo phân quyền |
 | Secondary Actors | ACT-09 |
 | Brief Description | Ghi phiếu xuất có kiểm soát hoặc xác nhận lấy nguyên liệu vật lý cho đơn; đối chiếu tồn khả dụng, hold và ledger để phân biệt xuất giảm kho với pick sau khi nguyên liệu đã được consume khi trả tiền. **Trừ physical cuối ngày khi đối chiếu; trong ngày chỉ trừ available.** |
@@ -126,9 +126,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-010, BR-012, BR-013 |
 | Non-Functional Req (NFR) |  |
 
-![UC-023 Activity](../public/05-activities/04-inventory-service/uc-023-issue-pick.png)
+![UC-023 Hoạt động](../public/05-activities/04-inventory-service/uc-023-issue-pick.png)
 
-![UC-023 Sequence](../public/06-sequences/04-inventory-service/uc-023-stock-adjustment.png)
+![UC-023 Trình tự](../public/06-sequences/04-inventory-service/uc-023-stock-adjustment.png)
 
 ## UC-024: Kiểm kê tồn kho
 
@@ -136,8 +136,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-024 |
 | Use Case Name | Kiểm kê tồn kho |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-15 |
 | Brief Description | Ghi nhận số lượng thực đếm và số sổ sách tại cùng mốc, lưu sai lệch để đối chiếu; chỉ mở rộng sang điều chỉnh tồn khi sai lệch được phê duyệt. |
@@ -150,9 +150,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-012, BR-017 |
 | Non-Functional Req (NFR) |  |
 
-![UC-024 Activity](../public/05-activities/04-inventory-service/uc-024-stocktake.png)
+![UC-024 Hoạt động](../public/05-activities/04-inventory-service/uc-024-stocktake.png)
 
-![UC-024 Sequence](../public/06-sequences/04-inventory-service/uc-024-stock-transfer.png)
+![UC-024 Trình tự](../public/06-sequences/04-inventory-service/uc-024-stock-transfer.png)
 
 ## UC-025: Điều chỉnh sai lệch tồn
 
@@ -160,8 +160,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-025 |
 | Use Case Name | Điều chỉnh sai lệch tồn |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-15 |
 | Brief Description | Áp dụng sai lệch kiểm kê đã được duyệt vào đúng phiên bản tồn, ghi ledger cùng số trước/sau và lý do; kiểm tra ảnh hưởng reservation, không thay lượng tồn chỉ dựa trên một giá trị tuyệt đối thiếu phê duyệt. |
@@ -174,9 +174,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-010, BR-013, BR-017 |
 | Non-Functional Req (NFR) |  |
 
-![UC-025 Activity](../public/05-activities/04-inventory-service/uc-025-adjust-stock.png)
+![UC-025 Hoạt động](../public/05-activities/04-inventory-service/uc-025-adjust-stock.png)
 
-![UC-025 Sequence](../public/06-sequences/04-inventory-service/uc-025-stock-hold.png)
+![UC-025 Trình tự](../public/06-sequences/04-inventory-service/uc-025-stock-hold.png)
 
 ## UC-026: Tra cứu tồn và cảnh báo thiếu
 
@@ -184,8 +184,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-026 |
 | Use Case Name | Tra cứu tồn và cảnh báo thiếu |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-03 |
 | Secondary Actors | ACT-10, ACT-14 |
 | Brief Description | Tra cứu tồn theo nguyên liệu/phạm vi kho, phân biệt tồn vật lý, lượng giữ và khả dụng; đánh giá cảnh báo dưới ngưỡng khi xem hoặc sau biến động, không công bố lượng khả dụng có tính cam kết khi dữ liệu chưa đầy đủ. |
@@ -198,9 +198,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-013, BR-018 |
 | Non-Functional Req (NFR) |  |
 
-![UC-026 Activity](../public/05-activities/04-inventory-service/uc-026-query-stock.png)
+![UC-026 Hoạt động](../public/05-activities/04-inventory-service/uc-026-query-stock.png)
 
-![UC-026 Sequence](../public/06-sequences/04-inventory-service/uc-026-stock-ledger.png)
+![UC-026 Trình tự](../public/06-sequences/04-inventory-service/uc-026-stock-ledger.png)
 
 ## UC-027: Giữ nguyên liệu cho checkout
 
@@ -208,8 +208,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-027 |
 | Use Case Name | Giữ nguyên liệu cho checkout |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-09 |
 | Secondary Actors | ACT-10 |
 | Brief Description | Inventory tiếp nhận yêu cầu giữ nguyên liệu từ Cart qua giao diện service, tính nhu cầu theo BOM và tạo reservation nguyên tử, idempotent có thời hạn; chỉ giảm khả dụng, chưa giảm tồn vật lý. |
@@ -222,9 +222,9 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-010, BR-012 |
 | Non-Functional Req (NFR) |  |
 
-![UC-027 Activity](../public/05-activities/04-inventory-service/uc-027-hold-ingredients.png)
+![UC-027 Hoạt động](../public/05-activities/04-inventory-service/uc-027-hold-ingredients.png)
 
-![UC-027 Sequence](../public/06-sequences/04-inventory-service/uc-027-low-stock-alerts.png)
+![UC-027 Trình tự](../public/06-sequences/04-inventory-service/uc-027-low-stock-alerts.png)
 
 ## UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
@@ -232,8 +232,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | --- | --- |
 | Use Case ID | UC-028 |
 | Use Case Name | Chốt hoặc giải phóng giữ nguyên liệu |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-09 hoặc ACT-11 tùy trigger |
 | Secondary Actors | ACT-14 |
 | Brief Description | Xác nhận hold sang PAYMENT_PENDING trước thu tiền, consume sau PaymentSucceeded đáng tin cậy hoặc release khi thất bại/hủy được xác nhận hay hết hạn đủ điều kiện. Inventory xử lý idempotent, lưu kết quả và outbox cùng giao dịch nội bộ để phát cho Cart an toàn. |
@@ -246,6 +246,6 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Business Rules (BR) | BR-008, BR-009, BR-010, BR-011, BR-013 |
 | Non-Functional Req (NFR) |  |
 
-![UC-028 Activity](../public/05-activities/04-inventory-service/uc-028-confirm-release-hold.png)
+![UC-028 Hoạt động](../public/05-activities/04-inventory-service/uc-028-confirm-release-hold.png)
 
-![UC-028 Sequence](../public/06-sequences/04-inventory-service/uc-028-supplier-orders.png)
+![UC-028 Trình tự](../public/06-sequences/04-inventory-service/uc-028-supplier-orders.png)

@@ -1,12 +1,12 @@
-# User Service — Đặc tả Use Case
+# Đặc tả Use Case — User Service
 
-[Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
+[Tổng quan](../USE_CASE.md) · [Chỉ mục](README.md)
 
-**Sơ đồ trạng thái:** [User Account Lifecycle](../diagrams/07-architecture/state-machines/user-state.puml)
+**Sơ đồ trạng thái:** [Vòng đời tài khoản người dùng](../diagrams/07-architecture/state-machines/user-state.puml)
 
-![User Account State Machine](../public/07-architecture/state-machines/user-state.png)
+![Vòng đời tài khoản người dùng](../public/07-architecture/state-machines/user-state.png)
 
-Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo định dạng do CONSTRAINTS.md §13.9 quy định. Tác nhân và quy tắc nghiệp vụ chung được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA. **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp.**
+Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: phục vụ, thu ngân, quản lý kho, marketing và bếp.**
 
 ## UC-001: Đăng ký tài khoản
 
@@ -14,8 +14,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | --- | --- |
 | Use Case ID | UC-001 |
 | Use Case Name | Đăng ký tài khoản |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01 |
 | Secondary Actors | Không có |
 | Brief Description | Khách hàng tạo tài khoản với định danh duy nhất, thông tin cá nhân hợp lệ và thông tin xác thực được bảo vệ; đăng ký không tự bắt đầu phiên đăng nhập. |
@@ -28,9 +28,9 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-002 |
 | Non-Functional Req (NFR) |  |
 
-![UC-001 Activity](../public/05-activities/01-user-service/uc-001-register.png)
+![UC-001 Hoạt động](../public/05-activities/01-user-service/uc-001-register.png)
 
-![UC-001 Sequence](../public/06-sequences/01-user-service/uc-001-register.png)
+![UC-001 Trình tự](../public/06-sequences/01-user-service/uc-001-register.png)
 
 ## UC-002: Đăng nhập hệ thống
 
@@ -38,8 +38,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | --- | --- |
 | Use Case ID | UC-002 |
 | Use Case Name | Đăng nhập hệ thống |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01–ACT-06 |
 | Secondary Actors | Không có |
 | Brief Description | Người dùng xác thực bằng email hoặc số điện thoại và mật khẩu để bắt đầu phiên có thời hạn, nhận hồ sơ tương ứng và sử dụng quyền được cấp. |
@@ -52,9 +52,9 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-002, BR-003 |
 | Non-Functional Req (NFR) |  |
 
-![UC-002 Activity](../public/05-activities/01-user-service/uc-002-login.png)
+![UC-002 Hoạt động](../public/05-activities/01-user-service/uc-002-login.png)
 
-![UC-002 Sequence](../public/06-sequences/01-user-service/uc-002-login.png)
+![UC-002 Trình tự](../public/06-sequences/01-user-service/uc-002-login.png)
 
 ## UC-003: Đăng xuất phiên
 
@@ -62,8 +62,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | --- | --- |
 | Use Case ID | UC-003 |
 | Use Case Name | Đăng xuất phiên |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01–ACT-06 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Người dùng kết thúc phiên hiện tại; hệ thống thu hồi khả năng sử dụng lại thông tin xác thực của phiên và xóa dấu vết phiên trên thiết bị. |
@@ -76,9 +76,9 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-003 |
 | Non-Functional Req (NFR) |  |
 
-![UC-003 Activity](../public/05-activities/01-user-service/uc-003-logout.png)
+![UC-003 Hoạt động](../public/05-activities/01-user-service/uc-003-logout.png)
 
-![UC-003 Sequence](../public/06-sequences/01-user-service/uc-003-logout.png)
+![UC-003 Trình tự](../public/06-sequences/01-user-service/uc-003-logout.png)
 
 ## UC-004: Xem và cập nhật hồ sơ
 
@@ -86,8 +86,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | --- | --- |
 | Use Case ID | UC-004 |
 | Use Case Name | Xem và cập nhật hồ sơ |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-01–ACT-06 |
 | Secondary Actors | Không có |
 | Brief Description | Người dùng xem hồ sơ của chính mình và cập nhật thông tin cá nhân/địa chỉ trong phạm vi được phép, không thay đổi quyền qua hồ sơ. |
@@ -100,9 +100,9 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-004 |
 | Non-Functional Req (NFR) |  |
 
-![UC-004 Activity](../public/05-activities/01-user-service/uc-004-profile.png)
+![UC-004 Hoạt động](../public/05-activities/01-user-service/uc-004-profile.png)
 
-![UC-004 Sequence](../public/06-sequences/01-user-service/uc-004-profile.png)
+![UC-004 Trình tự](../public/06-sequences/01-user-service/uc-004-profile.png)
 
 ## UC-005: Quản trị tài khoản người dùng
 
@@ -110,8 +110,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | --- | --- |
 | Use Case ID | UC-005 |
 | Use Case Name | Quản trị tài khoản người dùng |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị được cấp quyền tạo, điều chỉnh hoặc khóa tài khoản theo chính sách; mọi thay đổi phải được kiểm soát và truy vết, tách biệt với việc cấp quyền nghiệp vụ. |
@@ -124,9 +124,9 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-001, BR-002, BR-004 |
 | Non-Functional Req (NFR) |  |
 
-![UC-005 Activity](../public/05-activities/01-user-service/uc-005-admin-users.png)
+![UC-005 Hoạt động](../public/05-activities/01-user-service/uc-005-admin-users.png)
 
-![UC-005 Sequence](../public/06-sequences/01-user-service/uc-005-admin-users.png)
+![UC-005 Trình tự](../public/06-sequences/01-user-service/uc-005-admin-users.png)
 
 ## UC-006: Phân quyền người dùng
 
@@ -134,8 +134,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | --- | --- |
 | Use Case ID | UC-006 |
 | Use Case Name | Phân quyền người dùng |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị cấp hoặc thu hồi quyền công việc cho tài khoản trong phạm vi được phép; thay đổi được truy vết và có thời điểm hiệu lực rõ ràng đối với các phiên. |
@@ -148,6 +148,6 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Các đặc tả dùng quy ư�
 | Business Rules (BR) | BR-004 |
 | Non-Functional Req (NFR) |  |
 
-![UC-006 Activity](../public/05-activities/01-user-service/uc-006-manage-roles.png)
+![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-manage-roles.png)
 
-![UC-006 Sequence](../public/06-sequences/01-user-service/uc-006-manage-roles.png)
+![UC-006 Trình tự](../public/06-sequences/01-user-service/uc-006-manage-roles.png)

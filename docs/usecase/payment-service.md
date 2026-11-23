@@ -1,14 +1,14 @@
-# Payment Service — Đặc tả Use Case
+# Đặc tả Use Case — Payment Service
 
-[Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
+[Tổng quan](../USE_CASE.md) · [Chỉ mục](README.md)
 
-**Sơ đồ trạng thái:** [Payment Attempt Lifecycle](../diagrams/07-architecture/state-machines/payment-attempt-state.puml)
+**Sơ đồ trạng thái:** [Vòng đời lần thử thanh toán](../diagrams/07-architecture/state-machines/payment-attempt-state.puml)
 
-![Payment Attempt State Machine](../public/07-architecture/state-machines/payment-attempt-state.png)
+![Vòng đời lần thử thanh toán](../public/07-architecture/state-machines/payment-attempt-state.png)
 
-Phạm vi: UC-029–UC-034 của Payment. Tài liệu chỉ đặc tả thiết kế mục tiêu, không đánh giá mã nguồn hay xác nhận kết quả triển khai/kiểm thử. Mỗi use case dùng một bảng 15 cột theo convention mới; đây là yêu cầu bắt buộc theo CONSTRAINTS.md §13.9. ACT, BR tham chiếu định nghĩa trong tài liệu tổng quan; ACT-09 được gọi là **Cart Service** trong tài liệu này.
+Phạm vi: UC-029–UC-034 thuộc Payment Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa ACT và BR. Tài liệu này gọi ACT-09 là **Cart Service**.
 
-Priority và Acceptance Criteria là đề xuất; Frequency chưa định lượng tải. Các quyết định thiết kế đã được phê duyệt. UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Chỉ xác nhận đơn khi thanh toán thành công **và** Inventory xác nhận tiêu thụ nguyên liệu. Thời điểm khóa đã chốt: khóa trước khi gửi cổng. **Payment Service ghi nhận và tạo hóa đơn; tích hợp nhiều cổng thanh toán cấu hình được, định tuyến theo phương thức, hoàn về cổng gốc.**
+Mức ưu tiên chỉ là đề xuất lập kế hoạch. Quyết định thiết kế đã được duyệt. UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Chỉ xác nhận đơn khi thanh toán thành công **và** Inventory xác nhận tiêu thụ nguyên liệu. Thời điểm khóa đã chốt: khóa trước khi gửi cổng. **Payment Service ghi nhận và tạo hóa đơn; tích hợp nhiều cổng thanh toán cấu hình được, định tuyến theo phương thức, hoàn về cổng gốc.**
 
 ## UC-029: Thanh toán đơn hàng
 
@@ -16,8 +16,8 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | --- | --- |
 | Use Case ID | UC-029 |
 | Use Case Name | Thanh toán đơn hàng |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01 hoặc ACT-02 |
 | Secondary Actors | ACT-09, ACT-10, ACT-12 |
 | Brief Description | Cho phép khách hàng hoặc thu ngân thanh toán đơn theo báo giá tin cậy đã khóa, sau khi xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có; tạo lần thử thanh toán không trùng và theo dõi kết quả thu tiền. |
@@ -30,9 +30,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-007, BR-008, BR-009, BR-010, BR-019, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-![UC-029 Activity](../public/05-activities/05-payment-service/uc-029-pay-order.png)
+![UC-029 Hoạt động](../public/05-activities/05-payment-service/uc-029-pay-order.png)
 
-![UC-029 Sequence](../public/06-sequences/05-payment-service/uc-029-initiate-payment.png)
+![UC-029 Trình tự](../public/06-sequences/05-payment-service/uc-029-initiate-payment.png)
 
 ## UC-030: Thanh toán trực tuyến
 
@@ -40,8 +40,8 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | --- | --- |
 | Use Case ID | UC-030 |
 | Use Case Name | Thanh toán trực tuyến |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01 hoặc ACT-02 |
 | Secondary Actors | ACT-13, ACT-09 |
 | Brief Description | Cho phép khách hàng hoặc thu ngân trả tiền qua cổng thanh toán bằng số tiền và tiền tệ đã khóa, theo dõi giao dịch qua tham chiếu ổn định và chỉ ghi nhận kết quả khi có chứng cứ được xác minh. Nhiều cổng cấu hình được, định tuyến theo phương thức. |
@@ -54,9 +54,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-009, BR-010, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-![UC-030 Activity](../public/05-activities/05-payment-service/uc-030-online-payment.png)
+![UC-030 Hoạt động](../public/05-activities/05-payment-service/uc-030-online-payment.png)
 
-![UC-030 Sequence](../public/06-sequences/05-payment-service/uc-030-payment-callback.png)
+![UC-030 Trình tự](../public/06-sequences/05-payment-service/uc-030-payment-callback.png)
 
 ## UC-031: Ghi nhận thanh toán tiền mặt
 
@@ -64,8 +64,8 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | --- | --- |
 | Use Case ID | UC-031 |
 | Use Case Name | Ghi nhận thanh toán tiền mặt |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09 |
 | Brief Description | Cho phép thu ngân có thẩm quyền xác nhận đã nhận đủ tiền mặt cho đơn theo báo giá đã khóa, ghi nhận người nhận tiền và thời điểm, đồng thời ngăn xác nhận lặp tạo thêm lần thu. |
@@ -78,9 +78,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-010, BR-011, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-![UC-031 Activity](../public/05-activities/05-payment-service/uc-031-cash-payment.png)
+![UC-031 Hoạt động](../public/05-activities/05-payment-service/uc-031-cash-payment.png)
 
-![UC-031 Sequence](../public/06-sequences/05-payment-service/uc-031-cash-payment.png)
+![UC-031 Trình tự](../public/06-sequences/05-payment-service/uc-031-cash-payment.png)
 
 ## UC-032: Xác nhận kết quả thanh toán
 
@@ -88,8 +88,8 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | --- | --- |
 | Use Case ID | UC-032 |
 | Use Case Name | Xác nhận kết quả thanh toán |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-13 hoặc ACT-02; đối soát là nhánh thay thế |
 | Secondary Actors | ACT-14, ACT-09, ACT-10, ACT-12 |
 | Brief Description | Xác minh chứng cứ thu tiền từ cổng hoặc thu ngân, ghi kết quả thanh toán không trùng và phát sự kiện tin cậy để Cart, Inventory và Promotion xử lý đơn cùng các cam kết liên quan mà không suy đoán kết quả tiền. |
@@ -102,9 +102,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-009, BR-010, BR-011, BR-019, BR-020 |
 | Non-Functional Req (NFR) |  |
 
-![UC-032 Activity](../public/05-activities/05-payment-service/uc-032-confirm-payment.png)
+![UC-032 Hoạt động](../public/05-activities/05-payment-service/uc-032-confirm-payment.png)
 
-![UC-032 Sequence](../public/06-sequences/05-payment-service/uc-032-refund.png)
+![UC-032 Trình tự](../public/06-sequences/05-payment-service/uc-032-refund.png)
 
 ## UC-033: Tra cứu giao dịch và biên nhận
 
@@ -112,8 +112,8 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | --- | --- |
 | Use Case ID | UC-033 |
 | Use Case Name | Tra cứu giao dịch và biên nhận |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-01 hoặc ACT-02 |
 | Secondary Actors | ACT-09 |
 | Brief Description | Cho phép khách hàng hoặc thu ngân tra cứu các lần thử thanh toán trong phạm vi được phép, phân biệt tình trạng tiền và nhận biên nhận nghiệp vụ cho kết quả đã xác nhận đủ điều kiện. |
@@ -126,9 +126,9 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-018, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-![UC-033 Activity](../public/05-activities/05-payment-service/uc-033-query-transactions.png)
+![UC-033 Hoạt động](../public/05-activities/05-payment-service/uc-033-query-transactions.png)
 
-![UC-033 Sequence](../public/06-sequences/05-payment-service/uc-033-payment-history.png)
+![UC-033 Trình tự](../public/06-sequences/05-payment-service/uc-033-payment-history.png)
 
 ## UC-034: Hoàn tiền giao dịch
 
@@ -136,8 +136,8 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | --- | --- |
 | Use Case ID | UC-034 |
 | Use Case Name | Hoàn tiền giao dịch |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-15, ACT-13, ACT-09 |
 | Brief Description | Cho phép thu ngân đề nghị hoàn giao dịch đã thu, kiểm tra số còn được hoàn và điều kiện cho phép, thực hiện trả tiền qua kênh được duyệt rồi theo dõi kết quả có chứng cứ. Chính sách đã chốt: cho hoàn một phần, không hạn mức, cần biên nhận + xác nhận bếp chưa chế biến, không phục hồi tồn/voucher; ACT-02 duyệt hoàn tiền. |
@@ -150,6 +150,6 @@ Priority và Acceptance Criteria là đề xuất; Frequency chưa định lư�
 | Business Rules (BR) | BR-004, BR-010, BR-016, BR-018, BR-019 |
 | Non-Functional Req (NFR) |  |
 
-![UC-034 Activity](../public/05-activities/05-payment-service/uc-034-refund.png)
+![UC-034 Hoạt động](../public/05-activities/05-payment-service/uc-034-refund.png)
 
-![UC-034 Sequence](../public/06-sequences/05-payment-service/uc-034-payment-reconciliation.png)
+![UC-034 Trình tự](../public/06-sequences/05-payment-service/uc-034-payment-reconciliation.png)

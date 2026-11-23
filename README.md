@@ -255,7 +255,7 @@ service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng ser
 
 ## 📚 Tài liệu Tham khảo
 
-- [ERD & Data Models](docs/erd.md)
-- [Use Case Diagrams](docs/use-case-diagram.puml)
-- [Activity Diagrams](docs/activity-diagrams/)
-- [Use Case Descriptions](docs/uc-desc/)
+- [ERD & Data Models](docs/public/07-architecture/erd/)
+- [Use Case Diagrams](docs/public/04-use-cases/00-system-overview.png)
+- [Activity Diagrams](docs/public/05-activities/)
+- [Use Case Descriptions](docs/usecase/)

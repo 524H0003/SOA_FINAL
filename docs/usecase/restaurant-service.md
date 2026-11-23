@@ -1,12 +1,12 @@
-# Restaurant Service — Đặc tả Use Case
+# Đặc tả Use Case — Restaurant Service
 
-[Tổng quan](../USE_CASE.md) · [Danh mục](README.md)
+[Tổng quan](../USE_CASE.md) · [Chỉ mục](README.md)
 
-**Sơ đồ trạng thái:** [Menu Item Lifecycle](../diagrams/07-architecture/state-machines/menu-item-state.puml)
+**Sơ đồ trạng thái:** [Vòng đời món thực đơn](../diagrams/07-architecture/state-machines/menu-item-state.puml)
 
-![Menu Item State Machine](../public/07-architecture/state-machines/menu-item-state.png)
+![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng quy ước trình bày mỗi UC trong một bảng 15 trường theo quy định tại §13.9 CONSTRAINTS.md; đây là quy ước tài liệu, không phải định dạng bảng do ISO quy định. Tác nhân và quy tắc nghiệp vụ chung được định nghĩa tại tài liệu tổng quan; các dòng BR dưới đây nêu cách áp dụng trong từng UC. Cart là miền quản lý giỏ, đơn và báo giá được tham chiếu trong các luồng liên service. Priority là đề xuất; Frequency mô tả ngữ cảnh, không thay thế yêu cầu tải hoặc SLA. **Mô hình vai trò đã phê duyệt: Nhân viên phục vụ, Thu ngân, Quản lý kho, Marketing, Bếp. Cho phép gộp/chuyển bàn.**
+Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 15 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Cart sở hữu giỏ, đơn và báo giá. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: phục vụ, thu ngân, quản lý kho, marketing và bếp. Cho phép gộp bàn và chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn
 
@@ -14,8 +14,8 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | --- | --- |
 | Use Case ID | UC-007 |
 | Use Case Name | Xem nhà hàng và thực đơn |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-01, ACT-02 |
 | Secondary Actors | Không có |
 | Brief Description | Người dùng xem danh sách và chi tiết nhà hàng/món ăn được công bố, gồm tên, giá và trạng thái bán. Phạm vi lọc theo chi nhánh, danh mục và lựa chọn bổ sung được xác định rõ; thực đơn công khai không cần đăng nhập. |
@@ -28,9 +28,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-005 |
 | Non-Functional Req (NFR) | Không có |
 
-![UC-007 Activity](../public/05-activities/02-restaurant-service/uc-007-view-menu.png)
+![UC-007 Hoạt động](../public/05-activities/02-restaurant-service/uc-007-view-menu.png)
 
-![UC-007 Sequence](../public/06-sequences/02-restaurant-service/uc-007-view-menu.png)
+![UC-007 Trình tự](../public/06-sequences/02-restaurant-service/uc-007-view-menu.png)
 
 ## UC-008: Quản lý chi nhánh
 
@@ -38,8 +38,8 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | --- | --- |
 | Use Case ID | UC-008 |
 | Use Case Name | Quản lý chi nhánh |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị được cấp quyền tạo, tra cứu và cập nhật thông tin chi nhánh, bao gồm trạng thái phục vụ; thay đổi phải xét ảnh hưởng tới phiên và đơn liên quan. |
@@ -52,9 +52,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-005, BR-020 |
 | Non-Functional Req (NFR) | Không có |
 
-![UC-008 Activity](../public/05-activities/02-restaurant-service/uc-008-manage-branches.png)
+![UC-008 Hoạt động](../public/05-activities/02-restaurant-service/uc-008-manage-branches.png)
 
-![UC-008 Sequence](../public/06-sequences/02-restaurant-service/uc-008-manage-branches.png)
+![UC-008 Trình tự](../public/06-sequences/02-restaurant-service/uc-008-manage-branches.png)
 
 ## UC-009: Quản lý thực đơn và trạng thái bán
 
@@ -62,8 +62,8 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | --- | --- |
 | Use Case ID | UC-009 |
 | Use Case Name | Quản lý thực đơn và trạng thái bán |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị quản lý món và danh mục, công bố giá, thời gian chế biến và trạng thái bán; thay đổi thực đơn có phiên bản và không làm thay đổi báo giá đã khóa. Giá lựa chọn món do ACT-05 chốt. |
@@ -76,9 +76,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 | Non-Functional Req (NFR) | Không có |
 
-![UC-009 Activity](../public/05-activities/02-restaurant-service/uc-009-manage-menu.png)
+![UC-009 Hoạt động](../public/05-activities/02-restaurant-service/uc-009-manage-menu.png)
 
-![UC-009 Sequence](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
+![UC-009 Trình tự](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
 
 ## UC-010: Quản lý bàn
 
@@ -86,8 +86,8 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | --- | --- |
 | Use Case ID | UC-010 |
 | Use Case Name | Quản lý bàn |
-| Version / Status | v1.0 — Draft |
-| Priority | Medium — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Trung bình — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-05 |
 | Brief Description | Nhân viên xem tình trạng bàn và phiên phục vụ, khai báo hoặc chỉnh thông tin bàn trong phạm vi chi nhánh được phép mà không làm mất liên kết phục vụ đang hoạt động. **Cho phép gộp/chuyển bàn trong phiên phục vụ.** |
@@ -100,9 +100,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-004, BR-006 |
 | Non-Functional Req (NFR) | Không có |
 
-![UC-010 Activity](../public/05-activities/02-restaurant-service/uc-010-manage-tables.png)
+![UC-010 Hoạt động](../public/05-activities/02-restaurant-service/uc-010-manage-tables.png)
 
-![UC-010 Sequence](../public/06-sequences/02-restaurant-service/uc-010-manage-tables.png)
+![UC-010 Trình tự](../public/06-sequences/02-restaurant-service/uc-010-manage-tables.png)
 
 ## UC-011: Mở phiên phục vụ bàn
 
@@ -110,8 +110,8 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | --- | --- |
 | Use Case ID | UC-011 |
 | Use Case Name | Mở phiên phục vụ bàn |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09 |
 | Brief Description | Nhân viên bắt đầu lượt phục vụ tại bàn bằng phiên gắn đúng bàn/chi nhánh, có kiểm tra xung đột. Tối đa một phiên hoạt động trên một bàn; **cho phép gộp/chuyển bàn trong phiên.** |
@@ -124,9 +124,9 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-006 |
 | Non-Functional Req (NFR) | Không có |
 
-![UC-011 Activity](../public/05-activities/02-restaurant-service/uc-011-open-table-session.png)
+![UC-011 Hoạt động](../public/05-activities/02-restaurant-service/uc-011-open-table-session.png)
 
-![UC-011 Sequence](../public/06-sequences/02-restaurant-service/uc-011-open-table-session.png)
+![UC-011 Trình tự](../public/06-sequences/02-restaurant-service/uc-011-open-table-session.png)
 
 ## UC-012: Đóng phiên phục vụ bàn
 
@@ -134,8 +134,8 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | --- | --- |
 | Use Case ID | UC-012 |
 | Use Case Name | Đóng phiên phục vụ bàn |
-| Version / Status | v1.0 — Draft |
-| Priority | High — đề xuất |
+| Version / Status | v1.0 — Nháp |
+| Priority | Cao — đề xuất |
 | Primary Actor | ACT-02 |
 | Secondary Actors | ACT-09, ACT-11 |
 | Brief Description | Nhân viên kết thúc lượt phục vụ khi điều kiện đóng phiên được xác nhận đáng tin cậy. Yêu cầu tất toán và không còn đơn đang xử lý; **cho phép gộp/chuyển bàn trước khi đóng.** |
@@ -148,6 +148,6 @@ Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Các đặc tả dùng qu
 | Business Rules (BR) | BR-006, BR-020 |
 | Non-Functional Req (NFR) | Không có |
 
-![UC-012 Activity](../public/05-activities/02-restaurant-service/uc-012-close-table-session.png)
+![UC-012 Hoạt động](../public/05-activities/02-restaurant-service/uc-012-close-table-session.png)
 
-![UC-012 Sequence](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)
+![UC-012 Trình tự](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)
