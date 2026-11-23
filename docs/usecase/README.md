@@ -36,10 +36,10 @@ Phân loại dưới đây là ưu tiên triển khai/demo, không phải báo c
 
 ## Quy ước
 
-- **TBD** — chính sách chưa được duyệt. Không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền. Hiện không còn TBD mở ngoài các mục đã đánh dấu `[CẦN BA XÁC NHẬN]` tại UC-018 và UC-024. Chính sách đã duyệt được ghi trực tiếp trong các trường.
+- **TBD** — chính sách chưa được duyệt. Không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền. Hiện không còn TBD mở. Chính sách đã duyệt được ghi trực tiếp trong các trường.
 - **Thiết kế** — yêu cầu đề xuất. Các bên liên quan phải phê duyệt trước khi chấp nhận.
 - **Giả định** — giả định khi mô hình hóa. Các bên liên quan phải xác nhận.
-- Mã UC, AF, EF, AC, BR, FR và ACT giữ nguyên giữa các tài liệu. Không tạo mã mới và không đổi nghĩa mã cũ.
+- Mọi họ mã thiết kế và kiểm thử (`UC`, `AF`, `EF`, `BR`, `FR`, `ACT`, `NFR`, `AC`, `TC`) chỉ được tạo, đổi hoặc xóa khi có phê duyệt rõ ràng. Mã mới lấy số kế tiếp; khi xóa mã, xóa dấu vết và dồn số. Mọi thay đổi mã phải nhất quán giữa các tài liệu và sơ đồ liên quan.
 
 ## Kiến trúc và thiết kế
 

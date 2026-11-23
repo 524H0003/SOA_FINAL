@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch kiểm thử bảo đảm các Use Case UC-001–UC-037 và yêu cầu FR-001–FR-045 có ca kiểm thử tương ứng ở mức API/chức năng. Đây là thiết kế kiểm thử, không phải báo cáo kết quả. Việc chạy và báo cáo kết quả thực tế phải thực hiện riêng trong từng môi trường dịch vụ.
+Kế hoạch kiểm thử bảo đảm các Use Case UC-001–UC-037 và yêu cầu FR-001–FR-043 có ca kiểm thử tương ứng ở mức API/chức năng. Đây là thiết kế kiểm thử, không phải báo cáo kết quả. Việc chạy và báo cáo kết quả thực tế phải thực hiện riêng trong từng môi trường dịch vụ.
 
 Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 
@@ -32,29 +32,29 @@ Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
 | FR-015 / UC-015 | TC-015 báo giá lại | Integration | Giữ hold mới rồi release hold cũ; ack sau commit. |
 | FR-016 / UC-016 | TC-016 hủy đơn | Integration | Vô hiệu quote; release hold chưa consume; không hủy khi tiền chưa rõ. |
 | FR-017 / UC-017 | TC-017 theo dõi đơn | API | Trạng thái tiền/tồn nhất quán; không suy diễn `CONFIRMED`. |
-| FR-018 / UC-018 | TC-018 bếp | Integration | Chuyển trạng thái hợp lệ; không trừ tồn lần hai. |
-| FR-020–FR-023 / UC-019–UC-022 | TC-019 nhập liệu kho | API | Nguyên liệu, kho, BOM, lô/nguồn hợp lệ. |
+| FR-018 / UC-018 / BR-020 | TC-018 bếp | Integration | Chuyển trạng thái hợp lệ; không trừ tồn lần hai. |
+| FR-020–FR-023 / UC-019–UC-022 / BR-019 | TC-019 nhập liệu kho | API | Nguyên liệu, kho, BOM, lô/nguồn hợp lệ. |
 | FR-024 / UC-023 | TC-020 xuất nguyên liệu | Integration | Có truy vết; không trừ tồn hai lần. |
-| FR-025–FR-026 / UC-024–UC-025 | TC-021 kiểm kê và điều chỉnh | Integration | Kiểm kê không tự đổi tồn; điều chỉnh cần duyệt và audit. |
+| FR-025–FR-026 / UC-024–UC-025 / BR-019 | TC-021 kiểm kê và điều chỉnh | Integration | Kiểm kê không tự đổi tồn; điều chỉnh cần duyệt và audit. |
 | FR-027 / UC-026 | TC-022 tra cứu tồn | API | Phân biệt physical, reserved, available; cảnh báo đúng ngưỡng. |
-| FR-029 / UC-027 | TC-023 giữ nguyên liệu | Integration | Reserve nguyên tử, TTL, chống trùng. |
-| FR-030 / UC-028 | TC-024 consume/release | Integration | Consume reserved sau tiền rõ; release chỉ hold chưa consume. |
-| FR-030 / BR-008 | TC-025 chốt sổ cuối ngày | Integration | Physical chỉ giảm khi Quản lý đối soát. |
-| FR-031 / UC-029 | TC-026 khóa attempt | Integration | Quote khóa, hold được bảo vệ, idempotency key có hiệu lực. |
-| FR-032 / UC-030 | TC-027 cổng thanh toán | Integration | Định tuyến theo phương thức; không có luồng hoàn tiền. |
-| FR-033 / UC-031 | TC-028 tiền mặt | API | Thu ngân có quyền xác nhận; chặn xác nhận lặp. |
-| FR-034 / UC-032 | TC-029 xác nhận kết quả | Integration | Xác minh nguồn/chữ ký; `paid_at` ổn định; outbox được ghi. |
-| FR-044 / BR-009 | TC-030 tiền chưa rõ | Integration | Giữ `PAYMENT_PENDING`; không expire/release hold; phát đối soát. |
-| FR-035 / UC-033 | TC-031 tra cứu giao dịch | API | Phân biệt pending/failed/success; biên nhận đủ điều kiện. |
-| FR-037 / UC-034 | TC-032 quản lý ưu đãi | API | Cấu hình có phiên bản; bảo toàn lịch sử consume. |
-| FR-038 / UC-035 | TC-033 áp mã | Integration | Kiểm tra điều kiện; giảm giá không áp dụng hai lần. |
-| FR-039 / UC-036 | TC-034 giữ/chốt voucher | Integration | Không vượt hạn mức; cộng dồn theo thứ tự ưu tiên. |
-| FR-040 / UC-037 | TC-035 báo cáo ưu đãi | API | Phân biệt reserved/consumed/released; nêu độ trễ. |
-| FR-041 / BR-004 | TC-036 phân quyền và scope | API | Từ chối truy cập ngoài phạm vi; không tiết lộ dữ liệu. |
-| FR-042 / BR-011 | TC-037 điều kiện confirmed | Integration | Chỉ confirmed khi payment success và `StockConsumed`. |
-| FR-043 / BR-018 | TC-038 database per service | Kiến trúc | Không JOIN chéo; HTTP qua BaseClient; sự kiện qua broker. |
-| FR-044 / BR-010 | TC-039 idempotency và outbox | Integration | Event lặp không tạo tác động kép; ack sau commit. |
-| FR-045 / BR-017 | TC-040 bảo toàn lịch sử | API | Xóa mềm; không ẩn danh; audit đầy đủ. |
+| FR-028 / UC-027 / BR-019 | TC-023 giữ nguyên liệu | Integration | Reserve nguyên tử, TTL, chống trùng. |
+| FR-029 / UC-028 / BR-019 | TC-024 consume/release | Integration | Consume reserved sau tiền rõ; release chỉ hold chưa consume. |
+| FR-029 / BR-008 / BR-019 | TC-025 chốt sổ cuối ngày | Integration | Physical chỉ giảm khi Quản lý đối soát. |
+| FR-030 / UC-029 | TC-026 khóa attempt | Integration | Quote khóa, hold được bảo vệ, idempotency key có hiệu lực. |
+| FR-031 / UC-030 | TC-027 cổng thanh toán | Integration | Định tuyến theo phương thức; không có luồng hoàn tiền. |
+| FR-032 / UC-031 | TC-028 tiền mặt | API | Thu ngân có quyền xác nhận; chặn xác nhận lặp. |
+| FR-033 / UC-032 | TC-029 xác nhận kết quả | Integration | Xác minh nguồn/chữ ký; `paid_at` ổn định; outbox được ghi. |
+| FR-042 / BR-009 | TC-030 tiền chưa rõ | Integration | Giữ `PAYMENT_PENDING`; không expire/release hold; phát đối soát. |
+| FR-034 / UC-033 | TC-031 tra cứu giao dịch | API | Phân biệt pending/failed/success; biên nhận đủ điều kiện. |
+| FR-035 / UC-034 | TC-032 quản lý ưu đãi | API | Cấu hình có phiên bản; bảo toàn lịch sử consume. |
+| FR-036 / UC-035 | TC-033 áp mã | Integration | Kiểm tra điều kiện; giảm giá không áp dụng hai lần. |
+| FR-037 / UC-036 | TC-034 giữ/chốt voucher | Integration | Không vượt hạn mức; cộng dồn theo thứ tự ưu tiên. |
+| FR-038 / UC-037 | TC-035 báo cáo ưu đãi | API | Phân biệt reserved/consumed/released; nêu độ trễ. |
+| FR-039 / BR-004 | TC-036 phân quyền và scope | API | Từ chối truy cập ngoài phạm vi; không tiết lộ dữ liệu. |
+| FR-040 / BR-011 | TC-037 điều kiện confirmed | Integration | Chỉ confirmed khi payment success và `StockConsumed`. |
+| FR-041 / BR-018 | TC-038 database per service | Kiến trúc | Không JOIN chéo; HTTP qua BaseClient; sự kiện qua broker. |
+| FR-042 / BR-010 | TC-039 idempotency và outbox | Integration | Event lặp không tạo tác động kép; ack sau commit. |
+| FR-043 / BR-017 | TC-040 bảo toàn lịch sử | API | Xóa mềm; không ẩn danh; audit đầy đủ. |
 
 ## 3. Phân lớp kiểm thử
 

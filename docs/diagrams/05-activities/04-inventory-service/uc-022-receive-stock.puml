@@ -1,7 +1,7 @@
 @startuml uc_022_receive_stock
 title Activity - UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
-|Nhân viên kho|
+|Quản lý|
 start
 :Tạo phiếu nhập (nhà cung cấp, kho, ngày, người nhận);
 
@@ -22,12 +22,12 @@ end fork
   :Trả phiếu nhập đã xác nhận;
 else (Không)
   :Trả lỗi;
-  |Nhân viên kho|
+  |Quản lý|
   :Nhận lỗi;
   stop
 endif
 
-|Nhân viên kho|
+|Quản lý|
 :Nhận phiếu nhập đã xác nhận;
 stop
 @enduml

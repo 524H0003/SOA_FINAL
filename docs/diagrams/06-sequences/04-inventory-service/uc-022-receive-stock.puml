@@ -2,7 +2,7 @@
 
 title UC-022: Nhận hàng và ghi nguồn nguyên liệu - Sequence Diagram
 
-actor "Nhân viên kho" as WarehouseStaff
+actor "Quản lý" as WarehouseStaff
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Ingredient Repository" as IngredientRepo

@@ -131,18 +131,18 @@ Order sở hữu đơn và quote; Restaurant sở hữu món, giá và phiên b�
 | --- | --- |
 | Use Case ID | UC-018 |
 | Use Case Name | Xử lý công việc bếp |
-| Version / Status | v1.0 — Nháp |
+| Version / Status | v1.0 — Đã duyệt |
 | Priority | Cao — đề xuất |
 | Primary Actor | ACT-06 |
 | Secondary Actors | ACT-02, ACT-10 |
-| Brief Description | Quản lý đơn hàng nhận đơn đủ điều kiện, cập nhật tiến độ chế biến và món sẵn sàng qua các chuyển trạng thái được duyệt. Việc lấy nguyên liệu phải đối chiếu lượng đã tiêu thụ để không trừ kho lần hai; phân vai bếp: [CẦN BA XÁC NHẬN]. |
+| Brief Description | Quản lý đơn hàng nhận đơn đủ điều kiện, cập nhật tiến độ chế biến và món sẵn sàng qua các chuyển trạng thái được duyệt. Việc lấy nguyên liệu phải đối chiếu lượng đã tiêu thụ để không trừ kho lần hai. |
 | Trigger | Có đơn cần chuẩn bị hoặc Quản lý đơn hàng cập nhật tiến độ. |
 | Preconditions | Quản lý đơn hàng có quyền ORDER_PROCESS phù hợp; đơn đủ điều kiện xử lý theo chính sách đã duyệt. |
 | Postconditions (Success) | Trạng thái chế biến thay đổi hợp lệ và truy vết được; không thay payment hoặc trừ kho thêm ngoài nghiệp vụ được duyệt. |
 | Basic Flow | 1. Quản lý đơn hàng xem và chọn đơn cần chuẩn bị.<br>2. Hệ thống kiểm tra quyền, phiên bản và trạng thái đủ điều kiện.<br>3. Quản lý đơn hàng nhận chế biến và cập nhật khi món sẵn sàng.<br>4. Hệ thống lưu chuyển trạng thái hợp lệ, thông báo tiến độ cho Thu ngân. |
 | Alternative Flows | AF-018-01: Bước 3 — Cần ghi nhận lấy nguyên liệu: Thực hiện UC-023 theo phân quyền; không mặc định trừ tồn lần hai sau stock consumed. <br> AF-018-02: Bước 3 — Quản lý đơn hàng giao món xác nhận hoàn tất: Cập nhật delivered nếu điều kiện được duyệt; xác nhận giao món không đồng nghĩa với quy trình tích hợp giao vận bên thứ ba. |
 | Exception Flows | EF-018-01: Bước 2 — Chuyển trạng thái trái phép hoặc đơn đã hủy: Từ chối cập nhật, giữ nguyên tiến độ và không phát sinh xuất kho. |
-| Business Rules (BR) | BR-004, BR-011, BR-012 |
+| Business Rules (BR) | BR-004, BR-011, BR-012, BR-020 |
 
 ![UC-018 Hoạt động](../public/05-activities/03-order-service/uc-018-kitchen-workflow.png)
 

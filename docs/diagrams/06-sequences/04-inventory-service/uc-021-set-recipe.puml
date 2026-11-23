@@ -36,6 +36,7 @@ group Tạo/Cập nhật định mức
           RecipeRepo --> InventoryService: recipeId
           InventoryService -> RecipeItemRepo: saveBatch(recipeItems)
           RecipeItemRepo --> InventoryService: saved
+          InventoryService -> InventoryService: classifyIngredientsByBOM(recipeItems)
           InventoryService --> Gateway: 201 Created\n{recipe}
           Gateway --> WarehouseManager: 201 Created
         end
@@ -44,6 +45,7 @@ group Tạo/Cập nhật định mức
         RecipeRepo --> InventoryService: recipeId
         InventoryService -> RecipeItemRepo: saveBatch(recipeItems)
         RecipeItemRepo --> InventoryService: saved
+        InventoryService -> InventoryService: classifyIngredientsByBOM(recipeItems)
         InventoryService --> Gateway: 201 Created\n{recipe}
         Gateway --> WarehouseManager: 201 Created
       end

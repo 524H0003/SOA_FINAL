@@ -17,6 +17,8 @@ fork again
     :Xóa định mức (kiểm tra không còn đơn dùng);
 fork again
     :Phê duyệt / từ chối thay đổi định mức;
+fork again
+    :Phân loại nguyên liệu theo BOM: có định mức số lượng + đơn vị rõ ràng = định lượng; không có = không định lượng;
 end fork
   :Trả kết quả;
 else (Không)

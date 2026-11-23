@@ -2,7 +2,7 @@
 
 title UC-023: Xuất và lấy nguyên liệu - Sequence Diagram
 
-actor "Nhân viên kho / Bếp" as Operator
+actor "Quản lý" as Operator
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Stock Repository" as StockRepo

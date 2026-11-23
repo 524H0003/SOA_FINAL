@@ -199,7 +199,8 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 ### 13.3. Quy ước đặt tên
 
 - Sử dụng thuật ngữ chuyên ngành nhất quán. Tên Use Case nên theo cấu trúc Verb + Object (Động từ + Đối tượng), không dùng tên chung chung hoặc khó hiểu.
-- ID phải duy nhất theo convention hiện có của dự án; không tự ý thay đổi ID đã tồn tại. Tham chiếu lại cùng một Use Case ở tài liệu khác không được coi là một bản ghi Use Case mới hoặc ID trùng lặp.
+- ID phải duy nhất theo convention hiện có của dự án; không tự ý thay đổi ID đã tồn tại khi nội dung nghiệp vụ không đổi. Tham chiếu lại cùng một Use Case ở tài liệu khác không được coi là một bản ghi Use Case mới hoặc ID trùng lặp.
+- Việc tạo, đổi hoặc xóa mã chỉ thực hiện khi có phê duyệt rõ ràng. Mã mới lấy số kế tiếp trong từng họ mã; khi xóa mã, xóa mọi dấu vết của mã đó và dồn số các mã sau đó để giữ đánh số liên tục.
 - Không tự ý đổi tên hiện có nếu việc đổi tên làm thay đổi ý nghĩa nghiệp vụ hoặc phá vỡ tham chiếu.
 
 ### 13.4. Tính nhất quán giữa các tài liệu
@@ -207,12 +208,13 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Trước khi tạo hoặc cập nhật, kiểm tra các tài liệu Markdown liên quan và template hiện có để bảo đảm cùng quy chuẩn; không tạo nhiều template khác nhau cho cùng một loại tài liệu.
 - Khi cập nhật nội dung, giữ nguyên cấu trúc và format hiện tại nếu không được yêu cầu thay đổi. Nếu format hiện tại mâu thuẫn với template hoặc quy chuẩn, chỉ rõ mâu thuẫn và yêu cầu xác nhận trước khi thay đổi cấu trúc.
 - Không phá vỡ liên kết, tham chiếu hoặc ID giữa các tài liệu; không tự ý loại bỏ thông tin đã được quy định.
+- Khi tạo, đổi hoặc xóa mã, cập nhật đồng thời mọi tài liệu Markdown, sơ đồ `.puml` và hình ảnh liên quan. Kiểm tra từng tham chiếu cũ và mới trước khi hoàn tất.
 
 ### 13.5. Kiểm tra trước khi hoàn thành
 
 - Kiểm tra cú pháp Markdown hợp lệ và mọi bảng cùng loại tuân thủ cùng convention.
 - Kiểm tra đủ cột bắt buộc, đúng tên và thứ tự header; dữ liệu đúng thứ tự, không thiếu ô hoặc đặt nội dung sai cột.
-- Kiểm tra không có ID bị gán cho nhiều Use Case khác nhau; bảo toàn các ID và tham chiếu hiện có.
+- Kiểm tra không có ID bị gán cho nhiều Use Case khác nhau; kiểm tra đánh số liên tục và tham chiếu nhất quán giữa các tài liệu.
 - Rà soát diff để bảo đảm không có thay đổi format ngoài ý muốn hoặc thay đổi ngoài phạm vi yêu cầu.
 
 ### 13.6. Giới hạn phạm vi
@@ -256,8 +258,8 @@ Khi làm việc trong dự án này, mọi thành viên phải tuân thủ các 
 - Yêu cầu phi chức năng (NFR) được tập trung tại tài liệu tổng quan Use Case; bảng đặc tả Use Case không lặp lại NFR.
 - **Văn phong kỹ thuật:** Sử dụng câu chủ động, rõ ràng, chỉ rõ chủ thể thực hiện hành động (ví dụ: "Người dùng nhập...", "Hệ thống kiểm tra..."). Không dùng từ ngữ mơ hồ như "v.v.", "có thể", "tùy trường hợp".
 - **Chống bịa đặt (Anti-Hallucination):** Chỉ suy luận các luồng dựa trên logic phần mềm tiêu chuẩn. Nếu thiếu quy tắc nghiệp vụ (Business Rules) quan trọng, phải đánh dấu `[CẦN BA XÁC NHẬN]` ngay tại vị trí đó; không tự điền ngưỡng, tiền tệ, thời gian, quyền hay quy trình cụ thể nếu chưa được phê duyệt.
-- **Tính nhất quán:** Các UC cùng loại phải có cấu trúc bảng nhất quán. Các ID UC, AF, EF, BR, FR, ACT giữ nguyên giữa các tài liệu; không tạo mới hay thay đổi ý nghĩa.
-- Quy chuẩn này **thay thế** các quy ước fully dressed use case cũ trong tài liệu service; không làm thay đổi nội dung nghiệp vụ, các ID đã tồn tại hay các tham chiếu liên tài liệu.
+- **Tính nhất quán:** Các UC cùng loại phải có cấu trúc bảng nhất quán. Mọi họ mã thiết kế và kiểm thử (`UC`, `AF`, `EF`, `BR`, `FR`, `ACT`, `NFR`, `AC`, `TC`) chỉ được tạo, đổi hoặc xóa khi có phê duyệt rõ ràng; mã mới lấy số kế tiếp, mã bị xóa phải được dồn số và xóa dấu vết. Mọi thay đổi mã phải cập nhật đồng thời các tài liệu và sơ đồ liên quan.
+- Quy chuẩn này **thay thế** các quy ước fully dressed use case cũ trong tài liệu service; không làm thay đổi nội dung nghiệp vụ hoặc ý nghĩa mã đã tồn tại khi chưa có phê duyệt.
 
 ---
 
