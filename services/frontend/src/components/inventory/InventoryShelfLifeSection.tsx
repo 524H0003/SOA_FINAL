@@ -1,4 +1,12 @@
-import { CheckCircle2, Clock, Plus, ShieldAlert } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Pencil,
+  Plus,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +47,7 @@ import {
   LargeTableBox,
   MetricValue,
   MutedText,
+  SearchField,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import type {
@@ -67,6 +76,8 @@ export interface InventoryShelfLifeSectionProps {
   readonly onUpdatePostOpenHours: (ingId: string, hours: number) => void;
   /** Admin creates or updates a standardized prep batch template. */
   readonly onUpsertPrepTemplate: (payload: {
+    /** Existing template ID when editing. */
+    readonly id?: string;
     /** Standardized prep batch name. */
     readonly name: string;
     /** Source ingredient identifier. */
@@ -78,17 +89,24 @@ export interface InventoryShelfLifeSectionProps {
   }) => void;
 }
 
-/** Computes concise status badge for a shelf-life label. */
-function renderLabelStatusBadge(label: ShelfLifeLabel): React.JSX.Element {
-  if (label.status === "PENDING_DISPOSAL") {
-    return <Badge variant="destructive">Chờ Quản lý duyệt hủy</Badge>;
-  }
-  if (label.status === "DISPOSED") {
-    return <Badge variant="secondary">Đã hủy & trừ kho</Badge>;
-  }
-  const diffHours = Math.round(
+/** Status filter options for active shelf-life labels. */
+type LabelStatusFilter = "ALL" | "EXPIRING" | "EXPIRED";
+
+const LABELS_PER_PAGE = 6;
+
+/** Computes remaining hours until label expiry. */
+function getRemainingHours(label: ShelfLifeLabel): number {
+  return Math.round(
     (new Date(label.effectiveExpiryAt).getTime() - Date.now()) / 3600000,
   );
+}
+
+/** Computes concise status badge for a shelf-life label. */
+function renderLabelStatusBadge(label: ShelfLifeLabel): React.JSX.Element {
+  if (label.status === "DISPOSED") {
+    return <Badge variant="secondary">Đã đóng / hủy</Badge>;
+  }
+  const diffHours = getRemainingHours(label);
   if (diffHours <= 0) {
     return <Badge variant="destructive">Quá hạn {Math.abs(diffHours)}h</Badge>;
   }
@@ -109,11 +127,16 @@ export function InventoryShelfLifeSection({
   onUpdatePostOpenHours,
   onUpsertPrepTemplate,
 }: InventoryShelfLifeSectionProps): React.JSX.Element {
+  const [labelFilter, setLabelFilter] = useState<LabelStatusFilter>("ALL");
+  const [labelQuery, setLabelQuery] = useState<string>("");
+  const [labelPage, setLabelPage] = useState<number>(1);
+
   const [ruleModalIng, setRuleModalIng] = useState<Ingredient | null>(null);
   const [ruleHoursInput, setRuleHoursInput] = useState<string>("48");
   const [ruleError, setRuleError] = useState<string>("");
 
   const [prepModalOpen, setPrepModalOpen] = useState<boolean>(false);
+  const [editingPrepId, setEditingPrepId] = useState<string | null>(null);
   const [prepName, setPrepName] = useState<string>("");
   const [prepSourceId, setPrepSourceId] = useState<string>("");
   const [prepUnit, setPrepUnit] = useState<string>("Khay");
@@ -122,8 +145,32 @@ export function InventoryShelfLifeSection({
     () => new Map<string, string>(),
   );
 
-  const activeAndPending = branchLabels.filter(
-    (l) => l.status !== "DISPOSED",
+  const activeLabels = branchLabels.filter((l) => l.status !== "DISPOSED");
+  const cleanLabelQuery = labelQuery.trim().toLowerCase();
+  const filteredLabels = activeLabels.filter((lbl) => {
+    const matchesQuery =
+      cleanLabelQuery.length === 0 ||
+      lbl.itemName.toLowerCase().includes(cleanLabelQuery);
+    if (!matchesQuery) {
+      return false;
+    }
+    const diffHours = getRemainingHours(lbl);
+    if (labelFilter === "EXPIRED") {
+      return diffHours <= 0;
+    }
+    if (labelFilter === "EXPIRING") {
+      return diffHours > 0 && diffHours <= 12;
+    }
+    return true;
+  });
+  const totalLabelPages = Math.max(
+    1,
+    Math.ceil(filteredLabels.length / LABELS_PER_PAGE),
+  );
+  const safeLabelPage = Math.min(labelPage, totalLabelPages);
+  const pagedLabels = filteredLabels.slice(
+    (safeLabelPage - 1) * LABELS_PER_PAGE,
+    safeLabelPage * LABELS_PER_PAGE,
   );
 
   /** Opens Admin modal to edit post-open shelf-life hours. */
@@ -147,12 +194,15 @@ export function InventoryShelfLifeSection({
     setRuleModalIng(null);
   }
 
-  /** Opens Admin modal to add a standardized prep batch template. */
-  function openPrepModal(): void {
-    setPrepName("");
-    setPrepSourceId(branchIngredients[0]?.id ?? "");
-    setPrepUnit("Khay");
-    setPrepHours("24");
+  /** Opens Admin modal to create or edit a standardized prep batch template. */
+  function openPrepModal(existing?: PrepTemplate): void {
+    setEditingPrepId(existing?.id ?? null);
+    setPrepName(existing?.name ?? "");
+    setPrepSourceId(
+      existing?.sourceIngredientId ?? branchIngredients[0]?.id ?? "",
+    );
+    setPrepUnit(existing?.unit ?? "Khay");
+    setPrepHours(String(existing?.prepShelfLifeHours ?? 24));
     setPrepErrors(new Map<string, string>());
     setPrepModalOpen(true);
   }
@@ -175,6 +225,7 @@ export function InventoryShelfLifeSection({
       return;
     }
     onUpsertPrepTemplate({
+      id: editingPrepId ?? undefined,
       name: prepName,
       sourceIngredientId: prepSourceId,
       unit: prepUnit,
@@ -192,104 +243,166 @@ export function InventoryShelfLifeSection({
               <InlineRow justify="between">
                 <Stack gap="xs">
                   <CardTitle>
-                    Tem Date Bếp đang theo dõi & Chờ duyệt hủy (
-                    {activeAndPending.length})
+                    Tem Date đang theo dõi ({filteredLabels.length})
                   </CardTitle>
                   <CardDescription>
-                    Bếp chỉ thao tác khui bao bì, tạo mẻ BTP và báo ngưng dùng
-                    vật lý. Quản lý kiểm tra và bấm Duyệt hủy để trừ tồn kho.
+                    Bếp in tem khi khui bao bì hoặc sơ chế BTP. Quản lý theo dõi
+                    hạn dùng để nhắc Bếp đẩy hàng sớm (FIFO), hoặc đóng / hủy
+                    tem khi lô hàng đã dùng hết hay tiêu hủy.
                   </CardDescription>
                 </Stack>
+                <InlineRow>
+                  <Button
+                    size="sm"
+                    variant={labelFilter === "ALL" ? "default" : "outline"}
+                    onClick={() => {
+                      setLabelFilter("ALL");
+                      setLabelPage(1);
+                    }}
+                  >
+                    Tất cả
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={labelFilter === "EXPIRING" ? "default" : "outline"}
+                    onClick={() => {
+                      setLabelFilter("EXPIRING");
+                      setLabelPage(1);
+                    }}
+                  >
+                    Sắp hết hạn
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant={labelFilter === "EXPIRED" ? "default" : "outline"}
+                    onClick={() => {
+                      setLabelFilter("EXPIRED");
+                      setLabelPage(1);
+                    }}
+                  >
+                    Quá hạn
+                  </Button>
+                  <SearchField
+                    placeholder="Tìm tên hàng / mẻ BTP..."
+                    value={labelQuery}
+                    onChange={(nextValue) => {
+                      setLabelQuery(nextValue);
+                      setLabelPage(1);
+                    }}
+                  />
+                </InlineRow>
               </InlineRow>
             </CardHeader>
             <CardContent>
-              {activeAndPending.length === 0 ? (
+              {filteredLabels.length === 0 ? (
                 <EmptyState
                   icon={<Clock />}
-                  title="Chưa có tem NVL khui hoặc BTP nào đang mở"
+                  title="Không có tem phù hợp bộ lọc"
                   description={
-                    "Khi Bếp khui bao bì hoặc sơ chế mẻ BTP mới, tem hạn " +
-                    "sử dụng sẽ đồng bộ về đây."
+                    "Chưa có tem NVL khui hoặc BTP nào đang theo dõi theo " +
+                    "điều kiện lọc hiện tại."
                   }
                 />
               ) : (
-                <LargeTableBox>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Loại</TableHead>
-                        <TableHead>Tên hàng / Mẻ sơ chế</TableHead>
-                        <TableHead>Định lượng</TableHead>
-                        <TableHead>Mở / Làm lúc</TableHead>
-                        <TableHead>Hạn hiệu lực</TableHead>
-                        <TableHead>Trạng thái</TableHead>
-                        <TableHead>
-                          <CenteredCell>Duyệt hủy</CenteredCell>
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {activeAndPending.map((lbl) => (
-                        <TableRow key={lbl.id}>
-                          <TableCell>
-                            <Badge variant="outline">
-                              {lbl.labelType === "RAW_OPENED"
-                                ? "NVL khui"
-                                : "BTP sơ chế"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Stack gap="xs">
-                              <strong>{lbl.itemName}</strong>
-                              {lbl.disposalNote ? (
-                                <MutedText>{lbl.disposalNote}</MutedText>
-                              ) : (
-                                <MutedText>Tạo bởi: {lbl.createdBy}</MutedText>
-                              )}
-                            </Stack>
-                          </TableCell>
-                          <TableCell>
-                            <MetricValue>{lbl.batchQtyLabel}</MetricValue>
-                          </TableCell>
-                          <TableCell>
-                            {formatDateTimeVn(lbl.startedAt)}
-                          </TableCell>
-                          <TableCell>
-                            <strong>
-                              {formatDateTimeVn(lbl.effectiveExpiryAt)}
-                            </strong>
-                          </TableCell>
-                          <TableCell>{renderLabelStatusBadge(lbl)}</TableCell>
-                          <TableCell>
-                            <CenteredCell>
-                              {lbl.status === "PENDING_DISPOSAL" ? (
-                                <Button
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => onApproveDisposal(lbl.id)}
-                                >
-                                  <CheckCircle2 />
-                                  Duyệt hủy (-{lbl.deductStockQty}{" "}
-                                  {lbl.unit})
-                                </Button>
-                              ) : isAdmin ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => onAdminCancelLabel(lbl.id)}
-                                >
-                                  Hủy tem
-                                </Button>
-                              ) : (
-                                <MutedText>Đang theo dõi</MutedText>
-                              )}
-                            </CenteredCell>
-                          </TableCell>
+                <Stack gap="md">
+                  <LargeTableBox>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Loại</TableHead>
+                          <TableHead>Tên hàng / Mẻ sơ chế</TableHead>
+                          <TableHead>Định lượng</TableHead>
+                          <TableHead>Mở / Làm lúc</TableHead>
+                          <TableHead>Hạn hiệu lực</TableHead>
+                          <TableHead>Trạng thái</TableHead>
+                          <TableHead>
+                            <CenteredCell>Xử lý</CenteredCell>
+                          </TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </LargeTableBox>
+                      </TableHeader>
+                      <TableBody>
+                        {pagedLabels.map((lbl) => (
+                          <TableRow key={lbl.id}>
+                            <TableCell>
+                              <Badge variant="outline">
+                                {lbl.labelType === "RAW_OPENED"
+                                  ? "NVL khui"
+                                  : "BTP sơ chế"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Stack gap="xs">
+                                <strong>{lbl.itemName}</strong>
+                                <MutedText>Tạo bởi: {lbl.createdBy}</MutedText>
+                              </Stack>
+                            </TableCell>
+                            <TableCell>
+                              <MetricValue>{lbl.batchQtyLabel}</MetricValue>
+                            </TableCell>
+                            <TableCell>
+                              {formatDateTimeVn(lbl.startedAt)}
+                            </TableCell>
+                            <TableCell>
+                              <strong>
+                                {formatDateTimeVn(lbl.effectiveExpiryAt)}
+                              </strong>
+                            </TableCell>
+                            <TableCell>{renderLabelStatusBadge(lbl)}</TableCell>
+                            <TableCell>
+                              <CenteredCell>
+                                <InlineRow>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => onAdminCancelLabel(lbl.id)}
+                                  >
+                                    Đóng tem
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => onApproveDisposal(lbl.id)}
+                                  >
+                                    <Trash2 />
+                                    Hủy (-{lbl.deductStockQty} {lbl.unit})
+                                  </Button>
+                                </InlineRow>
+                              </CenteredCell>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </LargeTableBox>
+
+                  {totalLabelPages > 1 ? (
+                    <InlineRow justify="between">
+                      <MutedText>
+                        Trang {safeLabelPage} / {totalLabelPages}
+                      </MutedText>
+                      <InlineRow>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={safeLabelPage <= 1}
+                          onClick={() => setLabelPage(safeLabelPage - 1)}
+                          aria-label="Trang trước"
+                        >
+                          <ChevronLeft />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={safeLabelPage >= totalLabelPages}
+                          onClick={() => setLabelPage(safeLabelPage + 1)}
+                          aria-label="Trang sau"
+                        >
+                          <ChevronRight />
+                        </Button>
+                      </InlineRow>
+                    </InlineRow>
+                  ) : null}
+                </Stack>
               )}
             </CardContent>
           </Card>
@@ -307,7 +420,7 @@ export function InventoryShelfLifeSection({
                   </CardDescription>
                 </Stack>
                 {isAdmin ? (
-                  <Button variant="outline" onClick={openPrepModal}>
+                  <Button variant="outline" onClick={() => openPrepModal()}>
                     <Plus />
                     Thêm chuẩn BTP
                   </Button>
@@ -386,6 +499,11 @@ export function InventoryShelfLifeSection({
                         <TableHead>
                           <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
                         </TableHead>
+                        {isAdmin ? (
+                          <TableHead>
+                            <CenteredCell>Cấu hình HTTT</CenteredCell>
+                          </TableHead>
+                        ) : null}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -405,6 +523,20 @@ export function InventoryShelfLifeSection({
                               </Badge>
                             </CenteredCell>
                           </TableCell>
+                          {isAdmin ? (
+                            <TableCell>
+                              <CenteredCell>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openPrepModal(tpl)}
+                                >
+                                  <Pencil />
+                                  Sửa chuẩn
+                                </Button>
+                              </CenteredCell>
+                            </TableCell>
+                          ) : null}
                         </TableRow>
                       ))}
                     </TableBody>
@@ -454,7 +586,11 @@ export function InventoryShelfLifeSection({
       <CenteredFormDialog
         open={prepModalOpen}
         onOpenChange={setPrepModalOpen}
-        title="Ban hành chuẩn Bán thành phẩm (BTP)"
+        title={
+          editingPrepId
+            ? "Cập nhật chuẩn Bán thành phẩm (BTP)"
+            : "Ban hành chuẩn Bán thành phẩm (BTP)"
+        }
         description="Thiết lập công thức sơ chế sẵn & hạn dùng tối đa cho Bếp."
         footer={
           <>

@@ -3,7 +3,6 @@ import {
 } from "@/src/components/kitchen/KitchenShelfLifeSection";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
@@ -62,14 +61,6 @@ function KitchenShelfLifePage(): React.JSX.Element {
             }
             refreshState();
             return { ok: true, label: res.data };
-          }}
-          onReportDisposal={(labelId, note) => {
-            const res = restaurantService.reportLabelForDisposal(labelId, note);
-            if (!res.ok) {
-              toast.error(res.message);
-              return;
-            }
-            refreshState();
           }}
         />
       </PageContainer>

@@ -67,12 +67,37 @@ const STANDARD_CATEGORIES: readonly string[] = [
   "Đồ uống",
 ];
 
+/** Dish promotional badge option or NONE. */
+type DishBadgeChoice = "NONE" | "HOT" | "NEW" | "BEST_SELLER";
+
 /** Safely converts string into KitchenStation without type assertions. */
 function parseStation(val: string | null): KitchenStation {
   if (val === "HOT_POT" || val === "COLD_PREP" || val === "BAR") {
     return val;
   }
   return "COLD_PREP";
+}
+
+/** Safely converts select string into DishBadgeChoice. */
+function parseBadgeChoice(val: string | null): DishBadgeChoice {
+  if (val === "HOT" || val === "NEW" || val === "BEST_SELLER") {
+    return val;
+  }
+  return "NONE";
+}
+
+/** Returns Vietnamese label for dish merchandising badge. */
+function getBadgeText(badge: DishBadgeChoice): string {
+  switch (badge) {
+    case "HOT":
+      return "Nổi bật";
+    case "NEW":
+      return "Món mới";
+    case "BEST_SELLER":
+      return "Bán chạy";
+    case "NONE":
+      return "Không gắn nhãn";
+  }
 }
 
 /**
@@ -96,6 +121,7 @@ function CatalogPage(): React.JSX.Element {
   const [dishPrice, setDishPrice] = useState<string>("");
   const [dishDesc, setDishDesc] = useState<string>("");
   const [dishImageUrl, setDishImageUrl] = useState<string>("");
+  const [dishBadge, setDishBadge] = useState<DishBadgeChoice>("NONE");
   const [dishErrors, setDishErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),
   );
@@ -114,6 +140,7 @@ function CatalogPage(): React.JSX.Element {
       setDishPrice(String(dish.price));
       setDishDesc(dish.description);
       setDishImageUrl(dish.imageUrl ?? "");
+      setDishBadge(dish.badge ?? "NONE");
     } else {
       setEditingId(undefined);
       setDishName("");
@@ -122,6 +149,7 @@ function CatalogPage(): React.JSX.Element {
       setDishPrice("");
       setDishDesc("");
       setDishImageUrl("");
+      setDishBadge("NONE");
     }
     setDishModalOpen(true);
   }
@@ -152,6 +180,7 @@ function CatalogPage(): React.JSX.Element {
       price: priceNum,
       description: dishDesc,
       imageUrl: dishImageUrl,
+      badge: dishBadge === "NONE" ? undefined : dishBadge,
     });
     if (!res.ok) {
       setDishErrors(new Map([["name", res.message]]));
@@ -220,6 +249,9 @@ function CatalogPage(): React.JSX.Element {
                               <CenteredCell>Giá niêm yết</CenteredCell>
                             </TableHead>
                             <TableHead>
+                              <CenteredCell>Nhãn</CenteredCell>
+                            </TableHead>
+                            <TableHead>
                               <CenteredCell>Đang bán</CenteredCell>
                             </TableHead>
                             {canEditCatalog ? (
@@ -253,6 +285,17 @@ function CatalogPage(): React.JSX.Element {
                                   <MetricValue>
                                     {formatVnd(dish.price)}
                                   </MetricValue>
+                                </CenteredCell>
+                              </TableCell>
+                              <TableCell>
+                                <CenteredCell>
+                                  {dish.badge ? (
+                                    <Badge variant="secondary">
+                                      {getBadgeText(dish.badge)}
+                                    </Badge>
+                                  ) : (
+                                    "—"
+                                  )}
                                 </CenteredCell>
                               </TableCell>
                               <TableCell>
@@ -414,13 +457,34 @@ function CatalogPage(): React.JSX.Element {
             </Stack>
           </FormTwoColGrid>
 
-          <Stack gap="xs">
-            <Label>Hình ảnh món ăn</Label>
-            <DishImagePickerBox
-              imageUrl={dishImageUrl}
-              onChange={setDishImageUrl}
-            />
-          </Stack>
+          <FormTwoColGrid>
+            <Stack gap="xs">
+              <Label htmlFor="dish-badge">Nhãn nổi bật</Label>
+              <FullWidthSelectBox>
+                <Select
+                  value={dishBadge}
+                  onValueChange={(val) => setDishBadge(parseBadgeChoice(val))}
+                >
+                  <SelectTrigger id="dish-badge">
+                    <SelectValue>{getBadgeText(dishBadge)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="NONE">Không gắn nhãn</SelectItem>
+                    <SelectItem value="BEST_SELLER">Bán chạy</SelectItem>
+                    <SelectItem value="HOT">Nổi bật</SelectItem>
+                    <SelectItem value="NEW">Món mới</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FullWidthSelectBox>
+            </Stack>
+            <Stack gap="xs">
+              <Label>Hình ảnh món ăn</Label>
+              <DishImagePickerBox
+                imageUrl={dishImageUrl}
+                onChange={setDishImageUrl}
+              />
+            </Stack>
+          </FormTwoColGrid>
         </Stack>
       </CenteredFormDialog>
     </BackofficeLayout>

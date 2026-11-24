@@ -58,6 +58,8 @@ export interface UpsertMenuItemPayload {
   readonly description: string;
   /** Optional dish photo URL or uploaded data URI. */
   readonly imageUrl?: string;
+  /** Optional merchandising badge (HOT, NEW, BEST_SELLER). */
+  readonly badge?: "HOT" | "NEW" | "BEST_SELLER";
 }
 
 /** Input payload for adding a new inventory ingredient. */
@@ -1127,6 +1129,7 @@ export class MockRestaurantService {
           price: payload.price,
           description: payload.description.trim(),
           imageUrl: cleanImage,
+          badge: payload.badge,
         };
         return updated;
       });
@@ -1147,6 +1150,7 @@ export class MockRestaurantService {
       price: payload.price,
       isAvailable: true,
       imageUrl: cleanImage,
+      badge: payload.badge,
       modifiers: [
         { id: "MOD-1", name: "Tiêu chuẩn", quantityFactor: 1, additionalPrice: 0 },
         {
@@ -2331,15 +2335,15 @@ export class MockRestaurantService {
     return { ok: true, message: "Đã chuyển chờ Quản lý duyệt hủy.", data: updated };
   }
 
-  /** Manager approves physical disposal and deducts quantity from warehouse stock. */
+  /** Manager or Admin disposes an expired/damaged shelf-life batch and deducts stock. */
   public approveLabelDisposal(
     labelId: string,
     managerName: string,
   ): OperationResult<ShelfLifeLabel> {
     const state = this.getState();
     const target = state.shelfLifeLabels.find((l) => l.id === labelId);
-    if (!target || target.status !== "PENDING_DISPOSAL") {
-      return { ok: false, message: "Tem này không ở trạng thái chờ duyệt hủy." };
+    if (!target || target.status === "DISPOSED") {
+      return { ok: false, message: "Tem này đã được đóng hoặc hủy trước đó." };
     }
     const updated: ShelfLifeLabel = {
       ...target,

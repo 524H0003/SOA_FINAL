@@ -153,9 +153,15 @@ function InventoryPage(): React.JSX.Element {
   const branchLabels = state.shelfLifeLabels.filter(
     (l) => l.branchId === state.activeBranchId,
   );
-  const pendingDisposalCount = branchLabels.filter(
-    (l) => l.status === "PENDING_DISPOSAL",
-  ).length;
+  const nowMs = Date.now();
+  const urgentLabelCount = branchLabels.filter((l) => {
+    if (l.status === "DISPOSED") {
+      return false;
+    }
+    const diffHours =
+      (new Date(l.effectiveExpiryAt).getTime() - nowMs) / 3600000;
+    return diffHours <= 12;
+  }).length;
 
   const visibleIngredients = branchIngredients.filter((i) => {
     const q = query.trim().toLowerCase();
@@ -697,8 +703,8 @@ function InventoryPage(): React.JSX.Element {
                   </TabsTrigger>
                   <TabsTrigger value="shelf-life">
                     Kiểm soát Date
-                    {pendingDisposalCount > 0
-                      ? ` (${pendingDisposalCount} chờ duyệt)`
+                    {urgentLabelCount > 0
+                      ? ` (${urgentLabelCount} cần chú ý)`
                       : ""}
                   </TabsTrigger>
                 </TabsList>

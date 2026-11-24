@@ -19,6 +19,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useRestaurant } from "@/src/context/RestaurantContext";
 import {
   formatDateTimeVn,
   formatDateVn,
@@ -72,8 +73,22 @@ export interface KitchenShelfLifeSectionProps {
     qtyLabel: string,
     deductQty: number,
   ) => StampLabelResult;
-  /** Optional disposal handler kept compatible with page wrapper. */
-  readonly onReportDisposal?: (labelId: string, note: string) => void;
+}
+
+/** Thermal sticker draft shown in print preview before persisting to stock log. */
+interface PreviewLabelDraft {
+  /** Source ingredient or prep template identifier. */
+  readonly id: string;
+  /** Label type to stamp. */
+  readonly kind: "RAW" | "PREP";
+  /** Display name printed on thermal sticker. */
+  readonly itemName: string;
+  /** Unit printed and deducted when disposed. */
+  readonly unit: string;
+  /** Estimated opening / prep timestamp. */
+  readonly startedAt: string;
+  /** Estimated bounded expiry timestamp. */
+  readonly effectiveExpiryAt: string;
 }
 
 const ITEMS_PER_PAGE = 7;
@@ -107,6 +122,7 @@ export function KitchenShelfLifeSection({
   onOpenPackage,
   onCreatePrepBatch,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
+  const { currentUser } = useRestaurant();
   const [mode, setMode] = useState<"RAW" | "PREP">("RAW");
   const [query, setQuery] = useState<string>("");
   const [page, setPage] = useState<number>(1);
@@ -124,8 +140,8 @@ export function KitchenShelfLifeSection({
     /** Selected ingredient or template identifier. */
     readonly id: string;
   } | null>(null);
-  const [printedLabels, setPrintedLabels] = useState<
-    readonly ShelfLifeLabel[]
+  const [previewDrafts, setPreviewDrafts] = useState<
+    readonly PreviewLabelDraft[]
   >([]);
 
   const cleanQuery = query.trim().toLowerCase();
@@ -182,48 +198,82 @@ export function KitchenShelfLifeSection({
     });
   }
 
-  /** Creates and opens thermal print preview for a list of item IDs. */
-  function printItems(
+  /** Opens thermal print preview for selected item IDs without committing yet. */
+  function openPrintPreview(
     targetMode: "RAW" | "PREP",
     ids: readonly string[],
   ): void {
-    const created: ShelfLifeLabel[] = [];
+    const nowIso = new Date().toISOString();
+    const drafts: PreviewLabelDraft[] = [];
     for (const id of ids) {
       if (targetMode === "RAW") {
         const ing = branchIngredients.find((i) => i.id === id);
         if (!ing) {
           continue;
         }
-        const res = onOpenPackage(ing.id, `1 ${ing.unit}`, 1);
-        if (!res.ok) {
-          setBatchError(res.message);
-          return;
-        }
-        created.push(res.label);
+        drafts.push({
+          id: ing.id,
+          kind: "RAW",
+          itemName: ing.name,
+          unit: ing.unit,
+          startedAt: nowIso,
+          effectiveExpiryAt: computePreviewExpiryIso(
+            ing.openedShelfLifeHours ?? 48,
+            ing.primaryExpiryDate,
+          ),
+        });
       } else {
         const tpl = prepTemplates.find((t) => t.id === id);
         if (!tpl) {
           continue;
         }
-        const res = onCreatePrepBatch(tpl.id, `1 ${tpl.unit}`, 1);
-        if (!res.ok) {
-          setBatchError(res.message);
-          return;
-        }
-        created.push(res.label);
+        const srcIng = branchIngredients.find(
+          (i) => i.id === tpl.sourceIngredientId,
+        );
+        drafts.push({
+          id: tpl.id,
+          kind: "PREP",
+          itemName: tpl.name,
+          unit: srcIng?.unit ?? tpl.unit,
+          startedAt: nowIso,
+          effectiveExpiryAt: computePreviewExpiryIso(
+            tpl.prepShelfLifeHours,
+            srcIng?.primaryExpiryDate,
+          ),
+        });
       }
     }
 
     setBatchError("");
-    setSelectedIds(new Set<string>());
-    if (created.length > 0) {
+    if (drafts.length > 0) {
       const initialCounts = new Map<string, number>();
-      for (const lbl of created) {
-        initialCounts.set(lbl.id, 1);
+      for (const d of drafts) {
+        initialCounts.set(d.id, 1);
       }
       setPrintCounts(initialCounts);
-      setPrintedLabels(created);
+      setPreviewDrafts(drafts);
     }
+  }
+
+  /** Commits stamped labels matching print counts and triggers thermal print. */
+  function handleConfirmPrint(): void {
+    for (const draft of previewDrafts) {
+      const count = printCounts.get(draft.id) ?? 1;
+      const qtyLabel = `${count} ${draft.unit}`;
+      const res =
+        draft.kind === "RAW"
+          ? onOpenPackage(draft.id, qtyLabel, count)
+          : onCreatePrepBatch(draft.id, qtyLabel, count);
+      if (!res.ok) {
+        setBatchError(res.message);
+        setPreviewDrafts([]);
+        return;
+      }
+    }
+    setBatchError("");
+    setSelectedIds(new Set<string>());
+    setPreviewDrafts([]);
+    window.print();
   }
 
   const detailIng =
@@ -369,7 +419,7 @@ export function KitchenShelfLifeSection({
                   size="lg"
                   disabled={selectedIds.size === 0}
                   onClick={() =>
-                    printItems(mode, Array.from(selectedIds))
+                    openPrintPreview(mode, Array.from(selectedIds))
                   }
                 >
                   <Printer />
@@ -682,24 +732,24 @@ export function KitchenShelfLifeSection({
       </CenteredFormDialog>
 
       <CenteredFormDialog
-        open={printedLabels.length > 0}
+        open={previewDrafts.length > 0}
         onOpenChange={(open) => {
           if (!open) {
-            setPrintedLabels([]);
+            setPreviewDrafts([]);
           }
         }}
         size="lg"
-        title={`Tem Date in (${printedLabels.length} tem)`}
+        title={`Tem Date in (${previewDrafts.length} mục)`}
         description="Khổ tem chữ nhật tiêu chuẩn dán hộp / khay bảo quản."
         footer={
-          <Button onClick={() => window.print()}>
+          <Button onClick={handleConfirmPrint}>
             <Printer />
-            In tem ngay
+            In & Lưu tem
           </Button>
         }
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {printedLabels.map((lbl) => (
+          {previewDrafts.map((lbl) => (
             <div
               key={lbl.id}
               className={
@@ -709,7 +759,7 @@ export function KitchenShelfLifeSection({
             >
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="outline">
-                  {lbl.labelType === "RAW_OPENED" ? "NVL KHUI" : "BTP SƠ CHẾ"}
+                  {lbl.kind === "RAW" ? "NVL KHUI" : "BTP SƠ CHẾ"}
                 </Badge>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] text-muted-foreground">
@@ -729,9 +779,9 @@ export function KitchenShelfLifeSection({
                   />
                 </div>
               </div>
-                <strong className="text-base font-extrabold leading-snug text-foreground">
-                  {lbl.itemName}
-                </strong>
+              <strong className="text-base font-extrabold leading-snug text-foreground">
+                {lbl.itemName}
+              </strong>
 
               <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1">
                 <div className="flex items-center justify-between text-xs">
@@ -747,7 +797,7 @@ export function KitchenShelfLifeSection({
                   </strong>
                 </div>
                 <span className="text-[11px] text-muted-foreground pt-0.5">
-                  Người in: {lbl.createdBy}
+                  Người in: {currentUser?.fullName ?? "Bếp trưởng"}
                 </span>
               </div>
             </div>
