@@ -1,0 +1,47 @@
+@startuml uc-023-issue-pick
+
+title UC-023: Xuất và lấy nguyên liệu - Sequence Diagram
+
+actor "Quản lý" as Operator
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Stock Repository" as StockRepo
+participant "Hold Repository" as HoldRepo
+participant "StockLedger Repository" as LedgerRepo
+participant "Pick Repository" as PickRepo
+
+group Yêu cầu xuất hoặc lấy nguyên liệu
+  Operator -> Gateway: POST /api/v1/stock-issues\nCookie: session=<operator_session>\n{warehouse_id, purpose, order_id,\nlines: [{ingredient_id, qty, lot_no}]}
+  Gateway -> InventoryService: createIssue(cmd)
+  activate InventoryService
+  InventoryService -> StockRepo: findByWarehouseAndIngredient(warehouseId, ingredientId)
+  StockRepo --> InventoryService: stockItems
+  InventoryService -> HoldRepo: findActiveHolds(warehouseId, ingredientIds)
+  HoldRepo --> InventoryService: activeHolds
+  alt Không đủ khả dụng hoặc trùng hold của đơn khác
+    InventoryService --> Gateway: 409 Conflict\n"Không đủ tồn khả dụng hoặc xung đột hold"
+    Gateway --> Operator: 409 Conflict
+  else Đủ khả dụng
+    Operator -> Gateway: POST /api/v1/stock-issues/{issueId}/confirm\n{actual_lines: [{ingredient_id, actual_qty, lot_no}]}
+    Gateway -> InventoryService: confirmIssue(issueId, actualLines)
+    alt Đơn đã có PaymentSucceeded và hold đã consume
+      InventoryService -> PickRepo: savePhysicalPick(issueId, orderId, actualLines)
+      PickRepo --> InventoryService: pickId
+      InventoryService -> InventoryService: markNoSecondDeduction(issueId)
+      InventoryService --> Gateway: 200 OK\n{pickId, deducted: false}
+    else Chưa tiêu thụ hoặc xuất nội bộ
+      InventoryService -> StockRepo: decreaseAvailable(warehouseId, ingredientId, lotNo, actualQty)
+      StockRepo --> InventoryService: updatedStock
+      InventoryService -> LedgerRepo: save(OUTBOUND/INTERNAL, reference=issueId, before, after)
+      LedgerRepo --> InventoryService: ledgerEntry
+      InventoryService -> PickRepo: savePhysicalPick(issueId, orderId, actualLines)
+      PickRepo --> InventoryService: pickId
+      InventoryService -> InventoryService: evaluateReorderLevel(warehouseId, ingredientIds)
+      InventoryService --> Gateway: 200 OK\n{issueId, pickId, ledgerEntries, deducted: true}
+    end
+    Gateway --> Operator: 200 OK
+  end
+  deactivate InventoryService
+end
+
+@enduml

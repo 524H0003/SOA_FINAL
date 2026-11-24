@@ -10,7 +10,7 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 
 | Service | Port | Database | Mô tả |
 | :--- | :---: | :--- | :--- |
-| **user-auth-service** | 8001 | user_auth_db | Xác thực JWT, quản lý User/Role/Permission (Bitmask RBAC) |
+| **user-auth-service** | 8001 | user_auth_db | Xác thực JWT, quản lý User/Role (Bitmask RBAC) |
 | **restaurant-service** | 8002 | restaurant_db | Nhà hàng, bàn ăn, Menu, Danh mục, Món ăn, Modifiers |
 | **order-service** | 8003 | order_db | Đơn hàng, chi tiết món, trạng thái, ingredient picks |
 | **inventory-service** | 8004 | inventory_db | Nguyên liệu, Recipes (BOM), Nhà cung cấp, Batches, Tồn kho |
@@ -19,6 +19,8 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 | **email-service** | 8007 | email_db | Gửi hóa đơn, thông báo đăng nhập và báo cáo hệ thống; nhận title, to_email và nội dung text/html |
 
 **Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý. Cổng, lưu trữ email và nhà cung cấp gửi email của Email Service do ACT-05 (Quản trị hệ thống) cấu hình qua biến môi trường khi triển khai.
+
+Bảng cổng 8001–8007 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế cần đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
 
 ### Sơ đồ kiến trúc và thiết kế
 
@@ -50,6 +52,8 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 
 ![Choreography Flow](docs/public/07-architecture/choreography-flow.png)
 
+![Deployment Topology](docs/public/07-architecture/deployment-diagram.png)
+
 
 ### ERD theo service
 
@@ -64,6 +68,8 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Payment ERD](docs/public/07-architecture/erd/payment-service-erd.png)
 
 ![Promotion ERD](docs/public/07-architecture/erd/promotion-service-erd.png)
+
+![Email ERD](docs/public/07-architecture/erd/email-service-erd.png)
 
 ### Use-case diagrams
 
@@ -122,7 +128,7 @@ SOA_FINAL/
 ### Chạy với Docker Compose (Khuyến nghị)
 
 ```bash
-# Build và khởi động tất cả 12 containers (6 services + 6 databases)
+# Build và khởi động topology đề xuất (7 service + database tương ứng; đối chiếu Compose thực tế)
 docker compose -f services/docker-compose.yml up --build -d
 
 # Xem logs
@@ -142,6 +148,7 @@ Sau khi khởi động, truy cập tài liệu API tại:
 - Inventory: <http://localhost:8004/docs>
 - Payment: <http://localhost:8005/docs>
 - Promotion: <http://localhost:8006/docs>
+- Email: <http://localhost:8007/docs> (nếu cổng tài liệu được công bố; đối chiếu cấu hình triển khai)
 
 ---
 
@@ -161,6 +168,8 @@ PROMO_MANAGE  = 1 << 7   # 128
 ```
 
 **Kiểm tra quyền**: `(user_bitmask & required_bit) == required_bit`
+
+Thiết kế RBAC chuẩn hóa: `users.role_name : VARCHAR(50) <<FK>>` trỏ tới bảng tra cứu `user_role(role_name : VARCHAR(50) <<PK>>, role_bitmask : INTEGER)`; không lưu bitmask trực tiếp trên `users`. Ánh xạ UC/endpoint và chính sách token xem [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md).
 
 **Sử dụng trong endpoint**:
 
@@ -258,4 +267,9 @@ service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng ser
 - [ERD & Data Models](docs/public/07-architecture/erd/)
 - [Use Case Diagrams](docs/public/04-use-cases/00-system-overview.png)
 - [Activity Diagrams](docs/public/05-activities/)
+- [Kiến trúc](docs/ARCHITECTURE.md)
+- [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md)
+- [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md)
+- [Kế hoạch kiểm thử](docs/TEST_PLAN.md)
+- [Runbook demo](docs/DEMO_RUNBOOK.md)
 - [Use Case Descriptions](docs/usecase/)

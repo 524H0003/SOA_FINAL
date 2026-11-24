@@ -9,7 +9,7 @@ participant "TableSession Repository" as SessionRepo
 participant "Order Service" as OrderService
 participant "Payment Service" as PaymentService
 
-Staff -> Gateway: POST /table-sessions/{sessionId}/close\nAuthorization: Bearer <staff_token>
+Staff -> Gateway: POST /api/v1/table-sessions/close\nCookie: session=<staff_session>\n{session_id}
 Gateway -> RestaurantService: closeTableSession(sessionId)
 activate RestaurantService
 

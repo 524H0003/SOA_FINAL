@@ -11,7 +11,7 @@ participant "Restaurant Service" as RestaurantService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 
-User -> Gateway: PATCH /orders/{orderId}\nAuthorization: Bearer <token>\n{items_changes, promo_code}
+User -> Gateway: PATCH /api/v1/orders/{orderId}\nCookie: session=<session_cookie>\n{items_changes, promo_code}
 Gateway -> OrderService: updateOrder(orderId, cmd)
 activate OrderService
 

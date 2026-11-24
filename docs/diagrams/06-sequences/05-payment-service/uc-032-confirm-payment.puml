@@ -13,13 +13,13 @@ participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 participant "Email Service" as EmailService
 
-Source -> Gateway: POST /payments/confirm\n{attemptId, evidence, signature}
+Source -> Gateway: POST /api/v1/payments/results\n{attemptId, provider, gateway_config_id, evidence, signature}
 Gateway -> PaymentService: confirmPayment(cmd)
 activate PaymentService
 
 PaymentService -> AttemptRepo: findById(attemptId)
 AttemptRepo --> PaymentService: attempt
-PaymentService -> PaymentService: verifyEvidence(signature, amount, currency, orderId)
+PaymentService -> PaymentService: verifyEvidence(provider, signature, amount, currency, orderId)
 
 alt Evidence invalid or conflicting
   PaymentService --> Gateway: 409 Conflict\n{status: PAYMENT_PENDING}
@@ -37,11 +37,11 @@ else Evidence valid
     AttemptRepo --> PaymentService: updated
 
     alt Payment succeeded
-      PaymentService -> Broker: publish PaymentSucceededEvent(eventId, orderId)
+      PaymentService -> Broker: publish PaymentSucceeded(eventId, orderId, provider, gateway_config_id)
     else Payment finally failed
-      PaymentService -> Broker: publish PaymentFailedEvent(eventId, orderId)
+      PaymentService -> Broker: publish PaymentFailed(eventId, orderId, provider, gateway_config_id)
     else Result still unclear
-      PaymentService -> Broker: publish PaymentPendingEvent(eventId, orderId)
+      PaymentService -> Broker: publish PaymentReconciliationRequired(eventId, orderId, provider, gateway_config_id)
     end
 
     Broker --> PaymentService: published
@@ -53,18 +53,18 @@ end
 deactivate PaymentService
 
 group Xử lý sự kiện độc lập bởi các service
-  Broker -> InventoryService: PaymentSucceededEvent / PaymentFailedEvent
+  Broker -> InventoryService: PaymentSucceeded / PaymentFailed
   activate InventoryService
   InventoryService -> InventoryService: dedup(eventId)
   alt Succeeded
-    InventoryService -> InventoryService: consume hold, ghi outbox StockDeducted
+    InventoryService -> InventoryService: consume reserved hold, ghi outbox StockConsumed
   else Finally failed
     InventoryService -> InventoryService: release hold chưa consume
   end
-  InventoryService -> Broker: publish StockDeducted / StockHoldReleased
+  InventoryService -> Broker: publish StockConsumed / StockHoldReleased
   deactivate InventoryService
 
-  Broker -> PromotionService: PaymentSucceededEvent / PaymentFailedEvent
+  Broker -> PromotionService: PaymentSucceeded / PaymentFailed
   activate PromotionService
   PromotionService -> PromotionService: dedup(eventId)
   alt Succeeded
@@ -74,12 +74,12 @@ group Xử lý sự kiện độc lập bởi các service
   end
   deactivate PromotionService
 
-  Broker -> OrderService: PaymentSucceededEvent / StockDeducted / PaymentFailedEvent
+  Broker -> OrderService: PaymentSucceeded / StockConsumed / PaymentFailed
   activate OrderService
   OrderService -> OrderService: dedup(eventId), lưu trạng thái payment và stock độc lập
-  alt Có PaymentSucceeded và StockDeducted
+  alt Có PaymentSucceeded và StockConsumed
     OrderService -> OrderService: lưu đơn CONFIRMED
-    OrderService -> Broker: publish OrderConfirmedEvent
+    OrderService -> Broker: publish OrderConfirmed
   else PaymentFailed cuối cùng
     OrderService -> OrderService: lưu đơn PAYMENT_FAILED
   else Chưa rõ tiền
@@ -87,7 +87,7 @@ group Xử lý sự kiện độc lập bởi các service
   end
   deactivate OrderService
 
-  Broker -> EmailService: OrderConfirmedEvent / PaymentFailedEvent
+  Broker -> EmailService: OrderConfirmed / PaymentFailed
   activate EmailService
   EmailService -> EmailService: dedup(eventId), ghi email đã gửi
   deactivate EmailService

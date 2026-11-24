@@ -11,7 +11,7 @@ participant "Category Repository" as CategoryRepo
 participant "MenuItem Repository" as MenuItemRepo
 
 group Xem danh sách nhà hàng
-  User -> Gateway: GET /restaurants
+  User -> Gateway: GET /api/v1/restaurants
   Gateway -> RestaurantService: listRestaurants()
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findAllActive()
@@ -22,7 +22,7 @@ group Xem danh sách nhà hàng
 end
 
 group Xem chi tiết nhà hàng
-  User -> Gateway: GET /restaurants/{restaurantId}
+  User -> Gateway: GET /api/v1/restaurants/{restaurantId}
   Gateway -> RestaurantService: getRestaurant(restaurantId)
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findById(restaurantId)
@@ -39,7 +39,7 @@ group Xem chi tiết nhà hàng
 end
 
 group Xem thực đơn
-  User -> Gateway: GET /restaurants/{restaurantId}/menu?branch_id={branchId}
+  User -> Gateway: GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}
   Gateway -> RestaurantService: getMenu(restaurantId, branchId)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
@@ -58,7 +58,7 @@ group Xem thực đơn
 end
 
 group Xem chi tiết món ăn
-  User -> Gateway: GET /menu-items/{itemId}
+  User -> Gateway: GET /api/v1/menu-items/{itemId}
   Gateway -> RestaurantService: getMenuItem(itemId)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)

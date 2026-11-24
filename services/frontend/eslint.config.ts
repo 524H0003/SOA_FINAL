@@ -9,6 +9,9 @@ const eslintConfig = defineConfig([
   globalIgnores([
     "dist/**",
     "src/components/ui",
+    "components/ui/**",
+    "hooks/**",
+    "lib/**",
     "coverage/**",
     ".devcontainer/**",
     "eslint.config.ts",

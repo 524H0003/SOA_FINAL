@@ -19,9 +19,10 @@
 | --- | --- |
 | Tên tài liệu | Đặc tả Use Case — Tổng quan và chỉ mục thiết kế |
 | Tên dự án | SOA_FINAL — Hệ thống quản lý nhà hàng theo hướng service |
-| Phiên bản | 1.1 |
-| Trạng thái | Nháp — Chờ nghiệp vụ phê duyệt |
+| Phiên bản | 1.2 |
+| Trạng thái | Baseline thiết kế |
 | Ngày tạo | 2026-11-22 |
+| Ngày cập nhật | 2026-11-23 |
 | Người viết | AI Agent |
 | Vai trò tài liệu | Định nghĩa ACT, UC, FR, BR và quan hệ giữa chúng. Đặc tả chi tiết nằm trong sáu tài liệu service ở phần 5. |
 
@@ -31,7 +32,7 @@
 
 Tài liệu này là tổng quan và chỉ mục chung của 37 Use Case hệ thống. Các Use Case thuộc sáu miền nghiệp vụ: User, Restaurant, Order, Inventory, Payment và Promotion. Email là service hỗ trợ gửi thông báo, không có Use Case nghiệp vụ riêng. Độc giả gồm chuyên viên phân tích, kiến trúc sư, lập trình viên, kỹ sư kiểm thử và người phê duyệt nghiệp vụ.
 
-Hành vi và luồng trong tài liệu mô tả mục tiêu thiết kế. Tài liệu không báo cáo kết quả vận hành hay kết quả kiểm thử. Giả định và chính sách đã duyệt được ghi trực tiếp trong trường quy tắc nghiệp vụ và luồng. Không còn mục TBD mở.
+Hành vi và luồng trong tài liệu mô tả mục tiêu thiết kế. Tài liệu không báo cáo kết quả vận hành hay kết quả kiểm thử. Giả định và chính sách đã chốt được ghi trực tiếp trong trường quy tắc nghiệp vụ và luồng. Không còn TBD nghiệp vụ mở; các giá trị kỹ thuật được ghi là baseline thiết kế cho phạm vi đồ án.
 
 ### Phạm vi
 
@@ -48,14 +49,13 @@ Kế toán, hóa đơn thuế, giao nhận bên thứ ba, đặt bàn theo lịc
 | Use Case nghiệp vụ | Mục tiêu của tổ chức. Mục tiêu này có thể gồm công việc ngoài phần mềm. Dùng để nhóm mục tiêu, không tạo UC trùng. |
 | Use Case hệ thống | Tác nhân tương tác với hệ thống để đạt một kết quả rõ ràng. UC-001–UC-037 thuộc loại này, kể cả tích hợp khi xét ranh giới một service. |
 | Yêu cầu chức năng / FR | Nghĩa vụ hành vi có thể kiểm thử và truy vết đến UC. Một FR có thể liên quan nhiều UC. |
-| Giả định / TBD | Giả định đề xuất hoặc quyết định còn mở. Không xem là chính sách đã duyệt. Hiện không còn TBD mở. Quy tắc hiện hành được ghi trong trường quy tắc nghiệp vụ và luồng. |
+| Giả định / TBD | Giả định đề xuất hoặc quyết định còn mở. Không xem là chính sách đã duyệt. Hiện không còn TBD nghiệp vụ mở; baseline thiết kế được ghi trong trường quy tắc nghiệp vụ và luồng. |
 | Giữ chỗ / Hold | Giữ nguyên liệu khả dụng hoặc lượt voucher. Chưa trừ tồn vật lý và chưa tiêu thụ lượt. |
 | Báo giá / Quote | Bản chụp báo giá có phiên bản do Order quản lý. Bản chụp gồm món, giá, giảm giá, thuế, tiền tệ và tổng phải trả. |
 | Lần thử thanh toán | Một lần thử thu tiền gắn với báo giá đã khóa. Retry cùng định danh không tự trở thành lần thu mới. |
 | Tính idempotent | Yêu cầu hoặc sự kiện lặp cùng định danh và nội dung không tạo thêm tác động nghiệp vụ. |
 | BOM / RBAC | Định mức nguyên liệu món ăn / phân quyền theo vai trò. |
 | Include / Extend / Generalization | Hành vi bắt buộc dùng lại / mở rộng có điều kiện / chuyên biệt hóa. Các quan hệ này không chỉ thể hiện thứ tự thời gian. |
-| Đã rút | ID đã rút. ID chỉ giữ chỗ và truy vết lịch sử. ID không còn nghĩa vụ thiết kế và không được dùng lại. |
 
 Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (UC-007, UC-010–UC-018, UC-029–UC-033); bảo đảm nguyên liệu và truy xuất (UC-019–UC-028); vận hành ưu đãi (UC-034–UC-037); kiểm soát truy cập (UC-001–UC-006).
 
@@ -66,7 +66,39 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (UC-007
 | R01 | [README](../README.md), [AGENTS](../AGENTS.md), [CONSTRAINTS](../CONSTRAINTS.md) | Giới thiệu dự án, quy chuẩn tài liệu và chính sách kỹ thuật có thẩm quyền. |
 | R02 | [Tổng quan Use Case hệ thống](diagrams/04-use-cases/00-system-overview.puml), [Use Case theo service](diagrams/04-use-cases/) | Tham chiếu tác nhân, mục tiêu và quan hệ thiết kế. |
 | R03 | [Hoạt động theo service](diagrams/05-activities/) | Tham chiếu luồng thiết kế. Thời điểm khóa và giữ chỗ đã chốt. |
+| R04 | [Đặc tả User](usecase/user-service.md), [Restaurant](usecase/restaurant-service.md), [Order](usecase/order-service.md) | Ba tệp đầu trong chuỗi 37 đặc tả 14 trường. |
+| R05 | [Đặc tả Inventory](usecase/inventory-service.md), [Payment](usecase/payment-service.md), [Promotion](usecase/promotion-service.md) | Ba tệp còn lại trong chuỗi 37 đặc tả 14 trường. |
+| R06 | [Sơ đồ trình tự theo service](diagrams/06-sequences/) | Tham chiếu tương tác liên service và hợp đồng sự kiện thiết kế. |
+| R07 | [Sơ đồ thành phần](diagrams/07-architecture/component-diagram.puml), [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) | Tham chiếu phân rã service, broker và luồng điều phối. |
+| R08 | [ERD theo service](diagrams/07-architecture/erd/) | Tham chiếu cấu trúc dữ liệu database-per-service. |
+| R09 | [Sơ đồ trạng thái tổng hợp](diagrams/07-architecture/state-machine-diagram.puml), [State machines](diagrams/07-architecture/state-machines/) | Tham chiếu vòng đời và chuyển trạng thái hợp lệ. |
+| R10 | [Kiến trúc](ARCHITECTURE.md), [Triển khai và giám sát](DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](INTEGRATION_SECURITY.md) | Tham chiếu thiết kế bổ sung hướng tới rubric 9.0–10.0. |
+| R11 | [Kế hoạch kiểm thử](TEST_PLAN.md), [Runbook demo](DEMO_RUNBOOK.md), [Rubric](assignment_resources/rubric.md) | Tham chiếu truy vết kiểm thử, kịch bản demo và tiêu chí đánh giá. |
 | R12 | Phạm vi thiết kế được yêu cầu | Sáu service nghiệp vụ, tách Order và Payment, cộng Email service hỗ trợ. Mỗi service sở hữu DB. Giao tiếp qua REST/gRPC hoặc broker. |
+
+### Phạm vi Core MVP và Extended
+
+Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm rubric cao nhất trong thời gian có hạn. Không phải báo cáo trạng thái triển khai hiện tại. Không ghi trạng thái “đã triển khai/chưa triển khai” vào tài liệu thiết kế theo `CONSTRAINTS.md` §13.8.
+
+**Core MVP** (ưu tiên cao, demo được trong runbook):
+- UC-001–UC-004: Đăng ký, đăng nhập, đăng xuất, hồ sơ
+- UC-005/UC-006 (tối thiểu): Quản trị tài khoản, phân quyền
+- UC-007: Xem nhà hàng và thực đơn
+- UC-011/UC-012: Mở/đóng phiên phục vụ bàn
+- UC-013/UC-014: Chuẩn bị đơn, chốt báo giá
+- UC-017/UC-018: Theo dõi đơn, xử lý công việc bếp
+- UC-024: Kiểm kê tồn kho
+- UC-027–UC-032: Giữ nguyên liệu, chốt/giải phóng giữ, thanh toán đơn, trực tuyến, tiền mặt, xác nhận kết quả
+- UC-035/UC-036: Áp mã, giữ/chốt lượt voucher
+
+**Extended/Deferred** (ưu tiên thấp, có thể demo sau hoặc mô phỏng):
+- UC-008–UC-010: Quản lý chi nhánh, thực đơn, bàn
+- UC-015/UC-016: Sửa/hủy đơn chưa thanh toán
+- UC-019–UC-023: Quản lý nguyên liệu, kho, BOM, nhập/xuất
+- UC-025/UC-026: Điều chỉnh sai lệch, tra cứu tồn
+- UC-033: Tra cứu giao dịch và biên nhận
+- UC-034/UC-037: Quản lý chiến dịch, báo cáo sử dụng ưu đãi
+- FR-044/BR-021: Cấu hình và định tuyến nhiều cổng thanh toán; sepay.vn vẫn là cổng demo mặc định. Khả năng mở rộng được mô hình hóa trong thiết kế nhưng không demo provider thứ hai.
 
 Hệ thống giữ nguyên dải ID UC-001–UC-037. Không tự thay bằng ID dạng UC-01 ở tài liệu khác. Bảng chuyển đổi định danh đã chốt.
 
@@ -93,9 +125,21 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 - Order chỉ xác nhận đơn khi payment thành công **và** Inventory xác nhận consume; pick vật lý sau consume không trừ tồn lần hai.
 - Dedup, thay đổi nghiệp vụ và outbox được ghi nhất quán trong giao dịch nội bộ; ack sau commit. Không tự phục hồi tồn/voucher khi tiền chưa rõ; chỉ xử lý theo kết quả đối soát.
 - **Trừ tồn kho vật lý**: Thực hiện cuối ngày khi nhà hàng đóng cửa, nhân viên kiểm tra và đối chiếu số liệu. Trong ngày, chỉ trừ `available` (reserved), không trừ `physical`.
-- **Thanh toán**: Payment Service ghi nhận và tạo hóa đơn; tích hợp nhiều cổng thanh toán cấu hình được, định tuyến theo phương thức. Hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.
+- **Thanh toán**: Payment Service ghi nhận và tạo biên nhận; sepay.vn là cổng demo/mặc định cho Core MVP. Kiến trúc cho phép thêm cổng khác trong tương lai qua cấu hình FR-044/BR-021, định tuyến theo phương thức và provider. Hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.
 
 ## 3. Tác nhân
+
+### Quy ước đồng bộ thiết kế
+
+| Chủ đề | Quyết định chốt | Nguồn chốt |
+| --- | --- | --- |
+| Định danh | Giữ nguyên UC-001–UC-037, ACT-01–ACT-15, TC-001–TC-040; bổ sung FR-044 và BR-021 theo phê duyệt. | Tài liệu này, TEST_PLAN.md |
+| Quyền khách hàng | CUSTOMER giữ bitmask 0; khách tự phục vụ bằng phiên hợp lệ và ownership; ORDER_CREATE chỉ dành nhân viên/service nội bộ. | BR-002, INTEGRATION_SECURITY.md |
+| Địa chỉ khách | Không lưu địa chỉ giao hàng của khách hàng; UC-004 chỉ quản lý hồ sơ cá nhân. Địa chỉ chi nhánh UC-008 vẫn hợp lệ. | FR-004, UC-004 |
+| Actor vận hành | UC-008/UC-009 = ACT-03; UC-034/UC-037 = ACT-04; ACT-05 giữ quản trị tài khoản/quyền/cấu hình hệ thống. | Bảng UC phần 4 |
+| REST và sự kiện | Endpoint dùng /api/v1/...; tên sự kiện bỏ hậu tố Event. | INTEGRATION_SECURITY.md |
+| Thanh toán | sepay.vn là cổng demo/mặc định; nhiều cổng là khả năng mở rộng qua FR-044/BR-021, xếp Extended/Deferred nhưng được mô hình hóa ngay. | FR-031, FR-044, BR-021 |
+| Trạng thái tài liệu | Các giá trị thiết kế đã nêu là baseline thiết kế cho phạm vi đồ án; không dùng “cần phê duyệt/TBD” cho các giá trị đã chốt. | CONSTRAINTS.md §13.8 |
 
 | Mã tác nhân | Tên tác nhân | Mô tả | Loại | Trách nhiệm |
 | --- | --- | --- | --- | --- |
@@ -103,7 +147,7 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | ACT-02 | Thu ngân | Vai trò thu ngân; xác nhận tiền mặt. | Tác nhân chính | Đơn/phiên bàn, hỗ trợ đơn, xác nhận tiền mặt. |
 | ACT-03 | Quản lý | Người vận hành kho, nhà hàng và thực đơn. | Tác nhân chính | Quản lý kho, nhà hàng, menu; nhập/xuất/kiểm kê, truy xuất nguồn, cảnh báo. |
 | ACT-04 | Nhân viên marketing | Người vận hành ưu đãi. | Tác nhân chính | Chiến dịch, mã, điều kiện và báo cáo sử dụng. |
-| ACT-05 | Quản trị IT | Quản trị tài khoản, quyền; quản trị toàn hệ thống. | Tác nhân chính | Cấp quyền, cấu hình chi nhánh/món, chọn nhà cung cấp email/cổng thanh toán. |
+| ACT-05 | Quản trị IT | Quản trị tài khoản, quyền; quản trị toàn hệ thống. | Tác nhân chính | Cấp quyền, cấu hình hệ thống và lựa chọn nhà cung cấp email; không phải actor chính của UC-008/UC-009. |
 | ACT-06 | Quản lý đơn hàng | Vai trò quản lý đơn hàng trong bếp. | Tác nhân chính | Quản lý orders trong bếp: nhận việc, xác nhận lấy nguyên liệu và tiến độ chế biến. |
 | ACT-07 | User Service | Bên cung cấp danh tính cho service nghiệp vụ. | Hệ thống hỗ trợ | Xác thực phiên, cung cấp quyền đáng tin cậy. |
 | ACT-08 | Restaurant Service | Bên cung cấp chi nhánh/bàn/món/giá. | Hệ thống hỗ trợ | Xác thực dữ liệu phục vụ checkout. |
@@ -111,7 +155,7 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | ACT-10 | Inventory Service | Chủ tồn và reservation. | Hệ thống hỗ trợ | Giữ, giải phóng hoặc tiêu thụ nguyên liệu. Thông báo kết quả. |
 | ACT-11 | Payment Service | Chủ giao dịch tiền. | Hệ thống hỗ trợ | Khởi tạo thu, xác minh kết quả, phát sự kiện. |
 | ACT-12 | Promotion Service | Chủ điều kiện và lượt ưu đãi. | Hệ thống hỗ trợ | Tính giảm giá, giữ và chốt lượt ưu đãi. |
-| ACT-13 | Cổng/hệ thống thanh toán ngoài | Nhóm các cổng thanh toán bên thứ ba được cấu hình; ACT-11 định tuyến theo phương thức. | Hệ thống hỗ trợ | Trả kết quả có thể xác minh. Hỗ trợ đối soát. |
+| ACT-13 | Cổng/hệ thống thanh toán ngoài | Nhóm cổng/hệ thống thanh toán bên thứ ba; sepay.vn là provider demo mặc định, provider khác là khả năng mở rộng. | Hệ thống hỗ trợ | Trả kết quả có thể xác minh theo cấu hình riêng. Hỗ trợ đối soát. |
 | ACT-14 | Message Broker | Hạ tầng chuyển sự kiện. | Hệ thống hỗ trợ | Chuyển và phát lại sự kiện. Không bảo đảm exactly-once cho tác động nghiệp vụ. |
 | ACT-15 | Email Service | Service hỗ trợ gửi email giao dịch và thông báo. | Hệ thống hỗ trợ | Nhận yêu cầu gửi email, lưu email đã gửi và trả trạng thái gửi. |
 
@@ -119,7 +163,7 @@ Một người có thể đóng nhiều vai trò. Tác nhân không đồng ngh�
 
 ## 4. Tổng quan Use Case
 
-Độ ưu tiên chỉ là giá trị lập kế hoạch. Độ ưu tiên không phải cam kết đã duyệt. Mỗi Use Case có một đặc tả chi tiết ở phần 5.
+Độ ưu tiên chỉ là giá trị lập kế hoạch. Độ ưu tiên không phải cam kết triển khai. Mỗi Use Case có một đặc tả chi tiết ở phần 5.
 
 | Mã UC | Tên Use Case | Mô-đun | Tác nhân chính | Mô tả | Ưu tiên |
 | --- | --- | --- | --- | --- | --- |
@@ -130,8 +174,8 @@ Một người có thể đóng nhiều vai trò. Tác nhân không đồng ngh�
 | UC-005 | Quản trị tài khoản người dùng | User | ACT-05 | Tạo, điều chỉnh hoặc khóa tài khoản theo quyền. | Cao |
 | UC-006 | Phân quyền người dùng | User | ACT-05 | Cấp hoặc thu hồi quyền có kiểm soát. | Cao |
 | UC-007 | Xem nhà hàng và thực đơn | Restaurant | ACT-01, ACT-02 | Xem chi nhánh, món, giá và trạng thái bán. Không cần đăng nhập. | Cao |
-| UC-008 | Quản lý chi nhánh | Restaurant | ACT-05 | Khai báo hoặc cập nhật điểm phục vụ. | Trung bình |
-| UC-009 | Quản lý thực đơn và trạng thái bán | Restaurant | ACT-05 | Quản lý món, danh mục, giá và khả năng bán. | Cao |
+| UC-008 | Quản lý chi nhánh | Restaurant | ACT-03 | Khai báo hoặc cập nhật điểm phục vụ. | Trung bình |
+| UC-009 | Quản lý thực đơn và trạng thái bán | Restaurant | ACT-03 | Quản lý món, danh mục, giá và khả năng bán. | Cao |
 | UC-010 | Quản lý bàn | Restaurant | ACT-02 | Cấu hình và theo dõi bàn. Bàn có định danh và mã QR đặt món. | Trung bình |
 | UC-011 | Mở phiên phục vụ bàn | Restaurant | ACT-02 | Bắt đầu lượt phục vụ gắn với bàn và chi nhánh. | Cao |
 | UC-012 | Đóng phiên phục vụ bàn | Restaurant | ACT-02 | Kết thúc lượt phục vụ khi đủ điều kiện. | Cao |
@@ -176,7 +220,7 @@ Một người có thể đóng nhiều vai trò. Tác nhân không đồng ngh�
 
 **Quy ước trình bày:** Mỗi Use Case dùng một bảng Markdown với hai cột: `Trường thông tin | Nội dung chi tiết`. Bảng có đúng 14 trường theo thứ tự trong `CONSTRAINTS.md` §13.9. Đây là quy ước trình bày của dự án. Đây không phải định dạng ISO hay tiêu chuẩn quốc tế. Yêu cầu phi chức năng được tập trung tại phần 10; bảng đặc tả Use Case không lặp lại NFR.
 
-Định nghĩa ACT và BR được dùng chung trong tài liệu này. Mỗi Use Case giải thích cách áp dụng quy tắc. Use Case không tạo mã mới. Chính sách đã duyệt được ghi trực tiếp trong các trường đặc tả.
+Định nghĩa ACT và BR được dùng chung trong tài liệu này. Mỗi Use Case giải thích cách áp dụng quy tắc. Mọi họ mã thiết kế và kiểm thử chỉ được tạo, đổi hoặc xóa khi có phê duyệt rõ ràng, với đánh số liên tục và tham chiếu nhất quán giữa các tài liệu. Chính sách đã duyệt được ghi trực tiếp trong các trường đặc tả.
 
 ## 6. Ma trận quan hệ
 
@@ -196,16 +240,16 @@ Quan hệ Extend đi từ UC mở rộng đến UC cơ sở. Quan hệ Generaliz
 
 ## 7. Ma trận truy vết yêu cầu
 
-Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. Trạng thái này không thể hiện kết quả kiểm thử hay việc phê duyệt chính sách. `Thiết kế` nghĩa là đã có đặc tả liên quan. `Đã rút` chỉ giữ mã và liên kết truy vết lịch sử. ID này không còn nội dung yêu cầu hiệu lực và không tạo nghĩa vụ mới cho UC liên quan.
+Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. Trạng thái này không thể hiện kết quả kiểm thử hay việc phê duyệt chính sách. `Thiết kế` nghĩa là đã có đặc tả liên quan.
 
 | Mã yêu cầu | Mô tả yêu cầu | Mã UC | Trạng thái bao phủ |
 | --- | --- | --- | --- |
 | FR-001 | Đăng ký, chống trùng định danh, băm mật khẩu, không tự cấp quyền nghiệp vụ. | UC-001 | Thiết kế |
 | FR-002 | Đăng nhập bằng email hoặc điện thoại. Cấp phiên được bảo vệ. Xử lý xác thực thất bại. | UC-002 | Thiết kế |
 | FR-003 | Kết thúc hoặc thu hồi phiên. Phiên hết hạn sau 5 phút không hoạt động. Refresh có hiệu lực 60 ngày. | UC-003 | Thiết kế |
-| FR-004 | Xem và sửa hồ sơ hoặc địa chỉ có kiểm soát. | UC-004 | Thiết kế |
+| FR-004 | Xem và sửa hồ sơ cá nhân có kiểm soát. | UC-004 | Thiết kế |
 | FR-005 | Quản trị việc tạo, điều chỉnh và khóa tài khoản theo quyền. | UC-005 | Thiết kế |
-| FR-006 | Cấp hoặc thu hồi quyền. Ngăn tự nâng quyền trái thẩm quyền. | UC-006 | Thiết kế |
+| FR-006 | Gán hoặc thu hồi vai trò công việc. Ngăn tự nâng quyền trái thẩm quyền. | UC-006 | Thiết kế |
 | FR-007 | Liệt kê và xem chi tiết chi nhánh hoặc món được công bố. | UC-007 | Thiết kế |
 | FR-008 | Tạo, xem và cập nhật chi nhánh. | UC-008 | Thiết kế |
 | FR-009 | Quản lý món, danh mục, giá và trạng thái bán. | UC-009 | Thiết kế |
@@ -213,7 +257,7 @@ Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. Trạng thá
 | FR-011 | Mở phiên bàn không xung đột. Cho phép gộp hoặc chuyển bàn trong phiên. | UC-011 | Thiết kế |
 | FR-012 | Đóng phiên khi đã thanh toán và bếp xong. Cho phép gộp hoặc chuyển bàn. | UC-012 | Thiết kế |
 | FR-013 | Chuẩn bị đơn và quản lý dòng món. | UC-013 | Thiết kế |
-| FR-014 | Xác thực giá, món và bàn. Tính tổng và chốt bản chụp có phiên bản. Khóa thanh toán tại FR-031. | UC-014 | Thiết kế |
+| FR-014 | Xác thực giá, món và bàn. Tính tổng và chốt bản chụp có phiên bản. Khóa thanh toán tại FR-030. | UC-014 | Thiết kế |
 | FR-015 | Sửa đơn chưa khóa và checkout lại. Giữ hold mới rồi giải phóng hold cũ. Xác nhận sau khi commit. | UC-015 | Thiết kế |
 | FR-016 | Hủy trước khi thu tiền. Giải phóng hold an toàn. Không hủy khi tiền chưa rõ. | UC-016 | Thiết kế |
 | FR-017 | Tra cứu đơn và trạng thái thanh toán, tồn nhất quán. | UC-017 | Thiết kế |
@@ -227,34 +271,33 @@ Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. Trạng thá
 | FR-025 | Ghi kiểm kê và sai lệch. Chưa tự thay tồn. | UC-024 | Thiết kế |
 | FR-026 | Duyệt điều chỉnh tồn có audit và ledger. Bảo vệ hold. | UC-025 | Thiết kế |
 | FR-027 | Tra tồn và tồn khả dụng. Cảnh báo khi tồn dưới ngưỡng. | UC-026 | Thiết kế |
-| FR-028 | Mã dành riêng. Không dùng lại. | UC-019, UC-026 | Đã rút |
-| FR-029 | Giữ nguyên liệu nguyên tử. Có TTL và chống trùng. | UC-027 | Thiết kế |
-| FR-030 | Bảo vệ trạng thái chờ. Đánh dấu tiêu thụ reserved sau khi thành công; physical stock chỉ giảm sau khi Quản lý chốt sổ cuối ngày. Giải phóng đúng điều kiện. | UC-024, UC-028 | Thiết kế |
-| FR-031 | Tạo lần thử thu từ báo giá tin cậy. Khóa thanh toán, bảo vệ hold và chọn phương thức. Khóa trước khi gửi cổng. | UC-029 | Thiết kế |
-| FR-032 | Thu qua nhiều cổng cấu hình được. Định tuyến theo phương thức. Hoàn về cổng gốc. ACT-11 đối soát. | UC-030 | Thiết kế |
-| FR-033 | Thu ngân có quyền xác nhận tiền mặt thực nhận. | UC-031 | Thiết kế |
-| FR-034 | Xác minh kết quả. Chuyển trạng thái hợp lệ. Giữ `paid_at` ổn định và ghi outbox. | UC-032 | Thiết kế |
-| FR-035 | Tra giao dịch theo payment, order hoặc transaction. Cung cấp biên nhận đủ điều kiện. | UC-033 | Thiết kế |
-| FR-036 | Mã dành riêng. Không dùng lại. | UC-032, UC-033 | Đã rút |
-| FR-037 | Cấu hình ưu đãi. Tra mã và trạng thái kích hoạt. Sửa hoặc ngừng chiến dịch. | UC-034 | Thiết kế |
-| FR-038 | Kiểm tra điều kiện ưu đãi. Tính giảm giá và xác nhận báo giá. | UC-035 | Thiết kế |
-| FR-039 | Giữ, bảo vệ, tiêu thụ hoặc giải phóng lượt. Ngăn vượt hạn mức. | UC-036 | Thiết kế |
-| FR-040 | Báo cáo lượt dùng theo trạng thái và kỳ. Nêu giới hạn và độ trễ. | UC-037 | Thiết kế |
-| FR-041 | Kiểm tra phân quyền, sở hữu và phạm vi cho mọi thao tác nghiệp vụ. | UC-004, UC-005, UC-006, UC-014, UC-025, UC-031, UC-033, UC-034, UC-035 | Thiết kế |
-| FR-042 | Chỉ xác nhận đơn sau khi thanh toán thành công và Inventory xác nhận giữ tồn; physical stock chỉ giảm sau khi Quản lý chốt sổ cuối ngày. | UC-017, UC-024, UC-028, UC-032 | Thiết kế |
-| FR-043 | Mỗi service sở hữu DB. Giao tiếp qua REST, gRPC hoặc sự kiện. HTTP dùng Client kế thừa BaseClient. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-036, UC-037 | Thiết kế |
-| FR-044 | Dùng dedup, outbox và retry. Không hết hạn hold khi tiền chưa rõ. Giữ `PAYMENT_PENDING` khi kết quả trễ hoặc mâu thuẫn. | UC-027, UC-028, UC-029, UC-030, UC-032, UC-036 | Thiết kế |
-| FR-045 | Bảo toàn lịch sử tài chính, tồn và ưu đãi. Ghi audit. Lưu vĩnh viễn, không ẩn danh và dùng xóa mềm. | UC-019, UC-022, UC-023, UC-025, UC-033, UC-034, UC-035, UC-036 | Thiết kế |
+| FR-028 | Giữ nguyên liệu nguyên tử. Có TTL và chống trùng. | UC-027 | Thiết kế |
+| FR-029 | Bảo vệ trạng thái chờ. Đánh dấu tiêu thụ reserved sau khi thành công; physical stock chỉ giảm sau khi Quản lý chốt sổ cuối ngày. Giải phóng đúng điều kiện. | UC-024, UC-028 | Thiết kế |
+| FR-030 | Tạo lần thử thu từ báo giá tin cậy. Khóa thanh toán, bảo vệ hold và chọn phương thức. Khóa trước khi gửi cổng. | UC-029 | Thiết kế |
+| FR-031 | Thu qua cổng cấu hình được; sepay.vn là cổng demo mặc định. Định tuyến theo FR-044/BR-021. Không hỗ trợ hoàn tiền; ACT-11 đối soát. | UC-030 | Thiết kế |
+| FR-032 | Thu ngân có quyền xác nhận tiền mặt thực nhận. | UC-031 | Thiết kế |
+| FR-033 | Xác minh kết quả. Chuyển trạng thái hợp lệ. Giữ `paid_at` ổn định và ghi outbox. | UC-032 | Thiết kế |
+| FR-034 | Tra giao dịch theo payment, order hoặc transaction. Cung cấp biên nhận đủ điều kiện. | UC-033 | Thiết kế |
+| FR-035 | Cấu hình ưu đãi. Tra mã và trạng thái kích hoạt. Sửa hoặc ngừng chiến dịch. | UC-034 | Thiết kế |
+| FR-036 | Kiểm tra điều kiện ưu đãi. Tính giảm giá và xác nhận báo giá. | UC-035 | Thiết kế |
+| FR-037 | Giữ, bảo vệ, tiêu thụ hoặc giải phóng lượt. Ngăn vượt hạn mức. | UC-036 | Thiết kế |
+| FR-038 | Báo cáo lượt dùng theo trạng thái và kỳ. Nêu giới hạn và độ trễ. | UC-037 | Thiết kế |
+| FR-039 | Kiểm tra phân quyền, sở hữu và phạm vi cho mọi thao tác nghiệp vụ. | UC-004, UC-005, UC-006, UC-014, UC-025, UC-031, UC-033, UC-034, UC-035 | Thiết kế |
+| FR-040 | Chỉ xác nhận đơn sau khi thanh toán thành công và Inventory xác nhận giữ tồn; physical stock chỉ giảm sau khi Quản lý chốt sổ cuối ngày. | UC-017, UC-024, UC-028, UC-032 | Thiết kế |
+| FR-041 | Mỗi service sở hữu DB. Giao tiếp qua REST, gRPC hoặc sự kiện. HTTP dùng Client kế thừa BaseClient. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-036, UC-037 | Thiết kế |
+| FR-042 | Dùng dedup, outbox và retry. Không hết hạn hold khi tiền chưa rõ. Giữ `PAYMENT_PENDING` khi kết quả trễ hoặc mâu thuẫn. | UC-027, UC-028, UC-029, UC-030, UC-032, UC-036 | Thiết kế |
+| FR-043 | Bảo toàn lịch sử tài chính, tồn và ưu đãi. Ghi audit. Lưu vĩnh viễn, không ẩn danh và dùng xóa mềm. | UC-019, UC-022, UC-023, UC-025, UC-033, UC-034, UC-035, UC-036 | Thiết kế |
+| FR-044 | Cấu hình và định tuyến cổng thanh toán theo phương thức/provider, có độ ưu tiên, trạng thái active và tham chiếu cấu hình an toàn; sepay.vn là cổng mặc định. | UC-030, UC-032 | Thiết kế |
 
-FR-028, FR-036 và FR-041 không tính vào độ bao phủ yêu cầu có hiệu lực. Có 42 FR thiết kế và ba mã dành riêng. Tất cả 37 UC đều được truy vết bởi FR thiết kế.
+Có 44 FR thiết kế liên tục từ FR-001 đến FR-044. Tất cả 37 UC đều được truy vết bởi FR thiết kế.
 
 ## 8. Tóm tắt quy tắc nghiệp vụ
 
 | Mã BR | Tên quy tắc nghiệp vụ | Mô tả | UC liên quan |
 | --- | --- | --- | --- |
 | BR-001 | Định danh không trùng | Email/SĐT là duy nhất và có thể thay đổi; chuẩn hóa email (lowercase) và SĐT vùng VN. Mật khẩu tối thiểu 8 ký tự. | UC-001, UC-004, UC-005 |
-| BR-002 | Bảo vệ credential và quyền khởi tạo | Băm mật khẩu, không trả hash hoặc ghi mật khẩu/token rõ; tài khoản mới không tự có quyền nghiệp vụ. | UC-001, UC-002, UC-005 |
-| BR-003 | An toàn và vòng đời phiên | Sử dụng JWT (Access 5m sau request cuối, Refresh 60d). Refresh token lưu ID vào DB, có thể revoke. Phân quyền Bitmask RBAC. | UC-002, UC-003, UC-004, UC-006 |
+| BR-002 | Bảo vệ credential và quyền khởi tạo | Băm mật khẩu, không trả hash hoặc ghi mật khẩu/token rõ. Tài khoản mới không tự có quyền nghiệp vụ; khách hàng vẫn có thể tự phục vụ theo ownership của phiên xác thực. | UC-001, UC-002, UC-005 |
+| BR-003 | An toàn và vòng đời phiên | Cookie HttpOnly/Secure/SameSite là cơ chế xác thực duy nhất được mô tả. Phiên lưu trong DB, refresh rotation, không hoạt động quá 5 phút thì hết hạn, refresh có hiệu lực 60 ngày, thu hồi ngay qua `revoked_at`. Phân quyền Bitmask RBAC. | UC-002, UC-003, UC-004, UC-006 |
 | BR-004 | Phân quyền và scope | Kiểm tra danh tính, sở hữu, mọi quyền bắt buộc và chi nhánh; không tự cấp quyền. Mô hình vai trò: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. | UC-004, UC-005, UC-006, UC-008, UC-009, UC-010, UC-018, UC-019, UC-025, UC-031, UC-033, UC-034, UC-035, UC-037 |
 | BR-005 | Nguồn dữ liệu Restaurant | Restaurant quyết định giá/món/chi nhánh/bàn/phiên; Order xác minh qua giao diện. Thuế cấu hình tại Restaurant Service; không phí dịch vụ; không làm tròn. | UC-007, UC-008, UC-009, UC-013, UC-014 |
 | BR-006 | Nhất quán bàn và phiên | Tối đa một phiên hoạt động/bàn; cho phép gộp/chuyển bàn trong phiên. | UC-010, UC-011, UC-012, UC-014 |
@@ -269,17 +312,20 @@ FR-028, FR-036 và FR-041 không tính vào độ bao phủ yêu cầu có hiệ
 | BR-015 | Bảo toàn lượt voucher | Reserved + consumed không vượt hạn mức; cho phép cộng dồn theo thứ tự ưu tiên. | UC-034, UC-035, UC-036, UC-037 |
 | BR-016 | Kiểm kê không tự điều chỉnh | Lưu số đếm/sai lệch trước; đổi tồn qua điều chỉnh được duyệt. | UC-024, UC-025 |
 | BR-017 | Bảo toàn lịch sử | Thực hiện xóa mềm (soft delete) trên tất cả DB; không xóa vĩnh viễn. | UC-005, UC-008, UC-009, UC-019, UC-020, UC-022, UC-023, UC-025, UC-026, UC-033, UC-034, UC-035, UC-037 |
-| BR-018 | Ownership service | Mỗi service sở hữu DB riêng; không JOIN chéo. SLA: Phản hồi < 500ms, 10.000 người dùng đồng thời. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-037 |
+| BR-018 | Ownership service | Mỗi service sở hữu DB riêng; không JOIN chéo. SLA: phản hồi p95 < 500ms ở mức tải thiết kế 50–100 người dùng đồng thời trên Docker Compose local. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-037 |
+| BR-019 | Phân loại định mức nguyên liệu | Nguyên liệu có định mức số lượng và đơn vị rõ ràng trong BOM được phân loại là định lượng; Inventory tự động tính lượng cần giữ theo BOM khi checkout và tự động chuyển phần đã giữ sang tiêu thụ sau `PaymentSucceeded` đáng tin cậy. Nguyên liệu không có định mức số lượng do Quản lý nhập tồn hoặc hao hụt thủ công khi chốt sổ. Physical stock chỉ giảm sau khi Quản lý xác nhận chốt sổ cuối ngày. | UC-021, UC-024, UC-027, UC-028 |
+| BR-020 | Vai trò và trạng thái xử lý đơn | UC-018 do ACT-06 thực hiện với quyền `ORDER_PROCESS`; không tách vai trò bếp phụ. Tiến độ món dùng `PREPARING`/`READY`/`SERVED`; khi tất cả món `READY`, đơn chuyển `READY_TO_SERVE` và gửi `ORDER_READY` cho Thu ngân. | UC-018 |
+| BR-021 | Định tuyến cổng thanh toán | Payment chọn cổng active theo method/provider và priority; sepay.vn là mặc định demo. Mỗi provider có cấu hình, webhook secret reference, currency được hỗ trợ và chứng cứ xác minh riêng; không trộn chứng cứ giữa các cổng; không hoàn tiền. | UC-029, UC-030, UC-032, UC-033 |
 
 ## 9. Kiểm tra chất lượng
 
 | Kiểm tra | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
 | Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/quote, Payment quản lý tiền, Email hỗ trợ gửi thông báo. | Phần 2 |
-| Định danh | Giữ nguyên 14 ACT hiệu lực, 37 UC, 45 FR và 18 BR. | Phần 3–4, 7–8 |
+| Định danh | Giữ nguyên 15 ACT, 37 UC, 44 FR thiết kế liên tục và 21 BR liên tục. | Phần 3–4, 7–8 |
 | Choreography | Tuân thủ State Machine và hợp đồng sự kiện qua Message Broker. | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
-| An toàn | Xóa mềm, bảo vệ hold, không trừ tồn hai lần, xác thực JWT/Bitmask. | BR-003, BR-008, BR-018 |
-| Hiệu năng | SLA phản hồi < 500ms, 10.000 người dùng đồng thời. | BR-018, phần 10 |
+| An toàn | Xóa mềm, bảo vệ hold, không trừ tồn hai lần, xác thực bằng cookie HttpOnly/Secure/SameSite và Bitmask. | BR-003, BR-008, BR-017 |
+| Hiệu năng | SLA phản hồi p95 < 500ms, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |
 
 ## 10. Yêu cầu phi chức năng (NFR)
 
@@ -287,13 +333,13 @@ Yêu cầu phi chức năng được quản lý tập trung tại phần này. B
 
 | Mã NFR | Nhóm | Yêu cầu | Tham chiếu |
 | --- | --- | --- | --- |
-| NFR-001 | Hiệu năng | Mỗi API nội bộ phản hồi dưới 500ms ở mức tải thiết kế 10.000 người dùng đồng thời. | BR-018 |
+| NFR-001 | Hiệu năng | Mỗi API nội bộ phản hồi p95 dưới 500ms ở mức tải thiết kế 50–100 người dùng đồng thời trên Docker Compose local. | BR-018 |
 | NFR-002 | Khả năng mở rộng | Mỗi service có thể mở rộng độc lập theo số lượng phiên bàn, đơn hàng và giao dịch thanh toán; trạng thái phiên nghiệp vụ được lưu trong DB hoặc broker, không lưu trong bộ nhớ tiến trình. | Kiến trúc phần 2, BR-018 |
-| NFR-003 | Bảo mật | Mọi API nghiệp vụ kiểm tra JWT, phạm vi chi nhánh và quyền Bitmask RBAC theo BR-004; không trả credential hoặc token rõ. | BR-002, BR-003, BR-004 |
+| NFR-003 | Bảo mật | Mọi API nghiệp vụ kiểm tra phiên cookie HttpOnly/Secure/SameSite, phạm vi chi nhánh và quyền Bitmask RBAC theo BR-004; không trả credential hoặc token rõ. | BR-002, BR-003, BR-004 |
 | NFR-004 | Tính toàn vẹn dữ liệu | Giao dịch nội bộ ghi dedup, thay đổi nghiệp vụ và outbox trong cùng một giao dịch; ack sau commit. Không dùng giao dịch DB xuyên service. | BR-010, BR-018 |
 | NFR-005 | Độ tin cậy | Sự kiện lặp cùng định danh không tạo thêm tác động nghiệp vụ. Broker chuyển sự kiện và hỗ trợ phát lại; kết quả thanh toán chỉ được xác minh từ Payment hoặc cổng thanh toán. | BR-009, BR-010 |
 | NFR-006 | Khả dụng | Hệ thống thiết kế theo hướng không có điểm lỗi đơn lẻ ở tầng service; database và service có healthcheck; service phụ thuộc database healthy trước khi khởi động. | CONSTRAINTS.md §2, §5 |
-| NFR-007 | Khả năng quan sát | Mỗi service cung cấp endpoint `/health`; metrics được thu thập cho Prometheus và hiển thị trên Grafana theo yêu cầu triển khai. | CONSTRAINTS.md §5, rubric.md |
-| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua broker; cổng thanh toán được cấu hình và định tuyến theo phương thức. | BR-010, BR-018, CONSTRAINTS.md §9 |
+| NFR-007 | Khả năng quan sát | Mỗi service cung cấp endpoint `/health`; metrics được thu thập cho Prometheus và hiển thị trên Grafana theo [thiết kế triển khai và giám sát](DEPLOYMENT_MONITORING.md). | CONSTRAINTS.md §5, [rubric](assignment_resources/rubric.md) |
+| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua RabbitMQ; sepay.vn là cổng mặc định, định tuyến theo cấu hình FR-044/BR-021; provider khác là mở rộng. | BR-010, BR-018, BR-021, CONSTRAINTS.md §9 |
 | NFR-009 | Khả năng bảo trì | Mã nguồn và tài liệu dùng chung một bộ định danh UC/ACT/FR/BR/NFR; mỗi thay đổi thiết kế cập nhật đồng thời sơ đồ và PNG tham chiếu. | Phần 3–8, CONSTRAINTS.md §13–14 |
 

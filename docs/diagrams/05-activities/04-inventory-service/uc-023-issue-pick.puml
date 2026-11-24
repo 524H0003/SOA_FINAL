@@ -1,7 +1,7 @@
 @startuml uc_023_issue_pick
 title Activity - UC-023: Xuất và lấy nguyên liệu
 
-|Nhân viên kho / Bếp|
+|Quản lý|
 start
 :Yêu cầu xuất kho (đơn nội bộ, chuyển kho, hoặc pick cho bếp);
 
@@ -22,12 +22,12 @@ end fork
   :Trả phiếu xuất đã xác nhận;
 else (Không)
   :Trả lỗi (thiếu tồn, sai kho, v.v.);
-  |Nhân viên kho / Bếp|
+  |Quản lý|
   :Nhận lỗi;
   stop
 endif
 
-|Nhân viên kho / Bếp|
+|Quản lý|
 :Nhận phiếu xuất, thực hiện lấy hàng vật lý;
 stop
 @enduml

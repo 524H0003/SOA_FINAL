@@ -1,47 +1,35 @@
 @startuml inventory_service_use_cases
-title Use Case - Inventory Service
+title Use Case - Inventory Service (UC-019–UC-028)
 
-actor "Quản lý" as InventoryManager
-actor "Order Service\n(REST/gRPC)" as Order
-actor "Message Broker\n(PaymentSucceeded / PaymentFailed / OrderCancelled)" as Broker
+actor "Quản lý (ACT-03)" as Manager
+actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
+actor "Order Service (ACT-09)" as OrderService
+actor "Payment Service (ACT-11)" as PaymentService
 
 rectangle "Inventory Service" {
-  usecase "Quản lý kho và nguyên liệu" as ManageIngredients
-  usecase "Quản lý định lượng nguyên liệu theo món" as ManageRecipes
-  usecase "Nhập kho" as ReceiveStock
-  usecase "Ghi nhận lô và nguồn gốc nguyên liệu" as RecordSource
-  usecase "Xuất kho" as IssueStock
-  usecase "Kiểm kê tồn kho" as Stocktake
-  usecase "Điều chỉnh chênh lệch tồn" as AdjustStock
-  usecase "Xem tồn kho và cảnh báo" as ViewStock
-  usecase "Kiểm tra và giữ nguyên liệu" as ReserveStock
-  usecase "Kiểm tra tồn khả dụng" as CheckStock
-  usecase "Giải phóng nguyên liệu giữ chỗ" as ReleaseStock
-  usecase "Xác nhận giữ chỗ chờ thanh toán" as ConfirmReservation
-  usecase "Trừ kho từ giữ chỗ đã thanh toán" as DeductStock
-  usecase "Đánh giá ngưỡng cảnh báo" as CheckThreshold
-  usecase "Phát cảnh báo tồn kho thấp" as LowStock
+  usecase "UC-019: Quản lý danh mục nguyên liệu" as UC019
+  usecase "UC-020: Quản lý kho lưu trữ" as UC020
+  usecase "UC-021: Thiết lập định mức món" as UC021
+  usecase "UC-022: Nhận hàng và ghi nguồn nguyên liệu" as UC022
+  usecase "UC-023: Xuất và lấy nguyên liệu" as UC023
+  usecase "UC-024: Kiểm kê tồn kho" as UC024
+  usecase "UC-025: Điều chỉnh sai lệch tồn" as UC025
+  usecase "UC-026: Tra cứu tồn và cảnh báo thiếu" as UC026
+  usecase "UC-027: Giữ nguyên liệu cho checkout" as UC027
+  usecase "UC-028: Chốt hoặc giải phóng giữ nguyên liệu" as UC028
 }
 
-InventoryManager --> ManageIngredients
-InventoryManager --> ManageRecipes
-InventoryManager --> ReceiveStock
-InventoryManager --> IssueStock
-InventoryManager --> Stocktake
-InventoryManager --> AdjustStock
-InventoryManager --> ViewStock
-Order --> ReserveStock
-Order --> ReleaseStock
-Order --> ConfirmReservation
-Broker --> DeductStock : PaymentSucceeded
-Broker --> ReleaseStock : PaymentFailed / OrderCancelled
-ReceiveStock ..> RecordSource : <<include>>
-ReserveStock ..> CheckStock : <<include>>
-IssueStock ..> CheckStock : <<include>>
-AdjustStock ..> Stocktake : <<extend>>\n[có chênh lệch được duyệt]
-ReceiveStock ..> CheckThreshold : <<include>>
-IssueStock ..> CheckThreshold : <<include>>
-AdjustStock ..> CheckThreshold : <<include>>
-DeductStock ..> CheckThreshold : <<include>>
-LowStock ..> CheckThreshold : <<extend>>\n[tồn khả dụng dưới ngưỡng]
+Manager --> UC019
+Manager --> UC020
+Manager --> UC021
+Manager --> UC022
+Manager --> UC023
+Manager --> UC024
+Manager --> UC025
+Manager --> UC026
+KitchenManager --> UC023
+OrderService --> UC027
+OrderService --> UC028
+PaymentService --> UC028
+
 @enduml

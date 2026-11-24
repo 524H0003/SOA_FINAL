@@ -1,0 +1,39 @@
+@startuml uc-025-adjust-stock
+
+title UC-025: Điều chỉnh sai lệch tồn - Sequence Diagram
+
+actor "Quản lý" as Manager
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "StockTake Repository" as StockTakeRepo
+participant "Stock Repository" as StockRepo
+participant "Hold Repository" as HoldRepo
+participant "StockLedger Repository" as LedgerRepo
+
+group Áp dụng sai lệch đã được phê duyệt
+  Manager -> Gateway: POST /api/v1/stock-adjustments\nCookie: session=<manager_session>\n{stock_take_id, ingredient_id, delta_qty, reason, approval_ref, stock_version}
+  Gateway -> InventoryService: adjustVariance(cmd)
+  activate InventoryService
+  InventoryService -> StockTakeRepo: findVariance(stockTakeId, ingredientId)
+  StockTakeRepo --> InventoryService: variance
+  InventoryService -> StockRepo: findByWarehouseAndIngredient(warehouseId, ingredientId)
+  StockRepo --> InventoryService: stock
+  InventoryService -> HoldRepo: findActiveHolds(warehouseId, ingredientId)
+  HoldRepo --> InventoryService: activeHolds
+  alt Chưa phê duyệt, sai phiên bản hoặc tồn thực tế không bảo đảm hold
+    InventoryService --> Gateway: 409 Conflict\n"Chưa duyệt, tồn đã đổi hoặc xung đột hold"
+    Gateway --> Manager: 409 Conflict
+  else Hợp lệ
+    InventoryService -> StockRepo: applyAdjustment(stockId, deltaQty, stockVersion)
+    StockRepo --> InventoryService: updatedStock
+    InventoryService -> LedgerRepo: save(ADJUSTMENT, reference=approvalRef, before, after, reason)
+    LedgerRepo --> InventoryService: ledgerEntry
+    InventoryService -> StockTakeRepo: markVarianceApplied(stockTakeId, ingredientId)
+    InventoryService -> InventoryService: evaluateReorderLevel(warehouseId, ingredientId)
+    InventoryService --> Gateway: 200 OK\n{stock, ledgerEntry}
+    Gateway --> Manager: 200 OK
+  end
+  deactivate InventoryService
+end
+
+@enduml

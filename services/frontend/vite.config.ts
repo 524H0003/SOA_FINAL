@@ -20,9 +20,22 @@ export default defineConfig({
     tailwindcss(),
     Pages({
       dirs: "src/pages",
+      importMode: (filepath) =>
+        filepath.includes("docs.tsx") ? "async" : "sync",
     }),
     babel({ presets: [reactCompilerPreset()] }),
   ],
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react-router-dom",
+      "lucide-react",
+      "cmdk",
+      "class-variance-authority",
+      "cn",
+    ],
+  },
   server: { proxy: dockerComposeProxy },
   preview: {
     proxy: dockerComposeProxy,

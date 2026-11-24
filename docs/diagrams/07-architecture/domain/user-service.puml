@@ -10,21 +10,14 @@ package "User Auth Service" {
     +password_hash: String
     +full_name: String
     +is_active: Boolean
+    +role_name: String
     +created_at: DateTime
     +updated_at: DateTime
   }
 
-  class Role {
-    +id: UUID
-    +name: String
-    +description: String
-  }
-
   class UserRole {
-    +user_id: UUID
-    +role_id: UUID
-    +assigned_at: DateTime
-    +assigned_by: UUID
+    +role_name: String
+    +role_bitmask: Integer
   }
 
   class Session {
@@ -36,8 +29,7 @@ package "User Auth Service" {
     +revoked_at: DateTime
   }
 
-  User "1" -- "*" UserRole
-  Role "1" -- "*" UserRole
+  User "*" -- "1" UserRole : "has role"
   User "1" -- "*" Session
 }
 

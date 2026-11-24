@@ -6,7 +6,8 @@ start
 :Chọn thanh toán trực tuyến, cung cấp thông tin thẻ/ewallet;
 
 |Payment Service|
-:Tạo yêu cầu thanh toán cho cổng (amount, currency, orderId, return_url);
+:Resolve gateway_config theo method/provider/priority;
+:Tạo yêu cầu thanh toán cho cổng (amount, currency, orderId, return_url, config);
 :Chuyển hướng khách hàng đến cổng thanh toán;
 
 |Cổng thanh toán|
@@ -15,7 +16,7 @@ start
 :Gọi callback / redirect về Payment Service;
 
 |Payment Service|
-:Nhận callback, xác minh chữ ký, orderId, amount, currency;
+:Nhận callback, xác minh chữ ký theo provider, orderId, amount, currency;
 if (Xác minh thành công?) then (Có)
   :Kiểm tra trạng thái từ cổng (Success / Failed / Pending);
   if (Success?) then (Có)

@@ -1,0 +1,47 @@
+@startuml uc-029-pay-order
+
+title UC-029: Thanh toán đơn hàng - Sequence Diagram
+
+actor "Khách hàng" as Customer
+participant "API Gateway" as Gateway
+participant "Order Service" as OrderService
+participant "Payment Service" as PaymentService
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+participant "Payment Gateway" as PaymentGateway
+
+group Kiểm tra điều kiện thanh toán
+  Customer -> Gateway: Yêu cầu thanh toán đơn đã chốt
+  Gateway -> OrderService: Kiểm tra đơn có thể thanh toán
+  activate OrderService
+  OrderService -> OrderService: Kiểm tra báo giá đã khóa
+  OrderService -> InventoryService: Kiểm tra hold nguyên liệu
+  InventoryService --> OrderService: Trạng thái hold
+  OrderService -> PromotionService: Kiểm tra hold voucher
+  PromotionService --> OrderService: Trạng thái hold voucher
+  alt Đơn chưa khóa, hold không được bảo vệ hoặc tổng tiền đổi
+    OrderService --> Gateway: Từ chối: đơn không thể thanh toán
+    Gateway --> Customer: Thông báo lỗi
+  else Đơn sẵn sàng
+    OrderService --> Gateway: Thông tin thanh toán
+    deactivate OrderService
+
+    Gateway -> PaymentService: Tạo lần thử thanh toán
+    activate PaymentService
+    PaymentService -> PaymentService: Chọn gateway_config active theo method/provider/priority
+    PaymentService -> PaymentService: Ghi nhận attempt có khóa idempotency, provider, gateway_config_id
+
+    alt Thanh toán tại quầy
+      PaymentService -> PaymentService: Giữ trạng thái chờ thu tiền
+      PaymentService --> Gateway: Hướng dẫn thu tiền tại quầy
+    else Thanh toán trực tuyến
+      PaymentService -> PaymentGateway: Yêu cầu tạo giao dịch
+      PaymentGateway --> PaymentService: Thông tin giao dịch và đường dẫn thanh toán
+      PaymentService --> Gateway: Thông tin lần thử và đường dẫn thanh toán
+    end
+    Gateway --> Customer: Hiển thị hướng dẫn thanh toán
+    deactivate PaymentService
+  end
+end
+
+@enduml

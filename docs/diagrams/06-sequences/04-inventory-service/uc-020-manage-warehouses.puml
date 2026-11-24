@@ -10,7 +10,7 @@ participant "Stock Repository" as StockRepo
 participant "Restaurant Service" as RestaurantService
 
 group Tạo kho
-  WarehouseManager -> Gateway: POST /warehouses\nAuthorization: Bearer <manager_token>\n{name, location, branch_id}
+  WarehouseManager -> Gateway: POST /api/v1/warehouses\nCookie: session=<manager_session>\n{name, location, branch_id}
   Gateway -> InventoryService: createWarehouse(cmd)
   activate InventoryService
   InventoryService -> RestaurantService: validateBranch(branchId)
@@ -28,7 +28,7 @@ group Tạo kho
 end
 
 group Cập nhật kho
-  WarehouseManager -> Gateway: PATCH /warehouses/{warehouseId}\nAuthorization: Bearer <manager_token>\n{name, location, is_active}
+  WarehouseManager -> Gateway: PATCH /api/v1/warehouses/{warehouseId}\nCookie: session=<manager_session>\n{name, location, is_active}
   Gateway -> InventoryService: updateWarehouse(warehouseId, cmd)
   activate InventoryService
   InventoryService -> WarehouseRepo: findById(warehouseId)
@@ -57,7 +57,7 @@ group Cập nhật kho
 end
 
 group Xem kho
-  WarehouseManager -> Gateway: GET /warehouses/{warehouseId}
+  WarehouseManager -> Gateway: GET /api/v1/warehouses/{warehouseId}
   Gateway -> InventoryService: getWarehouse(warehouseId)
   activate InventoryService
   InventoryService -> WarehouseRepo: findById(warehouseId)

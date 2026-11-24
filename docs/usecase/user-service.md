@@ -6,7 +6,7 @@
 
 ![Vòng đời tài khoản người dùng](../public/07-architecture/state-machines/user-state.png)
 
-Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là đề xuất lập kế hoạch. **Mô hình vai trò đã duyệt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng.**
+Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là giá trị lập kế hoạch. **Mô hình vai trò đã chốt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng.**
 
 ## UC-001: Đăng ký tài khoản
 
@@ -14,8 +14,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | --- | --- |
 | Use Case ID | UC-001 |
 | Use Case Name | Đăng ký tài khoản |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01 |
 | Secondary Actors | Không có |
 | Brief Description | Khách hàng tạo tài khoản với định danh duy nhất, thông tin cá nhân hợp lệ và thông tin xác thực được bảo vệ; đăng ký không tự bắt đầu phiên đăng nhập. |
@@ -23,7 +23,7 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | Preconditions | Chưa cần đăng nhập; dịch vụ đăng ký truy cập được. |
 | Postconditions (Success) | Thành công: tạo một tài khoản có ID, mật khẩu được bảo vệ bằng băm và không được cấp quyền nghiệp vụ khi khởi tạo. Thất bại: không tạo tài khoản trùng. |
 | Basic Flow | 1. Khách hàng nhập email, số điện thoại, mật khẩu và họ tên.<br>2. Hệ thống kiểm tra tính hợp lệ của dữ liệu và sự tồn tại của email/số điện thoại.<br>3. Hệ thống tạo tài khoản với mật khẩu đã băm và quyền mặc định không bao gồm quyền nghiệp vụ.<br>4. Hệ thống trả thông tin tài khoản, không tiết lộ thông tin xác thực bí mật và không tự coi người dùng đã đăng nhập. |
-| Alternative Flows | AF-001-01: Bước 1; điều kiện: khách gửi danh sách địa chỉ. Hệ thống từ chối lưu địa chỉ khi đăng ký; thông báo địa chỉ không được tiếp nhận tại UC-001, việc tạo tài khoản tiếp tục. |
+| Alternative Flows | AF-001-01: Bước 1; điều kiện: khách gửi thông tin cá nhân bổ sung ngoài phạm vi UC-001. Hệ thống chỉ tiếp nhận email, SĐT, mật khẩu và họ tên; thông tin ngoài phạm vi không được lưu, việc tạo tài khoản tiếp tục. |
 | Exception Flows | EF-001-01: Bước 2; điều kiện: email hoặc số điện thoại đã đăng ký. Hệ thống từ chối đăng ký và không tạo thêm tài khoản trùng.<br>EF-001-02: Bước 2; điều kiện: email sai định dạng hoặc mật khẩu không hợp lệ. Hệ thống chỉ rõ trường cần sửa, không tạo tài khoản và áp dụng nhất quán quy tắc kiểm tra; email chuẩn hóa lowercase, SĐT chuẩn hóa vùng VN (BR-001). |
 | Business Rules (BR) | BR-001, BR-002 |
 
@@ -37,8 +37,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | --- | --- |
 | Use Case ID | UC-002 |
 | Use Case Name | Đăng nhập hệ thống |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01–ACT-06 |
 | Secondary Actors | Không có |
 | Brief Description | Người dùng xác thực bằng email hoặc số điện thoại và mật khẩu để bắt đầu phiên có thời hạn, nhận hồ sơ tương ứng và sử dụng quyền được cấp. |
@@ -60,8 +60,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | --- | --- |
 | Use Case ID | UC-003 |
 | Use Case Name | Đăng xuất phiên |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-01–ACT-06 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Người dùng kết thúc phiên hiện tại; hệ thống thu hồi khả năng sử dụng lại thông tin xác thực của phiên và xóa dấu vết phiên trên thiết bị. |
@@ -83,15 +83,15 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | --- | --- |
 | Use Case ID | UC-004 |
 | Use Case Name | Xem và cập nhật hồ sơ |
-| Version / Status | v1.0 — Nháp |
-| Priority | Trung bình — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Trung bình |
 | Primary Actor | ACT-01–ACT-06 |
 | Secondary Actors | Không có |
-| Brief Description | Người dùng xem hồ sơ của chính mình và cập nhật thông tin cá nhân/địa chỉ trong phạm vi được phép, không thay đổi quyền qua hồ sơ. |
+| Brief Description | Người dùng xem hồ sơ của chính mình và cập nhật thông tin cá nhân trong phạm vi được phép, không thay đổi quyền qua hồ sơ. |
 | Trigger | Người dùng mở hồ sơ của mình. |
 | Preconditions | Có phiên hợp lệ và tài khoản còn tồn tại. |
 | Postconditions (Success) | Đọc: trả đúng hồ sơ. Sửa hợp lệ: lưu thay đổi của chính người dùng. Lỗi: không sửa dữ liệu hoặc quyền. |
-| Basic Flow | 1. Người dùng yêu cầu hồ sơ hiện tại.<br>2. Hệ thống kiểm tra phiên và trả hồ sơ theo danh tính đã xác thực.<br>3. Người dùng chỉnh trường cá nhân/địa chỉ và yêu cầu lưu.<br>4. Hệ thống kiểm tra quyền sở hữu, tính hợp lệ của dữ liệu và lưu hồ sơ. |
+| Basic Flow | 1. Người dùng yêu cầu hồ sơ hiện tại.<br>2. Hệ thống kiểm tra phiên và trả hồ sơ theo danh tính đã xác thực.<br>3. Người dùng chỉnh trường thông tin cá nhân và yêu cầu lưu.<br>4. Hệ thống kiểm tra quyền sở hữu, tính hợp lệ của dữ liệu và lưu hồ sơ. |
 | Alternative Flows | AF-004-01: Bước 2; điều kiện: người dùng chỉ xem hồ sơ. Hệ thống kết thúc sau khi trả hồ sơ, không thay đổi dữ liệu. |
 | Exception Flows | EF-004-01: Bước 2; điều kiện: thiếu thông tin xác thực, thông tin xác thực sai/hết hạn hoặc không xác định được chủ thể. Hệ thống từ chối truy cập và không trả hồ sơ.<br>EF-004-02: Bước 2; điều kiện: tài khoản gắn với phiên không còn tồn tại. Hệ thống thông báo không thể cung cấp hồ sơ tương ứng, không trả dữ liệu của tài khoản khác.<br>EF-004-03: Bước 4; điều kiện: thay đổi gây trùng định danh hoặc yêu cầu sửa quyền qua hồ sơ. Hệ thống từ chối thay đổi; cho phép đổi email/SĐT với kiểm tra trùng lặp và chuẩn hóa (BR-001). |
 | Business Rules (BR) | BR-001, BR-004 |
@@ -106,8 +106,8 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | --- | --- |
 | Use Case ID | UC-005 |
 | Use Case Name | Quản trị tài khoản người dùng |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
 | Brief Description | Quản trị được cấp quyền tạo, điều chỉnh hoặc khóa tài khoản theo chính sách; mọi thay đổi phải được kiểm soát và truy vết, tách biệt với việc cấp quyền nghiệp vụ. |
@@ -129,19 +129,19 @@ Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bả
 | --- | --- |
 | Use Case ID | UC-006 |
 | Use Case Name | Phân quyền người dùng |
-| Version / Status | v1.0 — Nháp |
-| Priority | Cao — đề xuất |
+| Version / Status | v1.0 — Baseline thiết kế |
+| Priority | Cao |
 | Primary Actor | ACT-05 |
 | Secondary Actors | ACT-07 |
-| Brief Description | Quản trị cấp hoặc thu hồi quyền công việc cho tài khoản trong phạm vi được phép; thay đổi được truy vết và có thời điểm hiệu lực rõ ràng đối với các phiên. |
-| Trigger | Cần cấp hoặc thu hồi quyền công việc. |
-| Preconditions | Quản trị được phép phân quyền; tài khoản đích tồn tại. |
-| Postconditions (Success) | Quyền được cập nhật có kiểm soát và truy vết; thời điểm hiệu lực lên phiên hiện có phải được xác định. |
-| Basic Flow | 1. Quản trị chọn tài khoản và bộ quyền đề nghị.<br>2. Hệ thống kiểm tra quyền của quản trị và từng quyền được phép cấp trong phạm vi quản lý.<br>3. Hệ thống lưu bộ quyền và lịch sử thay đổi.<br>4. Hệ thống thông báo kết quả và hiệu lực của quyền trên phiên. |
-| Alternative Flows | AF-006-01: Bước 1; điều kiện: quản trị thu hồi quyền. Hệ thống giảm bộ quyền, kiểm tra thẩm quyền và ghi lịch sử như bước 2–3; áp dụng hiệu lực lên phiên hiện có ngay lập tức và thông báo theo bước 4, không chỉ ẩn chức năng trên giao diện. |
-| Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc cấp quyền ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên quyền. |
+| Brief Description | Quản trị gán hoặc thu hồi vai trò công việc cho tài khoản trong phạm vi được phép; thay đổi được truy vết và có thời điểm hiệu lực rõ ràng đối với các phiên. |
+| Trigger | Cần gán hoặc thu hồi vai trò công việc. |
+| Preconditions | Quản trị được phép phân quyền; tài khoản đích và vai trò công việc tồn tại. |
+| Postconditions (Success) | Vai trò được cập nhật có kiểm soát và truy vết; thời điểm hiệu lực lên phiên hiện có phải được xác định. |
+| Basic Flow | 1. Quản trị chọn tài khoản và vai trò công việc đề nghị.<br>2. Hệ thống kiểm tra thẩm quyền của quản trị và vai trò được phép gán trong phạm vi quản lý.<br>3. Hệ thống lưu vai trò và lịch sử thay đổi.<br>4. Hệ thống thông báo kết quả và hiệu lực của quyền trên phiên. |
+| Alternative Flows | AF-006-01: Bước 1; điều kiện: quản trị thu hồi vai trò. Hệ thống bỏ vai trò hiện tại, kiểm tra thẩm quyền và ghi lịch sử như bước 2–3; áp dụng hiệu lực lên phiên hiện có ngay lập tức và thông báo theo bước 4, không chỉ ẩn chức năng trên giao diện. |
+| Exception Flows | EF-006-01: Bước 2; điều kiện: tự nâng quyền trái thẩm quyền hoặc gán vai trò ngoài phạm vi được phép. Hệ thống từ chối và giữ nguyên vai trò. |
 | Business Rules (BR) | BR-004 |
 
-![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-manage-roles.png)
+![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-assign-permissions.png)
 
-![UC-006 Trình tự](../public/06-sequences/01-user-service/uc-006-manage-roles.png)
+![UC-006 Trình tự](../public/06-sequences/01-user-service/uc-006-assign-permissions.png)

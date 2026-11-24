@@ -1,0 +1,61 @@
+@startuml uc-036-hold-confirm-voucher
+
+title UC-036: Giữ và chốt lượt voucher - Sequence Diagram
+
+actor "Order Service" as OrderService
+participant "API Gateway" as Gateway
+participant "Promotion Service" as PromotionService
+participant "Voucher Repository" as VoucherRepo
+participant "VoucherHold Repository" as HoldRepo
+participant "VoucherUsage Repository" as UsageRepo
+participant "Message Broker" as Broker
+participant "Outbox Repository" as OutboxRepo
+
+group Giữ voucher cho checkout
+  OrderService -> Gateway: POST /api/v1/voucher-holds\nCookie: session=<service_session>\n{request_id, order_id, quote_version, voucher_code}
+  Gateway -> PromotionService: holdVoucher(cmd)
+  activate PromotionService
+  PromotionService -> HoldRepo: findByRequestId(request_id)
+  HoldRepo --> PromotionService: existingHold
+  alt Retry cùng request_id
+    PromotionService --> Gateway: 200 OK\n{holdId, replayed: true}
+    Gateway --> OrderService: 200 OK
+  else Yêu cầu mới
+    PromotionService -> VoucherRepo: findActiveByCode(voucher_code)
+    VoucherRepo --> PromotionService: voucher
+    PromotionService -> PromotionService: validateEligibility(voucher, order, quoteVersion)
+    PromotionService -> HoldRepo: saveHold(voucherId, orderId, quoteVersion, expiresAt)
+    HoldRepo --> PromotionService: holdId
+    PromotionService --> Gateway: 201 Created\n{holdId, discount, expiresAt}
+    Gateway --> OrderService: 201 Created
+  end
+  deactivate PromotionService
+end
+
+group Chốt hoặc giải phóng lượt voucher
+  Broker -> PromotionService: consume(PaymentSucceeded or PaymentFailed, eventId)
+  activate PromotionService
+  PromotionService -> HoldRepo: findByEventId(eventId)
+  HoldRepo --> PromotionService: processed
+  alt Sự kiện đã xử lý
+    PromotionService -> Broker: ack(eventId)
+  else PaymentSucceeded
+    PromotionService -> UsageRepo: saveUsage(holdId, orderId, discount)
+    UsageRepo --> PromotionService: usageId
+    PromotionService -> HoldRepo: markConsumed(holdId)
+    PromotionService -> OutboxRepo: save(VoucherConsumed, eventId, orderId)
+    PromotionService -> Broker: publishFromOutbox(VoucherConsumed)
+    PromotionService -> Broker: ack(eventId)
+  else PaymentFailed hoặc hủy được xác nhận
+    PromotionService -> HoldRepo: release(holdId)
+    PromotionService -> OutboxRepo: save(VoucherHoldReleased, eventId, orderId)
+    PromotionService -> Broker: publishFromOutbox(VoucherHoldReleased)
+    PromotionService -> Broker: ack(eventId)
+  else Kết quả chưa rõ
+    PromotionService -> PromotionService: keepHold(HELD)
+    PromotionService -> Broker: nackForReconciliation(eventId)
+  end
+  deactivate PromotionService
+end
+
+@enduml

@@ -1,34 +1,53 @@
 @startuml choreography-flow
-title Microservices Choreography Flow (Event-Driven)
+title Choreography - Snapshot, Reserve, Protect, Consume, Reconcile
 
-participant "Message Broker" as Broker
 participant "Order Service" as Order
 participant "Inventory Service" as Inventory
-participant "Payment Service" as Payment
 participant "Promotion Service" as Promo
+participant "Payment Service" as Payment
+participant "Message Broker" as Broker
 
-== Giai đoạn: Khởi tạo đơn hàng ==
-Order -> Broker : Publish: OrderCreated
-Broker -> Order : Listen: OrderCreated (Create PENDING)
-Broker -> Inventory : Listen: OrderCreated (Reserve Stock)
-Broker -> Promo : Listen: OrderCreated (Reserve Voucher)
+== 1. Chốt snapshot và giữ chỗ ==
+Order -> Order : Chốt snapshot món/giá/phiên bản quote
+Order -> Inventory : Yêu cầu giữ nguyên liệu theo BOM
+Inventory --> Order : Hold xác nhận + hạn giữ
+Order -> Promo : Yêu cầu giữ lượt voucher tùy chọn
+Promo --> Order : Voucher hold xác nhận + hạn giữ
+Order -> Order : Lưu quote có phiên bản, chưa thu tiền
 
-== Giai đoạn: Xác nhận tài nguyên ==
-Inventory -> Broker : Publish: InventoryReserved
-Broker -> Order : Listen: InventoryReserved (Update state)
+== 2. Khóa attempt và bảo vệ hold ==
+Order -> Payment : Cung cấp snapshot/quote đã khóa
+Payment -> Payment : Ghi attempt có idempotency key
+Payment -> Inventory : Bảo vệ hold (PAYMENT_PENDING)
+Payment -> Promo : Bảo vệ voucher hold (PAYMENT_PENDING)
+Inventory --> Payment : Hold được bảo vệ
+Promo --> Payment : Voucher hold được bảo vệ
 
-== Giai đoạn: Thanh toán ==
-Order -> Broker : Publish: PaymentAttempted
-Broker -> Payment : Listen: PaymentAttempted (Process Payment)
+== 3. Kết quả tiền rõ ==
+Payment -> Broker : PaymentSucceeded / PaymentFailed (event_id)
+Broker -> Inventory : PaymentSucceeded / PaymentFailed
+Broker -> Promo : PaymentSucceeded / PaymentFailed
+Broker -> Order : PaymentSucceeded / PaymentFailed
+Inventory -> Inventory : Consume reserved hold hoặc release hold chưa consume
+Promo -> Promo : Consume voucher hold hoặc release hold chưa consume
+Inventory -> Broker : StockConsumed / StockHoldReleased (event_id)
+Broker -> Order : StockConsumed / StockHoldReleased
+Order -> Order : CONFIRMED chỉ khi payment success + StockConsumed
+Order -> Broker : OrderConfirmed (event_id)
 
-Payment -> Broker : Publish: PaymentSucceeded
-Broker -> Order : Listen: PaymentSucceeded (Update PAID)
-Broker -> Inventory : Listen: PaymentSucceeded (Consume Stock)
-Broker -> Promo : Listen: PaymentSucceeded (Consume Voucher)
+== 4. Kết quả tiền chưa rõ ==
+Payment -> Payment : Giữ PAYMENT_PENDING, không suy đoán thất bại
+Payment -> Broker : PaymentReconciliationRequired (event_id)
+Broker -> Order : PaymentReconciliationRequired
+Order -> Order : Giữ trạng thái chờ đối soát
+Inventory -> Inventory : Tiếp tục bảo vệ hold
+Promo -> Promo : Tiếp tục bảo vệ voucher hold
 
-== Giai đoạn: Xử lý lỗi (Compensating Transactions) ==
-Payment -> Broker : Publish: PaymentFailed
-Broker -> Order : Listen: PaymentFailed (Update CANCELLED)
-Broker -> Inventory : Listen: PaymentFailed (Release Stock)
-Broker -> Promo : Listen: PaymentFailed (Release Voucher)
+== 5. Chốt sổ vật lý cuối ngày ==
+actor "Quản lý (ACT-03)" as Manager
+Manager -> Inventory : Yêu cầu đối soát cuối ngày (UC-024)
+Inventory -> Inventory : Đối soát consumed/reserved, ghi chênh lệch
+Inventory -> Broker : StockReconciled (event_id)
+Broker -> Order : StockReconciled
+Order -> Order : Lưu truy vết chốt sổ; không trừ tồn vật lý trong checkout
 @enduml

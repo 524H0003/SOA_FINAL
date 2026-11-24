@@ -1,43 +1,43 @@
 @startuml user_service_use_cases
-title Use Case - User Service
+title Use Case - User Service (UC-001–UC-006)
 
-actor "Khách hàng" as Customer
-actor "Thu ngân" as Staff
-actor "Quản lý" as InventoryManager
-actor "Nhân viên marketing" as Marketing
-actor "Quản trị IT" as IT
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Quản lý (ACT-03)" as Manager
+actor "Nhân viên marketing (ACT-04)" as Marketing
+actor "Quản trị IT (ACT-05)" as ITAdmin
+actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
 
 rectangle "User Service" {
-  usecase "Đăng ký tài khoản" as Register
-  usecase "Đăng nhập" as Login
-  usecase "Kiểm tra thông tin đăng nhập" as VerifyCredentials
-  usecase "Cấp phiên / Token" as IssueToken
-  usecase "Đăng xuất" as Logout
-  usecase "Thu hồi phiên / Token" as RevokeToken
-  usecase "Quản lý hồ sơ cá nhân" as Profile
-  usecase "Quản lý người dùng" as ManageUsers
-  usecase "Quản lý vai trò và quyền" as ManageRoles
+  usecase "UC-001: Đăng ký tài khoản" as UC001
+  usecase "UC-002: Đăng nhập hệ thống" as UC002
+  usecase "UC-003: Đăng xuất phiên" as UC003
+  usecase "UC-004: Xem và cập nhật hồ sơ" as UC004
+  usecase "UC-005: Quản trị tài khoản người dùng" as UC005
+  usecase "UC-006: Phân quyền người dùng" as UC006
 }
 
-Customer --> Register
-Customer --> Login
-Customer --> Logout
-Customer --> Profile
-Staff --> Login
-Staff --> Logout
-Staff --> Profile
-InventoryManager --> Login
-InventoryManager --> Logout
-InventoryManager --> Profile
-Marketing --> Login
-Marketing --> Logout
-Marketing --> Profile
-IT --> Login
-IT --> Logout
-IT --> Profile
-IT --> ManageUsers
-IT --> ManageRoles
-Login ..> VerifyCredentials : <<include>>
-Login ..> IssueToken : <<include>>
-Logout ..> RevokeToken : <<include>>
+Customer --> UC001
+Customer --> UC002
+Customer --> UC003
+Customer --> UC004
+Staff --> UC002
+Staff --> UC003
+Staff --> UC004
+Manager --> UC002
+Manager --> UC003
+Manager --> UC004
+Marketing --> UC002
+Marketing --> UC003
+Marketing --> UC004
+ITAdmin --> UC001
+ITAdmin --> UC002
+ITAdmin --> UC003
+ITAdmin --> UC004
+ITAdmin --> UC005
+ITAdmin --> UC006
+KitchenManager --> UC002
+KitchenManager --> UC003
+KitchenManager --> UC004
+
 @enduml

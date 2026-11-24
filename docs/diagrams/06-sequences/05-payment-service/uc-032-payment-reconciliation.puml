@@ -1,6 +1,6 @@
 @startuml uc-032-payment-reconciliation
 
-title UC-032: Đối soát thanh toán (nhánh xử lý kết quả trễ/mâu thuẫn) - Sequence Diagram
+title UC-032: Xác nhận kết quả thanh toán - nhánh đối soát kết quả trễ/mâu thuẫn
 
 actor "Kế toán / Quản lý" as Accountant
 participant "API Gateway" as Gateway
@@ -12,10 +12,10 @@ participant "Email Service" as EmailService
 participant "Scheduler" as Scheduler
 
 group Đối soát thủ công
-  Accountant -> Gateway: POST /payments/reconcile\nAuthorization: Bearer <accountant_token>\n{from_date, to_date, gateway: VNPAY|MOMO|ALL}
+  Accountant -> Gateway: GET /api/v1/payments/transactions\nCookie: session=<accountant_session>\n{from_date, to_date, provider: SEPAY|ALL}
   Gateway -> PaymentService: reconcilePayments(cmd)
   activate PaymentService
-  PaymentService -> AttemptRepo: findByDateRangeAndGateway(fromDate, toDate, gateway)
+  PaymentService -> AttemptRepo: findByDateRangeAndProvider(fromDate, toDate, provider)
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
   ResultRepo --> PaymentService: results
@@ -59,7 +59,7 @@ group Đối soát tự động (Scheduler)
 end
 
 group Xem lịch sử đối soát
-  Accountant -> Gateway: GET /payments/reconciliation-history?from={date}&to={date}
+  Accountant -> Gateway: GET /api/v1/payments/reconciliation-history?from={date}&to={date}
   Gateway -> PaymentService: getReconciliationHistory(filters)
   activate PaymentService
   PaymentService -> PaymentService: queryReconciliationLog(filters)

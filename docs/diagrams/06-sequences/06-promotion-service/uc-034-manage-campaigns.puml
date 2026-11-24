@@ -1,6 +1,6 @@
 @startuml uc-034-manage-campaigns
 
-title UC-034: Quản lý chiến dịch khuyến mãi - Sequence Diagram
+title UC-034: Quản lý chiến dịch và voucher - Sequence Diagram
 
 actor "Quản lý marketing" as MarketingManager
 participant "API Gateway" as Gateway
@@ -10,7 +10,7 @@ participant "VoucherHold Repository" as VoucherHoldRepo
 participant "Email Service" as EmailService
 
 group Tạo chiến dịch
-  MarketingManager -> Gateway: POST /campaigns\nAuthorization: Bearer <manager_token>\n{name, type: PERCENT|FIXED|BUY_X_GET_Y, value, conditions, start_date, end_date, usage_limit, voucher_codes}
+  MarketingManager -> Gateway: POST /api/v1/campaigns\nCookie: session=<manager_session>\n{name, type: PERCENT|FIXED|BUY_X_GET_Y, value, conditions, start_date, end_date, usage_limit, voucher_codes}
   Gateway -> PromotionService: createCampaign(cmd)
   activate PromotionService
   PromotionService -> PromotionService: validateCampaign(cmd)
@@ -34,7 +34,7 @@ group Tạo chiến dịch
 end
 
 group Cập nhật chiến dịch
-  MarketingManager -> Gateway: PATCH /campaigns/{campaignId}\nAuthorization: Bearer <manager_token>\n{name, value, conditions, end_date, usage_limit, is_active}
+  MarketingManager -> Gateway: PATCH /api/v1/campaigns/{campaignId}\nCookie: session=<manager_session>\n{name, value, conditions, end_date, usage_limit, is_active}
   Gateway -> PromotionService: updateCampaign(campaignId, cmd)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
@@ -62,7 +62,7 @@ group Cập nhật chiến dịch
 end
 
 group Xem chiến dịch
-  MarketingManager -> Gateway: GET /campaigns/{campaignId}
+  MarketingManager -> Gateway: GET /api/v1/campaigns/{campaignId}
   Gateway -> PromotionService: getCampaign(campaignId)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
@@ -79,7 +79,7 @@ group Xem chiến dịch
 end
 
 group Kết thúc chiến dịch
-  MarketingManager -> Gateway: POST /campaigns/{campaignId}/end\nAuthorization: Bearer <manager_token>
+  MarketingManager -> Gateway: POST /api/v1/campaigns/{campaignId}/end\nCookie: session=<manager_session>
   Gateway -> PromotionService: endCampaign(campaignId)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)

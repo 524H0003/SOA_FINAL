@@ -2,7 +2,7 @@
 
 title UC-008: Quản lý chi nhánh - Sequence Diagram
 
-actor "Quản trị viên" as Admin
+actor "Quản lý" as Admin
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
@@ -11,7 +11,7 @@ participant "Order Service" as OrderService
 participant "Email Service" as EmailService
 
 group Tạo chi nhánh
-  Admin -> Gateway: POST /restaurants/{restaurantId}/branches\nAuthorization: Bearer <admin_token>\n{name, address, phone}
+  Admin -> Gateway: POST /api/v1/admin/branches\nCookie: session=<admin_session>\n{name, address, phone}
   Gateway -> RestaurantService: createBranch(restaurantId, cmd)
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findById(restaurantId)
@@ -28,7 +28,7 @@ group Tạo chi nhánh
 end
 
 group Cập nhật chi nhánh
-  Admin -> Gateway: PATCH /branches/{branchId}\nAuthorization: Bearer <admin_token>\n{name, address, phone, is_serving}
+  Admin -> Gateway: PATCH /api/v1/admin/branches/{branchId}\nCookie: session=<admin_session>\n{name, address, phone, is_serving}
   Gateway -> RestaurantService: updateBranch(branchId, cmd)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
@@ -57,7 +57,7 @@ group Cập nhật chi nhánh
 end
 
 group Xem chi nhánh
-  Admin -> Gateway: GET /branches/{branchId}
+  Admin -> Gateway: GET /api/v1/branches/{branchId}
   Gateway -> RestaurantService: getBranch(branchId)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)

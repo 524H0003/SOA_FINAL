@@ -3,6 +3,16 @@
 title Domain Class Diagram - Payment Service
 
 package "Payment Service" {
+  class PaymentGatewayConfig {
+    +id: UUID
+    +provider: String
+    +payment_method: String
+    +supported_currency: String
+    +webhook_secret_ref: String
+    +priority: Integer
+    +active: Boolean
+  }
+
   class PaymentAttempt {
     +id: UUID
     +order_id: UUID
@@ -10,6 +20,8 @@ package "Payment Service" {
     +amount: Decimal
     +currency: String
     +method: String
+    +gateway_config_id: UUID
+    +provider: String
     +idempotency_key: String
     +status: String
     +gateway_ref: String
@@ -26,6 +38,7 @@ package "Payment Service" {
     +verified_by: String
   }
 
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
   PaymentAttempt "1" -- "0..1" PaymentResult
 }
 

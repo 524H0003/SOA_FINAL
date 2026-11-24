@@ -11,7 +11,7 @@ participant "Payment Service" as PaymentService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 
-User -> Gateway: DELETE /orders/{orderId}\nAuthorization: Bearer <token>
+User -> Gateway: POST /api/v1/orders/{orderId}/cancel\nCookie: session=<session_cookie>
 Gateway -> OrderService: cancelOrder(orderId)
 activate OrderService
 

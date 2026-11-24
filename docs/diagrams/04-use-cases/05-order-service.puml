@@ -1,55 +1,38 @@
 @startuml order_service_use_cases
-title Use Case - Order Service
+title Use Case - Order Service (UC-013–UC-018)
 
-actor "Khách hàng" as Customer
-actor "Thu ngân" as Staff
-actor "Restaurant Service\n(REST/gRPC)" as Restaurant
-actor "Inventory Service\n(REST/gRPC)" as Inventory
-actor "Promotion Service\n(REST/gRPC)" as Promotion
-actor "Payment Service\n(REST/gRPC)" as Payment
-actor "Message Broker\n(PaymentSucceeded / PaymentFailed / StockDeducted)" as Broker
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
+actor "Restaurant Service (ACT-08)" as RestaurantService
+actor "Inventory Service (ACT-10)" as InventoryService
+actor "Promotion Service (ACT-12)" as PromotionService
+actor "Payment Service (ACT-11)" as PaymentService
 
 rectangle "Order Service" {
-  usecase "Quản lý đơn hàng khách / bàn" as ManageOrder
-  usecase "Thêm / Sửa / Xóa món" as EditOrder
-  usecase "Checkout và tạo đơn chờ thanh toán" as Checkout
-  usecase "Tra cứu món, giá và bàn qua API" as LookupMenu
-  usecase "Yêu cầu kiểm tra và giữ nguyên liệu qua API" as ReserveStock
-  usecase "Chốt báo giá có phiên bản" as FinalizeQuote
-  usecase "Áp dụng mã giảm giá vào đơn" as ApplyPromotion
-  usecase "Yêu cầu kiểm tra và giữ lượt voucher qua API" as ReserveVoucher
-  usecase "Theo dõi đơn hàng" as TrackOrder
-  usecase "Hủy đơn chưa thanh toán" as CancelOrder
-  usecase "Yêu cầu giải phóng nguyên liệu qua API" as ReleaseStock
-  usecase "Yêu cầu hoàn lượt giữ voucher qua API" as ReleaseVoucher
-  usecase "Cung cấp đơn và tổng tiền đã khóa qua API" as GetPaymentOrder
-  usecase "Cập nhật trạng thái thanh toán và trừ kho" as UpdateOrder
+  usecase "UC-013: Chuẩn bị đơn hàng" as UC013
+  usecase "UC-014: Chốt đơn và báo giá" as UC014
+  usecase "UC-015: Chỉnh sửa đơn chưa khóa" as UC015
+  usecase "UC-016: Hủy đơn chưa thanh toán" as UC016
+  usecase "UC-017: Theo dõi đơn hàng" as UC017
+  usecase "UC-018: Xử lý công việc bếp" as UC018
 }
 
-Customer --> ManageOrder
-Customer --> Checkout
-Customer --> ApplyPromotion
-Customer --> TrackOrder
-Customer --> CancelOrder
-Staff --> ManageOrder
-Staff --> Checkout
-Staff --> ApplyPromotion
-Staff --> TrackOrder
-Staff --> CancelOrder
-Restaurant --> LookupMenu
-Inventory --> ReserveStock
-Inventory --> ReleaseStock
-Promotion --> ReserveVoucher
-Promotion --> ReleaseVoucher
-Payment --> GetPaymentOrder
-Payment --> ApplyPromotion
-Broker --> UpdateOrder
-ManageOrder ..> EditOrder : <<include>>
-Checkout ..> LookupMenu : <<include>>
-Checkout ..> ReserveStock : <<include>>
-Checkout ..> FinalizeQuote : <<include>>
-ApplyPromotion ..> ReserveVoucher : <<include>>
-ApplyPromotion ..> FinalizeQuote : <<include>>
-CancelOrder ..> ReleaseStock : <<include>>
-ReleaseVoucher ..> CancelOrder : <<extend>>\n[đơn có giữ lượt voucher]
+Customer --> UC013
+Customer --> UC014
+Customer --> UC015
+Customer --> UC016
+Customer --> UC017
+Staff --> UC013
+Staff --> UC014
+Staff --> UC015
+Staff --> UC016
+Staff --> UC017
+KitchenManager --> UC018
+RestaurantService --> UC014
+InventoryService --> UC014
+InventoryService --> UC016
+PromotionService --> UC014
+PaymentService --> UC017
+
 @enduml

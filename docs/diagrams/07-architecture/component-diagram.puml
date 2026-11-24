@@ -4,12 +4,12 @@ title Component Diagram - Microservices Architecture
 
 package "Client Layer" {
   [Web App] as WebApp
-  [Mobile App] as MobileApp
   [Admin Portal] as AdminPortal
 }
 
-package "API Gateway" {
-  [Nginx] as Nginx
+package "Edge Layer" {
+  [Nginx / Reverse Proxy] as Nginx
+  [Public Tunnel\n(ngrok)] as Tunnel
 }
 
 package "Core Services" {
@@ -19,7 +19,11 @@ package "Core Services" {
   [Inventory Service] as Inventory
   [Payment Service] as Payment
   [Promotion Service] as Promotion
+}
+
+package "Support Services" {
   [Email Service] as Email
+  [Gmail SMTP] as GmailSMTP
 }
 
 package "Data Layer" {
@@ -33,19 +37,23 @@ package "Data Layer" {
 }
 
 package "Infrastructure" {
-  [Message Broker] as Broker
+  [RabbitMQ] as Broker
+  [Prometheus] as Prometheus
+  [Grafana] as Grafana
+  [sepay.vn (default demo)] as Sepay
+  [Other Payment Providers (extended)] as OtherProviders
 }
 
-WebApp --> Nginx : HTTPS
-MobileApp --> Nginx : HTTPS
-AdminPortal --> Nginx : HTTPS
+WebApp --> Tunnel : HTTPS
+AdminPortal --> Tunnel : HTTPS
+Tunnel --> Nginx : HTTPS
 
-Nginx --> UserAuth : REST/gRPC
-Nginx --> Restaurant : REST/gRPC
-Nginx --> Order : REST/gRPC
-Nginx --> Inventory : REST/gRPC
-Nginx --> Payment : REST/gRPC
-Nginx --> Promotion : REST/gRPC
+Nginx --> UserAuth : REST
+Nginx --> Restaurant : REST
+Nginx --> Order : REST
+Nginx --> Inventory : REST
+Nginx --> Payment : REST
+Nginx --> Promotion : REST
 
 UserAuth --> UserAuthDB : SQL
 Restaurant --> RestaurantDB : SQL
@@ -55,23 +63,32 @@ Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 Email --> EmailDB : SQL
 
-Order --> UserAuth : Validate Session
-Order --> Restaurant : Validate Menu/Price/Session
-Order --> Inventory : Hold/Release Ingredients
-Order --> Promotion : Apply/Reserve Vouchers
-Order --> Payment : Initiate Payment
-Order --> Email : Send Confirmations
+Order --> UserAuth : Validate session/permission
+Order --> Restaurant : Validate menu/price/session
+Order --> Inventory : Hold/release ingredients
+Order --> Promotion : Apply/reserve vouchers
+Order --> Payment : Initiate payment
+Order --> Email : Request transactional email
+Payment --> Sepay : Create/query payment (default)
+Payment --> OtherProviders : Create/query payment (extended)
+Sepay --> Payment : Signed webhook
+OtherProviders --> Payment : Signed webhook (extended)
+Email --> GmailSMTP : Send mail
 
-Payment --> Broker : Payment Result Event
-Inventory --> Broker : Stock Events
-Promotion --> Broker : Voucher Events
+Payment --> Broker : Payment result events
+Inventory --> Broker : Stock events
+Promotion --> Broker : Voucher events
+Order --> Broker : Order events
+Broker --> Email : Email events
 
-Inventory --> Restaurant : Validate Recipe (Menu Item ID)
-
-Broker <.. Order : Publish Events
-Broker <.. Payment : Publish Events
-Broker <.. Inventory : Publish Events
-Broker <.. Promotion : Publish Events
-Broker <.. Email : Consume Email Events
+Prometheus --> UserAuth : scrape /metrics
+Prometheus --> Restaurant : scrape /metrics
+Prometheus --> Order : scrape /metrics
+Prometheus --> Inventory : scrape /metrics
+Prometheus --> Payment : scrape /metrics
+Prometheus --> Promotion : scrape /metrics
+Prometheus --> Email : scrape /metrics
+Prometheus --> Broker : scrape /metrics
+Grafana --> Prometheus : PromQL
 
 @enduml

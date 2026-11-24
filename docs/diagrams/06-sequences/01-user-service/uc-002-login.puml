@@ -9,7 +9,7 @@ participant "User Repository" as UserRepo
 participant "Session Repository" as SessionRepo
 participant "Email Service" as EmailService
 
-User -> Gateway: POST /auth/login\n{identifier, password}
+User -> Gateway: POST /api/v1/auth/login\n{identifier, password}
 Gateway -> AuthService: authenticate(cmd)
 
 activate AuthService

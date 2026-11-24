@@ -3,16 +3,16 @@ title Activity - UC-032: Xác nhận kết quả thanh toán
 
 |Hệ thống / Quản trị|
 start
-:Nhận sự kiện PaymentSucceeded / PaymentFailed từ Message Broker;
+:Nhận kết quả PaymentSucceeded / PaymentFailed / chưa rõ kèm provider và gateway_config_id;
 
 |Inventory Service|
 :Nhận PaymentSucceeded:
   :Kiểm tra eventId đã xử lý (dedup);
   :Trong giao dịch database riêng;
 fork
-    :Trừ tồn thực tế từ hold, chuyển hold CONSUMED;
+    :Chuyển reserved hold sang CONSUMED_RESERVED;
 fork again
-    :Ghi outbox StockDeducted, LowStockDetected nếu cần;
+    :Ghi outbox StockConsumed, LowStockDetected nếu cần;
 end fork
   :Phát sự kiện, ack sau commit;
 
@@ -20,6 +20,11 @@ end fork
   :Kiểm tra eventId đã xử lý;
   :Trong giao dịch database riêng: release hold chưa tiêu thụ;
   :Ack sự kiện;
+
+:Nhận PaymentReconciliationRequired:
+  :Giữ trạng thái PAYMENT_PENDING;
+  :Tiếp tục bảo vệ hold;
+  :Chờ đối soát;
 
 |Promotion Service|
 :Nhận PaymentSucceeded:
@@ -33,7 +38,7 @@ end fork
   :Ack sự kiện;
 
 |Order Service|
-:Nhận PaymentSucceeded và StockDeducted (thứ tự bất kỳ):
+:Nhận PaymentSucceeded và StockConsumed (thứ tự bất kỳ):
   :Khử trùng eventId;
   :Lưu độc lập trạng thái payment và stock;
   :Khi có cả hai: lưu đơn CONFIRMED;
@@ -43,6 +48,15 @@ end fork
   :Khử trùng eventId;
   :Lưu đơn PAYMENT_FAILED;
   :Trả trạng thái;
+
+:Nhận PaymentReconciliationRequired:
+  :Giữ PAYMENT_PENDING;
+  :Chờ đối soát;
+
+|Quản lý|
+:Nhận đối soát cuối ngày;
+:Chốt sổ tồn vật lý theo consumed/reserved;
+:Ghi chênh lệch và phát StockReconciled;
 
 |Hệ thống / Quản trị|
 :Quy trình xác nhận hoàn tất;
