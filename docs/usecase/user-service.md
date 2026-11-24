@@ -6,7 +6,7 @@
 
 ![Vòng đời tài khoản người dùng](../public/07-architecture/state-machines/user-state.png)
 
-Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là giá trị lập kế hoạch. **Mô hình vai trò đã chốt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng.**
+Phạm vi: UC-001–UC-006 thuộc User Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Mức ưu tiên chỉ là giá trị lập kế hoạch. **Mô hình vai trò đã chốt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng.**
 
 ## UC-001: Đăng ký tài khoản
 

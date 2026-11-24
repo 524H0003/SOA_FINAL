@@ -6,7 +6,7 @@
 
 ![Vòng đời giữ voucher, dùng chung với Inventory](../public/07-architecture/state-machines/inventory-hold-state.png)
 
-Phạm vi: UC-034–UC-037 thuộc Promotion Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Tài liệu tổng quan định nghĩa ACT và BR. Tài liệu này gọi ACT-09 là **Order Service**.
+Phạm vi: UC-034–UC-037 thuộc Promotion Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Tài liệu tổng quan định nghĩa ACT và BR. Tài liệu này gọi ACT-09 là **Order Service**.
 
 Mức ưu tiên chỉ là giá trị lập kế hoạch. Loại ưu đãi, miền giá trị, cộng dồn mã, phạm vi áp dụng, hạn mức theo khách và biên thời gian/timezone đã chốt: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn không giới hạn theo thứ tự ưu tiên toàn cục do Marketing định nghĩa, VNĐ không làm tròn, timezone Asia/Ho_Chi_Minh, không hạn mức theo khách. UC-014 chốt snapshot, UC-029 khóa báo giá phục vụ thanh toán: phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có trước thu tiền. Tiền chưa rõ thì giữ pending, không tự giải phóng; thất bại/hủy cuối cùng hợp lệ thì giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. Đơn chỉ được xác nhận sau thanh toán thành công và Inventory xác nhận tiêu thụ nguyên liệu. **Cho phép cộng dồn ưu đãi theo thứ tự ưu tiên.**
 

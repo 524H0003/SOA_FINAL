@@ -1,6 +1,6 @@
 # Mô tả Use Case
 
-Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường theo `CONSTRAINTS.md` §6.3. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
 
 Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại tài liệu tổng quan, không lặp lại trong bảng Use Case. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
 
@@ -24,7 +24,7 @@ Phân loại dưới đây là ưu tiên triển khai/demo, không phải báo c
 
 ## Thứ tự đọc
 
-1. [Tổng quan chung](../USE_CASE.md) — tác nhân, quy tắc nghiệp vụ, truy vết, vấn đề mở và kiểm tra chất lượng.
+1. [Tổng quan chung](../USE_CASE.md) — tác nhân, quy tắc nghiệp vụ, truy vết, vấn đề mở và rà soát thiết kế.
 2. [Tổng quan Use Case hệ thống](../diagrams/04-use-cases/00-system-overview.puml) và [Use Case theo service](../diagrams/04-use-cases/) — ý định thiết kế và quan hệ.
 3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán.
 4. Tệp từng service — đặc tả chi tiết trong bảng 14 trường.

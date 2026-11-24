@@ -83,6 +83,8 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
 - Thiết kế độc lập với mã nguồn: chỉ mô tả mục tiêu, hành vi, quy tắc nghiệp vụ và cấu trúc kiến trúc. Không đề cập hiện trạng code, endpoint, schema, kết quả kiểm thử hay đánh giá triển khai; không dùng “đã triển khai”, “chưa triển khai”, “hiện tại đang dùng”, “không phù hợp với code”. Truy vấn mã nguồn để khảo sát tính khả thi phải ghi rõ là khảo sát và không đưa vào tài liệu thiết kế chính.
 - Ưu tiên bổ sung vào file instructions/rules hiện có; không xóa hay ghi đè quy định cũ không liên quan. Nếu mâu thuẫn, chỉ điều chỉnh phần cần thiết và tiếp tục tuân thủ chính sách kỹ thuật trong `CONSTRAINTS.md`. Sau khi cập nhật, xác nhận file đã đổi và tóm tắt quy tắc bổ sung.
 
+- Tài liệu thiết kế không được nhắc tên/đường dẫn `CONSTRAINTS.md`, số mục, hay nội dung ràng buộc chất lượng (mypy, Ruff, pytest, coverage 80%, CI gate, type hints, cấu hình công cụ...). Quy tắc kỹ thuật phải được diễn đạt lại bằng ngôn ngữ thiết kế trung tính hoặc chuyển sang tài liệu kỹ thuật (README.md, AGENTS.md). Ngoại lệ duy nhất: nếu một ràng buộc kỹ thuật thực sự là business rule đã chốt trong lập kế hoạch, diễn đạt lại bằng ngôn ngữ nghiệp vụ, không dẫn nguồn file quy tắc.
+
 ### 6.2. Bảng, tên và mã
 
 - Bảng Markdown có tiêu đề rõ ràng, header đầy đủ, separator hợp lệ; mỗi dòng là một bản ghi, nội dung đúng header và thứ tự cột. Không dùng HTML table; bảng cùng loại dùng cùng cấu trúc.

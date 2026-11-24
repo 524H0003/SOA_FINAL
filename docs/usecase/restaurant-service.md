@@ -6,7 +6,7 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết` theo `CONSTRAINTS.md` §13.9. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Order sở hữu đơn và báo giá. Mức ưu tiên chỉ là giá trị lập kế hoạch. **Mô hình vai trò đã chốt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. Cho phép gộp bàn và chuyển bàn.**
+Phạm vi: UC-007–UC-012 thuộc Restaurant Service. Mỗi Use Case dùng một bảng Markdown có 14 trường. Cột của bảng là `Trường thông tin | Nội dung chi tiết`. Đây là quy ước của dự án, không phải định dạng ISO. Tài liệu tổng quan định nghĩa tác nhân và quy tắc nghiệp vụ chung. Mỗi dòng BR bên dưới cho thấy quy tắc áp dụng cho Use Case thế nào. Trong luồng liên service, Order sở hữu đơn và báo giá. Mức ưu tiên chỉ là giá trị lập kế hoạch. **Mô hình vai trò đã chốt: Thu ngân, Quản lý, Marketing, Quản lý đơn hàng. Cho phép gộp bàn và chuyển bàn.**
 
 ## UC-007: Xem nhà hàng và thực đơn
 

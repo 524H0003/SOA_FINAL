@@ -42,7 +42,7 @@ Giao tiếp đồng bộ dùng cho kiểm tra và lấy dữ liệu tin cậy ng
 - Order → Payment: cung cấp snapshot/quote đã khóa để tạo attempt.
 - Service nghiệp vụ → Email: yêu cầu gửi email giao dịch.
 
-HTTP liên service đi qua lớp Client kế thừa `BaseClient` theo `CONSTRAINTS.md` §9. Client đóng gói timeout, lỗi upstream và chuyển đổi lỗi sang ngữ cảnh service hiện tại.
+HTTP liên service đi qua lớp Client kế thừa `BaseClient`. Client đóng gói timeout, lỗi upstream và chuyển đổi lỗi sang ngữ cảnh service hiện tại.
 
 ### 4.2. Giao tiếp bất đồng bộ
 

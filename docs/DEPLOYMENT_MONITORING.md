@@ -160,4 +160,3 @@ Các ngưỡng trên là baseline thiết kế cho phạm vi đồ án; có th�
 - [Tích hợp và bảo mật](INTEGRATION_SECURITY.md)
 - [Kế hoạch kiểm thử](TEST_PLAN.md)
 - [Runbook demo](DEMO_RUNBOOK.md)
-- [Rubric](assignment_resources/rubric.md)
