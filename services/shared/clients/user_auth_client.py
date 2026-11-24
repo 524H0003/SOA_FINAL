@@ -1,61 +1,29 @@
-"""User Authentication Service client for fetching user info and permissions."""
+"""User Auth Service client for inter-service communication."""
 
-import os
-from typing import Dict, Any, Optional
-from fastapi import HTTPException, status
-from .base import BaseClient
+from uuid import UUID
+
+from shared.clients.base import BaseClient
+from shared.security.bitmask import UserClaims
 
 
-class UserAuthClient(BaseClient):
-    """Client for communicating with User & Auth Service."""
+class UserAuthClient(BaseClient[UserClaims]):
+    """Client for User Auth Service."""
 
-    def __init__(self, base_url: str = None, timeout: float = 10.0):
-        if base_url is None:
-            base_url = os.getenv("USER_AUTH_SERVICE_URL", "http://user-auth-service")
+    def __init__(self, base_url: str | None = None) -> None:
+        """Initialize the user auth client."""
         super().__init__(
-            base_url=base_url,
-            timeout=timeout,
-            service_name="User Auth Service",
+            base_url=base_url or "http://user-auth-service:80",
+            service_name="user-auth-service",
         )
 
-    def get_current_user(self, cookies: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
-        """Fetch current user info and permissions_bitmask via cookie authentication.
+    async def get_user_claims(self, user_id: UUID) -> UserClaims:
+        """Get user claims including role and permissions."""
+        response = await self.get(f"/api/v1/users/{user_id}/claims")
+        response.raise_for_status()
+        return UserClaims.model_validate(response.json())
 
-        Args:
-            cookies: Dictionary containing the access_token cookie.
-
-        Returns:
-            Dict containing user info including 'permissions_bitmask'.
-
-        Raises:
-            HTTPException: If authentication fails or service is unavailable.
-        """
-        try:
-            response = self._make_request(
-                method="GET",
-                url=f"{self.base_url}/api/v1/auth/me",
-                cookies=cookies,
-                status_4xx_handler={
-                    401: status.HTTP_401_UNAUTHORIZED,
-                    403: status.HTTP_403_FORBIDDEN,
-                    404: status.HTTP_404_NOT_FOUND,
-                },
-                detail_4xx={
-                    401: "Authentication required",
-                    403: "Access denied",
-                    404: "User not found",
-                },
-            )
-            return response
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Failed to fetch user info: {str(e)}",
-            )
-
-
-def get_user_auth_client() -> UserAuthClient:
-    """Dependency for getting UserAuthClient."""
-    return UserAuthClient()
+    async def validate_token(self, token: str) -> UserClaims:
+        """Validate a session token and return user claims."""
+        response = await self.post("/api/v1/auth/validate", json={"token": token})
+        response.raise_for_status()
+        return UserClaims.model_validate(response.json())

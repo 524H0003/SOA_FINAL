@@ -18,6 +18,7 @@ disallow_any_unimported = true
 warn_unreachable = true
 namespace_packages = true
 explicit_package_bases = true
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
