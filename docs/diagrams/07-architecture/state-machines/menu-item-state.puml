@@ -1,0 +1,12 @@
+@startuml menu-item-state
+title Menu Item Lifecycle
+
+[*] --> DRAFT : Create
+DRAFT --> PUBLISHED : Publish
+PUBLISHED --> UNAVAILABLE : Toggle Off / Out of Stock
+UNAVAILABLE --> PUBLISHED : Restock / Toggle On
+PUBLISHED --> ARCHIVED : Archive
+UNAVAILABLE --> ARCHIVED : Archive
+DRAFT --> ARCHIVED : Discard
+ARCHIVED --> [*]
+@enduml

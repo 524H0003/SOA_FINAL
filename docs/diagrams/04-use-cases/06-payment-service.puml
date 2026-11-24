@@ -1,0 +1,34 @@
+@startuml payment_service_use_cases
+title Use Case - Payment Service (UC-029–UC-033)
+
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Order Service (ACT-09)" as OrderService
+actor "Cổng/hệ thống thanh toán ngoài (ACT-13)" as Gateway
+actor "Message Broker (ACT-14)" as Broker
+actor "Promotion Service (ACT-12)" as PromotionService
+
+rectangle "Payment Service" {
+  usecase "UC-029: Thanh toán đơn hàng" as UC029
+  usecase "UC-030: Thanh toán trực tuyến" as UC030
+  usecase "UC-031: Ghi nhận thanh toán tiền mặt" as UC031
+  usecase "UC-032: Xác nhận kết quả thanh toán" as UC032
+  usecase "UC-033: Tra cứu giao dịch và biên nhận" as UC033
+}
+
+Customer --> UC029
+Customer --> UC030
+Customer --> UC032
+Customer --> UC033
+Staff --> UC029
+Staff --> UC030
+Staff --> UC031
+Staff --> UC032
+Staff --> UC033
+OrderService --> UC029
+Gateway --> UC030
+Gateway --> UC032
+Broker --> UC032
+PromotionService --> UC032
+
+@enduml

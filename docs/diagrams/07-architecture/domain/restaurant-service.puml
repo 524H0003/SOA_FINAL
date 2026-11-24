@@ -1,0 +1,74 @@
+@startuml restaurant-service-domain
+
+title Domain Class Diagram - Restaurant Service
+
+package "Restaurant Service" {
+  class Restaurant {
+    +id: UUID
+    +name: String
+    +description: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Branch {
+    +id: UUID
+    +restaurant_id: UUID
+    +name: String
+    +address: String
+    +phone: String
+    +is_serving: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Category {
+    +id: UUID
+    +restaurant_id: UUID
+    +name: String
+    +display_order: Integer
+    +is_active: Boolean
+  }
+
+  class MenuItem {
+    +id: UUID
+    +category_id: UUID
+    +name: String
+    +description: String
+    +price: Decimal
+    +prep_time_minutes: Integer
+    +is_available: Boolean
+    +version: Integer
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Table {
+    +id: UUID
+    +branch_id: UUID
+    +table_number: String
+    +capacity: Integer
+    +status: String
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class TableSession {
+    +id: UUID
+    +table_id: UUID
+    +branch_id: UUID
+    +opened_by: UUID
+    +opened_at: DateTime
+    +closed_at: DateTime
+    +status: String
+  }
+
+  Restaurant "1" -- "*" Branch
+  Restaurant "1" -- "*" Category
+  Category "1" -- "*" MenuItem
+  Branch "1" -- "*" Table
+  Table "1" -- "0..1" TableSession
+}
+
+@enduml

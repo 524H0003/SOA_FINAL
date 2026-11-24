@@ -1,0 +1,45 @@
+@startuml payment-service-domain
+
+title Domain Class Diagram - Payment Service
+
+package "Payment Service" {
+  class PaymentGatewayConfig {
+    +id: UUID
+    +provider: String
+    +payment_method: String
+    +supported_currency: String
+    +webhook_secret_ref: String
+    +priority: Integer
+    +active: Boolean
+  }
+
+  class PaymentAttempt {
+    +id: UUID
+    +order_id: UUID
+    +quote_version: Integer
+    +amount: Decimal
+    +currency: String
+    +method: String
+    +gateway_config_id: UUID
+    +provider: String
+    +idempotency_key: String
+    +status: String
+    +gateway_ref: String
+    +created_at: DateTime
+    +completed_at: DateTime
+  }
+
+  class PaymentResult {
+    +id: UUID
+    +attempt_id: UUID
+    +status: String
+    +gateway_response: JSON
+    +paid_at: DateTime
+    +verified_by: String
+  }
+
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
+  PaymentAttempt "1" -- "0..1" PaymentResult
+}
+
+@enduml

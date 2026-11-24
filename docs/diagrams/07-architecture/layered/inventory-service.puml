@@ -1,0 +1,190 @@
+@startuml inventory-service-layered
+
+title Layered Class Diagram - Inventory Service Internal Structure
+
+package "Inventory Service" {
+  package "API Layer" {
+    interface InventoryController {
+      +createIngredient(CreateIngredientRequest)
+      +updateIngredient(id, UpdateIngredientRequest)
+      +getIngredient(id)
+      +listIngredients()
+      +createWarehouse(CreateWarehouseRequest)
+      +updateWarehouse(id, UpdateWarehouseRequest)
+      +getWarehouse(id)
+      +listWarehouses(branchId)
+      +createRecipe(CreateRecipeRequest)
+      +updateRecipe(id, UpdateRecipeRequest)
+      +getRecipe(menuItemId)
+      +receiveStock(ReceiveStockRequest)
+      +issueStock(IssueStockRequest)
+      +adjustStock(AdjustStockRequest)
+      +stocktake(StocktakeRequest)
+      +holdIngredients(HoldIngredientsRequest)
+      +releaseHold(holdId)
+      +confirmConsume(holdId)
+      +getStock(warehouseId, ingredientId)
+      +getLowStockAlerts()
+    }
+  }
+
+  package "Application Layer" {
+    class IngredientService {
+      +createIngredient(cmd)
+      +updateIngredient(id, cmd)
+      +getIngredient(id)
+      +listIngredients()
+      +deactivateIngredient(id)
+    }
+
+    class WarehouseService {
+      +createWarehouse(cmd)
+      +updateWarehouse(id, cmd)
+      +getWarehouse(id)
+      +listWarehouses(branchId)
+    }
+
+    class RecipeService {
+      +createRecipe(cmd)
+      +updateRecipe(id, cmd)
+      +getRecipe(menuItemId)
+      +getActiveRecipe(menuItemId)
+    }
+
+    class StockService {
+      +receiveStock(cmd)
+      +issueStock(cmd)
+      +adjustStock(cmd)
+      +stocktake(cmd)
+      +getStock(warehouseId, ingredientId)
+      +getAvailableQuantity(warehouseId, ingredientId)
+      +checkLowStock()
+    }
+
+    class HoldService {
+      +holdIngredients(cmd)
+      +releaseHold(holdId)
+      +confirmConsume(holdId)
+      +expireHolds()
+      +getHold(holdId)
+    }
+  }
+
+  package "Domain Layer" {
+    entity Ingredient {
+      +id: UUID
+      +name: String
+      +unit: String
+      +unitCost: Money
+      +supplierRef: String
+      +isActive: Boolean
+    }
+
+    entity Warehouse {
+      +id: UUID
+      +branchId: UUID
+      +name: String
+      +location: String
+      +isActive: Boolean
+    }
+
+    entity Stock {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +quantityOnHand: Decimal
+      +reservedQuantity: Decimal
+      +reorderLevel: Decimal
+      +availableQuantity(): Decimal
+      +reserve(quantity)
+      +release(quantity)
+      +consume(quantity)
+      +adjust(newQuantity)
+      +isLowStock(): Boolean
+    }
+
+    entity Recipe {
+      +id: UUID
+      +menuItemId: UUID
+      +version: Integer
+      +effectiveFrom: DateTime
+      +effectiveTo: DateTime
+      +isActive: Boolean
+      +items: List<RecipeItem>
+      +calculateRequirements(quantity)
+    }
+
+    entity RecipeItem {
+      +id: UUID
+      +recipeId: UUID
+      +ingredientId: UUID
+      +quantityPerUnit: Decimal
+      +unit: String
+    }
+
+    entity StockLedger {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +changeType: ChangeType
+      +quantityChange: Decimal
+      +referenceType: String
+      +referenceId: UUID
+    }
+
+    entity StockHold {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +quantity: Decimal
+      +holdType: HoldType
+      +referenceType: String
+      +referenceId: UUID
+      +status: HoldStatus
+      +expiresAt: DateTime
+      +consume()
+      +release()
+      +isExpired(): Boolean
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface IngredientRepository {
+      +save()
+      +findById()
+      +findByName()
+      +findAll()
+    }
+    interface WarehouseRepository {
+      +save()
+      +findById()
+      +findByBranchId()
+    }
+    interface StockRepository {
+      +save()
+      +findById()
+      +findByWarehouseAndIngredient()
+    }
+    interface RecipeRepository {
+      +save()
+      +findById()
+      +findByMenuItemId()
+      +findActiveByMenuItemId()
+    }
+    interface StockLedgerRepository {
+      +save()
+      +findByReference()
+    }
+    interface StockHoldRepository {
+      +save()
+      +findById()
+      +findByReference()
+      +findExpired()
+    }
+    class RestaurantClient {
+      +getMenuItem()
+    }
+  }
+}
+
+@enduml

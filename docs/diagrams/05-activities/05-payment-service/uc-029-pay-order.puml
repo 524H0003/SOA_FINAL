@@ -1,0 +1,65 @@
+@startuml uc_029_pay_order
+title Activity - UC-029: Thanh toán đơn hàng
+
+|Khách hàng / Thu ngân|
+start
+:Gửi yêu cầu thanh toán (orderId, idempotency_key);
+
+|Payment Service|
+:Xác thực quyền;
+:Chọn gateway_config active theo method/provider/priority;
+:Kiểm tra idempotency_key đã có giao dịch?;
+if (Đã có?) then (Có)
+  :Trả giao dịch hiện có, không thu tiền lại;
+  stop
+else (Chưa)
+  :Gọi Order Service lấy đơn đã khóa, tổng phải trả, quote version (UC-017);
+  if (Đơn PAYMENT_IN_PROGRESS, quote version khớp?) then (Có)
+    :Tạo giao dịch PENDING trong database riêng với provider và gateway_config_id;
+  else (Không)
+    :Trả lỗi (đơn không sẵn sàng, version sai);
+    stop
+  endif
+endif
+
+|Khách hàng / Thu ngân|
+:Chọn phương thức thanh toán;
+
+|Payment Service|
+if (Thanh toán trực tuyến?) then (Có)
+  :Gọi cổng thanh toán đã chọn với mã giao dịch duy nhất;
+  |Cổng thanh toán|
+  :Xử lý, trả callback / kết quả truy vấn;
+  |Payment Service|
+  :Xác minh chữ ký, orderId, amount, currency;
+  while (Kết quả chưa xác định?) is (Có)
+    :Giữ PENDING, đối soát có kiểm soát;
+    :Không tạo lần thu mới, không tự giải phóng hold;
+  endwhile (Không)
+else (Tiền mặt - UC-031)
+  :Chuyển sang UC-031;
+endif
+
+|Payment Service|
+if (Thanh toán thành công?) then (Có)
+  :Trong giao dịch database riêng;
+fork
+    :Lưu SUCCEEDED;
+fork again
+    :Ghi outbox PaymentSucceeded (eventId, orderId, amount);
+end fork
+  :Phát outbox qua Message Broker (retry nếu lỗi);
+else (Thất bại / Hủy)
+  :Trong giao dịch database riêng;
+fork
+    :Lưu FAILED / CANCELLED;
+fork again
+    :Ghi outbox PaymentFailed;
+end fork
+  :Phát outbox qua Message Broker;
+endif
+
+|Khách hàng / Thu ngân|
+:Nhận kết quả thanh toán / biên nhận;
+stop
+@enduml

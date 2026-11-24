@@ -1,0 +1,32 @@
+@startuml uc_019_manage_ingredients
+title Activity - UC-019: Quản lý danh mục nguyên liệu
+
+|Quản lý|
+start
+:Gửi yêu cầu quản lý nguyên liệu kèm phiên;
+
+|Inventory Service|
+:Xác thực phiên và quyền INVENTORY_MAN;
+if (Có quyền?) then (Có)
+  :Xử lý theo hành động;
+fork
+    :Xem danh sách nguyên liệu (tìm kiếm, lọc);
+fork again
+    :Tạo nguyên liệu mới (tên, đơn vị, chi phí, nhà cung cấp);
+fork again
+    :Cập nhật thông tin được phép (chi phí, mô tả, nhà cung cấp);
+fork again
+    :Ngừng sử dụng / xóa (kiểm tra liên kết định mức, lịch sử);
+end fork
+  :Trả kết quả;
+else (Không)
+  :Trả lỗi 403;
+  |Quản lý|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý|
+:Nhận kết quả;
+stop
+@enduml

@@ -1,0 +1,111 @@
+@startuml promotion-service-layered
+
+title Layered Class Diagram - Promotion Service Internal Structure
+
+package "Promotion Service" {
+  package "API Layer" {
+    interface PromotionController {
+      +createCampaign(CreateCampaignRequest)
+      +updateCampaign(id, UpdateCampaignRequest)
+      +getCampaign(id)
+      +listCampaigns()
+      +applyVoucher(ApplyVoucherRequest)
+      +getVoucherHold(holdId)
+      +getUsageReport(ReportRequest)
+    }
+  }
+
+  package "Application Layer" {
+    class CampaignService {
+      +createCampaign(cmd)
+      +updateCampaign(id, cmd)
+      +getCampaign(id)
+      +listCampaigns()
+      +activateCampaign(id)
+      +pauseCampaign(id)
+      +archiveCampaign(id)
+    }
+
+    class VoucherService {
+      +applyVoucher(cmd)
+      +reserveVoucher(campaignId, orderId, quoteVersion)
+      +confirmConsume(holdId)
+      +releaseVoucher(holdId)
+      +getHold(holdId)
+    }
+
+    class ReportService {
+      +generateUsageReport(cmd)
+    }
+  }
+
+  package "Domain Layer" {
+    entity Campaign {
+      +id: UUID
+      +code: String
+      +name: String
+      +discountType: DiscountType
+      +discountValue: Decimal
+      +maxDiscount: Money
+      +minOrderAmount: Money
+      +startsAt: DateTime
+      +endsAt: DateTime
+      +usageLimit: Integer
+      +perCustomerLimit: Integer
+      +isActive: Boolean
+      +version: Integer
+      +isValidAt(dateTime): Boolean
+      +canApply(orderAmount): Boolean
+      +calculateDiscount(orderAmount): Money
+    }
+
+    entity VoucherHold {
+      +id: UUID
+      +campaignId: UUID
+      +orderId: UUID
+      +quoteVersion: Integer
+      +holdType: HoldType
+      +status: VoucherHoldStatus
+      +expiresAt: DateTime
+      +consume()
+      +release()
+      +isExpired(): Boolean
+    }
+
+    entity VoucherUsage {
+      +id: UUID
+      +campaignId: UUID
+      +customerId: UUID
+      +orderId: UUID
+      +discountApplied: Money
+      +usedAt: DateTime
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface CampaignRepository {
+      +save()
+      +findById()
+      +findByCode()
+      +findActive()
+    }
+    interface VoucherHoldRepository {
+      +save()
+      +findById()
+      +findByCampaignAndOrder()
+      +findExpired()
+    }
+    interface VoucherUsageRepository {
+      +save()
+      +findByCampaignId()
+      +findByCustomerId()
+      +countByCampaignId()
+    }
+    class OrderClient {
+      +getQuote()
+      +recalculateQuote()
+    }
+  }
+}
+
+@enduml

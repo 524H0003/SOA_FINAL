@@ -1,0 +1,67 @@
+@startuml uc-017-track-order
+
+title UC-017: Theo dõi đơn hàng - Sequence Diagram
+
+actor "Khách hàng / Thu ngân" as User
+participant "API Gateway" as Gateway
+participant "Order Service" as OrderService
+participant "Order Repository" as OrderRepo
+participant "Payment Service" as PaymentService
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+
+group Xem danh sách đơn
+  User -> Gateway: GET /api/v1/orders?user_id={userId}&status={status}
+  Gateway -> OrderService: listOrders(userId, filters)
+  activate OrderService
+  OrderService -> OrderRepo: findByUserId(userId, filters)
+  OrderRepo --> OrderService: orders
+  OrderService --> Gateway: 200 OK\n{orders}
+  Gateway --> User: 200 OK
+  deactivate OrderService
+end
+
+group Xem chi tiết đơn
+  User -> Gateway: GET /api/v1/orders/{orderId}
+  Gateway -> OrderService: getOrder(orderId)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
+  alt Order not found
+    OrderService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Order found
+    OrderService -> PaymentService: getPaymentStatus(orderId)
+    PaymentService --> OrderService: paymentStatus
+    OrderService -> InventoryService: getHoldStatuses(orderId)
+    InventoryService --> OrderService: holdStatuses
+    OrderService -> PromotionService: getVoucherStatuses(orderId)
+    PromotionService --> OrderService: voucherStatuses
+
+    OrderService --> Gateway: 200 OK\n{order, items, paymentStatus, holdStatuses, voucherStatuses}
+    Gateway --> User: 200 OK
+  end
+  deactivate OrderService
+end
+
+group Đồng bộ trạng thái (Event-driven)
+  participant "Message Broker" as Broker
+
+  Broker -> OrderService: PaymentSucceeded(orderId)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
+  OrderService -> OrderRepo: updateStatus(orderId, CONFIRMED)
+  OrderService -> InventoryService: confirmConsumeHolds(orderId)
+  InventoryService --> OrderService: consumed
+  OrderService -> PromotionService: confirmConsumeVouchers(orderId)
+  PromotionService --> OrderService: consumed
+  deactivate OrderService
+
+  Broker -> OrderService: PaymentFailed(orderId)
+  activate OrderService
+  OrderService -> OrderRepo: findById(orderId)
+  OrderService -> InventoryService: releaseHolds(orderId)
+  InventoryService --> OrderService: released
+  OrderService -> PromotionService: releaseVouchers(orderId)
+  PromotionService --> OrderService: released
+  deactivate OrderService
+@enduml

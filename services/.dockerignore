@@ -1,0 +1,15 @@
+# Exclude generated/local artifacts from backend image build contexts.
+**/__pycache__
+**/*.pyc
+**/build
+**/dist
+**/*.egg-info
+**/.venv
+**/.venvs
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.coverage*
+**/coverage.xml
+**/.env
+**/*.db

@@ -1,0 +1,96 @@
+@startuml uc-032-confirm-payment
+
+title UC-032: Xác nhận kết quả thanh toán - Sequence Diagram
+
+actor "Payment Gateway / Thu ngân" as Source
+participant "API Gateway" as Gateway
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "PaymentResult Repository" as ResultRepo
+participant "Message Broker" as Broker
+participant "Order Service" as OrderService
+participant "Inventory Service" as InventoryService
+participant "Promotion Service" as PromotionService
+participant "Email Service" as EmailService
+
+Source -> Gateway: POST /api/v1/payments/results\n{attemptId, provider, gateway_config_id, evidence, signature}
+Gateway -> PaymentService: confirmPayment(cmd)
+activate PaymentService
+
+PaymentService -> AttemptRepo: findById(attemptId)
+AttemptRepo --> PaymentService: attempt
+PaymentService -> PaymentService: verifyEvidence(provider, signature, amount, currency, orderId)
+
+alt Evidence invalid or conflicting
+  PaymentService --> Gateway: 409 Conflict\n{status: PAYMENT_PENDING}
+  Gateway --> Source: 409 Conflict
+else Evidence valid
+  PaymentService -> ResultRepo: findByIdempotencyKey(evidenceId)
+  alt Result already committed
+    ResultRepo --> PaymentService: existingResult
+    PaymentService --> Gateway: 200 OK\n{status: existingResult.status}
+  else New final result
+    ResultRepo --> PaymentService: none
+    PaymentService -> ResultRepo: save(result, paidAt, outbox)
+    ResultRepo --> PaymentService: committed
+    PaymentService -> AttemptRepo: updateStatus(attemptId, finalStatus)
+    AttemptRepo --> PaymentService: updated
+
+    alt Payment succeeded
+      PaymentService -> Broker: publish PaymentSucceeded(eventId, orderId, provider, gateway_config_id)
+    else Payment finally failed
+      PaymentService -> Broker: publish PaymentFailed(eventId, orderId, provider, gateway_config_id)
+    else Result still unclear
+      PaymentService -> Broker: publish PaymentReconciliationRequired(eventId, orderId, provider, gateway_config_id)
+    end
+
+    Broker --> PaymentService: published
+    PaymentService --> Gateway: 200 OK\n{status: finalStatus}
+    Gateway --> Source: 200 OK
+  end
+end
+
+deactivate PaymentService
+
+group Xử lý sự kiện độc lập bởi các service
+  Broker -> InventoryService: PaymentSucceeded / PaymentFailed
+  activate InventoryService
+  InventoryService -> InventoryService: dedup(eventId)
+  alt Succeeded
+    InventoryService -> InventoryService: consume reserved hold, ghi outbox StockConsumed
+  else Finally failed
+    InventoryService -> InventoryService: release hold chưa consume
+  end
+  InventoryService -> Broker: publish StockConsumed / StockHoldReleased
+  deactivate InventoryService
+
+  Broker -> PromotionService: PaymentSucceeded / PaymentFailed
+  activate PromotionService
+  PromotionService -> PromotionService: dedup(eventId)
+  alt Succeeded
+    PromotionService -> PromotionService: consume voucher hold, ghi lịch sử
+  else Finally failed
+    PromotionService -> PromotionService: release voucher hold
+  end
+  deactivate PromotionService
+
+  Broker -> OrderService: PaymentSucceeded / StockConsumed / PaymentFailed
+  activate OrderService
+  OrderService -> OrderService: dedup(eventId), lưu trạng thái payment và stock độc lập
+  alt Có PaymentSucceeded và StockConsumed
+    OrderService -> OrderService: lưu đơn CONFIRMED
+    OrderService -> Broker: publish OrderConfirmed
+  else PaymentFailed cuối cùng
+    OrderService -> OrderService: lưu đơn PAYMENT_FAILED
+  else Chưa rõ tiền
+    OrderService -> OrderService: giữ PAYMENT_PENDING, chờ đối soát
+  end
+  deactivate OrderService
+
+  Broker -> EmailService: OrderConfirmed / PaymentFailed
+  activate EmailService
+  EmailService -> EmailService: dedup(eventId), ghi email đã gửi
+  deactivate EmailService
+end
+
+@enduml

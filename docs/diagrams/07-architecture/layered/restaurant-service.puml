@@ -1,0 +1,158 @@
+@startuml restaurant-service-layered
+
+title Layered Class Diagram - Restaurant Service Internal Structure
+
+package "Restaurant Service" {
+  package "API Layer" {
+    interface RestaurantController {
+      +getRestaurants()
+      +getRestaurant(id)
+      +createBranch(CreateBranchRequest)
+      +updateBranch(id, UpdateBranchRequest)
+      +getBranches(restaurantId)
+      +createMenuItem(CreateMenuItemRequest)
+      +updateMenuItem(id, UpdateMenuItemRequest)
+      +getMenu(restaurantId)
+      +getMenuItem(id)
+      +createTable(CreateTableRequest)
+      +updateTable(id, UpdateTableRequest)
+      +getTables(branchId)
+      +openTableSession(OpenSessionRequest)
+      +closeTableSession(sessionId)
+    }
+  }
+
+  package "Application Layer" {
+    class RestaurantService {
+      +createRestaurant(cmd)
+      +updateRestaurant(id, cmd)
+      +getRestaurant(id)
+      +listRestaurants()
+    }
+
+    class BranchService {
+      +createBranch(cmd)
+      +updateBranch(id, cmd)
+      +getBranch(id)
+      +listBranches(restaurantId)
+      +setServingStatus(id, status)
+    }
+
+    class MenuService {
+      +createMenuItem(cmd)
+      +updateMenuItem(id, cmd)
+      +getMenuItem(id)
+      +listMenuItems(categoryId)
+      +setAvailability(id, available)
+    }
+
+    class TableService {
+      +createTable(cmd)
+      +updateTable(id, cmd)
+      +getTable(id)
+      +listTables(branchId)
+      +openSession(tableId, userId)
+      +closeSession(sessionId)
+    }
+  }
+
+  package "Domain Layer" {
+    entity Restaurant {
+      +id: UUID
+      +name: String
+      +description: String
+      +isActive: Boolean
+    }
+
+    entity Branch {
+      +id: UUID
+      +restaurantId: UUID
+      +name: String
+      +address: String
+      +phone: String
+      +isServing: Boolean
+      +open()
+      +close()
+    }
+
+    entity Category {
+      +id: UUID
+      +restaurantId: UUID
+      +name: String
+      +displayOrder: Integer
+      +isActive: Boolean
+    }
+
+    entity MenuItem {
+      +id: UUID
+      +categoryId: UUID
+      +name: String
+      +description: String
+      +price: Money
+      +prepTimeMinutes: Integer
+      +isAvailable: Boolean
+      +version: Integer
+      +updatePrice(newPrice)
+      +setAvailability(available)
+    }
+
+    entity Table {
+      +id: UUID
+      +branchId: UUID
+      +tableNumber: String
+      +capacity: Integer
+      +status: TableStatus
+    }
+
+    entity TableSession {
+      +id: UUID
+      +tableId: UUID
+      +branchId: UUID
+      +openedBy: UUID
+      +openedAt: DateTime
+      +closedAt: DateTime
+      +status: SessionStatus
+      +close()
+    }
+
+    class Money {
+      +amount: Decimal
+      +currency: String
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface RestaurantRepository {
+      +save()
+      +findById()
+      +findAll()
+    }
+    interface BranchRepository {
+      +save()
+      +findById()
+      +findByRestaurantId()
+    }
+    interface CategoryRepository {
+      +save()
+      +findById()
+      +findByRestaurantId()
+    }
+    interface MenuItemRepository {
+      +save()
+      +findById()
+      +findByCategoryId()
+    }
+    interface TableRepository {
+      +save()
+      +findById()
+      +findByBranchId()
+    }
+    interface TableSessionRepository {
+      +save()
+      +findById()
+      +findActiveByTableId()
+    }
+  }
+}
+
+@enduml

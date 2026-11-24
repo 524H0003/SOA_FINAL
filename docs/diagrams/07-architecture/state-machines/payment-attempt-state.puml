@@ -1,0 +1,25 @@
+@startuml payment-attempt-state
+title Payment Attempt Lifecycle
+
+state Created
+state Pending
+state Processing
+state Succeeded
+state Failed
+state Cancelled
+state Reconciling
+
+[*] --> Created : Initiate Payment
+Created --> Pending : Gateway Request Sent
+Pending --> Processing : Gateway Callback Received
+Processing --> Succeeded : Verified Success (Publish: PaymentSucceeded)
+Processing --> Failed : Verified Failure (Publish: PaymentFailed)
+Pending --> Failed : Gateway Rejected
+Created --> Cancelled : User Cancelled
+Pending --> Reconciling : Timeout / Inconclusive Result
+Reconciling --> Succeeded : Reconciliation Verified Success
+Reconciling --> Failed : Reconciliation Verified Failure
+Cancelled --> [*]
+Succeeded --> [*]
+Failed --> [*]
+@enduml

@@ -1,0 +1,40 @@
+@startuml uc-031-cash-payment
+
+title UC-031: Ghi nhận thanh toán tiền mặt - Sequence Diagram
+
+actor "Nhân viên thu ngân" as Cashier
+participant "API Gateway" as Gateway
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "Message Broker" as Broker
+
+Cashier -> Gateway: POST /api/v1/payments/cash\nCookie: session=<cashier_session>\n{attempt_id, received_amount, note}
+Gateway -> PaymentService: confirmCashPayment(attemptId, cmd)
+activate PaymentService
+
+PaymentService -> AttemptRepo: findById(attemptId)
+alt Not found
+  PaymentService --> Gateway: 404 Not Found
+  Gateway --> Cashier: 404 Not Found
+else Found
+  alt Status != PENDING_CASH
+    PaymentService --> Gateway: 409 Conflict\n"Trạng thái không hợp lệ"
+    Gateway --> Cashier: 409 Conflict
+  else Status = PENDING_CASH
+    PaymentService -> PaymentService: validateAmount(received_amount, attempt.amount)
+    alt Amount mismatch
+      PaymentService --> Gateway: 400 Bad Request\n"Số tiền không khớp"
+      Gateway --> Cashier: 400 Bad Request
+    else Amount valid
+      PaymentService -> PaymentService: createCashEvidence(attemptId, received_amount, cashier_token)
+      PaymentService -> AttemptRepo: saveEvidence(attemptId, evidenceId, status: PAYMENT_PENDING)
+      PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, evidenceId, provider: CASH, gateway_config_id)
+      PaymentService --> Gateway: 200 OK\n{attemptId, evidenceId, status: PAYMENT_PENDING,\nmessage: "Đang xác nhận tại UC-032"}
+      Gateway --> Cashier: 200 OK
+    end
+  end
+end
+
+deactivate PaymentService
+
+@enduml

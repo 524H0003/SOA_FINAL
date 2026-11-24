@@ -1,0 +1,33 @@
+@startuml uc_022_receive_stock
+title Activity - UC-022: Nhận hàng và ghi nguồn nguyên liệu
+
+|Quản lý|
+start
+:Tạo phiếu nhập (nhà cung cấp, kho, ngày, người nhận);
+
+|Inventory Service|
+:Xác thực phiên và quyền INVENTORY_STAFF;
+:Kiểm tra kho, nhà cung cấp hợp lệ;
+if (Hợp lệ?) then (Có)
+  :Nhập các dòng phiếu (nguyên liệu, số lượng, đơn vị, giá nhập, lô/số serial, hạn sử dụng);
+  :Trong giao dịch database riêng;
+fork
+    :Tăng tồn thực tế theo kho, vị trí, lô;
+fork again
+    :Ghi ledger nhập (INBOUND, reference=phiếu nhập);
+fork again
+    :Lưu thông tin nguồn gốc (nhà cung cấp, lô, ngày nhập, chứng từ);
+end fork
+  :Kiểm tra ngưỡng tồn, ghi outbox LowStockDetected nếu cần;
+  :Trả phiếu nhập đã xác nhận;
+else (Không)
+  :Trả lỗi;
+  |Quản lý|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý|
+:Nhận phiếu nhập đã xác nhận;
+stop
+@enduml

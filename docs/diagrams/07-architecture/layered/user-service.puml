@@ -1,0 +1,126 @@
+@startuml user-service-layered
+
+title Layered Class Diagram - User Auth Service Internal Structure
+
+package "User Auth Service" {
+  package "API Layer" {
+    interface AuthController {
+      +register(RegisterRequest)
+      +login(LoginRequest)
+      +logout(LogoutRequest)
+      +getProfile()
+      +updateProfile(UpdateProfileRequest)
+      +adminCreateUser(AdminCreateUserRequest)
+      +adminUpdateUser(AdminUpdateUserRequest)
+      +adminDeleteUser(userId)
+      +assignRole(roleName)
+      +revokeRole()
+    }
+  }
+
+  package "Application Layer" {
+    class AuthService {
+      +register(cmd)
+      +authenticate(cmd)
+      +revokeSession(cmd)
+      +getProfile(userId)
+      +updateProfile(userId, cmd)
+      +adminCreateUser(cmd)
+      +adminUpdateUser(userId, cmd)
+      +adminDeleteUser(userId)
+      +assignRole(userId, roleName)
+      +revokeRole(userId)
+    }
+
+    class SessionService {
+      +createSession(userId)
+      +validateSession(token)
+      +revokeSession(sessionId)
+      +revokeAllUserSessions(userId)
+      +cleanupExpiredSessions()
+    }
+  }
+
+  package "Domain Layer" {
+    entity User {
+      +id: UUID
+      +email: Email
+      +phone: Phone
+      +passwordHash: String
+      +fullName: String
+      +isActive: Boolean
+      +roleName: String
+      +verifyPassword(password)
+      +assignRole(roleName)
+      +revokeRole()
+      +activate()
+      +suspend()
+      +delete()
+    }
+
+    entity UserRole {
+      +role_name: String
+      +role_bitmask: Integer
+    }
+
+    entity Session {
+      +id: UUID
+      +userId: UUID
+      +tokenHash: String
+      +expiresAt: DateTime
+      +isValid(): Boolean
+      +revoke()
+    }
+
+    class Email {
+      +value: String
+      +validate()
+    }
+
+    class Phone {
+      +value: String
+      +validate()
+    }
+
+    class PasswordHash {
+      +value: String
+      +verify(plainText)
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface UserRepository {
+      +save(user)
+      +findById(id)
+      +findByEmail(email)
+      +findByPhone(phone)
+      +existsByEmail(email)
+      +existsByPhone(phone)
+    }
+
+    interface UserRoleRepository {
+      +findByRoleName(roleName)
+      +findAll()
+    }
+
+    interface SessionRepository {
+      +save(session)
+      +findById(id)
+      +findByUserId(userId)
+      +findValidByTokenHash(tokenHash)
+      +deleteExpired()
+    }
+
+    class BCryptPasswordHasher {
+      +hash(password)
+      +verify(password, hash)
+    }
+
+    class JwtTokenGenerator {
+      +generate(userId, roleName, roleBitmask)
+      +validate(token)
+    }
+  }
+}
+
+@enduml

@@ -1,0 +1,12 @@
+# Ignore node_modules
+node_modules/
+
+# Ignore build and dist folders
+build/
+dist/
+
+# Ignore shadcn components
+components/ui
+
+# Ignore other generated files
+*.d.ts

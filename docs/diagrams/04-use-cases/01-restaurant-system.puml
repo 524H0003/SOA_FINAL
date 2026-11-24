@@ -1,0 +1,149 @@
+@startuml restaurant_system_use_cases
+title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-037)
+
+left to right direction
+
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Quản lý (ACT-03)" as Manager
+actor "Nhân viên marketing (ACT-04)" as Marketing
+actor "Quản trị IT (ACT-05)" as ITAdmin
+actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
+actor "Order Service (ACT-09)" as OrderService
+actor "Payment Service (ACT-11)" as PaymentService
+actor "Message Broker (ACT-14)" as Broker
+
+rectangle "User Service" {
+  usecase "UC-001: Đăng ký tài khoản" as UC001
+  usecase "UC-002: Đăng nhập hệ thống" as UC002
+  usecase "UC-003: Đăng xuất phiên" as UC003
+  usecase "UC-004: Xem và cập nhật hồ sơ" as UC004
+  usecase "UC-005: Quản trị tài khoản người dùng" as UC005
+  usecase "UC-006: Phân quyền người dùng" as UC006
+}
+
+rectangle "Restaurant Service" {
+  usecase "UC-007: Xem thực đơn" as UC007
+  usecase "UC-008: Quản lý chi nhánh" as UC008
+  usecase "UC-009: Quản lý thực đơn" as UC009
+  usecase "UC-010: Quản lý bàn" as UC010
+  usecase "UC-011: Mở phiên phục vụ bàn" as UC011
+  usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
+}
+
+rectangle "Order Service" {
+  usecase "UC-013: Chuẩn bị đơn" as UC013
+  usecase "UC-014: Chốt báo giá" as UC014
+  usecase "UC-015: Sửa đơn chưa khóa" as UC015
+  usecase "UC-016: Hủy đơn" as UC016
+  usecase "UC-017: Theo dõi đơn" as UC017
+  usecase "UC-018: Xử lý bếp" as UC018
+}
+
+rectangle "Inventory Service" {
+  usecase "UC-019: Quản lý nguyên liệu" as UC019
+  usecase "UC-020: Quản lý kho" as UC020
+  usecase "UC-021: Thiết lập định mức" as UC021
+  usecase "UC-022: Nhận hàng và ghi nguồn nguyên liệu" as UC022
+  usecase "UC-023: Xuất và lấy nguyên liệu" as UC023
+  usecase "UC-024: Kiểm kê tồn kho" as UC024
+  usecase "UC-025: Điều chỉnh sai lệch tồn" as UC025
+  usecase "UC-026: Tra cứu tồn và cảnh báo thiếu" as UC026
+  usecase "UC-027: Giữ nguyên liệu cho checkout" as UC027
+  usecase "UC-028: Chốt hoặc giải phóng giữ nguyên liệu" as UC028
+}
+
+rectangle "Payment Service" {
+  usecase "UC-029: Thanh toán đơn hàng" as UC029
+  usecase "UC-030: Thanh toán trực tuyến" as UC030
+  usecase "UC-031: Ghi nhận thanh toán tiền mặt" as UC031
+  usecase "UC-032: Xác nhận kết quả thanh toán" as UC032
+  usecase "UC-033: Tra cứu giao dịch và biên nhận" as UC033
+}
+
+rectangle "Promotion Service" {
+  usecase "UC-034: Quản lý chiến dịch và voucher" as UC034
+  usecase "UC-035: Áp dụng mã khuyến mãi" as UC035
+  usecase "UC-036: Giữ và chốt lượt voucher" as UC036
+  usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
+}
+
+Customer --> UC001
+Customer --> UC002
+Customer --> UC003
+Customer --> UC004
+Customer --> UC007
+Customer --> UC013
+Customer --> UC014
+Customer --> UC015
+Customer --> UC016
+Customer --> UC017
+Customer --> UC029
+Customer --> UC030
+Customer --> UC033
+Customer --> UC035
+
+Staff --> UC002
+Staff --> UC003
+Staff --> UC004
+Staff --> UC007
+Staff --> UC010
+Staff --> UC011
+Staff --> UC012
+Staff --> UC013
+Staff --> UC014
+Staff --> UC015
+Staff --> UC016
+Staff --> UC017
+Staff --> UC029
+Staff --> UC030
+Staff --> UC031
+Staff --> UC032
+Staff --> UC033
+Staff --> UC035
+
+Manager --> UC002
+Manager --> UC003
+Manager --> UC004
+Manager --> UC008
+Manager --> UC009
+Manager --> UC019
+Manager --> UC020
+Manager --> UC021
+Manager --> UC022
+Manager --> UC023
+Manager --> UC024
+Manager --> UC025
+Manager --> UC026
+
+Marketing --> UC002
+Marketing --> UC003
+Marketing --> UC004
+Marketing --> UC034
+Marketing --> UC035
+Marketing --> UC037
+
+ITAdmin --> UC001
+ITAdmin --> UC002
+ITAdmin --> UC003
+ITAdmin --> UC004
+ITAdmin --> UC005
+ITAdmin --> UC006
+
+KitchenManager --> UC002
+KitchenManager --> UC003
+KitchenManager --> UC004
+KitchenManager --> UC018
+KitchenManager --> UC023
+KitchenManager --> UC028
+
+OrderService --> UC027
+OrderService --> UC028
+OrderService --> UC036
+PaymentService --> UC028
+PaymentService --> UC036
+PromotionService --> UC016
+PaymentService --> UC016
+Broker --> UC036
+
+@enduml

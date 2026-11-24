@@ -1,0 +1,25 @@
+@startuml promotion_service_use_cases
+title Use Case - Promotion Service (UC-034–UC-037)
+
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Nhân viên marketing (ACT-04)" as Marketing
+actor "Order Service (ACT-09)" as OrderService
+actor "Payment Service (ACT-11)" as PaymentService
+
+rectangle "Promotion Service" {
+  usecase "UC-034: Quản lý chiến dịch và voucher" as UC034
+  usecase "UC-035: Áp dụng mã khuyến mãi" as UC035
+  usecase "UC-036: Giữ và chốt lượt voucher" as UC036
+  usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
+}
+
+Customer --> UC035
+Staff --> UC035
+Marketing --> UC034
+Marketing --> UC037
+OrderService --> UC035
+OrderService --> UC036
+PaymentService --> UC036
+
+@enduml

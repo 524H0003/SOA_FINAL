@@ -1,0 +1,319 @@
+@startuml domain-class-diagram
+package "User Auth Service" {
+  class User {
+    +id: UUID
+    +email: String
+    +phone: String
+    +password_hash: String
+    +full_name: String
+    +is_active: Boolean
+    +role_name: String
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class UserRole {
+    +role_name: String
+    +role_bitmask: Integer
+  }
+
+  class Session {
+    +id: UUID
+    +user_id: UUID
+    +token_hash: String
+    +expires_at: DateTime
+    +created_at: DateTime
+    +revoked_at: DateTime
+  }
+
+  User "*" -- "1" UserRole : "has role"
+  User "1" -- "*" Session
+}
+
+package "Restaurant Service" {
+  class Restaurant {
+    +id: UUID
+    +name: String
+    +description: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+  
+  class Branch {
+    +id: UUID
+    +restaurant_id: UUID
+    +name: String
+    +address: String
+    +phone: String
+    +is_serving: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+  
+  class Category {
+    +id: UUID
+    +restaurant_id: UUID
+    +name: String
+    +display_order: Integer
+    +is_active: Boolean
+  }
+  
+  class MenuItem {
+    +id: UUID
+    +category_id: UUID
+    +name: String
+    +description: String
+    +price: Decimal
+    +prep_time_minutes: Integer
+    +is_available: Boolean
+    +version: Integer
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+  
+  class Table {
+    +id: UUID
+    +branch_id: UUID
+    +table_number: String
+    +capacity: Integer
+    +status: String
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+  
+  class TableSession {
+    +id: UUID
+    +table_id: UUID
+    +branch_id: UUID
+    +opened_by: UUID
+    +opened_at: DateTime
+    +closed_at: DateTime
+    +status: String
+  }
+  
+  Restaurant "1" -- "*" Branch
+  Restaurant "1" -- "*" Category
+  Category "1" -- "*" MenuItem
+  Branch "1" -- "*" Table
+  Table "1" -- "0..1" TableSession
+}
+
+package "Order Service" {
+  class Order {
+    +id: UUID
+    +user_id: UUID
+    +session_id: UUID
+    +branch_id: UUID
+    +status: String
+    +total_amount: Decimal
+    +quote_version: Integer
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class OrderItem {
+    +id: UUID
+    +order_id: UUID
+    +menu_item_id: UUID
+    +quantity: Integer
+    +unit_price: Decimal
+    +note: String
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Quote {
+    +id: UUID
+    +order_id: UUID
+    +version: Integer
+    +subtotal: Decimal
+    +discount_amount: Decimal
+    +total_amount: Decimal
+    +hold_references: JSON
+    +expires_at: DateTime
+    +status: String
+    +created_at: DateTime
+  }
+
+  Order "1" -- "0..1" Quote
+}
+
+package "Inventory Service" {
+  class Ingredient {
+    +id: UUID
+    +name: String
+    +unit: String
+    +unit_cost: Decimal
+    +supplier_ref: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+  
+  class Warehouse {
+    +id: UUID
+    +branch_id: UUID
+    +name: String
+    +location: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+  
+  class Stock {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity_on_hand: Decimal
+    +reserved_quantity: Decimal
+    +reorder_level: Decimal
+    +updated_at: DateTime
+  }
+  
+  class Recipe {
+    +id: UUID
+    +menu_item_id: UUID
+    +version: Integer
+    +effective_from: DateTime
+    +effective_to: DateTime
+    +is_active: Boolean
+  }
+  
+  class RecipeItem {
+    +id: UUID
+    +recipe_id: UUID
+    +ingredient_id: UUID
+    +quantity_per_unit: Decimal
+    +unit: String
+  }
+  
+  class StockLedger {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +change_type: String
+    +quantity_change: Decimal
+    +reference_type: String
+    +reference_id: UUID
+    +created_at: DateTime
+  }
+  
+  class StockHold {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity: Decimal
+    +hold_type: String
+    +reference_type: String
+    +reference_id: UUID
+    +status: String
+    +expires_at: DateTime
+    +created_at: DateTime
+    +consumed_at: DateTime
+    +released_at: DateTime
+  }
+  
+  Ingredient "1" -- "*" Stock
+  Warehouse "1" -- "*" Stock
+  MenuItem "1" -- "*" Recipe
+  Recipe "1" -- "*" RecipeItem
+  RecipeItem "1" -- "1" Ingredient
+  Stock "1" -- "*" StockLedger
+  Stock "1" -- "*" StockHold
+}
+
+package "Payment Service" {
+  class PaymentAttempt {
+    +id: UUID
+    +order_id: UUID
+    +quote_version: Integer
+    +amount: Decimal
+    +currency: String
+    +method: String
+    +idempotency_key: String
+    +status: String
+    +gateway_ref: String
+    +created_at: DateTime
+    +completed_at: DateTime
+  }
+  
+  class PaymentResult {
+    +id: UUID
+    +attempt_id: UUID
+    +status: String
+    +gateway_response: JSON
+    +paid_at: DateTime
+    +verified_by: String
+  }
+  
+  PaymentAttempt "1" -- "0..1" PaymentResult
+}
+
+package "Promotion Service" {
+  class Campaign {
+    +id: UUID
+    +code: String
+    +name: String
+    +discount_type: String
+    +discount_value: Decimal
+    +max_discount: Decimal
+    +min_order_amount: Decimal
+    +starts_at: DateTime
+    +ends_at: DateTime
+    +usage_limit: Integer
+    +is_active: Boolean
+    +version: Integer
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class VoucherHold {
+    +id: UUID
+    +campaign_id: UUID
+    +quote_version: Integer
+    +hold_type: String
+    +status: String
+    +expires_at: DateTime
+    +created_at: DateTime
+    +consumed_at: DateTime
+    +released_at: DateTime
+  }
+  
+  class VoucherUsage {
+    +id: UUID
+    +campaign_id: UUID
+    +customer_id: UUID
+    +order_id: UUID
+    +discount_applied: Decimal
+    +used_at: DateTime
+  }
+  
+  Campaign "1" -- "*" VoucherHold
+  Campaign "1" -- "*" VoucherUsage
+}
+
+package "Email Service" {
+  class EmailQueue {
+    +id: UUID
+    +to_email: String
+    +subject: String
+    +body_text: String
+    +body_html: String
+    +status: String
+    +retry_count: Integer
+    +created_at: DateTime
+    +sent_at: DateTime
+  }
+  
+  class EmailTemplate {
+    +id: UUID
+    +name: String
+    +subject_template: String
+    +body_text_template: String
+    +body_html_template: String
+    +variables: JSON
+  }
+}
+
+@enduml

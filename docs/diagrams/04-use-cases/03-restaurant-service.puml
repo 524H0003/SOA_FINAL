@@ -1,0 +1,26 @@
+@startuml restaurant_service_use_cases
+title Use Case - Restaurant Service (UC-007–UC-012)
+
+actor "Khách hàng (ACT-01)" as Customer
+actor "Thu ngân (ACT-02)" as Staff
+actor "Quản lý (ACT-03)" as Manager
+actor "Order Service (ACT-09)" as OrderService
+
+rectangle "Restaurant Service" {
+  usecase "UC-007: Xem thực đơn" as UC007
+  usecase "UC-008: Quản lý chi nhánh" as UC008
+  usecase "UC-009: Quản lý thực đơn" as UC009
+  usecase "UC-010: Quản lý bàn" as UC010
+  usecase "UC-011: Mở phiên phục vụ bàn" as UC011
+  usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
+}
+
+Customer --> UC007
+Staff --> UC007
+Staff --> UC010
+Staff --> UC011
+Staff --> UC012
+Manager --> UC008
+Manager --> UC009
+
+@enduml

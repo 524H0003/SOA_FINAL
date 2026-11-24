@@ -1,0 +1,9 @@
+{
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/.venv*": true,
+        "**/*_cache": true,
+        "docs/diagrams/**/*.png": true,
+        "docs/public": true
+    }
+}

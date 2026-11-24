@@ -1,0 +1,76 @@
+@startuml uc-020-manage-warehouses
+
+title UC-020: Quản lý kho lưu trữ - Sequence Diagram
+
+actor "Quản lý" as WarehouseManager
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Warehouse Repository" as WarehouseRepo
+participant "Stock Repository" as StockRepo
+participant "Restaurant Service" as RestaurantService
+
+group Tạo kho
+  WarehouseManager -> Gateway: POST /api/v1/warehouses\nCookie: session=<manager_session>\n{name, location, branch_id}
+  Gateway -> InventoryService: createWarehouse(cmd)
+  activate InventoryService
+  InventoryService -> RestaurantService: validateBranch(branchId)
+  RestaurantService --> InventoryService: branchValid
+  alt Branch invalid
+    InventoryService --> Gateway: 400 Bad Request\n"Chi nhánh không hợp lệ"
+    Gateway --> WarehouseManager: 400 Bad Request
+  else Branch valid
+    InventoryService -> WarehouseRepo: save(new Warehouse)
+    WarehouseRepo --> InventoryService: warehouseId
+    InventoryService --> Gateway: 201 Created\n{warehouse}
+    Gateway --> WarehouseManager: 201 Created
+  end
+  deactivate InventoryService
+end
+
+group Cập nhật kho
+  WarehouseManager -> Gateway: PATCH /api/v1/warehouses/{warehouseId}\nCookie: session=<manager_session>\n{name, location, is_active}
+  Gateway -> InventoryService: updateWarehouse(warehouseId, cmd)
+  activate InventoryService
+  InventoryService -> WarehouseRepo: findById(warehouseId)
+  alt Not found
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> WarehouseManager: 404 Not Found
+  else Found
+    alt Deactivate with stock
+      InventoryService -> StockRepo: findByWarehouseId(warehouseId)
+      StockRepo --> InventoryService: stockItems
+      alt Has stock on hand
+        InventoryService --> Gateway: 409 Conflict\n"Kho còn tồn kho, không thể ngừng dùng"
+        Gateway --> WarehouseManager: 409 Conflict
+      else No stock
+        InventoryService -> WarehouseRepo: save(warehouse)
+        InventoryService --> Gateway: 200 OK\n{updatedWarehouse}
+        Gateway --> WarehouseManager: 200 OK
+      end
+    else Other updates
+      InventoryService -> WarehouseRepo: save(warehouse)
+      InventoryService --> Gateway: 200 OK\n{updatedWarehouse}
+      Gateway --> WarehouseManager: 200 OK
+    end
+  end
+  deactivate InventoryService
+end
+
+group Xem kho
+  WarehouseManager -> Gateway: GET /api/v1/warehouses/{warehouseId}
+  Gateway -> InventoryService: getWarehouse(warehouseId)
+  activate InventoryService
+  InventoryService -> WarehouseRepo: findById(warehouseId)
+  alt Not found
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> WarehouseManager: 404 Not Found
+  else Found
+    InventoryService -> StockRepo: findByWarehouseId(warehouseId)
+    StockRepo --> InventoryService: stockItems
+    InventoryService --> Gateway: 200 OK\n{warehouse, stockItems}
+    Gateway --> WarehouseManager: 200 OK
+  end
+  deactivate InventoryService
+end
+
+@enduml

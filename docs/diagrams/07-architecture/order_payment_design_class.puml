@@ -1,0 +1,127 @@
+@startuml order_payment_design_class
+title Order & Payment Design Class Diagram
+
+package "Order Service" {
+  class Order {
+    +UUID id
+    +UUID table_session_id
+    +UUID quote_id
+    +OrderStatus status
+    +LocalDateTime created_at
+    +LocalDateTime updated_at
+    +confirm()
+    +cancel()
+  }
+
+  class OrderItem {
+    +UUID id
+    +UUID order_id
+    +UUID menu_item_id
+    +int quantity
+    +Money unit_price
+    +Money line_total
+  }
+
+  class Quote {
+    +UUID id
+    +UUID order_id
+    +int version
+    +QuoteStatus status
+    +Money subtotal
+    +Money discount
+    +Money tax
+    +Money total
+    +LocalDateTime locked_at
+    +LocalDateTime expires_at
+    +lock()
+    +invalidate()
+  }
+
+  class TableSession {
+    +UUID id
+    +UUID branch_id
+    +UUID table_id
+    +SessionStatus status
+    +LocalDateTime opened_at
+    +LocalDateTime closed_at
+  }
+
+  Order "1" *-- "0..*" OrderItem
+  Order "1" --> "1" Quote
+  Order "1" --> "1" TableSession
+}
+
+package "Payment Service" {
+  class PaymentAttempt {
+    +UUID id
+    +UUID quote_id
+    +UUID idempotency_key
+    +PaymentMethod method
+    +Money amount
+    +PaymentStatus status
+    +String gateway_ref
+    +LocalDateTime created_at
+    +LocalDateTime paid_at
+    +initiate()
+    +verify()
+    +reconcile()
+  }
+
+  class PaymentTransaction {
+    +UUID id
+    +UUID attempt_id
+    +TransactionType type
+    +Money amount
+    +String gateway_response
+    +LocalDateTime created_at
+  }
+
+  class Receipt {
+    +UUID id
+    +UUID attempt_id
+    +String receipt_number
+    +String content
+    +LocalDateTime issued_at
+    +generate()
+  }
+
+  PaymentAttempt "1" *-- "0..*" PaymentTransaction
+  PaymentAttempt "1" --> "0..1" Receipt
+}
+
+package "Inventory Service" {
+  class StockHold {
+    +UUID id
+    +UUID quote_id
+    +UUID ingredient_id
+    +int quantity
+    +HoldStatus status
+    +LocalDateTime expires_at
+    +reserve()
+    +protect()
+    +consume()
+    +release()
+  }
+}
+
+package "Promotion Service" {
+  class VoucherHold {
+    +UUID id
+    +UUID quote_id
+    +UUID voucher_id
+    +int quantity
+    +HoldStatus status
+    +LocalDateTime expires_at
+    +hold()
+    +protect()
+    +consume()
+    +release()
+  }
+}
+
+' Cross-service relationships (via events, not direct references)
+Order ..> PaymentAttempt : quote_id (via UC-029)
+PaymentAttempt ..> StockHold : quote_id (via events)
+PaymentAttempt ..> VoucherHold : quote_id (via events)
+
+@enduml

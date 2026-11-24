@@ -1,0 +1,58 @@
+@startuml user-service-erd
+
+title ERD - User Auth Service Database
+
+entity "user_role" as user_role {
+  * role_name : VARCHAR(50) <<PK>>
+  --
+  role_bitmask : INTEGER
+}
+
+entity "users" as users {
+  * id : UUID <<PK>>
+  --
+  email : VARCHAR(255) <<UK>>
+  phone : VARCHAR(20) <<UK>>
+  password_hash : VARCHAR(255)
+  full_name : VARCHAR(255)
+  is_active : BOOLEAN
+  is_deleted : BOOLEAN
+  role_name : VARCHAR(50) <<FK>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "sessions" as sessions {
+  * id : UUID <<PK>>
+  --
+  user_id : UUID <<FK>>
+  session_hash : VARCHAR(255)
+  expires_at : TIMESTAMP
+  last_seen_at : TIMESTAMP
+  created_at : TIMESTAMP
+  revoked_at : TIMESTAMP
+}
+
+entity "event_outbox" as event_outbox {
+  * id : UUID <<PK>>
+  --
+  event_id : UUID <<UK>>
+  aggregate_type : VARCHAR(50)
+  aggregate_id : UUID
+  event_type : VARCHAR(100)
+  payload : JSON
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed_events {
+  * event_id : UUID <<PK>>
+  --
+  consumer_name : VARCHAR(100)
+  processed_at : TIMESTAMP
+}
+
+user_role ||--o{ users : "defines"
+users ||--o{ sessions : "owns"
+
+@enduml

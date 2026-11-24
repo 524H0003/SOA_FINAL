@@ -1,0 +1,71 @@
+@startuml uc-032-payment-reconciliation
+
+title UC-032: Xác nhận kết quả thanh toán - nhánh đối soát kết quả trễ/mâu thuẫn
+
+actor "Kế toán / Quản lý" as Accountant
+participant "API Gateway" as Gateway
+participant "Payment Service" as PaymentService
+participant "PaymentAttempt Repository" as AttemptRepo
+participant "PaymentResult Repository" as ResultRepo
+participant "Payment Gateway" as PaymentGateway
+participant "Email Service" as EmailService
+participant "Scheduler" as Scheduler
+
+group Đối soát thủ công
+  Accountant -> Gateway: GET /api/v1/payments/transactions\nCookie: session=<accountant_session>\n{from_date, to_date, provider: SEPAY|ALL}
+  Gateway -> PaymentService: reconcilePayments(cmd)
+  activate PaymentService
+  PaymentService -> AttemptRepo: findByDateRangeAndProvider(fromDate, toDate, provider)
+  AttemptRepo --> PaymentService: attempts
+  PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
+  ResultRepo --> PaymentService: results
+  
+  loop For each gateway
+    PaymentService -> PaymentGateway: fetchTransactions(gateway, fromDate, toDate)
+    PaymentGateway --> PaymentService: gatewayTransactions
+    PaymentService -> PaymentService: matchTransactions(attempts, gatewayTransactions)
+    alt Mismatches found
+      PaymentService -> PaymentService: recordDiscrepancies(mismatches)
+      PaymentService -> EmailService: sendTemplatedEmail(RECONCILIATION_DISCREPANCY, mismatches)
+      EmailService --> PaymentService: queued
+    end
+  end
+  
+  PaymentService --> Gateway: 200 OK\n{matched, discrepancies, summary}
+  Gateway --> Accountant: 200 OK
+  deactivate PaymentService
+end
+
+group Đối soát tự động (Scheduler)
+  Scheduler -> PaymentService: autoReconcile()
+  activate PaymentService
+  PaymentService -> PaymentService: getLastReconcileDate()
+  PaymentService -> AttemptRepo: findSince(lastReconcileDate)
+  AttemptRepo --> PaymentService: recentAttempts
+  
+  loop For each gateway
+    PaymentService -> PaymentGateway: fetchTransactions(gateway, lastReconcileDate, now)
+    PaymentGateway --> PaymentService: gatewayTransactions
+    PaymentService -> PaymentService: matchTransactions(recentAttempts, gatewayTransactions)
+    alt Mismatches found
+      PaymentService -> PaymentService: recordDiscrepancies(mismatches)
+      PaymentService -> EmailService: sendTemplatedEmail(RECONCILIATION_DISCREPANCY, mismatches)
+      EmailService --> PaymentService: queued
+    end
+  end
+  
+  PaymentService -> PaymentService: updateLastReconcileDate(now)
+  deactivate PaymentService
+end
+
+group Xem lịch sử đối soát
+  Accountant -> Gateway: GET /api/v1/payments/reconciliation-history?from={date}&to={date}
+  Gateway -> PaymentService: getReconciliationHistory(filters)
+  activate PaymentService
+  PaymentService -> PaymentService: queryReconciliationLog(filters)
+  PaymentService --> Gateway: 200 OK\n{reconciliations}
+  Gateway --> Accountant: 200 OK
+  deactivate PaymentService
+end
+
+@enduml

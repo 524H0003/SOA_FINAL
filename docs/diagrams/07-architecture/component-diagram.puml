@@ -1,0 +1,94 @@
+@startuml component-diagram
+
+title Component Diagram - Microservices Architecture
+
+package "Client Layer" {
+  [Web App] as WebApp
+  [Admin Portal] as AdminPortal
+}
+
+package "Edge Layer" {
+  [Nginx / Reverse Proxy] as Nginx
+  [Public Tunnel\n(ngrok)] as Tunnel
+}
+
+package "Core Services" {
+  [User Auth Service] as UserAuth
+  [Restaurant Service] as Restaurant
+  [Order Service] as Order
+  [Inventory Service] as Inventory
+  [Payment Service] as Payment
+  [Promotion Service] as Promotion
+}
+
+package "Support Services" {
+  [Email Service] as Email
+  [Gmail SMTP] as GmailSMTP
+}
+
+package "Data Layer" {
+  database "User Auth DB" as UserAuthDB
+  database "Restaurant DB" as RestaurantDB
+  database "Order DB" as OrderDB
+  database "Inventory DB" as InventoryDB
+  database "Payment DB" as PaymentDB
+  database "Promotion DB" as PromotionDB
+  database "Email DB" as EmailDB
+}
+
+package "Infrastructure" {
+  [RabbitMQ] as Broker
+  [Prometheus] as Prometheus
+  [Grafana] as Grafana
+  [sepay.vn (default demo)] as Sepay
+  [Other Payment Providers (extended)] as OtherProviders
+}
+
+WebApp --> Tunnel : HTTPS
+AdminPortal --> Tunnel : HTTPS
+Tunnel --> Nginx : HTTPS
+
+Nginx --> UserAuth : REST
+Nginx --> Restaurant : REST
+Nginx --> Order : REST
+Nginx --> Inventory : REST
+Nginx --> Payment : REST
+Nginx --> Promotion : REST
+
+UserAuth --> UserAuthDB : SQL
+Restaurant --> RestaurantDB : SQL
+Order --> OrderDB : SQL
+Inventory --> InventoryDB : SQL
+Payment --> PaymentDB : SQL
+Promotion --> PromotionDB : SQL
+Email --> EmailDB : SQL
+
+Order --> UserAuth : Validate session/permission
+Order --> Restaurant : Validate menu/price/session
+Order --> Inventory : Hold/release ingredients
+Order --> Promotion : Apply/reserve vouchers
+Order --> Payment : Initiate payment
+Order --> Email : Request transactional email
+Payment --> Sepay : Create/query payment (default)
+Payment --> OtherProviders : Create/query payment (extended)
+Sepay --> Payment : Signed webhook
+OtherProviders --> Payment : Signed webhook (extended)
+Email --> GmailSMTP : Send mail
+
+Payment --> Broker : Payment result events
+Inventory --> Broker : Stock events
+Promotion --> Broker : Voucher events
+Order --> Broker : Order events
+Broker --> Email : Email events
+
+Prometheus --> UserAuth : scrape /metrics
+Prometheus --> Restaurant : scrape /metrics
+Prometheus --> Order : scrape /metrics
+Prometheus --> Inventory : scrape /metrics
+Prometheus --> Payment : scrape /metrics
+Prometheus --> Promotion : scrape /metrics
+Prometheus --> Email : scrape /metrics
+Prometheus --> Broker : scrape /metrics
+Grafana --> Prometheus : PromQL
+
+@enduml

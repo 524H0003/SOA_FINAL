@@ -1,0 +1,83 @@
+@startuml deployment-diagram
+
+title Deployment Topology - Proposed
+
+node "Internet" as Internet
+
+node "Public Access" {
+  [ngrok] as Tunnel
+}
+
+node "Edge" {
+  [Nginx Reverse Proxy] as Nginx
+}
+
+node "Application Services" {
+  [User Auth Service] as UserAuth
+  [Restaurant Service] as Restaurant
+  [Order Service] as Order
+  [Inventory Service] as Inventory
+  [Payment Service] as Payment
+  [Promotion Service] as Promotion
+  [Email Service] as Email
+}
+
+node "Databases" {
+  database "User Auth DB" as UserAuthDB
+  database "Restaurant DB" as RestaurantDB
+  database "Order DB" as OrderDB
+  database "Inventory DB" as InventoryDB
+  database "Payment DB" as PaymentDB
+  database "Promotion DB" as PromotionDB
+  database "Email DB" as EmailDB
+}
+
+node "Infrastructure" {
+  [RabbitMQ] as Broker
+  [Prometheus] as Prometheus
+  [Grafana] as Grafana
+}
+
+node "External Payment Providers" {
+  [sepay.vn (default demo)] as Sepay
+  [Other providers (extended)] as OtherProviders
+}
+
+Internet --> Tunnel : HTTPS
+Tunnel --> Nginx : HTTPS
+
+Nginx --> UserAuth : REST
+Nginx --> Restaurant : REST
+Nginx --> Order : REST
+Nginx --> Inventory : REST
+Nginx --> Payment : REST
+Nginx --> Promotion : REST
+
+UserAuth --> UserAuthDB : SQL
+Restaurant --> RestaurantDB : SQL
+Order --> OrderDB : SQL
+Inventory --> InventoryDB : SQL
+Payment --> PaymentDB : SQL
+Promotion --> PromotionDB : SQL
+Email --> EmailDB : SQL
+
+Payment --> Sepay : HTTPS + webhook (default)
+Payment --> OtherProviders : HTTPS + webhook (extended)
+
+Order --> Broker : Order events
+Inventory --> Broker : Stock events
+Payment --> Broker : Payment events
+Promotion --> Broker : Voucher events
+Broker --> Email : Email events
+
+Prometheus --> UserAuth : scrape /metrics
+Prometheus --> Restaurant : scrape /metrics
+Prometheus --> Order : scrape /metrics
+Prometheus --> Inventory : scrape /metrics
+Prometheus --> Payment : scrape /metrics
+Prometheus --> Promotion : scrape /metrics
+Prometheus --> Email : scrape /metrics
+Prometheus --> Broker : scrape /metrics
+Grafana --> Prometheus : PromQL
+
+@enduml

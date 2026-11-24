@@ -1,0 +1,122 @@
+@startuml order-service-layered
+
+title Layered Class Diagram - Order Service Internal Structure
+
+package "Order Service" {
+  package "API Layer" {
+    interface OrderController {
+      +prepareOrder(sessionId, PrepareOrderRequest)
+      +addItem(orderId, AddItemRequest)
+      +updateItem(orderId, itemId, UpdateItemRequest)
+      +removeItem(orderId, itemId)
+      +finalizeQuote(orderId)
+      +getOrder(orderId)
+      +updateOrder(orderId, UpdateOrderRequest)
+      +cancelOrder(orderId)
+      +getOrderHistory(userId)
+    }
+  }
+
+  package "Application Layer" {
+    class OrderSessionService {
+      +getOrCreateOrder(userId, sessionId, branchId)
+      +addItem(orderId, menuItemId, quantity)
+      +updateItem(orderId, itemId, quantity)
+      +removeItem(orderId, itemId)
+      +finalizeQuote(orderId, cmd)
+    }
+
+    class OrderService {
+      +createOrder(sessionId, cmd)
+      +updateOrder(orderId, cmd)
+      +cancelOrder(orderId)
+      +getOrder(orderId)
+      +listOrders(userId)
+    }
+
+    class QuoteService {
+      +generateQuote(orderId)
+      +recalculateQuote(quoteId, changes)
+      +acceptQuote(quoteId)
+      +expireQuote(quoteId)
+    }
+  }
+
+  package "Domain Layer" {
+    entity Order {
+      +id: UUID
+      +userId: UUID
+      +sessionId: UUID
+      +branchId: UUID
+      +status: OrderStatus
+      +totalAmount: Money
+      +quoteVersion: Integer
+      +items: List<OrderItem>
+      +canEdit(): Boolean
+      +lockForPayment()
+    }
+
+    entity OrderItem {
+      +id: UUID
+      +orderId: UUID
+      +menuItemId: UUID
+      +quantity: Integer
+      +unitPrice: Money
+      +note: String
+    }
+
+    entity Quote {
+      +id: UUID
+      +orderId: UUID
+      +version: Integer
+      +subtotal: Money
+      +discountAmount: Money
+      +totalAmount: Money
+      +holdReferences: HoldReferences
+      +expiresAt: DateTime
+      +status: QuoteStatus
+      +isExpired(): Boolean
+    }
+
+    class HoldReferences {
+      +stockHoldIds: List<UUID>
+      +voucherHoldIds: List<UUID>
+    }
+  }
+
+  package "Infrastructure Layer" {
+    interface OrderRepository {
+      +save()
+      +findById()
+      +findByUserId()
+      +findBySessionId()
+    }
+    interface QuoteRepository {
+      +save()
+      +findById()
+      +findByOrderId()
+    }
+    class RestaurantClient {
+      +getMenuItem()
+      +validateBranch()
+      +validateSession()
+    }
+    class InventoryClient {
+      +holdIngredients()
+      +releaseHolds()
+    }
+    class PromotionClient {
+      +applyVoucher()
+      +reserveVoucher()
+      +releaseVoucher()
+    }
+    class PaymentClient {
+      +initiatePayment()
+    }
+    class EmailClient {
+      +sendOrderConfirmation()
+    }
+  }
+}
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml choreography-flow
+title Choreography - Snapshot, Reserve, Protect, Consume, Reconcile
+
+participant "Order Service" as Order
+participant "Inventory Service" as Inventory
+participant "Promotion Service" as Promo
+participant "Payment Service" as Payment
+participant "Message Broker" as Broker
+
+== 1. Chốt snapshot và giữ chỗ ==
+Order -> Order : Chốt snapshot món/giá/phiên bản quote
+Order -> Inventory : Yêu cầu giữ nguyên liệu theo BOM
+Inventory --> Order : Hold xác nhận + hạn giữ
+Order -> Promo : Yêu cầu giữ lượt voucher tùy chọn
+Promo --> Order : Voucher hold xác nhận + hạn giữ
+Order -> Order : Lưu quote có phiên bản, chưa thu tiền
+
+== 2. Khóa attempt và bảo vệ hold ==
+Order -> Payment : Cung cấp snapshot/quote đã khóa
+Payment -> Payment : Ghi attempt có idempotency key
+Payment -> Inventory : Bảo vệ hold (PAYMENT_PENDING)
+Payment -> Promo : Bảo vệ voucher hold (PAYMENT_PENDING)
+Inventory --> Payment : Hold được bảo vệ
+Promo --> Payment : Voucher hold được bảo vệ
+
+== 3. Kết quả tiền rõ ==
+Payment -> Broker : PaymentSucceeded / PaymentFailed (event_id)
+Broker -> Inventory : PaymentSucceeded / PaymentFailed
+Broker -> Promo : PaymentSucceeded / PaymentFailed
+Broker -> Order : PaymentSucceeded / PaymentFailed
+Inventory -> Inventory : Consume reserved hold hoặc release hold chưa consume
+Promo -> Promo : Consume voucher hold hoặc release hold chưa consume
+Inventory -> Broker : StockConsumed / StockHoldReleased (event_id)
+Broker -> Order : StockConsumed / StockHoldReleased
+Order -> Order : CONFIRMED chỉ khi payment success + StockConsumed
+Order -> Broker : OrderConfirmed (event_id)
+
+== 4. Kết quả tiền chưa rõ ==
+Payment -> Payment : Giữ PAYMENT_PENDING, không suy đoán thất bại
+Payment -> Broker : PaymentReconciliationRequired (event_id)
+Broker -> Order : PaymentReconciliationRequired
+Order -> Order : Giữ trạng thái chờ đối soát
+Inventory -> Inventory : Tiếp tục bảo vệ hold
+Promo -> Promo : Tiếp tục bảo vệ voucher hold
+
+== 5. Chốt sổ vật lý cuối ngày ==
+actor "Quản lý (ACT-03)" as Manager
+Manager -> Inventory : Yêu cầu đối soát cuối ngày (UC-024)
+Inventory -> Inventory : Đối soát consumed/reserved, ghi chênh lệch
+Inventory -> Broker : StockReconciled (event_id)
+Broker -> Order : StockReconciled
+Order -> Order : Lưu truy vết chốt sổ; không trừ tồn vật lý trong checkout
+@enduml

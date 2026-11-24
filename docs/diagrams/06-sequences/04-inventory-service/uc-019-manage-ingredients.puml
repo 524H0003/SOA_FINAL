@@ -1,0 +1,92 @@
+@startuml uc-019-manage-ingredients
+
+title UC-019: Quản lý danh mục nguyên liệu - Sequence Diagram
+
+actor "Quản lý" as WarehouseManager
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Ingredient Repository" as IngredientRepo
+participant "Email Service" as EmailService
+
+group Tạo nguyên liệu
+  WarehouseManager -> Gateway: POST /api/v1/ingredients\nCookie: session=<manager_session>\n{name, unit, unit_cost, supplier_ref}
+  Gateway -> InventoryService: createIngredient(cmd)
+  activate InventoryService
+  InventoryService -> IngredientRepo: findByName(name)
+  alt Name exists
+    InventoryService --> Gateway: 409 Conflict\n"Nguyên liệu đã tồn tại"
+    Gateway --> WarehouseManager: 409 Conflict
+  else Name available
+    InventoryService -> IngredientRepo: save(new Ingredient)
+    IngredientRepo --> InventoryService: ingredientId
+    InventoryService --> Gateway: 201 Created\n{ingredient}
+    Gateway --> WarehouseManager: 201 Created
+  end
+  deactivate InventoryService
+end
+
+group Xem/Sửa nguyên liệu
+  WarehouseManager -> Gateway: GET /api/v1/ingredients/{ingredientId}
+  Gateway -> InventoryService: getIngredient(ingredientId)
+  activate InventoryService
+  InventoryService -> IngredientRepo: findById(ingredientId)
+  alt Not found
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> WarehouseManager: 404 Not Found
+  else Found
+    InventoryService --> Gateway: 200 OK\n{ingredient}
+    Gateway --> WarehouseManager: 200 OK
+  end
+  deactivate InventoryService
+  
+  WarehouseManager -> Gateway: PATCH /api/v1/ingredients/{ingredientId}\nCookie: session=<manager_session>\n{unit_cost, supplier_ref, is_active}
+  Gateway -> InventoryService: updateIngredient(ingredientId, cmd)
+  activate InventoryService
+  InventoryService -> IngredientRepo: findById(ingredientId)
+  alt Not found
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> WarehouseManager: 404 Not Found
+  else Found
+    alt Deactivate with active recipes
+      InventoryService -> InventoryService: checkRecipeDependencies(ingredientId)
+      alt Has active recipes
+        InventoryService --> Gateway: 409 Conflict\n"Đang được dùng trong công thức"
+        Gateway --> WarehouseManager: 409 Conflict
+      else No dependencies
+        InventoryService -> IngredientRepo: save(ingredient)
+        InventoryService --> Gateway: 200 OK\n{updatedIngredient}
+        Gateway --> WarehouseManager: 200 OK
+      end
+    else Other updates
+      InventoryService -> IngredientRepo: save(ingredient)
+      InventoryService --> Gateway: 200 OK\n{updatedIngredient}
+      Gateway --> WarehouseManager: 200 OK
+    end
+  end
+  deactivate InventoryService
+end
+
+group Xóa/Ngừng dùng
+  WarehouseManager -> Gateway: DELETE /api/v1/ingredients/{ingredientId}\nCookie: session=<manager_session>
+  Gateway -> InventoryService: deleteIngredient(ingredientId)
+  activate InventoryService
+  InventoryService -> IngredientRepo: findById(ingredientId)
+  alt Not found
+    InventoryService --> Gateway: 404 Not Found
+    Gateway --> WarehouseManager: 404 Not Found
+  else Found
+    InventoryService -> InventoryService: checkDependencies(ingredientId)
+    alt Has stock/recipe/ledger references
+      InventoryService -> IngredientRepo: softDelete(ingredientId)
+      InventoryService --> Gateway: 200 OK\n"Đã ngừng sử dụng (giữ lịch sử)"
+      Gateway --> WarehouseManager: 200 OK
+    else No references
+      InventoryService -> IngredientRepo: hardDelete(ingredientId)
+      InventoryService --> Gateway: 200 OK\n"Đã xóa vĩnh viễn"
+      Gateway --> WarehouseManager: 200 OK
+    end
+  end
+  deactivate InventoryService
+end
+
+@enduml

@@ -1,0 +1,89 @@
+@startuml inventory-service-domain
+
+title Domain Class Diagram - Inventory Service
+
+package "Inventory Service" {
+  class Ingredient {
+    +id: UUID
+    +name: String
+    +unit: String
+    +unit_cost: Decimal
+    +supplier_ref: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Warehouse {
+    +id: UUID
+    +branch_id: UUID
+    +name: String
+    +location: String
+    +is_active: Boolean
+    +created_at: DateTime
+    +updated_at: DateTime
+  }
+
+  class Stock {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity_on_hand: Decimal
+    +reserved_quantity: Decimal
+    +reorder_level: Decimal
+    +updated_at: DateTime
+  }
+
+  class Recipe {
+    +id: UUID
+    +menu_item_id: UUID
+    +version: Integer
+    +effective_from: DateTime
+    +effective_to: DateTime
+    +is_active: Boolean
+  }
+
+  class RecipeItem {
+    +id: UUID
+    +recipe_id: UUID
+    +ingredient_id: UUID
+    +quantity_per_unit: Decimal
+    +unit: String
+  }
+
+  class StockLedger {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +change_type: String
+    +quantity_change: Decimal
+    +reference_type: String
+    +reference_id: UUID
+    +created_at: DateTime
+  }
+
+  class StockHold {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity: Decimal
+    +hold_type: String
+    +reference_type: String
+    +reference_id: UUID
+    +status: String
+    +expires_at: DateTime
+    +created_at: DateTime
+    +consumed_at: DateTime
+    +released_at: DateTime
+  }
+
+  Ingredient "1" -- "*" Stock
+  Warehouse "1" -- "*" Stock
+  MenuItem "1" -- "*" Recipe
+  Recipe "1" -- "*" RecipeItem
+  RecipeItem "1" -- "1" Ingredient
+  Stock "1" -- "*" StockLedger
+  Stock "1" -- "*" StockHold
+}
+
+@enduml
