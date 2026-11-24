@@ -382,7 +382,7 @@ function TablesPage(): React.JSX.Element {
                 <InlineRow gap="xs">
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     onClick={() => {
                       setEditingAreaTarget(null);
                       setNewAreaInput("");
@@ -743,6 +743,7 @@ function TablesPage(): React.JSX.Element {
           <CenteredFormDialog
             open={areaModalOpen}
             onOpenChange={setAreaModalOpen}
+            size="lg"
             title="Quản lý khu vực bàn"
             description="Thiết lập danh sách tầng / phòng VIP theo mặt bằng nhà hàng."
             footer={
@@ -750,7 +751,7 @@ function TablesPage(): React.JSX.Element {
             }
           >
             <Stack gap="md">
-              <InlineRow gap="xs">
+              <div className="flex items-center gap-2">
                 <Input
                   value={newAreaInput}
                   onChange={(e) => setNewAreaInput(e.target.value)}
@@ -761,12 +762,13 @@ function TablesPage(): React.JSX.Element {
                     }
                   }}
                   placeholder="Nhập tên khu vực mới (VD: Sân thượng)..."
+                  className="flex-1 min-w-0"
                 />
-                <Button onClick={handleAddArea}>
+                <Button className="shrink-0" onClick={handleAddArea}>
                   <Plus />
                   Thêm
                 </Button>
-              </InlineRow>
+              </div>
 
               <Stack gap="xs">
                 {areas.map((areaName) => {
@@ -777,18 +779,20 @@ function TablesPage(): React.JSX.Element {
                   return (
                     <SurfaceBox key={areaName}>
                       {isEditingThis ? (
-                        <InlineRow gap="xs">
+                        <div className="flex items-center gap-2">
                           <Input
                             value={renameAreaInput}
                             onChange={(e) => setRenameAreaInput(e.target.value)}
+                            className="flex-1 min-w-0"
                           />
                           <Button
                             size="sm"
+                            className="shrink-0"
                             onClick={() => handleRenameAreaSave(areaName)}
                           >
                             Lưu
                           </Button>
-                        </InlineRow>
+                        </div>
                       ) : (
                         <InlineRow justify="between">
                           <InlineRow gap="xs">

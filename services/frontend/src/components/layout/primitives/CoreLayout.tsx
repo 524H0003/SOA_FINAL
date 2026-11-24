@@ -283,7 +283,7 @@ export function SearchField({
           ) : null}
         </InputGroup>
       </div>
-      <Button type="submit" size="sm">
+      <Button type="submit" size="sm" variant="secondary">
         Tìm kiếm
       </Button>
     </form>
