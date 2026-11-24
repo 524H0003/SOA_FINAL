@@ -18,15 +18,15 @@ Mức ưu tiên chỉ là giá trị lập kế hoạch. Quyết định thiết
 | Use Case Name | Thanh toán đơn hàng |
 | Version / Status | v1.0 — Baseline thiết kế |
 | Priority | Cao |
-| Primary Actor | ACT-01 hoặc ACT-02 |
-| Secondary Actors | ACT-09, ACT-10, ACT-12 |
-| Brief Description | Cho phép khách hàng hoặc thu ngân thanh toán đơn theo báo giá tin cậy đã khóa, sau khi xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có; tạo lần thử thanh toán không trùng và theo dõi kết quả thu tiền. |
+| Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Thu ngân) |
+| Secondary Actors | ACT-09 (Order Service), ACT-10 (Inventory Service), ACT-12 (Promotion Service) |
+| Brief Description | Cho phép khách/thu ngân thanh toán đơn theo báo giá đã khóa, sau khi xác minh/bảo vệ hold nguyên liệu và lượt voucher; tạo payment attempt không trùng, theo dõi kết quả thu tiền. |
 | Trigger | Khách/thu ngân chọn thanh toán đơn. |
-| Preconditions | Có đơn thuộc phạm vi tác nhân; chưa thanh toán thành công; lấy quote hiện hành từ Order. |
-| Postconditions (Success) | Thành công khởi tạo: một payment attempt liên kết quote đã khóa và hold đã xác nhận, được bảo vệ; có kết quả cuối hoặc trạng thái chờ. Không tự xác nhận đơn chỉ vì tạo payment; cần thanh toán thành công và Inventory xác nhận consume. |
-| Basic Flow | 1. Khách / Thu ngân chọn đơn và phương thức thanh toán.<br>2. Payment và Order kiểm tra quyền, trạng thái đơn; lấy snapshot giá và phiên bản từ Order, không tin amount do trình duyệt tự quyết.<br>3. Khách / Thu ngân xác nhận ưu đãi tùy chọn tại điểm mở rộng trước khóa báo giá.<br>4. Order và các service chốt quote, xác nhận giữ nguyên liệu và lượt voucher nếu có; khóa quote tại UC-029 và bảo vệ các hold trước khi bắt đầu thu tiền. Khóa trước khi gửi cổng.<br>5. Payment ghi attempt với idempotency key, số tiền/tiền tệ tin cậy và quote_version đã khóa.<br>6. Khách / Thu ngân và Payment thực hiện phương thức chuyên biệt UC-030 hoặc UC-031; hiển thị kết quả hoặc trạng thái chờ UC-032. |
-| Alternative Flows | 3a: — Điều kiện:** Không dùng ưu đãi hoặc bỏ mã không hợp lệ. Xử lý: Tiếp tục quote không giảm giá sau khi người dùng xác nhận. 5b: — Điều kiện:** Retry cùng key và payload. Xử lý: Trả attempt cũ, không tạo yêu cầu thu trùng. |
-| Exception Flows | 2a–4 — Ngoại lệ:** Quote đổi, hold hết hạn hoặc không đủ nguyên liệu. Phản hồi: Không thu tiền; yêu cầu checkout/xác nhận lại, xử lý hold cũ an toàn. 5b–6 — Ngoại lệ:** Đã gửi yêu cầu thu nhưng không rõ kết quả. Phản hồi: Giữ pending và hold nguyên liệu/voucher; đối soát, không coi timeout là thất bại và không tự giải phóng hold. |
+| Preconditions | Có đơn thuộc phạm vi; chưa thanh toán thành công; lấy quote hiện hành từ Order. |
+| Postconditions (Success) | Khởi tạo thành công: 1 payment attempt liên kết quote khóa, hold xác nhận, được bảo vệ; có kết quả cuối/chờ. Không tự xác nhận đơn chỉ vì tạo payment; cần thành công và Inventory consume. |
+| Basic Flow | 1. Khách/Thu ngân chọn đơn, phương thức.<br>2. Payment/Order kiểm tra quyền, trạng thái; lấy snapshot giá, phiên bản từ Order, không tin amount trình duyệt.<br>3. Khách/Thu ngân xác nhận ưu đãi tùy chọn trước khóa báo giá.<br>4. Order/service chốt quote, xác nhận hold nguyên liệu/voucher; khóa quote UC-029, bảo vệ hold trước thu tiền. Khóa trước gửi cổng.<br>5. Payment ghi attempt: idempotency key, tiền/tiền tệ tin cậy, quote_version khóa.<br>6. Khách/Thu ngân + Payment thực hiện UC-030/031; hiển thị kết quả/chờ UC-032. |
+| Alternative Flows | 3a — Không dùng ưu đãi/mã không hợp lệ: tiếp tục quote không giảm giá sau xác nhận.<br>5b — Retry cùng key/payload: trả attempt cũ, không tạo yêu cầu thu trùng. |
+| Exception Flows | 2a–4 — Quote đổi/hold hết hạn/không đủ nguyên liệu: không thu tiền; yêu cầu checkout lại, xử lý hold cũ an toàn.<br>5b–6 — Đã gửi thu không rõ kết quả: giữ pending, hold nguyên liệu/voucher; đối soát, không coi timeout là thất bại, không tự release hold. |
 | Business Rules (BR) | BR-007, BR-008, BR-009, BR-010, BR-018, BR-021 |
 
 ![UC-029 Hoạt động](../public/05-activities/05-payment-service/uc-029-pay-order.png)
@@ -41,15 +41,15 @@ Mức ưu tiên chỉ là giá trị lập kế hoạch. Quyết định thiết
 | Use Case Name | Thanh toán trực tuyến |
 | Version / Status | v1.0 — Baseline thiết kế |
 | Priority | Cao |
-| Primary Actor | ACT-01 hoặc ACT-02 |
-| Secondary Actors | ACT-13, ACT-09 |
-| Brief Description | Cho phép khách hàng hoặc thu ngân trả tiền qua cổng thanh toán bằng số tiền và tiền tệ đã khóa, theo dõi giao dịch qua tham chiếu ổn định và chỉ ghi nhận kết quả khi có chứng cứ được xác minh. sepay.vn là cổng demo mặc định; provider khác là khả năng mở rộng qua FR-044/BR-021. |
+| Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Thu ngân) |
+| Secondary Actors | ACT-13 (Cổng thanh toán), ACT-09 (Order Service) |
+| Brief Description | Cho phép khách/thu ngân trả tiền qua cổng bằng tiền/tiền tệ đã khóa, theo dõi qua tham chiếu ổn định, chỉ ghi nhận khi có chứng cứ xác minh. sepay.vn cổng demo mặc định; provider khác mở rộng qua FR-044/BR-021. |
 | Trigger | Chọn phương thức trực tuyến trong UC-029. |
-| Preconditions | Đáp ứng UC-029: quote khóa, hold nguyên liệu/voucher nếu có đã được xác minh và bảo vệ, attempt có định danh. |
-| Postconditions (Success) | Có tham chiếu cổng và kết quả đã xác minh hoặc pending; thông báo trình duyệt không tự thay thế xác nhận thanh toán. |
-| Basic Flow | 1. Payment tạo yêu cầu cổng theo attempt, số tiền/tiền tệ đã khóa và khóa chống trùng.<br>2. Cổng thanh toán cấp tham chiếu/phiên thanh toán qua tích hợp được phê duyệt.<br>3. Khách / Thu ngân thực hiện thao tác trên kênh an toàn của cổng.<br>4. Payment ghi trạng thái chờ; tiếp nhận kết quả qua UC-032 và cung cấp trạng thái tra cứu. |
-| Alternative Flows | 4a: — Điều kiện:** Cổng trả kết quả cuối xác minh được ngay. Xử lý: Chuyển xử lý UC-032, không cần chờ callback thứ hai để ghi cùng kết quả. 3b: — Điều kiện:** Người dùng rời trang. Xử lý: Tiếp tục theo dõi giao dịch; đóng trang không đồng nghĩa cổng chưa thu tiền. |
-| Exception Flows | 1a–4 — Ngoại lệ:** Timeout sau khi có khả năng cổng nhận yêu cầu. Phản hồi: Pending/đối soát cùng tham chiếu, tiếp tục bảo vệ hold; không tạo yêu cầu thu mới tùy tiện và không tự release. 2b: — Ngoại lệ:** Cổng từ chối cuối cùng, đã xác minh. Phản hồi: Ghi nhận qua UC-032 và phát kết quả thất bại để giải phóng hold chưa consume theo UC-028/UC-036; không ghi nhận là thành công. |
+| Preconditions | Đáp ứng UC-029: quote khóa, hold nguyên liệu/voucher xác minh/bảo vệ, attempt có định danh. |
+| Postconditions (Success) | Có tham chiếu cổng, kết quả xác minh/chờ; thông báo trình duyệt không thay thế xác nhận thanh toán. |
+| Basic Flow | 1. Payment tạo yêu cầu cổng: attempt, tiền/tiền tệ khóa, khóa chống trùng.<br>2. Cổng cấp tham chiếu/phiên qua tích hợp phê duyệt.<br>3. Khách/Thu ngân thao tác trên kênh an toàn cổng.<br>4. Payment ghi chờ; tiếp nhận kết quả UC-032, cung cấp tra cứu. |
+| Alternative Flows | 4a — Cổng trả kết quả cuối xác minh ngay: chuyển UC-032, không chờ callback 2.<br>3b — Người dùng rời trang: tiếp tục theo dõi; đóng trang ≠ cổng chưa thu tiền. |
+| Exception Flows | 1a–4 — Timeout sau cổng nhận yêu cầu: pending/đối soát cùng tham chiếu, bảo vệ hold; không tạo thu mới tùy tiện, không tự release.<br>2b — Cổng từ chối cuối xác minh: ghi nhận UC-032, phát thất bại giải phóng hold chưa consume UC-028/036; không ghi thành công. |
 | Business Rules (BR) | BR-009, BR-010, BR-018, BR-021 |
 
 ![UC-030 Hoạt động](../public/05-activities/05-payment-service/uc-030-online-payment.png)
@@ -64,15 +64,15 @@ Mức ưu tiên chỉ là giá trị lập kế hoạch. Quyết định thiết
 | Use Case Name | Ghi nhận thanh toán tiền mặt |
 | Version / Status | v1.0 — Baseline thiết kế |
 | Priority | Cao |
-| Primary Actor | ACT-02 |
-| Secondary Actors | ACT-09 |
-| Brief Description | Cho phép thu ngân có thẩm quyền xác nhận đã nhận đủ tiền mặt cho đơn theo báo giá đã khóa, ghi nhận người nhận tiền và thời điểm, đồng thời ngăn xác nhận lặp tạo thêm lần thu. |
+| Primary Actor | ACT-02 (Thu ngân) |
+| Secondary Actors | ACT-09 (Order Service) |
+| Brief Description | Cho phép thu ngân có thẩm quyền xác nhận nhận đủ tiền mặt cho đơn theo báo giá khóa, ghi nhận người nhận/thời điểm, ngăn xác nhận lặp tạo thêm lần thu. |
 | Trigger | Thu ngân chọn thu tiền mặt trong UC-029. |
-| Preconditions | Quote đã khóa tại UC-029; hold nguyên liệu/voucher nếu có đã xác nhận và được bảo vệ; thu ngân có quyền/phạm vi; người trả đã giao tiền. |
-| Postconditions (Success) | Xác nhận nhận đủ tiền được audit và xử lý UC-032; chưa xác nhận đơn nếu tồn chưa consume. |
-| Basic Flow | 1. Thu ngân kiểm tra đơn, số phải trả và số tiền thực nhận.<br>2. Payment kiểm tra quyền, quote/attempt và số tiền nhận đủ theo chính sách.<br>3. Thu ngân xác nhận đã nhận tiền, trả tiền thừa nếu chính sách có áp dụng.<br>4. Payment thực hiện UC-032 với nguồn xác nhận là thu ngân; lưu người xác nhận/thời điểm và trả kết quả. |
-| Alternative Flows | 1a: — Điều kiện:** Người trả đổi phương thức trước xác nhận thu. Xử lý: Quay UC-029 sau khi kiểm tra chưa có tác động thu; không coi giao dịch tiền mặt đã hoàn tất. |
-| Exception Flows | 2a: — Ngoại lệ:** Tiền nhận chưa đủ hoặc thu ngân không có quyền. Phản hồi: Không xác nhận đã thanh toán đủ; giữ trạng thái nghiệp vụ phù hợp và báo lý do. 4b: — Ngoại lệ:** Lỗi lưu sau khi thực nhận tiền. Phản hồi: Cảnh báo chờ đối soát, giữ pending và bảo vệ hold; retry cùng attempt, không yêu cầu khách nộp lần hai. |
+| Preconditions | Quote khóa UC-029; hold nguyên liệu/voucher xác nhận/bảo vệ; thu ngân có quyền/phạm vi; người trả đã giao tiền. |
+| Postconditions (Success) | Xác nhận nhận đủ tiền audit, xử lý UC-032; chưa xác nhận đơn nếu tồn chưa consume. |
+| Basic Flow | 1. Thu ngân kiểm tra đơn, số phải trả, tiền thực nhận.<br>2. Payment kiểm tra quyền, quote/attempt, tiền nhận đủ theo chính sách.<br>3. Thu ngân xác nhận nhận tiền, trả thừa nếu chính sách áp dụng.<br>4. Payment thực hiện UC-032 nguồn thu ngân; lưu người xác nhận/thời điểm, trả kết quả. |
+| Alternative Flows | 1a — Người trả đổi phương thức trước xác nhận: quay UC-029 sau kiểm tra chưa tác động thu; không coi tiền mặt đã xong. |
+| Exception Flows | 2a — Tiền nhận chưa đủ/không có quyền: không xác nhận đã thanh toán đủ; giữ trạng thái, báo lý do.<br>4b — Lỗi lưu sau thực nhận: cảnh báo chờ đối soát, giữ pending/bảo vệ hold; retry cùng attempt, không yêu cầu khách nộp lần 2. |
 | Business Rules (BR) | BR-004, BR-010, BR-011, BR-018 |
 
 ![UC-031 Hoạt động](../public/05-activities/05-payment-service/uc-031-cash-payment.png)
@@ -87,15 +87,15 @@ Mức ưu tiên chỉ là giá trị lập kế hoạch. Quyết định thiết
 | Use Case Name | Xác nhận kết quả thanh toán |
 | Version / Status | v1.0 — Baseline thiết kế |
 | Priority | Cao |
-| Primary Actor | ACT-13 hoặc ACT-02 |
-| Secondary Actors | ACT-14, ACT-09, ACT-10, ACT-12 |
-| Brief Description | Xác minh chứng cứ thu tiền từ cổng hoặc thu ngân, ghi kết quả thanh toán không trùng và phát sự kiện tin cậy để Order, Inventory và Promotion xử lý đơn cùng các cam kết liên quan mà không suy đoán kết quả tiền. |
-| Trigger | Callback, kết quả truy vấn cổng hoặc xác nhận tiền mặt hợp lệ. |
-| Preconditions | Có attempt và nguồn chứng cứ xác minh được; có liên kết order/quote/hold. |
-| Postconditions (Success) | Kết quả hợp lệ được lưu cùng bản ghi sự kiện trong giao dịch Payment; publish retry được. Kết quả sai không đổi trạng thái cuối. Chưa rõ tiền tiếp tục pending; thành công dẫn đến consume, thất bại cuối cùng hợp lệ dẫn đến release hold chưa consume. |
-| Basic Flow | 1. Cổng / Thu ngân gửi chứng cứ kết quả cùng tham chiếu attempt.<br>2. Payment xác minh nguồn/quyền hoặc chữ ký theo hợp đồng cổng, order, amount, currency và định danh kết quả.<br>3. Payment kiểm tra trùng và chuyển trạng thái hợp lệ; lưu kết quả cuối, paid_at khi thành công và outbox trong cùng giao dịch.<br>4. Payment và Broker phát PaymentSucceeded/PaymentFailed đáng tin cậy có event_id; retry khi chưa được gửi.<br>5. Payment trả xác nhận đã ghi; Order/Inventory/Promotion xử lý sự kiện độc lập, không cập nhật DB của nhau.<br>6. Inventory/Promotion consume khi thành công, release hold chưa consume khi thất bại cuối cùng hợp lệ theo UC-028/UC-036; Order chỉ xác nhận đơn sau thanh toán thành công và Inventory xác nhận consume. |
-| Alternative Flows | 1a: — Điều kiện:** Không có callback nhưng truy vấn cổng có kết quả. Xử lý: Xử lý cùng quy tắc xác minh/dedup. 3b: — Điều kiện:** Cùng kết quả đã commit. Xử lý: Trả kết quả cũ; paid_at và hiệu lực nghiệp vụ không đổi. 2c: — Điều kiện:** Kết quả trễ/mâu thuẫn cần đối soát. Xử lý: Giữ PAYMENT_PENDING, ghi audit, chuyển quy trình đối soát thủ công; không tự giải phóng hold khi tiền chưa rõ. |
-| Exception Flows | 2a: — Ngoại lệ:** Sai chữ ký, quyền, amount hoặc liên kết. Phản hồi: Từ chối xác nhận kết quả cuối, ghi audit an toàn và đối soát khi cần. 3b: — Ngoại lệ:** Kết quả cuối mâu thuẫn hoặc đến sai thứ tự. Phản hồi: Không ghi đè mù; giữ PAYMENT_PENDING khi kết quả trễ/mâu thuẫn (FR-042), chuyển xử lý đối soát, không tự giải phóng hold khi tiền chưa rõ. 3c–4 — Ngoại lệ:** Commit hoặc publish lỗi. Phản hồi: Commit lỗi thì rollback; publish lỗi thì outbox retry, không ghi thêm lần thu. |
+| Primary Actor | ACT-13 (Cổng thanh toán) hoặc ACT-02 (Thu ngân) |
+| Secondary Actors | ACT-14 (Message Broker), ACT-09 (Order Service), ACT-10 (Inventory Service), ACT-12 (Promotion Service) |
+| Brief Description | Xác minh chứng cứ thu tiền từ cổng/thu ngân, ghi kết quả không trùng, phát sự kiện tin cậy cho Order/Inventory/Promotion xử lý cam kết không suy đoán tiền. |
+| Trigger | Callback, kết quả truy vấn cổng, xác nhận tiền mặt hợp lệ. |
+| Preconditions | Có attempt, nguồn chứng cứ xác minh; liên kết order/quote/hold. |
+| Postconditions (Success) | Kết quả hợp lệ lưu kèm sự kiện trong giao dịch Payment; publish retry. Kết quả sai không đổi trạng thái cuối. Chưa rõ tiền → pending; thành công → consume; thất bại cuối hợp lệ → release hold chưa consume. |
+| Basic Flow | 1. Cổng/Thu ngân gửi chứng cứ kết quả, tham chiếu attempt.<br>2. Payment xác minh nguồn/quyền/chữ ký theo hợp đồng: order, amount, currency, định danh kết quả.<br>3. Payment kiểm tra trùng, chuyển trạng thái hợp lệ; lưu kết quả cuối, paid_at (thành công), outbox cùng giao dịch.<br>4. Payment+Broker phát PaymentSucceeded/Failed có event_id; retry khi chưa gửi.<br>5. Payment trả xác nhận; Order/Inventory/Promotion xử lý sự kiện độc lập, không cập nhật DB nhau.<br>6. Inventory/Promotion consume (thành công), release hold chưa consume (thất bại cuối hợp lệ) UC-028/036; Order xác nhận đơn sau thành công + Inventory consume. |
+| Alternative Flows | 1a — Không callback nhưng truy vấn cổng có kết quả: xử lý cùng quy tắc xác minh/dedup.<br>3b — Cùng kết quả đã commit: trả kết quả cũ; paid_at/hiệu lực không đổi.<br>2c — Kết quả trễ/mâu thuẫn cần đối soát: giữ PAYMENT_PENDING, ghi audit, chuyển đối soát thủ công; không tự release hold khi tiền chưa rõ. |
+| Exception Flows | 2a — Sai chữ ký/quyền/amount/liên kết: từ chối xác nhận cuối, ghi audit an toàn, đối soát khi cần.<br>3b — Kết quả cuối mâu thuẫn/sai thứ tự: không ghi đè mù; giữ PAYMENT_PENDING (FR-042), chuyển đối soát, không tự release hold khi tiền chưa rõ.<br>3c–4 — Commit/publish lỗi: commit lỗi rollback; publish lỗi outbox retry, không ghi thêm lần thu. |
 | Business Rules (BR) | BR-009, BR-010, BR-011, BR-018, BR-021 |
 
 ![UC-032 Hoạt động](../public/05-activities/05-payment-service/uc-032-confirm-payment.png)
@@ -112,15 +112,15 @@ Mức ưu tiên chỉ là giá trị lập kế hoạch. Quyết định thiết
 | Use Case Name | Tra cứu giao dịch và biên nhận |
 | Version / Status | v1.0 — Baseline thiết kế |
 | Priority | Trung bình |
-| Primary Actor | ACT-01 hoặc ACT-02 |
-| Secondary Actors | ACT-09 |
-| Brief Description | Cho phép khách hàng hoặc thu ngân tra cứu các lần thử thanh toán trong phạm vi được phép, phân biệt tình trạng tiền và nhận biên nhận nghiệp vụ cho kết quả đã xác nhận đủ điều kiện. |
+| Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Thu ngân) |
+| Secondary Actors | ACT-09 (Order Service) |
+| Brief Description | Cho phép khách/thu ngân tra cứu attempt trong phạm vi, phân biệt tình trạng tiền, nhận biên nhận nghiệp vụ cho kết quả đủ điều kiện. |
 | Trigger | Người dùng tra cứu tình trạng tiền hoặc đề nghị biên nhận. |
 | Preconditions | Có quyền đọc giao dịch thuộc mình/phạm vi phục vụ. |
-| Postconditions (Success) | Trả dữ liệu được phép với trạng thái rõ; không tạo giao dịch thu tiền hay thay đổi giao dịch. |
-| Basic Flow | 1. Khách / Thu ngân cung cấp tham chiếu thanh toán/đơn/giao dịch hoặc bộ lọc danh sách.<br>2. Payment kiểm tra quyền và tìm các attempt phù hợp trong phạm vi cho phép.<br>3. Payment trả số tiền, phương thức, trạng thái, tham chiếu và thời điểm; phân biệt đang chờ, thất bại, thanh toán hoàn tất.<br>4. Payment cung cấp biên nhận nghiệp vụ cho giao dịch đủ điều kiện theo mẫu được duyệt. |
-| Alternative Flows | 3a: — Điều kiện:** Giao dịch còn pending. Xử lý: Hiển thị chờ, đề nghị đối soát; không phát biên nhận đã thu. 2b: — Điều kiện:** Một order có nhiều attempt. Xử lý: Trả lịch sử/phân trang rõ ràng, thể hiện từng attempt thay vì chỉ bản ghi đầu tiên; các attempt là lần thử lại theo BR-007, không phải chia nhỏ số tiền thanh toán. |
-| Exception Flows | 2a: — Ngoại lệ:** Không có tham chiếu hoặc không có quyền. Phản hồi: Trả lỗi phù hợp, không tiết lộ giao dịch ngoài phạm vi. 4b: — Ngoại lệ:** Chưa có mẫu/khả năng phát hành. Phản hồi: Chỉ trả bản ghi trạng thái, không tuyên bố đã phát hóa đơn thuế. |
+| Postconditions (Success) | Trả dữ liệu cho phép với trạng thái rõ; không tạo/sửa giao dịch thu tiền. |
+| Basic Flow | 1. Khách/Thu ngân cung cấp tham chiếu thanh toán/đơn/giao dịch hoặc bộ lọc.<br>2. Payment kiểm tra quyền, tìm attempt phù hợp trong phạm vi.<br>3. Payment trả tiền, phương thức, trạng thái, tham chiếu, thời điểm; phân biệt chờ/thất bại/hoàn tất.<br>4. Payment cung cấp biên nhận nghiệp vụ cho giao dịch đủ điều kiện theo mẫu duyệt. |
+| Alternative Flows | 3a — Giao dịch pending: hiển thị chờ, đề nghị đối soát; không phát biên nhận đã thu.<br>2b — Order nhiều attempt: trả lịch sử/phân trang rõ, thể hiện từng attempt (lần thử lại BR-007, không chia nhỏ tiền). |
+| Exception Flows | 2a — Không tham chiếu/quyền: trả lỗi phù hợp, không tiết lộ giao dịch ngoài phạm vi.<br>4b — Chưa có mẫu/khả năng phát hành: chỉ trả bản ghi trạng thái, không tuyên bố đã phát hóa đơn thuế. |
 | Business Rules (BR) | BR-004, BR-018, BR-021 |
 
 ![UC-033 Hoạt động](../public/05-activities/05-payment-service/uc-033-query-transactions.png)

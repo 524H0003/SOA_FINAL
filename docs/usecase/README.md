@@ -61,7 +61,7 @@ Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không d
 
 ### Sơ đồ trạng thái
 
-![Sơ đồ trạng thái](../public/07-architecture/state-machine-diagram.png)
+![Sơ đồ trạng thái](../public/07-architecture/state-machines/inventory-hold-state.png)
 
 ### Sơ đồ lớp phân tầng theo service
 
