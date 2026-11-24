@@ -61,6 +61,7 @@ function KitchenPage(): React.JSX.Element {
   const [station, setStation] = useState<StationFilter>("ALL");
 
   const bitmask = currentUser?.bitmask ?? 0;
+  const isAdminMonitor = currentUser?.role === "ADMIN";
   const isAdminOrManager =
     hasBitPermission(bitmask, PERMISSIONS.USER_WRITE) ||
     hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN);
@@ -226,10 +227,14 @@ function KitchenPage(): React.JSX.Element {
                     elapsedMinutes={getElapsedMinutes(ord.createdAt)}
                     status={ord.status}
                     lines={ticketLines}
-                    actionLabel={getKdsActionLabel(ord.status)}
-                    onAdvance={() => handleAdvance(ord.id)}
+                    actionLabel={
+                      isAdminMonitor ? undefined : getKdsActionLabel(ord.status)
+                    }
+                    onAdvance={
+                      isAdminMonitor ? undefined : () => handleAdvance(ord.id)
+                    }
                     onToggleLineReady={
-                      ord.status !== "SERVED"
+                      !isAdminMonitor && ord.status !== "SERVED"
                         ? (lineIdx) => handleToggleLine(ord.id, lineIdx)
                         : undefined
                     }

@@ -2,7 +2,6 @@ import {
   BarChart3,
   BookOpen,
   ChefHat,
-  ClipboardList,
   Clock,
   CreditCard,
   Flame,
@@ -114,10 +113,13 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
   },
   {
     path: "/kitchen/recipes",
-    label: "Công thức món (BOM)",
+    label: "Công thức & BOM",
     group: "Vận hành",
     requiredBit: 0,
-    anyOfMask: PERMISSIONS.ORDER_PROCESS | PERMISSIONS.INVENTORY_MAN,
+    anyOfMask:
+      PERMISSIONS.ORDER_PROCESS |
+      PERMISSIONS.INVENTORY_MAN |
+      PERMISSIONS.USER_WRITE,
     icon: <BookOpen />,
   },
   {
@@ -135,11 +137,11 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     icon: <Package />,
   },
   {
-    path: "/bom",
-    label: "Định mức BOM",
+    path: "/shelf-life",
+    label: "Kiểm soát Date",
     group: "Quản lý",
-    requiredBit: PERMISSIONS.USER_WRITE,
-    icon: <ClipboardList />,
+    requiredBit: PERMISSIONS.INVENTORY_MAN,
+    icon: <Clock />,
   },
   {
     path: "/catalog",

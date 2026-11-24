@@ -170,6 +170,8 @@ export interface MenuItem {
   readonly imageUrl?: string;
   /** Optional merchandising promotional badge. */
   readonly badge?: "HOT" | "NEW" | "BEST_SELLER";
+  /** Optional standardized preparation & plating SOP steps configured by Admin. */
+  readonly recipeSteps?: readonly string[];
 }
 
 /** Warehouse location entity. */
@@ -514,6 +516,20 @@ export interface ShelfLifeLabel {
   readonly disposedAt?: string;
 }
 
+/** Thermal sticker layout & content configuration governed by Admin/HTTT. */
+export interface LabelTemplateConfig {
+  /** Header text printed at top of each thermal label. */
+  readonly headerTitle: string;
+  /** Whether to show NVL KHUI / BTP SƠ CHẾ type badge. */
+  readonly showTypeBadge: boolean;
+  /** Whether to show opening / preparation timestamp. */
+  readonly showStartedAt: boolean;
+  /** Whether to show printed staff name. */
+  readonly showCreatedBy: boolean;
+  /** Optional storage or FIFO handling note printed at bottom. */
+  readonly storageNote: string;
+}
+
 /** Customer dining review submitted from table checkout/completion. */
 export interface CustomerReview {
   /** Unique review identifier. */
@@ -552,6 +568,8 @@ export interface RestaurantState {
   readonly prepTemplates: readonly PrepTemplate[];
   /** Active, reported, and disposed shelf-life labels across branches. */
   readonly shelfLifeLabels: readonly ShelfLifeLabel[];
+  /** Thermal label layout & content settings configured by Admin/HTTT. */
+  readonly labelTemplateConfig?: LabelTemplateConfig;
   /** Signed procurement suppliers. */
   readonly suppliers: readonly Supplier[];
   /** Purchase orders & goods receipts across branches. */

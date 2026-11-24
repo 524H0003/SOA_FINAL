@@ -7,16 +7,17 @@
   Printer,
   QrCode,
   Receipt,
+  Search,
   Soup,
   Ticket,
   Trash2,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -226,6 +227,8 @@ export function TableFloorFilterBar({
   occupiedCount,
   availableCount,
   reservedCount,
+  trailingAction,
+  hideOperationalStats = false,
 }: {
   /** Unique branch seating area labels. */
   readonly areas: readonly string[];
@@ -239,6 +242,10 @@ export function TableFloorFilterBar({
   readonly availableCount: number;
   /** Count of reserved tables. */
   readonly reservedCount: number;
+  /** Optional right-side action button e.g. + Thêm bàn mới. */
+  readonly trailingAction?: React.ReactNode;
+  /** Hides live floor occupancy counters when viewed by Admin/HTTT. */
+  readonly hideOperationalStats?: boolean;
 }): React.JSX.Element {
   const areaItems = [
     { value: "ALL", label: "Tất cả khu vực" },
@@ -275,23 +282,28 @@ export function TableFloorFilterBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
-        <span className="inline-flex items-center gap-1.5 text-foreground">
-          <span className="size-2 rounded-full bg-emerald-500" />
-          Đang phục vụ: <strong>{occupiedCount}</strong>
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-          <span className="size-2 rounded-full bg-muted-foreground/50" />
-          Bàn trống: <strong className="text-foreground">{availableCount}</strong>
-        </span>
-        <span
-          className={
-            "inline-flex items-center gap-1.5 text-amber-700 " +
-            "dark:text-amber-400"
-          }
-        >
-          <span className="size-2 rounded-full bg-amber-500" />
-          Đặt trước: <strong>{reservedCount}</strong>
-        </span>
+        {!hideOperationalStats ? (
+          <>
+            <span className="inline-flex items-center gap-1.5 text-foreground">
+              <span className="size-2 rounded-full bg-emerald-500" />
+              Đang phục vụ: <strong>{occupiedCount}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <span className="size-2 rounded-full bg-muted-foreground/50" />
+              Bàn trống: <strong className="text-foreground">{availableCount}</strong>
+            </span>
+            <span
+              className={
+                "inline-flex items-center gap-1.5 text-amber-700 " +
+                "dark:text-amber-400"
+              }
+            >
+              <span className="size-2 rounded-full bg-amber-500" />
+              Đặt trước: <strong>{reservedCount}</strong>
+            </span>
+          </>
+        ) : null}
+        {trailingAction}
       </div>
     </div>
   );
@@ -327,66 +339,120 @@ export function PosTableSwitcherBar({
   /** Table selection handler. */
   readonly onSelectTable: (tableId: string) => void;
 }): React.JSX.Element {
+  const [selectedArea, setSelectedArea] = useState<string>("ALL");
+  const [tableQuery, setTableQuery] = useState<string>("");
+
+  const areas = Array.from(new Set(tables.map((t) => t.areaName)));
+  const cleanQuery = tableQuery.trim().toLowerCase();
+  const visibleTables = tables.filter((t) => {
+    const matchArea = selectedArea === "ALL" || t.areaName === selectedArea;
+    const matchQuery =
+      cleanQuery.length === 0 ||
+      t.tableNumber.toLowerCase().includes(cleanQuery) ||
+      t.areaName.toLowerCase().includes(cleanQuery);
+    return matchArea && matchQuery;
+  });
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {tables.map((tbl) => {
-        const isActive = tbl.id === activeTableId;
-        const isUnpaid = tbl.billState === "UNPAID";
-        const pillLabel = isUnpaid
-          ? `Tạm tính · ${tbl.billTotalText}`
-          : "Chưa gọi món";
-        let pillCls = isActive
-          ? "bg-primary-foreground/15 text-primary-foreground"
-          : "bg-muted text-muted-foreground";
-
-        if (isUnpaid) {
-          pillCls = isActive
-            ? "bg-amber-400 text-amber-950"
-            : "bg-amber-100 text-amber-950 border border-amber-300";
-        }
-
-        return (
-          <button
-            key={tbl.id}
-            type="button"
-            onClick={() => onSelectTable(tbl.id)}
-            className={
-              "flex items-center justify-between gap-4 rounded-2xl border " +
-              "px-4 py-3 text-left transition-all cursor-pointer " +
-              "min-w-52 sm:min-w-58 active:scale-95 " +
-              (isActive
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-border/80 bg-card hover:bg-muted/60 " +
-                  "text-foreground shadow-xs")
-            }
-          >
-            <div className="flex flex-col gap-0.5">
-              <span className="text-sm sm:text-base font-extrabold">
-                Bàn {tbl.tableNumber}
-              </span>
-              <span
-                className={
-                  "text-xs " +
-                  (isActive
-                    ? "text-primary-foreground/80"
-                    : "text-muted-foreground")
-                }
+    <div className="flex flex-col gap-2.5">
+      {tables.length > 6 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              variant={selectedArea === "ALL" ? "default" : "outline"}
+              onClick={() => setSelectedArea("ALL")}
+            >
+              Tất cả ({tables.length})
+            </Button>
+            {areas.map((area) => (
+              <Button
+                key={area}
+                size="sm"
+                variant={selectedArea === area ? "default" : "outline"}
+                onClick={() => setSelectedArea(area)}
               >
-                {tbl.areaName}
-              </span>
-            </div>
-
-            <span
+                {area}
+              </Button>
+            ))}
+          </div>
+          <div className="relative w-44">
+            <Search
               className={
-                "rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap " +
-                pillCls
+                "size-3.5 text-muted-foreground absolute left-2.5 top-1/2 " +
+                "-translate-y-1/2 pointer-events-none"
+              }
+            />
+            <Input
+              value={tableQuery}
+              onChange={(e) => setTableQuery(e.target.value)}
+              placeholder="Tìm số bàn..."
+              className="h-8 pl-8 text-xs"
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+        {visibleTables.map((tbl) => {
+          const isActive = tbl.id === activeTableId;
+          const isUnpaid = tbl.billState === "UNPAID";
+          const pillLabel = isUnpaid
+            ? `Tạm tính · ${tbl.billTotalText}`
+            : "Chưa gọi món";
+          let pillCls = isActive
+            ? "bg-primary-foreground/15 text-primary-foreground"
+            : "bg-muted text-muted-foreground";
+
+          if (isUnpaid) {
+            pillCls = isActive
+              ? "bg-amber-400 text-amber-950"
+              : "bg-amber-100 text-amber-950 border border-amber-300";
+          }
+
+          return (
+            <button
+              key={tbl.id}
+              type="button"
+              onClick={() => onSelectTable(tbl.id)}
+              className={
+                "flex shrink-0 items-center justify-between gap-3 rounded-2xl border " +
+                "px-3.5 py-2.5 text-left transition-all cursor-pointer " +
+                "min-w-48 active:scale-95 " +
+                (isActive
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                  : "border-border/80 bg-card hover:bg-muted/60 " +
+                    "text-foreground shadow-xs")
               }
             >
-              {pillLabel}
-            </span>
-          </button>
-        );
-      })}
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-extrabold">
+                  Bàn {tbl.tableNumber}
+                </span>
+                <span
+                  className={
+                    "text-[11px] " +
+                    (isActive
+                      ? "text-primary-foreground/80"
+                      : "text-muted-foreground")
+                  }
+                >
+                  {tbl.areaName}
+                </span>
+              </div>
+
+              <span
+                className={
+                  "rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap " +
+                  pillCls
+                }
+              >
+                {pillLabel}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -404,6 +470,7 @@ export function PosDishTile({
   draftQty,
   onAdd,
   onCustomize,
+  readOnly = false,
 }: {
   /** Dish title. */
   readonly name: string;
@@ -421,8 +488,10 @@ export function PosDishTile({
   readonly onAdd: () => void;
   /** Optional click callback opening dish modifier & note picker dialog. */
   readonly onCustomize?: () => void;
+  /** Disables ordering actions when viewed in Admin read-only mode. */
+  readonly readOnly?: boolean;
 }): React.JSX.Element {
-  const canCustom = isAvailable && onCustomize !== undefined;
+  const canCustom = !readOnly && isAvailable && onCustomize !== undefined;
 
   return (
     <div
@@ -490,21 +559,27 @@ export function PosDishTile({
             ×{draftQty}
           </span>
         ) : null}
-        <Button
-          size="sm"
-          variant={isAvailable ? "outline" : "ghost"}
-          disabled={!isAvailable}
-          onClick={onAdd}
-        >
-          {isAvailable ? (
-            <>
-              <Plus className="size-4" />
-              <span>Thêm</span>
-            </>
-          ) : (
-            <span>Hết</span>
-          )}
-        </Button>
+        {readOnly ? (
+          !isAvailable ? (
+            <span className="text-xs font-medium text-muted-foreground">Hết</span>
+          ) : null
+        ) : (
+          <Button
+            size="sm"
+            variant={isAvailable ? "outline" : "ghost"}
+            disabled={!isAvailable}
+            onClick={onAdd}
+          >
+            {isAvailable ? (
+              <>
+                <Plus className="size-4" />
+                <span>Thêm</span>
+              </>
+            ) : (
+              <span>Hết</span>
+            )}
+          </Button>
+        )}
       </div>
     </div>
   );

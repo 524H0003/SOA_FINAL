@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import {
   EmptyState,
   InlineRow,
   MutedText,
+  PaginationBar,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import type { CustomerReview } from "@/src/types/restaurant";
@@ -139,46 +140,11 @@ export function ReportsFeedbackTab({
                 ))}
               </div>
 
-              {totalPages > 1 ? (
-                <div className="flex items-center justify-between pt-1">
-                  <MutedText>
-                    Trang {safePage} / {totalPages}
-                  </MutedText>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={safePage <= 1}
-                      onClick={() => setPage(safePage - 1)}
-                      aria-label="Trang trước"
-                    >
-                      <ChevronLeft />
-                    </Button>
-                    {Array.from(
-                      { length: totalPages },
-                      (_, idx) => idx + 1,
-                    ).map((num) => (
-                      <Button
-                        key={num}
-                        size="sm"
-                        variant={num === safePage ? "default" : "outline"}
-                        onClick={() => setPage(num)}
-                      >
-                        {num}
-                      </Button>
-                    ))}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={safePage >= totalPages}
-                      onClick={() => setPage(safePage + 1)}
-                      aria-label="Trang sau"
-                    >
-                      <ChevronRight />
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
+              <PaginationBar
+                currentPage={safePage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
             </Stack>
           )}
         </CardContent>

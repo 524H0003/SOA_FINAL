@@ -8,7 +8,9 @@ import type {
   CustomerReview,
   DiningTable,
   Ingredient,
+  ItemModifier,
   KitchenStation,
+  LabelTemplateConfig,
   MenuItem,
   OperationResult,
   OrderLine,
@@ -603,6 +605,95 @@ export class MockRestaurantService {
     return { ok: true, message: `Đã thêm bàn ${cleanCode}.`, data: created };
   }
 
+  /** Updates table number, seating zone, and capacity for Admin governance. */
+  public updateDiningTable(
+    tableId: string,
+    payload: {
+      /** Updated visible table number e.g. B07. */
+      readonly tableNumber: string;
+      /** Updated seating area name e.g. Tầng 1. */
+      readonly areaName: string;
+      /** Updated seating capacity (> 0). */
+      readonly capacity: number;
+    },
+  ): OperationResult<DiningTable> {
+    const state = this.getState();
+    const target = state.tables.find((t) => t.id === tableId);
+    if (!target) {
+      return { ok: false, message: "Không tìm thấy bàn cần cập nhật." };
+    }
+    const cleanCode = payload.tableNumber.trim().toUpperCase();
+    if (cleanCode.length === 0) {
+      return { ok: false, message: "Vui lòng nhập mã số bàn." };
+    }
+    const duplicate = state.tables.some(
+      (t) =>
+        t.id !== tableId &&
+        t.branchId === target.branchId &&
+        t.tableNumber === cleanCode,
+    );
+    if (duplicate) {
+      return {
+        ok: false,
+        message: `Bàn ${cleanCode} đã tồn tại tại chi nhánh này.`,
+      };
+    }
+    const updated: DiningTable = {
+      ...target,
+      tableNumber: cleanCode,
+      areaName: payload.areaName.trim() || target.areaName,
+      capacity: payload.capacity > 0 ? Math.round(payload.capacity) : target.capacity,
+    };
+    const nextTables = state.tables.map((t) =>
+      t.id === tableId ? updated : t,
+    );
+    this.saveState({ ...state, tables: nextTables });
+    return { ok: true, message: `Đã cập nhật bàn ${cleanCode}.`, data: updated };
+  }
+
+  /** Deletes an unused available table from the branch floor map. */
+  public deleteDiningTable(tableId: string): OperationResult<null> {
+    const state = this.getState();
+    const target = state.tables.find((t) => t.id === tableId);
+    if (!target) {
+      return { ok: false, message: "Không tìm thấy bàn." };
+    }
+    if (target.status !== "AVAILABLE" || target.activeSessionId !== null) {
+      return {
+        ok: false,
+        message: "Chỉ xóa được bàn đang trống và chưa có phiên phục vụ.",
+      };
+    }
+    this.saveState({
+      ...state,
+      tables: state.tables.filter((t) => t.id !== tableId),
+    });
+    return { ok: true, message: `Đã xóa bàn ${target.tableNumber}.` };
+  }
+
+  /** Batch-renames a dining area across all tables belonging to a branch. */
+  public renameTableArea(
+    branchId: string,
+    oldAreaName: string,
+    newAreaName: string,
+  ): OperationResult<null> {
+    const cleanNew = newAreaName.trim();
+    if (cleanNew.length === 0) {
+      return { ok: false, message: "Vui lòng nhập tên khu vực mới." };
+    }
+    const state = this.getState();
+    const nextTables = state.tables.map((t) =>
+      t.branchId === branchId && t.areaName === oldAreaName
+        ? { ...t, areaName: cleanNew }
+        : t,
+    );
+    this.saveState({ ...state, tables: nextTables });
+    return {
+      ok: true,
+      message: `Đã cập nhật khu vực "${oldAreaName}" → "${cleanNew}".`,
+    };
+  }
+
   /** Places a new order round, checks BOM stock, holds stock & voucher. */
   public placeOrder(params: PlaceOrderParams): OperationResult<OrderRecord> {
     const state = this.getState();
@@ -1169,17 +1260,32 @@ export class MockRestaurantService {
     return { ok: true, message: `Đã thêm món "${cleanName}".`, data: newItem };
   }
 
-  /** Updates BOM recipe ingredients for a menu item. */
+  /** Updates BOM ingredients, optional SOP steps & portion modifiers for a dish. */
   public updateMenuBom(
     menuId: string,
     bom: readonly BomItem[],
+    recipeSteps?: readonly string[],
+    modifiers?: readonly ItemModifier[],
   ): OperationResult<null> {
     const state = this.getState();
+    const cleanedSteps = recipeSteps
+      ?.map((s) => s.trim())
+      .filter((s) => s.length > 0);
     const nextMenu = state.menuItems.map((m) =>
-      m.id === menuId ? { ...m, bom } : m,
+      m.id === menuId
+        ? {
+            ...m,
+            bom,
+            ...(recipeSteps !== undefined ? { recipeSteps: cleanedSteps } : {}),
+            ...(modifiers !== undefined ? { modifiers } : {}),
+          }
+        : m,
     );
     this.saveState({ ...state, menuItems: nextMenu });
-    return { ok: true, message: "Đã cập nhật định mức nguyên liệu (BOM)." };
+    return {
+      ok: true,
+      message: "Đã cập nhật công thức & định mức nguyên liệu (BOM).",
+    };
   }
 
   /** Adds a new restaurant branch along with default cold & dry warehouses. */
@@ -2091,10 +2197,11 @@ export class MockRestaurantService {
     return new Date(Math.min(targetMs, primaryEndMs)).toISOString();
   }
 
-  /** Admin/HTTT updates standard post-open shelf-life hours for an ingredient. */
+  /** Admin/HTTT updates standard post-open hours & optional primary expiry date. */
   public updateIngredientShelfLifeRule(
     ingredientId: string,
     openedShelfLifeHours: number,
+    primaryExpiryDate?: string,
   ): OperationResult<Ingredient> {
     if (Number.isNaN(openedShelfLifeHours) || openedShelfLifeHours <= 0) {
       return { ok: false, message: "Số giờ chuẩn sau khui phải lớn hơn 0." };
@@ -2104,9 +2211,14 @@ export class MockRestaurantService {
     if (!target) {
       return { ok: false, message: "Không tìm thấy nguyên liệu." };
     }
+    const trimmedExpiry = primaryExpiryDate?.trim();
     const updated: Ingredient = {
       ...target,
       openedShelfLifeHours: Math.round(openedShelfLifeHours),
+      primaryExpiryDate:
+        primaryExpiryDate !== undefined
+          ? trimmedExpiry || undefined
+          : target.primaryExpiryDate,
     };
     const nextIngredients = state.ingredients.map((i) =>
       i.id === ingredientId ? updated : i,
@@ -2114,8 +2226,29 @@ export class MockRestaurantService {
     this.saveState({ ...state, ingredients: nextIngredients });
     return {
       ok: true,
-      message: `Đã cập nhật chuẩn dùng sau khui (${updated.openedShelfLifeHours}h).`,
+      message: `Đã cập nhật quy chuẩn & HSD (${updated.openedShelfLifeHours}h).`,
       data: updated,
+    };
+  }
+
+  /** Admin/HTTT updates the thermal shelf-life label layout configuration. */
+  public updateLabelTemplateConfig(
+    config: LabelTemplateConfig,
+  ): OperationResult<LabelTemplateConfig> {
+    const cleanHeader = config.headerTitle.trim() || "LẨU À LA CARTE";
+    const nextConfig: LabelTemplateConfig = {
+      headerTitle: cleanHeader,
+      showTypeBadge: config.showTypeBadge,
+      showStartedAt: config.showStartedAt,
+      showCreatedBy: config.showCreatedBy,
+      storageNote: config.storageNote.trim(),
+    };
+    const state = this.getState();
+    this.saveState({ ...state, labelTemplateConfig: nextConfig });
+    return {
+      ok: true,
+      message: "Đã lưu cấu hình mẫu tem Date.",
+      data: nextConfig,
     };
   }
 

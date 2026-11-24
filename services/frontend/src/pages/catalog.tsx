@@ -1,15 +1,9 @@
-import { Edit3, Plus } from "lucide-react";
+import { Edit3, Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -41,7 +35,7 @@ import {
   LargeTableBox,
   MetricValue,
   PageContainer,
-  SearchField,
+  PaginationBar,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
@@ -56,6 +50,8 @@ import {
   getStationLabel,
   hasBitPermission,
 } from "@/src/utils/formatters";
+
+const CATALOG_ITEMS_PER_PAGE = 7;
 
 const STANDARD_CATEGORIES: readonly string[] = [
   "Nước lẩu",
@@ -112,7 +108,9 @@ function CatalogPage(): React.JSX.Element {
     currentUser.role === "ADMIN" ||
     hasBitPermission(currentUser.bitmask, PERMISSIONS.USER_WRITE);
 
-  const [dishQuery, setDishQuery] = useState<string>("");
+  const [draftQuery, setDraftQuery] = useState<string>("");
+  const [submittedQuery, setSubmittedQuery] = useState<string>("");
+  const [page, setPage] = useState<number>(1);
   const [dishModalOpen, setDishModalOpen] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
   const [dishName, setDishName] = useState<string>("");
@@ -190,10 +188,33 @@ function CatalogPage(): React.JSX.Element {
     refreshState();
   }
 
+  /** Submits search keyword to filter menu catalog. */
+  function handleSubmitSearch(): void {
+    setSubmittedQuery(draftQuery);
+    setPage(1);
+  }
+
+  /** Clears search keywords and resets pagination. */
+  function handleClearSearch(): void {
+    setDraftQuery("");
+    setSubmittedQuery("");
+    setPage(1);
+  }
+
   const filteredMenu = state.menuItems.filter((m) => {
-    const q = dishQuery.trim().toLowerCase();
+    const q = submittedQuery.trim().toLowerCase();
     return q.length === 0 || m.name.toLowerCase().includes(q);
   });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredMenu.length / CATALOG_ITEMS_PER_PAGE),
+  );
+  const safePage = Math.min(page, totalPages);
+  const pagedMenu = filteredMenu.slice(
+    (safePage - 1) * CATALOG_ITEMS_PER_PAGE,
+    safePage * CATALOG_ITEMS_PER_PAGE,
+  );
 
   const categoryChoices = STANDARD_CATEGORIES.includes(dishCat)
     ? STANDARD_CATEGORIES
@@ -206,38 +227,64 @@ function CatalogPage(): React.JSX.Element {
     >
       <PageContainer>
         <Card>
-                  <CardHeader>
-                    <InlineRow justify="between">
-                      <Stack gap="xs">
-                        <CardTitle>
-                          Danh sách Món ăn ({filteredMenu.length})
-                        </CardTitle>
-                        <CardDescription>
-                          {canEditCatalog
-                            ? "Quản trị có thể thêm món mới, cập nhật ảnh, " +
-                              "giá bán hoặc bật/tắt món."
-                            : "Quản lý chi nhánh chỉ được Bật / Tắt nhanh " +
-                              "trạng thái đang bán hoặc tạm hết."}
-                        </CardDescription>
-                      </Stack>
-                      <InlineRow>
-                        <SearchField
-                          placeholder="Tìm món ăn..."
-                          value={dishQuery}
-                          onChange={setDishQuery}
-                        />
-                        {canEditCatalog ? (
-                          <Button onClick={() => openDishEditor()}>
-                            <Plus />
-                            Thêm món mới
-                          </Button>
-                        ) : null}
-                      </InlineRow>
-                    </InlineRow>
-                  </CardHeader>
-                  <CardContent>
-                    <LargeTableBox>
-                      <Table>
+          <CardHeader>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="relative flex-1 flex items-center">
+                <Search
+                  className={
+                    "size-4 text-muted-foreground absolute left-3.5 " +
+                    "pointer-events-none"
+                  }
+                />
+                <Input
+                  value={draftQuery}
+                  onChange={(e) => setDraftQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSubmitSearch();
+                    }
+                  }}
+                  placeholder="Nhập tên món ăn cần tìm rồi bấm Tìm kiếm..."
+                  className="h-11 rounded-full pl-10 pr-9 w-full"
+                />
+                {draftQuery.length > 0 || submittedQuery.length > 0 ? (
+                  <button
+                    type="button"
+                    aria-label="Xóa từ khóa"
+                    onClick={handleClearSearch}
+                    className={
+                      "absolute right-3 text-muted-foreground " +
+                      "hover:text-foreground cursor-pointer"
+                    }
+                  >
+                    <X className="size-4" />
+                  </button>
+                ) : null}
+              </div>
+
+              <InlineRow>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  onClick={handleSubmitSearch}
+                >
+                  <Search />
+                  Tìm kiếm
+                </Button>
+                {canEditCatalog ? (
+                  <Button size="lg" onClick={() => openDishEditor()}>
+                    <Plus />
+                    Thêm món mới
+                  </Button>
+                ) : null}
+              </InlineRow>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Stack gap="md">
+              <LargeTableBox>
+                <Table>
                         <TableHeader>
                           <TableRow>
                             <TableHead>Món ăn</TableHead>
@@ -262,7 +309,7 @@ function CatalogPage(): React.JSX.Element {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {filteredMenu.map((dish) => (
+                          {pagedMenu.map((dish) => (
                             <TableRow key={dish.id}>
                               <TableCell>
                                 <DishThumbnailCell
@@ -331,8 +378,15 @@ function CatalogPage(): React.JSX.Element {
                         </TableBody>
                       </Table>
                     </LargeTableBox>
-                  </CardContent>
-                </Card>
+
+              <PaginationBar
+                currentPage={safePage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            </Stack>
+          </CardContent>
+        </Card>
       </PageContainer>
 
       <CenteredFormDialog
@@ -344,14 +398,7 @@ function CatalogPage(): React.JSX.Element {
           "Cập nhật thông tin và hình ảnh món ăn để hiển thị trên Menu QR " +
           "và POS."
         }
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setDishModalOpen(false)}>
-              Hủy
-            </Button>
-            <Button onClick={handleSaveDish}>Lưu thông tin món</Button>
-          </>
-        }
+        footer={<Button onClick={handleSaveDish}>Lưu thông tin món</Button>}
       >
         <Stack gap="md">
           <Stack gap="xs">
@@ -447,18 +494,6 @@ function CatalogPage(): React.JSX.Element {
             </Stack>
 
             <Stack gap="xs">
-              <Label htmlFor="dish-desc">Mô tả ngắn</Label>
-              <Input
-                id="dish-desc"
-                placeholder="Nhập mô tả món ăn..."
-                value={dishDesc}
-                onChange={(e) => setDishDesc(e.target.value)}
-              />
-            </Stack>
-          </FormTwoColGrid>
-
-          <FormTwoColGrid>
-            <Stack gap="xs">
               <Label htmlFor="dish-badge">Nhãn nổi bật</Label>
               <FullWidthSelectBox>
                 <Select
@@ -477,14 +512,25 @@ function CatalogPage(): React.JSX.Element {
                 </Select>
               </FullWidthSelectBox>
             </Stack>
-            <Stack gap="xs">
-              <Label>Hình ảnh món ăn</Label>
-              <DishImagePickerBox
-                imageUrl={dishImageUrl}
-                onChange={setDishImageUrl}
-              />
-            </Stack>
           </FormTwoColGrid>
+
+          <Stack gap="xs">
+            <Label htmlFor="dish-desc">Mô tả ngắn</Label>
+            <Input
+              id="dish-desc"
+              placeholder="Nhập mô tả món ăn..."
+              value={dishDesc}
+              onChange={(e) => setDishDesc(e.target.value)}
+            />
+          </Stack>
+
+          <Stack gap="xs">
+            <Label>Hình ảnh món ăn</Label>
+            <DishImagePickerBox
+              imageUrl={dishImageUrl}
+              onChange={setDishImageUrl}
+            />
+          </Stack>
         </Stack>
       </CenteredFormDialog>
     </BackofficeLayout>

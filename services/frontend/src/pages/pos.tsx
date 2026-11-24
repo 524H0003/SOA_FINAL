@@ -89,7 +89,8 @@ interface ReceiptTarget {
 function PosPage(): React.JSX.Element {
   const [searchParams] = useSearchParams();
   const tableParam = searchParams.get("table");
-  const { state, refreshState } = useRestaurant();
+  const { state, currentUser, refreshState } = useRestaurant();
+  const isAdminMonitor = currentUser?.role === "ADMIN";
 
   const occupiedTables = state.tables.filter(
     (t) => t.branchId === state.activeBranchId && t.status === "OCCUPIED",
@@ -634,6 +635,7 @@ function PosPage(): React.JSX.Element {
                                 imageUrl={dish.imageUrl}
                                 isAvailable={dish.isAvailable}
                                 draftQty={draftQty}
+                                readOnly={isAdminMonitor}
                                 onAdd={() => handleQuickAddPos(dish)}
                                 onCustomize={() => handleOpenDishDialog(dish)}
                               />
@@ -707,34 +709,36 @@ function PosPage(): React.JSX.Element {
                       ) : unpaidTotal > 0 ? (
                         <>
                           <Separator />
-                          <Stack gap="xs">
-                            <Label>Mã ưu đãi / Khuyến mãi (tùy chọn)</Label>
-                            <VoucherInputRow
-                              value={posVoucherInput}
-                              onChange={setPosVoucherInput}
-                              onApply={() => handleApplyPosVoucher()}
-                            />
-                            <VoucherQuickPickBar
-                              items={quickPickVouchers}
-                              selectedCode={posVoucherCode}
-                              onSelect={(code) => handleApplyPosVoucher(code)}
-                            />
-                            {posVoucherCode ? (
-                              <InlineRow justify="between">
-                                <Badge variant="secondary">
-                                  Đang áp mã: {posVoucherCode}
-                                </Badge>
-                                <Button
-                                  size="xs"
-                                  variant="ghost"
-                                  onClick={handleClearPosVoucher}
-                                >
-                                  <X />
-                                  Bỏ mã
-                                </Button>
-                              </InlineRow>
-                            ) : null}
-                          </Stack>
+                          {!isAdminMonitor ? (
+                            <Stack gap="xs">
+                              <Label>Mã ưu đãi / Khuyến mãi (tùy chọn)</Label>
+                              <VoucherInputRow
+                                value={posVoucherInput}
+                                onChange={setPosVoucherInput}
+                                onApply={() => handleApplyPosVoucher()}
+                              />
+                              <VoucherQuickPickBar
+                                items={quickPickVouchers}
+                                selectedCode={posVoucherCode}
+                                onSelect={(code) => handleApplyPosVoucher(code)}
+                              />
+                              {posVoucherCode ? (
+                                <InlineRow justify="between">
+                                  <Badge variant="secondary">
+                                    Đang áp mã: {posVoucherCode}
+                                  </Badge>
+                                  <Button
+                                    size="xs"
+                                    variant="ghost"
+                                    onClick={handleClearPosVoucher}
+                                  >
+                                    <X />
+                                    Bỏ mã
+                                  </Button>
+                                </InlineRow>
+                              ) : null}
+                            </Stack>
+                          ) : null}
 
                           {posDiscount > 0 ? (
                             <Stack gap="xs">
@@ -765,105 +769,118 @@ function PosPage(): React.JSX.Element {
                             </MutedText>
                           ) : null}
 
-                          <PosPaymentMethodTabs
-                            method={payMethodTab}
-                            onChange={setPayMethodTab}
-                          />
+                          {!isAdminMonitor ? (
+                            <>
+                              <PosPaymentMethodTabs
+                                method={payMethodTab}
+                                onChange={setPayMethodTab}
+                              />
 
-                          {payMethodTab === "CASH" ? (
-                            <Stack gap="xs">
-                              <Label htmlFor="cash-tender">
-                                Tiền khách đưa (VND)
-                              </Label>
-                              <Input
-                                id="cash-tender"
-                                placeholder="Nhập số tiền hoặc chọn nhanh..."
-                                value={cashTendered}
-                                onChange={(e) =>
-                                  setCashTendered(e.target.value)
-                                }
-                              />
-                              <PosQuickCashRow
-                                exactAmount={netUnpaidTotal}
-                                currentValue={cashTendered}
-                                onSelectAmount={(amt) =>
-                                  setCashTendered(String(amt))
-                                }
-                              />
-                              {parsedCash > 0 && parsedCash < netUnpaidTotal ? (
-                                <InlineRow justify="between">
-                                  <MutedText>Tiền khách đưa còn thiếu</MutedText>
-                                  <MetricValue>
-                                    {formatVnd(netUnpaidTotal - parsedCash)}
-                                  </MetricValue>
-                                </InlineRow>
-                              ) : null}
-                              {parsedCash >= netUnpaidTotal && parsedCash > 0 ? (
-                                <InlineRow justify="between">
-                                  <MutedText>Tiền thối lại cho khách</MutedText>
-                                  <MetricValue>
-                                    {formatVnd(changeAmount)}
-                                  </MetricValue>
-                                </InlineRow>
-                              ) : null}
-                            </Stack>
-                          ) : (
-                            <MutedText>
-                              Mở mã QR ngân hàng kèm trạng thái chờ xác nhận tự
-                              động từ SePay cho khách quét.
-                            </MutedText>
-                          )}
+                              {payMethodTab === "CASH" ? (
+                                <Stack gap="xs">
+                                  <Label htmlFor="cash-tender">
+                                    Tiền khách đưa (VND)
+                                  </Label>
+                                  <Input
+                                    id="cash-tender"
+                                    placeholder="Nhập số tiền hoặc chọn nhanh..."
+                                    value={cashTendered}
+                                    onChange={(e) =>
+                                      setCashTendered(e.target.value)
+                                    }
+                                  />
+                                  <PosQuickCashRow
+                                    exactAmount={netUnpaidTotal}
+                                    currentValue={cashTendered}
+                                    onSelectAmount={(amt) =>
+                                      setCashTendered(String(amt))
+                                    }
+                                  />
+                                  {parsedCash > 0 &&
+                                  parsedCash < netUnpaidTotal ? (
+                                    <InlineRow justify="between">
+                                      <MutedText>
+                                        Tiền khách đưa còn thiếu
+                                      </MutedText>
+                                      <MetricValue>
+                                        {formatVnd(netUnpaidTotal - parsedCash)}
+                                      </MetricValue>
+                                    </InlineRow>
+                                  ) : null}
+                                  {parsedCash >= netUnpaidTotal &&
+                                  parsedCash > 0 ? (
+                                    <InlineRow justify="between">
+                                      <MutedText>
+                                        Tiền thối lại cho khách
+                                      </MutedText>
+                                      <MetricValue>
+                                        {formatVnd(changeAmount)}
+                                      </MetricValue>
+                                    </InlineRow>
+                                  ) : null}
+                                </Stack>
+                              ) : (
+                                <MutedText>
+                                  Mở mã QR ngân hàng kèm trạng thái chờ xác nhận
+                                  tự động từ SePay cho khách quét.
+                                </MutedText>
+                              )}
+                            </>
+                          ) : null}
                         </>
                       ) : null}
                     </Stack>
                   </CardContent>
 
-                  <CardFooter>
-                    {posDraft.length > 0 ? (
-                      <Stack gap="sm">
-                        <InlineRow justify="between">
-                          <MutedText>Tạm tính đợt gọi thêm</MutedText>
-                          <MetricValue>{formatVnd(draftTotal)}</MetricValue>
-                        </InlineRow>
-                        <PosActionPair>
-                          <Button
-                            size="lg"
-                            variant="outline"
-                            onClick={() => setPosDraft([])}
-                          >
-                            Hủy nháp
+                  {!isAdminMonitor ? (
+                    <CardFooter>
+                      {posDraft.length > 0 ? (
+                        <Stack gap="sm">
+                          <InlineRow justify="between">
+                            <MutedText>Tạm tính đợt gọi thêm</MutedText>
+                            <MetricValue>{formatVnd(draftTotal)}</MetricValue>
+                          </InlineRow>
+                          <PosActionPair>
+                            <Button
+                              size="lg"
+                              variant="outline"
+                              onClick={() => setPosDraft([])}
+                            >
+                              Hủy nháp
+                            </Button>
+                            <Button size="lg" onClick={handleSendPosDraft}>
+                              Gửi bếp ({posDraft.length} món)
+                            </Button>
+                          </PosActionPair>
+                        </Stack>
+                      ) : unpaidTotal > 0 ? (
+                        <PosFullWidthAction>
+                          {payMethodTab === "CASH" ? (
+                            <Button
+                              size="lg"
+                              onClick={() => handleBatchPay("PAID_CASH")}
+                            >
+                              <Banknote />
+                              Thu tiền mặt · {formatVnd(netUnpaidTotal)}
+                            </Button>
+                          ) : (
+                            <Button size="lg" onClick={() => setQrOpen(true)}>
+                              <QrCode />
+                              Hiện mã QR chuyển khoản ·{" "}
+                              {formatVnd(netUnpaidTotal)}
+                            </Button>
+                          )}
+                        </PosFullWidthAction>
+                      ) : (
+                        <PosFullWidthAction>
+                          <Button size="lg" onClick={handleCloseSession}>
+                            <DoorClosed />
+                            Hủy mở bàn · Trả bàn trống
                           </Button>
-                          <Button size="lg" onClick={handleSendPosDraft}>
-                            Gửi bếp ({posDraft.length} món)
-                          </Button>
-                        </PosActionPair>
-                      </Stack>
-                    ) : unpaidTotal > 0 ? (
-                      <PosFullWidthAction>
-                        {payMethodTab === "CASH" ? (
-                          <Button
-                            size="lg"
-                            onClick={() => handleBatchPay("PAID_CASH")}
-                          >
-                            <Banknote />
-                            Thu tiền mặt · {formatVnd(netUnpaidTotal)}
-                          </Button>
-                        ) : (
-                          <Button size="lg" onClick={() => setQrOpen(true)}>
-                            <QrCode />
-                            Hiện mã QR chuyển khoản · {formatVnd(netUnpaidTotal)}
-                          </Button>
-                        )}
-                      </PosFullWidthAction>
-                    ) : (
-                      <PosFullWidthAction>
-                        <Button size="lg" onClick={handleCloseSession}>
-                          <DoorClosed />
-                          Hủy mở bàn · Trả bàn trống
-                        </Button>
-                      </PosFullWidthAction>
-                    )}
-                  </CardFooter>
+                        </PosFullWidthAction>
+                      )}
+                    </CardFooter>
+                  ) : null}
                 </Card>
               </SplitPaneSide>
             </SplitPane>

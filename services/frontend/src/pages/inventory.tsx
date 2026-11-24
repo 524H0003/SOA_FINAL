@@ -45,16 +45,12 @@ import { InventoryPoDialogs } from "@/src/components/inventory/InventoryPoDialog
 import {
   InventoryProcurementSection,
 } from "@/src/components/inventory/InventoryProcurementSection";
-import {
-  InventoryShelfLifeSection,
-} from "@/src/components/inventory/InventoryShelfLifeSection";
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
 import {
   type PoDraftLine,
   getTodayYmd,
   groupIngredientsByCategory,
 } from "@/src/components/inventory/inventoryHelpers";
-import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Inventory, Procurement (PO & Suppliers), Warehouse, BOM Recipe, and
@@ -62,10 +58,6 @@ import { hasBitPermission } from "@/src/utils/formatters";
  */
 function InventoryPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
-  const isAdmin = hasBitPermission(
-    currentUser?.bitmask ?? 0,
-    PERMISSIONS.USER_WRITE,
-  );
 
   const [activeTab, setActiveTab] = useState<string>("stock");
   const [query, setQuery] = useState<string>("");
@@ -150,18 +142,6 @@ function InventoryPage(): React.JSX.Element {
   const branchStocktakeHistory = state.stocktakeHistory.filter(
     (r) => r.branchId === state.activeBranchId,
   );
-  const branchLabels = state.shelfLifeLabels.filter(
-    (l) => l.branchId === state.activeBranchId,
-  );
-  const nowMs = Date.now();
-  const urgentLabelCount = branchLabels.filter((l) => {
-    if (l.status === "DISPOSED") {
-      return false;
-    }
-    const diffHours =
-      (new Date(l.effectiveExpiryAt).getTime() - nowMs) / 3600000;
-    return diffHours <= 12;
-  }).length;
 
   const visibleIngredients = branchIngredients.filter((i) => {
     const q = query.trim().toLowerCase();
@@ -701,12 +681,6 @@ function InventoryPage(): React.JSX.Element {
                   <TabsTrigger value="stocktake">
                     Kiểm kê cuối ngày
                   </TabsTrigger>
-                  <TabsTrigger value="shelf-life">
-                    Kiểm soát Date
-                    {urgentLabelCount > 0
-                      ? ` (${urgentLabelCount} cần chú ý)`
-                      : ""}
-                  </TabsTrigger>
                 </TabsList>
               </ScrollRow>
 
@@ -741,53 +715,6 @@ function InventoryPage(): React.JSX.Element {
             branchStocktakeHistoryCount={branchStocktakeHistory.length}
             onOpenHistoryModal={() => setHistoryModalOpen(true)}
             onFinalizeStocktake={handleFinalizeStocktake}
-          />
-          <InventoryShelfLifeSection
-            isAdmin={isAdmin}
-            branchIngredients={branchIngredients}
-            prepTemplates={state.prepTemplates}
-            branchLabels={branchLabels}
-            onApproveDisposal={(labelId) => {
-              const res = restaurantService.approveLabelDisposal(
-                labelId,
-                currentUser?.fullName ?? "Quản lý Kho",
-              );
-              if (!res.ok) {
-                toast.error(res.message);
-                return;
-              }
-              refreshState();
-            }}
-            onAdminCancelLabel={(labelId) => {
-              const res = restaurantService.cancelShelfLifeLabelByAdmin(
-                labelId,
-                currentUser?.fullName ?? "Quản trị HTTT",
-              );
-              if (!res.ok) {
-                toast.error(res.message);
-                return;
-              }
-              refreshState();
-            }}
-            onUpdatePostOpenHours={(ingId, hrs) => {
-              const res = restaurantService.updateIngredientShelfLifeRule(
-                ingId,
-                hrs,
-              );
-              if (!res.ok) {
-                toast.error(res.message);
-                return;
-              }
-              refreshState();
-            }}
-            onUpsertPrepTemplate={(payload) => {
-              const res = restaurantService.upsertPrepTemplate(payload);
-              if (!res.ok) {
-                toast.error(res.message);
-                return;
-              }
-              refreshState();
-            }}
           />
         </Tabs>
         </LargeTabsBox>

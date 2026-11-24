@@ -1,7 +1,7 @@
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Layers,
   PackageOpen,
@@ -19,7 +19,6 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useRestaurant } from "@/src/context/RestaurantContext";
 import {
   formatDateTimeVn,
   formatDateVn,
@@ -29,11 +28,14 @@ import {
   EmptyState,
   InlineRow,
   MutedText,
+  PaginationBar,
   Stack,
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
+import { useRestaurant } from "@/src/context/RestaurantContext";
 import type {
   Ingredient,
+  LabelTemplateConfig,
   PrepTemplate,
   ShelfLifeLabel,
 } from "@/src/types/restaurant";
@@ -53,7 +55,7 @@ export type StampLabelResult =
       readonly message: string;
     };
 
-/** Props for Kitchen Shelf-Life control view with 2 modes & batch print. */
+/** Props for Kitchen Shelf-Life thermal printing workstation. */
 export interface KitchenShelfLifeSectionProps {
   /** Active branch raw ingredients list. */
   readonly branchIngredients: readonly Ingredient[];
@@ -61,6 +63,8 @@ export interface KitchenShelfLifeSectionProps {
   readonly prepTemplates: readonly PrepTemplate[];
   /** Active branch shelf-life labels. */
   readonly branchLabels: readonly ShelfLifeLabel[];
+  /** Thermal label layout & content settings governed by Admin/HTTT. */
+  readonly labelTemplateConfig?: LabelTemplateConfig;
   /** Records opening a raw package and returns the stamped label. */
   readonly onOpenPackage: (
     ingredientId: string,
@@ -91,6 +95,14 @@ interface PreviewLabelDraft {
   readonly effectiveExpiryAt: string;
 }
 
+const DEFAULT_LABEL_CONFIG: LabelTemplateConfig = {
+  headerTitle: "LẨU À LA CARTE",
+  showTypeBadge: true,
+  showStartedAt: true,
+  showCreatedBy: true,
+  storageNote: "Bảo quản lạnh 0–4°C · Dùng theo FIFO",
+};
+
 const ITEMS_PER_PAGE = 7;
 
 /** Computes preview effective expiry timestamp bounded by primary expiry. */
@@ -111,20 +123,24 @@ function computePreviewExpiryIso(
 
 /**
  * Kitchen Shelf-Life & Thermal Label workstation:
- * - 2 clean modes: Nguyên vật liệu (NVL) & Bán thành phẩm (BTP)
- * - Full-width search bar + clean compact list + right-side checkboxes
- * - Click any product row to inspect its standardized shelf-life dates
- * - Batch print rectangular thermal labels styled for kitchen containers
+ * - Clean pill switcher for NVL and BTP modes
+ * - Submit-based search bar (press Enter or click Tìm kiếm)
+ * - Click product row to inspect date rules; tick checkboxes to print
+ * - Thermal print preview respecting Admin label layout & qty stepper
  */
 export function KitchenShelfLifeSection({
   branchIngredients,
   prepTemplates,
+  labelTemplateConfig,
   onOpenPackage,
   onCreatePrepBatch,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
   const { currentUser } = useRestaurant();
+  const activeConfig = labelTemplateConfig ?? DEFAULT_LABEL_CONFIG;
+
   const [mode, setMode] = useState<"RAW" | "PREP">("RAW");
-  const [query, setQuery] = useState<string>("");
+  const [draftQuery, setDraftQuery] = useState<string>("");
+  const [submittedQuery, setSubmittedQuery] = useState<string>("");
   const [page, setPage] = useState<number>(1);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     () => new Set<string>(),
@@ -144,7 +160,7 @@ export function KitchenShelfLifeSection({
     readonly PreviewLabelDraft[]
   >([]);
 
-  const cleanQuery = query.trim().toLowerCase();
+  const cleanQuery = submittedQuery.trim().toLowerCase();
   const hasQuery = cleanQuery.length > 0;
   const filteredRaw = hasQuery
     ? branchIngredients.filter((i) =>
@@ -174,6 +190,19 @@ export function KitchenShelfLifeSection({
     setBatchError("");
   }
 
+  /** Submits the typed search keyword to filter matching items. */
+  function handleSubmitSearch(): void {
+    setSubmittedQuery(draftQuery);
+    setPage(1);
+  }
+
+  /** Clears both draft and submitted search queries. */
+  function handleClearSearch(): void {
+    setDraftQuery("");
+    setSubmittedQuery("");
+    setPage(1);
+  }
+
   /** Toggles checkbox selection on right side without opening detail modal. */
   function toggleSelect(id: string): void {
     setBatchError("");
@@ -190,7 +219,9 @@ export function KitchenShelfLifeSection({
 
   /** Updates number of thermal labels to print for one stamped item. */
   function updatePrintCount(labelId: string, count: number): void {
-    const safeCount = Math.max(1, Math.min(20, Math.round(count)));
+    const safeCount = Number.isNaN(count)
+      ? 1
+      : Math.max(1, Math.min(20, Math.round(count)));
     setPrintCounts((prev) => {
       const next = new Map(prev);
       next.set(labelId, safeCount);
@@ -303,63 +334,47 @@ export function KitchenShelfLifeSection({
   return (
     <>
       <Stack gap="lg">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button
-            type="button"
-            onClick={() => handleSwitchMode("RAW")}
+        <div className="flex items-center justify-center">
+          <div
             className={
-              "flex items-center gap-3.5 rounded-2xl border-2 px-5 py-4 " +
-              "text-left transition-all cursor-pointer " +
-              (mode === "RAW"
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-border bg-card text-foreground hover:border-primary/40")
+              "inline-flex items-center rounded-full border border-border " +
+              "bg-card p-1 shadow-xs"
             }
           >
-            <div
+            <button
+              type="button"
+              onClick={() => handleSwitchMode("RAW")}
               className={
-                "flex size-11 items-center justify-center rounded-xl shrink-0 " +
+                "inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm " +
+                "font-semibold transition-all cursor-pointer " +
                 (mode === "RAW"
-                  ? "bg-primary-foreground/15"
-                  : "bg-muted text-foreground")
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
               }
             >
-              <PackageOpen className="size-5" />
-            </div>
-            <strong className="text-base sm:text-lg font-extrabold tracking-tight">
+              <PackageOpen className="size-4" />
               Nguyên vật liệu (NVL)
-            </strong>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSwitchMode("PREP")}
-            className={
-              "flex items-center gap-3.5 rounded-2xl border-2 px-5 py-4 " +
-              "text-left transition-all cursor-pointer " +
-              (mode === "PREP"
-                ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                : "border-border bg-card text-foreground hover:border-primary/40")
-            }
-          >
-            <div
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchMode("PREP")}
               className={
-                "flex size-11 items-center justify-center rounded-xl shrink-0 " +
+                "inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm " +
+                "font-semibold transition-all cursor-pointer " +
                 (mode === "PREP"
-                  ? "bg-primary-foreground/15"
-                  : "bg-muted text-foreground")
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
               }
             >
-              <Layers className="size-5" />
-            </div>
-            <strong className="text-base sm:text-lg font-extrabold tracking-tight">
+              <Layers className="size-4" />
               Bán thành phẩm (BTP)
-            </strong>
-          </button>
+            </button>
+          </div>
         </div>
 
         <Card>
           <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="relative flex-1 flex items-center">
                 <Search
                   className={
@@ -368,26 +383,26 @@ export function KitchenShelfLifeSection({
                   }
                 />
                 <Input
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setPage(1);
+                  value={draftQuery}
+                  onChange={(e) => setDraftQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSubmitSearch();
+                    }
                   }}
                   placeholder={
                     mode === "RAW"
-                      ? "Nhập tên nguyên vật liệu cần tìm..."
-                      : "Nhập tên bán thành phẩm cần tìm..."
+                      ? "Nhập tên nguyên vật liệu rồi bấm Tìm kiếm..."
+                      : "Nhập tên bán thành phẩm rồi bấm Tìm kiếm..."
                   }
-                  className="h-10 rounded-full pl-9 pr-9 w-full"
+                  className="h-11 pl-10 pr-9 rounded-full"
                 />
-                {query.length > 0 ? (
+                {draftQuery.length > 0 || submittedQuery.length > 0 ? (
                   <button
                     type="button"
                     aria-label="Xóa từ khóa"
-                    onClick={() => {
-                      setQuery("");
-                      setPage(1);
-                    }}
+                    onClick={handleClearSearch}
                     className={
                       "absolute right-3 text-muted-foreground " +
                       "hover:text-foreground cursor-pointer"
@@ -402,19 +417,11 @@ export function KitchenShelfLifeSection({
                 <Button
                   size="lg"
                   variant="secondary"
-                  onClick={() => setPage(1)}
+                  onClick={handleSubmitSearch}
                 >
                   <Search />
                   Tìm kiếm
                 </Button>
-                {selectedIds.size > 0 ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => setSelectedIds(new Set<string>())}
-                  >
-                    Bỏ chọn
-                  </Button>
-                ) : null}
                 <Button
                   size="lg"
                   disabled={selectedIds.size === 0}
@@ -435,18 +442,18 @@ export function KitchenShelfLifeSection({
             ) : null}
           </CardHeader>
 
-          <CardContent className="min-h-[460px] flex flex-col justify-between">
+          <CardContent className="min-h-[440px] flex flex-col justify-between">
             {!hasQuery ? (
               <div className="flex-1 flex items-center justify-center">
                 <EmptyState
                   icon={<Search />}
                   title={
                     mode === "RAW"
-                      ? "Nhập tên nguyên vật liệu để tìm kiếm"
-                      : "Nhập tên bán thành phẩm để tìm kiếm"
+                      ? "Nhập tên nguyên vật liệu rồi bấm Tìm kiếm"
+                      : "Nhập tên bán thành phẩm rồi bấm Tìm kiếm"
                   }
                   description={
-                    "Kết quả khớp từ khóa sẽ hiển thị tại đây để xem Date " +
+                    "Các mặt hàng liên quan sẽ hiển thị tại đây để xem Date " +
                     "hoặc tick chọn in tem."
                   }
                 />
@@ -456,7 +463,7 @@ export function KitchenShelfLifeSection({
                 <EmptyState
                   icon={<Clock />}
                   title="Không tìm thấy sản phẩm phù hợp"
-                  description="Thử nhập từ khóa khác hoặc chuyển sang nhóm còn lại."
+                  description="Thử từ khóa khác hoặc chuyển sang nhóm còn lại."
                 />
               </div>
             ) : (
@@ -512,7 +519,8 @@ export function KitchenShelfLifeSection({
                                 "justify-center rounded-md border-2 " +
                                 "transition-colors cursor-pointer " +
                                 (isChecked
-                                  ? "border-primary bg-primary text-primary-foreground"
+                                  ? "border-primary bg-primary " +
+                                    "text-primary-foreground"
                                   : "border-muted-foreground/40 bg-background")
                               }
                             >
@@ -567,7 +575,8 @@ export function KitchenShelfLifeSection({
                                 "justify-center rounded-md border-2 " +
                                 "transition-colors cursor-pointer " +
                                 (isChecked
-                                  ? "border-primary bg-primary text-primary-foreground"
+                                  ? "border-primary bg-primary " +
+                                    "text-primary-foreground"
                                   : "border-muted-foreground/40 bg-background")
                               }
                             >
@@ -580,46 +589,11 @@ export function KitchenShelfLifeSection({
                       })}
                 </div>
 
-                {totalPages > 1 ? (
-                  <div className="flex items-center justify-between pt-1">
-                    <MutedText>
-                      Trang {safePage} / {totalPages} ({totalItems} mục)
-                    </MutedText>
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={safePage <= 1}
-                        onClick={() => setPage(safePage - 1)}
-                        aria-label="Trang trước"
-                      >
-                        <ChevronLeft />
-                      </Button>
-                      {Array.from(
-                        { length: totalPages },
-                        (_, idx) => idx + 1,
-                      ).map((num) => (
-                        <Button
-                          key={num}
-                          size="sm"
-                          variant={num === safePage ? "default" : "outline"}
-                          onClick={() => setPage(num)}
-                        >
-                          {num}
-                        </Button>
-                      ))}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={safePage >= totalPages}
-                        onClick={() => setPage(safePage + 1)}
-                        aria-label="Trang sau"
-                      >
-                        <ChevronRight />
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
+                <PaginationBar
+                  currentPage={safePage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
               </div>
             )}
           </CardContent>
@@ -739,69 +713,132 @@ export function KitchenShelfLifeSection({
           }
         }}
         size="lg"
-        title={`Tem Date in (${previewDrafts.length} mục)`}
+        title="Xem trước tem Date"
         description="Khổ tem chữ nhật tiêu chuẩn dán hộp / khay bảo quản."
         footer={
           <Button onClick={handleConfirmPrint}>
             <Printer />
-            In & Lưu tem
+            In tem
           </Button>
         }
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {previewDrafts.map((lbl) => (
-            <div
-              key={lbl.id}
-              className={
-                "rounded-xl border-2 border-dashed border-foreground/30 " +
-                "bg-card p-4 flex flex-col justify-between gap-3 min-h-40"
-              }
-            >
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="outline">
-                  {lbl.kind === "RAW" ? "NVL KHUI" : "BTP SƠ CHẾ"}
-                </Badge>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-muted-foreground">
-                    Số tem:
-                  </span>
-                  <Input
-                    type="number"
-                    min="1"
-                    max="20"
-                    step="1"
-                    value={String(printCounts.get(lbl.id) ?? 1)}
-                    onChange={(e) =>
-                      updatePrintCount(lbl.id, Number(e.target.value))
-                    }
-                    className="h-7 w-14 text-center text-xs font-bold px-1"
-                    aria-label={`Số tem ${lbl.itemName}`}
-                  />
-                </div>
-              </div>
-              <strong className="text-base font-extrabold leading-snug text-foreground">
-                {lbl.itemName}
-              </strong>
+          {previewDrafts.map((lbl) => {
+            const qty = printCounts.get(lbl.id) ?? 1;
+            return (
+              <div
+                key={lbl.id}
+                className={
+                  "rounded-xl border-2 border-dashed border-foreground/30 " +
+                  "bg-card p-4 flex flex-col justify-between gap-3 min-h-44"
+                }
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-col gap-1">
+                    <span
+                      className={
+                        "text-[10px] font-bold tracking-wider " +
+                        "text-muted-foreground uppercase"
+                      }
+                    >
+                      {activeConfig.headerTitle}
+                    </span>
+                    {activeConfig.showTypeBadge ? (
+                      <Badge variant="outline" className="w-fit">
+                        {lbl.kind === "RAW" ? "NVL KHUI" : "BTP SƠ CHẾ"}
+                      </Badge>
+                    ) : null}
+                  </div>
 
-              <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">Mở / Làm:</span>
-                  <span className="font-medium tabular-nums">
-                    {formatDateTimeVn(lbl.startedAt)}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] text-muted-foreground">
+                      Số lượng:
+                    </span>
+                    <div
+                      className={
+                        "inline-flex items-center rounded-lg border " +
+                        "border-border bg-background overflow-hidden"
+                      }
+                    >
+                      <Input
+                        type="number"
+                        min="1"
+                        max="20"
+                        step="1"
+                        value={String(qty)}
+                        onChange={(e) =>
+                          updatePrintCount(lbl.id, Number(e.target.value))
+                        }
+                        className={
+                          "h-7 w-9 border-0 bg-transparent text-center text-xs " +
+                          "font-bold px-1 shadow-none focus-visible:ring-0 " +
+                          "[appearance:textfield] " +
+                          "[&::-webkit-outer-spin-button]:appearance-none " +
+                          "[&::-webkit-inner-spin-button]:appearance-none"
+                        }
+                        aria-label={`Số lượng ${lbl.itemName}`}
+                      />
+                      <div className="flex flex-col border-l border-border">
+                        <button
+                          type="button"
+                          aria-label={`Tăng số lượng ${lbl.itemName}`}
+                          onClick={() => updatePrintCount(lbl.id, qty + 1)}
+                          className={
+                            "px-1 py-0.5 hover:bg-muted text-foreground " +
+                            "cursor-pointer leading-none"
+                          }
+                        >
+                          <ChevronUp className="size-3" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Giảm số lượng ${lbl.itemName}`}
+                          onClick={() => updatePrintCount(lbl.id, qty - 1)}
+                          className={
+                            "px-1 py-0.5 border-t border-border hover:bg-muted " +
+                            "text-foreground cursor-pointer leading-none"
+                          }
+                        >
+                          <ChevronDown className="size-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-foreground">HSD:</span>
-                  <strong className="font-extrabold text-destructive tabular-nums">
-                    {formatDateTimeVn(lbl.effectiveExpiryAt)}
-                  </strong>
+
+                <strong className="text-base font-extrabold leading-snug text-foreground">
+                  {lbl.itemName}
+                </strong>
+
+                <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1">
+                  {activeConfig.showStartedAt ? (
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">Mở / Làm:</span>
+                      <span className="font-medium tabular-nums">
+                        {formatDateTimeVn(lbl.startedAt)}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-bold text-foreground">HSD:</span>
+                    <strong className="font-extrabold text-destructive tabular-nums">
+                      {formatDateTimeVn(lbl.effectiveExpiryAt)}
+                    </strong>
+                  </div>
+                  {activeConfig.showCreatedBy ? (
+                    <span className="text-[11px] text-muted-foreground pt-0.5">
+                      Người in: {currentUser?.fullName ?? "Bếp trưởng"}
+                    </span>
+                  ) : null}
+                  {activeConfig.storageNote.length > 0 ? (
+                    <span className="text-[11px] text-muted-foreground">
+                      {activeConfig.storageNote}
+                    </span>
+                  ) : null}
                 </div>
-                <span className="text-[11px] text-muted-foreground pt-0.5">
-                  Người in: {currentUser?.fullName ?? "Bếp trưởng"}
-                </span>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </CenteredFormDialog>
     </>

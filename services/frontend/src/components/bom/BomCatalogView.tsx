@@ -1,6 +1,4 @@
 import {
-  ChevronLeft,
-  ChevronRight,
   Pencil,
   Plus,
   Search,
@@ -40,7 +38,7 @@ import {
   InlineRow,
   LargeTableBox,
   MetricValue,
-  MutedText,
+  PaginationBar,
   Stack,
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
@@ -298,45 +296,11 @@ export function BomCatalogView({
             </LargeTableBox>
           )}
 
-          {totalPages > 1 ? (
-            <div className="flex items-center justify-between pt-1">
-              <MutedText>
-                Trang {safePage} / {totalPages} ({filtered.length} món)
-              </MutedText>
-              <div className="flex items-center gap-1.5">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={safePage <= 1}
-                  onClick={() => setPage(safePage - 1)}
-                  aria-label="Trang trước"
-                >
-                  <ChevronLeft />
-                </Button>
-                {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
-                  (num) => (
-                    <Button
-                      key={num}
-                      size="sm"
-                      variant={num === safePage ? "default" : "outline"}
-                      onClick={() => setPage(num)}
-                    >
-                      {num}
-                    </Button>
-                  ),
-                )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={safePage >= totalPages}
-                  onClick={() => setPage(safePage + 1)}
-                  aria-label="Trang sau"
-                >
-                  <ChevronRight />
-                </Button>
-              </div>
-            </div>
-          ) : null}
+          <PaginationBar
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </CardContent>
       </Card>
 

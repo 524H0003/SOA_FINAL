@@ -8,8 +8,8 @@ import { restaurantService } from "@/src/services/MockRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 
 /**
- * Kitchen Shelf-Life control page for opening raw ingredient packages,
- * stamping semi-finished prep batches, and reporting expired items to Manager.
+ * Kitchen thermal label printing page for opened raw ingredients and
+ * semi-finished prep batches.
  */
 function KitchenShelfLifePage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
@@ -36,6 +36,7 @@ function KitchenShelfLifePage(): React.JSX.Element {
           branchIngredients={branchIngredients}
           prepTemplates={state.prepTemplates}
           branchLabels={branchLabels}
+          labelTemplateConfig={state.labelTemplateConfig}
           onOpenPackage={(ingId, qtyLabel, deductQty) => {
             const res = restaurantService.openIngredientPackage(
               ingId,

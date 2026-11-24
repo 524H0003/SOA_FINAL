@@ -166,9 +166,9 @@ export function KdsTicketCard({
   /** Kitchen station lines shown on this ticket. */
   readonly lines: readonly KdsTicketLineItem[];
   /** Action label rendered on full-width bump button. */
-  readonly actionLabel: string;
-  /** Advance stage handler. */
-  readonly onAdvance: () => void;
+  readonly actionLabel?: string;
+  /** Optional advance stage handler (omitted in read-only mode). */
+  readonly onAdvance?: () => void;
   /** Optional individual dish readiness toggle handler. */
   readonly onToggleLineReady?: (lineIndex: number) => void;
 }): React.JSX.Element {
@@ -304,16 +304,22 @@ export function KdsTicketCard({
         })}
       </div>
 
-      <div className="px-4 pb-4 pt-1">
-        <Button size="lg" className="w-full h-11 font-bold" onClick={onAdvance}>
-          {status === "SERVED" ? (
-            <CheckCircle2 className="size-4" />
-          ) : (
-            <ArrowRight className="size-4" />
-          )}
-          <span>{actionLabel}</span>
-        </Button>
-      </div>
+      {onAdvance && actionLabel ? (
+        <div className="px-4 pb-4 pt-1">
+          <Button
+            size="lg"
+            className="w-full h-11 font-bold"
+            onClick={onAdvance}
+          >
+            {status === "SERVED" ? (
+              <CheckCircle2 className="size-4" />
+            ) : (
+              <ArrowRight className="size-4" />
+            )}
+            <span>{actionLabel}</span>
+          </Button>
+        </div>
+      ) : null}
     </Card>
   );
 }
