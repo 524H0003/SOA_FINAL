@@ -1,6 +1,6 @@
 # Mô tả Use Case
 
-Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường theo `CONSTRAINTS.md` §13.9. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường theo `CONSTRAINTS.md` §6.3. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
 
 Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại tài liệu tổng quan, không lặp lại trong bảng Use Case. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
 
@@ -36,10 +36,10 @@ Phân loại dưới đây là ưu tiên triển khai/demo, không phải báo c
 
 ## Quy ước
 
-- **TBD** — chính sách chưa được chốt. Không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền. Hiện không còn TBD nghiệp vụ mở; giá trị baseline được ghi trực tiếp trong các trường.
+- **Giá trị đã chốt** — chính sách được quyết định trong lập kế hoạch và ghi trực tiếp trong các trường; không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền.
 - **Thiết kế** — yêu cầu trong baseline thiết kế cho phạm vi đồ án.
 - **Giả định** — giả định khi mô hình hóa, đã được phản ánh trong baseline thiết kế.
-- Mọi họ mã thiết kế và kiểm thử (`UC`, `AF`, `EF`, `BR`, `FR`, `ACT`, `NFR`, `AC`, `TC`) chỉ được tạo, đổi hoặc xóa khi có phê duyệt rõ ràng. Mã mới lấy số kế tiếp; khi xóa mã, xóa dấu vết và dồn số. Mọi thay đổi mã phải nhất quán giữa các tài liệu và sơ đồ liên quan.
+- Mọi họ mã thiết kế và kiểm thử (`UC`, `AF`, `EF`, `BR`, `FR`, `ACT`, `NFR`, `AC`, `TC`) chỉ được tạo, đổi hoặc xóa theo quyết định đã chốt trong lập kế hoạch. Mã mới lấy số kế tiếp; khi xóa mã, xóa dấu vết và dồn số. Mọi thay đổi mã phải nhất quán giữa các tài liệu và sơ đồ liên quan.
 
 ## Kiến trúc và thiết kế
 
