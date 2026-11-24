@@ -88,16 +88,16 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
 ### 6.2. Bảng, tên và mã
 
 - Bảng Markdown có tiêu đề rõ ràng, header đầy đủ, separator hợp lệ; mỗi dòng là một bản ghi, nội dung đúng header và thứ tự cột. Không dùng HTML table; bảng cùng loại dùng cùng cấu trúc.
-- Tên Use Case theo Verb + Object; thuật ngữ, định dạng và ID nhất quán. ID duy nhất theo convention `UC-XXX-001`; giữ ID cũ khi nghiệp vụ không đổi, tham chiếu ở tài liệu khác không tạo ID mới, không đổi tên làm thay đổi ý nghĩa hoặc phá vỡ tham chiếu.
+- Tên Use Case theo Verb + Object; thuật ngữ, định dạng và ID nhất quán. ID duy nhất theo convention `UC-XXX`; giữ ID cũ khi nghiệp vụ không đổi, tham chiếu ở tài liệu khác không tạo ID mới, không đổi tên làm thay đổi ý nghĩa hoặc phá vỡ tham chiếu.
 - Mọi tạo/đổi/xóa mã được chốt trong lập kế hoạch. Mã mới lấy số kế tiếp trong từng họ (`UC`, `AF`, `EF`, `BR`, `FR`, `ACT`, `NFR`, `AC`, `TC`); khi xóa mã, xóa dấu vết và dồn số để đánh số liên tục. Cập nhật đồng thời mọi tài liệu Markdown, sơ đồ `.puml` và PNG liên quan; kiểm tra tham chiếu cũ và mới.
 
 ### 6.3. Đặc tả 14 trường
 
 - Mỗi Use Case là bảng Markdown 2 cột (`Trường thông tin` | `Nội dung chi tiết`) với đúng 14 trường theo thứ tự:
-  1. **Use Case ID** — mã UC theo convention UC-XXX-001, giữ nguyên giữa các tài liệu.
+  1. **Use Case ID** — mã UC theo convention UC-XXX, giữ nguyên giữa các tài liệu.
   2. **Use Case Name** — theo cấu trúc Verb + Object (Động từ + Đối tượng).
   3. **Version / Status** — phiên bản và trạng thái (ví dụ: `v1.0 — Draft`).
-  4. **Priority** — mức độ ưu tiên (High/Medium/Low).
+  4. **Priority** — mức độ ưu tiên (Cao/Trung bình/Thấp).
   5. **Primary Actor** — tác nhân chính thực hiện.
   6. **Secondary Actors** — tác nhân phụ / hệ thống liên kết.
   7. **Brief Description** — tóm tắt mục tiêu của UC.
@@ -121,7 +121,7 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
 
 - Mọi source `.puml` nằm dưới `docs/diagrams/` theo thư mục con phân loại; không đặt source trong `docs/public/`. Render toàn bộ source bằng renderer Java `scripts/plantuml-renderer/PlantUmlRenderer.java`.
 - Mapping canonical giữ nguyên đường dẫn tương đối và basename: `docs/diagrams/<path>/<name>.puml` → `docs/public/<path>/<name>.png`. Không đổi gạch ngang thành gạch dưới, không tạo alias flat; tên underscore chỉ hợp lệ khi có source tương ứng theo mapping. Chỉ PNG được commit vào `docs/public/`; không commit file tạm, log hay cache.
-- Bắt buộc có trong `docs/public/`: `domain_class_diagram.png`, `database_per_service_erd.png`, `service_component_diagram.png`, `order_payment_state_machine.png`, `checkout_payment_sequence.png`, `order_payment_design_class.png`.
+- Bắt buộc có trong `docs/public/`: các file PNG được render từ source `.puml` dưới `docs/diagrams/` với cùng đường dẫn tương đối và basename. Không tạo alias flat, không đổi gạch ngang thành gạch dưới.
 - Renderer tự xác định repository root từ cấu trúc thư mục, chạy non-interactive qua `ProcessBuilder`, báo lỗi và trả exit code khác 0 khi thiếu source, PNG thiếu/rỗng, PlantUML lỗi cú pháp, thiếu Java, PlantUML JAR hoặc Graphviz (`dot`). JAR cung cấp qua `PLANTUML_JAR` hoặc `--plantuml-jar PATH`, không đưa vào runtime service; phiên bản CI phải cố định, ghi rõ nguồn, license và checksum trong tài liệu tooling.
 - Trước khi merge chạy `javac --release 17 scripts/plantuml-renderer/PlantUmlRenderer.java` và `java -cp scripts/plantuml-renderer PlantUmlRenderer --check`. CI compile renderer, kiểm tra mapping source–PNG và `git diff --exit-code -- docs/public`; thiếu hoặc sai output làm CI thất bại.
 - Cấm `note`, `end note` và mọi khối ghi chú trong `.puml`. Sơ đồ chỉ chứa định nghĩa entity/class/actor, thuộc tính, phương thức, quan hệ, stereotype, package, namespace, title, legend, skinparam và chỉ thị layout. Mọi giải thích, ràng buộc nghiệp vụ, ghi chú kỹ thuật, quy tắc trạng thái, hold/consume, idempotency hay cross-service reference viết trong tài liệu Markdown hoặc sơ đồ riêng. Vi phạm làm CI thất bại ở bước kiểm tra PlantUML source.

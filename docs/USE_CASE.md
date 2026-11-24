@@ -63,7 +63,7 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (UC-007
 
 | Mã | Tài liệu tham chiếu | Cách dùng |
 | --- | --- | --- |
-| R01 | [README](../README.md), [AGENTS](../AGENTS.md), [CONSTRAINTS](../CONSTRAINTS.md) | Giới thiệu dự án, quy chuẩn tài liệu và chính sách kỹ thuật có thẩm quyền. |
+| R01 | [README](../README.md), [AGENTS](../AGENTS.md) | Giới thiệu dự án và quy chuẩn tài liệu. |
 | R02 | [Tổng quan Use Case hệ thống](diagrams/04-use-cases/00-system-overview.puml), [Use Case theo service](diagrams/04-use-cases/) | Tham chiếu tác nhân, mục tiêu và quan hệ thiết kế. |
 | R03 | [Hoạt động theo service](diagrams/05-activities/) | Tham chiếu luồng thiết kế. Thời điểm khóa và giữ chỗ đã chốt. |
 | R04 | [Đặc tả User](usecase/user-service.md), [Restaurant](usecase/restaurant-service.md), [Order](usecase/order-service.md) | Ba tệp đầu trong chuỗi 37 đặc tả 14 trường. |
@@ -78,7 +78,7 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (UC-007
 
 ### Phạm vi Core MVP và Extended
 
-Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm rubric cao nhất trong thời gian có hạn. Không phải báo cáo trạng thái triển khai hiện tại. Không ghi trạng thái “đã triển khai/chưa triển khai” vào tài liệu thiết kế theo `CONSTRAINTS.md` §6.1.
+Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm rubric cao nhất trong thời gian có hạn. Không phải báo cáo trạng thái triển khai hiện tại. Không ghi trạng thái “đã triển khai/chưa triển khai” vào tài liệu thiết kế theo quy chuẩn tài liệu dự án.
 
 **Core MVP** (ưu tiên cao, demo được trong runbook):
 - UC-001–UC-004: Đăng ký, đăng nhập, đăng xuất, hồ sơ
@@ -114,7 +114,7 @@ Hệ thống giữ nguyên dải ID UC-001–UC-037. Không tự thay bằng ID 
 | Promotion | Chiến dịch, điều kiện giảm giá, giữ/chốt lượt và báo cáo. | Cấu hình ưu đãi, hold voucher và lịch sử sử dụng. |
 | Email | Gửi email giao dịch và thông báo hệ thống cho các service khác. | Email đã gửi, trạng thái gửi và cấu hình nhà cung cấp. |
 
-Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB chéo. Không tạo khóa ngoại hay giao dịch DB xuyên service. Giao tiếp qua REST/gRPC hoặc sự kiện qua broker. HTTP liên service dùng Client kế thừa BaseClient theo [CONSTRAINTS](../CONSTRAINTS.md). Broker chỉ chuyển sự kiện, không quyết định kết quả thanh toán.
+Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB chéo. Không tạo khóa ngoại hay giao dịch DB xuyên service. Giao tiếp qua REST/gRPC hoặc sự kiện qua broker. HTTP liên service dùng Client kế thừa BaseClient. Broker chỉ chuyển sự kiện, không quyết định kết quả thanh toán.
 
 **Nguyên tắc cố định của luồng liên service:**
 
@@ -139,7 +139,7 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | Actor vận hành | UC-008/UC-009 = ACT-03; UC-034/UC-037 = ACT-04; ACT-05 giữ quản trị tài khoản/quyền/cấu hình hệ thống. | Bảng UC phần 4 |
 | REST và sự kiện | Endpoint dùng /api/v1/...; tên sự kiện bỏ hậu tố Event. | INTEGRATION_SECURITY.md |
 | Thanh toán | sepay.vn là cổng demo/mặc định; nhiều cổng là khả năng mở rộng qua FR-044/BR-021, xếp Extended/Deferred nhưng được mô hình hóa ngay. | FR-031, FR-044, BR-021 |
-| Trạng thái tài liệu | Các giá trị thiết kế đã nêu là baseline thiết kế cho phạm vi đồ án; mọi giá trị được ghi là quyết định đã chốt trong lập kế hoạch. | CONSTRAINTS.md §6.1 |
+| Trạng thái tài liệu | Các giá trị thiết kế đã nêu là baseline thiết kế cho phạm vi đồ án; mọi giá trị được ghi là quyết định đã chốt trong lập kế hoạch. | Quy chuẩn tài liệu dự án |
 
 | Mã tác nhân | Tên tác nhân | Mô tả | Loại | Trách nhiệm |
 | --- | --- | --- | --- | --- |
@@ -218,7 +218,7 @@ Một người có thể đóng nhiều vai trò. Tác nhân không đồng ngh�
 | Payment | UC-029–UC-033 | [Payment Service](usecase/payment-service.md) |
 | Promotion | UC-034–UC-037 | [Promotion Service](usecase/promotion-service.md) |
 
-**Quy ước trình bày:** Mỗi Use Case dùng một bảng Markdown với hai cột: `Trường thông tin | Nội dung chi tiết`. Bảng có đúng 14 trường theo thứ tự trong `CONSTRAINTS.md` §6.3. Đây là quy ước trình bày của dự án. Đây không phải định dạng ISO hay tiêu chuẩn quốc tế. Yêu cầu phi chức năng được tập trung tại phần 10; bảng đặc tả Use Case không lặp lại NFR.
+**Quy ước trình bày:** Mỗi Use Case dùng một bảng Markdown với hai cột: `Trường thông tin | Nội dung chi tiết`. Bảng có đúng 14 trường theo thứ tự theo quy chuẩn tài liệu dự án. Đây là quy ước trình bày của dự án. Đây không phải định dạng ISO hay tiêu chuẩn quốc tế. Yêu cầu phi chức năng được tập trung tại phần 10; bảng đặc tả Use Case không lặp lại NFR.
 
 Định nghĩa ACT và BR được dùng chung trong tài liệu này. Mỗi Use Case giải thích cách áp dụng quy tắc. Mọi họ mã thiết kế và kiểm thử chỉ được tạo, đổi hoặc xóa theo quyết định đã chốt trong lập kế hoạch, với đánh số liên tục và tham chiếu nhất quán giữa các tài liệu. Chính sách đã chốt được ghi trực tiếp trong các trường đặc tả.
 
@@ -340,8 +340,8 @@ Yêu cầu phi chức năng được quản lý tập trung tại phần này. B
 | NFR-003 | Bảo mật | Mọi API nghiệp vụ kiểm tra phiên cookie HttpOnly/Secure/SameSite, phạm vi chi nhánh và quyền Bitmask RBAC theo BR-004; không trả credential hoặc token rõ. | BR-002, BR-003, BR-004 |
 | NFR-004 | Tính toàn vẹn dữ liệu | Giao dịch nội bộ ghi dedup, thay đổi nghiệp vụ và outbox trong cùng một giao dịch; ack sau commit. Không dùng giao dịch DB xuyên service. | BR-010, BR-018 |
 | NFR-005 | Độ tin cậy | Sự kiện lặp cùng định danh không tạo thêm tác động nghiệp vụ. Broker chuyển sự kiện và hỗ trợ phát lại; kết quả thanh toán chỉ được xác minh từ Payment hoặc cổng thanh toán. | BR-009, BR-010 |
-| NFR-006 | Khả dụng | Hệ thống thiết kế theo hướng không có điểm lỗi đơn lẻ ở tầng service; database và service có healthcheck; service phụ thuộc database healthy trước khi khởi động. | CONSTRAINTS.md §3 |
-| NFR-007 | Khả năng quan sát | Mỗi service cung cấp endpoint `/health`; metrics được thu thập cho Prometheus và hiển thị trên Grafana theo [thiết kế triển khai và giám sát](DEPLOYMENT_MONITORING.md). | CONSTRAINTS.md §3, [rubric](assignment_resources/rubric.md) |
-| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua RabbitMQ; sepay.vn là cổng mặc định, định tuyến theo cấu hình FR-044/BR-021; provider khác là mở rộng. | BR-010, BR-018, BR-021, CONSTRAINTS.md §4 |
-| NFR-009 | Khả năng bảo trì | Mã nguồn và tài liệu dùng chung một bộ định danh UC/ACT/FR/BR/NFR; mỗi thay đổi thiết kế cập nhật đồng thời sơ đồ và PNG tham chiếu. | Phần 3–8, CONSTRAINTS.md §6–7 |
+| NFR-006 | Khả dụng | Hệ thống thiết kế theo hướng không có điểm lỗi đơn lẻ ở tầng service; database và service có healthcheck; service phụ thuộc database healthy trước khi khởi động. | Kiến trúc hệ thống |
+| NFR-007 | Khả năng quan sát | Mỗi service cung cấp endpoint `/health`; metrics được thu thập cho Prometheus và hiển thị trên Grafana theo [thiết kế triển khai và giám sát](DEPLOYMENT_MONITORING.md). | Kiến trúc hệ thống, [rubric](assignment_resources/rubric.md) |
+| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua RabbitMQ; sepay.vn là cổng mặc định, định tuyến theo cấu hình FR-044/BR-021; provider khác là mở rộng. | BR-010, BR-018, BR-021, Kiến trúc hệ thống |
+| NFR-009 | Khả năng bảo trì | Mã nguồn và tài liệu dùng chung một bộ định danh UC/ACT/FR/BR/NFR; mỗi thay đổi thiết kế cập nhật đồng thời sơ đồ và PNG tham chiếu. | Phần 3–8, Quy chuẩn tài liệu dự án |
 
