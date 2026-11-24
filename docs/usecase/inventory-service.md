@@ -14,7 +14,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 - **Luồng trực tiếp (Tự động):** Nguyên liệu có định lượng theo BOM (thịt, rau, trứng...). Khi checkout, hệ thống trừ vào **Reserved (Available)**; sau PaymentSucceeded, lượng giữ chuyển sang trạng thái chờ đối soát. Cuối ngày, **Quản lý xác nhận** tổng hợp số lượng đó để trừ vào **Physical Stock**.
 - **Luồng gián tiếp (Thủ công):** Nguyên liệu không định lượng được theo món (gia vị, gas, khăn giấy...). Cuối ngày, **Quản lý nhập thực tế** hao hụt, hệ thống cập nhật trực tiếp vào **Physical Stock**.
 
-## UC-019: Quản lý danh mục nguyên liệu
+## UC-019: Quản lý nguyên liệu
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
@@ -29,15 +29,15 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Có quyền INVENTORY_MAN. |
 | Postconditions (Success) | Danh mục thay đổi hợp lệ, không làm mất nguồn truy xuất/định mức đã dùng; lỗi không sửa ngoài phạm vi. |
 | Basic Flow | 1. Quản lý: Nhập tên, đơn vị, chi phí và tham chiếu nhà cung cấp nếu có.<br>2. Hệ thống: Kiểm tra quyền, tên duy nhất và dữ liệu.<br>3. Hệ thống: Lưu nguyên liệu, trả thông tin để tra cứu. |
-| Alternative Flows | AF-019-01: Bước 1 — Xem hoặc sửa nguyên liệu: Tra cứu theo ID/tên hoặc danh sách; chỉ sửa trường được phép.<br>AF-019-02: Bước 1 — Yêu cầu xóa/ngừng dùng: Kiểm tra liên kết/lịch sử trước khi quyết định; xóa mềm, lưu vĩnh viễn, không ẩn danh. |
-| Exception Flows | EF-019-01: Bước 2 — Trùng tên hoặc dữ liệu sai: Không tạo nguyên liệu trùng; trả lỗi nghiệp vụ nêu rõ tên trùng hoặc dữ liệu cần sửa.<br>EF-019-02: Bước 1 — ID không tồn tại: Trả kết quả không tìm thấy khi tra cứu, cập nhật hoặc xóa; không thay đổi danh mục. |
+| Alternative Flows | 1a: — Xem hoặc sửa nguyên liệu: Tra cứu theo ID/tên hoặc danh sách; chỉ sửa trường được phép.<br>1b: — Yêu cầu xóa/ngừng dùng: Kiểm tra liên kết/lịch sử trước khi quyết định; xóa mềm, lưu vĩnh viễn, không ẩn danh. |
+| Exception Flows | 2a: — Trùng tên hoặc dữ liệu sai: Không tạo nguyên liệu trùng; trả lỗi nghiệp vụ nêu rõ tên trùng hoặc dữ liệu cần sửa.<br>1b: — ID không tồn tại: Trả kết quả không tìm thấy khi tra cứu, cập nhật hoặc xóa; không thay đổi danh mục. |
 | Business Rules (BR) | BR-004, BR-012, BR-017 |
 
 ![UC-019 Hoạt động](../public/05-activities/04-inventory-service/uc-019-manage-ingredients.png)
 
 ![UC-019 Trình tự](../public/06-sequences/04-inventory-service/uc-019-manage-ingredients.png)
 
-## UC-020: Quản lý kho lưu trữ
+## UC-020: Quản lý kho
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
@@ -52,15 +52,15 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Có quyền quản lý kho; phạm vi chi nhánh được xác định. |
 | Postconditions (Success) | Kho được khai báo/cập nhật, tồn được phân biệt đúng phạm vi; không phát sinh chuyển kho ngầm. |
 | Basic Flow | 1. Quản lý: Nhập mã/tên kho và phạm vi phục vụ.<br>2. Hệ thống: Kiểm tra quyền, định danh và chi nhánh tham chiếu qua API khi cần.<br>3. Hệ thống: Lưu cấu hình kho và trả kết quả. |
-| Alternative Flows | AF-020-01: Bước 1 — Điều chỉnh hoặc ngừng dùng kho: Kiểm tra tồn/hold còn lại trước thay đổi; luồng chuyển kho không được tự suy diễn. |
-| Exception Flows | EF-020-01: Bước 2 — Kho trùng hoặc chi nhánh không hợp lệ: Từ chối lưu và chỉ rõ cấu hình cần sửa. |
+| Alternative Flows | 1a: — Điều chỉnh hoặc ngừng dùng kho: Kiểm tra tồn/hold còn lại trước thay đổi; luồng chuyển kho không được tự suy diễn. |
+| Exception Flows | 2a: — Kho trùng hoặc chi nhánh không hợp lệ: Từ chối lưu và chỉ rõ cấu hình cần sửa. |
 | Business Rules (BR) | BR-012, BR-018 |
 
 ![UC-020 Hoạt động](../public/05-activities/04-inventory-service/uc-020-manage-warehouses.png)
 
 ![UC-020 Trình tự](../public/06-sequences/04-inventory-service/uc-020-manage-warehouses.png)
 
-## UC-021: Thiết lập định mức món
+## UC-021: Thiết lập định mức
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
@@ -75,8 +75,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Món và nguyên liệu tồn tại; người dùng có quyền. |
 | Postconditions (Success) | Định mức hợp lệ được lưu có phiên bản; hold cũ không đổi lượng do sửa công thức. |
 | Basic Flow | 1. Quản lý: Chọn món, khai báo nguyên liệu và lượng cho một phần.<br>2. Hệ thống: Kiểm tra món qua Restaurant và nguyên liệu/đơn vị nội bộ.<br>3. Hệ thống: Lưu định mức phiên bản mới để tính reservation. |
-| Alternative Flows | AF-021-01: Bước 1 — Thay công thức đã có: Tạo/cập nhật phiên bản hiệu lực; ngưỡng kho do ACT-03 chốt theo từng nguyên liệu, không sửa snapshot hold đang dùng. |
-| Exception Flows | EF-021-01: Bước 2 — Nguyên liệu thiếu hoặc đơn vị không quy đổi được: Không công bố định mức không thể tính; báo dòng lỗi. |
+| Alternative Flows | 1a: — Thay công thức đã có: Tạo/cập nhật phiên bản hiệu lực; ngưỡng kho do ACT-03 chốt theo từng nguyên liệu, không sửa snapshot hold đang dùng. |
+| Exception Flows | 2a: — Nguyên liệu thiếu hoặc đơn vị không quy đổi được: Không công bố định mức không thể tính; báo dòng lỗi. |
 | Business Rules (BR) | BR-008, BR-012, BR-019 |
 
 ![UC-021 Hoạt động](../public/05-activities/04-inventory-service/uc-021-set-recipe.png)
@@ -98,8 +98,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Nguyên liệu/kho hợp lệ; người dùng có quyền nhận; có thông tin kiểm nhận thực tế. |
 | Postconditions (Success) | Phiếu nhập và nguồn/lô liên kết được lưu; tồn tăng đúng lượng nhận một lần; đánh giá lại ngưỡng. Lỗi không tăng tồn riêng lẻ thiếu chứng từ. |
 | Basic Flow | 1. Quản lý: Nhập chứng từ, nguồn, lô, nguyên liệu và lượng thực nhận.<br>2. Hệ thống: Kiểm tra quyền, kho, đơn vị và tính đầy đủ dữ liệu truy xuất.<br>3. Quản lý: Xác nhận phần hàng đạt yêu cầu được nhận.<br>4. Hệ thống: Lưu phiếu/lô và tăng tồn nhất quán, đánh giá ngưỡng rồi trả kết quả. |
-| Alternative Flows | AF-022-01: Bước 3 — Chỉ một phần hàng đạt yêu cầu: Ghi đúng lượng được nhận và phần từ chối; xử lý trả nhà cung cấp ngoài phạm vi đặc tả (mua vật tư và phê duyệt nhà cung cấp ngoài phạm vi). |
-| Exception Flows | EF-022-01: Bước 2 — Thiếu nguồn bắt buộc hoặc đơn vị sai: Không xác nhận nhập; yêu cầu bổ sung/sửa dữ liệu.<br>EF-022-02: Bước 4 — Lỗi ghi phiếu hoặc cập nhật tồn: Rollback giao dịch nội bộ; retry không nhập lặp. |
+| Alternative Flows | 3a: — Chỉ một phần hàng đạt yêu cầu: Ghi đúng lượng được nhận và phần từ chối; xử lý trả nhà cung cấp ngoài phạm vi đặc tả (mua vật tư và phê duyệt nhà cung cấp ngoài phạm vi). |
+| Exception Flows | 2a: — Thiếu nguồn bắt buộc hoặc đơn vị sai: Không xác nhận nhập; yêu cầu bổ sung/sửa dữ liệu.<br>4b: — Lỗi ghi phiếu hoặc cập nhật tồn: Rollback giao dịch nội bộ; retry không nhập lặp. |
 | Business Rules (BR) | BR-010, BR-012, BR-013 |
 
 ![UC-022 Hoạt động](../public/05-activities/04-inventory-service/uc-022-receive-stock.png)
@@ -121,8 +121,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Có quyền, kho/nguyên liệu tồn tại; biết lượng đã trừ/giữ cho đơn nếu có. |
 | Postconditions (Success) | Có phiếu xuất hoặc bản ghi pick; mỗi lượng được hạch toán giảm tồn không quá một lần; không lấy phần đã giữ cho đơn khác. |
 | Basic Flow | 1. Người thao tác: Gửi nhu cầu xuất, nguyên liệu, lượng và mục đích/đơn tham chiếu.<br>2. Hệ thống: Kiểm tra quyền, số khả dụng, hold và lượng đã được hạch toán cho đơn.<br>3. Người thao tác: Xác nhận lượng thực xuất/lấy.<br>4. Hệ thống: Ghi phiếu và trừ available (reserved) đúng một lần, đánh giá ngưỡng. |
-| Alternative Flows | AF-023-01: Bước 2 — Nguyên liệu đơn đã bị trừ bởi PaymentSucceeded: Chỉ ghi nhận pick vật lý/đối chiếu, không trừ thêm. **Trừ physical cuối ngày sau khi Quản lý xác nhận.** |
-| Exception Flows | EF-023-01: Bước 2 — Không đủ khả dụng hoặc xung đột hold: Từ chối lượng không thể xuất, không dùng tồn đã giữ cho đơn khác. |
+| Alternative Flows | 2a: — Nguyên liệu đơn đã bị trừ bởi PaymentSucceeded: Chỉ ghi nhận pick vật lý/đối chiếu, không trừ thêm. **Trừ physical cuối ngày sau khi Quản lý xác nhận.** |
+| Exception Flows | 2a: — Không đủ khả dụng hoặc xung đột hold: Từ chối lượng không thể xuất, không dùng tồn đã giữ cho đơn khác. |
 | Business Rules (BR) | BR-008, BR-010, BR-012, BR-013 |
 
 ![UC-023 Hoạt động](../public/05-activities/04-inventory-service/uc-023-issue-pick.png)
@@ -144,8 +144,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Có quyền và phạm vi kho/nguyên liệu; cách chốt mốc biến động được duyệt; danh sách nguyên liệu không định lượng đã được phân loại theo BOM có định mức số lượng và đơn vị rõ ràng. |
 | Postconditions (Success) | Lưu số đếm, mốc so sánh và chênh lệch; physical stock giảm đúng lượng đã giữ được xác nhận hoặc hao hụt đã nhập; mọi biến động có ledger và truy vết; chưa tự thay tồn nếu chưa có điều chỉnh được duyệt. |
 | Basic Flow | 1. Quản lý: Chọn phạm vi và mốc kiểm kê.<br>2. Hệ thống: Ghi số sổ sách/phiên bản tại mốc để đối chiếu.<br>3. Quản lý: Nhập số lượng thực đếm.<br>4. Hệ thống: Lưu kết quả và chênh lệch; điểm mở rộng đề nghị điều chỉnh.<br>5. Quản lý: Xem bảng đối soát gồm lượng đã giữ chờ xác nhận và danh sách nguyên liệu không định lượng; nhập hao hụt hoặc xác nhận chốt sổ.<br>6. Hệ thống: Cập nhật physical stock theo lượng đã xác nhận hoặc đã nhập, ghi ledger kèm số trước/sau, lý do, người thao tác và thời gian; đánh giá ngưỡng cảnh báo. |
-| Alternative Flows | AF-024-01: Bước 4 — Có chênh lệch được phê duyệt: UC-025 mở rộng để điều chỉnh; nếu chưa duyệt chỉ lưu sai lệch. Bước 5 — Với nguyên liệu định lượng, Quản lý xác nhận tổng hợp lượng đã giữ chờ đối soát; hệ thống trừ physical stock đúng lượng đã xác nhận và không trừ lần hai.<br>AF-024-02: Bước 4 — Không có chênh lệch: Kết thúc kiểm kê không phát sinh biến động tồn. Bước 5 — Với nguyên liệu không định lượng, Quản lý nhập hao hụt thực tế hoặc số tồn thực tế; hệ thống tính hao hụt, trừ physical stock và ghi ledger với lý do hao hụt nguyên liệu không định lượng. |
-| Exception Flows | EF-024-01: Bước 4 — Sổ sách đã đổi và không đối chiếu được mốc: Yêu cầu đối soát lại; không áp số đếm lên phiên bản không đúng. Bước 5 — Dữ liệu chờ đối soát không nhất quán, physical stock không đủ hoặc hao hụt nhập không hợp lệ: Từ chối chốt, yêu cầu đối soát hoặc nhập lại; xử lý theo UC-025. |
+| Alternative Flows | 4a: — Có chênh lệch được phê duyệt: UC-025 mở rộng để điều chỉnh; nếu chưa duyệt chỉ lưu sai lệch. Bước 5 — Với nguyên liệu định lượng, Quản lý xác nhận tổng hợp lượng đã giữ chờ đối soát; hệ thống trừ physical stock đúng lượng đã xác nhận và không trừ lần hai.<br>4b: — Không có chênh lệch: Kết thúc kiểm kê không phát sinh biến động tồn. Bước 5 — Với nguyên liệu không định lượng, Quản lý nhập hao hụt thực tế hoặc số tồn thực tế; hệ thống tính hao hụt, trừ physical stock và ghi ledger với lý do hao hụt nguyên liệu không định lượng. |
+| Exception Flows | 4a: — Sổ sách đã đổi và không đối chiếu được mốc: Yêu cầu đối soát lại; không áp số đếm lên phiên bản không đúng. Bước 5 — Dữ liệu chờ đối soát không nhất quán, physical stock không đủ hoặc hao hụt nhập không hợp lệ: Từ chối chốt, yêu cầu đối soát hoặc nhập lại; xử lý theo UC-025. |
 | Business Rules (BR) | BR-010, BR-012, BR-013, BR-016, BR-019 |
 
 ![UC-024 Hoạt động](../public/05-activities/04-inventory-service/uc-024-stocktake.png)
@@ -167,8 +167,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Phiếu kiểm kê và chênh lệch còn hợp lệ; phê duyệt hợp lệ; đủ quyền. |
 | Postconditions (Success) | Tồn và ledger phản ánh đúng điều chỉnh một lần, giữ dấu vết trước/sau/lý do; hold bị ảnh hưởng được báo xử lý, không âm thầm mất. |
 | Basic Flow | 1. Quản lý: Chọn sai lệch, nhập lý do và tham chiếu phê duyệt.<br>2. Hệ thống: Kiểm tra phê duyệt, phiên bản tồn và ảnh hưởng reservation.<br>3. Hệ thống: Ghi điều chỉnh cùng số trước/sau, cập nhật tồn nhất quán.<br>4. Hệ thống: Đánh giá ngưỡng và trả kết quả điều chỉnh. |
-| Alternative Flows | AF-025-01: Bước 2 — Kết quả cần sửa trước khi duyệt: Trở lại kiểm kê; chưa đổi tồn. |
-| Exception Flows | EF-025-01: Bước 2 — Chưa duyệt hoặc số tồn đã đổi: Từ chối, yêu cầu đối soát/duyệt lại.<br>EF-025-02: Bước 2 — Tồn thực tế không đủ bảo đảm hold hiện hữu: Báo xung đột và chuyển xử lý theo **trừ physical cuối ngày**; không giả định các đơn vẫn đủ nguyên liệu. |
+| Alternative Flows | 2a: — Kết quả cần sửa trước khi duyệt: Trở lại kiểm kê; chưa đổi tồn. |
+| Exception Flows | 2a: — Chưa duyệt hoặc số tồn đã đổi: Từ chối, yêu cầu đối soát/duyệt lại.<br>2b: — Tồn thực tế không đủ bảo đảm hold hiện hữu: Báo xung đột và chuyển xử lý theo **trừ physical cuối ngày**; không giả định các đơn vẫn đủ nguyên liệu. |
 | Business Rules (BR) | BR-010, BR-013, BR-016 |
 
 ![UC-025 Hoạt động](../public/05-activities/04-inventory-service/uc-025-adjust-stock.png)
@@ -190,8 +190,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Có quyền xem tồn trong phạm vi; ngưỡng được cấu hình nếu cần cảnh báo. |
 | Postconditions (Success) | Hiển thị tồn/hold/khả dụng và cảnh báo đúng dữ liệu đã biết; không sửa tồn khi chỉ xem. |
 | Basic Flow | 1. Quản lý: Chọn phạm vi hoặc nguyên liệu cần xem.<br>2. Hệ thống: Đọc tồn vật lý, lượng giữ và tính khả dụng theo cùng đơn vị/phạm vi.<br>3. Hệ thống: So khả dụng với ngưỡng, trả dữ liệu và trạng thái cảnh báo. |
-| Alternative Flows | AF-026-01: Bước 1 — Biến động kho kích hoạt tự động: Hệ thống đánh giá lại ngưỡng và thông báo cho người có trách nhiệm; cảnh báo trong ứng dụng, dedup theo nguyên liệu–kho.<br>AF-026-02: Bước 1 — Khởi tạo bản ghi tồn/ngưỡng: Kiểm tra phạm vi nguyên liệu–kho; quy tắc một bản ghi cho nguyên liệu–kho, min/max và sửa ngưỡng cần xác nhận. Ngưỡng kho do ACT-03 chốt theo từng nguyên liệu. Không coi khởi tạo là phiếu nhập.<br>AF-026-03: Bước 1 — Xóa bản ghi tồn: Kiểm tra giao dịch và hold liên quan, bảo toàn lịch sử; xóa mềm, lưu vĩnh viễn, không ẩn danh. |
-| Exception Flows | EF-026-01: Bước 2 — Bản ghi không tồn tại: Trả kết quả không tìm thấy theo ID/nguyên liệu; không giả định tồn bằng 0 khi thực tế chưa cấu hình.<br>EF-026-02: Bước 3 — Thiếu dữ liệu giữ chỗ hoặc nguồn chưa đồng bộ: Chỉ rõ dữ liệu chưa đầy đủ; không công bố available có tính cam kết. |
+| Alternative Flows | 1a: — Biến động kho kích hoạt tự động: Hệ thống đánh giá lại ngưỡng và thông báo cho người có trách nhiệm; cảnh báo trong ứng dụng, dedup theo nguyên liệu–kho.<br>1b: — Khởi tạo bản ghi tồn/ngưỡng: Kiểm tra phạm vi nguyên liệu–kho; quy tắc một bản ghi cho nguyên liệu–kho, min/max và sửa ngưỡng cần xác nhận. Ngưỡng kho do ACT-03 chốt theo từng nguyên liệu. Không coi khởi tạo là phiếu nhập.<br>1c: — Xóa bản ghi tồn: Kiểm tra giao dịch và hold liên quan, bảo toàn lịch sử; xóa mềm, lưu vĩnh viễn, không ẩn danh. |
+| Exception Flows | 2a: — Bản ghi không tồn tại: Trả kết quả không tìm thấy theo ID/nguyên liệu; không giả định tồn bằng 0 khi thực tế chưa cấu hình.<br>3b: — Thiếu dữ liệu giữ chỗ hoặc nguồn chưa đồng bộ: Chỉ rõ dữ liệu chưa đầy đủ; không công bố available có tính cam kết. |
 | Business Rules (BR) | BR-008, BR-013, BR-017 |
 
 ![UC-026 Hoạt động](../public/05-activities/04-inventory-service/uc-026-query-stock.png)
@@ -214,7 +214,7 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Postconditions (Success) | Thành công: một hold đủ các nguyên liệu, có expiry; available giảm, physical không đổi. Thiếu tồn: không giữ một phần ngoài chính sách. |
 | Basic Flow | 1. Order: Gửi định danh yêu cầu, món/số lượng và phạm vi phục vụ.<br>2. Inventory: Quy đổi nhu cầu theo BOM, cộng gộp từng nguyên liệu.<br>3. Inventory: Kiểm tra và giữ đủ lượng khả dụng một cách nguyên tử.<br>4. Inventory: Trả hold_id, lượng giữ và thời hạn. |
 | Alternative Flows | Không có. |
-| Exception Flows | EF-027-01: Bước 1 — Retry cùng request/payload: Trả hold/kết quả cũ, không giữ thêm.<br>EF-027-02: Bước 2 — Thiếu BOM hoặc đơn vị không xác định: Từ chối, chỉ rõ món chưa thể tính tồn.<br>EF-027-03: Bước 3 — Không đủ tồn hoặc cạnh tranh với checkout khác: Không overbook; rollback phần đã giữ, trả thiếu nguyên liệu/món phù hợp.<br>EF-027-04: Bước 1 — Cùng request_id khác nội dung: Trả xung đột, không tái sử dụng hold sai. |
+| Exception Flows | 1a: — Retry cùng request/payload: Trả hold/kết quả cũ, không giữ thêm.<br>2b: — Thiếu BOM hoặc đơn vị không xác định: Từ chối, chỉ rõ món chưa thể tính tồn.<br>3c: — Không đủ tồn hoặc cạnh tranh với checkout khác: Không overbook; rollback phần đã giữ, trả thiếu nguyên liệu/món phù hợp.<br>1d: — Cùng request_id khác nội dung: Trả xung đột, không tái sử dụng hold sai. |
 | Business Rules (BR) | BR-008, BR-010, BR-012, BR-019 |
 
 ![UC-027 Hoạt động](../public/05-activities/04-inventory-service/uc-027-hold-ingredients.png)
@@ -236,8 +236,8 @@ Inventory sở hữu nguyên liệu, kho, định mức, ledger và hold; Restau
 | Preconditions | Yêu cầu/sự kiện đáng tin cậy; có hold và liên kết order/quote; trạng thái đầu vào được xác định. |
 | Postconditions (Success) | Pending: bảo vệ hold; success: chuyển lượng giữ sang trạng thái chờ đối soát cuối ngày, chưa giảm physical; failure/cancel/expiry đủ điều kiện: release không giảm physical. Kết quả được phát cho Order có truy vết. |
 | Basic Flow | 1. Order / Payment: Yêu cầu xác nhận hold cho order/quote trước thu tiền.<br>2. Inventory: Kiểm tra hold còn hiệu lực/đúng liên kết, chuyển sang PAYMENT_PENDING.<br>3. Payment qua Broker: Gửi sự kiện PaymentSucceeded có định danh sau kết quả được xác minh.<br>4. Inventory: Kiểm tra trùng và liên kết, chuyển lượng giữ sang trạng thái chờ đối soát cuối ngày, ghi kết quả phát sự kiện vào outbox trong cùng giao dịch nội bộ.<br>5. Inventory: Phát kết quả tiêu thụ, đánh giá ngưỡng; xác nhận nhận sự kiện sau khi commit. |
-| Alternative Flows | AF-028-01: Bước 3 — Nhận payment failure/cancellation cuối cùng hợp lệ: Release hold chưa consume; không trừ physical; lưu kết quả release để phát lại an toàn.<br>AF-028-02: Bước 1–2 — Hold hết hạn trước payment pending: Release nếu chưa có payment đang không rõ; Order phải checkout lại.<br>AF-028-03: Bước 3–4 — Sự kiện đã xử lý: Trả/ack kết quả cũ, không trừ hoặc giải phóng lần hai. |
-| Exception Flows | EF-028-01: Bước 2 — Hold hết hạn/không khớp order/quote: Từ chối xác nhận, không cho bắt đầu thu tiền theo quote đó.<br>EF-028-02: Bước 3 — Chưa biết kết quả payment: Giữ PAYMENT_PENDING, đối soát; không tự expire/release.<br>EF-028-03: Bước 4 — Thiếu dữ liệu, mâu thuẫn trạng thái hoặc commit thất bại: Không ack thành công; rollback/retry/escalate có theo dõi, không xác nhận đơn sớm. |
+| Alternative Flows | 3a: — Nhận payment failure/cancellation cuối cùng hợp lệ: Release hold chưa consume; không trừ physical; lưu kết quả release để phát lại an toàn.<br>1b–2 — Hold hết hạn trước payment pending: Release nếu chưa có payment đang không rõ; Order phải checkout lại.<br>3c–4 — Sự kiện đã xử lý: Trả/ack kết quả cũ, không trừ hoặc giải phóng lần hai. |
+| Exception Flows | 2a: — Hold hết hạn/không khớp order/quote: Từ chối xác nhận, không cho bắt đầu thu tiền theo quote đó.<br>3b: — Chưa biết kết quả payment: Giữ PAYMENT_PENDING, đối soát; không tự expire/release.<br>4c: — Thiếu dữ liệu, mâu thuẫn trạng thái hoặc commit thất bại: Không ack thành công; rollback/retry/escalate có theo dõi, không xác nhận đơn sớm. |
 | Business Rules (BR) | BR-008, BR-009, BR-010, BR-011, BR-012, BR-019 |
 
 ![UC-028 Hoạt động](../public/05-activities/04-inventory-service/uc-028-confirm-release-hold.png)

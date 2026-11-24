@@ -114,7 +114,7 @@ Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và ph�
 | Use Case và tác nhân | [Tổng quan Use Case](USE_CASE.md) |
 | Sơ đồ thành phần | [Component Diagram](diagrams/07-architecture/component-diagram.puml) |
 | Luồng điều phối | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
-| Vòng đời trạng thái | [State Machine](diagrams/07-architecture/state-machine-diagram.puml) |
+| Vòng đời trạng thái | [Quote State](diagrams/07-architecture/state-machines/quote-state.puml), [Voucher Hold State](diagrams/07-architecture/state-machines/voucher-hold-state.puml), [Order State](diagrams/07-architecture/state-machines/order-state.puml), [Payment Attempt State](diagrams/07-architecture/state-machines/payment-attempt-state.puml), [Inventory Hold State](diagrams/07-architecture/state-machines/inventory-hold-state.puml), [User State](diagrams/07-architecture/state-machines/user-state.puml), [Menu Item State](diagrams/07-architecture/state-machines/menu-item-state.puml), [Email State](diagrams/07-architecture/state-machines/email-state.puml) |
 | Cấu trúc dữ liệu | [ERD theo service](diagrams/07-architecture/erd/) |
 | Triển khai và giám sát | [Deployment & Monitoring](DEPLOYMENT_MONITORING.md) |
 | Hợp đồng tích hợp | [Integration & Security](INTEGRATION_SECURITY.md) |

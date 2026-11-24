@@ -1,0 +1,71 @@
+@startuml checkout_payment_sequence
+title Checkout & Payment Sequence (UC-014, UC-029, UC-030, UC-032)
+
+actor "Customer/Staff" as User
+participant "Order Service" as Order
+participant "Inventory Service" as Inventory
+participant "Promotion Service" as Promotion
+participant "Payment Service" as Payment
+participant "Gateway (sepay.vn)" as Gateway
+participant "Message Broker" as Broker
+
+== UC-014: Chốt báo giá ==
+User -> Order: Confirm order (items, table, promotion code)
+Order -> Inventory: Reserve stock (UC-027)
+Inventory --> Order: Hold created (RESERVED)
+alt Promotion code provided
+    Order -> Promotion: Hold voucher (UC-036)
+    Promotion --> Order: Voucher held (HELD)
+end
+Order -> Order: Lock quote (LOCKED)
+Order --> User: Quote confirmed (quote_id, version, total)
+
+== UC-029: Thanh toán đơn hàng ==
+User -> Payment: Initiate payment (quote_id, method)
+Payment -> Payment: Create attempt (CREATED)
+Payment -> Order: Lock quote for payment
+Order --> Payment: Quote locked
+Payment -> Inventory: Protect hold (PAYMENT_PENDING)
+Inventory --> Payment: Hold protected
+alt Voucher held
+    Payment -> Promotion: Protect voucher (PAYMENT_PENDING)
+    Promotion --> Payment: Voucher protected
+end
+Payment -> Payment: Send to gateway
+Payment -> Gateway: Charge request
+
+== UC-030: Thanh toán trực tuyến ==
+Gateway --> Payment: Callback / Webhook
+Payment -> Payment: Verify result
+alt Success
+    Payment -> Payment: Mark SUCCEEDED
+    Payment -> Broker: Publish PaymentSucceeded
+    Broker -> Inventory: Consume hold (CONSUMED)
+    Broker -> Promotion: Consume voucher (CONSUMED)
+    Broker -> Order: Confirm order (CONFIRMED)
+else Failure
+    Payment -> Payment: Mark FAILED
+    Payment -> Broker: Publish PaymentFailed
+    Broker -> Inventory: Release hold (ON_HAND)
+    Broker -> Promotion: Release voucher (AVAILABLE)
+    Broker -> Order: Cancel order (CANCELLED)
+else Timeout/Inconclusive
+    Payment -> Payment: Mark PAYMENT_PENDING / RECONCILING
+    Payment -> Broker: Publish PaymentPending
+    Broker -> Inventory: Hold stays PAYMENT_PENDING
+    Broker -> Promotion: Voucher stays PAYMENT_PENDING
+    Broker -> Order: Order stays PAYMENT_PENDING
+end
+
+== UC-032: Xác nhận kết quả thanh toán ==
+alt Reconciliation (manual or scheduled)
+    Payment -> Gateway: Query transaction status
+    Gateway --> Payment: Verified result
+    Payment -> Payment: Update to SUCCEEDED/FAILED
+    Payment -> Broker: Publish final result
+    Broker -> Inventory: Consume/Release
+    Broker -> Promotion: Consume/Release
+    Broker -> Order: Confirm/Cancel
+end
+
+@enduml
