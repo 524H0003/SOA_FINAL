@@ -73,7 +73,7 @@ function InventoryPage(): React.JSX.Element {
   const [newIngName, setNewIngName] = useState<string>("");
   const [newIngCategory, setNewIngCategory] = useState<string>("");
   const [newIngUnit, setNewIngUnit] = useState<string>("");
-  const [newIngShelfLifeHours, setNewIngShelfLifeHours] = useState<string>("48");
+  const [newIngShelfLifeHours, setNewIngShelfLifeHours] = useState<string>("");
   const [newIngQty, setNewIngQty] = useState<string>("");
   const [newIngMin, setNewIngMin] = useState<string>("");
   const [newIngPrimaryExpiry, setNewIngPrimaryExpiry] = useState<string>("");
@@ -210,7 +210,7 @@ function InventoryPage(): React.JSX.Element {
     setNewIngName("");
     setNewIngCategory("");
     setNewIngUnit("");
-    setNewIngShelfLifeHours("48");
+    setNewIngShelfLifeHours("");
     setNewIngQty("");
     setNewIngMin("");
     setNewIngPrimaryExpiry("");

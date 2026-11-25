@@ -144,32 +144,36 @@ export function InventoryIngredientCreateView(
         </Button>
       </InlineRow>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-        <Card className="lg:col-span-2 h-full">
-          <CardHeader>
-            <CardTitle>Thông tin định danh &amp; Bảo quản</CardTitle>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <Card className="h-full p-2">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg">
+              Thông tin định danh &amp; Bảo quản
+            </CardTitle>
             <CardDescription>
               Thuộc {activeBranchName || "chi nhánh hiện tại"}. Khai báo thông
               số chuẩn để liên kết với định lượng BOM và Kiểm soát Date.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Stack gap="md">
+            <Stack gap="lg">
+              <Stack gap="xs">
+                <Label htmlFor="ing-name">Tên nguyên liệu</Label>
+                <Input
+                  id="ing-name"
+                  className="h-11"
+                  placeholder="Nhập tên nguyên liệu (VD: Ba chỉ bò Mỹ)..."
+                  aria-invalid={ingErrors.has("name")}
+                  value={newIngName}
+                  onChange={(e) => {
+                    setNewIngName(e.target.value);
+                    clearFieldError(setIngErrors, "name");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("name")} />
+              </Stack>
+
               <FormTwoColGrid>
-                <Stack gap="xs">
-                  <Label htmlFor="ing-name">Tên nguyên liệu</Label>
-                  <Input
-                    id="ing-name"
-                    placeholder="VD: Ba chỉ bò Mỹ thái lát..."
-                    aria-invalid={ingErrors.has("name")}
-                    value={newIngName}
-                    onChange={(e) => {
-                      setNewIngName(e.target.value);
-                      clearFieldError(setIngErrors, "name");
-                    }}
-                  />
-                  <FormFieldError message={ingErrors.get("name")} />
-                </Stack>
                 <Stack gap="xs">
                   <Label htmlFor="ing-cat">Nhóm nguyên liệu</Label>
                   <FullWidthSelectBox>
@@ -184,6 +188,7 @@ export function InventoryIngredientCreateView(
                     >
                       <SelectTrigger
                         id="ing-cat"
+                        className="h-11"
                         aria-invalid={ingErrors.has("category")}
                       >
                         <SelectValue>
@@ -201,9 +206,7 @@ export function InventoryIngredientCreateView(
                   </FullWidthSelectBox>
                   <FormFieldError message={ingErrors.get("category")} />
                 </Stack>
-              </FormTwoColGrid>
 
-              <FormTwoColGrid>
                 <Stack gap="xs">
                   <Label htmlFor="ing-unit">Đơn vị tính chuẩn</Label>
                   <FullWidthSelectBox>
@@ -218,6 +221,7 @@ export function InventoryIngredientCreateView(
                     >
                       <SelectTrigger
                         id="ing-unit"
+                        className="h-11"
                         aria-invalid={ingErrors.has("unit")}
                       >
                         <SelectValue>
@@ -235,39 +239,47 @@ export function InventoryIngredientCreateView(
                   </FullWidthSelectBox>
                   <FormFieldError message={ingErrors.get("unit")} />
                 </Stack>
-                <Stack gap="xs">
-                  <Label htmlFor="ing-shelf-life">
-                    Hạn dùng sau mở bao bì (giờ)
-                  </Label>
-                  <Input
-                    id="ing-shelf-life"
-                    type="number"
-                    step="1"
-                    min="1"
-                    placeholder="VD: 48"
-                    aria-invalid={ingErrors.has("shelfLife")}
-                    value={newIngShelfLifeHours}
-                    onChange={(e) => {
-                      setNewIngShelfLifeHours(e.target.value);
-                      clearFieldError(setIngErrors, "shelfLife");
-                    }}
-                  />
-                  <FormFieldError message={ingErrors.get("shelfLife")} />
-                </Stack>
               </FormTwoColGrid>
+
+              <Stack gap="xs">
+                <Label htmlFor="ing-shelf-life">
+                  Hạn dùng sau mở bao bì (giờ)
+                </Label>
+                <Input
+                  id="ing-shelf-life"
+                  type="number"
+                  step="1"
+                  min="1"
+                  className="h-11"
+                  placeholder="Nhập số giờ (VD: 48)..."
+                  aria-invalid={ingErrors.has("shelfLife")}
+                  value={newIngShelfLifeHours}
+                  onChange={(e) => {
+                    setNewIngShelfLifeHours(e.target.value);
+                    clearFieldError(setIngErrors, "shelfLife");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("shelfLife")} />
+                <p className="text-xs text-muted-foreground">
+                  Dùng để tự động tính hạn sử dụng khi bếp khui bao bì trong mục
+                  Kiểm soát Date.
+                </p>
+              </Stack>
             </Stack>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-1 h-full">
-          <CardHeader>
-            <CardTitle>Tồn kho &amp; Kiểm soát HSD</CardTitle>
+        <Card className="h-full p-2">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg">
+              Tồn kho &amp; Kiểm soát HSD
+            </CardTitle>
             <CardDescription>
               Thiết lập tồn đầu kỳ, mức cảnh báo đặt hàng và hạn sử dụng gốc.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Stack gap="md">
+            <Stack gap="lg">
               <Stack gap="xs">
                 <Label htmlFor="ing-qty">
                   Tồn đầu thực tế ({newIngUnit || "đơn vị"})
@@ -277,6 +289,7 @@ export function InventoryIngredientCreateView(
                   type="number"
                   step="0.1"
                   min="0"
+                  className="h-11"
                   placeholder="Nhập số lượng tồn đầu..."
                   aria-invalid={ingErrors.has("qty")}
                   value={newIngQty}
@@ -297,6 +310,7 @@ export function InventoryIngredientCreateView(
                   type="number"
                   step="0.1"
                   min="0"
+                  className="h-11"
                   placeholder="Nhập mức cảnh báo..."
                   aria-invalid={ingErrors.has("min")}
                   value={newIngMin}
@@ -320,6 +334,10 @@ export function InventoryIngredientCreateView(
                   }}
                 />
                 <FormFieldError message={ingErrors.get("expiry")} />
+                <p className="text-xs text-muted-foreground">
+                  Bắt buộc nhập khi tồn đầu lớn hơn 0 để theo dõi lô hàng sắp
+                  hết hạn.
+                </p>
               </Stack>
             </Stack>
           </CardContent>
