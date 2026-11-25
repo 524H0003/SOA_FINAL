@@ -3,11 +3,10 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.models.branch import BranchStatus
 from app.models.menu_item import MenuItemState
 from app.models.table import TableSessionStatus, TableStatus
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # Restaurant schemas
@@ -48,9 +47,7 @@ class RestaurantResponse(BaseModel):
 class BranchCreateRequest(BaseModel):
     """Request to create a new branch."""
 
-    name: str = Field(
-        ..., min_length=1, max_length=100, json_schema_extra={"example": "Branch 1"}
-    )
+    name: str = Field(..., min_length=1, max_length=100, json_schema_extra={"example": "Branch 1"})
     address: str | None = Field(None, json_schema_extra={"example": "123 Main Street"})
     phone: str | None = Field(None, json_schema_extra={"example": "0901234567"})
     restaurant_id: str = Field(
@@ -72,9 +69,7 @@ class BranchUpdateRequest(BaseModel):
 class BranchResponse(BaseModel):
     """Branch response schema."""
 
-    id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
     name: str = Field(..., json_schema_extra={"example": "Branch 1"})
     address: str | None = Field(None, json_schema_extra={"example": "123 Main Street"})
     phone: str | None = Field(None, json_schema_extra={"example": "0901234567"})
@@ -117,9 +112,7 @@ class CategoryUpdateRequest(BaseModel):
 class CategoryResponse(BaseModel):
     """Category response schema."""
 
-    id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
     name: str = Field(..., json_schema_extra={"example": "Appetizers"})
     description: str | None = Field(
         None, json_schema_extra={"example": "Starters and small plates"}
@@ -137,9 +130,7 @@ class CategoryResponse(BaseModel):
 class MenuItemCreateRequest(BaseModel):
     """Request to create a new menu item."""
 
-    name: str = Field(
-        ..., min_length=1, max_length=100, json_schema_extra={"example": "Pho Bo"}
-    )
+    name: str = Field(..., min_length=1, max_length=100, json_schema_extra={"example": "Pho Bo"})
     description: str | None = Field(
         None, json_schema_extra={"example": "Vietnamese beef noodle soup"}
     )
@@ -174,9 +165,7 @@ class MenuItemUpdateRequest(BaseModel):
 class MenuItemResponse(BaseModel):
     """Menu item response schema."""
 
-    id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
     name: str = Field(..., json_schema_extra={"example": "Pho Bo"})
     description: str | None = Field(
         None, json_schema_extra={"example": "Vietnamese beef noodle soup"}
@@ -187,9 +176,7 @@ class MenuItemResponse(BaseModel):
         ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
     )
     preparation_time: int = Field(..., json_schema_extra={"example": 20})
-    state: MenuItemState = Field(
-        ..., json_schema_extra={"example": MenuItemState.PUBLISHED}
-    )
+    state: MenuItemState = Field(..., json_schema_extra={"example": MenuItemState.PUBLISHED})
     created_at: datetime
     updated_at: datetime
 
@@ -200,9 +187,7 @@ class MenuItemResponse(BaseModel):
 class TableCreateRequest(BaseModel):
     """Request to create a new table."""
 
-    number: str = Field(
-        ..., min_length=1, max_length=20, json_schema_extra={"example": "T01"}
-    )
+    number: str = Field(..., min_length=1, max_length=20, json_schema_extra={"example": "T01"})
     capacity: int = Field(4, ge=1, json_schema_extra={"example": 4})
     branch_id: str = Field(
         ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
@@ -216,22 +201,16 @@ class TableUpdateRequest(BaseModel):
         None, min_length=1, max_length=20, json_schema_extra={"example": "T01"}
     )
     capacity: int | None = Field(None, ge=1, json_schema_extra={"example": 4})
-    status: TableStatus | None = Field(
-        None, json_schema_extra={"example": TableStatus.AVAILABLE}
-    )
+    status: TableStatus | None = Field(None, json_schema_extra={"example": TableStatus.AVAILABLE})
 
 
 class TableResponse(BaseModel):
     """Table response schema."""
 
-    id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
     number: str = Field(..., json_schema_extra={"example": "T01"})
     capacity: int = Field(..., json_schema_extra={"example": 4})
-    status: TableStatus = Field(
-        ..., json_schema_extra={"example": TableStatus.AVAILABLE}
-    )
+    status: TableStatus = Field(..., json_schema_extra={"example": TableStatus.AVAILABLE})
     branch_id: str = Field(
         ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
     )
@@ -267,9 +246,7 @@ class TableSessionCloseRequest(BaseModel):
 class TableSessionResponse(BaseModel):
     """Table session response schema."""
 
-    id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
     table_id: str = Field(
         ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
     )
@@ -279,9 +256,7 @@ class TableSessionResponse(BaseModel):
     opened_by: str = Field(
         ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
     )
-    status: TableSessionStatus = Field(
-        ..., json_schema_extra={"example": TableSessionStatus.OPEN}
-    )
+    status: TableSessionStatus = Field(..., json_schema_extra={"example": TableSessionStatus.OPEN})
     opened_at: datetime
     closed_at: datetime | None = None
     closed_by: str | None = None

@@ -1,10 +1,5 @@
 """Table session router providing operations for table sessions."""
 
-
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.models.table import TableSessionStatus
 from app.schemas.restaurant_schemas import (
@@ -13,6 +8,9 @@ from app.schemas.restaurant_schemas import (
     TableSessionResponse,
 )
 from app.services.table_session_service import get_table_session_service
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/table-sessions")
@@ -91,4 +89,4 @@ class TableSessionController:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=str(e),
-              ) from None
+            ) from None

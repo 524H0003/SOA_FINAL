@@ -1,10 +1,5 @@
 """Restaurant router providing CRUD operations for restaurants."""
 
-
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.schemas.restaurant_schemas import (
     RestaurantCreateRequest,
@@ -12,6 +7,9 @@ from app.schemas.restaurant_schemas import (
     RestaurantUpdateRequest,
 )
 from app.services.restaurant_service import get_restaurant_service
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/restaurants")

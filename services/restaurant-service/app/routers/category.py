@@ -1,10 +1,5 @@
 """Category router providing CRUD operations for categories."""
 
-
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.schemas.restaurant_schemas import (
     CategoryCreateRequest,
@@ -12,6 +7,9 @@ from app.schemas.restaurant_schemas import (
     CategoryUpdateRequest,
 )
 from app.services.category_service import get_category_service
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/categories")
@@ -38,13 +36,10 @@ class CategoryController:
         response_model=list[CategoryResponse],
         summary="Get All Categories",
     )
-    async def get_categories(
-        self, restaurant_id: str | None = None
-    ) -> list[CategoryResponse]:
+    async def get_categories(self, restaurant_id: str | None = None) -> list[CategoryResponse]:
         """Retrieve all categories, optionally filtered by restaurant."""
         return [
-            CategoryResponse.model_validate(c)
-            for c in self.categoryService.get_all(restaurant_id)
+            CategoryResponse.model_validate(c) for c in self.categoryService.get_all(restaurant_id)
         ]
 
     @get(

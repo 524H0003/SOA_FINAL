@@ -34,10 +34,13 @@ class TableSessionService:
 
     def get_open_session_for_table(self, table_id: str) -> TableSession | None:
         """Get open session for a specific table."""
-        return self.db.query(TableSession).filter(
-            TableSession.table_id == table_id,
-            TableSession.status == TableSessionStatus.OPEN
-        ).first()
+        return (
+            self.db.query(TableSession)
+            .filter(
+                TableSession.table_id == table_id, TableSession.status == TableSessionStatus.OPEN
+            )
+            .first()
+        )
 
     def open_session(self, data: TableSessionOpenRequest) -> TableSession:
         """Open a new table session."""

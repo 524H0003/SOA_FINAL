@@ -1,14 +1,9 @@
 """Pytest configuration for Restaurant Service tests."""
 
 import pytest
-from sqlalchemy import create_engine, StaticPool
-from sqlalchemy.orm import sessionmaker, Session
 from app.core.database import Base
-from app.models.restaurant import Restaurant
-from app.models.branch import Branch
-from app.models.category import Category
-from app.models.menu_item import MenuItem
-from app.models.table import Table, TableSession
+from sqlalchemy import StaticPool, create_engine
+from sqlalchemy.orm import sessionmaker
 
 
 @pytest.fixture(scope="session")
@@ -31,9 +26,9 @@ def db_session(engine):
     transaction = connection.begin()
     SessionLocal = sessionmaker(bind=connection, autocommit=False, autoflush=False)
     session = SessionLocal()
-    
+
     yield session
-    
+
     session.close()
     transaction.rollback()
     connection.close()

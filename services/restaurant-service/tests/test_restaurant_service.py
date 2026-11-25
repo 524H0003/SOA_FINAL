@@ -1,27 +1,29 @@
 """Tests for Restaurant Service."""
 
-import pytest
 from decimal import Decimal
-from sqlalchemy.orm import Session
-from app.models.restaurant import Restaurant
-from app.models.branch import Branch, BranchStatus
-from app.models.category import Category
-from app.models.menu_item import MenuItem, MenuItemState
-from app.models.table import Table, TableStatus, TableSession, TableSessionStatus
+
+import pytest
+from app.models.branch import BranchStatus
+from app.models.menu_item import MenuItemState
+from app.models.table import TableSessionStatus, TableStatus
 from app.schemas.restaurant_schemas import (
-    RestaurantCreateRequest, RestaurantUpdateRequest,
-    BranchCreateRequest, BranchUpdateRequest,
-    CategoryCreateRequest, CategoryUpdateRequest,
-    MenuItemCreateRequest, MenuItemUpdateRequest,
-    TableCreateRequest, TableUpdateRequest,
-    TableSessionOpenRequest, TableSessionCloseRequest,
+    BranchCreateRequest,
+    CategoryCreateRequest,
+    MenuItemCreateRequest,
+    MenuItemUpdateRequest,
+    RestaurantCreateRequest,
+    RestaurantUpdateRequest,
+    TableCreateRequest,
+    TableSessionCloseRequest,
+    TableSessionOpenRequest,
 )
-from app.services.restaurant_service import RestaurantService
 from app.services.branch_service import BranchService
 from app.services.category_service import CategoryService
 from app.services.menu_item_service import MenuItemService
+from app.services.restaurant_service import RestaurantService
 from app.services.table_service import TableService
 from app.services.table_session_service import TableSessionService
+from sqlalchemy.orm import Session
 
 
 class TestRestaurantService:
@@ -36,7 +38,7 @@ class TestRestaurantService:
             phone="0901234567",
         )
         restaurant = service.create(data)
-        
+
         assert restaurant.id is not None
         assert restaurant.name == "Test Restaurant"
         assert restaurant.address == "123 Test St"
@@ -47,7 +49,7 @@ class TestRestaurantService:
         service = RestaurantService(db_session)
         data = RestaurantCreateRequest(name="Test Restaurant")
         created = service.create(data)
-        
+
         found = service.get_by_id(created.id)
         assert found is not None
         assert found.id == created.id
@@ -58,7 +60,7 @@ class TestRestaurantService:
         service = RestaurantService(db_session)
         service.create(RestaurantCreateRequest(name="Restaurant 1"))
         service.create(RestaurantCreateRequest(name="Restaurant 2"))
-        
+
         restaurants = service.get_all()
         assert len(restaurants) == 2
 
@@ -66,7 +68,7 @@ class TestRestaurantService:
         """Test updating a restaurant."""
         service = RestaurantService(db_session)
         created = service.create(RestaurantCreateRequest(name="Original"))
-        
+
         updated = service.update(created.id, RestaurantUpdateRequest(name="Updated"))
         assert updated is not None
         assert updated.name == "Updated"
@@ -75,10 +77,10 @@ class TestRestaurantService:
         """Test deleting a restaurant."""
         service = RestaurantService(db_session)
         created = service.create(RestaurantCreateRequest(name="To Delete"))
-        
+
         result = service.delete(created.id)
         assert result is True
-        
+
         found = service.get_by_id(created.id)
         assert found is None
 
@@ -91,7 +93,7 @@ class TestBranchService:
         # First create a restaurant
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         service = BranchService(db_session)
         data = BranchCreateRequest(
             name="Test Branch",
@@ -100,7 +102,7 @@ class TestBranchService:
             restaurant_id=restaurant.id,
         )
         branch = service.create(data)
-        
+
         assert branch.id is not None
         assert branch.name == "Test Branch"
         assert branch.restaurant_id == restaurant.id
@@ -111,12 +113,12 @@ class TestBranchService:
         restaurant_service = RestaurantService(db_session)
         restaurant1 = restaurant_service.create(RestaurantCreateRequest(name="Restaurant 1"))
         restaurant2 = restaurant_service.create(RestaurantCreateRequest(name="Restaurant 2"))
-        
+
         service = BranchService(db_session)
         service.create(BranchCreateRequest(name="Branch 1", restaurant_id=restaurant1.id))
         service.create(BranchCreateRequest(name="Branch 2", restaurant_id=restaurant1.id))
         service.create(BranchCreateRequest(name="Branch 3", restaurant_id=restaurant2.id))
-        
+
         branches = service.get_all(restaurant_id=restaurant1.id)
         assert len(branches) == 2
         assert all(b.restaurant_id == restaurant1.id for b in branches)
@@ -129,7 +131,7 @@ class TestCategoryService:
         """Test creating a category."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         service = CategoryService(db_session)
         data = CategoryCreateRequest(
             name="Appetizers",
@@ -137,7 +139,7 @@ class TestCategoryService:
             restaurant_id=restaurant.id,
         )
         category = service.create(data)
-        
+
         assert category.id is not None
         assert category.name == "Appetizers"
         assert category.restaurant_id == restaurant.id
@@ -150,12 +152,12 @@ class TestMenuItemService:
         """Test creating a menu item."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         category_service = CategoryService(db_session)
-        category = category_service.create(CategoryCreateRequest(
-            name="Main Course", restaurant_id=restaurant.id
-        ))
-        
+        category = category_service.create(
+            CategoryCreateRequest(name="Main Course", restaurant_id=restaurant.id)
+        )
+
         service = MenuItemService(db_session)
         data = MenuItemCreateRequest(
             name="Pho Bo",
@@ -166,7 +168,7 @@ class TestMenuItemService:
             preparation_time=20,
         )
         item = service.create(data)
-        
+
         assert item.id is not None
         assert item.name == "Pho Bo"
         assert item.sell_price == Decimal("85000")
@@ -176,25 +178,44 @@ class TestMenuItemService:
         """Test getting menu items filtered by category."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         category_service = CategoryService(db_session)
-        category1 = category_service.create(CategoryCreateRequest(name="Cat 1", restaurant_id=restaurant.id))
-        category2 = category_service.create(CategoryCreateRequest(name="Cat 2", restaurant_id=restaurant.id))
-        
+        category1 = category_service.create(
+            CategoryCreateRequest(name="Cat 1", restaurant_id=restaurant.id)
+        )
+        category2 = category_service.create(
+            CategoryCreateRequest(name="Cat 2", restaurant_id=restaurant.id)
+        )
+
         service = MenuItemService(db_session)
-        service.create(MenuItemCreateRequest(
-            name="Item 1", sell_price=Decimal("10000"), cost_price=Decimal("5000"),
-            category_id=category1.id, preparation_time=10
-        ))
-        service.create(MenuItemCreateRequest(
-            name="Item 2", sell_price=Decimal("20000"), cost_price=Decimal("10000"),
-            category_id=category1.id, preparation_time=15
-        ))
-        service.create(MenuItemCreateRequest(
-            name="Item 3", sell_price=Decimal("30000"), cost_price=Decimal("15000"),
-            category_id=category2.id, preparation_time=20
-        ))
-        
+        service.create(
+            MenuItemCreateRequest(
+                name="Item 1",
+                sell_price=Decimal("10000"),
+                cost_price=Decimal("5000"),
+                category_id=category1.id,
+                preparation_time=10,
+            )
+        )
+        service.create(
+            MenuItemCreateRequest(
+                name="Item 2",
+                sell_price=Decimal("20000"),
+                cost_price=Decimal("10000"),
+                category_id=category1.id,
+                preparation_time=15,
+            )
+        )
+        service.create(
+            MenuItemCreateRequest(
+                name="Item 3",
+                sell_price=Decimal("30000"),
+                cost_price=Decimal("15000"),
+                category_id=category2.id,
+                preparation_time=20,
+            )
+        )
+
         items = service.get_all(category_id=category1.id)
         assert len(items) == 2
         assert all(item.category_id == category1.id for item in items)
@@ -203,16 +224,23 @@ class TestMenuItemService:
         """Test updating menu item state."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         category_service = CategoryService(db_session)
-        category = category_service.create(CategoryCreateRequest(name="Main", restaurant_id=restaurant.id))
-        
+        category = category_service.create(
+            CategoryCreateRequest(name="Main", restaurant_id=restaurant.id)
+        )
+
         service = MenuItemService(db_session)
-        item = service.create(MenuItemCreateRequest(
-            name="Test Item", sell_price=Decimal("10000"), cost_price=Decimal("5000"),
-            category_id=category.id, preparation_time=10
-        ))
-        
+        item = service.create(
+            MenuItemCreateRequest(
+                name="Test Item",
+                sell_price=Decimal("10000"),
+                cost_price=Decimal("5000"),
+                category_id=category.id,
+                preparation_time=10,
+            )
+        )
+
         updated = service.update(item.id, MenuItemUpdateRequest(state=MenuItemState.PUBLISHED))
         assert updated is not None
         assert updated.state == MenuItemState.PUBLISHED
@@ -225,14 +253,16 @@ class TestTableService:
         """Test creating a table."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         branch_service = BranchService(db_session)
-        branch = branch_service.create(BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id))
-        
+        branch = branch_service.create(
+            BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id)
+        )
+
         service = TableService(db_session)
         data = TableCreateRequest(number="T01", capacity=4, branch_id=branch.id)
         table = service.create(data)
-        
+
         assert table.id is not None
         assert table.number == "T01"
         assert table.capacity == 4
@@ -247,13 +277,17 @@ class TestTableSessionService:
         """Test opening a table session."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         branch_service = BranchService(db_session)
-        branch = branch_service.create(BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id))
-        
+        branch = branch_service.create(
+            BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id)
+        )
+
         table_service = TableService(db_session)
-        table = table_service.create(TableCreateRequest(number="T01", capacity=4, branch_id=branch.id))
-        
+        table = table_service.create(
+            TableCreateRequest(number="T01", capacity=4, branch_id=branch.id)
+        )
+
         service = TableSessionService(db_session)
         data = TableSessionOpenRequest(
             table_id=table.id,
@@ -261,7 +295,7 @@ class TestTableSessionService:
             opened_by="user-123",
         )
         session = service.open_session(data)
-        
+
         assert session.id is not None
         assert session.table_id == table.id
         assert session.branch_id == branch.id
@@ -272,13 +306,17 @@ class TestTableSessionService:
         """Test that opening a duplicate session for same table fails."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         branch_service = BranchService(db_session)
-        branch = branch_service.create(BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id))
-        
+        branch = branch_service.create(
+            BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id)
+        )
+
         table_service = TableService(db_session)
-        table = table_service.create(TableCreateRequest(number="T01", capacity=4, branch_id=branch.id))
-        
+        table = table_service.create(
+            TableCreateRequest(number="T01", capacity=4, branch_id=branch.id)
+        )
+
         service = TableSessionService(db_session)
         data = TableSessionOpenRequest(
             table_id=table.id,
@@ -286,7 +324,7 @@ class TestTableSessionService:
             opened_by="user-123",
         )
         service.open_session(data)
-        
+
         # Try to open another session for same table
         with pytest.raises(ValueError, match="already has an open session"):
             service.open_session(data)
@@ -295,18 +333,22 @@ class TestTableSessionService:
         """Test closing a table session."""
         restaurant_service = RestaurantService(db_session)
         restaurant = restaurant_service.create(RestaurantCreateRequest(name="Test Restaurant"))
-        
+
         branch_service = BranchService(db_session)
-        branch = branch_service.create(BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id))
-        
+        branch = branch_service.create(
+            BranchCreateRequest(name="Branch 1", restaurant_id=restaurant.id)
+        )
+
         table_service = TableService(db_session)
-        table = table_service.create(TableCreateRequest(number="T01", capacity=4, branch_id=branch.id))
-        
+        table = table_service.create(
+            TableCreateRequest(number="T01", capacity=4, branch_id=branch.id)
+        )
+
         service = TableSessionService(db_session)
-        session = service.open_session(TableSessionOpenRequest(
-            table_id=table.id, branch_id=branch.id, opened_by="user-123"
-        ))
-        
+        session = service.open_session(
+            TableSessionOpenRequest(table_id=table.id, branch_id=branch.id, opened_by="user-123")
+        )
+
         closed = service.close_session(session.id, TableSessionCloseRequest(closed_by="user-123"))
         assert closed is not None
         assert closed.status == TableSessionStatus.CLOSED

@@ -1,10 +1,5 @@
 """Menu item router providing CRUD operations for menu items."""
 
-
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.models.menu_item import MenuItemState
 from app.schemas.restaurant_schemas import (
@@ -13,6 +8,9 @@ from app.schemas.restaurant_schemas import (
     MenuItemUpdateRequest,
 )
 from app.services.menu_item_service import get_menu_item_service
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/menu-items")
