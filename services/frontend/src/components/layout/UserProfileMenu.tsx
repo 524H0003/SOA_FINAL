@@ -14,15 +14,16 @@ import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { getRoleLabel } from "@/src/utils/formatters";
 
-/** Extracts 2-letter uppercase initials from full display name. */
+/** Extracts 2-letter uppercase initials from display name (ignoring role suffix). */
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
+  const clean = name.replace(/\([^)]*\)/g, "").trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) {
     const first = parts[0]?.charAt(0) ?? "";
     const last = parts[parts.length - 1]?.charAt(0) ?? "";
     return `${first}${last}`.toUpperCase();
   }
-  return name.slice(0, 2).toUpperCase();
+  return clean.slice(0, 2).toUpperCase();
 }
 
 /**
@@ -141,18 +142,18 @@ export function UserProfileMenu(): React.JSX.Element {
               {isCustomer ? <Flame className="size-6 text-orange-600" /> : initials}
             </div>
 
-            <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-sm sm:text-base font-bold truncate">
+            <div className="flex flex-col min-w-0 flex-1 gap-1">
+              <span className="text-sm sm:text-base font-bold leading-snug">
                 {currentUser.fullName}
               </span>
-              <div className="flex items-center gap-1.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Badge
                   variant={isCustomer ? "secondary" : "default"}
-                  className="text-[11px] font-semibold px-2 py-0.5"
+                  className="text-[11px] font-semibold px-2 py-0.5 shrink-0"
                 >
                   {getRoleLabel(currentUser.role)}
                 </Badge>
-                <span className="text-xs text-muted-foreground truncate">
+                <span className="text-xs text-muted-foreground">
                   {branch?.name ?? "Quận 1"}
                 </span>
               </div>
