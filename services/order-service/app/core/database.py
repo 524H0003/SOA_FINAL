@@ -1,8 +1,17 @@
 """Database setup and session management."""
 
+from collections.abc import Generator
+
 from sqlalchemy import StaticPool, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
 from app.core.config import settings
+
+
+class Base(DeclarativeBase):
+    """Base class for all database models."""
+    pass
+
 
 # Database URL from settings
 DATABASE_URL = settings.DATABASE_URL
@@ -17,9 +26,8 @@ engine = create_engine(
 # Create session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
 
-def get_db():
+def get_db() -> Generator[Session, None, None]:
     """Dependency for getting database session."""
     db = SessionLocal()
     try:
@@ -27,9 +35,7 @@ def get_db():
     finally:
         db.close()
 
-def init_db():
-    """Initialize database tables."""
-    from app.models.order import Order
-    from app.models.order_item import OrderItem
 
+def init_db() -> None:
+    """Initialize database tables."""
     Base.metadata.create_all(bind=engine)

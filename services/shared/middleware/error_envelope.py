@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
@@ -63,7 +64,7 @@ async def validation_exception_handler(request: Request, exc: Exception) -> JSON
         request,
         error="VALIDATION_ERROR",
         message="Request validation failed",
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         details=details,
     )
 
@@ -80,7 +81,27 @@ async def http_exception_handler(request: Request, exc: Exception) -> JSONRespon
     )
 
 
+async def integrity_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Handle database integrity errors (e.g., unique constraint violations)."""
+    if not isinstance(exc, IntegrityError):
+        raise exc
+    return create_error_response(
+        request,
+        error="INTEGRITY_ERROR",
+        message="A record with this value already exists",
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        details=[
+            ErrorDetail(
+                code="DUPLICATE_ENTRY",
+                message="A record with this value already exists",
+                field=None,
+            )
+        ],
+    )
+
+
 def register_error_handlers(app: FastAPI) -> None:
     """Register standardized error handlers on a FastAPI app."""
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    app.add_exception_handler(IntegrityError, integrity_error_handler)

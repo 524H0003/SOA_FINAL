@@ -1,8 +1,12 @@
 """Inventory model definition."""
 
-from sqlalchemy import Column, String, Numeric, Integer
-from app.core.database import Base
+from decimal import Decimal
+
 from shared.base_entity import BaseEntity
+from sqlalchemy import ForeignKey, Numeric, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
 
 
 class Inventory(Base, BaseEntity):
@@ -10,8 +14,17 @@ class Inventory(Base, BaseEntity):
 
     __tablename__ = "inventories"
 
-    ingredient_id = Column(String(36), nullable=False, index=True)
-    quantity = Column(Numeric(10, 2), nullable=False, default=0)
-    unit = Column(String(20), nullable=False, default="kg")
-    min_threshold = Column(Numeric(10, 2), nullable=False, default=10)
-    max_threshold = Column(Numeric(10, 2), nullable=False, default=1000)
+    warehouse_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("warehouses.id"), nullable=False, index=True
+    )
+    ingredient_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("ingredients.id"), nullable=False, index=True
+    )
+    quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=0)
+    reserved_quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=0)
+    unit: Mapped[str] = mapped_column(String(20), nullable=False, default="kg")
+    min_threshold: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=10)
+    max_threshold: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=1000)
+
+    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="inventories")
+    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="inventories")

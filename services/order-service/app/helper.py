@@ -1,16 +1,19 @@
 """Helper script for creating seed data from CLI."""
 
-from app.services.order_service import get_order_service, get_order_item_service
+import argparse
+from decimal import Decimal
+
 from app.core.database import get_db
 from app.schemas.order_schemas import OrderCreateRequest, OrderItemCreateRequest
-from decimal import Decimal
+from app.services.order_service import get_order_item_service, get_order_service
+
 
 def create_order(
     user_id: str,
     restaurant_id: str,
     total_amount: float,
-    delivery_address: str = None,
-    notes: str = None,
+    delivery_address: str | None = None,
+    notes: str | None = None,
 ) -> None:
     """Create a new order."""
     session = next(get_db())
@@ -26,7 +29,7 @@ def create_order(
         )
     )
 
-    print(f"Order for user {user_id} created successfully.")
+    print(f"Order for user {user_id} created successfully.")  # noqa: T201
 
 def create_order_item(
     order_id: str,
@@ -47,11 +50,9 @@ def create_order_item(
         order_id=order_id,
     )
 
-    print(f"Order item for order {order_id} created successfully.")
+    print(f"Order item for order {order_id} created successfully.")  # noqa: T201
 
 if __name__ == "__main__":
-    import argparse
-
     parser = argparse.ArgumentParser(description="Create seed data for Order Service")
     subparsers = parser.add_subparsers(dest="command", help="Commands")
 

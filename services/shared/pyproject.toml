@@ -37,3 +37,4 @@ packages = [
     "shared.metrics",
 ]
 package-dir = { shared = "." }
+package-data = { shared = ["py.typed"] }

@@ -1,27 +1,23 @@
 """Payment router using fastapi-controllers."""
 
-from typing import List
-from decimal import Decimal
 from fastapi import Depends, HTTPException, status
-from fastapi_controllers import Controller, get, post, put, delete
+from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.payment_schemas import (
-    PaymentCreateRequest,
-    PaymentResponse,
-    PaymentUpdateRequest,
-)
+from app.models.payment_status import PaymentStatus
+from app.schemas.payment_create_request import PaymentCreateRequest
+from app.schemas.payment_response import PaymentResponse
+from app.schemas.payment_update_request import PaymentUpdateRequest
 from app.services.payment_service import PaymentService
-from app.models.payment import PaymentStatus
 
-class PaymentController(Controller):
+
+@router(prefix="/api/v1/payments", tags=["Payments"])
+class PaymentController:
     """Controller for payment endpoints."""
 
-    prefix = "/payments"
-    tags = ["Payments"]
-
-    def __init__(self, db: Session = Depends(get_db)):
+    def __init__(self, db: Session = Depends(get_db)) -> None:
+        """Initialize controller with database session."""
         self.service = PaymentService(db)
 
     @post("", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
@@ -30,8 +26,8 @@ class PaymentController(Controller):
         payment = self.service.create_payment(request)
         return PaymentResponse.model_validate(payment)
 
-    @get("", response_model=List[PaymentResponse])
-    def list_payments(self, skip: int = 0, limit: int = 100) -> List[PaymentResponse]:
+    @get("", response_model=list[PaymentResponse])
+    def list_payments(self, skip: int = 0, limit: int = 100) -> list[PaymentResponse]:
         """List all payments."""
         payments = self.service.list_payments(skip, limit)
         return [PaymentResponse.model_validate(p) for p in payments]
@@ -69,11 +65,13 @@ class PaymentController(Controller):
         return PaymentResponse.model_validate(payment)
 
     @put("/{payment_id}/complete", response_model=PaymentResponse)
-    def complete_payment(self, payment_id: str, transaction_id: str = None) -> PaymentResponse:
+    def complete_payment(
+        self, payment_id: str, transaction_id: str | None = None
+    ) -> PaymentResponse:
         """Mark payment as completed."""
         request = PaymentUpdateRequest(
             status=PaymentStatus.COMPLETED,
-            transaction_id=transaction_id
+            transaction_id=transaction_id,
         )
         payment = self.service.update_payment(payment_id, request)
         if not payment:

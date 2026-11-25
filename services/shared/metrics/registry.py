@@ -1,5 +1,6 @@
 """Prometheus metrics registry and middleware for RED + reliability metrics."""
 
+import time
 from collections.abc import Awaitable, Callable
 
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram
@@ -93,8 +94,6 @@ class MetricsMiddleware(BaseHTTPMiddleware):
         # Increment in-progress
         if _http_requests_in_progress:
             _http_requests_in_progress.labels(method=method, path=path).inc()
-
-        import time
 
         start_time = time.perf_counter()
 

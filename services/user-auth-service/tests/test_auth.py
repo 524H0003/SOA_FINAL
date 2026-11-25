@@ -1,111 +1,202 @@
-"""Module kiểm thử (Unit & Integration Tests) cho User & Auth Service sử dụng pytest và unittest.mock."""
+"""Authentication integration tests against an isolated memory database."""
 
-from typing import Dict, Any
-from unittest.mock import patch, MagicMock
+from typing import cast
+from uuid import UUID
+
 import pytest
+from app.models.user import User
+from app.services.SecurityService import SecurityService
 from fastapi.testclient import TestClient
-import jwt
-
-from app.main import app
-from shared.config import settings
-from shared.security.bitmask import Permissions
-
-client: TestClient = TestClient(app)
+from sqlalchemy.orm import Session
 
 
-def generate_mock_token(bitmask: int) -> str:
-    """Hàm hỗ trợ tạo JWT token giả lập với bitmask permissions cụ thể phục vụ kiểm thử.
-
-    Args:
-        bitmask (int): Giá trị số nguyên biểu diễn quyền hạn bitmask.
-
-    Returns:
-        str: JWT access token đã được ký mã hóa.
-    """
-    payload: Dict[str, Any] = {
-        "sub": "test-user-uuid",
-        "email": "test@restaurant.com",
-        "permissions_bitmask": bitmask
-    }
-    token: str = jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
-    return token
-
-
-def test_register_user_success() -> None:
-    """Kiểm thử API đăng ký tài khoản thành công với dữ liệu hợp lệ."""
-    payload: Dict[str, str] = {
+def test_register_user_success(client: TestClient, db_session: Session) -> None:
+    payload = {
         "email": "newuser@restaurant.com",
         "password": "securepassword123",
-        "full_name": "Nguyen Van A",
-        "phone": "0901122334"
+        "name": "Nguyen Van A",
+        "phone": "0901122334",
     }
-
     response = client.post("/api/v1/auth/register", json=payload)
-    
     assert response.status_code == 201
     data = response.json()
     assert data["email"] == payload["email"]
-    assert data["full_name"] == payload["full_name"]
-    assert data["status"] == "active"
+    assert data["name"] == payload["name"]
+    assert data["permissions_bitmask"] == 0
+    assert UUID(data["user_id"]).version == 4
+    user = db_session.get(User, data["user_id"])
+    assert user is not None
+    assert user.created_at is not None
+    assert user.updated_at is not None
+    assert user.password_hash != payload["password"]
+    assert SecurityService.verify_password(payload["password"], cast(str, user.password_hash))
 
 
-def test_login_success() -> None:
-    """Kiểm thử API đăng nhập thành công trả về JWT token và bitmask."""
-    payload: Dict[str, str] = {
-        "email": "admin@restaurant.com",
-        "password": "adminpassword"
-    }
+@pytest.mark.parametrize(
+    ("email", "phone", "detail"),
+    [
+        ("admin@restaurant.com", "0900000000", "Email already registered"),
+        ("other@restaurant.com", "0901122334", "Phone number already registered"),
+    ],
+)
+def test_register_duplicate(
+    client: TestClient,
+    registered_user: User,
+    email: str,
+    phone: str,
+    detail: str,
+) -> None:
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": email,
+            "phone": phone,
+            "password": "password123",
+            "name": "Duplicate",
+        },
+    )
+    assert response.status_code == 400
+    # Error envelope format: {"error": "...", "message": "...", "details": [...], "request_id": "..."}
+    assert response.json()["message"] == detail
 
-    response = client.post("/api/v1/auth/login", json=payload)
 
+@pytest.mark.parametrize("identifier", ["email", "phone"])
+def test_login_success(client: TestClient, registered_user: User, identifier: str) -> None:
+    value = registered_user.email if identifier == "email" else registered_user.phone
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            identifier: value,
+            "password": "adminpassword",
+        },
+    )
     assert response.status_code == 200
-    data = response.json()
-    assert "access_token" in data
-    assert data["token_type"] == "bearer"
-    assert "permissions_bitmask" in data
+    assert response.json()["user_id"] == registered_user.id
+    token = response.cookies.get("access_token")
+    assert token is not None
+    assert "httponly" in response.headers["set-cookie"].lower()
+    assert SecurityService.decode_access_token(token)["sub"] == registered_user.id
+    me = client.get("/api/v1/auth/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == registered_user.email
 
 
-def test_get_users_with_sufficient_bitmask_permission() -> None:
-    """Kiểm thử truy cập danh sách người dùng thành công khi user có đủ bit quyền (USER_READ = 1)."""
-    # Tạo token với quyền USER_READ (1)
-    token: str = generate_mock_token(bitmask=Permissions.USER_READ)
-    headers: Dict[str, str] = {"Authorization": f"Bearer {token}"}
+@pytest.mark.parametrize(
+    "email,password",
+    [
+        ("admin@restaurant.com", "wrongpassword"),
+        ("missing@restaurant.com", "adminpassword"),
+    ],
+)
+def test_login_rejects_invalid_credentials(
+    client: TestClient,
+    registered_user: User,
+    email: str,
+    password: str,
+) -> None:
+    response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 401
+    assert "access_token" not in client.cookies
+    # Error envelope format
+    assert response.json()["message"] == "Invalid email/phone or password"
 
-    response = client.get("/api/v1/auth/users", headers=headers)
 
+def test_refresh_token_rotation(client: TestClient, registered_user: User) -> None:
+    # Login first
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": registered_user.email,
+            "password": "adminpassword",
+        },
+    )
     assert response.status_code == 200
-    data = response.json()
-    assert isinstance(data, list)
-    assert len(data) > 0
+    old_refresh = response.cookies.get("refresh_token")
+    assert old_refresh is not None
 
-
-def test_get_users_forbidden_with_insufficient_bitmask_permission() -> None:
-    """Kiểm thử từ chối truy cập (403 Forbidden) khi user không có bit quyền USER_READ."""
-    # Tạo token KHÔNG có quyền USER_READ (ví dụ: chỉ có bit PROMO_MANAGE = 128)
-    token: str = generate_mock_token(bitmask=Permissions.PROMO_MANAGE)
-    headers: Dict[str, str] = {"Authorization": f"Bearer {token}"}
-
-    response = client.get("/api/v1/auth/users", headers=headers)
-
-    assert response.status_code == 403
-    assert "Insufficient permissions" in response.json()["detail"]
-
-
-@patch("app.routers.auth_cbv.UserAuthCBV.assign_role")
-def class_method_mock_test(mock_assign_role: MagicMock) -> None:
-    """Kiểm thử sử dụng unittest.mock.patch để mock trực tiếp method trong Class-Based View."""
-    mock_assign_role.return_value = {"status": "mocked_success", "assigned_bitmask": 15}
-
-    token: str = generate_mock_token(bitmask=Permissions.USER_WRITE)
-    headers: Dict[str, str] = {"Authorization": f"Bearer {token}"}
-    payload: Dict[str, Any] = {
-        "user_id": "uuid-target",
-        "role_id": "role-uuid",
-        "bitmask_permissions": 15
-    }
-
-    response = client.post("/api/v1/auth/roles/assign", json=payload, headers=headers)
-
-    # Đảm bảo mock được gọi đúng cách
+    # Refresh
+    response = client.post("/api/v1/auth/refresh")
     assert response.status_code == 200
-    assert response.json()["status"] == "mocked_success"
+    new_refresh = response.cookies.get("refresh_token")
+    assert new_refresh is not None
+    assert new_refresh != old_refresh
+
+    # Old refresh token should be invalid (reuse detection triggers)
+    client.cookies.set("refresh_token", old_refresh)
+    response = client.post("/api/v1/auth/refresh")
+    assert response.status_code == 401
+    assert "reuse" in response.json()["message"].lower()
+
+
+def test_refresh_reuse_detection_revokes_all(client: TestClient, registered_user: User) -> None:
+    # Login
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": registered_user.email,
+            "password": "adminpassword",
+        },
+    )
+    assert response.status_code == 200
+    refresh1 = response.cookies.get("refresh_token")
+    assert refresh1 is not None
+
+    # First refresh
+    response = client.post("/api/v1/auth/refresh")
+    assert response.status_code == 200
+    refresh2 = response.cookies.get("refresh_token")
+    assert refresh2 is not None
+
+    # Try to use refresh1 again (reuse)
+    client.cookies.set("refresh_token", refresh1)
+    response = client.post("/api/v1/auth/refresh")
+    assert response.status_code == 401
+    assert "reuse" in response.json()["message"].lower()
+
+    # Even refresh2 should now be invalid (all sessions revoked)
+    client.cookies.set("refresh_token", refresh2)
+    response = client.post("/api/v1/auth/refresh")
+    assert response.status_code == 401
+
+
+def test_logout_revokes_session(client: TestClient, registered_user: User) -> None:
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": registered_user.email,
+            "password": "adminpassword",
+        },
+    )
+    assert response.status_code == 200
+    refresh = response.cookies.get("refresh_token")
+    assert refresh is not None
+
+    response = client.post("/api/v1/auth/logout")
+    assert response.status_code == 200
+
+    # Refresh should fail after logout (reuse detection triggers)
+    client.cookies.set("refresh_token", refresh)
+    response = client.post("/api/v1/auth/refresh")
+    assert response.status_code == 401
+    assert "reuse" in response.json()["message"].lower()
+
+
+def test_get_me_forbidden_without_cookie(client: TestClient) -> None:
+    response = client.get("/api/v1/auth/me")
+    assert response.status_code == 401
+    assert response.json()["message"] == "Authentication required"
+
+
+def test_update_me(client: TestClient, registered_user: User) -> None:
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": registered_user.email,
+            "password": "adminpassword",
+        },
+    )
+    assert response.status_code == 200
+
+    response = client.put("/api/v1/auth/me", json={"name": "Updated Name"})
+    assert response.status_code == 200
+    assert response.json()["name"] == "Updated Name"

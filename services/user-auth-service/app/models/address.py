@@ -1,9 +1,10 @@
 """Address model definition for user addresses."""
 
-from sqlalchemy import Column, String, Float, Boolean, ForeignKey, Index
-from sqlalchemy.orm import relationship
-from app.core.database import Base
 from shared.base_entity import BaseEntity
+from sqlalchemy import Boolean, Column, Float, ForeignKey, Index, String
+from sqlalchemy.orm import relationship
+
+from app.core.database import Base
 
 
 class Address(Base, BaseEntity):
@@ -23,19 +24,15 @@ class Address(Base, BaseEntity):
     ward = Column(String(100), nullable=True, comment="Phường/Xã")
     district = Column(String(100), nullable=True, comment="Quận/Huyện")
     city = Column(String(100), nullable=False, comment="Thành phố/Tỉnh")
-    country = Column(String(100), default="Vietnam",
-                     nullable=False, comment="Quốc gia")
+    country = Column(String(100), default="Vietnam", nullable=False, comment="Quốc gia")
 
     # Coordinates (precise location)
     latitude = Column(Float, nullable=False, comment="Vĩ độ (-90 đến 90)")
-    longitude = Column(Float, nullable=False,
-                       comment="Kinh độ (-180 đến 180)")
+    longitude = Column(Float, nullable=False, comment="Kinh độ (-180 đến 180)")
 
     # Metadata
-    label = Column(String(50), nullable=True,
-                   comment="Nhãn: Nhà, Công ty, Mặc định")
-    is_default = Column(Boolean, default=False,
-                        nullable=False, comment="Địa chỉ mặc định")
+    label = Column(String(50), nullable=True, comment="Nhãn: Nhà, Công ty, Mặc định")
+    is_default = Column(Boolean, default=False, nullable=False, comment="Địa chỉ mặc định")
 
     # Relationship
     user = relationship("User", back_populates="addresses")

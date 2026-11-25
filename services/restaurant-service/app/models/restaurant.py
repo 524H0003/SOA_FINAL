@@ -1,8 +1,10 @@
 """Restaurant model definition."""
 
-from sqlalchemy import Column, String, Text
-from app.core.database import Base
 from shared.base_entity import BaseEntity
+from sqlalchemy import String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
 
 
 class Restaurant(Base, BaseEntity):
@@ -10,6 +12,6 @@ class Restaurant(Base, BaseEntity):
 
     __tablename__ = "restaurants"
 
-    name = Column(String(100), nullable=False)
-    address = Column(Text, nullable=True)
-    phone = Column(String(20), nullable=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)

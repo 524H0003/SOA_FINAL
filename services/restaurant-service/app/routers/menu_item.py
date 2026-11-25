@@ -1,17 +1,26 @@
 """Menu item router providing CRUD operations for menu items."""
 
-from typing import List
+
 from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
-from fastapi_controllers import router, get, post
 
 from app.core.database import get_db
-from app.schemas.restaurant_schemas import MenuItemResponse, MenuItemCreateRequest
-from app.services.restaurant_service import get_menu_item_service
+from app.models.menu_item import MenuItemState
+from app.schemas.restaurant_schemas import (
+    MenuItemCreateRequest,
+    MenuItemResponse,
+    MenuItemUpdateRequest,
+)
+from app.services.menu_item_service import get_menu_item_service
+
 
 @router(prefix="/api/v1/menu-items")
 class MenuItemController:
-    def __init__(self, db: Session = Depends(get_db)):
+    """Menu item controller for managing menu item operations."""
+
+    def __init__(self, db: Session = Depends(get_db)) -> None:
+        """Initialize the menu item controller."""
         self.menuItemService = get_menu_item_service(db)
 
     @post(
@@ -23,16 +32,22 @@ class MenuItemController:
     async def create_menu_item(self, body: MenuItemCreateRequest) -> MenuItemResponse:
         """Create a new menu item."""
         item = self.menuItemService.create(body)
-        return item
+        return MenuItemResponse.model_validate(item)
 
     @get(
         "/",
-        response_model=List[MenuItemResponse],
+        response_model=list[MenuItemResponse],
         summary="Get All Menu Items",
     )
-    async def get_menu_items(self) -> List[MenuItemResponse]:
-        """Retrieve all menu items."""
-        return self.menuItemService.get_all()
+    async def get_menu_items(
+        self, category_id: str | None = None, state: str | None = None
+    ) -> list[MenuItemResponse]:
+        """Retrieve all menu items, optionally filtered by category and state."""
+        state_enum = MenuItemState(state) if state else None
+        return [
+            MenuItemResponse.model_validate(i)
+            for i in self.menuItemService.get_all(category_id, state_enum)
+        ]
 
     @get(
         "/{item_id}",
@@ -44,7 +59,36 @@ class MenuItemController:
         item = self.menuItemService.get_by_id(item_id)
         if not item:
             raise HTTPException(
-                status=status.HTTP_404_NOT_FOUND,
+                status_code=status.HTTP_404_NOT_FOUND,
                 detail="Menu item not found",
             )
-        return item
+        return MenuItemResponse.model_validate(item)
+
+    @put(
+        "/{item_id}",
+        response_model=MenuItemResponse,
+        summary="Update Menu Item",
+    )
+    async def update_menu_item(self, item_id: str, body: MenuItemUpdateRequest) -> MenuItemResponse:
+        """Update a menu item."""
+        item = self.menuItemService.update(item_id, body)
+        if not item:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Menu item not found",
+            )
+        return MenuItemResponse.model_validate(item)
+
+    @delete(
+        "/{item_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        summary="Delete Menu Item",
+    )
+    async def delete_menu_item(self, item_id: str) -> None:
+        """Delete a menu item."""
+        success = self.menuItemService.delete(item_id)
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Menu item not found",
+            )

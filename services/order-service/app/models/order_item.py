@@ -1,8 +1,12 @@
 """OrderItem model definition."""
 
-from sqlalchemy import Column, String, Numeric, Integer, ForeignKey
-from app.core.database import Base
+from decimal import Decimal
+
 from shared.base_entity import BaseEntity
+from sqlalchemy import ForeignKey, Integer, Numeric, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
 
 
 class OrderItem(Base, BaseEntity):
@@ -10,8 +14,12 @@ class OrderItem(Base, BaseEntity):
 
     __tablename__ = "order_items"
 
-    order_id = Column(String(36), ForeignKey("orders.id"), nullable=False, index=True)
-    menu_item_id = Column(String(36), nullable=False)
-    quantity = Column(Integer, nullable=False, default=1)
-    unit_price = Column(Numeric(10, 2), nullable=False)
-    total_price = Column(Numeric(10, 2), nullable=False)
+    order_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("orders.id"), nullable=False, index=True
+    )
+    menu_item_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+
+    order: Mapped["Order"] = relationship("Order", back_populates="items")

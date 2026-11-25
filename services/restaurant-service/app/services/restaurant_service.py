@@ -1,20 +1,26 @@
-"""Database CRUD operations for Restaurant & Menu service."""
+"""Database CRUD operations for Restaurant service."""
 
-from typing import Optional, List
 from sqlalchemy.orm import Session
+
 from app.models.restaurant import Restaurant
-from app.models.menu_item import MenuItem
-from app.schemas.restaurant_schemas import RestaurantCreateRequest, MenuItemCreateRequest
+from app.schemas.restaurant_schemas import (
+    RestaurantCreateRequest,
+    RestaurantUpdateRequest,
+)
+
 
 class RestaurantService:
-    def __init__(self, db: Session):
+    """Service for restaurant CRUD operations."""
+
+    def __init__(self, db: Session) -> None:
+        """Initialize the restaurant service."""
         self.db = db
 
-    def get_by_id(self, restaurant_id: str) -> Optional[Restaurant]:
+    def get_by_id(self, restaurant_id: str) -> Restaurant | None:
         """Retrieve restaurant by ID."""
         return self.db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
 
-    def get_all(self) -> List[Restaurant]:
+    def get_all(self) -> list[Restaurant]:
         """Retrieve all restaurants."""
         return self.db.query(Restaurant).all()
 
@@ -30,38 +36,31 @@ class RestaurantService:
         self.db.refresh(restaurant)
         return restaurant
 
+    def update(self, restaurant_id: str, data: RestaurantUpdateRequest) -> Restaurant | None:
+        """Update a restaurant."""
+        restaurant = self.get_by_id(restaurant_id)
+        if not restaurant:
+            return None
+        if data.name is not None:
+            restaurant.name = data.name
+        if data.address is not None:
+            restaurant.address = data.address
+        if data.phone is not None:
+            restaurant.phone = data.phone
+        self.db.commit()
+        self.db.refresh(restaurant)
+        return restaurant
+
+    def delete(self, restaurant_id: str) -> bool:
+        """Delete a restaurant."""
+        restaurant = self.get_by_id(restaurant_id)
+        if not restaurant:
+            return False
+        self.db.delete(restaurant)
+        self.db.commit()
+        return True
+
+
 def get_restaurant_service(db: Session) -> RestaurantService:
     """Dependency to get RestaurantService instance."""
     return RestaurantService(db)
-
-
-class MenuItemService:
-    def __init__(self, db: Session):
-        self.db = db
-
-    def get_by_id(self, item_id: str) -> Optional[MenuItem]:
-        """Retrieve menu item by ID."""
-        return self.db.query(MenuItem).filter(MenuItem.id == item_id).first()
-
-    def get_all(self) -> List[MenuItem]:
-        """Retrieve all menu items."""
-        return self.db.query(MenuItem).all()
-
-    def create(self, data: MenuItemCreateRequest) -> MenuItem:
-        """Create a new menu item."""
-        item = MenuItem(
-            name=data.name,
-            description=data.description,
-            sell_price=data.sell_price,
-            cost_price=data.cost_price,
-            category_id=data.category_id,
-            preparation_time=data.preparation_time,
-        )
-        self.db.add(item)
-        self.db.commit()
-        self.db.refresh(item)
-        return item
-
-def get_menu_item_service(db: Session) -> MenuItemService:
-    """Dependency to get MenuItemService instance."""
-    return MenuItemService(db)

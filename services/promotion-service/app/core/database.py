@@ -1,7 +1,10 @@
 """Database setup and session management."""
 
+from collections.abc import Generator
+
 from sqlalchemy import StaticPool, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
 from app.core.config import settings
 
 # Database URL from settings
@@ -17,9 +20,10 @@ engine = create_engine(
 # Create session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base = declarative_base()
+class Base(DeclarativeBase):
+    """Declarative model registry; common fields are supplied by BaseEntity."""
 
-def get_db():
+def get_db() -> Generator[Session, None, None]:
     """Dependency for getting database session."""
     db = SessionLocal()
     try:
@@ -27,8 +31,12 @@ def get_db():
     finally:
         db.close()
 
-def init_db():
+def init_db() -> None:
     """Initialize database tables."""
-    from app.models.promotion import Promotion
-
+    # Import models here to register them with Base.metadata
+    # This avoids circular imports since models import Base from this module
+    from app.models.campaign import Campaign  # noqa: F401
+    from app.models.promotion import Promotion  # noqa: F401
+    from app.models.voucher import Voucher  # noqa: F401
+    from app.models.voucher_hold import VoucherHold  # noqa: F401
     Base.metadata.create_all(bind=engine)

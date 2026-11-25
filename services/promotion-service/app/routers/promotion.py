@@ -1,80 +1,78 @@
-"""Promotion router using fastapi-controllers."""
+"""Promotion router using fastapi-controllers - for applying promos and reporting."""
 
-from typing import List
-from decimal import Decimal
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import Controller, get, post, put, delete
+from fastapi import Depends, HTTPException
+from fastapi_controllers import post, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.promotion_schemas import (
-    PromotionCreateRequest,
-    PromotionResponse,
-    PromotionUpdateRequest,
+from app.schemas.campaign_schemas import (
+    ApplyPromoRequest,
+    ApplyPromoResponse,
+    PromotionUsageReportRequest,
+    PromotionUsageReportResponse,
+    VoucherHoldConsumeRequest,
+    VoucherHoldReleaseRequest,
 )
 from app.services.promotion_service import PromotionService
 
-class PromotionController(Controller):
-    """Controller for promotion endpoints."""
 
-    prefix = "/promotions"
-    tags = ["Promotions"]
+@router(prefix="/api/v1/promotions", tags=["Promotions"])
+class PromotionController:
+    """Controller for promotion application and reporting endpoints."""
 
-    def __init__(self, db: Session = Depends(get_db)):
+    def __init__(self, db: Session = Depends(get_db)) -> None:
+        """Initialize controller with database session."""
         self.service = PromotionService(db)
 
-    @post("", response_model=PromotionResponse, status_code=status.HTTP_201_CREATED)
-    def create_promotion(self, request: PromotionCreateRequest) -> PromotionResponse:
-        """Create a new promotion."""
-        promotion = self.service.create_promotion(request)
-        return PromotionResponse.model_validate(promotion)
+    @post("/apply", response_model=ApplyPromoResponse)
+    def apply_promo(self, request: ApplyPromoRequest) -> ApplyPromoResponse:
+        """Apply a promotion code to an order."""
+        return self.service.apply_promo(request)
 
-    @get("", response_model=List[PromotionResponse])
-    def list_promotions(self, skip: int = 0, limit: int = 100) -> List[PromotionResponse]:
-        """List all promotions."""
-        promotions = self.service.list_promotions(skip, limit)
-        return [PromotionResponse.model_validate(p) for p in promotions]
+    @post("/holds/{hold_id}/confirm", response_model=dict[str, str | bool])
+    def confirm_hold(self, hold_id: str, checkout_id: str) -> dict[str, str | bool]:
+        """Confirm a voucher hold before payment."""
+        success = self.service.confirm_voucher_hold(hold_id, checkout_id)
+        if not success:
+            raise HTTPException(
+                status_code=404,
+                detail="Voucher hold not found or invalid checkout",
+            )
+        return {"success": True, "message": "Hold confirmed"}
 
-    @get("/active", response_model=List[PromotionResponse])
-    def list_active_promotions(self, skip: int = 0, limit: int = 100) -> List[PromotionResponse]:
-        """List active and valid promotions."""
-        promotions = self.service.list_active_promotions(skip, limit)
-        return [PromotionResponse.model_validate(p) for p in promotions]
+    @post("/holds/consume", response_model=dict[str, str | bool])
+    def consume_hold(self, request: VoucherHoldConsumeRequest) -> dict[str, str | bool]:
+        """Consume a voucher hold after successful payment."""
+        success = self.service.consume_voucher_hold(request.hold_id, request.checkout_id)
+        if not success:
+            raise HTTPException(
+                status_code=404,
+                detail="Voucher hold not found or invalid checkout",
+            )
+        return {"success": True, "message": "Hold consumed"}
 
-    @get("/{promotion_id}", response_model=PromotionResponse)
-    def get_promotion(self, promotion_id: str) -> PromotionResponse:
-        """Get promotion by ID."""
-        promotion = self.service.get_promotion(promotion_id)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
+    @post("/holds/release", response_model=dict[str, str | bool])
+    def release_hold(self, request: VoucherHoldReleaseRequest) -> dict[str, str | bool]:
+        """Release a voucher hold after failed payment or cancellation."""
+        success = self.service.release_voucher_hold(
+            request.hold_id, request.checkout_id, request.reason
+        )
+        if not success:
+            raise HTTPException(
+                status_code=404,
+                detail="Voucher hold not found or invalid checkout",
+            )
+        return {"success": True, "message": "Hold released"}
 
-    @get("/code/{code}", response_model=PromotionResponse)
-    def get_promotion_by_code(self, code: str) -> PromotionResponse:
-        """Get promotion by code."""
-        promotion = self.service.get_promotion_by_code(code)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
+    @post("/report", response_model=list[PromotionUsageReportResponse])
+    def get_usage_report(
+        self, request: PromotionUsageReportRequest
+    ) -> list[PromotionUsageReportResponse]:
+        """Get promotion usage report."""
+        return self.service.get_promotion_usage_report(request)
 
-    @put("/{promotion_id}", response_model=PromotionResponse)
-    def update_promotion(self, promotion_id: str, request: PromotionUpdateRequest) -> PromotionResponse:
-        """Update promotion."""
-        promotion = self.service.update_promotion(promotion_id, request)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
-
-    @post("/{promotion_id}/use", response_model=PromotionResponse)
-    def use_promotion(self, promotion_id: str) -> PromotionResponse:
-        """Increment promotion usage count."""
-        promotion = self.service.increment_usage(promotion_id)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
-
-    @delete("/{promotion_id}", status_code=status.HTTP_204_NO_CONTENT)
-    def delete_promotion(self, promotion_id: str) -> None:
-        """Delete promotion."""
-        if not self.service.delete_promotion(promotion_id):
-            raise HTTPException(status_code=404, detail="Promotion not found")
+    @post("/expire-holds", response_model=dict[str, int])
+    def expire_holds(self) -> dict[str, int]:
+        """Expire old holds."""
+        count = self.service.expire_holds()
+        return {"expired_count": count}

@@ -15,13 +15,24 @@ class UserClaims(BaseModel):
     iat: int
 
 
+# Individual permission bits
+USER_READ = 1 << 0        # 1
+USER_WRITE = 1 << 1       # 2
+ORDER_CREATE = 1 << 2     # 4
+ORDER_PROCESS = 1 << 3    # 8
+PAYMENT_MAN = 1 << 4      # 16
+MENU_MANAGE = 1 << 5      # 32
+INVENTORY_MAN = 1 << 6    # 64
+PROMO_MANAGE = 1 << 7     # 128
+
+# Role bitmasks (composed from individual permissions)
 ROLE_BITMASKS = {
     "CUSTOMER": 0,
-    "CASHIER": 1 << 0,  # 1
-    "MANAGER": 1 << 1,  # 2
-    "MARKETING": 1 << 2,  # 4
-    "ORDER_MANAGER": 1 << 3,  # 8
-    "IT_ADMIN": 1 << 4,  # 16
+    "CASHIER": USER_READ | ORDER_CREATE | ORDER_PROCESS | PAYMENT_MAN,
+    "MANAGER": USER_READ | MENU_MANAGE | INVENTORY_MAN | PAYMENT_MAN | PROMO_MANAGE,
+    "MARKETING": USER_READ | PROMO_MANAGE,
+    "ORDER_MANAGER": USER_READ | ORDER_PROCESS | INVENTORY_MAN,
+    "IT_ADMIN": USER_READ | USER_WRITE | MENU_MANAGE,
 }
 
 
