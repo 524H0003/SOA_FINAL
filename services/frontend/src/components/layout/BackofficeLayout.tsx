@@ -9,7 +9,6 @@ import {
   LogOut,
   Package,
   QrCode,
-  ShieldAlert,
   ShieldCheck,
   Store,
   TicketPercent,
@@ -17,16 +16,8 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -54,7 +45,7 @@ import {
 import { UserProfileMenu } from "@/src/components/layout/UserProfileMenu";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
-import { getRoleLabel, hasBitPermission } from "@/src/utils/formatters";
+import { hasBitPermission } from "@/src/utils/formatters";
 
 /** Navigation link entry in backoffice collapsible sidebar. */
 interface NavItemConfig {
@@ -266,6 +257,10 @@ export function BackofficeLayout({
     return <div className="min-h-screen bg-background" />;
   }
 
+  if (!isAuthorized) {
+    return <Navigate to={homePath} replace />;
+  }
+
   const headerBarCls =
     "sticky top-0 z-30 flex min-h-20 shrink-0 flex-wrap items-center " +
     "justify-between gap-4 border-b bg-background/95 px-5 py-3.5 sm:px-8 " +
@@ -446,62 +441,8 @@ export function BackofficeLayout({
                 </span>
               </div>
             </div>
-          ) : isAuthorized ? (
-            children
           ) : (
-            <div className="mx-auto max-w-lg px-4 py-16">
-              <Card>
-                <CardHeader>
-                  <CardTitle>
-                    <div className="flex items-center gap-2">
-                      <ShieldAlert className="size-5 text-destructive" />
-                      <span>Không có quyền truy cập phân hệ này</span>
-                    </div>
-                  </CardTitle>
-                  <CardDescription>
-                    {`Tài khoản ${getRoleLabel(currentUser.role)} ` +
-                      `(Bitmask ${currentUser.bitmask}) không có thẩm ` +
-                      `quyền truy cập mục "${sectionTitle}".`}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2.5">
-                    <Button onClick={() => navigate("/")}>
-                      Về Cổng Khách hàng
-                    </Button>
-                    {currentUser.role === "CASHIER" ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => navigate("/pos")}
-                      >
-                        Về Bán hàng POS
-                      </Button>
-                    ) : currentUser.role === "KITCHEN" ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => navigate("/kitchen")}
-                      >
-                        Về Điều phối Bếp (KDS)
-                      </Button>
-                    ) : currentUser.role === "MANAGER" ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => navigate("/inventory")}
-                      >
-                        Về Kho & BOM
-                      </Button>
-                    ) : currentUser.role === "MARKETING" ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => navigate("/promotions")}
-                      >
-                        Về Khuyến mãi
-                      </Button>
-                    ) : null}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            children
           )}
         </div>
       </SidebarInset>
