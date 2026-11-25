@@ -17,12 +17,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: "22"
-          cache: "pnpm"
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache: true
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -64,26 +62,16 @@ jobs:
       - name: Strict mypy
         run: mypy --config-file ../pyproject.toml app tests
       - name: Ruff lint
-        if: ${{ !cancelled() }}
         run: ruff check --config ../pyproject.toml app tests
       - name: Ruff formatting
-        if: ${{ !cancelled() }}
         run: ruff format --check --config ../pyproject.toml app tests
       - name: Require unit and integration suites
-        if: ${{ !cancelled() }}
         run: |
           pytest -c ../pyproject.toml --collect-only --no-cov -m unit tests
           pytest -c ../pyproject.toml --collect-only --no-cov -m integration tests
       - name: Per-service branch and line coverage
-        if: ${{ !cancelled() }}
         run: pytest -c ../pyproject.toml tests --cov=app --cov-config=../pyproject.toml --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80
-      - name: Upload per-service coverage
-        if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./services/${{ matrix.service }}/coverage.xml
-          flags: ${{ matrix.service }}
-          fail_ci_if_error: true
+      
 
   backend-shared:
     name: Shared code and test utilities
@@ -106,13 +94,10 @@ jobs:
       - name: Strict mypy
         run: mypy --config-file pyproject.toml shared test-utils/test_utils test-utils/tests
       - name: Ruff lint
-        if: ${{ !cancelled() }}
         run: ruff check --config pyproject.toml shared test-utils
       - name: Ruff formatting
-        if: ${{ !cancelled() }}
         run: ruff format --check --config pyproject.toml shared test-utils
       - name: Test utility coverage (separate from services)
-        if: ${{ !cancelled() }}
         run: pytest -c pyproject.toml test-utils/tests --cov=test_utils --cov-config=pyproject.toml --cov-report=term-missing --cov-fail-under=80
 
   docker:
