@@ -1,14 +1,15 @@
 """Payment router using fastapi-controllers."""
 
-from app.core.database import get_db
-from app.models.payment_status import PaymentStatus
-from app.schemas.payment_create_request import PaymentCreateRequest
-from app.schemas.payment_response import PaymentResponse
-from app.schemas.payment_update_request import PaymentUpdateRequest
-from app.services.payment_service import PaymentService
 from fastapi import Depends, HTTPException, status
 from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.models.payment_status import PaymentStatus
+from app.schemas.payment.payment_create_request import PaymentCreateRequest
+from app.schemas.payment.payment_response import PaymentResponse
+from app.schemas.payment.payment_update_request import PaymentUpdateRequest
+from app.services.payment.payment_service import PaymentService
 
 
 @router(prefix="/api/v1/payments", tags=["Payments"])

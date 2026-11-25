@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.orm import Session
+
 from app.models.session import UserSession
 from app.models.user import User
 from app.models.user_role import UserRole
@@ -10,7 +12,6 @@ from app.schemas.user.create_user_request import CreateUserRequest
 from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.users import LoginRequest
 from app.services.security.SecurityService import SecurityService
-from sqlalchemy.orm import Session
 
 
 class UserService:
@@ -62,8 +63,7 @@ class UserService:
         """Create a new user with hashed password."""
         hashed_pwd = SecurityService.hash_password(data.password)
         # Get default CUSTOMER role
-        default_role = self.db.query(UserRole).filter(
-            UserRole.role_name == "CUSTOMER").first()
+        default_role = self.db.query(UserRole).filter(UserRole.role_name == "CUSTOMER").first()
         user = User(
             email=data.email.lower(),
             phone=data.phone,
@@ -114,8 +114,7 @@ class UserService:
         if not user:
             return None
 
-        role = self.db.query(UserRole).filter(
-            UserRole.role_name == role_name).first()
+        role = self.db.query(UserRole).filter(UserRole.role_name == role_name).first()
         if not role:
             raise ValueError(f"Role {role_name} not found")
 
@@ -124,8 +123,7 @@ class UserService:
         self.db.refresh(user)
 
         # Revoke all existing sessions for this user (role change takes effect immediately)
-        self.revoke_all_sessions(
-            user_id, f"Role changed to {role_name} by admin {admin_user_id}")
+        self.revoke_all_sessions(user_id, f"Role changed to {role_name} by admin {admin_user_id}")
 
         return user
 
@@ -141,8 +139,7 @@ class UserService:
 
         # Revoke all sessions if suspended
         if status == UserStatus.SUSPENDED:
-            self.revoke_all_sessions(
-                user_id, f"Account suspended by admin {admin_user_id}")
+            self.revoke_all_sessions(user_id, f"Account suspended by admin {admin_user_id}")
 
         return user
 
@@ -169,8 +166,7 @@ class UserService:
         refresh_expires_at = datetime.now(UTC) + timedelta(days=60)
         session = UserSession(
             user_id=user_id,
-            refresh_token_hash=SecurityService.hash_refresh_token(
-                refresh_token),
+            refresh_token_hash=SecurityService.hash_refresh_token(refresh_token),
             refresh_expires_at=refresh_expires_at,
             last_seen=datetime.now(UTC),
             user_agent=user_agent,
@@ -216,8 +212,7 @@ class UserService:
 
     def update_session_activity(self, session_id: str) -> UserSession | None:
         """Update session last_seen timestamp."""
-        session = self.db.query(UserSession).filter(
-            UserSession.id == session_id).first()
+        session = self.db.query(UserSession).filter(UserSession.id == session_id).first()
         if session and session.is_active():
             session.last_seen = datetime.now(UTC)
             self.db.commit()
@@ -227,8 +222,7 @@ class UserService:
 
     def revoke_session(self, session_id: str, reason: str = "Logged out") -> bool:
         """Revoke a specific session."""
-        session = self.db.query(UserSession).filter(
-            UserSession.id == session_id).first()
+        session = self.db.query(UserSession).filter(UserSession.id == session_id).first()
         if session:
             session.revoked_at = datetime.now(UTC)
             self.db.commit()
@@ -314,8 +308,7 @@ class UserService:
             return False
 
         # Check if any users have this role
-        users_with_role = self.db.query(User).filter(
-            User.role_name == role_name).first()
+        users_with_role = self.db.query(User).filter(User.role_name == role_name).first()
         if users_with_role:
             raise ValueError("Cannot delete role with assigned users")
 

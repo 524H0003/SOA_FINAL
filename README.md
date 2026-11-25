@@ -1,6 +1,6 @@
 # SOA Final - Restaurant Management Microservices
 
-Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
+Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Frontend chỉ yêu cầu unit test, lint và type check; không yêu cầu coverage frontend. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
 
 > Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Sáu service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
 

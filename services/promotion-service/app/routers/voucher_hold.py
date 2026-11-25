@@ -5,14 +5,12 @@ from fastapi_controllers import get, post, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.models.voucher_hold import VoucherHoldStatus
-from app.schemas.campaign_schemas import (
-    VoucherHoldConsumeRequest,
-    VoucherHoldCreateRequest,
-    VoucherHoldReleaseRequest,
-    VoucherHoldResponse,
-)
-from app.services.voucher_hold_service import VoucherHoldService
+from app.models.voucher_hold_status import VoucherHoldStatus
+from app.schemas.voucher_hold.voucher_hold_consume_request import VoucherHoldConsumeRequest
+from app.schemas.voucher_hold.voucher_hold_create_request import VoucherHoldCreateRequest
+from app.schemas.voucher_hold.voucher_hold_release_request import VoucherHoldReleaseRequest
+from app.schemas.voucher_hold.voucher_hold_response import VoucherHoldResponse
+from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
 
 
 @router(prefix="/api/v1/voucher-holds", tags=["Voucher Holds"])

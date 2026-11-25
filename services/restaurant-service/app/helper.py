@@ -4,9 +4,10 @@ import argparse
 from decimal import Decimal
 
 from app.core.database import get_db
-from app.schemas.restaurant_schemas import MenuItemCreateRequest, RestaurantCreateRequest
-from app.services.menu_item_service import get_menu_item_service
-from app.services.restaurant_service import get_restaurant_service
+from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
+from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
+from app.services.menu_item.menu_item_service import get_menu_item_service
+from app.services.restaurant.restaurant_service import get_restaurant_service
 
 
 def create_restaurant(

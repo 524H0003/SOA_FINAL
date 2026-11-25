@@ -1,4 +1,4 @@
-"""Event envelope and base event types for choreography."""
+"""Envelope module."""
 
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -17,9 +17,3 @@ class EventEnvelope(BaseModel):
     causation_id: UUID | None = None
     producer: str
     payload: dict[str, object]
-
-
-class BaseEvent(BaseModel):
-    """Base class for all domain events."""
-
-    pass

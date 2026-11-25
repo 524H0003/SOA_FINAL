@@ -1,6 +1,9 @@
 """Warehouse router tests for Inventory Service."""
 
+import pytest
 from fastapi.testclient import TestClient
+
+pytestmark = pytest.mark.integration
 
 
 def test_create_warehouse(client: TestClient) -> None:
@@ -99,4 +102,3 @@ def test_delete_warehouse(client: TestClient) -> None:
 
     get_response = client.get(f"/warehouses/{warehouse_id}")
     assert get_response.status_code == 404
-

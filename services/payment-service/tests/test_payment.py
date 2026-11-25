@@ -1,18 +1,20 @@
 """Payment integration tests against an isolated memory database."""
 
-from decimal import Decimal
 from uuid import UUID
 
 import pytest
-from app.models.payment import Payment
-from app.models.payment_method import PaymentMethod
-from app.models.payment_status import PaymentStatus
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from test_utils.database import MemoryDatabase
 
+from app.models.payment import Payment
+from app.models.payment_status import PaymentStatus
+
+pytestmark = pytest.mark.integration
+
 
 def test_create_payment_success(client: TestClient, db_session: Session) -> None:
+    """Verify test create payment success behavior."""
     payload = {
         "order_id": "order-123",
         "amount": "150000",
@@ -35,6 +37,7 @@ def test_create_payment_success(client: TestClient, db_session: Session) -> None
 
 
 def test_create_payment_minimal(client: TestClient, db_session: Session) -> None:
+    """Verify test create payment minimal behavior."""
     payload = {
         "order_id": "order-456",
         "amount": "100000",
@@ -51,6 +54,7 @@ def test_create_payment_minimal(client: TestClient, db_session: Session) -> None
 
 
 def test_list_payments(client: TestClient, sample_payment: Payment) -> None:
+    """Verify test list payments behavior."""
     response = client.get("/api/v1/payments")
     assert response.status_code == 200
     data = response.json()
@@ -61,6 +65,7 @@ def test_list_payments(client: TestClient, sample_payment: Payment) -> None:
 
 
 def test_list_payments_pagination(client: TestClient, sample_payment: Payment) -> None:
+    """Verify test list payments pagination behavior."""
     response = client.get("/api/v1/payments?skip=0&limit=10")
     assert response.status_code == 200
     data = response.json()
@@ -68,6 +73,7 @@ def test_list_payments_pagination(client: TestClient, sample_payment: Payment) -
 
 
 def test_get_payment(client: TestClient, sample_payment: Payment) -> None:
+    """Verify test get payment behavior."""
     response = client.get(f"/api/v1/payments/{sample_payment.id}")
     assert response.status_code == 200
     data = response.json()
@@ -79,12 +85,14 @@ def test_get_payment(client: TestClient, sample_payment: Payment) -> None:
 
 
 def test_get_payment_not_found(client: TestClient) -> None:
+    """Verify test get payment not found behavior."""
     response = client.get("/api/v1/payments/00000000-0000-0000-0000-000000000000")
     assert response.status_code == 404
     assert response.json()["detail"] == "Payment not found"
 
 
 def test_get_payment_by_order(client: TestClient, sample_payment: Payment) -> None:
+    """Verify test get payment by order behavior."""
     response = client.get(f"/api/v1/payments/order/{sample_payment.order_id}")
     assert response.status_code == 200
     data = response.json()
@@ -93,12 +101,14 @@ def test_get_payment_by_order(client: TestClient, sample_payment: Payment) -> No
 
 
 def test_get_payment_by_order_not_found(client: TestClient) -> None:
+    """Verify test get payment by order not found behavior."""
     response = client.get("/api/v1/payments/order/nonexistent-order")
     assert response.status_code == 404
     assert response.json()["detail"] == "Payment not found for this order"
 
 
 def test_get_payment_by_transaction(client: TestClient, sample_payment: Payment) -> None:
+    """Verify test get payment by transaction behavior."""
     response = client.get(f"/api/v1/payments/transaction/{sample_payment.transaction_id}")
     assert response.status_code == 200
     data = response.json()
@@ -107,12 +117,16 @@ def test_get_payment_by_transaction(client: TestClient, sample_payment: Payment)
 
 
 def test_get_payment_by_transaction_not_found(client: TestClient) -> None:
+    """Verify test get payment by transaction not found behavior."""
     response = client.get("/api/v1/payments/transaction/nonexistent_txn")
     assert response.status_code == 404
     assert response.json()["detail"] == "Payment not found"
 
 
-def test_update_payment_status(client: TestClient, sample_payment: Payment, db_session: Session) -> None:
+def test_update_payment_status(
+    client: TestClient, sample_payment: Payment, db_session: Session
+) -> None:
+    """Verify test update payment status behavior."""
     payload = {
         "status": "completed",
         "transaction_id": "txn_updated123",
@@ -131,7 +145,10 @@ def test_update_payment_status(client: TestClient, sample_payment: Payment, db_s
     assert sample_payment.paid_at is not None
 
 
-def test_update_payment_status_failed(client: TestClient, sample_payment: Payment, db_session: Session) -> None:
+def test_update_payment_status_failed(
+    client: TestClient, sample_payment: Payment, db_session: Session
+) -> None:
+    """Verify test update payment status failed behavior."""
     payload = {
         "status": "failed",
     }
@@ -148,6 +165,7 @@ def test_update_payment_status_failed(client: TestClient, sample_payment: Paymen
 
 
 def test_update_payment_not_found(client: TestClient) -> None:
+    """Verify test update payment not found behavior."""
     payload = {
         "status": "completed",
     }
@@ -157,7 +175,10 @@ def test_update_payment_not_found(client: TestClient) -> None:
 
 
 def test_complete_payment(client: TestClient, sample_payment: Payment, db_session: Session) -> None:
-    response = client.put(f"/api/v1/payments/{sample_payment.id}/complete?transaction_id=txn_complete123")
+    """Verify test complete payment behavior."""
+    response = client.put(
+        f"/api/v1/payments/{sample_payment.id}/complete?transaction_id=txn_complete123"
+    )
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "completed"
@@ -171,7 +192,10 @@ def test_complete_payment(client: TestClient, sample_payment: Payment, db_sessio
     assert sample_payment.paid_at is not None
 
 
-def test_complete_payment_without_transaction_id(client: TestClient, sample_payment: Payment, db_session: Session) -> None:
+def test_complete_payment_without_transaction_id(
+    client: TestClient, sample_payment: Payment, db_session: Session
+) -> None:
+    """Verify test complete payment without transaction id behavior."""
     response = client.put(f"/api/v1/payments/{sample_payment.id}/complete")
     assert response.status_code == 200
     data = response.json()
@@ -185,12 +209,16 @@ def test_complete_payment_without_transaction_id(client: TestClient, sample_paym
 
 
 def test_complete_payment_not_found(client: TestClient) -> None:
+    """Verify test complete payment not found behavior."""
     response = client.put("/api/v1/payments/00000000-0000-0000-0000-000000000000/complete")
     assert response.status_code == 404
     assert response.json()["detail"] == "Payment not found"
 
 
-def test_delete_payment(client: TestClient, sample_payment: Payment, database: MemoryDatabase) -> None:
+def test_delete_payment(
+    client: TestClient, sample_payment: Payment, database: MemoryDatabase
+) -> None:
+    """Verify test delete payment behavior."""
     response = client.delete(f"/api/v1/payments/{sample_payment.id}")
     assert response.status_code == 204
 
@@ -201,6 +229,7 @@ def test_delete_payment(client: TestClient, sample_payment: Payment, database: M
 
 
 def test_delete_payment_not_found(client: TestClient) -> None:
+    """Verify test delete payment not found behavior."""
     response = client.delete("/api/v1/payments/00000000-0000-0000-0000-000000000000")
     assert response.status_code == 404
     assert response.json()["detail"] == "Payment not found"
@@ -221,7 +250,9 @@ def test_payment_methods_enum(client: TestClient, db_session: Session) -> None:
         assert data["method"] == method
 
 
-def test_payment_status_enum(client: TestClient, sample_payment: Payment, db_session: Session) -> None:
+def test_payment_status_enum(
+    client: TestClient, sample_payment: Payment, db_session: Session
+) -> None:
     """Test all payment statuses can be set."""
     statuses = ["pending", "completed", "failed", "refunded"]
     for status in statuses:

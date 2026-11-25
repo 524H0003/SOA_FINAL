@@ -1,4 +1,4 @@
-"""Hold model definition."""
+"""Hold module."""
 
 from __future__ import annotations
 
@@ -6,24 +6,16 @@ from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import DateTime, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.hold_status import HoldStatus
 
 if TYPE_CHECKING:
     from app.models.ingredient import Ingredient
     from app.models.warehouse import Warehouse
-
-
-class HoldStatus(str):
-    """Hold status enumeration."""
-    ACTIVE = "active"
-    PAYMENT_PENDING = "payment_pending"
-    CONSUMED = "consumed"
-    RELEASED = "released"
-    EXPIRED = "expired"
 
 
 class Hold(Base, BaseEntity):

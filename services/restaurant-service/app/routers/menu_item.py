@@ -1,16 +1,15 @@
 """Menu item router providing CRUD operations for menu items."""
 
-from app.core.database import get_db
-from app.models.menu_item import MenuItemState
-from app.schemas.restaurant_schemas import (
-    MenuItemCreateRequest,
-    MenuItemResponse,
-    MenuItemUpdateRequest,
-)
-from app.services.menu_item_service import get_menu_item_service
 from fastapi import Depends, HTTPException, status
 from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.models.menu_item_state import MenuItemState
+from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
+from app.schemas.menu_item.menu_item_response import MenuItemResponse
+from app.schemas.menu_item.menu_item_update_request import MenuItemUpdateRequest
+from app.services.menu_item.menu_item_service import get_menu_item_service
 
 
 @router(prefix="/api/v1/menu-items")

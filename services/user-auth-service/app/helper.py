@@ -4,10 +4,11 @@ import argparse
 from contextlib import closing
 from datetime import date
 
+from mimesis import Address, Person
+
 from app.core.database import get_db
 from app.schemas.user.create_user_request import CreateUserRequest
 from app.services.user.UserService import get_user_service
-from mimesis import Address, Person
 
 # Initialize mimesis providers
 person = Person()

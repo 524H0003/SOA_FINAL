@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, Column, Float, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, relationship
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.user import User

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.ingredient import Ingredient
@@ -40,4 +40,4 @@ class StockAdjustment(Base, BaseEntity):
 
     warehouse: Mapped[Warehouse] = relationship(back_populates="stock_adjustments")
     ingredient: Mapped[Ingredient] = relationship(back_populates="stock_adjustments")
-    stocktake: Mapped[Optional[Stocktake]] = relationship(back_populates="adjustments")
+    stocktake: Mapped[Stocktake | None] = relationship(back_populates="adjustments")

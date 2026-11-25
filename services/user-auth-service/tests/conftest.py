@@ -5,6 +5,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+from test_utils.client import service_client
+from test_utils.database import MemoryDatabase
+
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import get_db
@@ -14,10 +19,6 @@ from app.models.user import User
 from app.models.user_role import UserRole
 from app.schemas.user.create_user_request import CreateUserRequest
 from app.services.user.UserService import UserService
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-from test_utils.client import service_client
-from test_utils.database import MemoryDatabase
 
 
 @pytest.fixture

@@ -1,18 +1,15 @@
 """Campaign router using fastapi-controllers."""
 
-
 from fastapi import Depends, HTTPException, Query, status
 from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.models.campaign import CampaignStatus
-from app.schemas.campaign_schemas import (
-    CampaignCreateRequest,
-    CampaignResponse,
-    CampaignUpdateRequest,
-)
-from app.services.campaign_service import CampaignService
+from app.models.campaign_status import CampaignStatus
+from app.schemas.campaign.campaign_response import CampaignResponse
+from app.schemas.campaign.campaign_schemas import CampaignCreateRequest
+from app.schemas.campaign.campaign_update_request import CampaignUpdateRequest
+from app.services.campaign.campaign_service import CampaignService
 
 
 @router(prefix="/api/v1/campaigns", tags=["Campaigns"])
@@ -63,9 +60,7 @@ class CampaignController:
         return CampaignResponse.model_validate(campaign)
 
     @put("/{campaign_id}", response_model=CampaignResponse)
-    def update_campaign(
-        self, campaign_id: str, request: CampaignUpdateRequest
-    ) -> CampaignResponse:
+    def update_campaign(self, campaign_id: str, request: CampaignUpdateRequest) -> CampaignResponse:
         """Update campaign."""
         campaign = self.service.update_campaign(campaign_id, request)
         if not campaign:

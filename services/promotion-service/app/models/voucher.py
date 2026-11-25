@@ -1,8 +1,7 @@
-"""Voucher model definition."""
+"""Voucher module."""
 
 from __future__ import annotations
 
-import enum
 from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -13,19 +12,11 @@ from sqlalchemy import ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.models.voucher_status import VoucherStatus
 
 if TYPE_CHECKING:
     from app.models.campaign import Campaign
     from app.models.voucher_hold import VoucherHold
-
-
-class VoucherStatus(enum.StrEnum):
-    """Voucher status enumeration."""
-
-    ACTIVE = "active"
-    INACTIVE = "inactive"
-    EXHAUSTED = "exhausted"
-    EXPIRED = "expired"
 
 
 class Voucher(Base, BaseEntity):
@@ -36,19 +27,13 @@ class Voucher(Base, BaseEntity):
     campaign_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("campaigns.id"), nullable=False, index=True
     )
-    code: Mapped[str] = mapped_column(
-        String(50), nullable=False, unique=True, index=True
-    )
+    code: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     discount_type: Mapped[str] = mapped_column(String(20), nullable=False)
     discount_value: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    min_order_amount: Mapped[Decimal | None] = mapped_column(
-        Numeric(10, 2), nullable=True
-    )
-    max_discount_amount: Mapped[Decimal | None] = mapped_column(
-        Numeric(10, 2), nullable=True
-    )
+    min_order_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    max_discount_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
     usage_limit: Mapped[int | None] = mapped_column(nullable=True)
     used_count: Mapped[int] = mapped_column(default=0, nullable=False)
     status: Mapped[VoucherStatus] = mapped_column(

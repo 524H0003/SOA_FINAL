@@ -1,57 +1,51 @@
 """Inventory service routers."""
 
-
-from app.core.database import get_db
-from app.schemas.inventory_schemas import (
-    HoldConfirmRequest,
-    HoldConsumeRequest,
-    HoldCreateRequest,
-    HoldReleaseRequest,
-    HoldResponse,
-    IngredientCreateRequest,
-    IngredientResponse,
-    IngredientUpdateRequest,
-    InventoryCreateRequest,
-    InventoryLedgerResponse,
-    InventoryResponse,
-    InventoryUpdateRequest,
-    RecipeCreateRequest,
-    RecipeResponse,
-    RecipeUpdateRequest,
-    StockAdjustmentCreateRequest,
-    StockAdjustmentResponse,
-    StockIssueCreateRequest,
-    StockIssueResponse,
-    StockReceiptCreateRequest,
-    StockReceiptResponse,
-    StocktakeCreateRequest,
-    StocktakeResponse,
-    WarehouseCreateRequest,
-    WarehouseResponse,
-    WarehouseUpdateRequest,
-)
-from app.services.inventory_service import (
-    HoldService,
-    IngredientService,
-    InventoryLedgerService,
-    InventoryService,
-    RecipeService,
-    StockAdjustmentService,
-    StockIssueService,
-    StockReceiptService,
-    StocktakeService,
-    WarehouseService,
-)
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.schemas.hold.hold_confirm_request import HoldConfirmRequest
+from app.schemas.hold.hold_consume_request import HoldConsumeRequest
+from app.schemas.hold.hold_create_request import HoldCreateRequest
+from app.schemas.hold.hold_release_request import HoldReleaseRequest
+from app.schemas.hold.hold_response import HoldResponse
+from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
+from app.schemas.ingredient.ingredient_response import IngredientResponse
+from app.schemas.ingredient.ingredient_update_request import IngredientUpdateRequest
+from app.schemas.inventory.inventory_ledger_response import InventoryLedgerResponse
+from app.schemas.inventory.inventory_response import InventoryResponse
+from app.schemas.inventory.inventory_schemas import InventoryCreateRequest
+from app.schemas.inventory.inventory_update_request import InventoryUpdateRequest
+from app.schemas.recipe.recipe_create_request import RecipeCreateRequest
+from app.schemas.recipe.recipe_response import RecipeResponse
+from app.schemas.recipe.recipe_update_request import RecipeUpdateRequest
+from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
+from app.schemas.stock.stock_adjustment_response import StockAdjustmentResponse
+from app.schemas.stock.stock_issue_create_request import StockIssueCreateRequest
+from app.schemas.stock.stock_issue_response import StockIssueResponse
+from app.schemas.stock.stock_receipt_create_request import StockReceiptCreateRequest
+from app.schemas.stock.stock_receipt_response import StockReceiptResponse
+from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
+from app.schemas.stock.stocktake_response import StocktakeResponse
+from app.schemas.warehouse.warehouse_create_request import WarehouseCreateRequest
+from app.schemas.warehouse.warehouse_response import WarehouseResponse
+from app.schemas.warehouse.warehouse_update_request import WarehouseUpdateRequest
+from app.services.hold.hold_service import HoldService
+from app.services.ingredient.ingredient_service import IngredientService
+from app.services.inventory.inventory_ledger_service import InventoryLedgerService
+from app.services.inventory.inventory_service import InventoryService
+from app.services.recipe.recipe_service import RecipeService
+from app.services.stock.stock_adjustment_service import StockAdjustmentService
+from app.services.stock.stock_issue_service import StockIssueService
+from app.services.stock.stock_receipt_service import StockReceiptService
+from app.services.stock.stocktake_service import StocktakeService
+from app.services.warehouse.warehouse_service import WarehouseService
 
 # Warehouse router
 warehouse_router = APIRouter(prefix="/warehouses", tags=["Warehouses"])
 
 
-@warehouse_router.post(
-    "", response_model=WarehouseResponse, status_code=status.HTTP_201_CREATED
-)
+@warehouse_router.post("", response_model=WarehouseResponse, status_code=status.HTTP_201_CREATED)
 def create_warehouse(
     request: WarehouseCreateRequest, db: Session = Depends(get_db)
 ) -> WarehouseResponse:
@@ -85,9 +79,7 @@ def get_warehouse(warehouse_id: str, db: Session = Depends(get_db)) -> Warehouse
     service = WarehouseService(db)
     warehouse = service.get_warehouse(warehouse_id)
     if not warehouse:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Warehouse not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Warehouse not found")
     return WarehouseResponse.model_validate(warehouse)
 
 
@@ -101,9 +93,7 @@ def update_warehouse(
     service = WarehouseService(db)
     warehouse = service.get_warehouse(warehouse_id)
     if not warehouse:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Warehouse not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Warehouse not found")
     updates: dict[str, object] = {}
     if request.code is not None:
         updates["code"] = request.code
@@ -122,18 +112,14 @@ def delete_warehouse(warehouse_id: str, db: Session = Depends(get_db)) -> None:
     """Delete warehouse."""
     service = WarehouseService(db)
     if not service.delete_warehouse(warehouse_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Warehouse not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Warehouse not found")
 
 
 # Ingredient router
 ingredient_router = APIRouter(prefix="/ingredients", tags=["Ingredients"])
 
 
-@ingredient_router.post(
-    "", response_model=IngredientResponse, status_code=status.HTTP_201_CREATED
-)
+@ingredient_router.post("", response_model=IngredientResponse, status_code=status.HTTP_201_CREATED)
 def create_ingredient(
     request: IngredientCreateRequest, db: Session = Depends(get_db)
 ) -> IngredientResponse:
@@ -167,9 +153,7 @@ def get_ingredient(ingredient_id: str, db: Session = Depends(get_db)) -> Ingredi
     service = IngredientService(db)
     ingredient = service.get_ingredient(ingredient_id)
     if not ingredient:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found")
     return IngredientResponse.model_validate(ingredient)
 
 
@@ -183,9 +167,7 @@ def update_ingredient(
     service = IngredientService(db)
     ingredient = service.get_ingredient(ingredient_id)
     if not ingredient:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found")
     updates: dict[str, object] = {}
     if request.name is not None:
         updates["name"] = request.name
@@ -206,18 +188,14 @@ def delete_ingredient(ingredient_id: str, db: Session = Depends(get_db)) -> None
     """Delete ingredient."""
     service = IngredientService(db)
     if not service.delete_ingredient(ingredient_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found")
 
 
 # Inventory router
 inventory_router = APIRouter(prefix="/inventories", tags=["Inventories"])
 
 
-@inventory_router.post(
-    "", response_model=InventoryResponse, status_code=status.HTTP_201_CREATED
-)
+@inventory_router.post("", response_model=InventoryResponse, status_code=status.HTTP_201_CREATED)
 def create_inventory(
     request: InventoryCreateRequest, db: Session = Depends(get_db)
 ) -> InventoryResponse:
@@ -257,9 +235,7 @@ def get_inventory(inventory_id: str, db: Session = Depends(get_db)) -> Inventory
     service = InventoryService(db)
     inventory = service.get_inventory(inventory_id)
     if not inventory:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Inventory not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inventory not found")
     return InventoryResponse.model_validate(inventory)
 
 
@@ -273,9 +249,7 @@ def update_inventory(
     service = InventoryService(db)
     inventory = service.get_inventory(inventory_id)
     if not inventory:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Inventory not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inventory not found")
     updates: dict[str, object] = {}
     if request.quantity is not None:
         updates["quantity"] = request.quantity
@@ -294,18 +268,14 @@ def delete_inventory(inventory_id: str, db: Session = Depends(get_db)) -> None:
     """Delete inventory record."""
     service = InventoryService(db)
     if not service.delete_inventory(inventory_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Inventory not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Inventory not found")
 
 
 # Recipe router
 recipe_router = APIRouter(prefix="/recipes", tags=["Recipes"])
 
 
-@recipe_router.post(
-    "", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED
-)
+@recipe_router.post("", response_model=RecipeResponse, status_code=status.HTTP_201_CREATED)
 def create_recipe(request: RecipeCreateRequest, db: Session = Depends(get_db)) -> RecipeResponse:
     """Create a new recipe."""
     service = RecipeService(db)
@@ -335,9 +305,7 @@ def get_recipe(recipe_id: str, db: Session = Depends(get_db)) -> RecipeResponse:
     service = RecipeService(db)
     recipe = service.get_recipe(recipe_id)
     if not recipe:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
     return RecipeResponse.model_validate(recipe)
 
 
@@ -351,9 +319,7 @@ def update_recipe(
     service = RecipeService(db)
     recipe = service.get_recipe(recipe_id)
     if not recipe:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
     updates: dict[str, object] = {}
     if request.menu_item_id is not None:
         updates["menu_item_id"] = request.menu_item_id
@@ -376,9 +342,7 @@ def delete_recipe(recipe_id: str, db: Session = Depends(get_db)) -> None:
     """Delete recipe."""
     service = RecipeService(db)
     if not service.delete_recipe(recipe_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recipe not found")
 
 
 # Stock Receipt router
@@ -415,9 +379,7 @@ def get_stock_receipt(receipt_id: str, db: Session = Depends(get_db)) -> StockRe
     service = StockReceiptService(db)
     receipt = service.get_stock_receipt(receipt_id)
     if not receipt:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Stock receipt not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stock receipt not found")
     return StockReceiptResponse.model_validate(receipt)
 
 
@@ -425,9 +387,7 @@ def get_stock_receipt(receipt_id: str, db: Session = Depends(get_db)) -> StockRe
 stock_issue_router = APIRouter(prefix="/stock-issues", tags=["Stock Issues"])
 
 
-@stock_issue_router.post(
-    "", response_model=StockIssueResponse, status_code=status.HTTP_201_CREATED
-)
+@stock_issue_router.post("", response_model=StockIssueResponse, status_code=status.HTTP_201_CREATED)
 def create_stock_issue(
     request: StockIssueCreateRequest, db: Session = Depends(get_db)
 ) -> StockIssueResponse:
@@ -455,9 +415,7 @@ def get_stock_issue(issue_id: str, db: Session = Depends(get_db)) -> StockIssueR
     service = StockIssueService(db)
     issue = service.get_stock_issue(issue_id)
     if not issue:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Stock issue not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stock issue not found")
     return StockIssueResponse.model_validate(issue)
 
 
@@ -465,9 +423,7 @@ def get_stock_issue(issue_id: str, db: Session = Depends(get_db)) -> StockIssueR
 stocktake_router = APIRouter(prefix="/stocktakes", tags=["Stocktakes"])
 
 
-@stocktake_router.post(
-    "", response_model=StocktakeResponse, status_code=status.HTTP_201_CREATED
-)
+@stocktake_router.post("", response_model=StocktakeResponse, status_code=status.HTTP_201_CREATED)
 def create_stocktake(
     request: StocktakeCreateRequest, db: Session = Depends(get_db)
 ) -> StocktakeResponse:
@@ -495,9 +451,7 @@ def get_stocktake(stocktake_id: str, db: Session = Depends(get_db)) -> Stocktake
     service = StocktakeService(db)
     stocktake = service.get_stocktake(stocktake_id)
     if not stocktake:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Stocktake not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stocktake not found")
     return StocktakeResponse.model_validate(stocktake)
 
 
@@ -528,9 +482,7 @@ def reject_stocktake(stocktake_id: str, db: Session = Depends(get_db)) -> Stockt
 
 
 # Stock Adjustment router
-stock_adjustment_router = APIRouter(
-    prefix="/stock-adjustments", tags=["Stock Adjustments"]
-)
+stock_adjustment_router = APIRouter(prefix="/stock-adjustments", tags=["Stock Adjustments"])
 
 
 @stock_adjustment_router.post(
@@ -575,9 +527,7 @@ def get_stock_adjustment(
 
 
 # Inventory Ledger router
-inventory_ledger_router = APIRouter(
-    prefix="/inventory-ledger", tags=["Inventory Ledger"]
-)
+inventory_ledger_router = APIRouter(prefix="/inventory-ledger", tags=["Inventory Ledger"])
 
 
 @inventory_ledger_router.get("", response_model=list[InventoryLedgerResponse])
@@ -594,17 +544,13 @@ def list_inventory_ledger(
     return [InventoryLedgerResponse.model_validate(e) for e in entries]
 
 
-@inventory_ledger_router.get(
-    "/{entry_id}", response_model=InventoryLedgerResponse
-)
+@inventory_ledger_router.get("/{entry_id}", response_model=InventoryLedgerResponse)
 def get_inventory_ledger(entry_id: str, db: Session = Depends(get_db)) -> InventoryLedgerResponse:
     """Get inventory ledger entry by ID."""
     service = InventoryLedgerService(db)
     entry = service.get_ledger_entry(entry_id)
     if not entry:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Ledger entry not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ledger entry not found")
     return InventoryLedgerResponse.model_validate(entry)
 
 
@@ -620,9 +566,7 @@ def create_hold(request: HoldCreateRequest, db: Session = Depends(get_db)) -> Ho
         hold = service.create_hold(request)
         return HoldResponse.model_validate(hold)
     except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)
-        ) from e
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @hold_router.get("", response_model=list[HoldResponse])
@@ -643,9 +587,7 @@ def get_hold(hold_id: str, db: Session = Depends(get_db)) -> HoldResponse:
     service = HoldService(db)
     hold = service.get_hold(hold_id)
     if not hold:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Hold not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hold not found")
     return HoldResponse.model_validate(hold)
 
 

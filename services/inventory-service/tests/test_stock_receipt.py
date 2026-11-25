@@ -1,6 +1,9 @@
 """Stock Receipt router tests for Inventory Service."""
 
+import pytest
 from fastapi.testclient import TestClient
+
+pytestmark = pytest.mark.integration
 
 
 def test_create_stock_receipt(client: TestClient) -> None:

@@ -1,16 +1,15 @@
 """Table session router providing operations for table sessions."""
 
-from app.core.database import get_db
-from app.models.table import TableSessionStatus
-from app.schemas.restaurant_schemas import (
-    TableSessionCloseRequest,
-    TableSessionOpenRequest,
-    TableSessionResponse,
-)
-from app.services.table_session_service import get_table_session_service
 from fastapi import Depends, HTTPException, status
 from fastapi_controllers import get, post, put, router
 from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.models.table_session_status import TableSessionStatus
+from app.schemas.table_session.table_session_close_request import TableSessionCloseRequest
+from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
+from app.schemas.table_session.table_session_response import TableSessionResponse
+from app.services.table_session.table_session_service import get_table_session_service
 
 
 @router(prefix="/api/v1/table-sessions")

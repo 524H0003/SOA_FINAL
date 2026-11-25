@@ -1,30 +1,13 @@
-"""Standardized error response envelope."""
-
-from uuid import UUID
+"""Error Envelope module."""
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-
-class ErrorDetail(BaseModel):
-    """Individual error detail."""
-
-    code: str
-    message: str
-    field: str | None = None
-
-
-class ErrorResponse(BaseModel):
-    """Standardized error response envelope."""
-
-    error: str
-    message: str
-    details: list[ErrorDetail] = Field(default_factory=list)
-    request_id: UUID | None = None
+from shared.middleware.error_detail import ErrorDetail
+from shared.middleware.error_response import ErrorResponse
 
 
 def create_error_response(

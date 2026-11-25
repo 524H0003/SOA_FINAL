@@ -1,7 +1,6 @@
 """Order service fixtures; only this service knows its models and startup hooks."""
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,19 +8,18 @@ from sqlalchemy.orm import Session
 from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
 
-if TYPE_CHECKING:
-    pass
+from app.core import database as db_module
+from app.core.config import settings
+from app.core.database import get_db
+from app.main import app
+from app.models.order import Order
+from app.models.order_item import OrderItem
 
 
 @pytest.fixture
 def database(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryDatabase]:
     """Bind requests, application startup and seed CLI to the same memory DB."""
-    from app.core.config import settings
-
     monkeypatch.setattr(settings, "DATABASE_URL", "sqlite:///:memory:")
-    from app.core import database as db_module
-    from app.models.order import Order
-    from app.models.order_item import OrderItem
 
     # Register both sides of the SQLAlchemy relationship before creating tables.
     _ = (Order, OrderItem)
@@ -41,8 +39,5 @@ def db_session(database: MemoryDatabase) -> Iterator[Session]:
 @pytest.fixture
 def client(database: MemoryDatabase) -> Iterator[TestClient]:
     """Create a clean cookie jar and execute the application's real lifespan."""
-    from app.core.database import get_db
-    from app.main import app
-
     with service_client(app, get_db, database) as test_client:
         yield test_client

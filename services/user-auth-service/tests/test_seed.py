@@ -1,10 +1,11 @@
 """Seed data utility tests using a per-test memory database."""
 
 import pytest
-from app.helper import create_user
-from app.models.user import User
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
+from app.helper import create_user
+from app.models.user import User
 
 pytestmark = pytest.mark.unit
 

@@ -1,18 +1,22 @@
 """Tests for Voucher endpoints."""
 
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
+
 import pytest
-from decimal import Decimal
-from datetime import datetime, timezone, timedelta
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+
+pytestmark = pytest.mark.integration
 
 
 class TestVoucherEndpoints:
     """Test voucher CRUD operations."""
 
-    def test_create_voucher(self, client: TestClient, sample_campaign):
+    def test_create_voucher(self, client: TestClient, sample_campaign: Campaign) -> None:
         """Test creating a new voucher."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         response = client.post(
             "/api/v1/vouchers",
             json={
@@ -38,9 +42,9 @@ class TestVoucherEndpoints:
         assert data["status"] == "active"
         assert "id" in data
 
-    def test_create_voucher_invalid_campaign(self, client: TestClient):
+    def test_create_voucher_invalid_campaign(self, client: TestClient) -> None:
         """Test creating a voucher with invalid campaign fails."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         response = client.post(
             "/api/v1/vouchers",
             json={
@@ -55,9 +59,11 @@ class TestVoucherEndpoints:
         )
         assert response.status_code == 400
 
-    def test_create_voucher_duplicate_code(self, client: TestClient, sample_voucher):
+    def test_create_voucher_duplicate_code(
+        self, client: TestClient, sample_voucher: Voucher
+    ) -> None:
         """Test creating a voucher with duplicate code fails."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         response = client.post(
             "/api/v1/vouchers",
             json={
@@ -72,7 +78,7 @@ class TestVoucherEndpoints:
         )
         assert response.status_code == 422
 
-    def test_list_vouchers(self, client: TestClient, sample_voucher):
+    def test_list_vouchers(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test listing vouchers."""
         response = client.get("/api/v1/vouchers")
         assert response.status_code == 200
@@ -81,14 +87,16 @@ class TestVoucherEndpoints:
         assert len(data) >= 1
         assert any(v["id"] == sample_voucher.id for v in data)
 
-    def test_list_vouchers_by_campaign(self, client: TestClient, sample_voucher, sample_campaign):
+    def test_list_vouchers_by_campaign(
+        self, client: TestClient, sample_voucher: Voucher, sample_campaign: Campaign
+    ) -> None:
         """Test listing vouchers filtered by campaign."""
         response = client.get(f"/api/v1/vouchers?campaign_id={sample_campaign.id}")
         assert response.status_code == 200
         data = response.json()
         assert all(v["campaign_id"] == sample_campaign.id for v in data)
 
-    def test_list_active_vouchers(self, client: TestClient, sample_voucher):
+    def test_list_active_vouchers(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test listing active vouchers."""
         response = client.get("/api/v1/vouchers/active")
         assert response.status_code == 200
@@ -97,7 +105,7 @@ class TestVoucherEndpoints:
         assert any(v["id"] == sample_voucher.id for v in data)
         assert all(v["status"] == "active" for v in data)
 
-    def test_get_voucher(self, client: TestClient, sample_voucher):
+    def test_get_voucher(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test getting a voucher by ID."""
         response = client.get(f"/api/v1/vouchers/{sample_voucher.id}")
         assert response.status_code == 200
@@ -105,19 +113,19 @@ class TestVoucherEndpoints:
         assert data["id"] == sample_voucher.id
         assert data["code"] == sample_voucher.code
 
-    def test_get_voucher_not_found(self, client: TestClient):
+    def test_get_voucher_not_found(self, client: TestClient) -> None:
         """Test getting a non-existent voucher."""
         response = client.get("/api/v1/vouchers/00000000-0000-0000-0000-000000000000")
         assert response.status_code == 404
 
-    def test_get_voucher_by_code(self, client: TestClient, sample_voucher):
+    def test_get_voucher_by_code(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test getting a voucher by code."""
         response = client.get(f"/api/v1/vouchers/code/{sample_voucher.code}")
         assert response.status_code == 200
         data = response.json()
         assert data["code"] == sample_voucher.code
 
-    def test_update_voucher(self, client: TestClient, sample_voucher):
+    def test_update_voucher(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test updating a voucher."""
         response = client.put(
             f"/api/v1/vouchers/{sample_voucher.id}",
@@ -133,10 +141,10 @@ class TestVoucherEndpoints:
         assert data["discount_value"] == "15.00"
         assert data["max_discount_amount"] == "25000.00"
 
-    def test_delete_voucher(self, client: TestClient, sample_campaign):
+    def test_delete_voucher(self, client: TestClient, sample_campaign: Campaign) -> None:
         """Test deleting a voucher."""
         # Create a voucher to delete
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         create_resp = client.post(
             "/api/v1/vouchers",
             json={
@@ -157,3 +165,8 @@ class TestVoucherEndpoints:
         # Verify it's gone
         get_resp = client.get(f"/api/v1/vouchers/{voucher_id}")
         assert get_resp.status_code == 404
+
+
+if TYPE_CHECKING:
+    from app.models.campaign import Campaign
+    from app.models.voucher import Voucher

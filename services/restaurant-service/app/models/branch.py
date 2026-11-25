@@ -1,20 +1,12 @@
-"""Branch model definition."""
+"""Branch module."""
 
-import enum
-
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
-
-
-class BranchStatus(enum.StrEnum):
-    """Branch service status."""
-
-    OPEN = "open"
-    CLOSED = "closed"
+from app.core.database import Base
+from app.models.branch_status import BranchStatus
 
 
 class Branch(Base, BaseEntity):

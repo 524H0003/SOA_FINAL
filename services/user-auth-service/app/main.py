@@ -4,18 +4,18 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import uvicorn
-from app.core.config import settings
-from app.core.database import init_db
-from app.routers import admin, auth, users
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi_controllers import create_router
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-
 from shared.metrics.registry import MetricsMiddleware, create_metrics_registry
 from shared.middleware.error_envelope import register_error_handlers
 from shared.middleware.request_id import RequestIDMiddleware
+
+from app.core.config import settings
+from app.core.database import init_db
+from app.routers import admin, auth, users
 
 # Create metrics registry at module level
 metrics_registry = create_metrics_registry()

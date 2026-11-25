@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,23 +11,25 @@ from sqlalchemy.orm import Session
 from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
 
-if TYPE_CHECKING:
-    from app.models.campaign import Campaign
-    from app.models.voucher import Voucher
-    from app.models.voucher_hold import VoucherHold
+from app.core import database as db_module
+from app.core.config import settings
+from app.core.database import get_db
+from app.main import app
+from app.models.campaign import Campaign
+from app.models.campaign_status import CampaignStatus
+from app.models.promotion import Promotion
+from app.models.voucher import Voucher
+from app.models.voucher_hold import VoucherHold
+from app.schemas.campaign.campaign_schemas import CampaignCreateRequest
+from app.schemas.voucher.voucher_create_request import VoucherCreateRequest
+from app.services.campaign.campaign_service import CampaignService
+from app.services.voucher.voucher_service import VoucherService
 
 
 @pytest.fixture
 def database(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryDatabase]:
     """Bind requests, application startup and seed CLI to the same memory DB."""
-    from app.core.config import settings
-
     monkeypatch.setattr(settings, "DATABASE_URL", "sqlite:///:memory:")
-    from app.core import database as db_module
-    from app.models.campaign import Campaign
-    from app.models.voucher import Voucher
-    from app.models.voucher_hold import VoucherHold
-    from app.models.promotion import Promotion
 
     # Register both sides of the SQLAlchemy relationship before creating tables.
     _ = (Campaign, Voucher, VoucherHold, Promotion)
@@ -47,9 +49,6 @@ def db_session(database: MemoryDatabase) -> Iterator[Session]:
 @pytest.fixture
 def client(database: MemoryDatabase) -> Iterator[TestClient]:
     """Create a clean cookie jar and execute the application's real lifespan."""
-    from app.core.database import get_db
-    from app.main import app
-
     with service_client(app, get_db, database) as test_client:
         yield test_client
 
@@ -57,12 +56,7 @@ def client(database: MemoryDatabase) -> Iterator[TestClient]:
 @pytest.fixture
 def sample_campaign(db_session: Session) -> Campaign:
     """Create a sample campaign for testing."""
-    from app.schemas.campaign_schemas import CampaignCreateRequest
-    from app.services.campaign_service import CampaignService
-    from app.models.campaign import CampaignStatus
-    from datetime import datetime, timezone, timedelta
-
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     campaign = CampaignService(db_session).create_campaign(
         CampaignCreateRequest(
             code="TEST2024",
@@ -88,11 +82,7 @@ def sample_campaign(db_session: Session) -> Campaign:
 @pytest.fixture
 def sample_voucher(db_session: Session, sample_campaign: Campaign) -> Voucher:
     """Create a sample voucher for testing."""
-    from app.schemas.campaign_schemas import VoucherCreateRequest
-    from app.services.voucher_service import VoucherService
-    from datetime import datetime, timezone, timedelta
-
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return VoucherService(db_session).create_voucher(
         VoucherCreateRequest(
             campaign_id=sample_campaign.id,

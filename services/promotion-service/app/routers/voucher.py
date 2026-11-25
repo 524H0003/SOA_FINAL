@@ -1,18 +1,15 @@
 """Voucher router using fastapi-controllers."""
 
-
 from fastapi import Depends, HTTPException, Query, status
 from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.models.voucher import VoucherStatus
-from app.schemas.campaign_schemas import (
-    VoucherCreateRequest,
-    VoucherResponse,
-    VoucherUpdateRequest,
-)
-from app.services.voucher_service import VoucherService
+from app.models.voucher_status import VoucherStatus
+from app.schemas.voucher.voucher_create_request import VoucherCreateRequest
+from app.schemas.voucher.voucher_response import VoucherResponse
+from app.schemas.voucher.voucher_update_request import VoucherUpdateRequest
+from app.services.voucher.voucher_service import VoucherService
 
 
 @router(prefix="/api/v1/vouchers", tags=["Vouchers"])
@@ -72,9 +69,7 @@ class VoucherController:
         return VoucherResponse.model_validate(voucher)
 
     @put("/{voucher_id}", response_model=VoucherResponse)
-    def update_voucher(
-        self, voucher_id: str, request: VoucherUpdateRequest
-    ) -> VoucherResponse:
+    def update_voucher(self, voucher_id: str, request: VoucherUpdateRequest) -> VoucherResponse:
         """Update voucher."""
         voucher = self.service.update_voucher(voucher_id, request)
         if not voucher:

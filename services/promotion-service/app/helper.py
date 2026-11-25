@@ -12,7 +12,8 @@ from mimesis.locales import Locale
 from sqlalchemy.orm import Session
 
 from app.core.database import Base, SessionLocal, engine
-from app.models.promotion import Promotion, PromotionType
+from app.models.promotion import Promotion
+from app.models.promotion_type import PromotionType
 
 # Initialize mimesis providers
 generic = Generic(Locale.EN)
@@ -33,32 +34,21 @@ def seed_promotions(db: Session, count: int = 20) -> list[Promotion]:
     now = datetime.now(UTC)
     promo_types = list(PromotionType)
     for _ in range(count):
-        promo_type = promo_types[
-            generic.numeric.integer_number(start=0, end=len(promo_types) - 1)
-        ]
+        promo_type = promo_types[generic.numeric.integer_number(start=0, end=len(promo_types) - 1)]
         promotion = Promotion(
             id=str(uuid4()),
-            code=text.word().upper()
-            + str(generic.numeric.integer_number(start=10, end=99)),
+            code=text.word().upper() + str(generic.numeric.integer_number(start=10, end=99)),
             name=text.title() + " Promotion",
             description=text.sentence(),
             type=promo_type.value,
             value=Decimal(str(generic.numeric.decimal_number(start=5, end=50))),
             min_order_amount=(
-                Decimal(
-                    str(
-                        generic.numeric.decimal_number(start=50000, end=200000)
-                    )
-                )
+                Decimal(str(generic.numeric.decimal_number(start=50000, end=200000)))
                 if generic.random.random() > 0.5
                 else None
             ),
             max_discount_amount=(
-                Decimal(
-                    str(
-                        generic.numeric.decimal_number(start=20000, end=100000)
-                    )
-                )
+                Decimal(str(generic.numeric.decimal_number(start=20000, end=100000)))
                 if generic.random.random() > 0.5
                 else None
             ),
@@ -69,10 +59,8 @@ def seed_promotions(db: Session, count: int = 20) -> list[Promotion]:
             ),
             used_count=generic.numeric.integer_number(start=0, end=50),
             is_active=generic.random.random() > 0.2,
-            valid_from=now
-            - timedelta(days=generic.numeric.integer_number(start=0, end=30)),
-            valid_until=now
-            + timedelta(days=generic.numeric.integer_number(start=30, end=180)),
+            valid_from=now - timedelta(days=generic.numeric.integer_number(start=0, end=30)),
+            valid_until=now + timedelta(days=generic.numeric.integer_number(start=30, end=180)),
         )
         db.add(promotion)
         promotions.append(promotion)

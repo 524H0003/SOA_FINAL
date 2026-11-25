@@ -1,11 +1,15 @@
 """Helper script for creating seed data from CLI."""
 
 import argparse
+import logging
 from decimal import Decimal
 
 from app.core.database import get_db
-from app.schemas.order_schemas import OrderCreateRequest, OrderItemCreateRequest
-from app.services.order_service import get_order_item_service, get_order_service
+from app.schemas.order.order_schemas import OrderCreateRequest
+from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
+from app.services.order.order_service import get_order_item_service, get_order_service
+
+logger = logging.getLogger(__name__)
 
 
 def create_order(
@@ -29,7 +33,7 @@ def create_order(
         )
     )
 
-    print(f"Order for user {user_id} created successfully.")
+    logger.info("Order for user %s created successfully.", user_id)
 
 
 def create_order_item(
@@ -51,7 +55,7 @@ def create_order_item(
         order_id=order_id,
     )
 
-    print(f"Order item for order {order_id} created successfully.")
+    logger.info("Order item for order %s created successfully.", order_id)
 
 
 if __name__ == "__main__":
@@ -73,6 +77,7 @@ if __name__ == "__main__":
     item_parser.add_argument("--quantity", type=int, required=True, help="Quantity")
     item_parser.add_argument("--unit-price", type=float, required=True, help="Unit price")
 
+    logging.basicConfig(level=logging.INFO)
     args = parser.parse_args()
 
     if args.command == "order":

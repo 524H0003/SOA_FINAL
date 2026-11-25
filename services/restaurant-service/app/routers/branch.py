@@ -1,11 +1,14 @@
 """Branch router providing CRUD operations for branches."""
 
-from app.core.database import get_db
-from app.schemas.restaurant_schemas import BranchCreateRequest, BranchResponse, BranchUpdateRequest
-from app.services.branch_service import get_branch_service
 from fastapi import Depends, HTTPException, status
 from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.schemas.branch.branch_create_request import BranchCreateRequest
+from app.schemas.branch.branch_response import BranchResponse
+from app.schemas.branch.branch_update_request import BranchUpdateRequest
+from app.services.branch.branch_service import get_branch_service
 
 
 @router(prefix="/api/v1/branches")

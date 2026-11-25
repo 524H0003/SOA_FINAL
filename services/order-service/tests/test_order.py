@@ -3,9 +3,13 @@
 from decimal import Decimal
 from uuid import UUID
 
-from app.models.order import Order
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+
+from app.models.order import Order
+
+pytestmark = pytest.mark.integration
 
 
 def test_create_order_success(client: TestClient, db_session: Session) -> None:
@@ -80,6 +84,7 @@ def test_get_order_by_id(client: TestClient, db_session: Session) -> None:
     assert data["total_amount"] == "150000.00"
 
 
+@pytest.mark.unit
 def test_get_order_not_found(client: TestClient) -> None:
     """Test retrieving a non-existent order."""
     response = client.get("/api/v1/orders/non-existent-id")
@@ -163,6 +168,7 @@ def test_update_order_status_invalid(client: TestClient, db_session: Session) ->
     assert response.status_code == 422
 
 
+@pytest.mark.unit
 def test_update_order_not_found(client: TestClient) -> None:
     """Test updating status of non-existent order."""
     response = client.put("/api/v1/orders/non-existent-id/status", json={"status": "confirmed"})
@@ -187,6 +193,7 @@ def test_delete_order(client: TestClient, db_session: Session) -> None:
     assert order is None
 
 
+@pytest.mark.unit
 def test_delete_order_not_found(client: TestClient) -> None:
     """Test deleting a non-existent order."""
     response = client.delete("/api/v1/orders/non-existent-id")

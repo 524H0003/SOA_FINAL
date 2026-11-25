@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useRoutes } from 'react-router-dom'
 import routes from '~react-pages'
 
+/** Root application component. */
 function App() {
   return (
     <Suspense fallback={<p>Loading...</p>}>

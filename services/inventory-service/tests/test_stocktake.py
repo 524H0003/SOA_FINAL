@@ -1,6 +1,9 @@
 """Stocktake router tests for Inventory Service."""
 
+import pytest
 from fastapi.testclient import TestClient
+
+pytestmark = pytest.mark.integration
 
 
 def test_create_stocktake(client: TestClient) -> None:

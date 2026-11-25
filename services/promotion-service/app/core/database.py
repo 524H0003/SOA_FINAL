@@ -38,8 +38,4 @@ def init_db() -> None:
     """Initialize database tables."""
     # Import models here to register them with Base.metadata
     # This avoids circular imports since models import Base from this module
-    from app.models.campaign import Campaign  # noqa: PLC0415
-    from app.models.promotion import Promotion  # noqa: PLC0415
-    from app.models.voucher import Voucher  # noqa: PLC0415
-    from app.models.voucher_hold import VoucherHold  # noqa: PLC0415
     Base.metadata.create_all(bind=engine)

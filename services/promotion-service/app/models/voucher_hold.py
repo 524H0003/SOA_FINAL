@@ -1,8 +1,7 @@
-"""VoucherHold model definition."""
+"""Voucher Hold module."""
 
 from __future__ import annotations
 
-import enum
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -12,19 +11,10 @@ from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.models.voucher_hold_status import VoucherHoldStatus
 
 if TYPE_CHECKING:
     from app.models.voucher import Voucher
-
-
-class VoucherHoldStatus(enum.StrEnum):
-    """Voucher hold status enumeration."""
-
-    ACTIVE = "active"
-    PAYMENT_PENDING = "payment_pending"
-    CONSUMED = "consumed"
-    RELEASED = "released"
-    EXPIRED = "expired"
 
 
 class VoucherHold(Base, BaseEntity):

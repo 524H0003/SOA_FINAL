@@ -1,16 +1,20 @@
 """Tests for Promotion application and reporting endpoints."""
 
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
+
 import pytest
-from decimal import Decimal
-from datetime import datetime, timezone, timedelta
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+
+pytestmark = pytest.mark.integration
 
 
 class TestPromotionEndpoints:
     """Test promotion application and reporting."""
 
-    def test_apply_promo_success(self, client: TestClient, sample_voucher):
+    def test_apply_promo_success(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test successfully applying a promotion code."""
         response = client.post(
             "/api/v1/promotions/apply",
@@ -29,7 +33,7 @@ class TestPromotionEndpoints:
         assert data["hold_id"] is not None
         assert data["message"] == "Promotion applied successfully"
 
-    def test_apply_promo_invalid_code(self, client: TestClient):
+    def test_apply_promo_invalid_code(self, client: TestClient) -> None:
         """Test applying an invalid promotion code."""
         response = client.post(
             "/api/v1/promotions/apply",
@@ -46,7 +50,7 @@ class TestPromotionEndpoints:
         assert data["discount_amount"] == "0"
         assert "not found" in data["message"].lower() or "not eligible" in data["message"].lower()
 
-    def test_apply_promo_below_min_order(self, client: TestClient, sample_voucher):
+    def test_apply_promo_below_min_order(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test applying a promo with order amount below minimum."""
         response = client.post(
             "/api/v1/promotions/apply",
@@ -63,10 +67,10 @@ class TestPromotionEndpoints:
         assert data["discount_amount"] == "0"
         assert "minimum" in data["message"].lower()
 
-    def test_apply_promo_fixed_amount(self, client: TestClient, sample_campaign):
+    def test_apply_promo_fixed_amount(self, client: TestClient, sample_campaign: Campaign) -> None:
         """Test applying a fixed amount voucher."""
         # Create a fixed amount voucher
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         create_resp = client.post(
             "/api/v1/vouchers",
             json={
@@ -95,10 +99,12 @@ class TestPromotionEndpoints:
         assert data["success"] is True
         assert data["discount_amount"] == "50000.00"
 
-    def test_apply_promo_max_discount_limit(self, client: TestClient, sample_campaign):
+    def test_apply_promo_max_discount_limit(
+        self, client: TestClient, sample_campaign: Campaign
+    ) -> None:
         """Test applying a promo with max discount limit."""
         # Create a percentage voucher with max discount
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         create_resp = client.post(
             "/api/v1/vouchers",
             json={
@@ -128,7 +134,7 @@ class TestPromotionEndpoints:
         assert data["success"] is True
         assert data["discount_amount"] == "30000.00"  # Capped at max_discount_amount
 
-    def test_confirm_hold(self, client: TestClient, sample_voucher):
+    def test_confirm_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test confirming a hold via promotion endpoint."""
         # First apply promo to create a hold
         apply_resp = client.post(
@@ -150,7 +156,7 @@ class TestPromotionEndpoints:
         assert data["success"] is True
         assert data["message"] == "Hold confirmed"
 
-    def test_consume_hold(self, client: TestClient, sample_voucher):
+    def test_consume_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test consuming a hold via promotion endpoint."""
         # First apply promo to create a hold
         apply_resp = client.post(
@@ -179,7 +185,7 @@ class TestPromotionEndpoints:
         assert data["success"] is True
         assert data["message"] == "Hold consumed"
 
-    def test_release_hold(self, client: TestClient, sample_voucher):
+    def test_release_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test releasing a hold via promotion endpoint."""
         # First apply promo to create a hold
         apply_resp = client.post(
@@ -206,10 +212,10 @@ class TestPromotionEndpoints:
         assert data["success"] is True
         assert data["message"] == "Hold released"
 
-    def test_get_usage_report(self, client: TestClient, sample_voucher):
+    def test_get_usage_report(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test getting promotion usage report."""
         # Create some holds first
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for i in range(3):
             client.post(
                 "/api/v1/voucher-holds",
@@ -239,14 +245,16 @@ class TestPromotionEndpoints:
         assert voucher_report is not None
         assert voucher_report["total_reserved"] >= 3
 
-    def test_get_usage_report_campaign_level(self, client: TestClient, sample_campaign, sample_voucher):
+    def test_get_usage_report_campaign_level(
+        self, client: TestClient, sample_campaign: Campaign, sample_voucher: Voucher
+    ) -> None:
         """Test getting campaign-level promotion usage report."""
         response = client.post(
             "/api/v1/promotions/report",
             json={
                 "campaign_id": sample_campaign.id,
-                "date_from": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
-                "date_to": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
+                "date_from": (datetime.now(UTC) - timedelta(days=1)).isoformat(),
+                "date_to": (datetime.now(UTC) + timedelta(days=1)).isoformat(),
             },
         )
         assert response.status_code == 200
@@ -258,10 +266,10 @@ class TestPromotionEndpoints:
             assert campaign_report["campaign_id"] == sample_campaign.id
             assert campaign_report["voucher_id"] is None
 
-    def test_expire_holds(self, client: TestClient, sample_voucher):
+    def test_expire_holds(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test expiring holds via promotion endpoint."""
         # Create an expired hold
-        past = datetime.now(timezone.utc) - timedelta(minutes=10)
+        past = datetime.now(UTC) - timedelta(minutes=10)
         client.post(
             "/api/v1/voucher-holds",
             json={
@@ -277,3 +285,8 @@ class TestPromotionEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert data["expired_count"] >= 1
+
+
+if TYPE_CHECKING:
+    from app.models.campaign import Campaign
+    from app.models.voucher import Voucher

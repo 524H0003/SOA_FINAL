@@ -1,18 +1,22 @@
 """Tests for Voucher Hold endpoints."""
 
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
+
 import pytest
-from decimal import Decimal
-from datetime import datetime, timezone, timedelta
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+
+pytestmark = pytest.mark.integration
 
 
 class TestVoucherHoldEndpoints:
     """Test voucher hold operations."""
 
-    def test_create_hold(self, client: TestClient, sample_voucher):
+    def test_create_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test creating a new voucher hold."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         checkout_id = "checkout-123"
         response = client.post(
             "/api/v1/voucher-holds",
@@ -32,11 +36,11 @@ class TestVoucherHoldEndpoints:
         assert data["status"] == "active"
         assert "id" in data
 
-    def test_create_hold_idempotent(self, client: TestClient, sample_voucher):
+    def test_create_hold_idempotent(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test creating a hold with same checkout_id is idempotent."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         checkout_id = "checkout-456"
-        
+
         # First request
         response1 = client.post(
             "/api/v1/voucher-holds",
@@ -68,10 +72,10 @@ class TestVoucherHoldEndpoints:
         # Should return the same hold
         assert hold_id_1 == hold_id_2
 
-    def test_list_holds(self, client: TestClient, sample_voucher):
+    def test_list_holds(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test listing voucher holds."""
         # Create a hold first
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         client.post(
             "/api/v1/voucher-holds",
             json={
@@ -89,9 +93,9 @@ class TestVoucherHoldEndpoints:
         assert isinstance(data, list)
         assert len(data) >= 1
 
-    def test_list_holds_by_voucher(self, client: TestClient, sample_voucher):
+    def test_list_holds_by_voucher(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test listing holds filtered by voucher."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         client.post(
             "/api/v1/voucher-holds",
             json={
@@ -108,9 +112,9 @@ class TestVoucherHoldEndpoints:
         data = response.json()
         assert all(h["voucher_id"] == sample_voucher.id for h in data)
 
-    def test_get_hold(self, client: TestClient, sample_voucher):
+    def test_get_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test getting a hold by ID."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         create_resp = client.post(
             "/api/v1/voucher-holds",
             json={
@@ -128,14 +132,14 @@ class TestVoucherHoldEndpoints:
         data = response.json()
         assert data["id"] == hold_id
 
-    def test_get_hold_not_found(self, client: TestClient):
+    def test_get_hold_not_found(self, client: TestClient) -> None:
         """Test getting a non-existent hold."""
         response = client.get("/api/v1/voucher-holds/00000000-0000-0000-0000-000000000000")
         assert response.status_code == 404
 
-    def test_get_hold_by_checkout(self, client: TestClient, sample_voucher):
+    def test_get_hold_by_checkout(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test getting a hold by checkout ID."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         checkout_id = "checkout-by-checkout"
         client.post(
             "/api/v1/voucher-holds",
@@ -153,9 +157,9 @@ class TestVoucherHoldEndpoints:
         data = response.json()
         assert data["checkout_id"] == checkout_id
 
-    def test_confirm_hold(self, client: TestClient, sample_voucher):
+    def test_confirm_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test confirming a hold (transition to PAYMENT_PENDING)."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         checkout_id = "checkout-confirm"
         create_resp = client.post(
             "/api/v1/voucher-holds",
@@ -175,9 +179,9 @@ class TestVoucherHoldEndpoints:
         assert data["status"] == "payment_pending"
         assert data["confirmed_at"] is not None
 
-    def test_consume_hold(self, client: TestClient, sample_voucher):
+    def test_consume_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test consuming a hold."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         checkout_id = "checkout-consume"
         create_resp = client.post(
             "/api/v1/voucher-holds",
@@ -204,9 +208,9 @@ class TestVoucherHoldEndpoints:
         assert data["status"] == "consumed"
         assert data["consumed_at"] is not None
 
-    def test_release_hold(self, client: TestClient, sample_voucher):
+    def test_release_hold(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test releasing a hold."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         checkout_id = "checkout-release"
         create_resp = client.post(
             "/api/v1/voucher-holds",
@@ -234,10 +238,10 @@ class TestVoucherHoldEndpoints:
         assert data["released_at"] is not None
         assert data["notes"] == "Payment failed"
 
-    def test_expire_holds(self, client: TestClient, sample_voucher):
+    def test_expire_holds(self, client: TestClient, sample_voucher: Voucher) -> None:
         """Test expiring old holds."""
         # Create an expired hold
-        past = datetime.now(timezone.utc) - timedelta(minutes=10)
+        past = datetime.now(UTC) - timedelta(minutes=10)
         client.post(
             "/api/v1/voucher-holds",
             json={
@@ -253,3 +257,7 @@ class TestVoucherHoldEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert data["expired_count"] >= 1
+
+
+if TYPE_CHECKING:
+    from app.models.voucher import Voucher

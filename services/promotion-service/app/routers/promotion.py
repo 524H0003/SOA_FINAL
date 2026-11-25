@@ -5,15 +5,13 @@ from fastapi_controllers import post, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.campaign_schemas import (
-    ApplyPromoRequest,
-    ApplyPromoResponse,
-    PromotionUsageReportRequest,
-    PromotionUsageReportResponse,
-    VoucherHoldConsumeRequest,
-    VoucherHoldReleaseRequest,
-)
-from app.services.promotion_service import PromotionService
+from app.schemas.promotion.apply_promo_request import ApplyPromoRequest
+from app.schemas.promotion.apply_promo_response import ApplyPromoResponse
+from app.schemas.promotion.promotion_usage_report_request import PromotionUsageReportRequest
+from app.schemas.promotion.promotion_usage_report_response import PromotionUsageReportResponse
+from app.schemas.voucher_hold.voucher_hold_consume_request import VoucherHoldConsumeRequest
+from app.schemas.voucher_hold.voucher_hold_release_request import VoucherHoldReleaseRequest
+from app.services.promotion.promotion_service import PromotionService
 
 
 @router(prefix="/api/v1/promotions", tags=["Promotions"])
