@@ -770,7 +770,7 @@ function TablesPage(): React.JSX.Element {
                 </Button>
               </div>
 
-              <Stack gap="xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {areas.map((areaName) => {
                   const tableCount = branchTables.filter(
                     (t) => t.areaName === areaName,
@@ -825,7 +825,7 @@ function TablesPage(): React.JSX.Element {
                     </SurfaceBox>
                   );
                 })}
-              </Stack>
+              </div>
             </Stack>
           </CenteredFormDialog>
         </>
