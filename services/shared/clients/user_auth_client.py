@@ -2,8 +2,8 @@
 
 from uuid import UUID
 
-from ..security.bitmask import UserClaims
-from .base import BaseClient
+from shared.clients.base import BaseClient
+from shared.security.bitmask import UserClaims
 
 
 class UserAuthClient(BaseClient[UserClaims]):

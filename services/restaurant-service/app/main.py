@@ -1,11 +1,8 @@
 """Main FastAPI application for Restaurant & Menu Service."""
 
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
-
 import uvicorn
 from app.core.config import settings
-from app.core.database import init_db
+from app.core.database import engine
 from app.routers import (
     branch,
     category,
@@ -14,47 +11,35 @@ from app.routers import (
     table,
     table_session,
 )
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi_controllers import create_router
+from sqlalchemy import Engine
+
+from shared.app_factory import create_app
+from shared.database import Base
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Lifecycle hook for startup and shutdown."""
-    init_db()
-    yield
+def get_engine() -> Engine:
+    """Return the active engine so startup uses patched test engines."""
+    return engine
 
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="1.0.0",
-    lifespan=lifespan,
+# Collect all routers
+routers = [
+    create_router(restaurant.RestaurantController),
+    create_router(menu_item.MenuItemController),
+    create_router(branch.BranchController),
+    create_router(category.CategoryController),
+    create_router(table.TableController),
+    create_router(table_session.TableSessionController),
+]
+
+# Create app using shared factory
+app = create_app(
+    settings=settings,
+    routers=routers,
+    base_metadata=Base.metadata,
+    get_engine=get_engine,
 )
-
-# Include Routers
-app.include_router(create_router(restaurant.RestaurantController))
-app.include_router(create_router(menu_item.MenuItemController))
-app.include_router(create_router(branch.BranchController))
-app.include_router(create_router(category.CategoryController))
-app.include_router(create_router(table.TableController))
-app.include_router(create_router(table_session.TableSessionController))
-
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-@app.get("/health")
-async def health_check() -> dict[str, str]:
-    """Health check endpoint."""
-    return {"status": "healthy", "service": settings.PROJECT_NAME}
-
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=80, reload=False)  # pragma: no cover

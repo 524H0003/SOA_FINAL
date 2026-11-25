@@ -2,10 +2,9 @@
 
 from sqlalchemy.orm import Session
 
+from shared.events.envelope import EventEnvelope
 from shared.outbox.consumer import EventConsumer
-
-from ..events.envelope import EventEnvelope
-from .processed_event import ProcessedEvent
+from shared.outbox.processed_event import ProcessedEvent
 
 
 class DeduplicatingConsumer:

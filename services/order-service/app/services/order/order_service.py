@@ -1,11 +1,10 @@
 """Order Service module."""
 
-from sqlalchemy.orm import Session
-
 from app.models.order import Order
 from app.models.order_status import OrderStatus
 from app.schemas.order.order_schemas import OrderCreateRequest
 from app.services.order_item.order_item_service import OrderItemService
+from sqlalchemy.orm import Session
 
 
 class OrderService:

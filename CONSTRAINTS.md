@@ -82,10 +82,9 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
     if TYPE_CHECKING:
         from app.models.inventory import Inventory
 
+
     class Warehouse(Base):
-        inventory: Mapped[list[Inventory]] = relationship(
-            back_populates="warehouse"
-        )
+        inventory: Mapped[list[Inventory]] = relationship(back_populates="warehouse")
     ```
   - Không thêm ngoại lệ mới cho string annotation. Mọi forward reference phải dùng `from __future__ import annotations` kết hợp `TYPE_CHECKING`.
 - Ruff rule `PLC0415` (import-outside-top-level) được bật để bắt buộc tuân thủ; ngoại lệ `init_db()` được cho phép qua `# noqa: PLC0415`.

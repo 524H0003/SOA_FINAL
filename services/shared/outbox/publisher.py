@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 
-from ..events.envelope import EventEnvelope
+from shared.events.envelope import EventEnvelope
 
 
 class EventPublisher(ABC):

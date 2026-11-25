@@ -1,74 +1,38 @@
 """Main FastAPI application for User & Auth Service."""
 
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
-
 import uvicorn
 from app.core.config import settings
-from app.core.database import init_db
+from app.core.database import engine
 from app.routers import admin, auth, users
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
 from fastapi_controllers import create_router
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from sqlalchemy import Engine
 
-from shared.metrics.registry import MetricsMiddleware, create_metrics_registry
-from shared.middleware.error_envelope import register_error_handlers
-from shared.middleware.request_id import RequestIDMiddleware
-
-# Create metrics registry at module level
-metrics_registry = create_metrics_registry()
+from shared.app_factory import create_app
+from shared.database import Base
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Lifecycle hook for startup and shutdown."""
-    init_db()
-    yield
+def get_engine() -> Engine:
+    """Return the active engine so startup uses patched test engines."""
+    return engine
 
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="1.0.0",
-    lifespan=lifespan,
+# Collect all routers
+routers = [
+    create_router(auth.AuthController),
+    create_router(users.UserController),
+    create_router(admin.AdminController),
+]
+
+# Create app using shared factory
+app = create_app(
+    settings=settings,
+    routers=routers,
+    base_metadata=Base.metadata,
+    get_engine=get_engine,
+    enable_metrics=True,
+    enable_request_id=True,
+    enable_error_handlers=True,
 )
-
-# Add request ID middleware (first to capture all requests)
-app.add_middleware(RequestIDMiddleware)
-
-# Add metrics middleware
-app.add_middleware(MetricsMiddleware, registry=metrics_registry)
-
-# Register error handlers
-register_error_handlers(app)
-
-# Include Routers
-app.include_router(create_router(auth.AuthController))
-app.include_router(create_router(users.UserController))
-app.include_router(create_router(admin.AdminController))
-
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-@app.get("/health")
-async def health_check() -> dict[str, str]:
-    """Health check endpoint."""
-    return {"status": "healthy", "service": settings.PROJECT_NAME}
-
-
-@app.get("/metrics")
-async def metrics() -> Response:
-    """Prometheus metrics endpoint."""
-    return Response(content=generate_latest(metrics_registry), media_type=CONTENT_TYPE_LATEST)
-
 
 if __name__ == "__main__":
     uvicorn.run(

@@ -1,9 +1,8 @@
 """StocktakeService definition."""
 
-from sqlalchemy.orm import Session
-
 from app.models.stocktake import Stocktake
 from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
+from sqlalchemy.orm import Session
 
 
 class StocktakeService:

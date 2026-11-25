@@ -12,6 +12,7 @@ from mimesis import Person
 # Initialize mimesis providers
 person = Person()
 
+
 def create_user(
     email: str,
     password: str,
@@ -36,6 +37,7 @@ def create_user(
             )
         )
 
+
 def main() -> None:
     """Parse command-line arguments and create one seeded user."""
     parser = argparse.ArgumentParser(description="Create seed data for User & Auth Service")
@@ -54,6 +56,7 @@ def main() -> None:
         phone=args.phone,
         date_of_birth=args.date_of_birth,
     )
+
 
 if __name__ == "__main__":
     main()

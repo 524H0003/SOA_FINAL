@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from app.models.session import UserSession
     from app.models.user_role import UserRole
 
+
 class User(Base, BaseEntity):
     """User entity storing credentials and payer profile information."""
 

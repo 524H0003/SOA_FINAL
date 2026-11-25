@@ -1,8 +1,7 @@
 """InventoryLedgerService definition."""
 
-from sqlalchemy.orm import Session
-
 from app.models.inventory_ledger import InventoryLedger
+from sqlalchemy.orm import Session
 
 
 class InventoryLedgerService:

@@ -10,6 +10,7 @@ from app.schemas.user.user_register_request import UserRegisterRequest
 
 pytestmark = pytest.mark.unit
 
+
 def test_auth_schemas_validate_payloads() -> None:
     """Verify login request and response schemas."""
     sample = "demo123"
@@ -22,6 +23,7 @@ def test_auth_schemas_validate_payloads() -> None:
     assert response.token_type == expected_scheme
     assert response.permissions_bitmask == 1
 
+
 def test_role_assign_request_validates_payload() -> None:
     """Verify role assignment schema fields."""
     request = RoleAssignRequest(user_id="user-1", role_id="role-1", bitmask_permissions=3)
@@ -29,6 +31,7 @@ def test_role_assign_request_validates_payload() -> None:
     assert request.user_id == "user-1"
     assert request.role_id == "role-1"
     assert request.bitmask_permissions == 3
+
 
 def test_user_schemas_validate_payloads() -> None:
     """Verify user update, profile and registration schemas."""

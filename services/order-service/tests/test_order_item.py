@@ -4,10 +4,9 @@ from decimal import Decimal
 from uuid import UUID
 
 import pytest
+from app.models.order_item import OrderItem
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
-
-from app.models.order_item import OrderItem
 
 pytestmark = pytest.mark.integration
 

@@ -2,46 +2,37 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import sys
 
 import pytest
 from app.core import database as db_module
 from app.core.config import settings
-from app.core.database import get_db
+from app.core.database import Base, get_db, init_database
 from app.main import app
 from app.models.user import User
 from app.models.user_role import UserRole
 from app.schemas.user.create_user_request import CreateUserRequest
 from app.services.user.UserService import UserService
-from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
-from test_utils.client import service_client
-from test_utils.database import MemoryDatabase
+from test_utils.fixtures import apply_test_fixtures
 
+models = [
+    User,
+    UserRole,
+]
 
-@pytest.fixture
-def database(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryDatabase]:
-    """Bind requests, application startup and seed CLI to the same memory DB."""
-    monkeypatch.setattr(settings, "DATABASE_URL", "sqlite:///:memory:")
+# Apply shared fixtures to this module
+apply_test_fixtures(
+    app=app,
+    get_db=get_db,
+    settings=settings,
+    models=models,
+    base_metadata=Base.metadata,
+    target_module=sys.modules[__name__],
+    db_module=db_module,
+    init_database=init_database,
+)
 
-    # Register models before creating tables.
-    _ = (User, UserRole)
-    with MemoryDatabase(db_module.Base.metadata).lifespan() as memory:
-        monkeypatch.setattr(db_module, "engine", memory.engine)
-        monkeypatch.setattr(db_module, "SessionLocal", memory.session_factory)
-        yield memory
-
-@pytest.fixture
-def db_session(database: MemoryDatabase) -> Iterator[Session]:
-    """Provide a fresh session, closed before the engine is disposed."""
-    with database.session_factory() as session:
-        yield session
-
-@pytest.fixture
-def client(database: MemoryDatabase) -> Iterator[TestClient]:
-    """Create a clean cookie jar and execute the application's real lifespan."""
-    with service_client(app, get_db, database) as test_client:
-        yield test_client
 
 @pytest.fixture
 def registered_user(db_session: Session) -> User:

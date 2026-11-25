@@ -1,8 +1,5 @@
 """Inventory service routers."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.schemas.hold.hold_confirm_request import HoldConfirmRequest
 from app.schemas.hold.hold_consume_request import HoldConsumeRequest
@@ -40,6 +37,8 @@ from app.services.stock.stock_issue_service import StockIssueService
 from app.services.stock.stock_receipt_service import StockReceiptService
 from app.services.stock.stocktake_service import StocktakeService
 from app.services.warehouse.warehouse_service import WarehouseService
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
 
 # Warehouse router
 warehouse_router = APIRouter(prefix="/warehouses", tags=["Warehouses"])

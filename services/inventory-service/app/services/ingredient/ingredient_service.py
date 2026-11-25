@@ -1,9 +1,8 @@
 """IngredientService definition."""
 
-from sqlalchemy.orm import Session
-
 from app.models.ingredient import Ingredient
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
+from sqlalchemy.orm import Session
 
 
 class IngredientService:

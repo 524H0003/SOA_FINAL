@@ -5,13 +5,13 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.order_status import OrderStatus
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
-from app.models.order_status import OrderStatus
+from shared.base_entity import BaseEntity
 
 if TYPE_CHECKING:
     from app.models.order_item import OrderItem

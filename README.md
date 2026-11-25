@@ -157,14 +157,14 @@ Sau khi khởi động, truy cập tài liệu API tại:
 Mỗi permission là một lũy thừa của 2 (bit):
 
 ```python
-USER_READ     = 1 << 0   # 1
-USER_WRITE    = 1 << 1   # 2
-MENU_MANAGE   = 1 << 2   # 4
-ORDER_CREATE  = 1 << 3   # 8
-ORDER_PROCESS = 1 << 4   # 16
-INVENTORY_MAN = 1 << 5   # 32
-PAYMENT_MAN   = 1 << 6   # 64
-PROMO_MANAGE  = 1 << 7   # 128
+USER_READ = 1 << 0  # 1
+USER_WRITE = 1 << 1  # 2
+MENU_MANAGE = 1 << 2  # 4
+ORDER_CREATE = 1 << 3  # 8
+ORDER_PROCESS = 1 << 4  # 16
+INVENTORY_MAN = 1 << 5  # 32
+PAYMENT_MAN = 1 << 6  # 64
+PROMO_MANAGE = 1 << 7  # 128
 ```
 
 **Kiểm tra quyền**: `(user_bitmask & required_bit) == required_bit`
@@ -175,8 +175,9 @@ Thiết kế RBAC chuẩn hóa: `users.role_name : VARCHAR(50) <<FK>>` trỏ t�
 
 ```python
 @router.get("/users")
-def get_users(current_user = Depends(RequireBitmaskPermission(Permissions.USER_READ))):
-    ...
+def get_users(
+    current_user=Depends(RequireBitmaskPermission(Permissions.USER_READ)),
+): ...
 ```
 
 ---

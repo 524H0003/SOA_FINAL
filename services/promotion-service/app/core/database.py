@@ -1,41 +1,34 @@
 """Database setup and session management."""
 
-from collections.abc import Generator
-
-from sqlalchemy import StaticPool, create_engine
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from shared.database import (
+    create_engine_from_settings,
+    create_get_db,
+    create_session_factory,
+    init_db,
+)
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import settings
 
-# Database URL from settings
-DATABASE_URL = settings.DATABASE_URL
-
-engine = create_engine(
-    DATABASE_URL,
-    poolclass=StaticPool,
-    pool_pre_ping=True,
-    echo=False,
-)
-
-# Create session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
 
 class Base(DeclarativeBase):
-    """Declarative model registry; common fields are supplied by BaseEntity."""
+    """Declarative model registry for this service."""
+
+    pass
 
 
-def get_db() -> Generator[Session, None, None]:
-    """Dependency for getting database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+# Create engine from settings
+engine: Engine = create_engine_from_settings(settings)
+
+# Create session factory
+SessionLocal = create_session_factory(engine)
+
+# FastAPI dependency
+get_db = create_get_db(SessionLocal)
 
 
-def init_db() -> None:
+# Initialize database tables
+def init_database() -> None:
     """Initialize database tables."""
-    # Import models here to register them with Base.metadata
-    # This avoids circular imports since models import Base from this module
-    Base.metadata.create_all(bind=engine)
+    init_db(Base.metadata, engine)

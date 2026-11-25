@@ -3,12 +3,11 @@
 from uuid import UUID
 
 import pytest
+from app.models.payment import Payment
+from app.models.payment_status import PaymentStatus
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from test_utils.database import MemoryDatabase
-
-from app.models.payment import Payment
-from app.models.payment_status import PaymentStatus
 
 pytestmark = pytest.mark.integration
 
