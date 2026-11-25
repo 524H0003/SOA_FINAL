@@ -29,7 +29,8 @@ def create_order(
         )
     )
 
-    print(f"Order for user {user_id} created successfully.")  # noqa: T201
+    print(f"Order for user {user_id} created successfully.")
+
 
 def create_order_item(
     order_id: str,
@@ -50,7 +51,8 @@ def create_order_item(
         order_id=order_id,
     )
 
-    print(f"Order item for order {order_id} created successfully.")  # noqa: T201
+    print(f"Order item for order {order_id} created successfully.")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create seed data for Order Service")

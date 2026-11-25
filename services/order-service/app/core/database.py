@@ -2,14 +2,14 @@
 
 from collections.abc import Generator
 
+from app.core.config import settings
 from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
-
-from app.core.config import settings
 
 
 class Base(DeclarativeBase):
     """Base class for all database models."""
+
     pass
 
 

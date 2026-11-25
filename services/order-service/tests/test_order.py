@@ -3,7 +3,6 @@
 from decimal import Decimal
 from uuid import UUID
 
-import pytest
 from app.models.order import Order
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -107,9 +106,18 @@ def test_get_all_orders(client: TestClient, db_session: Session) -> None:
 def test_get_orders_by_user_id(client: TestClient, db_session: Session) -> None:
     """Test retrieving orders by user ID."""
     # Create orders for different users
-    client.post("/api/v1/orders/", json={"user_id": "user-1", "restaurant_id": "r-1", "total_amount": "100000"})
-    client.post("/api/v1/orders/", json={"user_id": "user-1", "restaurant_id": "r-2", "total_amount": "200000"})
-    client.post("/api/v1/orders/", json={"user_id": "user-2", "restaurant_id": "r-3", "total_amount": "300000"})
+    client.post(
+        "/api/v1/orders/",
+        json={"user_id": "user-1", "restaurant_id": "r-1", "total_amount": "100000"},
+    )
+    client.post(
+        "/api/v1/orders/",
+        json={"user_id": "user-1", "restaurant_id": "r-2", "total_amount": "200000"},
+    )
+    client.post(
+        "/api/v1/orders/",
+        json={"user_id": "user-2", "restaurant_id": "r-3", "total_amount": "300000"},
+    )
 
     response = client.get("/api/v1/orders/user/user-1")
     assert response.status_code == 200

@@ -1,13 +1,12 @@
 """Order router providing CRUD operations for orders."""
 
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.models.order import OrderStatus
 from app.schemas.order_schemas import OrderCreateRequest, OrderResponse, OrderStatusUpdateRequest
 from app.services.order_service import get_order_service
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/orders")

@@ -1,10 +1,21 @@
 """Warehouse model definition."""
 
-from shared.base_entity import BaseEntity
+from typing import TYPE_CHECKING
+
+from app.core.database import Base
 from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
+
+if TYPE_CHECKING:
+    from app.models.hold import Hold
+    from app.models.inventory import Inventory
+    from app.models.inventory_ledger import InventoryLedger
+    from app.models.stock_adjustment import StockAdjustment
+    from app.models.stock_issue import StockIssue
+    from app.models.stock_receipt import StockReceipt
+    from app.models.stocktake import Stocktake
 
 
 class Warehouse(Base, BaseEntity):

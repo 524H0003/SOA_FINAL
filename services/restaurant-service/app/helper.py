@@ -50,6 +50,7 @@ def create_menu_item(
         )
     )
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create seed data for Restaurant & Menu Service")
     subparsers = parser.add_subparsers(dest="command", help="Commands")

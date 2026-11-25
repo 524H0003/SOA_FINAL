@@ -1,12 +1,18 @@
 """StockAdjustment model definition."""
 
 from decimal import Decimal
+from typing import TYPE_CHECKING, Optional
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
+
+if TYPE_CHECKING:
+    from app.models.ingredient import Ingredient
+    from app.models.stocktake import Stocktake
+    from app.models.warehouse import Warehouse
 
 
 class StockAdjustment(Base, BaseEntity):
@@ -36,6 +42,6 @@ class StockAdjustment(Base, BaseEntity):
     ingredient: Mapped["Ingredient"] = relationship(
         "Ingredient", back_populates="stock_adjustments"
     )
-    stocktake: Mapped["Stocktake | None"] = relationship(
+    stocktake: Mapped[Optional["Stocktake"]] = relationship(
         "Stocktake", back_populates="adjustments"
     )

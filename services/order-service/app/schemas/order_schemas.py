@@ -15,12 +15,14 @@ class OrderCreateRequest(BaseModel):
     delivery_address: str | None = Field(None, examples=["123 Main Street"])
     notes: str | None = Field(None, examples=["No onions please"])
 
+
 class OrderItemCreateRequest(BaseModel):
     """Request to create a new order item."""
 
     menu_item_id: str = Field(..., examples=["item-789"])
     quantity: int = Field(..., ge=1, examples=[2])
     unit_price: Decimal = Field(..., examples=[75000])
+
 
 class OrderItemUpdateRequest(BaseModel):
     """Request to update an order item."""
@@ -29,10 +31,12 @@ class OrderItemUpdateRequest(BaseModel):
     quantity: int | None = Field(None, ge=1, examples=[2])
     unit_price: Decimal | None = Field(None, examples=[75000])
 
+
 class OrderStatusUpdateRequest(BaseModel):
     """Request to update order status."""
 
     status: str = Field(..., examples=["confirmed"])
+
 
 class OrderResponse(BaseModel):
     """Order response schema."""
@@ -48,6 +52,7 @@ class OrderResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class OrderItemResponse(BaseModel):
     """Order item response schema."""

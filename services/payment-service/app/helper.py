@@ -6,14 +6,13 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
 
-from mimesis import Finance, Generic
-from mimesis.locales import Locale
-from sqlalchemy.orm import Session
-
 from app.core.database import Base, SessionLocal, engine
 from app.models.payment import Payment
 from app.models.payment_method import PaymentMethod
 from app.models.payment_status import PaymentStatus
+from mimesis import Finance, Generic
+from mimesis.locales import Locale
+from sqlalchemy.orm import Session
 
 # Initialize mimesis providers
 generic = Generic(Locale.EN)

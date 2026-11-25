@@ -1,9 +1,5 @@
 """Order item router providing CRUD operations for order items."""
 
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.schemas.order_schemas import (
     OrderItemCreateRequest,
@@ -11,6 +7,9 @@ from app.schemas.order_schemas import (
     OrderItemUpdateRequest,
 )
 from app.services.order_service import get_order_item_service
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/order-items")

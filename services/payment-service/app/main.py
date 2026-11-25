@@ -4,13 +4,12 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi_controllers import create_router
-
 from app.core.config import settings
 from app.core.database import init_db
 from app.routers import payment
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi_controllers import create_router
 
 
 @asynccontextmanager
@@ -46,4 +45,4 @@ async def health_check() -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)  # noqa: S104
+    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)  # ruff: ignore[hardcoded-bind-all-interfaces]

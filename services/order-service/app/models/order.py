@@ -3,12 +3,13 @@
 import enum
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.order_item import OrderItem
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class OrderStatus(enum.StrEnum):
@@ -36,6 +37,6 @@ class Order(Base, BaseEntity):
     delivery_address: Mapped[str | None] = mapped_column(Text, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    items: Mapped[list["OrderItem"]] = relationship(
+    items: Mapped[list[OrderItem]] = relationship(
         "OrderItem", back_populates="order", cascade="all, delete-orphan"
     )

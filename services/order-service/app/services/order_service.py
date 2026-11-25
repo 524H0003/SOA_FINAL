@@ -1,7 +1,5 @@
 """Order service providing business logic for order operations."""
 
-from sqlalchemy.orm import Session
-
 from app.models.order import Order, OrderStatus
 from app.models.order_item import OrderItem
 from app.schemas.order_schemas import (
@@ -9,6 +7,7 @@ from app.schemas.order_schemas import (
     OrderItemCreateRequest,
     OrderItemUpdateRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class OrderService:

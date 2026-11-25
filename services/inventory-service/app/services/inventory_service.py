@@ -3,8 +3,6 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy.orm import Session
-
 from app.models.hold import Hold, HoldStatus
 from app.models.ingredient import Ingredient
 from app.models.inventory import Inventory
@@ -29,6 +27,7 @@ from app.schemas.inventory_schemas import (
     StocktakeCreateRequest,
     WarehouseCreateRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class WarehouseService:

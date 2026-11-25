@@ -2,12 +2,12 @@
 
 import enum
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class MenuItemState(enum.StrEnum):

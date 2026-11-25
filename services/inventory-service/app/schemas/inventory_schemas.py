@@ -109,6 +109,7 @@ class WarehouseUpdateRequest(BaseModel):
     branch_id: str | None = Field(None, examples=["branch-123"])
     description: str | None = Field(None, examples=["Central storage facility"])
 
+
 class RecipeCreateRequest(BaseModel):
     """Request to create a new recipe (BOM)."""
 
