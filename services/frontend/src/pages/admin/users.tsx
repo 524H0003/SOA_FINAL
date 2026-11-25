@@ -1,4 +1,4 @@
-import { Plus, Shield } from "lucide-react";
+import { Plus, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -78,6 +78,7 @@ function AdminUsersPage(): React.JSX.Element {
   const [draftStatus, setDraftStatus] = useState<AccountStatus>("ACTIVE");
 
   const [createOpen, setCreateOpen] = useState<boolean>(false);
+  const [deleteTarget, setDeleteTarget] = useState<UserAccount | null>(null);
   const [newName, setNewName] = useState<string>("");
   const [newEmail, setNewEmail] = useState<string>("");
   const [newPhone, setNewPhone] = useState<string>("");
@@ -260,7 +261,7 @@ function AdminUsersPage(): React.JSX.Element {
                       <TableHead>Vai trò</TableHead>
                       <TableHead>Bitmask</TableHead>
                       <TableHead>Trạng thái</TableHead>
-                      <TableHead>Phân quyền</TableHead>
+                      <TableHead>Thao tác</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -290,14 +291,25 @@ function AdminUsersPage(): React.JSX.Element {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleOpenRbacSheet(usr)}
-                          >
-                            <Shield />
-                            Phân quyền
-                          </Button>
+                          <InlineRow gap="xs">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleOpenRbacSheet(usr)}
+                            >
+                              <Shield />
+                              Phân quyền
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={usr.id === currentUser.id}
+                              aria-label={`Xóa ${usr.fullName}`}
+                              onClick={() => setDeleteTarget(usr)}
+                            >
+                              <Trash2 />
+                            </Button>
+                          </InlineRow>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -309,6 +321,48 @@ function AdminUsersPage(): React.JSX.Element {
         </Stack>
         )}
       </PageContainer>
+
+      <CenteredFormDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Xác nhận xóa tài khoản"
+        description={
+          deleteTarget
+            ? `Xóa vĩnh viễn tài khoản ${deleteTarget.fullName} ` +
+              `(${deleteTarget.email}) khỏi hệ thống?`
+            : ""
+        }
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Hủy
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (!deleteTarget) return;
+                const res = restaurantService.deleteUserAccount(
+                  deleteTarget.id,
+                  currentUser.id,
+                );
+                if (!res.ok) {
+                  toast.error(res.message);
+                  return;
+                }
+                toast.success(res.message);
+                setDeleteTarget(null);
+                refreshState();
+              }}
+            >
+              Xóa tài khoản
+            </Button>
+          </>
+        }
+      >
+        <div />
+      </CenteredFormDialog>
 
       <CenteredFormDialog
         open={createOpen}

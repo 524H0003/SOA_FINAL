@@ -1996,6 +1996,46 @@ export class MockRestaurantService {
     };
   }
 
+  /** Deletes a non-self user account while preserving at least one ADMIN. */
+  public deleteUserAccount(
+    userId: string,
+    actorUserId: string,
+  ): OperationResult<null> {
+    if (userId === actorUserId) {
+      return {
+        ok: false,
+        message: "Không thể tự xóa tài khoản đang đăng nhập.",
+      };
+    }
+    const state = this.getState();
+    const target = state.users.find((u) => u.id === userId);
+    if (!target) {
+      return { ok: false, message: "Không tìm thấy người dùng." };
+    }
+    if (target.role === "ADMIN") {
+      const adminCount = state.users.filter((u) => u.role === "ADMIN").length;
+      if (adminCount <= 1) {
+        return {
+          ok: false,
+          message: "Hệ thống phải giữ tối thiểu 1 tài khoản Quản trị HTTT.",
+        };
+      }
+    }
+    this.saveState({
+      ...state,
+      users: state.users.filter((u) => u.id !== userId),
+      activities: this.prependActivity(
+        state.activities,
+        "Quản trị HTTT",
+        `Đã xóa tài khoản ${target.fullName} (${target.email}).`,
+      ),
+    });
+    return {
+      ok: true,
+      message: `Đã xóa tài khoản "${target.fullName}".`,
+    };
+  }
+
   /** Evaluates voucher eligibility, date/branch scope, and capped discount. */
   public evaluateVoucher(
     vouchers: readonly Voucher[],
