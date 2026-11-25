@@ -42,10 +42,7 @@ function getShortStationLabel(station: KitchenStation): string {
 
 /** Returns action button text for each KDS preparation stage. */
 function getKdsActionLabel(status: OrderStatus): string {
-  if (status === "PENDING_KITCHEN") {
-    return "Bắt đầu làm";
-  }
-  if (status === "PREPARING") {
+  if (status === "PENDING_KITCHEN" || status === "PREPARING") {
     return "Xong tất cả món";
   }
   return "Đã mang lên bàn";

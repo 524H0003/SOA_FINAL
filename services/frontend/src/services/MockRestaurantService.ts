@@ -975,12 +975,7 @@ export class MockRestaurantService {
 
     let nextStatus: OrderStatus = target.status;
     let actionMsg = "";
-    if (target.status === "PENDING_KITCHEN") {
-      nextStatus = "PREPARING";
-      actionMsg =
-        `Bếp nhận đơn #${orderId} ` +
-        `(Bàn ${target.tableNumber}) & lấy nguyên liệu.`;
-    } else if (target.status === "PREPARING") {
+    if (target.status === "PENDING_KITCHEN" || target.status === "PREPARING") {
       nextStatus = "SERVED";
       actionMsg = `Bếp đã xuất món đơn #${orderId} ra bàn ${target.tableNumber}.`;
     } else if (target.status === "SERVED") {

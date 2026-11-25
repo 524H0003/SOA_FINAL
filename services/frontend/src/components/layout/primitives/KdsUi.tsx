@@ -1,4 +1,4 @@
-import {
+ï»¿import {
   ArrowRight,
   Check,
   CheckCircle2,
@@ -75,7 +75,7 @@ export function KdsToolbar({
               : "text-muted-foreground hover:text-foreground")
           }
         >
-          Ðang c?n làm{activeCount > 0 ? ` (${activeCount})` : ""}
+          Äang cáº§n lÃ m{activeCount > 0 ? ` (${activeCount})` : ""}
         </button>
         <button
           type="button"
@@ -88,7 +88,7 @@ export function KdsToolbar({
               : "text-muted-foreground hover:text-foreground")
           }
         >
-          Ch? mang ra bàn{servedCount > 0 ? ` (${servedCount})` : ""}
+          Chá» mang ra bÃ n{servedCount > 0 ? ` (${servedCount})` : ""}
         </button>
       </div>
 
@@ -128,7 +128,7 @@ export interface KdsTicketLineItem {
   readonly modifierName: string;
   /** Portion count. */
   readonly quantity: number;
-  /** Short readable kitchen station badge e.g. B?p Nóng. */
+  /** Short readable kitchen station badge e.g. Báº¿p NÃ³ng. */
   readonly stationLabel: string;
   /** Special culinary preparation note (empty string when none). */
   readonly note: string;
@@ -137,7 +137,7 @@ export interface KdsTicketLineItem {
 /** Formats KDS wait minutes into readable hours/minutes when >= 60m. */
 function formatKdsDuration(mins: number): string {
   if (mins < 60) {
-    return `${mins} phút`;
+    return `${mins} phÃºt`;
   }
   return `${Math.floor(mins / 60)}g ${mins % 60}p`;
 }
@@ -182,7 +182,7 @@ export function KdsTicketCard({
   let titleCls = "text-xl font-extrabold tracking-tight text-foreground";
   let timeCls = "text-xs font-semibold text-muted-foreground";
   let statusCls = "text-xs font-semibold text-foreground/80";
-  let statusText = "Ch? b?p nh?n";
+  let statusText = "Chá» báº¿p nháº­n";
   let timerCls =
     "inline-flex items-center gap-1 rounded-full border border-border " +
     "bg-background px-2.5 py-1 text-xs font-bold tabular-nums";
@@ -191,7 +191,7 @@ export function KdsTicketCard({
     headerCls =
       "bg-amber-500/15 border-b border-amber-500/30 px-4 py-3.5 " +
       "flex items-center justify-between gap-3";
-    statusText = "Ðang ch? bi?n";
+    statusText = "Äang cháº¿ biáº¿n";
     timerCls =
       "inline-flex items-center gap-1 rounded-full bg-amber-200 " +
       "px-2.5 py-1 text-xs font-bold text-amber-950 tabular-nums";
@@ -199,7 +199,7 @@ export function KdsTicketCard({
     headerCls =
       "bg-emerald-500/15 border-b border-emerald-500/30 px-4 py-3.5 " +
       "flex items-center justify-between gap-3";
-    statusText = "Ðã xong · Ch? lên món";
+    statusText = "ÄÃ£ xong Â· Chá» lÃªn mÃ³n";
     timerCls =
       "inline-flex items-center gap-1 rounded-full bg-emerald-600 " +
       "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
@@ -212,7 +212,7 @@ export function KdsTicketCard({
     titleCls = "text-xl font-extrabold tracking-tight text-white";
     timeCls = "text-xs font-semibold text-white/85";
     statusCls = "text-xs font-semibold text-white/95";
-    statusText = status === "PREPARING" ? "Ðang ch? bi?n · Tr? SLA" : "Tr? SLA";
+    statusText = status === "PREPARING" ? "Äang cháº¿ biáº¿n Â· Trá»… SLA" : "Trá»… SLA";
     timerCls =
       "inline-flex items-center gap-1 rounded-full bg-white/20 " +
       "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
@@ -228,7 +228,7 @@ export function KdsTicketCard({
       <div className={headerCls}>
         <div className="flex flex-col gap-0.5 min-w-0">
           <div className="flex items-center gap-2">
-            <strong className={titleCls}>Bàn {tableNumber}</strong>
+            <strong className={titleCls}>BÃ n {tableNumber}</strong>
             <span className={timeCls}>{createdTimeLabel}</span>
           </div>
           <span className={statusCls}>{statusText}</span>
@@ -248,40 +248,38 @@ export function KdsTicketCard({
             "rounded-xl border border-border/70 bg-muted/25 p-3 " +
             "flex flex-col gap-1.5 text-left w-full transition-all " +
             (canTap
-              ? "group hover:border-primary/50 hover:bg-muted/50 cursor-pointer " +
+              ? "hover:border-primary/50 hover:bg-muted/50 cursor-pointer " +
                 "active:scale-[0.99]"
               : "");
 
           const inner = (
             <>
               <div className="flex items-start justify-between gap-2 w-full">
-                                <div className="flex items-start gap-2.5 min-w-0">
+                <strong className="text-sm sm:text-base font-bold text-foreground">
+                  {line.quantity}Ã— {line.name}
+                </strong>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={
+                      "rounded-md border border-border/70 bg-background " +
+                      "px-2 py-0.5 text-[11px] font-semibold " +
+                      "text-muted-foreground shrink-0"
+                    }
+                  >
+                    {line.stationLabel}
+                  </span>
                   {canTap ? (
                     <span
                       aria-hidden="true"
                       className={
-                        "mt-0.5 size-5 rounded-md border-2 " +
-                        "border-foreground/40 bg-background flex items-center " +
-                        "justify-center shrink-0 text-transparent " +
-                        "group-hover:border-primary group-hover:text-primary"
+                        "size-6 rounded-md bg-emerald-600 text-white " +
+                        "flex items-center justify-center shrink-0 shadow-xs"
                       }
                     >
-                      <Check className="size-3.5 stroke-[2.5]" />
+                      <Check className="size-3.5 stroke-[2.75]" />
                     </span>
                   ) : null}
-                  <strong className="text-sm sm:text-base font-bold text-foreground">
-                    {line.quantity}× {line.name}
-                  </strong>
                 </div>
-                <span
-                  className={
-                    "rounded-md border border-border/70 bg-background " +
-                    "px-2 py-0.5 text-[11px] font-semibold " +
-                    "text-muted-foreground shrink-0"
-                  }
-                >
-                  {line.stationLabel}
-                </span>
               </div>
               <span className="text-xs text-muted-foreground">
                 {line.modifierName}
@@ -294,7 +292,7 @@ export function KdsTicketCard({
                     "font-semibold text-amber-900 dark:text-amber-200"
                   }
                 >
-                  Ghi chú: {cleanNote}
+                  Ghi chÃº: {cleanNote}
                 </div>
               ) : null}
             </>
