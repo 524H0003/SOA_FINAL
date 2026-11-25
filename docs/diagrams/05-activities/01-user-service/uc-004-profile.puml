@@ -1,5 +1,5 @@
 @startuml uc_004_profile
-title Activity - UC-004: Xem và cập nhật hồ sơ
+title Activity - UC-004: Xem thông tin tài khoản
 
 skinparam monochrome true
 skinparam shadowing false
@@ -8,41 +8,19 @@ skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 
-|Khách hàng / Nhân viên|
+|Người dùng (Nhân sự)|
 start
-:Gửi yêu cầu xem/cập nhật hồ sơ kèm phiên;
+:Bấm vào Avatar ở góc trên bên phải;
 
 |User Service|
-:Xác thực phiên và quyền (ACT-01..ACT-14);
-if (Phiên hợp lệ?) then (Có)
-  :Đọc hồ sơ từ database riêng;
-  :Trả thông tin hồ sơ hiện tại;
-else (Không)
-  :Trả lỗi 401/403;
-  |Khách hàng / Nhân viên|
-  :Nhận lỗi, yêu cầu đăng nhập lại;
-  stop
-endif
+:Đọc thông tin phiên hiện tại (Họ tên, Vai trò, Chi nhánh);
 
-|Khách hàng / Nhân viên|
-if (Chỉ xem?) then (Có)
-  :Hiển thị hồ sơ;
-  stop
-else (Cập nhật)
-  :Gửi thông tin cập nhật (tên, sđt, địa chỉ, v.v.);
-  |User Service|
-  :Kiểm tra quyền sửa trường (một số trường chỉ admin sửa được);
-  :Kiểm tra dữ liệu đầu vào;
-  if (Hợp lệ?) then (Có)
-    :Cập nhật hồ sơ trong database riêng;
-    :Trả hồ sơ đã cập nhật;
-  else (Không)
-    :Trả lỗi xác thực dữ liệu;
-    |Khách hàng / Nhân viên|
-    :Nhận lỗi, sửa lại;
-    stop
-  endif
-  :Nhận hồ sơ đã cập nhật;
-  stop
+|Người dùng (Nhân sự)|
+:Hiển thị thẻ thông tin tài khoản;
+if (Chọn thao tác?) then (Đổi giao diện)
+  :Chuyển chế độ Sáng / Tối (Light / Dark);
+elseif (Đăng xuất)
+  :Đăng xuất ca trực và quay về màn hình đăng nhập;
 endif
+stop
 @enduml

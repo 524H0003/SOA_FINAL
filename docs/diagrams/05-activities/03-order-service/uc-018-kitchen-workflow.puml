@@ -1,5 +1,5 @@
 @startuml uc_018_kitchen_workflow
-title Activity - UC-018: Xử lý công việc bếp
+title Activity - UC-018: Xử lý bếp (KDS)
 
 skinparam monochrome true
 skinparam shadowing false
@@ -8,30 +8,27 @@ skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 
-|Quản lý đơn hàng|
+|Bếp / KDS|
 start
-:Xem danh sách đơn cần chế biến (lọc theo chi nhánh, trạng thái);
+:Mở màn hình KDS (/kitchen) theo chi nhánh;
 
 |Order Service|
-:Đọc đơn có trạng thái CONFIRMED / PREPARING từ database riêng;
-:Trả danh sách đơn, món, số lượng, ghi chú;
+:Tải danh sách phiếu bếp (Đang cần làm / Chờ mang ra bàn);
+:Lọc món theo trạm bếp (Tất cả / Bếp Nóng / Bếp Lạnh / Quầy Bar);
 
-|Quản lý đơn hàng|
-:Chọn đơn, cập nhật trạng thái món;
-fork
-  :Bắt đầu chế biến (PREPARING);
-fork again
-  :Hoàn thành món (READY);
-fork again
-  :Trả món / Hủy món (kèm lý do);
-end fork
-
-|Order Service|
-:Nhận cập nhật trạng thái món;
-:Cập nhật trạng thái đơn tổng thể;
-:Trả xác nhận;
-
-|Quản lý đơn hàng|
-:Tiếp tục xử lý đơn khác;
+|Bếp / KDS|
+if (Thao tác trên phiếu bếp?) then (Tích xong 1 món)
+  :Bấm ô dấu tích xanh lá bên phải dòng món;
+  |Order Service|
+  :Đánh dấu món đã sẵn sàng (isReady = true);
+elseif (Xong tất cả món)
+  :Bấm nút "Xong tất cả món" trên phiếu;
+  |Order Service|
+  :Chuyển đơn sang trạng thái SERVED (Chờ mang ra bàn);
+else (Đã mang lên bàn)
+  :Chuyển sang tab "Chờ mang ra bàn" và bấm "Đã mang lên bàn";
+  |Order Service|
+  :Hoàn tất phục vụ đơn (COMPLETED);
+endif
 stop
 @enduml

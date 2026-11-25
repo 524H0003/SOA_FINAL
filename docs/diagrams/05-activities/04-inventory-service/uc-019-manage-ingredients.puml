@@ -1,5 +1,5 @@
 @startuml uc_019_manage_ingredients
-title Activity - UC-019: Quản lý danh mục nguyên liệu
+title Activity - UC-019: Quản lý nguyên liệu
 
 skinparam monochrome true
 skinparam shadowing false
@@ -10,30 +10,19 @@ skinparam DefaultFontSize 13
 
 |Quản lý|
 start
-:Gửi yêu cầu quản lý nguyên liệu kèm phiên;
+:Mở Quản lý Kho -> Tab Tồn kho -> Bấm "Thêm nguyên liệu mới";
+:Nhập Tên, Nhóm hàng, ĐVT (PAK/KG), Hạn dùng sau mở bao bì;
+:Nhập Tồn đầu thực tế, Ngưỡng cảnh báo và HSD gốc NCC;
 
 |Inventory Service|
-:Xác thực phiên và quyền INVENTORY_MAN;
-if (Có quyền?) then (Có)
-  :Xử lý theo hành động;
-fork
-    :Xem danh sách nguyên liệu (tìm kiếm, lọc);
-fork again
-    :Tạo nguyên liệu mới (tên, đơn vị, chi phí, nhà cung cấp);
-fork again
-    :Cập nhật thông tin được phép (chi phí, mô tả, nhà cung cấp);
-fork again
-    :Ngừng sử dụng / xóa (kiểm tra liên kết định mức, lịch sử);
-end fork
-  :Trả kết quả;
-else (Không)
-  :Trả lỗi 403;
-  |Quản lý|
-  :Nhận lỗi;
+:Tự động gán vào kho mặc định của chi nhánh đang chọn;
+:Kiểm tra dữ liệu hợp lệ (tồn >= 0, bắt buộc HSD gốc nếu tồn > 0);
+if (Tên nguyên liệu bị trùng trong chi nhánh?) then (Có)
+  :Báo lỗi trùng tên nguyên liệu;
   stop
+else (Không)
+  :Lưu nguyên liệu mới vào kho chi nhánh;
+  :Trả thông báo thành công và cập nhật bảng Tồn kho;
 endif
-
-|Quản lý|
-:Nhận kết quả;
 stop
 @enduml
