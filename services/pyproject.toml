@@ -63,3 +63,4 @@ convention = "google"
 "**/tests/**/*.py" = ["S101"]
 # FastAPI Depends() in __init__ defaults is a false positive for B008
 "**/routers/**/*.py" = ["B008"]
+"**/controllers/**/*.py" = ["B008"]

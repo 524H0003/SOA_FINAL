@@ -1,25 +1,37 @@
 """Main FastAPI application for Inventory Service."""
 
 import uvicorn
+from fastapi_controllers import create_router
 from shared.app_factory import create_app
 from sqlalchemy import Engine
 
+from app.controllers import (
+    hold,
+    ingredient,
+    inventory,
+    inventory_ledger,
+    recipe,
+    stock_adjustment,
+    stock_issue,
+    stock_receipt,
+    stocktake,
+    warehouse,
+)
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.routers import inventory_router
 
 # Collect all routers
 routers = [
-    inventory_router.warehouse_router,
-    inventory_router.ingredient_router,
-    inventory_router.inventory_router,
-    inventory_router.recipe_router,
-    inventory_router.stock_receipt_router,
-    inventory_router.stock_issue_router,
-    inventory_router.stocktake_router,
-    inventory_router.stock_adjustment_router,
-    inventory_router.inventory_ledger_router,
-    inventory_router.hold_router,
+    create_router(warehouse.WarehouseController),
+    create_router(ingredient.IngredientController),
+    create_router(inventory.InventoryController),
+    create_router(recipe.RecipeController),
+    create_router(stock_receipt.StockReceiptController),
+    create_router(stock_issue.StockIssueController),
+    create_router(stocktake.StocktakeController),
+    create_router(stock_adjustment.StockAdjustmentController),
+    create_router(inventory_ledger.InventoryLedgerController),
+    create_router(hold.HoldController),
 ]
 
 

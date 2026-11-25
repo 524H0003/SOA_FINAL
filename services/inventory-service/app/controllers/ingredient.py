@@ -59,7 +59,9 @@ class IngredientController:
         """Get ingredient by ID."""
         ingredient = self.ingredientService.get_ingredient(ingredient_id)
         if not ingredient:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found"
+            )
         return IngredientResponse.model_validate(ingredient)
 
     @put(
@@ -73,7 +75,9 @@ class IngredientController:
         """Update ingredient."""
         ingredient = self.ingredientService.get_ingredient(ingredient_id)
         if not ingredient:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found"
+            )
         updates: dict[str, object] = {}
         if request.name is not None:
             updates["name"] = request.name
@@ -96,4 +100,6 @@ class IngredientController:
     def delete_ingredient(self, ingredient_id: str) -> None:
         """Delete ingredient."""
         if not self.ingredientService.delete_ingredient(ingredient_id):
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Ingredient not found"
+            )

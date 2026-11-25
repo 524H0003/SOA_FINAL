@@ -51,7 +51,9 @@ class InventoryController:
     ) -> list[InventoryResponse]:
         """List all inventories."""
         if warehouse_id:
-            inventories = self.inventoryService.list_inventories_by_warehouse(warehouse_id, skip, limit)
+            inventories = self.inventoryService.list_inventories_by_warehouse(
+                warehouse_id, skip, limit
+            )
         else:
             inventories = self.inventoryService.list_inventories(skip, limit)
         return [InventoryResponse.model_validate(inv) for inv in inventories]
