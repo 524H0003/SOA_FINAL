@@ -67,8 +67,25 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
   - Trong block `if __name__ == "__main__":` (ví dụ: script seed data, CLI helper).
   - Trong block `if TYPE_CHECKING:` cho forward reference type hints.
 - Cấm sử dụng `from __future__ import annotations`.
-- Cấm sử dụng string annotation (`"TypeName"`) cho forward reference. Bắt buộc dùng `TYPE_CHECKING` block để import type hint.
-- Ruff rule `I001` (import-outside-toplevel) được bật để bắt buộc tuân thủ; ngoại lệ `init_db()` được cho phép qua `# noqa: I001`.
+- **Type Annotations and Forward References**:
+  - Không sử dụng string annotation (`"TypeName"`) không cần thiết.
+  - Sử dụng block `TYPE_CHECKING` cho các import chỉ cần thiết cho static type checking.
+  - **SQLAlchemy ORM relationships được ngoại lệ khỏi cấm string annotation** khi cần forward reference để resolve model tại runtime.
+  - Ví dụ:
+    ```python
+    from typing import TYPE_CHECKING
+
+    if TYPE_CHECKING:
+        from app.models.inventory import Inventory
+
+    class Warehouse(Base):
+        inventory: Mapped[list["Inventory"]] = relationship(
+            back_populates="warehouse"
+        )
+    ```
+  - Giới hạn string annotation chỉ trong khai báo relationship của SQLAlchemy ORM khi cần thiết.
+  - Không dùng string annotation trong signature hàm/phương thức thông thường trừ khi có lý do chính đáng.
+- Ruff rule `PLC0415` (import-outside-top-level) được bật để bắt buộc tuân thủ; ngoại lệ `init_db()` được cho phép qua `# noqa: PLC0415`.
 
 ---
 
