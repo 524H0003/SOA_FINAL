@@ -1,0 +1,629 @@
+/** Role identifier for system users and quick-demo switcher. */
+export type UserRole =
+  | "CUSTOMER"
+  | "CASHIER"
+  | "KITCHEN"
+  | "MANAGER"
+  | "MARKETING"
+  | "ADMIN";
+
+/** Kitchen preparation station mapped from dish category. */
+export type KitchenStation = "HOT_POT" | "COLD_PREP" | "BAR";
+
+/** Physical table status in a branch floor map. */
+export type TableStatus = "AVAILABLE" | "OCCUPIED" | "RESERVED" | "OUT_OF_SERVICE";
+
+/** Order lifecycle status matching kitchen progression. */
+export type OrderStatus =
+  | "PENDING_KITCHEN"
+  | "PREPARING"
+  | "SERVED"
+  | "COMPLETED"
+  | "CANCELLED";
+
+/** Payment status of a placed order. */
+export type PaymentStatus = "UNPAID" | "PAID_ONLINE" | "PAID_CASH";
+
+/** Active account status. */
+export type AccountStatus = "ACTIVE" | "LOCKED";
+
+/** UI theme mode supported by Tailwind CSS variables. */
+export type ThemeMode = "light" | "dark";
+
+/** Permission bitmask definitions aligned with backend RBAC specification. */
+export interface PermissionBits {
+  /** Bit 1: Read user profiles. */
+  readonly USER_READ: number;
+  /** Bit 2: Create, update, lock user accounts and assign permissions. */
+  readonly USER_WRITE: number;
+  /** Bit 4: Manage branches, categories, dishes, and availability. */
+  readonly MENU_MANAGE: number;
+  /** Bit 8: Create customer or cashier orders. */
+  readonly ORDER_CREATE: number;
+  /** Bit 16: Process orders in kitchen and manage table sessions. */
+  readonly ORDER_PROCESS: number;
+  /** Bit 32: Manage warehouses, ingredients, BOM, and stocktake. */
+  readonly INVENTORY_MAN: number;
+  /** Bit 64: Collect payments and confirm cash receipts. */
+  readonly PAYMENT_MAN: number;
+  /** Bit 128: Manage marketing campaigns and vouchers. */
+  readonly PROMO_MANAGE: number;
+}
+
+/** Canonical 8-bit RBAC permission bit flags. */
+export const PERMISSIONS: PermissionBits = {
+  USER_READ: 1,
+  USER_WRITE: 2,
+  MENU_MANAGE: 4,
+  ORDER_CREATE: 8,
+  ORDER_PROCESS: 16,
+  INVENTORY_MAN: 32,
+  PAYMENT_MAN: 64,
+  PROMO_MANAGE: 128,
+};
+
+/** Definition of one permission bit for UI rendering in RBAC sheet. */
+export interface PermissionMeta {
+  /** Numeric bit value (power of 2). */
+  readonly bit: number;
+  /** Machine code matching README documentation. */
+  readonly code: string;
+  /** Human-readable Vietnamese label. */
+  readonly label: string;
+  /** Short Vietnamese description of allowed operations. */
+  readonly description: string;
+}
+
+/** Restaurant branch entity. */
+export interface Branch {
+  /** Unique branch code or identifier. */
+  readonly id: string;
+  /** Display name of the branch. */
+  readonly name: string;
+  /** Street address of the branch. */
+  readonly address: string;
+  /** Contact phone number. */
+  readonly phone: string;
+  /** Whether the branch is open for operations. */
+  readonly isActive: boolean;
+}
+
+/** Active dining session tied to an occupied table. */
+export interface TableSession {
+  /** Unique session identifier. */
+  readonly id: string;
+  /** Opaque session token encoded in table QR URL to prevent IDOR tampering. */
+  readonly qrToken: string;
+  /** Reference to branch id. */
+  readonly branchId: string;
+  /** Reference to dining table id. */
+  readonly tableId: string;
+  /** ISO timestamp when session started. */
+  readonly openedAt: string;
+  /** Number of placed rounds during this session. */
+  readonly roundCount: number;
+}
+
+/** Dining table entity on the restaurant floor. */
+export interface DiningTable {
+  /** Unique table identifier. */
+  readonly id: string;
+  /** Branch identifier owning this table. */
+  readonly branchId: string;
+  /** Display code such as B01, B02. */
+  readonly tableNumber: string;
+  /** Seating area name such as Tầng 1, Tầng 2, VIP. */
+  readonly areaName: string;
+  /** Maximum guest seating capacity. */
+  readonly capacity: number;
+  /** Current occupancy state. */
+  readonly status: TableStatus;
+  /** Currently active session id if occupied, otherwise null. */
+  readonly activeSessionId: string | null;
+}
+
+/** Dish customization modifier option matching ERD item_modifiers. */
+export interface ItemModifier {
+  /** Unique modifier identifier. */
+  readonly id: string;
+  /** Display name such as Ít cay, Đĩa lớn. */
+  readonly name: string;
+  /** Multiplier applied to base ingredient BOM quantity. */
+  readonly quantityFactor: number;
+  /** Extra price added or subtracted in VND. */
+  readonly additionalPrice: number;
+}
+
+/** Bill of materials line linking a dish to an inventory ingredient. */
+export interface BomItem {
+  /** Logical reference id to inventory ingredient. */
+  readonly ingredientId: string;
+  /** Snapshot name of the ingredient for quick kitchen display. */
+  readonly ingredientName: string;
+  /** Base quantity consumed per single dish serving. */
+  readonly baseQuantity: number;
+  /** Measurement unit such as kg, lít, gói. */
+  readonly unit: string;
+}
+
+/** Hotpot À la carte menu item. */
+export interface MenuItem {
+  /** Unique menu item identifier. */
+  readonly id: string;
+  /** Menu category name. */
+  readonly category: string;
+  /** Target kitchen preparation station. */
+  readonly station: KitchenStation;
+  /** Display name of the dish. */
+  readonly name: string;
+  /** Short appetizing Vietnamese description. */
+  readonly description: string;
+  /** Base unit price in VND. */
+  readonly price: number;
+  /** Whether the dish is currently available for ordering. */
+  readonly isAvailable: boolean;
+  /** Available modifier choices for this dish. */
+  readonly modifiers: readonly ItemModifier[];
+  /** Ingredient recipe (BOM) consumed when ordered. */
+  readonly bom: readonly BomItem[];
+  /** Optional food photography image URL. */
+  readonly imageUrl?: string;
+  /** Optional merchandising promotional badge. */
+  readonly badge?: "HOT" | "NEW" | "BEST_SELLER";
+  /** Optional standardized preparation & plating SOP steps configured by Admin. */
+  readonly recipeSteps?: readonly string[];
+}
+
+/** Warehouse location entity. */
+export interface Warehouse {
+  /** Unique warehouse identifier. */
+  readonly id: string;
+  /** Branch identifier owning this warehouse. */
+  readonly branchId: string;
+  /** Display name of warehouse. */
+  readonly name: string;
+  /** Storage type description such as Kho lạnh, Kho khô. */
+  readonly storageType: string;
+}
+
+/** Inventory ingredient tracking physical, held, consumed, and available stock. */
+export interface Ingredient {
+  /** Unique ingredient identifier. */
+  readonly id: string;
+  /** Warehouse identifier storing this ingredient. */
+  readonly warehouseId: string;
+  /** Ingredient display name. */
+  readonly name: string;
+  /** Operational food group e.g. Thịt & Viên thả lẩu, Hải sản tươi sống. */
+  readonly category?: string;
+  /** Unit of measurement. */
+  readonly unit: string;
+  /** Physical quantity currently in warehouse. */
+  readonly physical: number;
+  /** Quantity temporarily reserved (hold) by active unpaid/unpicked orders. */
+  readonly hold: number;
+  /** Quantity consumed during the day waiting for end-of-day physical deduction. */
+  readonly consumedToday: number;
+  /** Low-stock warning threshold on available quantity. */
+  readonly minThreshold: number;
+  /** Primary supplier expiry date in YYYY-MM-DD format. */
+  readonly primaryExpiryDate?: string;
+  /** Standard shelf-life hours after opening package (configured by Admin). */
+  readonly openedShelfLifeHours?: number;
+}
+
+/** Cart draft item before placing an order round. */
+export interface CartItem {
+  /** Unique cart line identifier combining dish, modifier, and note. */
+  readonly lineKey: string;
+  /** Referenced menu item id. */
+  readonly menuItemId: string;
+  /** Dish display name. */
+  readonly name: string;
+  /** Target kitchen station. */
+  readonly station: KitchenStation;
+  /** Selected modifier id. */
+  readonly modifierId: string;
+  /** Selected modifier label. */
+  readonly modifierName: string;
+  /** Quantity multiplier from modifier for BOM calculation. */
+  readonly quantityFactor: number;
+  /** Unit price including modifier offset. */
+  readonly unitPrice: number;
+  /** Number of portions selected. */
+  readonly quantity: number;
+  /** Optional customer note for the kitchen. */
+  readonly note: string;
+  /** Optional dish food photography image URL. */
+  readonly imageUrl?: string;
+}
+
+/** Persisted order line inside an OrderRecord. */
+export interface OrderLine {
+  /** Referenced menu item id. */
+  readonly menuItemId: string;
+  /** Snapshot dish name. */
+  readonly name: string;
+  /** Kitchen station responsible for preparing this line. */
+  readonly station: KitchenStation;
+  /** Selected modifier label. */
+  readonly modifierName: string;
+  /** BOM multiplier for this line. */
+  readonly quantityFactor: number;
+  /** Effective unit price in VND. */
+  readonly unitPrice: number;
+  /** Ordered quantity. */
+  readonly quantity: number;
+  /** Special instruction for kitchen. */
+  readonly note: string;
+  /** Whether kitchen/bar finished preparing this individual dish line. */
+  readonly isReady?: boolean;
+}
+
+/** Order round record tied to a table session. */
+export interface OrderRecord {
+  /** Unique order code e.g. ORD-1001. */
+  readonly id: string;
+  /** Branch identifier. */
+  readonly branchId: string;
+  /** Table identifier. */
+  readonly tableId: string;
+  /** Table display number e.g. B02. */
+  readonly tableNumber: string;
+  /** Associated table session id. */
+  readonly sessionId: string;
+  /** Sequential round number within the table session. */
+  readonly roundNumber: number;
+  /** Ordered dish lines. */
+  readonly lines: readonly OrderLine[];
+  /** Subtotal before voucher discount. */
+  readonly subtotal: number;
+  /** Applied voucher code if any, otherwise null. */
+  readonly voucherCode: string | null;
+  /** Discount amount in VND. */
+  readonly discountAmount: number;
+  /** Final quoted payable total in VND. */
+  readonly finalTotal: number;
+  /** Current kitchen workflow status. */
+  readonly status: OrderStatus;
+  /** Payment status of this order round. */
+  readonly paymentStatus: PaymentStatus;
+  /** Whether kitchen has confirmed ingredient pick from inventory. */
+  readonly ingredientsPicked: boolean;
+  /** ISO timestamp when order was placed. */
+  readonly createdAt: string;
+  /** Reference receipt id when paid, otherwise null. */
+  readonly receiptId: string | null;
+}
+
+/** Promotion campaign and voucher code configuration. */
+export interface Voucher {
+  /** Uppercase voucher code e.g. LAU10. */
+  readonly code: string;
+  /** Campaign title. */
+  readonly campaignName: string;
+  /** Discount calculation mode. */
+  readonly discountType: "PERCENT" | "FIXED";
+  /** Percentage (0-100) or fixed VND value. */
+  readonly discountValue: number;
+  /** Minimum order subtotal required in VND. */
+  readonly minOrderAmount: number;
+  /** Total redemption quota. */
+  readonly usageLimit: number;
+  /** Count currently held by unpaid orders. */
+  readonly heldCount: number;
+  /** Count permanently consumed by paid orders. */
+  readonly consumedCount: number;
+  /** Count released back due to cancelled unpaid orders. */
+  readonly releasedCount: number;
+  /** Optional start date in YYYY-MM-DD format. */
+  readonly validFrom?: string;
+  /** Expiration date in YYYY-MM-DD format. */
+  readonly validUntil: string;
+  /** Optional maximum VND cap when discountType is PERCENT. */
+  readonly maxDiscountAmount?: number | null;
+  /** Optional branch id scope; null or omitted applies chain-wide. */
+  readonly branchId?: string | null;
+  /** True when shown in public quick-pick lists; false for private codes. */
+  readonly isPublic?: boolean;
+  /** Whether voucher is active. */
+  readonly isActive: boolean;
+}
+
+/** System user account with 8-bit RBAC permission mask. */
+export interface UserAccount {
+  /** Unique user identifier. */
+  readonly id: string;
+  /** Login email address. */
+  readonly email: string;
+  /** Phone number. */
+  readonly phone: string;
+  /** Full display name. */
+  readonly fullName: string;
+  /** Assigned business role. */
+  readonly role: UserRole;
+  /** Combined 8-bit permission mask. */
+  readonly bitmask: number;
+  /** Account active or locked state. */
+  readonly status: AccountStatus;
+}
+
+/** Table service call raised from QR customer screen. */
+export interface ServiceCall {
+  /** Unique service request id. */
+  readonly id: string;
+  /** Branch identifier. */
+  readonly branchId: string;
+  /** Table number calling for service. */
+  readonly tableNumber: string;
+  /** Request label such as Châm nước lẩu, Thêm chén đũa. */
+  readonly requestType: string;
+  /** ISO creation timestamp. */
+  readonly createdAt: string;
+  /** Whether staff has acknowledged this call. */
+  readonly resolved: boolean;
+}
+
+/** Live operational feed item across services. */
+export interface ActivityEvent {
+  /** Unique event id. */
+  readonly id: string;
+  /** Source domain label e.g. Khách hàng, Bếp, Thu ngân, Kho. */
+  readonly source: string;
+  /** Human-readable Vietnamese event message. */
+  readonly message: string;
+  /** ISO event timestamp. */
+  readonly createdAt: string;
+}
+
+/** Signed food & beverage supplier entity for procurement and stock intake. */
+export interface Supplier {
+  /** Unique supplier identifier. */
+  readonly id: string;
+  /** Registered supplier company name. */
+  readonly name: string;
+  /** Contact phone number for ordering. */
+  readonly phone: string;
+  /** Supplied product group such as Thịt bò, Hải sản, Rau củ. */
+  readonly category: string;
+  /** Signed framework contract reference code. */
+  readonly contractCode: string;
+  /** Whether supplier contract is active. */
+  readonly isActive: boolean;
+}
+
+/** Procurement lifecycle state for a purchase order. */
+export type PurchaseOrderStatus = "PENDING" | "RECEIVED" | "CANCELLED";
+
+/** Individual ingredient line inside a supplier purchase order. */
+export interface PurchaseOrderLine {
+  /** Referenced ingredient identifier. */
+  readonly ingredientId: string;
+  /** Snapshot ingredient display name. */
+  readonly ingredientName: string;
+  /** Measurement unit such as kg, lít. */
+  readonly unit: string;
+  /** Ordered quantity requested from supplier. */
+  readonly orderedQty: number;
+  /** Actual hand-counted quantity received at warehouse dock. */
+  readonly receivedQty: number;
+  /** Negotiated unit cost in VND. */
+  readonly unitCost: number;
+}
+
+/** Supplier purchase order tracking ordering, hand-counting, and stock posting. */
+export interface PurchaseOrder {
+  /** Human-friendly purchase order code e.g. PO-2026-001. */
+  readonly id: string;
+  /** Receiving branch identifier. */
+  readonly branchId: string;
+  /** Supplier identifier. */
+  readonly supplierId: string;
+  /** Snapshot supplier company name. */
+  readonly supplierName: string;
+  /** Order date in YYYY-MM-DD format. */
+  readonly orderDate: string;
+  /** Expected delivery date in YYYY-MM-DD format. */
+  readonly expectedDate: string;
+  /** ISO timestamp when goods receipt was posted to stock, or null. */
+  readonly receivedAt: string | null;
+  /** Current procurement status. */
+  readonly status: PurchaseOrderStatus;
+  /** Optional procurement or delivery note. */
+  readonly note: string;
+  /** Ordered ingredient lines. */
+  readonly lines: readonly PurchaseOrderLine[];
+}
+
+/** Persisted end-of-day stocktake audit report saved on shift closure. */
+export interface StocktakeRecord {
+  /** Unique audit report identifier. */
+  readonly id: string;
+  /** Branch identifier where stocktake was finalized. */
+  readonly branchId: string;
+  /** ISO timestamp when stocktake was finalized. */
+  readonly closedAt: string;
+  /** Full name of manager who posted end-of-day stocktake. */
+  readonly closedBy: string;
+  /** Total number of audited branch ingredients. */
+  readonly totalItems: number;
+  /** Number of ingredients with actual vs expected variance. */
+  readonly discrepancyCount: number;
+  /** Concise Vietnamese summary of key variances or exact match. */
+  readonly summary: string;
+}
+
+/** Type of kitchen shelf-life label: opened raw package or prep batch. */
+export type ShelfLifeLabelType = "RAW_OPENED" | "PREP_BATCH";
+
+/** Lifecycle status of an active, reported, or disposed shelf-life label. */
+export type ShelfLifeLabelStatus =
+  | "ACTIVE"
+  | "PENDING_DISPOSAL"
+  | "DISPOSED";
+
+/** Standardized semi-finished prep batch template governed by Admin/HTTT. */
+export interface PrepTemplate {
+  /** Unique prep template identifier. */
+  readonly id: string;
+  /** Semi-finished prep item name e.g. Nước lẩu Thái pha sẵn 10L. */
+  readonly name: string;
+  /** Primary source ingredient id limiting max shelf-life. */
+  readonly sourceIngredientId: string;
+  /** Source ingredient display name. */
+  readonly sourceIngredientName: string;
+  /** Standard unit for batch output e.g. Lít, Khay, Phần. */
+  readonly unit: string;
+  /** Standard shelf-life hours after preparation (configured by Admin). */
+  readonly prepShelfLifeHours: number;
+}
+
+/** Tracked shelf-life label for opened raw ingredients or prep batches. */
+export interface ShelfLifeLabel {
+  /** Unique batch/label identifier. */
+  readonly id: string;
+  /** Branch identifier owning this shelf-life label. */
+  readonly branchId: string;
+  /** Label category distinguishing opened raw goods vs prep batches. */
+  readonly labelType: ShelfLifeLabelType;
+  /** Referenced raw ingredient id. */
+  readonly ingredientId: string;
+  /** Referenced prep template id when labelType is PREP_BATCH. */
+  readonly prepTemplateId?: string;
+  /** Display name of the opened ingredient or prep batch. */
+  readonly itemName: string;
+  /** Human-readable quantity note e.g. 1 gói, 2 khay. */
+  readonly batchQtyLabel: string;
+  /** Numeric stock quantity to deduct when manager approves disposal. */
+  readonly deductStockQty: number;
+  /** Unit of measurement for stock deduction. */
+  readonly unit: string;
+  /** ISO timestamp when package was opened or prep batch was made. */
+  readonly startedAt: string;
+  /** Effective expiry ISO timestamp = min(primary expiry, secondary expiry). */
+  readonly effectiveExpiryAt: string;
+  /** Current lifecycle status (Kitchen reports, Manager disposes). */
+  readonly status: ShelfLifeLabelStatus;
+  /** Staff full name who opened package or created prep batch. */
+  readonly createdBy: string;
+  /** Optional disposal reason reported by kitchen. */
+  readonly disposalNote?: string;
+  /** ISO timestamp when kitchen reported item for disposal. */
+  readonly reportedAt?: string;
+  /** Manager full name who approved stock deduction. */
+  readonly disposedBy?: string;
+  /** ISO timestamp when manager finalized disposal. */
+  readonly disposedAt?: string;
+}
+
+/** Physical stock waste / spoilage disposal record audited by Management & HTTT. */
+export interface WasteDisposalRecord {
+  /** Unique waste disposal slip identifier. */
+  readonly id: string;
+  /** Branch identifier where disposal occurred. */
+  readonly branchId: string;
+  /** Disposed ingredient identifier. */
+  readonly ingredientId: string;
+  /** Ingredient display name. */
+  readonly ingredientName: string;
+  /** Disposed quantity deducted from warehouse physical stock. */
+  readonly quantity: number;
+  /** Ingredient measurement unit e.g. kg, pak. */
+  readonly unit: string;
+  /** Categorized disposal reason e.g. Làm rớt / Đổ vỡ. */
+  readonly reasonCategory: string;
+  /** Detailed explanation for HTTT / Admin inspection. */
+  readonly reasonDetail: string;
+  /** Full name of the manager confirming physical disposal. */
+  readonly createdBy: string;
+  /** ISO timestamp when disposal slip was recorded. */
+  readonly createdAt: string;
+}
+
+/** Thermal sticker layout & content configuration governed by Admin/HTTT. */
+export interface LabelTemplateConfig {
+  /** Header text printed at top of each thermal label. */
+  readonly headerTitle: string;
+  /** Whether to show NVL KHUI / BTP SƠ CHẾ type badge. */
+  readonly showTypeBadge: boolean;
+  /** Whether to show opening / preparation timestamp. */
+  readonly showStartedAt: boolean;
+  /** Whether to show printed staff name. */
+  readonly showCreatedBy: boolean;
+  /** Optional storage or FIFO handling note printed at bottom. */
+  readonly storageNote: string;
+}
+
+/** Customer dining review submitted from table checkout/completion. */
+export interface CustomerReview {
+  /** Unique review identifier. */
+  readonly id: string;
+  /** Branch identifier where dining occurred. */
+  readonly branchId: string;
+  /** Table number e.g. B01. */
+  readonly tableNumber: string;
+  /** Star rating from 1 to 5. */
+  readonly rating: number;
+  /** Topic summary tag e.g. Món ăn, Phục vụ, Không gian. */
+  readonly topic: string;
+  /** Customer comment text. */
+  readonly comment: string;
+  /** ISO timestamp when review was submitted. */
+  readonly createdAt: string;
+}
+
+/** Entire synchronized state persisted in browser storage. */
+export interface RestaurantState {
+  /** Restaurant branches. */
+  readonly branches: readonly Branch[];
+  /** Currently selected active branch id. */
+  readonly activeBranchId: string;
+  /** Dining tables across branches. */
+  readonly tables: readonly DiningTable[];
+  /** Active and closed table sessions. */
+  readonly sessions: readonly TableSession[];
+  /** Hotpot menu catalog. */
+  readonly menuItems: readonly MenuItem[];
+  /** Warehouses across branches. */
+  readonly warehouses: readonly Warehouse[];
+  /** Inventory ingredients. */
+  readonly ingredients: readonly Ingredient[];
+  /** Standardized prep batch templates governed by Admin. */
+  readonly prepTemplates: readonly PrepTemplate[];
+  /** Active, reported, and disposed shelf-life labels across branches. */
+  readonly shelfLifeLabels: readonly ShelfLifeLabel[];
+  /** Thermal label layout & content settings configured by Admin/HTTT. */
+  readonly labelTemplateConfig?: LabelTemplateConfig;
+  /** Signed procurement suppliers. */
+  readonly suppliers: readonly Supplier[];
+  /** Purchase orders & goods receipts across branches. */
+  readonly purchaseOrders: readonly PurchaseOrder[];
+  /** Stocktake audit report history. */
+  readonly stocktakeHistory: readonly StocktakeRecord[];
+  /** Physical waste & spoilage disposal history across branches. */
+  readonly wasteRecords?: readonly WasteDisposalRecord[];
+  /** All placed order rounds. */
+  readonly orders: readonly OrderRecord[];
+  /** Marketing vouchers. */
+  readonly vouchers: readonly Voucher[];
+  /** User accounts. */
+  readonly users: readonly UserAccount[];
+  /** Customer table service calls. */
+  readonly serviceCalls: readonly ServiceCall[];
+  /** Customer dining ratings and feedback reviews. */
+  readonly reviews: readonly CustomerReview[];
+  /** Live activity feed logs. */
+  readonly activities: readonly ActivityEvent[];
+  /** Incrementing counter for deterministic human-friendly order codes. */
+  readonly orderSequence: number;
+}
+
+/** Standardized result wrapper returned by service mutations. */
+export interface OperationResult<T> {
+  /** True when operation succeeded. */
+  readonly ok: boolean;
+  /** Concise Vietnamese feedback message. */
+  readonly message: string;
+  /** Optional returned payload on success. */
+  readonly data?: T;
+}
