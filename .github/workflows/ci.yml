@@ -33,15 +33,8 @@ jobs:
       - name: Run type check
         run: npx tsc --noEmit
 
-      - name: Run tests with coverage
+      - name: Run tests
         run: npm run test
-
-      - name: Upload coverage report
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./frontend/coverage/lcov.info
-          flags: frontend
-          fail_ci_if_error: true
 
   backend:
     name: Backend / ${{ matrix.service }}

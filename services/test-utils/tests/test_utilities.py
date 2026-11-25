@@ -1,7 +1,8 @@
 """Regression tests for generic database and client lifecycle helpers."""
 
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import NoReturn
 
 import pytest
 from fastapi import Depends, FastAPI
@@ -12,10 +13,9 @@ from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
 
 
-def unavailable_db() -> Iterator[Session]:
+def unavailable_db() -> NoReturn:
     """Fail if a request escapes the test database override."""
     raise AssertionError("The real database dependency must not run")
-    yield  # pragma: no cover
 
 
 # Module-level dependency to avoid B008 warning
@@ -99,11 +99,13 @@ def test_client_lifespan_and_override_cleanup(fail_inside_client: bool) -> None:
 
 def test_overrides_restored_when_startup_fails() -> None:
     """Test that overrides are restored when startup fails."""
+    fail_startup: bool = True
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        raise RuntimeError("startup failure")
-        yield  # pragma: no cover
+        if fail_startup:
+            raise RuntimeError("startup failure")
+        yield
 
     app = FastAPI(lifespan=lifespan)
     with MemoryDatabase(MetaData()).lifespan() as memory:

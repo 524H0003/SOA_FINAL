@@ -195,6 +195,13 @@ source .venvs/user-auth-service/bin/activate
 pip install -e services/shared -e services/test-utils -e 'services/user-auth-service[dev]'
 ```
 
+Không chạy `pip install -e services` hoặc `pip install -e .` từ thư mục
+`services/`: `services/pyproject.toml` chỉ chứa cấu hình chất lượng, không có
+metadata/build backend, và setuptools sẽ báo lỗi
+`Multiple top-level packages discovered in a flat-layout: ['shared', 'frontend']`.
+Chỉ cài từng manifest có metadata (`services/shared`, `services/test-utils` và
+manifest của service được chọn) như lệnh trên.
+
 Thay `user-auth-service` bằng service cần làm việc; không cài nhiều package
 `app` vào cùng môi trường. Cài đồng thời các package local để pip giải quyết
 `soa-shared` và `soa-test-utils` từ repository thay vì tìm trên package index.

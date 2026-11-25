@@ -6,13 +6,15 @@ from app.models.user import User
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+pytestmark = pytest.mark.unit
+
 
 def test_create_user_seed_data(db_session: Session) -> None:
     """Test that create_user helper function creates a user in the database."""
     # Create a user using the helper function
     create_user(
         email="test@example.com",
-        password="shortpass",
+        password="shortpass",  # noqa: S106 - test fixture credential
         name="Test User",
         phone="0901234567",
     )
@@ -31,7 +33,7 @@ def test_create_user_with_random_data(db_session: Session) -> None:
     # Create a user with only required fields
     create_user(
         email="random@example.com",
-        password="shortpass",
+        password="shortpass",  # noqa: S106 - test fixture credential
     )
 
     # Verify the user was created with generated data
@@ -50,13 +52,13 @@ def test_create_user_duplicate_email(db_session: Session) -> None:
     # Create first user
     create_user(
         email="duplicate@example.com",
-        password="password123",
+        password="password123",  # noqa: S106 - test fixture credential
     )
 
     # Try to create second user with same email
     with pytest.raises(IntegrityError):
         create_user(
             email="duplicate@example.com",
-            password="password456",
+            password="password456",  # noqa: S106 - test fixture credential
         )
     assert db_session.query(User).count() == 1

@@ -32,8 +32,8 @@ markers = [
 filterwarnings = ["error"]
 
 [tool.coverage.run]
-# Run from one service directory, never combine the six app namespaces.
-source = ["app"]
+# Each gate selects its own source with --cov (app for a service, test_utils for
+# shared tooling); never combine the six app namespaces.
 branch = true
 
 [tool.coverage.report]

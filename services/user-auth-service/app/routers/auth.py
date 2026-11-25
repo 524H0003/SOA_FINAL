@@ -4,15 +4,13 @@ from datetime import timedelta
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.schemas.users import (
-    CreateUserRequest,
-    ErrorResponse,
-    LoginRequest,
-    UpdateUserRequest,
-    UserResponse,
-)
-from app.services.SecurityService import SecurityService
-from app.services.UserService import get_user_service
+from app.schemas.common.error_response import ErrorResponse
+from app.schemas.user.create_user_request import CreateUserRequest
+from app.schemas.user.update_user_request import UpdateUserRequest
+from app.schemas.user.user_response import UserResponse
+from app.schemas.user.users import LoginRequest
+from app.services.security.SecurityService import SecurityService
+from app.services.user.UserService import get_user_service
 from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi_controllers import get, post, put, router
 from sqlalchemy.orm import Session

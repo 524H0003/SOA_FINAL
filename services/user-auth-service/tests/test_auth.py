@@ -1,16 +1,18 @@
 """Authentication integration tests against an isolated memory database."""
 
-from typing import cast
 from uuid import UUID
 
 import pytest
 from app.models.user import User
-from app.services.SecurityService import SecurityService
+from app.services.security.SecurityService import SecurityService
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+pytestmark = pytest.mark.integration
+
 
 def test_register_user_success(client: TestClient, db_session: Session) -> None:
+    """Verify test register user success behavior."""
     payload = {
         "email": "newuser@restaurant.com",
         "password": "securepassword123",
@@ -29,7 +31,7 @@ def test_register_user_success(client: TestClient, db_session: Session) -> None:
     assert user.created_at is not None
     assert user.updated_at is not None
     assert user.password_hash != payload["password"]
-    assert SecurityService.verify_password(payload["password"], cast(str, user.password_hash))
+    assert SecurityService.verify_password(payload["password"], str(user.password_hash))
 
 
 @pytest.mark.parametrize(
@@ -46,6 +48,7 @@ def test_register_duplicate(
     phone: str,
     detail: str,
 ) -> None:
+    """Verify test register duplicate behavior."""
     response = client.post(
         "/api/v1/auth/register",
         json={
@@ -56,12 +59,13 @@ def test_register_duplicate(
         },
     )
     assert response.status_code == 400
-    # Error envelope format: {"error": "...", "message": "...", "details": [...], "request_id": "..."}
+    # Error envelope format includes error, message, details and request_id fields.
     assert response.json()["message"] == detail
 
 
 @pytest.mark.parametrize("identifier", ["email", "phone"])
 def test_login_success(client: TestClient, registered_user: User, identifier: str) -> None:
+    """Verify test login success behavior."""
     value = registered_user.email if identifier == "email" else registered_user.phone
     response = client.post(
         "/api/v1/auth/login",
@@ -75,7 +79,9 @@ def test_login_success(client: TestClient, registered_user: User, identifier: st
     token = response.cookies.get("access_token")
     assert token is not None
     assert "httponly" in response.headers["set-cookie"].lower()
-    assert SecurityService.decode_access_token(token)["sub"] == registered_user.id
+    payload = SecurityService.decode_access_token(token)
+    assert payload is not None
+    assert payload["sub"] == registered_user.id
     me = client.get("/api/v1/auth/me")
     assert me.status_code == 200
     assert me.json()["email"] == registered_user.email
@@ -94,6 +100,7 @@ def test_login_rejects_invalid_credentials(
     email: str,
     password: str,
 ) -> None:
+    """Verify test login rejects invalid credentials behavior."""
     response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert response.status_code == 401
     assert "access_token" not in client.cookies
@@ -103,6 +110,7 @@ def test_login_rejects_invalid_credentials(
 
 def test_refresh_token_rotation(client: TestClient, registered_user: User) -> None:
     # Login first
+    """Verify test refresh token rotation behavior."""
     response = client.post(
         "/api/v1/auth/login",
         json={
@@ -130,6 +138,7 @@ def test_refresh_token_rotation(client: TestClient, registered_user: User) -> No
 
 def test_refresh_reuse_detection_revokes_all(client: TestClient, registered_user: User) -> None:
     # Login
+    """Verify test refresh reuse detection revokes all behavior."""
     response = client.post(
         "/api/v1/auth/login",
         json={
@@ -160,6 +169,7 @@ def test_refresh_reuse_detection_revokes_all(client: TestClient, registered_user
 
 
 def test_logout_revokes_session(client: TestClient, registered_user: User) -> None:
+    """Verify test logout revokes session behavior."""
     response = client.post(
         "/api/v1/auth/login",
         json={
@@ -182,12 +192,14 @@ def test_logout_revokes_session(client: TestClient, registered_user: User) -> No
 
 
 def test_get_me_forbidden_without_cookie(client: TestClient) -> None:
+    """Verify test get me forbidden without cookie behavior."""
     response = client.get("/api/v1/auth/me")
     assert response.status_code == 401
     assert response.json()["message"] == "Authentication required"
 
 
 def test_update_me(client: TestClient, registered_user: User) -> None:
+    """Verify test update me behavior."""
     response = client.post(
         "/api/v1/auth/login",
         json={

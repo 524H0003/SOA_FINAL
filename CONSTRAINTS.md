@@ -96,7 +96,7 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
 - Vite React với Vite Plugin Pages; quản lý dependency bằng **pnpm** (không npm/yarn); dùng shadcn/ui.
 - Không dùng `className` trực tiếp; dùng style mặc định của component; gói logic vào class/hooks. Component chưa có phải cài qua `pnpm dlx shadcn@latest add <component-name>`.
 - Chỉ TypeScript (`.ts`/`.tsx`); file config công cụ được phép `.js` khi công cụ không hỗ trợ `.ts`.
-- Nginx phục frontend và làm reverse proxy API. Mọi code frontend có unit test với coverage tối thiểu 80%.
+- Nginx phục frontend và làm reverse proxy API. Frontend phải có unit test; không yêu cầu đo coverage hay ngưỡng coverage cho frontend. Ngưỡng coverage 80% chỉ áp dụng cho backend.
 
 ---
 

@@ -1,8 +1,9 @@
 """Admin router integration tests."""
 
+import pytest
 from app.models.user import User
 from app.models.user_role import UserRole
-from app.services.SecurityService import SecurityService
+from app.services.security.SecurityService import SecurityService
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -26,6 +27,9 @@ def create_admin_token(user: User, db: Session) -> str:
         session_id="test-session",
     )
     return SecurityService.create_access_token(payload)
+
+
+pytestmark = pytest.mark.integration
 
 
 def test_admin_list_users(client: TestClient, registered_user: User, db_session: Session) -> None:

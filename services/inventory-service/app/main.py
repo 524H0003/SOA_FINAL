@@ -53,4 +53,9 @@ async def health_check() -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)
+    uvicorn.run(
+        app,
+        host="0.0.0.0",  # noqa: S104 - required for container port mapping
+        port=80,
+        reload=False,
+    )

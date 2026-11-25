@@ -1,11 +1,11 @@
-"""User model definition according to Database ERD."""
+"""User module."""
 
 from __future__ import annotations
 
-import enum
 from typing import TYPE_CHECKING
 
 from app.core.database import Base
+from app.models.user_status import UserStatus
 from sqlalchemy import Date, ForeignKey, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -16,14 +16,6 @@ if TYPE_CHECKING:
     from app.models.address import Address
     from app.models.session import UserSession
     from app.models.user_role import UserRole
-
-
-class UserStatus(enum.StrEnum):
-    """User account status."""
-
-    ACTIVE = "active"
-    INACTIVE = "inactive"
-    SUSPENDED = "suspended"
 
 
 class User(Base, BaseEntity):

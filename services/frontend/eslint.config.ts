@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 const eslintConfig = defineConfig([
   globalIgnores([
     "dist/**",
-    "src/components/ui",
+    "components/ui",
     "coverage/**",
     ".devcontainer/**",
     "eslint.config.ts",

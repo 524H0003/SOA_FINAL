@@ -5,8 +5,8 @@ from contextlib import closing
 from datetime import date
 
 from app.core.database import get_db
-from app.schemas.users import CreateUserRequest
-from app.services.UserService import get_user_service
+from app.schemas.user.create_user_request import CreateUserRequest
+from app.services.user.UserService import get_user_service
 from mimesis import Address, Person
 
 # Initialize mimesis providers
@@ -42,7 +42,8 @@ def create_user(
         )
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Parse command-line arguments and create one seeded user."""
     parser = argparse.ArgumentParser(description="Create seed data for User & Auth Service")
     parser.add_argument("--email", required=True, help="Email")
     parser.add_argument("--password", required=True, help="Password")
@@ -61,3 +62,7 @@ if __name__ == "__main__":
         date_of_birth=args.date_of_birth,
         address=args.address,
     )
+
+
+if __name__ == "__main__":
+    main()

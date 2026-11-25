@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./user_auth.db"
 
     # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here_must_be_at_least_32_bytes_long_for_hs256"
+    # Development-only default; production deployments must override via environment.
+    SECRET_KEY: str = "your_jwt_secret_key_here_must_be_at_least_32_bytes_long_for_hs256"  # noqa: S105
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15  # Short-lived access token
     REFRESH_TOKEN_EXPIRE_DAYS: int = 60  # Long-lived refresh token

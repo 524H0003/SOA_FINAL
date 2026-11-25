@@ -4,19 +4,17 @@ from typing import Annotated
 
 from app.core.database import get_db
 from app.models.session import UserSession
-from app.schemas.users import (
-    AssignRoleRequest,
-    ErrorResponse,
-    RoleCreateRequest,
-    RoleResponse,
-    SessionResponse,
-    UpdateRoleRequest,
-    UpdateUserStatusRequest,
-    UserListResponse,
-    UserResponse,
-)
-from app.services.SecurityService import SecurityService
-from app.services.UserService import get_user_service
+from app.schemas.auth.session_response import SessionResponse
+from app.schemas.common.error_response import ErrorResponse
+from app.schemas.role.assign_role_request import AssignRoleRequest
+from app.schemas.role.role_create_request import RoleCreateRequest
+from app.schemas.role.role_response import RoleResponse
+from app.schemas.role.update_role_request import UpdateRoleRequest
+from app.schemas.user.update_user_status_request import UpdateUserStatusRequest
+from app.schemas.user.user_list_response import UserListResponse
+from app.schemas.user.user_response import UserResponse
+from app.services.security.SecurityService import SecurityService
+from app.services.user.UserService import get_user_service
 from fastapi import Body, Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session

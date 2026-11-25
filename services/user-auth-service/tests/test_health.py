@@ -1,7 +1,10 @@
 """Health check tests for User & Auth Service."""
 
+import pytest
 from app.core.config import settings
 from fastapi.testclient import TestClient
+
+pytestmark = pytest.mark.unit
 
 
 def test_health_check(client: TestClient) -> None:
