@@ -516,6 +516,30 @@ export interface ShelfLifeLabel {
   readonly disposedAt?: string;
 }
 
+/** Physical stock waste / spoilage disposal record audited by Management & HTTT. */
+export interface WasteDisposalRecord {
+  /** Unique waste disposal slip identifier. */
+  readonly id: string;
+  /** Branch identifier where disposal occurred. */
+  readonly branchId: string;
+  /** Disposed ingredient identifier. */
+  readonly ingredientId: string;
+  /** Ingredient display name. */
+  readonly ingredientName: string;
+  /** Disposed quantity deducted from warehouse physical stock. */
+  readonly quantity: number;
+  /** Ingredient measurement unit e.g. kg, pak. */
+  readonly unit: string;
+  /** Categorized disposal reason e.g. Làm rớt / Đổ vỡ. */
+  readonly reasonCategory: string;
+  /** Detailed explanation for HTTT / Admin inspection. */
+  readonly reasonDetail: string;
+  /** Full name of the manager confirming physical disposal. */
+  readonly createdBy: string;
+  /** ISO timestamp when disposal slip was recorded. */
+  readonly createdAt: string;
+}
+
 /** Thermal sticker layout & content configuration governed by Admin/HTTT. */
 export interface LabelTemplateConfig {
   /** Header text printed at top of each thermal label. */
@@ -574,8 +598,10 @@ export interface RestaurantState {
   readonly suppliers: readonly Supplier[];
   /** Purchase orders & goods receipts across branches. */
   readonly purchaseOrders: readonly PurchaseOrder[];
-  /** End-of-day stocktake audit report history. */
+  /** Stocktake audit report history. */
   readonly stocktakeHistory: readonly StocktakeRecord[];
+  /** Physical waste & spoilage disposal history across branches. */
+  readonly wasteRecords?: readonly WasteDisposalRecord[];
   /** All placed order rounds. */
   readonly orders: readonly OrderRecord[];
   /** Marketing vouchers. */

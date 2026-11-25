@@ -4,8 +4,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+
+import { toast } from "@/src/components/layout/PillToaster";
 
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import type {
@@ -41,6 +44,10 @@ export interface RestaurantContextValue {
   readonly cart: readonly CartItem[];
   /** Current light or dark theme preference. */
   readonly theme: ThemeMode;
+  /** True while switching active branch & synchronizing branch datasets. */
+  readonly isSwitchingBranch: boolean;
+  /** Target branch name displayed during branch transition loading. */
+  readonly switchingBranchName: string;
   /** Reloads synchronized state from service storage. */
   readonly refreshState: () => void;
   /** Switches active user by role for fast 6-actor demonstration. */
@@ -104,6 +111,17 @@ export function RestaurantProvider({
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     return saved === "dark" ? "dark" : "light";
   });
+  const [isSwitchingBranch, setIsSwitchingBranch] = useState<boolean>(false);
+  const [switchingBranchName, setSwitchingBranchName] = useState<string>("");
+  const switchTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (switchTimerRef.current !== null) {
+        window.clearTimeout(switchTimerRef.current);
+      }
+    };
+  }, []);
 
   const resolvedQr = useMemo(() => {
     const clean = activeQrToken.trim();
@@ -234,14 +252,30 @@ export function RestaurantProvider({
     setCart([]);
   }, []);
 
-  const selectBranch = useCallback((branchId: string) => {
-    setState((prev) => {
-      if (prev.activeBranchId === branchId) {
-        return prev;
+  const selectBranch = useCallback(
+    (branchId: string) => {
+      if (state.activeBranchId === branchId) {
+        return;
       }
-      return restaurantService.setActiveBranch(branchId);
-    });
-  }, []);
+      const targetBranch = state.branches.find((b) => b.id === branchId);
+      if (switchTimerRef.current !== null) {
+        window.clearTimeout(switchTimerRef.current);
+      }
+      setSwitchingBranchName(targetBranch?.name ?? "chi nhánh mới");
+      setIsSwitchingBranch(true);
+      switchTimerRef.current = window.setTimeout(() => {
+        const nextState = restaurantService.setActiveBranch(branchId);
+        setState(nextState);
+        setIsSwitchingBranch(false);
+        setSwitchingBranchName("");
+        switchTimerRef.current = null;
+        if (targetBranch) {
+          toast.success(`Đã chuyển sang ${targetBranch.name}.`);
+        }
+      }, 450);
+    },
+    [state.activeBranchId, state.branches],
+  );
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -261,6 +295,8 @@ export function RestaurantProvider({
       selectedTableId,
       cart,
       theme,
+      isSwitchingBranch,
+      switchingBranchName,
       refreshState,
       switchDemoRole,
       signInUser,
@@ -282,6 +318,8 @@ export function RestaurantProvider({
       selectedTableId,
       cart,
       theme,
+      isSwitchingBranch,
+      switchingBranchName,
       refreshState,
       switchDemoRole,
       signInUser,

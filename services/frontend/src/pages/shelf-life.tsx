@@ -10,9 +10,9 @@ import { PERMISSIONS } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
- * Standalone Shelf-Life Governance & Date Tracking page on the Sidebar.
- * Managers monitor active labels; Admin/HTTT manages label template preview,
- * primary expiry dates, post-open hours, and semi-finished prep standards.
+ * Standalone Shelf-Life Governance & Thermal Label Configuration page:
+ * - Primary NCC expiry dates, post-open ingredient hours & prep standards
+ * - Thermal label layout & content designer for Admin/HTTT
  */
 function ShelfLifeManagementPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
@@ -29,9 +29,6 @@ function ShelfLifeManagementPage(): React.JSX.Element {
   const branchIngredients = state.ingredients.filter((i) =>
     branchWarehouseIds.has(i.warehouseId),
   );
-  const branchLabels = state.shelfLifeLabels.filter(
-    (l) => l.branchId === state.activeBranchId,
-  );
 
   return (
     <BackofficeLayout
@@ -43,30 +40,7 @@ function ShelfLifeManagementPage(): React.JSX.Element {
           isAdmin={isAdmin}
           branchIngredients={branchIngredients}
           prepTemplates={state.prepTemplates}
-          branchLabels={branchLabels}
           labelTemplateConfig={state.labelTemplateConfig}
-          onApproveDisposal={(labelId) => {
-            const res = restaurantService.approveLabelDisposal(
-              labelId,
-              currentUser?.fullName ?? "Quản lý Kho",
-            );
-            if (!res.ok) {
-              toast.error(res.message);
-              return;
-            }
-            refreshState();
-          }}
-          onAdminCancelLabel={(labelId) => {
-            const res = restaurantService.cancelShelfLifeLabelByAdmin(
-              labelId,
-              currentUser?.fullName ?? "Quản lý Kho",
-            );
-            if (!res.ok) {
-              toast.error(res.message);
-              return;
-            }
-            refreshState();
-          }}
           onUpdatePostOpenHours={(ingId, hrs, primaryExpiryDate) => {
             const res = restaurantService.updateIngredientShelfLifeRule(
               ingId,

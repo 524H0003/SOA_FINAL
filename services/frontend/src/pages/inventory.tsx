@@ -40,12 +40,19 @@ import {
 } from "@/src/components/inventory/InventoryBomStocktakeSection";
 import {
   InventoryCatalogDialogs,
+  InventoryIngredientCreateView,
 } from "@/src/components/inventory/InventoryCatalogDialogs";
-import { InventoryPoDialogs } from "@/src/components/inventory/InventoryPoDialogs";
+import {
+  InventoryPoCreateView,
+  InventoryPoDialogs,
+} from "@/src/components/inventory/InventoryPoDialogs";
 import {
   InventoryProcurementSection,
 } from "@/src/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
+import {
+  InventoryWasteSection,
+} from "@/src/components/inventory/InventoryWasteSection";
 import {
   type PoDraftLine,
   getTodayYmd,
@@ -66,7 +73,7 @@ function InventoryPage(): React.JSX.Element {
   const [newIngName, setNewIngName] = useState<string>("");
   const [newIngCategory, setNewIngCategory] = useState<string>("");
   const [newIngUnit, setNewIngUnit] = useState<string>("");
-  const [newIngWh, setNewIngWh] = useState<string>("");
+  const [newIngShelfLifeHours, setNewIngShelfLifeHours] = useState<string>("48");
   const [newIngQty, setNewIngQty] = useState<string>("");
   const [newIngMin, setNewIngMin] = useState<string>("");
   const [newIngPrimaryExpiry, setNewIngPrimaryExpiry] = useState<string>("");
@@ -142,6 +149,9 @@ function InventoryPage(): React.JSX.Element {
   const branchStocktakeHistory = state.stocktakeHistory.filter(
     (r) => r.branchId === state.activeBranchId,
   );
+  const branchWasteRecords = (state.wasteRecords ?? []).filter(
+    (r) => r.branchId === state.activeBranchId,
+  );
 
   const visibleIngredients = branchIngredients.filter((i) => {
     const q = query.trim().toLowerCase();
@@ -195,12 +205,12 @@ function InventoryPage(): React.JSX.Element {
     });
   }
 
-  /** Opens Create Ingredient modal with completely clean, empty fields. */
+  /** Opens Create Ingredient view with clean, default fields. */
   function openCreateIngredientModal(): void {
     setNewIngName("");
     setNewIngCategory("");
-    setNewIngWh(branchWarehouses[0]?.id ?? "");
     setNewIngUnit("");
+    setNewIngShelfLifeHours("48");
     setNewIngQty("");
     setNewIngMin("");
     setNewIngPrimaryExpiry("");
@@ -210,12 +220,11 @@ function InventoryPage(): React.JSX.Element {
 
   /** Validates and creates a new ingredient inside active branch warehouse. */
   function handleCreateIngredient(): void {
-    const resolvedWh =
-      newIngWh && branchWarehouseIds.has(newIngWh)
-        ? newIngWh
-        : (branchWarehouses[0]?.id ?? "");
+    const resolvedWh = branchWarehouses[0]?.id ?? "";
     const qtyNum = Number(newIngQty);
     const minNum = Number(newIngMin);
+    const shelfLifeNum = Number(newIngShelfLifeHours);
+    const todayYmd = getTodayYmd();
     const nextErrors = new Map<string, string>();
 
     if (newIngName.trim().length === 0) {
@@ -225,10 +234,17 @@ function InventoryPage(): React.JSX.Element {
       nextErrors.set("category", "Vui lòng chọn nhóm nguyên liệu.");
     }
     if (!resolvedWh) {
-      nextErrors.set("warehouse", "Chi nhánh chưa có kho lưu trữ.");
+      nextErrors.set("name", "Chi nhánh hiện tại chưa có kho lưu trữ.");
     }
     if (newIngUnit.trim().length === 0) {
       nextErrors.set("unit", "Vui lòng chọn đơn vị tính chuẩn.");
+    }
+    if (
+      newIngShelfLifeHours.trim().length === 0 ||
+      Number.isNaN(shelfLifeNum) ||
+      shelfLifeNum <= 0
+    ) {
+      nextErrors.set("shelfLife", "Vui lòng nhập số giờ hợp lệ (> 0).");
     }
     if (
       newIngQty.trim().length === 0 ||
@@ -244,6 +260,18 @@ function InventoryPage(): React.JSX.Element {
     ) {
       nextErrors.set("min", "Vui lòng nhập ngưỡng cảnh báo (>= 0).");
     }
+    if (
+      !Number.isNaN(qtyNum) &&
+      qtyNum > 0 &&
+      newIngPrimaryExpiry.trim().length === 0
+    ) {
+      nextErrors.set("expiry", "Vui lòng chọn HSD gốc khi có tồn đầu.");
+    } else if (
+      newIngPrimaryExpiry.trim().length > 0 &&
+      newIngPrimaryExpiry < todayYmd
+    ) {
+      nextErrors.set("expiry", "HSD gốc không được nhỏ hơn ngày hôm nay.");
+    }
     if (nextErrors.size > 0) {
       setIngErrors(nextErrors);
       return;
@@ -257,6 +285,7 @@ function InventoryPage(): React.JSX.Element {
       physical: qtyNum,
       minThreshold: minNum,
       primaryExpiryDate: newIngPrimaryExpiry || undefined,
+      openedShelfLifeHours: shelfLifeNum,
     });
     if (!res.ok) {
       setIngErrors(new Map([["name", res.message]]));
@@ -264,6 +293,7 @@ function InventoryPage(): React.JSX.Element {
     }
     setIngErrors(new Map<string, string>());
     setIngModalOpen(false);
+    toast.success(res.message);
     refreshState();
   }
 
@@ -636,6 +666,54 @@ function InventoryPage(): React.JSX.Element {
       requiredBit={PERMISSIONS.INVENTORY_MAN}
     >
       <PageContainer>
+        {poModalOpen ? (
+          <InventoryPoCreateView
+            activeBranchName={activeBranch?.name ?? ""}
+            suppliers={state.suppliers}
+            branchIngredients={branchIngredients}
+            clearFieldError={clearFieldError}
+            poSupplierId={poSupplierId}
+            setPoSupplierId={setPoSupplierId}
+            poNote={poNote}
+            setPoNote={setPoNote}
+            poOrderDate={poOrderDate}
+            setPoOrderDate={setPoOrderDate}
+            poExpectedDate={poExpectedDate}
+            setPoExpectedDate={setPoExpectedDate}
+            poDraftLines={poDraftLines}
+            onAddPoDraftRow={handleAddPoDraftRow}
+            onUpdatePoDraftLine={updatePoDraftLine}
+            onRemovePoDraftRow={handleRemovePoDraftRow}
+            draftPoTotal={draftPoTotal}
+            poErrors={poErrors}
+            setPoErrors={setPoErrors}
+            onCancel={() => setPoModalOpen(false)}
+            onSubmitPurchaseOrder={handleSubmitPurchaseOrder}
+          />
+        ) : ingModalOpen ? (
+          <InventoryIngredientCreateView
+            activeBranchName={activeBranch?.name ?? ""}
+            clearFieldError={clearFieldError}
+            newIngName={newIngName}
+            setNewIngName={setNewIngName}
+            newIngCategory={newIngCategory}
+            setNewIngCategory={setNewIngCategory}
+            newIngUnit={newIngUnit}
+            setNewIngUnit={setNewIngUnit}
+            newIngShelfLifeHours={newIngShelfLifeHours}
+            setNewIngShelfLifeHours={setNewIngShelfLifeHours}
+            newIngQty={newIngQty}
+            setNewIngQty={setNewIngQty}
+            newIngMin={newIngMin}
+            setNewIngMin={setNewIngMin}
+            newIngPrimaryExpiry={newIngPrimaryExpiry}
+            setNewIngPrimaryExpiry={setNewIngPrimaryExpiry}
+            ingErrors={ingErrors}
+            setIngErrors={setIngErrors}
+            onCancel={() => setIngModalOpen(false)}
+            onCreateIngredient={handleCreateIngredient}
+          />
+        ) : (
         <Stack gap="lg">
           {lowStockItems.length > 0 ? (
             <Alert variant="destructive">
@@ -673,11 +751,17 @@ function InventoryPage(): React.JSX.Element {
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <ScrollRow>
                 <TabsList>
-                  <TabsTrigger value="stock">Tồn kho & Cảnh báo</TabsTrigger>
+                  <TabsTrigger value="stock">
+                    Tồn kho
+                    {lowStockItems.length > 0
+                      ? ` (${lowStockItems.length})`
+                      : ""}
+                  </TabsTrigger>
                   <TabsTrigger value="procurement">
                     Nhập hàng NCC
-                    {pendingPoCount > 0 ? ` (${pendingPoCount} chờ nhập)` : ""}
+                    {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
                   </TabsTrigger>
+                  <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
                   <TabsTrigger value="stocktake">
                     Kiểm kê cuối ngày
                   </TabsTrigger>
@@ -704,6 +788,27 @@ function InventoryPage(): React.JSX.Element {
             onOpenReceivePoModal={openReceivePoModal}
             onCancelPo={handleCancelPo}
           />
+          <InventoryWasteSection
+            branchIngredients={branchIngredients}
+            wasteRecords={branchWasteRecords}
+            onRecordWaste={(payload) => {
+              const res = restaurantService.recordWasteDisposal({
+                branchId: state.activeBranchId,
+                ingredientId: payload.ingredientId,
+                quantity: payload.quantity,
+                reasonCategory: payload.reasonCategory,
+                reasonDetail: payload.reasonDetail,
+                staffName: currentUser?.fullName ?? "Quản lý Kho",
+              });
+              if (!res.ok) {
+                toast.error(res.message);
+                return false;
+              }
+              toast.success(res.message);
+              refreshState();
+              return true;
+            }}
+          />
           <InventoryBomStocktakeSection
             stocktakeGroups={stocktakeGroups}
             collapsedGroups={collapsedGroups}
@@ -719,32 +824,12 @@ function InventoryPage(): React.JSX.Element {
         </Tabs>
         </LargeTabsBox>
         </Stack>
+        )}
       </PageContainer>
 
       <InventoryCatalogDialogs
         activeBranchName={activeBranch?.name ?? ""}
-        branchWarehouses={branchWarehouses}
-        branchWarehouseIds={branchWarehouseIds}
         clearFieldError={clearFieldError}
-        ingModalOpen={ingModalOpen}
-        setIngModalOpen={setIngModalOpen}
-        newIngName={newIngName}
-        setNewIngName={setNewIngName}
-        newIngCategory={newIngCategory}
-        setNewIngCategory={setNewIngCategory}
-        newIngWh={newIngWh}
-        setNewIngWh={setNewIngWh}
-        newIngUnit={newIngUnit}
-        setNewIngUnit={setNewIngUnit}
-        newIngQty={newIngQty}
-        setNewIngQty={setNewIngQty}
-        newIngMin={newIngMin}
-        setNewIngMin={setNewIngMin}
-        newIngPrimaryExpiry={newIngPrimaryExpiry}
-        setNewIngPrimaryExpiry={setNewIngPrimaryExpiry}
-        ingErrors={ingErrors}
-        setIngErrors={setIngErrors}
-        onCreateIngredient={handleCreateIngredient}
         supModalOpen={supModalOpen}
         setSupModalOpen={setSupModalOpen}
         supName={supName}
@@ -777,28 +862,7 @@ function InventoryPage(): React.JSX.Element {
       />
 
       <InventoryPoDialogs
-        activeBranchName={activeBranch?.name ?? ""}
-        suppliers={state.suppliers}
         branchIngredients={branchIngredients}
-        clearFieldError={clearFieldError}
-        poModalOpen={poModalOpen}
-        setPoModalOpen={setPoModalOpen}
-        poSupplierId={poSupplierId}
-        setPoSupplierId={setPoSupplierId}
-        poNote={poNote}
-        setPoNote={setPoNote}
-        poOrderDate={poOrderDate}
-        setPoOrderDate={setPoOrderDate}
-        poExpectedDate={poExpectedDate}
-        setPoExpectedDate={setPoExpectedDate}
-        poDraftLines={poDraftLines}
-        onAddPoDraftRow={handleAddPoDraftRow}
-        onUpdatePoDraftLine={updatePoDraftLine}
-        onRemovePoDraftRow={handleRemovePoDraftRow}
-        draftPoTotal={draftPoTotal}
-        poErrors={poErrors}
-        setPoErrors={setPoErrors}
-        onSubmitPurchaseOrder={handleSubmitPurchaseOrder}
         receivePoTarget={receivePoTarget}
         setReceivePoTarget={setReceivePoTarget}
         receiptInputs={receiptInputs}

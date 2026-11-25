@@ -106,7 +106,10 @@ function BranchesPage(): React.JSX.Element {
             <InlineRow justify="between">
               <Stack gap="xs">
                 <CardTitle>
-                  Hệ thống Chi nhánh ({state.branches.length})
+                  Hệ thống Chi nhánh
+                  {state.branches.length > 0
+                    ? ` (${state.branches.length})`
+                    : ""}
                 </CardTitle>
                 <CardDescription>
                   {canEditCatalog

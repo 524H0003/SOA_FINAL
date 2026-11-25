@@ -95,7 +95,10 @@ export function InventoryBomStocktakeSection({
                           onClick={() => onOpenHistoryModal()}
                         >
                           <History />
-                          Lịch sử kiểm kê ({branchStocktakeHistoryCount})
+                          Lịch sử kiểm kê
+                          {branchStocktakeHistoryCount > 0
+                            ? ` (${branchStocktakeHistoryCount})`
+                            : ""}
                         </Button>
                         <Button size="lg" onClick={onFinalizeStocktake}>
                           <CheckSquare />

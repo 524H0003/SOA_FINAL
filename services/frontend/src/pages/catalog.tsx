@@ -1,9 +1,15 @@
-import { Edit3, Plus, Search, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Edit3,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -25,7 +31,6 @@ import {
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   CenteredCell,
-  CenteredFormDialog,
   DishImagePickerBox,
   DishThumbnailCell,
   FormFieldError,
@@ -226,6 +231,182 @@ function CatalogPage(): React.JSX.Element {
       requiredBit={PERMISSIONS.MENU_MANAGE}
     >
       <PageContainer>
+        {dishModalOpen ? (
+          <Stack gap="lg">
+            <InlineRow justify="between">
+              <Button
+                variant="outline"
+                onClick={() => setDishModalOpen(false)}
+              >
+                <ArrowLeft />
+                Quay lại thực đơn
+              </Button>
+              <Button onClick={handleSaveDish}>Lưu thông tin món</Button>
+            </InlineRow>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  {editingId
+                    ? `Chỉnh sửa món ăn — ${dishName || "Món ăn"}`
+                    : "Thêm món lẩu mới"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                  <Stack gap="xs">
+                    <Label>Hình ảnh món ăn</Label>
+                    <DishImagePickerBox
+                      imageUrl={dishImageUrl}
+                      onChange={setDishImageUrl}
+                    />
+                  </Stack>
+
+                  <div className="lg:col-span-2">
+                    <Stack gap="md">
+                      <Stack gap="xs">
+                        <Label htmlFor="dish-name">Tên món ăn</Label>
+                        <Input
+                          id="dish-name"
+                          aria-invalid={Boolean(dishErrors.get("name"))}
+                          placeholder="Nhập tên món ăn..."
+                          value={dishName}
+                          onChange={(e) => {
+                            setDishName(e.target.value);
+                            setDishErrors((prev) => {
+                              const next = new Map(prev);
+                              next.delete("name");
+                              return next;
+                            });
+                          }}
+                        />
+                        <FormFieldError message={dishErrors.get("name")} />
+                      </Stack>
+
+                      <FormTwoColGrid>
+                        <Stack gap="xs">
+                          <Label htmlFor="dish-cat">Danh mục món</Label>
+                          <FullWidthSelectBox>
+                            <Select
+                              value={dishCat}
+                              onValueChange={(v) => {
+                                if (v !== null) {
+                                  setDishCat(v);
+                                }
+                              }}
+                            >
+                              <SelectTrigger id="dish-cat">
+                                <SelectValue>{dishCat}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                {categoryChoices.map((cat) => (
+                                  <SelectItem key={cat} value={cat}>
+                                    {cat}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </FullWidthSelectBox>
+                        </Stack>
+
+                        <Stack gap="xs">
+                          <Label>Trạm chế biến</Label>
+                          <FullWidthSelectBox>
+                            <Select
+                              value={dishStation}
+                              onValueChange={(v) =>
+                                setDishStation(parseStation(v))
+                              }
+                            >
+                              <SelectTrigger>
+                                <SelectValue>
+                                  {getStationLabel(dishStation)}
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="HOT_POT">
+                                  Bếp Nóng (Nước lẩu)
+                                </SelectItem>
+                                <SelectItem value="COLD_PREP">
+                                  Bếp Lạnh (Thịt & Hải sản)
+                                </SelectItem>
+                                <SelectItem value="BAR">
+                                  Quầy Bar & Đồ uống
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FullWidthSelectBox>
+                        </Stack>
+                      </FormTwoColGrid>
+
+                      <FormTwoColGrid>
+                        <Stack gap="xs">
+                          <Label htmlFor="dish-price">Giá niêm yết (VND)</Label>
+                          <Input
+                            id="dish-price"
+                            type="number"
+                            step="1000"
+                            min="0"
+                            aria-invalid={Boolean(dishErrors.get("price"))}
+                            placeholder="Nhập giá bán..."
+                            value={dishPrice}
+                            onChange={(e) => {
+                              setDishPrice(e.target.value);
+                              setDishErrors((prev) => {
+                                const next = new Map(prev);
+                                next.delete("price");
+                                return next;
+                              });
+                            }}
+                          />
+                          <FormFieldError message={dishErrors.get("price")} />
+                        </Stack>
+
+                        <Stack gap="xs">
+                          <Label htmlFor="dish-badge">Nhãn nổi bật</Label>
+                          <FullWidthSelectBox>
+                            <Select
+                              value={dishBadge}
+                              onValueChange={(val) =>
+                                setDishBadge(parseBadgeChoice(val))
+                              }
+                            >
+                              <SelectTrigger id="dish-badge">
+                                <SelectValue>
+                                  {getBadgeText(dishBadge)}
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="NONE">
+                                  Không gắn nhãn
+                                </SelectItem>
+                                <SelectItem value="BEST_SELLER">
+                                  Bán chạy
+                                </SelectItem>
+                                <SelectItem value="HOT">Nổi bật</SelectItem>
+                                <SelectItem value="NEW">Món mới</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FullWidthSelectBox>
+                        </Stack>
+                      </FormTwoColGrid>
+
+                      <Stack gap="xs">
+                        <Label htmlFor="dish-desc">Mô tả ngắn</Label>
+                        <Input
+                          id="dish-desc"
+                          placeholder="Nhập mô tả món ăn..."
+                          value={dishDesc}
+                          onChange={(e) => setDishDesc(e.target.value)}
+                        />
+                      </Stack>
+                    </Stack>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </Stack>
+        ) : (
         <Card>
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -387,152 +568,8 @@ function CatalogPage(): React.JSX.Element {
             </Stack>
           </CardContent>
         </Card>
+        )}
       </PageContainer>
-
-      <CenteredFormDialog
-        open={dishModalOpen}
-        onOpenChange={setDishModalOpen}
-        size="lg"
-        title={editingId ? "Chỉnh sửa món ăn" : "Thêm món lẩu mới"}
-        description={
-          "Cập nhật thông tin và hình ảnh món ăn để hiển thị trên Menu QR " +
-          "và POS."
-        }
-        footer={<Button onClick={handleSaveDish}>Lưu thông tin món</Button>}
-      >
-        <Stack gap="md">
-          <Stack gap="xs">
-            <Label htmlFor="dish-name">Tên món ăn</Label>
-            <Input
-              id="dish-name"
-              aria-invalid={Boolean(dishErrors.get("name"))}
-              placeholder="Nhập tên món ăn..."
-              value={dishName}
-              onChange={(e) => {
-                setDishName(e.target.value);
-                setDishErrors((prev) => {
-                  const next = new Map(prev);
-                  next.delete("name");
-                  return next;
-                });
-              }}
-            />
-            <FormFieldError message={dishErrors.get("name")} />
-          </Stack>
-
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="dish-cat">Danh mục món</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={dishCat}
-                  onValueChange={(v) => {
-                    if (v !== null) {
-                      setDishCat(v);
-                    }
-                  }}
-                >
-                  <SelectTrigger id="dish-cat">
-                    <SelectValue>{dishCat}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categoryChoices.map((cat) => (
-                      <SelectItem key={cat} value={cat}>
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-            </Stack>
-
-            <Stack gap="xs">
-              <Label>Trạm chế biến</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={dishStation}
-                  onValueChange={(v) => setDishStation(parseStation(v))}
-                >
-                  <SelectTrigger>
-                    <SelectValue>{getStationLabel(dishStation)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="HOT_POT">
-                      Bếp Nóng (Nước lẩu)
-                    </SelectItem>
-                    <SelectItem value="COLD_PREP">
-                      Bếp Lạnh (Thịt & Hải sản)
-                    </SelectItem>
-                    <SelectItem value="BAR">Quầy Bar & Đồ uống</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-            </Stack>
-          </FormTwoColGrid>
-
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="dish-price">Giá niêm yết (VND)</Label>
-              <Input
-                id="dish-price"
-                type="number"
-                step="1000"
-                min="0"
-                aria-invalid={Boolean(dishErrors.get("price"))}
-                placeholder="Nhập giá bán..."
-                value={dishPrice}
-                onChange={(e) => {
-                  setDishPrice(e.target.value);
-                  setDishErrors((prev) => {
-                    const next = new Map(prev);
-                    next.delete("price");
-                    return next;
-                  });
-                }}
-              />
-              <FormFieldError message={dishErrors.get("price")} />
-            </Stack>
-
-            <Stack gap="xs">
-              <Label htmlFor="dish-badge">Nhãn nổi bật</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={dishBadge}
-                  onValueChange={(val) => setDishBadge(parseBadgeChoice(val))}
-                >
-                  <SelectTrigger id="dish-badge">
-                    <SelectValue>{getBadgeText(dishBadge)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="NONE">Không gắn nhãn</SelectItem>
-                    <SelectItem value="BEST_SELLER">Bán chạy</SelectItem>
-                    <SelectItem value="HOT">Nổi bật</SelectItem>
-                    <SelectItem value="NEW">Món mới</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-            </Stack>
-          </FormTwoColGrid>
-
-          <Stack gap="xs">
-            <Label htmlFor="dish-desc">Mô tả ngắn</Label>
-            <Input
-              id="dish-desc"
-              placeholder="Nhập mô tả món ăn..."
-              value={dishDesc}
-              onChange={(e) => setDishDesc(e.target.value)}
-            />
-          </Stack>
-
-          <Stack gap="xs">
-            <Label>Hình ảnh món ăn</Label>
-            <DishImagePickerBox
-              imageUrl={dishImageUrl}
-              onChange={setDishImageUrl}
-            />
-          </Stack>
-        </Stack>
-      </CenteredFormDialog>
     </BackofficeLayout>
   );
 }

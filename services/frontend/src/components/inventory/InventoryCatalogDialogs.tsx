@@ -1,11 +1,18 @@
 import {
+  ArrowLeft,
   CheckSquare,
+  Save,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -31,6 +38,7 @@ import {
   FormFieldError,
   FormTwoColGrid,
   FullWidthSelectBox,
+  InlineRow,
   LargeTableBox,
   MetricValue,
   RefCodeText,
@@ -42,30 +50,22 @@ import {
   type Ingredient,
 } from "@/src/types/restaurant";
 
-import type { MenuItem, StocktakeRecord, Warehouse } from "@/src/types/restaurant";
+import type { MenuItem, StocktakeRecord } from "@/src/types/restaurant";
 import {
   INGREDIENT_CATEGORIES,
   STANDARD_UNITS,
   formatDateTimeVn,
 } from "./inventoryHelpers";
 
-/** Props for ingredient, supplier, BOM, and stocktake history dialogs. */
-export interface InventoryCatalogDialogsProps {
+/** Props for the full-screen Create Ingredient view. */
+export interface InventoryIngredientCreateViewProps {
   /** Active branch display name. */
   readonly activeBranchName: string;
-  /** Active branch warehouses. */
-  readonly branchWarehouses: readonly Warehouse[];
-  /** Active branch warehouse id set. */
-  readonly branchWarehouseIds: ReadonlySet<string>;
   /** Clears a field error from a Map state setter. */
   readonly clearFieldError: (
     setter: React.Dispatch<React.SetStateAction<Map<string, string>>>,
     key: string,
   ) => void;
-  /** Ingredient modal open state. */
-  readonly ingModalOpen: boolean;
-  /** Ingredient modal open setter. */
-  readonly setIngModalOpen: (open: boolean) => void;
   /** Ingredient name value. */
   readonly newIngName: string;
   /** Ingredient name setter. */
@@ -74,14 +74,14 @@ export interface InventoryCatalogDialogsProps {
   readonly newIngCategory: string;
   /** Ingredient category setter. */
   readonly setNewIngCategory: (v: string) => void;
-  /** Ingredient warehouse id. */
-  readonly newIngWh: string;
-  /** Ingredient warehouse id setter. */
-  readonly setNewIngWh: (v: string) => void;
   /** Ingredient unit. */
   readonly newIngUnit: string;
   /** Ingredient unit setter. */
   readonly setNewIngUnit: (v: string) => void;
+  /** Opened shelf-life hours. */
+  readonly newIngShelfLifeHours: string;
+  /** Opened shelf-life hours setter. */
+  readonly setNewIngShelfLifeHours: (v: string) => void;
   /** Ingredient initial qty. */
   readonly newIngQty: string;
   /** Ingredient initial qty setter. */
@@ -98,8 +98,246 @@ export interface InventoryCatalogDialogsProps {
   readonly ingErrors: ReadonlyMap<string, string>;
   /** Ingredient errors setter. */
   readonly setIngErrors: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  /** Cancel / back handler. */
+  readonly onCancel: () => void;
   /** Ingredient submit handler. */
   readonly onCreateIngredient: () => void;
+}
+
+/** Full-screen F&B workspace for registering a new inventory ingredient. */
+export function InventoryIngredientCreateView(
+  p: InventoryIngredientCreateViewProps,
+): React.JSX.Element {
+  const {
+    activeBranchName,
+    clearFieldError,
+    newIngName,
+    setNewIngName,
+    newIngCategory,
+    setNewIngCategory,
+    newIngUnit,
+    setNewIngUnit,
+    newIngShelfLifeHours,
+    setNewIngShelfLifeHours,
+    newIngQty,
+    setNewIngQty,
+    newIngMin,
+    setNewIngMin,
+    newIngPrimaryExpiry,
+    setNewIngPrimaryExpiry,
+    ingErrors,
+    setIngErrors,
+    onCancel,
+    onCreateIngredient,
+  } = p;
+
+  return (
+    <Stack gap="lg">
+      <InlineRow justify="between">
+        <Button variant="outline" onClick={onCancel}>
+          <ArrowLeft />
+          Quay lại kho hàng
+        </Button>
+        <Button onClick={onCreateIngredient}>
+          <Save />
+          Lưu nguyên liệu
+        </Button>
+      </InlineRow>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <Card className="lg:col-span-2 h-full">
+          <CardHeader>
+            <CardTitle>Thông tin định danh &amp; Bảo quản</CardTitle>
+            <CardDescription>
+              Thuộc {activeBranchName || "chi nhánh hiện tại"}. Khai báo thông
+              số chuẩn để liên kết với định lượng BOM và Kiểm soát Date.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Stack gap="md">
+              <FormTwoColGrid>
+                <Stack gap="xs">
+                  <Label htmlFor="ing-name">Tên nguyên liệu</Label>
+                  <Input
+                    id="ing-name"
+                    placeholder="VD: Ba chỉ bò Mỹ thái lát..."
+                    aria-invalid={ingErrors.has("name")}
+                    value={newIngName}
+                    onChange={(e) => {
+                      setNewIngName(e.target.value);
+                      clearFieldError(setIngErrors, "name");
+                    }}
+                  />
+                  <FormFieldError message={ingErrors.get("name")} />
+                </Stack>
+                <Stack gap="xs">
+                  <Label htmlFor="ing-cat">Nhóm nguyên liệu</Label>
+                  <FullWidthSelectBox>
+                    <Select
+                      value={newIngCategory}
+                      onValueChange={(val) => {
+                        if (val !== null) {
+                          setNewIngCategory(val);
+                          clearFieldError(setIngErrors, "category");
+                        }
+                      }}
+                    >
+                      <SelectTrigger
+                        id="ing-cat"
+                        aria-invalid={ingErrors.has("category")}
+                      >
+                        <SelectValue>
+                          {newIngCategory || "Chọn nhóm hàng..."}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {INGREDIENT_CATEGORIES.map((catOpt) => (
+                          <SelectItem key={catOpt} value={catOpt}>
+                            {catOpt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FullWidthSelectBox>
+                  <FormFieldError message={ingErrors.get("category")} />
+                </Stack>
+              </FormTwoColGrid>
+
+              <FormTwoColGrid>
+                <Stack gap="xs">
+                  <Label htmlFor="ing-unit">Đơn vị tính chuẩn</Label>
+                  <FullWidthSelectBox>
+                    <Select
+                      value={newIngUnit}
+                      onValueChange={(val) => {
+                        if (val !== null) {
+                          setNewIngUnit(val);
+                          clearFieldError(setIngErrors, "unit");
+                        }
+                      }}
+                    >
+                      <SelectTrigger
+                        id="ing-unit"
+                        aria-invalid={ingErrors.has("unit")}
+                      >
+                        <SelectValue>
+                          {newIngUnit || "Chọn đơn vị tính..."}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STANDARD_UNITS.map((unitOpt) => (
+                          <SelectItem key={unitOpt} value={unitOpt}>
+                            {unitOpt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FullWidthSelectBox>
+                  <FormFieldError message={ingErrors.get("unit")} />
+                </Stack>
+                <Stack gap="xs">
+                  <Label htmlFor="ing-shelf-life">
+                    Hạn dùng sau mở bao bì (giờ)
+                  </Label>
+                  <Input
+                    id="ing-shelf-life"
+                    type="number"
+                    step="1"
+                    min="1"
+                    placeholder="VD: 48"
+                    aria-invalid={ingErrors.has("shelfLife")}
+                    value={newIngShelfLifeHours}
+                    onChange={(e) => {
+                      setNewIngShelfLifeHours(e.target.value);
+                      clearFieldError(setIngErrors, "shelfLife");
+                    }}
+                  />
+                  <FormFieldError message={ingErrors.get("shelfLife")} />
+                </Stack>
+              </FormTwoColGrid>
+            </Stack>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-1 h-full">
+          <CardHeader>
+            <CardTitle>Tồn kho &amp; Kiểm soát HSD</CardTitle>
+            <CardDescription>
+              Thiết lập tồn đầu kỳ, mức cảnh báo đặt hàng và hạn sử dụng gốc.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Stack gap="md">
+              <Stack gap="xs">
+                <Label htmlFor="ing-qty">
+                  Tồn đầu thực tế ({newIngUnit || "đơn vị"})
+                </Label>
+                <Input
+                  id="ing-qty"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="Nhập số lượng tồn đầu..."
+                  aria-invalid={ingErrors.has("qty")}
+                  value={newIngQty}
+                  onChange={(e) => {
+                    setNewIngQty(e.target.value);
+                    clearFieldError(setIngErrors, "qty");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("qty")} />
+              </Stack>
+
+              <Stack gap="xs">
+                <Label htmlFor="ing-min">
+                  Ngưỡng cảnh báo hết hàng ({newIngUnit || "đơn vị"})
+                </Label>
+                <Input
+                  id="ing-min"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="Nhập mức cảnh báo..."
+                  aria-invalid={ingErrors.has("min")}
+                  value={newIngMin}
+                  onChange={(e) => {
+                    setNewIngMin(e.target.value);
+                    clearFieldError(setIngErrors, "min");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("min")} />
+              </Stack>
+
+              <Stack gap="xs">
+                <Label htmlFor="ing-exp">HSD gốc (in trên bao bì NCC)</Label>
+                <DatePickerField
+                  id="ing-exp"
+                  value={newIngPrimaryExpiry}
+                  placeholder="Chọn ngày hết hạn NCC..."
+                  onChange={(val) => {
+                    setNewIngPrimaryExpiry(val);
+                    clearFieldError(setIngErrors, "expiry");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("expiry")} />
+              </Stack>
+            </Stack>
+          </CardContent>
+        </Card>
+      </div>
+    </Stack>
+  );
+}
+
+/** Props for supplier, BOM, and stocktake history dialogs. */
+export interface InventoryCatalogDialogsProps {
+  /** Active branch display name. */
+  readonly activeBranchName: string;
+  /** Clears a field error from a Map state setter. */
+  readonly clearFieldError: (
+    setter: React.Dispatch<React.SetStateAction<Map<string, string>>>,
+    key: string,
+  ) => void;
   /** Supplier modal open state. */
   readonly supModalOpen: boolean;
   /** Supplier modal open setter. */
@@ -160,18 +398,13 @@ export interface InventoryCatalogDialogsProps {
   readonly branchStocktakeHistory: readonly StocktakeRecord[];
 }
 
-/** Renders Ingredient, Supplier, BOM, and Stocktake History modals. */
+/** Renders Supplier, BOM, and Stocktake History modals. */
 export function InventoryCatalogDialogs(
   p: InventoryCatalogDialogsProps,
 ): React.JSX.Element {
   const {
     activeBranchName,
-    branchWarehouses, branchWarehouseIds, clearFieldError,
-    ingModalOpen, setIngModalOpen, newIngName, setNewIngName,
-    newIngCategory, setNewIngCategory, newIngWh, setNewIngWh,
-    newIngUnit, setNewIngUnit, newIngQty, setNewIngQty,
-    newIngMin, setNewIngMin, newIngPrimaryExpiry, setNewIngPrimaryExpiry,
-    ingErrors, setIngErrors, onCreateIngredient,
+    clearFieldError,
     supModalOpen, setSupModalOpen, supName, setSupName,
     supContract, setSupContract, supPhone, setSupPhone,
     supCategory, setSupCategory, supErrors, setSupErrors, onCreateSupplier,
@@ -182,189 +415,6 @@ export function InventoryCatalogDialogs(
   } = p;
   return (
     <>
-      <CenteredFormDialog
-        open={ingModalOpen}
-        onOpenChange={setIngModalOpen}
-        title="Thêm nguyên liệu mới"
-        description={
-          `Thuộc ${activeBranchName || "chi nhánh hiện tại"}. ` +
-          "Quản lý tự nhập đầy đủ thông số."
-        }
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setIngModalOpen(false)}>
-              Hủy
-            </Button>
-            <Button onClick={onCreateIngredient}>Lưu nguyên liệu</Button>
-          </>
-        }
-      >
-        <Stack gap="md">
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="ing-name">Tên nguyên liệu</Label>
-              <Input
-                id="ing-name"
-                placeholder="Nhập tên nguyên liệu..."
-                aria-invalid={ingErrors.has("name")}
-                value={newIngName}
-                onChange={(e) => {
-                  setNewIngName(e.target.value);
-                  clearFieldError(setIngErrors, "name");
-                }}
-              />
-              <FormFieldError message={ingErrors.get("name")} />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="ing-cat">Nhóm nguyên liệu</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={newIngCategory}
-                  onValueChange={(val) => {
-                    if (val !== null) {
-                      setNewIngCategory(val);
-                      clearFieldError(setIngErrors, "category");
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    id="ing-cat"
-                    aria-invalid={ingErrors.has("category")}
-                  >
-                    <SelectValue>
-                      {newIngCategory || "Chọn nhóm hàng..."}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {INGREDIENT_CATEGORIES.map((catOpt) => (
-                      <SelectItem key={catOpt} value={catOpt}>
-                        {catOpt}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-              <FormFieldError message={ingErrors.get("category")} />
-            </Stack>
-          </FormTwoColGrid>
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="ing-wh">Kho lưu trữ</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={
-                    branchWarehouseIds.has(newIngWh)
-                      ? newIngWh
-                      : (branchWarehouses[0]?.id ?? "")
-                  }
-                  onValueChange={(val) => {
-                    if (val !== null) {
-                      setNewIngWh(val);
-                      clearFieldError(setIngErrors, "warehouse");
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    id="ing-wh"
-                    aria-invalid={ingErrors.has("warehouse")}
-                  >
-                    <SelectValue>
-                      {branchWarehouses.find((w) => w.id === newIngWh)?.name ??
-                        branchWarehouses[0]?.name ??
-                        "Chọn kho lưu trữ"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {branchWarehouses.map((w) => (
-                      <SelectItem key={w.id} value={w.id}>
-                        {w.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-              <FormFieldError message={ingErrors.get("warehouse")} />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="ing-unit">Đơn vị tính</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={newIngUnit}
-                  onValueChange={(val) => {
-                    if (val !== null) {
-                      setNewIngUnit(val);
-                      clearFieldError(setIngErrors, "unit");
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    id="ing-unit"
-                    aria-invalid={ingErrors.has("unit")}
-                  >
-                    <SelectValue>
-                      {newIngUnit || "Chọn đơn vị tính..."}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {STANDARD_UNITS.map((unitOpt) => (
-                      <SelectItem key={unitOpt} value={unitOpt}>
-                        {unitOpt}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-              <FormFieldError message={ingErrors.get("unit")} />
-            </Stack>
-          </FormTwoColGrid>
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="ing-qty">Tồn đầu thực tế</Label>
-              <Input
-                id="ing-qty"
-                type="number"
-                step="0.1"
-                min="0"
-                placeholder="Nhập số lượng tồn đầu..."
-                aria-invalid={ingErrors.has("qty")}
-                value={newIngQty}
-                onChange={(e) => {
-                  setNewIngQty(e.target.value);
-                  clearFieldError(setIngErrors, "qty");
-                }}
-              />
-              <FormFieldError message={ingErrors.get("qty")} />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="ing-min">Ngưỡng cảnh báo hết hàng</Label>
-              <Input
-                id="ing-min"
-                type="number"
-                step="0.1"
-                min="0"
-                placeholder="Nhập mức cảnh báo..."
-                aria-invalid={ingErrors.has("min")}
-                value={newIngMin}
-                onChange={(e) => {
-                  setNewIngMin(e.target.value);
-                  clearFieldError(setIngErrors, "min");
-                }}
-              />
-              <FormFieldError message={ingErrors.get("min")} />
-            </Stack>
-          </FormTwoColGrid>
-          <Stack gap="xs">
-            <Label htmlFor="ing-exp">HSD gốc (in trên bao bì NCC)</Label>
-            <DatePickerField
-              id="ing-exp"
-              value={newIngPrimaryExpiry}
-              placeholder="Chọn ngày hết hạn NCC..."
-              onChange={setNewIngPrimaryExpiry}
-            />
-          </Stack>
-        </Stack>
-      </CenteredFormDialog>
-
       <CenteredFormDialog
         open={supModalOpen}
         onOpenChange={setSupModalOpen}

@@ -74,7 +74,8 @@ export function ReportsFeedbackTab({
           >
             <Stack gap="xs">
               <CardTitle>
-                Đánh giá & Phản hồi từ khách hàng ({filtered.length})
+                Đánh giá &amp; Phản hồi từ khách hàng
+                {filtered.length > 0 ? ` (${filtered.length})` : ""}
               </CardTitle>
               <CardDescription>
                 Tổng hợp nhận xét từ bàn ăn theo từng mức sao.

@@ -247,7 +247,10 @@ function DashboardPage(): React.JSX.Element {
                 <CardTitle>
                   <InlineRow>
                     <BellRing />
-                    <span>Yêu cầu hỗ trợ từ bàn ({branchCalls.length})</span>
+                    <span>
+                      Yêu cầu hỗ trợ từ bàn
+                      {branchCalls.length > 0 ? ` (${branchCalls.length})` : ""}
+                    </span>
                   </InlineRow>
                 </CardTitle>
                 <CardDescription>

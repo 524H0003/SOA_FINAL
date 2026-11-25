@@ -363,7 +363,7 @@ export function PosTableSwitcherBar({
               variant={selectedArea === "ALL" ? "default" : "outline"}
               onClick={() => setSelectedArea("ALL")}
             >
-              Tất cả ({tables.length})
+              Tất cả{tables.length > 0 ? ` (${tables.length})` : ""}
             </Button>
             {areas.map((area) => (
               <Button

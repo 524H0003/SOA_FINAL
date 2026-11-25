@@ -1,10 +1,4 @@
-import {
-  Clock,
-  Pencil,
-  Plus,
-  ShieldAlert,
-  Trash2,
-} from "lucide-react";
+import { Pencil, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -33,7 +28,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Switch } from "@/components/ui/switch";
 import {
   Tabs,
   TabsContent,
@@ -43,16 +37,12 @@ import {
 import {
   CenteredCell,
   CenteredFormDialog,
-  EmptyState,
   FormFieldError,
   FormTwoColGrid,
   FullWidthSelectBox,
   InlineRow,
   LargeTableBox,
   LargeTabsBox,
-  MetricValue,
-  MutedText,
-  PaginationBar,
   ScrollRow,
   Stack,
   SurfaceBox,
@@ -61,12 +51,11 @@ import type {
   Ingredient,
   LabelTemplateConfig,
   PrepTemplate,
-  ShelfLifeLabel,
 } from "@/src/types/restaurant";
 
 import { formatDateTimeVn, formatDateVn } from "./inventoryHelpers";
 
-/** Props for the Inventory Shelf-Life, Disposal Approval, & Admin Rules tab. */
+/** Props for Shelf-Life Rules, Primary Expiry Governance & Label Designer. */
 export interface InventoryShelfLifeSectionProps {
   /** Whether current user belongs to Admin/HTTT governance role. */
   readonly isAdmin: boolean;
@@ -74,12 +63,6 @@ export interface InventoryShelfLifeSectionProps {
   readonly branchIngredients: readonly Ingredient[];
   /** Standardized prep batch templates. */
   readonly prepTemplates: readonly PrepTemplate[];
-  /** Shelf-life labels for active branch. */
-  readonly branchLabels: readonly ShelfLifeLabel[];
-  /** Approves kitchen disposal report and deducts physical stock. */
-  readonly onApproveDisposal: (labelId: string) => void;
-  /** Admin cancels an erroneously printed active label without deduction. */
-  readonly onAdminCancelLabel: (labelId: string) => void;
   /** Admin updates standard post-open hours and optional primary expiry date. */
   readonly onUpdatePostOpenHours: (
     ingId: string,
@@ -113,41 +96,11 @@ const DEFAULT_LABEL_CONFIG: LabelTemplateConfig = {
   storageNote: "Bảo quản lạnh 0–4°C · Dùng theo FIFO",
 };
 
-/** Status filter options for active shelf-life labels. */
-type LabelStatusFilter = "ALL" | "EXPIRING" | "EXPIRED";
-
-const LABELS_PER_PAGE = 6;
-
-/** Computes remaining hours until label expiry. */
-function getRemainingHours(label: ShelfLifeLabel): number {
-  return Math.round(
-    (new Date(label.effectiveExpiryAt).getTime() - Date.now()) / 3600000,
-  );
-}
-
-/** Computes concise status badge for a shelf-life label. */
-function renderLabelStatusBadge(label: ShelfLifeLabel): React.JSX.Element {
-  if (label.status === "DISPOSED") {
-    return <Badge variant="secondary">Đã đóng / hủy</Badge>;
-  }
-  const diffHours = getRemainingHours(label);
-  if (diffHours <= 0) {
-    return <Badge variant="destructive">Quá hạn {Math.abs(diffHours)}h</Badge>;
-  }
-  if (diffHours <= 12) {
-    return <Badge variant="outline">Sắp hết · còn {diffHours}h</Badge>;
-  }
-  return <Badge variant="secondary">Còn hạn · {diffHours}h</Badge>;
-}
-
-/** Renders Shelf-Life Tracking, Disposal Approval & Admin Governance tab. */
+/** Renders Shelf-Life Rules Governance & Thermal Label Designer tabs. */
 export function InventoryShelfLifeSection({
   isAdmin,
   branchIngredients,
   prepTemplates,
-  branchLabels,
-  onApproveDisposal,
-  onAdminCancelLabel,
   onUpdatePostOpenHours,
   onUpsertPrepTemplate,
   labelTemplateConfig,
@@ -168,9 +121,6 @@ export function InventoryShelfLifeSection({
     activeConfig.storageNote,
   );
 
-  const [labelFilter, setLabelFilter] = useState<LabelStatusFilter>("ALL");
-  const [labelPage, setLabelPage] = useState<number>(1);
-
   const [ruleModalIng, setRuleModalIng] = useState<Ingredient | null>(null);
   const [ruleHoursInput, setRuleHoursInput] = useState<string>("48");
   const [ruleExpiryInput, setRuleExpiryInput] = useState<string>("");
@@ -184,27 +134,6 @@ export function InventoryShelfLifeSection({
   const [prepHours, setPrepHours] = useState<string>("24");
   const [prepErrors, setPrepErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),
-  );
-
-  const activeLabels = branchLabels.filter((l) => l.status !== "DISPOSED");
-  const filteredLabels = activeLabels.filter((lbl) => {
-    const diffHours = getRemainingHours(lbl);
-    if (labelFilter === "EXPIRED") {
-      return diffHours <= 0;
-    }
-    if (labelFilter === "EXPIRING") {
-      return diffHours > 0 && diffHours <= 12;
-    }
-    return true;
-  });
-  const totalLabelPages = Math.max(
-    1,
-    Math.ceil(filteredLabels.length / LABELS_PER_PAGE),
-  );
-  const safeLabelPage = Math.min(labelPage, totalLabelPages);
-  const pagedLabels = filteredLabels.slice(
-    (safeLabelPage - 1) * LABELS_PER_PAGE,
-    safeLabelPage * LABELS_PER_PAGE,
   );
 
   /** Opens Admin modal to edit post-open hours and primary expiry date. */
@@ -289,12 +218,9 @@ export function InventoryShelfLifeSection({
   return (
     <>
       <LargeTabsBox>
-        <Tabs defaultValue="tracking">
+        <Tabs defaultValue="rules">
           <ScrollRow>
             <TabsList>
-              <TabsTrigger value="tracking">
-                Tem đang theo dõi ({activeLabels.length})
-              </TabsTrigger>
               <TabsTrigger value="rules">Quy chuẩn & HSD gốc</TabsTrigger>
               {isAdmin ? (
                 <TabsTrigger value="template">Mẫu tem Date</TabsTrigger>
@@ -302,286 +228,145 @@ export function InventoryShelfLifeSection({
             </TabsList>
           </ScrollRow>
 
-          <TabsContent value="tracking">
+          <TabsContent value="rules">
             <Card>
-            <CardHeader>
-              <InlineRow justify="between">
-                <Stack gap="xs">
-                  <CardTitle>
-                    Tem Date đang theo dõi ({filteredLabels.length})
-                  </CardTitle>
-                  <CardDescription>
-                    Bếp in tem khi khui bao bì hoặc sơ chế BTP. Quản lý theo dõi
-                    hạn dùng để nhắc Bếp đẩy hàng sớm (FIFO), hoặc đóng / hủy
-                    tem khi lô hàng đã dùng hết hay tiêu hủy.
-                  </CardDescription>
-                </Stack>
-                <InlineRow>
-                  <Button
-                    size="sm"
-                    variant={labelFilter === "ALL" ? "default" : "outline"}
-                    onClick={() => {
-                      setLabelFilter("ALL");
-                      setLabelPage(1);
-                    }}
-                  >
-                    Tất cả
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={labelFilter === "EXPIRING" ? "default" : "outline"}
-                    onClick={() => {
-                      setLabelFilter("EXPIRING");
-                      setLabelPage(1);
-                    }}
-                  >
-                    Sắp hết hạn
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={labelFilter === "EXPIRED" ? "default" : "outline"}
-                    onClick={() => {
-                      setLabelFilter("EXPIRED");
-                      setLabelPage(1);
-                    }}
-                  >
-                    Quá hạn
-                  </Button>
+              <CardHeader>
+                <InlineRow justify="between">
+                  <Stack gap="xs">
+                    <CardTitle>
+                      HSD gốc (NCC) & Quy chuẩn sau khui / Bán thành phẩm
+                    </CardTitle>
+                    <CardDescription>
+                      HSD gốc nhập từ bao bì NCC khi nhận hàng PO. Chuẩn giờ
+                      sau khui và BTP do bộ phận HTTT (Admin) ban hành.
+                    </CardDescription>
+                  </Stack>
+                  {isAdmin ? (
+                    <Button variant="outline" onClick={() => openPrepModal()}>
+                      <Plus />
+                      Thêm chuẩn BTP
+                    </Button>
+                  ) : (
+                    <Badge variant="secondary">
+                      <ShieldAlert />
+                      Thông số chuẩn do HTTT khóa
+                    </Badge>
+                  )}
                 </InlineRow>
-              </InlineRow>
-            </CardHeader>
-            <CardContent>
-              {filteredLabels.length === 0 ? (
-                <EmptyState
-                  icon={<Clock />}
-                  title="Không có tem phù hợp bộ lọc"
-                  description={
-                    "Chưa có tem NVL khui hoặc BTP nào đang theo dõi theo " +
-                    "điều kiện lọc hiện tại."
-                  }
-                />
-              ) : (
-                <Stack gap="md">
+              </CardHeader>
+              <CardContent>
+                <Stack gap="lg">
                   <LargeTableBox>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Loại</TableHead>
-                          <TableHead>Tên hàng / Mẻ sơ chế</TableHead>
-                          <TableHead>Định lượng</TableHead>
-                          <TableHead>Mở / Làm lúc</TableHead>
-                          <TableHead>Hạn hiệu lực</TableHead>
-                          <TableHead>Trạng thái</TableHead>
+                          <TableHead>Nguyên vật liệu</TableHead>
+                          <TableHead>HSD gốc NCC</TableHead>
                           <TableHead>
-                            <CenteredCell>Xử lý</CenteredCell>
+                            <CenteredCell>Chuẩn sau khui</CenteredCell>
                           </TableHead>
+                          {isAdmin ? (
+                            <TableHead>
+                              <CenteredCell>Cấu hình HTTT</CenteredCell>
+                            </TableHead>
+                          ) : null}
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {pagedLabels.map((lbl) => (
-                          <TableRow key={lbl.id}>
+                        {branchIngredients.map((ing) => (
+                          <TableRow key={ing.id}>
                             <TableCell>
-                              <Badge variant="outline">
-                                {lbl.labelType === "RAW_OPENED"
-                                  ? "NVL khui"
-                                  : "BTP sơ chế"}
-                              </Badge>
+                              <strong>{ing.name}</strong>
                             </TableCell>
                             <TableCell>
-                              <Stack gap="xs">
-                                <strong>{lbl.itemName}</strong>
-                                <MutedText>Tạo bởi: {lbl.createdBy}</MutedText>
-                              </Stack>
+                              {ing.primaryExpiryDate
+                                ? formatDateVn(ing.primaryExpiryDate)
+                                : "Chưa cập nhật"}
                             </TableCell>
-                            <TableCell>
-                              <MetricValue>{lbl.batchQtyLabel}</MetricValue>
-                            </TableCell>
-                            <TableCell>
-                              {formatDateTimeVn(lbl.startedAt)}
-                            </TableCell>
-                            <TableCell>
-                              <strong>
-                                {formatDateTimeVn(lbl.effectiveExpiryAt)}
-                              </strong>
-                            </TableCell>
-                            <TableCell>{renderLabelStatusBadge(lbl)}</TableCell>
                             <TableCell>
                               <CenteredCell>
-                                <InlineRow>
+                                <Badge variant="outline">
+                                  {ing.openedShelfLifeHours ?? 48} giờ
+                                </Badge>
+                              </CenteredCell>
+                            </TableCell>
+                            {isAdmin ? (
+                              <TableCell>
+                                <CenteredCell>
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    onClick={() => onAdminCancelLabel(lbl.id)}
+                                    onClick={() => openRuleModal(ing)}
                                   >
-                                    Đóng tem
+                                    Chỉnh chuẩn
                                   </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => onApproveDisposal(lbl.id)}
-                                  >
-                                    <Trash2 />
-                                    Hủy (-{lbl.deductStockQty} {lbl.unit})
-                                  </Button>
-                                </InlineRow>
-                              </CenteredCell>
-                            </TableCell>
+                                </CenteredCell>
+                              </TableCell>
+                            ) : null}
                           </TableRow>
                         ))}
                       </TableBody>
                     </Table>
                   </LargeTableBox>
 
-                  <PaginationBar
-                    currentPage={safeLabelPage}
-                    totalPages={totalLabelPages}
-                    onPageChange={setLabelPage}
-                  />
-                </Stack>
-              )}
-            </CardContent>
-          </Card>
-          </TabsContent>
-
-          <TabsContent value="rules">
-          <Card>
-            <CardHeader>
-              <InlineRow justify="between">
-                <Stack gap="xs">
-                  <CardTitle>
-                    HSD gốc (NCC) & Quy chuẩn sau khui / Bán thành phẩm
-                  </CardTitle>
-                  <CardDescription>
-                    HSD gốc nhập từ bao bì NCC khi nhận hàng PO. Chuẩn giờ sau
-                    khui và BTP do bộ phận HTTT (Admin) ban hành.
-                  </CardDescription>
-                </Stack>
-                {isAdmin ? (
-                  <Button variant="outline" onClick={() => openPrepModal()}>
-                    <Plus />
-                    Thêm chuẩn BTP
-                  </Button>
-                ) : (
-                  <Badge variant="secondary">
-                    <ShieldAlert />
-                    Thông số chuẩn do HTTT khóa
-                  </Badge>
-                )}
-              </InlineRow>
-            </CardHeader>
-            <CardContent>
-              <Stack gap="lg">
-                <LargeTableBox>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Nguyên vật liệu</TableHead>
-                        <TableHead>HSD gốc NCC</TableHead>
-                        <TableHead>
-                          <CenteredCell>Chuẩn sau khui</CenteredCell>
-                        </TableHead>
-                        {isAdmin ? (
+                  <LargeTableBox>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Bán thành phẩm chuẩn (BTP)</TableHead>
+                          <TableHead>NVL gốc cấu thành</TableHead>
                           <TableHead>
-                            <CenteredCell>Cấu hình HTTT</CenteredCell>
+                            <CenteredCell>Đơn vị</CenteredCell>
                           </TableHead>
-                        ) : null}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {branchIngredients.map((ing) => (
-                        <TableRow key={ing.id}>
-                          <TableCell>
-                            <strong>{ing.name}</strong>
-                          </TableCell>
-                          <TableCell>
-                            {ing.primaryExpiryDate
-                              ? formatDateVn(ing.primaryExpiryDate)
-                              : "Chưa cập nhật"}
-                          </TableCell>
-                          <TableCell>
-                            <CenteredCell>
-                              <Badge variant="outline">
-                                {ing.openedShelfLifeHours ?? 48} giờ
-                              </Badge>
-                            </CenteredCell>
-                          </TableCell>
+                          <TableHead>
+                            <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
+                          </TableHead>
                           {isAdmin ? (
-                            <TableCell>
-                              <CenteredCell>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => openRuleModal(ing)}
-                                >
-                                  Chỉnh chuẩn
-                                </Button>
-                              </CenteredCell>
-                            </TableCell>
+                            <TableHead>
+                              <CenteredCell>Cấu hình HTTT</CenteredCell>
+                            </TableHead>
                           ) : null}
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </LargeTableBox>
-
-                <LargeTableBox>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Bán thành phẩm chuẩn (BTP)</TableHead>
-                        <TableHead>NVL gốc cấu thành</TableHead>
-                        <TableHead>
-                          <CenteredCell>Đơn vị</CenteredCell>
-                        </TableHead>
-                        <TableHead>
-                          <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
-                        </TableHead>
-                        {isAdmin ? (
-                          <TableHead>
-                            <CenteredCell>Cấu hình HTTT</CenteredCell>
-                          </TableHead>
-                        ) : null}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {prepTemplates.map((tpl) => (
-                        <TableRow key={tpl.id}>
-                          <TableCell>
-                            <strong>{tpl.name}</strong>
-                          </TableCell>
-                          <TableCell>{tpl.sourceIngredientName}</TableCell>
-                          <TableCell>
-                            <CenteredCell>{tpl.unit}</CenteredCell>
-                          </TableCell>
-                          <TableCell>
-                            <CenteredCell>
-                              <Badge variant="secondary">
-                                {tpl.prepShelfLifeHours} giờ
-                              </Badge>
-                            </CenteredCell>
-                          </TableCell>
-                          {isAdmin ? (
+                      </TableHeader>
+                      <TableBody>
+                        {prepTemplates.map((tpl) => (
+                          <TableRow key={tpl.id}>
+                            <TableCell>
+                              <strong>{tpl.name}</strong>
+                            </TableCell>
+                            <TableCell>{tpl.sourceIngredientName}</TableCell>
+                            <TableCell>
+                              <CenteredCell>{tpl.unit}</CenteredCell>
+                            </TableCell>
                             <TableCell>
                               <CenteredCell>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => openPrepModal(tpl)}
-                                >
-                                  <Pencil />
-                                  Sửa chuẩn
-                                </Button>
+                                <Badge variant="secondary">
+                                  {tpl.prepShelfLifeHours} giờ
+                                </Badge>
                               </CenteredCell>
                             </TableCell>
-                          ) : null}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </LargeTableBox>
-              </Stack>
-            </CardContent>
-          </Card>
+                            {isAdmin ? (
+                              <TableCell>
+                                <CenteredCell>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => openPrepModal(tpl)}
+                                  >
+                                    <Pencil />
+                                    Sửa chuẩn
+                                  </Button>
+                                </CenteredCell>
+                              </TableCell>
+                            ) : null}
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </LargeTableBox>
+                </Stack>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {isAdmin ? (

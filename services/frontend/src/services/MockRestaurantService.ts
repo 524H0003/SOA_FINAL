@@ -29,6 +29,7 @@ import type {
   UserRole,
   Voucher,
   Warehouse,
+  WasteDisposalRecord,
 } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
@@ -63,6 +64,48 @@ export interface UpsertMenuItemPayload {
   /** Optional merchandising badge (HOT, NEW, BEST_SELLER). */
   readonly badge?: "HOT" | "NEW" | "BEST_SELLER";
 }
+
+const DEFAULT_WASTE_RECORDS: readonly WasteDisposalRecord[] = [
+  {
+    id: "WST-1001",
+    branchId: "CN-Q1",
+    ingredientId: "ING-SQUID",
+    ingredientName: "Mực trứng Phan Thiết",
+    quantity: 0.5,
+    unit: "KG",
+    reasonCategory: "Làm rớt / Đổ vỡ",
+    reasonDetail:
+      "Nhân viên sơ chế làm rớt khay mực trong ca tối, không thể phục vụ.",
+    createdBy: "Lê Hoàng Nam (Quản lý)",
+    createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+  },
+  {
+    id: "WST-1002",
+    branchId: "CN-Q1",
+    ingredientId: "ING-VEGGIE",
+    ingredientName: "Rau & Nấm lẩu tổng hợp",
+    quantity: 1.2,
+    unit: "KG",
+    reasonCategory: "Quá hạn sử dụng",
+    reasonDetail:
+      "Rau nấm cuối ca có dấu hiệu héo, quá hạn bảo quản 24h sau sơ chế.",
+    createdBy: "Lê Hoàng Nam (Quản lý)",
+    createdAt: new Date(Date.now() - 5 * 3600000).toISOString(),
+  },
+  {
+    id: "WST-1003",
+    branchId: "CN-Q1",
+    ingredientId: "ING-BEEF",
+    ingredientName: "Ba chỉ bò Mỹ thái lát",
+    quantity: 0.8,
+    unit: "KG",
+    reasonCategory: "Hư hỏng bảo quản",
+    reasonDetail:
+      "Khay thịt để gần cửa tủ mát bị đổi màu, Quản lý kiểm tra quyết định hủy.",
+    createdBy: "Lê Hoàng Nam (Quản lý)",
+    createdAt: new Date(Date.now() - 22 * 3600000).toISOString(),
+  },
+];
 
 /** Input payload for adding a new inventory ingredient. */
 export interface AddIngredientPayload {
@@ -344,6 +387,7 @@ export class MockRestaurantService {
           });
           const hasPrepTemplates = isArrayRuntime(parsed.prepTemplates);
           const hasShelfLifeLabels = isArrayRuntime(parsed.shelfLifeLabels);
+          const hasWasteRecords = isArrayRuntime(parsed.wasteRecords);
           const hasReviews = isArrayRuntime(parsed.reviews);
           const hydratedIngredients = mergedIngredients.map((ing) => {
             const seedMatch = seedState.ingredients.find((s) => s.id === ing.id);
@@ -374,6 +418,9 @@ export class MockRestaurantService {
             stocktakeHistory: hasStocktakeHistory
               ? parsed.stocktakeHistory
               : seedState.stocktakeHistory,
+            wasteRecords: hasWasteRecords
+              ? parsed.wasteRecords
+              : DEFAULT_WASTE_RECORDS,
             users: migratedUsers,
             activities: migratedActivities,
           };
@@ -382,7 +429,10 @@ export class MockRestaurantService {
     } catch {
       // Fallback to seed data when storage is corrupted or unavailable.
     }
-    const seed = createSeedState();
+    const seed: RestaurantState = {
+      ...createSeedState(),
+      wasteRecords: DEFAULT_WASTE_RECORDS,
+    };
     this.saveState(seed);
     return seed;
   }
@@ -1203,6 +1253,17 @@ export class MockRestaurantService {
     if (cleanName.length === 0 || payload.price < 0) {
       return { ok: false, message: "Tên món và giá bán phải hợp lệ." };
     }
+    const duplicateDish = state.menuItems.some(
+      (m) =>
+        m.id !== payload.id &&
+        m.name.trim().toLowerCase() === cleanName.toLowerCase(),
+    );
+    if (duplicateDish) {
+      return {
+        ok: false,
+        message: `Món "${cleanName}" đã tồn tại trong thực đơn.`,
+      };
+    }
 
     const cleanImage = payload.imageUrl?.trim() || undefined;
 
@@ -1369,6 +1430,25 @@ export class MockRestaurantService {
     const cleanName = payload.name.trim();
     if (cleanName.length === 0) {
       return { ok: false, message: "Vui lòng nhập tên nguyên liệu." };
+    }
+    const targetWh = state.warehouses.find((w) => w.id === payload.warehouseId);
+    const branchWhIds = new Set(
+      targetWh
+        ? state.warehouses
+            .filter((w) => w.branchId === targetWh.branchId)
+            .map((w) => w.id)
+        : [payload.warehouseId],
+    );
+    const duplicateIng = state.ingredients.some(
+      (i) =>
+        branchWhIds.has(i.warehouseId) &&
+        i.name.trim().toLowerCase() === cleanName.toLowerCase(),
+    );
+    if (duplicateIng) {
+      return {
+        ok: false,
+        message: `Nguyên liệu "${cleanName}" đã tồn tại trong kho chi nhánh.`,
+      };
     }
     const created: Ingredient = {
       id: `ING-${Math.floor(100 + Math.random() * 900)}`,
@@ -2512,6 +2592,86 @@ export class MockRestaurantService {
       ok: true,
       message: `Đã duyệt hủy & trừ ${target.deductStockQty} ${target.unit} khỏi kho.`,
       data: updated,
+    };
+  }
+
+  /** Records physical stock waste/spoilage, deducts stock, and logs for HTTT. */
+  public recordWasteDisposal(payload: {
+    /** Branch identifier where disposal occurred. */
+    readonly branchId: string;
+    /** Disposing ingredient identifier. */
+    readonly ingredientId: string;
+    /** Positive quantity to deduct from warehouse physical stock. */
+    readonly quantity: number;
+    /** Categorized reason label. */
+    readonly reasonCategory: string;
+    /** Mandatory detailed reason for HTTT audit. */
+    readonly reasonDetail: string;
+    /** Manager full name recording the disposal. */
+    readonly staffName: string;
+  }): OperationResult<WasteDisposalRecord> {
+    if (Number.isNaN(payload.quantity) || payload.quantity <= 0) {
+      return { ok: false, message: "Số lượng xuất hủy phải lớn hơn 0." };
+    }
+    const cleanDetail = payload.reasonDetail.trim();
+    if (cleanDetail.length === 0) {
+      return {
+        ok: false,
+        message: "Vui lòng nhập chi tiết lý do hủy để HTTT đối soát.",
+      };
+    }
+    const state = this.getState();
+    const target = state.ingredients.find((i) => i.id === payload.ingredientId);
+    if (!target) {
+      return { ok: false, message: "Không tìm thấy nguyên liệu." };
+    }
+    const deductedQty = Number(payload.quantity.toFixed(3));
+    if (deductedQty > target.physical) {
+      return {
+        ok: false,
+        message:
+          `Số lượng hủy vượt quá tồn kho hiện tại ` +
+          `(${target.physical} ${target.unit}).`,
+      };
+    }
+    const nextIngredients = state.ingredients.map((ing) => {
+      if (ing.id !== target.id) {
+        return ing;
+      }
+      const nextPhysical = Math.max(
+        0,
+        Number((ing.physical - deductedQty).toFixed(3)),
+      );
+      return { ...ing, physical: nextPhysical };
+    });
+    const record: WasteDisposalRecord = {
+      id: `WST-${Math.floor(1000 + Math.random() * 9000)}`,
+      branchId: payload.branchId,
+      ingredientId: target.id,
+      ingredientName: target.name,
+      quantity: deductedQty,
+      unit: target.unit,
+      reasonCategory: payload.reasonCategory.trim() || "Lý do khác",
+      reasonDetail: cleanDetail,
+      createdBy: payload.staffName,
+      createdAt: new Date().toISOString(),
+    };
+    const nextActivities = this.prependActivity(
+      state.activities,
+      "Xuất hủy Kho",
+      `Hủy ${deductedQty} ${target.unit} "${target.name}" ` +
+        `(${record.reasonCategory}: ${cleanDetail}).`,
+    );
+    this.saveState({
+      ...state,
+      ingredients: nextIngredients,
+      wasteRecords: [record, ...(state.wasteRecords ?? [])],
+      activities: nextActivities,
+    });
+    return {
+      ok: true,
+      message: `Đã xuất hủy -${deductedQty} ${target.unit} "${target.name}".`,
+      data: record,
     };
   }
 

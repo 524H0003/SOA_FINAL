@@ -45,7 +45,10 @@ function ReportsPage(): React.JSX.Element {
               <TabsList>
                 <TabsTrigger value="revenue">Báo cáo Doanh thu</TabsTrigger>
                 <TabsTrigger value="feedback">
-                  Phản hồi khách hàng ({branchReviews.length})
+                  Phản hồi khách hàng
+                  {branchReviews.length > 0
+                    ? ` (${branchReviews.length})`
+                    : ""}
                 </TabsTrigger>
               </TabsList>
             </ScrollRow>

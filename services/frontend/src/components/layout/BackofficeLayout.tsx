@@ -5,6 +5,7 @@ import {
   Clock,
   CreditCard,
   Flame,
+  Loader2,
   LogOut,
   Package,
   QrCode,
@@ -26,6 +27,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
@@ -198,10 +206,15 @@ export function BackofficeLayout({
     state,
     currentUser,
     isAuthenticated,
+    isSwitchingBranch,
+    switchingBranchName,
     switchDemoRole,
+    selectBranch,
   } = useRestaurant();
 
   const activeBranch = state.branches.find((b) => b.id === state.activeBranchId);
+  const activeBranches = state.branches.filter((b) => b.isActive);
+  const isAdmin = currentUser.role === "ADMIN";
   const groups: readonly ("Vận hành" | "Quản lý" | "Hệ thống")[] = [
     "Vận hành",
     "Quản lý",
@@ -266,13 +279,41 @@ export function BackofficeLayout({
                   <span className="text-base font-extrabold tracking-tight">
                     Lẩu À la carte
                   </span>
-                  <span className="text-xs text-muted-foreground truncate">
-                    {activeBranch?.name ?? "Chi nhánh Q1"}
-                  </span>
+                  {!isAdmin ? (
+                    <span className="text-xs text-muted-foreground truncate">
+                      {activeBranch?.name ?? "Chi nhánh Q1"}
+                    </span>
+                  ) : null}
                 </div>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
+          {isAdmin ? (
+            <div className="pt-1.5 group-data-[collapsible=icon]:hidden">
+              <Select
+                value={state.activeBranchId}
+                disabled={isSwitchingBranch}
+                onValueChange={(val) => {
+                  if (val) {
+                    selectBranch(val);
+                  }
+                }}
+              >
+                <SelectTrigger className="h-8 w-full text-xs">
+                  <SelectValue>
+                    {activeBranch?.name ?? "Chọn chi nhánh..."}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {activeBranches.map((br) => (
+                    <SelectItem key={br.id} value={br.id}>
+                      {br.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
         </SidebarHeader>
 
         <SidebarContent>
@@ -376,7 +417,20 @@ export function BackofficeLayout({
         </header>
 
         <div className="flex-1">
-          {isAuthorized ? (
+          {isSwitchingBranch ? (
+            <div className="flex min-h-[60vh] items-center justify-center p-6">
+              <div className="flex flex-col items-center gap-3 text-center">
+                <Loader2 className="size-8 animate-spin text-primary" />
+                <strong className="text-base font-bold text-foreground">
+                  Đang đồng bộ dữ liệu {switchingBranchName}...
+                </strong>
+                <span className="text-sm text-muted-foreground">
+                  Vui lòng chờ hệ thống tải bàn ăn, đơn bếp và tồn kho chi
+                  nhánh mới.
+                </span>
+              </div>
+            </div>
+          ) : isAuthorized ? (
             children
           ) : (
             <div className="mx-auto max-w-lg px-4 py-16">

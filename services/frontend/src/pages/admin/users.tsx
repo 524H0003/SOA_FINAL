@@ -205,7 +205,10 @@ function AdminUsersPage(): React.JSX.Element {
               <CardHeader>
                 <InlineRow justify="between">
                   <CardTitle>
-                    Danh sách Tài khoản ({visibleUsers.length})
+                    Danh sách Tài khoản
+                    {visibleUsers.length > 0
+                      ? ` (${visibleUsers.length})`
+                      : ""}
                   </CardTitle>
                   <InlineRow>
                     <SearchField

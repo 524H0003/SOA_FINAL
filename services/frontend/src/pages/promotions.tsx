@@ -295,7 +295,10 @@ function PromotionsPage(): React.JSX.Element {
                     <InlineRow justify="between">
                       <Stack gap="xs">
                         <CardTitle>
-                          Chiến dịch đang cấu hình ({filteredVouchers.length})
+                          Chiến dịch đang cấu hình
+                          {filteredVouchers.length > 0
+                            ? ` (${filteredVouchers.length})`
+                            : ""}
                         </CardTitle>
                         <CardDescription>
                           Mã Công khai tự hiển thị trên ví ưu đãi của khách và

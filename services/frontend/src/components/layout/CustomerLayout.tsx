@@ -311,7 +311,7 @@ export function CustomerLayout({
                 }
               >
                 <ShoppingBag className="size-4" />
-                <span>Giỏ ({cartQty})</span>
+                <span>Giỏ{cartQty > 0 ? ` (${cartQty})` : ""}</span>
                 {cartQty > 0 ? (
                   <span className="font-extrabold ml-0.5 hidden md:inline">
                     {formatVnd(cartTotal)}

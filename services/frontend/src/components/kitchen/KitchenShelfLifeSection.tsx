@@ -37,23 +37,7 @@ import type {
   Ingredient,
   LabelTemplateConfig,
   PrepTemplate,
-  ShelfLifeLabel,
 } from "@/src/types/restaurant";
-
-/** Result returned when stamping an opened raw package or prep batch. */
-export type StampLabelResult =
-  | {
-      /** Indicates label creation succeeded. */
-      readonly ok: true;
-      /** Created shelf-life label record. */
-      readonly label: ShelfLifeLabel;
-    }
-  | {
-      /** Indicates label creation failed validation. */
-      readonly ok: false;
-      /** Human-readable error message. */
-      readonly message: string;
-    };
 
 /** Props for Kitchen Shelf-Life thermal printing workstation. */
 export interface KitchenShelfLifeSectionProps {
@@ -61,22 +45,8 @@ export interface KitchenShelfLifeSectionProps {
   readonly branchIngredients: readonly Ingredient[];
   /** Standardized semi-finished prep templates governed by Admin. */
   readonly prepTemplates: readonly PrepTemplate[];
-  /** Active branch shelf-life labels. */
-  readonly branchLabels: readonly ShelfLifeLabel[];
   /** Thermal label layout & content settings governed by Admin/HTTT. */
   readonly labelTemplateConfig?: LabelTemplateConfig;
-  /** Records opening a raw package and returns the stamped label. */
-  readonly onOpenPackage: (
-    ingredientId: string,
-    qtyLabel: string,
-    deductQty: number,
-  ) => StampLabelResult;
-  /** Records preparing a semi-finished prep batch and returns its label. */
-  readonly onCreatePrepBatch: (
-    templateId: string,
-    qtyLabel: string,
-    deductQty: number,
-  ) => StampLabelResult;
 }
 
 /** Thermal sticker draft shown in print preview before persisting to stock log. */
@@ -132,8 +102,6 @@ export function KitchenShelfLifeSection({
   branchIngredients,
   prepTemplates,
   labelTemplateConfig,
-  onOpenPackage,
-  onCreatePrepBatch,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
   const { currentUser } = useRestaurant();
   const activeConfig = labelTemplateConfig ?? DEFAULT_LABEL_CONFIG;
@@ -286,21 +254,8 @@ export function KitchenShelfLifeSection({
     }
   }
 
-  /** Commits stamped labels matching print counts and triggers thermal print. */
+  /** Triggers physical thermal sticker printing without creating stock clutter. */
   function handleConfirmPrint(): void {
-    for (const draft of previewDrafts) {
-      const count = printCounts.get(draft.id) ?? 1;
-      const qtyLabel = `${count} ${draft.unit}`;
-      const res =
-        draft.kind === "RAW"
-          ? onOpenPackage(draft.id, qtyLabel, count)
-          : onCreatePrepBatch(draft.id, qtyLabel, count);
-      if (!res.ok) {
-        setBatchError(res.message);
-        setPreviewDrafts([]);
-        return;
-      }
-    }
     setBatchError("");
     setSelectedIds(new Set<string>());
     setPreviewDrafts([]);
@@ -430,7 +385,8 @@ export function KitchenShelfLifeSection({
                   }
                 >
                   <Printer />
-                  In tem ({selectedIds.size})
+                  In tem
+                  {selectedIds.size > 0 ? ` (${selectedIds.size})` : ""}
                 </Button>
               </InlineRow>
             </div>

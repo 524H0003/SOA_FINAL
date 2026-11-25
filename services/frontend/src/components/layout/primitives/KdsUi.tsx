@@ -74,7 +74,7 @@ export function KdsToolbar({
               : "text-muted-foreground hover:text-foreground")
           }
         >
-          Đang cần làm ({activeCount})
+          Đang cần làm{activeCount > 0 ? ` (${activeCount})` : ""}
         </button>
         <button
           type="button"
@@ -87,7 +87,7 @@ export function KdsToolbar({
               : "text-muted-foreground hover:text-foreground")
           }
         >
-          Chờ mang ra bàn ({servedCount})
+          Chờ mang ra bàn{servedCount > 0 ? ` (${servedCount})` : ""}
         </button>
       </div>
 
@@ -107,7 +107,8 @@ export function KdsToolbar({
                   : "bg-muted/70 text-foreground hover:bg-muted")
               }
             >
-              {st.label} ({st.count})
+              {st.label}
+              {st.count > 0 ? ` (${st.count})` : ""}
             </button>
           );
         })}
