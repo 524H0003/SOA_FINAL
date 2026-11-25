@@ -228,6 +228,8 @@ export interface SearchFieldProps {
   readonly onChange: (nextValue: string) => void;
   /** Placeholder text displayed when empty. */
   readonly placeholder: string;
+  /** Expands input to fill available horizontal space. */
+  readonly fullWidth?: boolean;
 }
 
 /** Responsive submit-to-search input with inline clear and Search CTA. */
@@ -235,6 +237,7 @@ export function SearchField({
   value,
   onChange,
   placeholder,
+  fullWidth = false,
 }: SearchFieldProps): React.JSX.Element {
   const [draft, setDraft] = useState<string>(value);
 
@@ -257,9 +260,13 @@ export function SearchField({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-center gap-2 w-full sm:w-auto"
+      className={
+        fullWidth
+          ? "flex items-center gap-2 w-full"
+          : "flex items-center gap-2 w-full sm:w-auto"
+      }
     >
-      <div className="w-full sm:w-64">
+      <div className={fullWidth ? "flex-1 min-w-0" : "w-full sm:w-64"}>
         <InputGroup>
           <InputGroupAddon>
             <Search />

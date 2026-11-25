@@ -213,6 +213,22 @@ export function BackofficeLayout({
   } = useRestaurant();
 
   const activeBranch = state.branches.find((b) => b.id === state.activeBranchId);
+  const firstAllowedNav = BACKOFFICE_NAV.find((item) => {
+    if (
+      item.requiredBit !== 0 &&
+      !hasBitPermission(currentUser.bitmask, item.requiredBit)
+    ) {
+      return false;
+    }
+    if (
+      item.anyOfMask !== undefined &&
+      (currentUser.bitmask & item.anyOfMask) === 0
+    ) {
+      return false;
+    }
+    return true;
+  });
+  const homePath = firstAllowedNav?.path ?? "/";
   const activeBranches = state.branches.filter((b) => b.isActive);
   const isAdmin = currentUser.role === "ADMIN";
   const groups: readonly ("Vận hành" | "Quản lý" | "Hệ thống")[] = [
@@ -264,8 +280,8 @@ export function BackofficeLayout({
               <SidebarMenuButton
                 size="lg"
                 className="h-14 rounded-xl gap-3"
-                onClick={() => navigate("/dashboard")}
-                tooltip="Tổng quan ca trực"
+                onClick={() => navigate(homePath)}
+                tooltip="Lẩu À la carte"
               >
                 <div
                   className={
@@ -395,7 +411,7 @@ export function BackofficeLayout({
         <SidebarRail />
       </Sidebar>
 
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <header className={headerBarCls}>
           <div className="flex items-center gap-3.5 min-w-0">
             <SidebarTrigger />
@@ -416,7 +432,7 @@ export function BackofficeLayout({
           </div>
         </header>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {isSwitchingBranch ? (
             <div className="flex min-h-[60vh] items-center justify-center p-6">
               <div className="flex flex-col items-center gap-3 text-center">

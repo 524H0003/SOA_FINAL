@@ -3,8 +3,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Layers,
-  PackageOpen,
   Printer,
   Search,
   X,
@@ -32,7 +30,6 @@ import {
   Stack,
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
-import { useRestaurant } from "@/src/context/RestaurantContext";
 import type {
   Ingredient,
   LabelTemplateConfig,
@@ -103,7 +100,6 @@ export function KitchenShelfLifeSection({
   prepTemplates,
   labelTemplateConfig,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
-  const { currentUser } = useRestaurant();
   const activeConfig = labelTemplateConfig ?? DEFAULT_LABEL_CONFIG;
 
   const [mode, setMode] = useState<"RAW" | "PREP">("RAW");
@@ -307,7 +303,6 @@ export function KitchenShelfLifeSection({
                   : "text-muted-foreground hover:text-foreground")
               }
             >
-              <PackageOpen className="size-4" />
               Nguyên vật liệu (NVL)
             </button>
             <button
@@ -321,7 +316,6 @@ export function KitchenShelfLifeSection({
                   : "text-muted-foreground hover:text-foreground")
               }
             >
-              <Layers className="size-4" />
               Bán thành phẩm (BTP)
             </button>
           </div>
@@ -781,11 +775,6 @@ export function KitchenShelfLifeSection({
                       {formatDateTimeVn(lbl.effectiveExpiryAt)}
                     </strong>
                   </div>
-                  {activeConfig.showCreatedBy ? (
-                    <span className="text-[11px] text-muted-foreground pt-0.5">
-                      Người in: {currentUser?.fullName ?? "Bếp trưởng"}
-                    </span>
-                  ) : null}
                   {activeConfig.storageNote.length > 0 ? (
                     <span className="text-[11px] text-muted-foreground">
                       {activeConfig.storageNote}

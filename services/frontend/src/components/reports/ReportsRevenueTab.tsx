@@ -1,5 +1,10 @@
-import { CalendarRange, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
-import { useState } from "react";
+import {
+  Download,
+  Percent,
+  UtensilsCrossed,
+  Wallet,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -9,337 +14,576 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { TabsContent } from "@/components/ui/tabs";
 import {
-  CenteredFormDialog,
   DatePickerField,
-  FormFieldError,
-  InlineRow,
   KpiTile,
-  MutedText,
+  SearchField,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
+import type {
+  Ingredient,
+  MenuItem,
+  OrderRecord,
+  PurchaseOrder,
+} from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
-/** Period filter options for F&B revenue report. */
-type ReportPeriod = "TODAY" | "WEEK" | "MONTH" | "CUSTOM";
+import {
+  type DailyColumnTotal,
+  type DailyDishCell,
+  buildMonthlyCogsMatrix,
+  downloadMatrixCsv,
+  toLocalYmd,
+} from "./reportMatrixHelpers";
 
-/** Single revenue bar data point with order count. */
-interface RevenueBarPoint {
-  /** Axis label e.g. 18h, T2, 20/11. */
-  readonly label: string;
-  /** Revenue in VND. */
-  readonly amount: number;
-  /** Number of paid orders in this bucket. */
-  readonly orders: number;
-}
-
-/** Props for F&B Revenue Analytics tab. */
+/** Props for Revenue & Daily COGS Matrix Report tab. */
 export interface ReportsRevenueTabProps {
-  /** Current live shift revenue in VND. */
-  readonly shiftRevenue: number;
-  /** Number of paid orders in current shift. */
-  readonly paidOrdersCount: number;
+  /** Active branch display name. */
+  readonly activeBranchName: string;
+  /** Active branch identifier. */
+  readonly activeBranchId: string;
+  /** Full menu catalog. */
+  readonly menuItems: readonly MenuItem[];
+  /** Ingredients used to resolve HTTT standard cost. */
+  readonly ingredients: readonly Ingredient[];
+  /** Purchase orders used to resolve fallback ingredient unit costs. */
+  readonly purchaseOrders: readonly PurchaseOrder[];
+  /** Branch and chain orders. */
+  readonly orders: readonly OrderRecord[];
 }
 
-/** Builds deterministic revenue series for selected period or custom range. */
-function buildSeries(
-  period: ReportPeriod,
-  fromYmd: string,
-  toYmd: string,
-  shiftRevenue: number,
-  paidOrdersCount: number,
-): readonly RevenueBarPoint[] {
-  if (period === "TODAY") {
-    return [
-      { label: "10:00", amount: 1450000, orders: 4 },
-      { label: "12:00", amount: 4200000, orders: 11 },
-      { label: "14:00", amount: 2100000, orders: 6 },
-      { label: "16:00", amount: 1150000, orders: 3 },
-      { label: "18:00", amount: 5600000, orders: 14 },
-      {
-        label: "20:00",
-        amount: 6800000 + shiftRevenue,
-        orders: 16 + paidOrdersCount,
-      },
-    ];
-  }
-  if (period === "WEEK") {
-    return [
-      { label: "Thứ 2", amount: 14200000, orders: 34 },
-      { label: "Thứ 3", amount: 12800000, orders: 31 },
-      { label: "Thứ 4", amount: 15900000, orders: 39 },
-      { label: "Thứ 5", amount: 17400000, orders: 42 },
-      { label: "Thứ 6", amount: 24500000, orders: 58 },
-      { label: "Thứ 7", amount: 31200000, orders: 74 },
-      {
-        label: "Chủ Nhật",
-        amount: 28900000 + shiftRevenue,
-        orders: 68 + paidOrdersCount,
-      },
-    ];
-  }
-  if (period === "MONTH") {
-    return [
-      { label: "Tuần 1", amount: 118000000, orders: 280 },
-      { label: "Tuần 2", amount: 134500000, orders: 318 },
-      { label: "Tuần 3", amount: 129000000, orders: 304 },
-      {
-        label: "Tuần 4",
-        amount: 144900000 + shiftRevenue,
-        orders: 342 + paidOrdersCount,
-      },
-    ];
-  }
-
-  const startMs = new Date(fromYmd).getTime();
-  const endMs = new Date(toYmd).getTime();
-  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) {
-    return [];
-  }
-  const dayCount = Math.min(
-    14,
-    Math.max(1, Math.round((endMs - startMs) / 86400000) + 1),
-  );
-  const points: RevenueBarPoint[] = [];
-  for (let i = 0; i < dayCount; i++) {
-    const d = new Date(startMs + i * 86400000);
-    const dd = String(d.getDate()).padStart(2, "0");
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const seedVal = 13500000 + ((d.getDate() * 2700000) % 14000000);
-    const isLast = i === dayCount - 1;
-    points.push({
-      label: `${dd}/${mm}`,
-      amount: seedVal + (isLast ? shiftRevenue : 0),
-      orders: Math.round(seedVal / 420000) + (isLast ? paidOrdersCount : 0),
-    });
-  }
-  return points;
+/** Formats compact VND for daily matrix cells (e.g. 1.250k). */
+function formatCompactMoney(amount: number): string {
+  if (amount <= 0) return "0";
+  return `${Math.round(amount / 1000).toLocaleString("vi-VN")}k`;
 }
 
 /**
- * F&B Revenue Report tab with Today / Week / Month / Custom Date Range filters
- * and a rich color-coded bar chart with gridlines and order averages.
+ * Clean monochrome Revenue & Daily COGS Matrix tab:
+ * - Date range filter (`Từ ngày` - `Đến ngày`) using DatePickerField.
+ * - Submit-based SearchField (click Tìm kiếm or press Enter).
+ * - Parent container scrolls vertically; right child pane scrolls horizontally.
  */
 export function ReportsRevenueTab({
-  shiftRevenue,
-  paidOrdersCount,
+  activeBranchName,
+  activeBranchId,
+  menuItems,
+  ingredients,
+  purchaseOrders,
+  orders,
 }: ReportsRevenueTabProps): React.JSX.Element {
-  const todayYmd = new Date().toISOString().slice(0, 10);
-  const weekAgoYmd = new Date(Date.now() - 6 * 86400000)
-    .toISOString()
-    .slice(0, 10);
+  const now = new Date();
+  const firstOfMonth = toLocalYmd(new Date(now.getFullYear(), now.getMonth(), 1));
+  const todayYmd = toLocalYmd(now);
 
-  const [period, setPeriod] = useState<ReportPeriod>("WEEK");
-  const [fromDate, setFromDate] = useState<string>(weekAgoYmd);
+  const [fromDate, setFromDate] = useState<string>(firstOfMonth);
   const [toDate, setToDate] = useState<string>(todayYmd);
-  const [rangeModalOpen, setRangeModalOpen] = useState<boolean>(false);
-  const [draftFrom, setDraftFrom] = useState<string>(weekAgoYmd);
-  const [draftTo, setDraftTo] = useState<string>(todayYmd);
-  const [rangeError, setRangeError] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const series = buildSeries(
-    period,
-    fromDate,
-    toDate,
-    shiftRevenue,
-    paidOrdersCount,
+  const categories = useMemo(
+    () => Array.from(new Set(menuItems.map((m) => m.category))),
+    [menuItems],
   );
-  const maxAmount = Math.max(1, ...series.map((p) => p.amount));
-  const totalRevenue = series.reduce((sum, p) => sum + p.amount, 0);
-  const totalOrders = series.reduce((sum, p) => sum + p.orders, 0);
-  const avgOrder =
-    totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
 
-  const periodButtons: readonly {
-    /** Period key. */
-    readonly id: ReportPeriod;
-    /** Button label. */
-    readonly label: string;
-  }[] = [
-    { id: "TODAY", label: "Hôm nay" },
-    { id: "WEEK", label: "Tuần này" },
-    { id: "MONTH", label: "Tháng này" },
-    { id: "CUSTOM", label: "Tùy chọn ngày" },
-  ];
+  const filteredMenuItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return menuItems.filter((item) => {
+      if (selectedCategory !== "ALL" && item.category !== selectedCategory) {
+        return false;
+      }
+      if (q.length > 0 && !item.name.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [menuItems, selectedCategory, searchQuery]);
+
+  const matrix = useMemo(
+    () =>
+      buildMonthlyCogsMatrix({
+        fromDate,
+        toDate,
+        activeBranchId,
+        menuItems: filteredMenuItems,
+        ingredients,
+        purchaseOrders,
+        orders,
+      }),
+    [
+      fromDate,
+      toDate,
+      activeBranchId,
+      filteredMenuItems,
+      ingredients,
+      purchaseOrders,
+      orders,
+    ],
+  );
+
+  const invalidRange = Boolean(fromDate && toDate && fromDate > toDate);
 
   return (
     <TabsContent value="revenue">
       <Stack gap="lg">
+        <Card>
+          <CardHeader className="pb-4">
+            <div
+              className={
+                "flex flex-col lg:flex-row lg:items-center " +
+                "justify-between gap-4"
+              }
+            >
+              <div>
+                <CardTitle className="text-lg">
+                  Báo cáo Doanh thu &amp; Chi tiết món theo ngày
+                </CardTitle>
+                <CardDescription>
+                  {activeBranchName || "Chi nhánh hiện tại"} · Hiển thị{" "}
+                  {matrix.dayCount} ngày trong kỳ lọc. Cuộn dọc ở khung ngoài
+                  và kéo ngang ở cụm ngày bên phải.
+                </CardDescription>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => downloadMatrixCsv(matrix)}
+                disabled={matrix.rows.length === 0 || invalidRange}
+              >
+                <Download />
+                Xuất Excel (CSV)
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Stack gap="md">
+              <div className="flex flex-wrap lg:flex-nowrap items-end gap-3">
+                <div className="flex flex-col gap-1 w-[165px] shrink-0">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Từ ngày
+                  </span>
+                  <DatePickerField
+                    value={fromDate}
+                    placeholder="Từ ngày..."
+                    invalid={invalidRange}
+                    onChange={(val) => {
+                      if (val) setFromDate(val);
+                    }}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1 w-[165px] shrink-0">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Đến ngày
+                  </span>
+                  <DatePickerField
+                    value={toDate}
+                    placeholder="Đến ngày..."
+                    invalid={invalidRange}
+                    onChange={(val) => {
+                      if (val) setToDate(val);
+                    }}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1 w-[190px] shrink-0">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Nhóm món ăn
+                  </span>
+                  <Select
+                    value={selectedCategory}
+                    onValueChange={(v) => {
+                      if (v) setSelectedCategory(v);
+                    }}
+                  >
+                    <SelectTrigger className="h-10 w-full">
+                      <SelectValue>
+                        {selectedCategory === "ALL"
+                          ? "Tất cả nhóm món"
+                          : selectedCategory}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ALL">Tất cả nhóm món</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex flex-col gap-1 flex-1 min-w-[240px]">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Tìm món ăn
+                  </span>
+                  <SearchField
+                    fullWidth
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Tìm tên món..."
+                  />
+                </div>
+              </div>
+
+              {invalidRange ? (
+                <p className="text-xs font-medium text-destructive">
+                  Ngày bắt đầu không được lớn hơn ngày kết thúc.
+                </p>
+              ) : null}
+            </Stack>
+          </CardContent>
+        </Card>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <KpiTile
-            label="Tổng doanh thu kỳ"
-            value={formatVnd(totalRevenue)}
-            hint="Bao gồm tiền mặt & chuyển khoản VietQR"
+            label="Tổng doanh thu nhà hàng"
+            value={formatVnd(matrix.grandRevenue)}
+            hint={`Tổng ${matrix.grandQty.toLocaleString("vi-VN")} lượt xuất bán`}
             action={<Wallet className="size-4 text-muted-foreground" />}
           />
           <KpiTile
-            label="Tổng số hóa đơn"
-            value={`${totalOrders} đơn`}
-            hint="Đơn đã thanh toán hoàn tất"
-            action={<ShoppingBag className="size-4 text-muted-foreground" />}
+            label="Tổng giá vốn (Cost)"
+            value={formatVnd(matrix.grandCost)}
+            hint="Tính theo định lượng BOM & bảng giá NVL"
+            action={<UtensilsCrossed className="size-4 text-muted-foreground" />}
           />
           <KpiTile
-            label="Trung bình mỗi bàn"
-            value={formatVnd(avgOrder)}
-            hint="Giá trị bình quân / hóa đơn"
-            action={<TrendingUp className="size-4 text-muted-foreground" />}
+            label="% Cost trung bình"
+            value={`${matrix.grandCostPct.toFixed(1)}%`}
+            hint="Tỷ lệ giá vốn trên tổng doanh thu"
+            action={<Percent className="size-4 text-muted-foreground" />}
           />
         </div>
 
         <Card>
-          <CardHeader>
-            <Stack gap="md">
-              <div
-                className={
-                  "flex flex-col sm:flex-row sm:items-center " +
-                  "justify-between gap-3"
-                }
-              >
-                <Stack gap="xs">
-                  <CardTitle>Biểu đồ Doanh thu chi nhánh</CardTitle>
-                  <CardDescription>
-                    Theo dõi biến động doanh thu theo khung giờ, ngày, tuần hoặc
-                    khoảng ngày tự chọn.
-                  </CardDescription>
-                </Stack>
-                <InlineRow>
-                  {periodButtons.map((btn) => (
-                    <Button
-                      key={btn.id}
-                      size="sm"
-                      variant={period === btn.id ? "default" : "outline"}
-                      onClick={() => {
-                        if (btn.id === "CUSTOM") {
-                          setDraftFrom(fromDate);
-                          setDraftTo(toDate);
-                          setRangeError("");
-                          setRangeModalOpen(true);
-                          return;
-                        }
-                        setPeriod(btn.id);
-                      }}
-                    >
-                      {btn.id === "CUSTOM" ? <CalendarRange /> : null}
-                      {btn.label}
-                    </Button>
-                  ))}
-                </InlineRow>
-              </div>
-            </Stack>
-          </CardHeader>
+          <CardContent className="p-0">
+            <div
+              className={
+                "max-h-[64vh] overflow-y-auto rounded-xl border " +
+                "border-border bg-background"
+              }
+            >
+              {matrix.rows.length === 0 || invalidRange ? (
+                <div className="px-6 py-14 text-center text-sm text-muted-foreground">
+                  {invalidRange
+                    ? "Vui lòng chọn khoảng Từ ngày — Đến ngày hợp lệ."
+                    : "Không tìm thấy món ăn nào khớp với bộ lọc hiện tại."}
+                </div>
+              ) : (
+                <div className="flex w-full items-start">
+                  <div className="shrink-0 border-r-2 border-stone-300 bg-background">
+                    <table className="border-collapse text-sm text-foreground">
+                      <thead className="sticky top-0 z-20 bg-stone-100">
+                        <tr className="h-[76px]">
+                          <th
+                            className={
+                              "w-[210px] min-w-[210px] px-3.5 text-left " +
+                              "font-bold border-b border-r border-border " +
+                              "whitespace-nowrap"
+                            }
+                          >
+                            Món ăn
+                          </th>
+                          <th
+                            className={
+                              "w-[64px] min-w-[64px] px-2 text-center " +
+                              "font-bold border-b border-r border-border " +
+                              "whitespace-nowrap"
+                            }
+                          >
+                            ĐVT
+                          </th>
+                          <th
+                            className={
+                              "w-[100px] min-w-[100px] px-3 text-center " +
+                              "font-bold border-b border-r border-border " +
+                              "whitespace-nowrap"
+                            }
+                          >
+                            Giá bán
+                          </th>
+                          <th
+                            className={
+                              "w-[104px] min-w-[104px] px-3 text-center " +
+                              "font-bold border-b border-r border-border " +
+                              "whitespace-nowrap"
+                            }
+                          >
+                            Tổng xuất
+                          </th>
+                          <th
+                            className={
+                              "w-[116px] min-w-[116px] px-3 text-center " +
+                              "font-bold border-b border-r border-border " +
+                              "whitespace-nowrap"
+                            }
+                          >
+                            Tổng Cost
+                          </th>
+                          <th
+                            className={
+                              "w-[86px] min-w-[86px] px-3 text-center " +
+                              "font-bold border-b border-border " +
+                              "whitespace-nowrap"
+                            }
+                          >
+                            % Cost
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {matrix.rows.map((row) => (
+                          <tr
+                            key={row.id}
+                            className="h-12 hover:bg-stone-50 transition-colors"
+                          >
+                            <td
+                              className={
+                                "w-[210px] max-w-[210px] px-3.5 font-semibold " +
+                                "border-b border-r border-border truncate"
+                              }
+                              title={row.name}
+                            >
+                              {row.name}
+                            </td>
+                            <td
+                              className={
+                                "px-2 text-center text-muted-foreground " +
+                                "border-b border-r border-border"
+                              }
+                            >
+                              {row.unitLabel}
+                            </td>
+                            <td
+                              className={
+                                "px-3 text-center tabular-nums " +
+                                "border-b border-r border-border"
+                              }
+                            >
+                              {row.price.toLocaleString("vi-VN")}
+                            </td>
+                            <td
+                              className={
+                                "px-3 text-center font-bold tabular-nums " +
+                                "border-b border-r border-border"
+                              }
+                            >
+                              {row.totalQty.toLocaleString("vi-VN")}
+                            </td>
+                            <td
+                              className={
+                                "px-3 text-center font-medium tabular-nums " +
+                                "border-b border-r border-border"
+                              }
+                            >
+                              {row.totalCost.toLocaleString("vi-VN")}
+                            </td>
+                            <td
+                              className={
+                                "px-3 text-center font-semibold tabular-nums " +
+                                "border-b border-border"
+                              }
+                            >
+                              {row.totalCostPct.toFixed(1)}%
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot className="sticky bottom-0 z-20 bg-stone-100 font-bold">
+                        <tr className="h-12">
+                          <td
+                            colSpan={3}
+                            className={
+                              "px-3.5 text-left border-t-2 border-r " +
+                              "border-stone-300"
+                            }
+                          >
+                            Tổng cộng ({matrix.rows.length} món)
+                          </td>
+                          <td
+                            className={
+                              "px-3 text-center tabular-nums border-t-2 " +
+                              "border-r border-stone-300"
+                            }
+                          >
+                            {matrix.grandQty.toLocaleString("vi-VN")}
+                          </td>
+                          <td
+                            className={
+                              "px-3 text-center tabular-nums border-t-2 " +
+                              "border-r border-stone-300"
+                            }
+                          >
+                            {matrix.grandCost.toLocaleString("vi-VN")}
+                          </td>
+                          <td
+                            className={
+                              "px-3 text-center tabular-nums border-t-2 " +
+                              "border-stone-300"
+                            }
+                          >
+                            {matrix.grandCostPct.toFixed(1)}%
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
 
-          <CardContent>
-            {series.length === 0 ? (
-              <MutedText>
-                Vui lòng chọn ngày bắt đầu nhỏ hơn hoặc bằng ngày kết thúc.
-              </MutedText>
-            ) : (
-              <div className="relative h-72 flex items-end gap-3 pt-8 pb-2">
-                {series.map((pt, idx) => {
-                  const pct = Math.max(
-                    8,
-                    Math.round((pt.amount / maxAmount) * 100),
-                  );
-                  const isPeak = pt.amount === maxAmount;
-                  const barColor = isPeak
-                    ? "bg-amber-500 hover:bg-amber-600"
-                    : idx === series.length - 1
-                      ? "bg-emerald-500 hover:bg-emerald-600"
-                      : "bg-sky-500/85 hover:bg-sky-600";
-                  return (
-                    <div
-                      key={pt.label}
+                  <div className="flex-1 min-w-0 overflow-x-auto">
+                    <table
                       className={
-                        "flex-1 flex flex-col items-center justify-end " +
-                        "gap-2 h-full"
+                        "w-max min-w-full border-collapse text-sm text-foreground"
                       }
                     >
-                      <span
-                        className={
-                          "text-[11px] font-bold text-foreground " +
-                          "tabular-nums"
-                        }
-                      >
-                        {Math.round(pt.amount / 1000).toLocaleString("vi-VN")}k
-                      </span>
-                      <div className="w-full flex-1 flex items-end">
-                        <div
-                          style={{ height: `${pct}%` }}
-                          className={`w-full rounded-t-xl transition-all ${barColor}`}
-                          title={
-                            `${pt.label}: ${formatVnd(pt.amount)} ` +
-                            `(${pt.orders} đơn)`
-                          }
-                        />
-                      </div>
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {pt.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                      <thead className="sticky top-0 z-20 bg-stone-100">
+                        <tr className="h-[38px]">
+                          {matrix.dailyTotals.map((dt) => (
+                            <th
+                              key={dt.ymd}
+                              colSpan={3}
+                              className={
+                                "px-3 text-center font-bold border-b " +
+                                "border-r border-border min-w-[216px]"
+                              }
+                            >
+                              Ngày {dt.shortDate}
+                            </th>
+                          ))}
+                        </tr>
+                        <tr className="h-[38px]">
+                          {matrix.dailyTotals.map((dt) => (
+                            <SubHeaderCells key={dt.ymd} />
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {matrix.rows.map((row) => (
+                          <tr
+                            key={row.id}
+                            className="h-12 hover:bg-stone-50 transition-colors"
+                          >
+                            {row.days.map((cell) => (
+                              <DayDataCells key={cell.ymd} cell={cell} />
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot className="sticky bottom-0 z-20 bg-stone-100 font-bold">
+                        <tr className="h-12">
+                          {matrix.dailyTotals.map((dt) => (
+                            <DayTotalCells key={dt.ymd} total={dt} />
+                          ))}
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       </Stack>
+    </TabsContent>
+  );
+}
 
-      <CenteredFormDialog
-        open={rangeModalOpen}
-        onOpenChange={setRangeModalOpen}
-        title="Chọn khoảng thời gian báo cáo"
-        description="Chọn ngày bắt đầu và ngày kết thúc để xem biểu đồ doanh thu."
-        footer={
-          <Button
-            onClick={() => {
-              if (!draftFrom || !draftTo) {
-                setRangeError("Vui lòng chọn đầy đủ Từ ngày và Đến ngày.");
-                return;
-              }
-              if (draftTo < draftFrom) {
-                setRangeError("Đến ngày phải từ Từ ngày trở đi.");
-                return;
-              }
-              setFromDate(draftFrom);
-              setToDate(draftTo);
-              setPeriod("CUSTOM");
-              setRangeModalOpen(false);
-            }}
-          >
-            Xem biểu đồ
-          </Button>
+/** Sub-header 3-column cell for each calendar day. */
+function SubHeaderCells(): React.JSX.Element {
+  return (
+    <>
+      <th
+        className={
+          "w-[64px] min-w-[64px] px-2.5 text-center font-semibold " +
+          "text-stone-700 border-b border-r border-border whitespace-nowrap"
         }
       >
-        <Stack gap="md">
-          <Stack gap="xs">
-            <Label htmlFor="rep-from">Từ ngày</Label>
-            <DatePickerField
-              id="rep-from"
-              value={draftFrom}
-              invalid={rangeError.length > 0}
-              onChange={(v) => {
-                setDraftFrom(v);
-                setRangeError("");
-              }}
-            />
-          </Stack>
-          <Stack gap="xs">
-            <Label htmlFor="rep-to">Đến ngày</Label>
-            <DatePickerField
-              id="rep-to"
-              value={draftTo}
-              invalid={rangeError.length > 0}
-              onChange={(v) => {
-                setDraftTo(v);
-                setRangeError("");
-              }}
-            />
-          </Stack>
-          <FormFieldError message={rangeError || undefined} />
-        </Stack>
-      </CenteredFormDialog>
-    </TabsContent>
+        Xuất
+      </th>
+      <th
+        className={
+          "w-[84px] min-w-[84px] px-2.5 text-center font-semibold " +
+          "text-stone-700 border-b border-r border-border whitespace-nowrap"
+        }
+      >
+        Cost
+      </th>
+      <th
+        className={
+          "w-[72px] min-w-[72px] px-2.5 text-center font-semibold " +
+          "text-stone-700 border-b border-r border-border whitespace-nowrap"
+        }
+      >
+        %Cost
+      </th>
+    </>
+  );
+}
+
+/** Props for DayDataCells. */
+interface DayDataCellsProps {
+  /** Daily dish cell metrics. */
+  readonly cell: DailyDishCell;
+}
+
+/** Renders 3 centered monochrome daily cells (qty, cost, %cost) for one dish. */
+function DayDataCells({ cell }: DayDataCellsProps): React.JSX.Element {
+  const emptyCls =
+    "px-2.5 text-center text-stone-300 border-b border-r border-border";
+  const cellCls =
+    "px-2.5 text-center tabular-nums border-b border-r border-border";
+  if (cell.qty <= 0) {
+    return (
+      <>
+        <td className={emptyCls}>—</td>
+        <td className={emptyCls}>—</td>
+        <td className={emptyCls}>—</td>
+      </>
+    );
+  }
+  return (
+    <>
+      <td className={cellCls}>{cell.qty}</td>
+      <td className={cellCls}>{formatCompactMoney(cell.cost)}</td>
+      <td className={`${cellCls} font-medium`}>{cell.costPct.toFixed(1)}%</td>
+    </>
+  );
+}
+
+/** Props for DayTotalCells. */
+interface DayTotalCellsProps {
+  /** Aggregated daily column totals. */
+  readonly total: DailyColumnTotal;
+}
+
+/** Renders 3 centered monochrome daily total footer cells for one calendar day. */
+function DayTotalCells({ total }: DayTotalCellsProps): React.JSX.Element {
+  const emptyCls =
+    "px-2.5 text-center text-stone-400 border-t-2 border-r border-stone-300";
+  const cellCls =
+    "px-2.5 text-center tabular-nums border-t-2 border-r border-stone-300";
+  if (total.qty <= 0) {
+    return (
+      <>
+        <td className={emptyCls}>—</td>
+        <td className={emptyCls}>—</td>
+        <td className={emptyCls}>—</td>
+      </>
+    );
+  }
+  return (
+    <>
+      <td className={cellCls}>{total.qty}</td>
+      <td className={cellCls}>{formatCompactMoney(total.cost)}</td>
+      <td className={cellCls}>{total.costPct.toFixed(1)}%</td>
+    </>
   );
 }

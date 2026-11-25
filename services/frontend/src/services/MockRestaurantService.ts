@@ -8,6 +8,7 @@ import type {
   CustomerReview,
   DiningTable,
   Ingredient,
+  IngredientPriceLog,
   ItemModifier,
   KitchenStation,
   LabelTemplateConfig,
@@ -2828,6 +2829,78 @@ export class MockRestaurantService {
       tables: state.tables.filter((t) => t.branchId !== branchId),
     });
     return { ok: true, message: `Đã xóa chi nhánh "${target.name}".` };
+  }
+
+  /**
+   * Adjusts the standard unit cost of an ingredient (HTTT/Admin governance)
+   * and appends an immutable price audit log for branch managers.
+   */
+  public updateIngredientPrice(payload: {
+    /** Branch identifier where adjustment was recorded. */
+    readonly branchId: string;
+    /** Target ingredient identifier. */
+    readonly ingredientId: string;
+    /** New standard unit cost in VND. */
+    readonly newUnitCost: number;
+    /** Previous standard unit cost in VND. */
+    readonly oldUnitCost: number;
+    /** Reason for adjustment. */
+    readonly reason: string;
+    /** Full name of Admin/HTTT user who updated the price. */
+    readonly updatedBy: string;
+  }): OperationResult<IngredientPriceLog> {
+    const state = this.getState();
+    const target = state.ingredients.find((i) => i.id === payload.ingredientId);
+    if (!target) {
+      return { ok: false, message: "Không tìm thấy nguyên liệu." };
+    }
+    if (Number.isNaN(payload.newUnitCost) || payload.newUnitCost <= 0) {
+      return { ok: false, message: "Đơn giá mới phải lớn hơn 0." };
+    }
+    const cleanReason = payload.reason.trim();
+    if (cleanReason.length < 3) {
+      return { ok: false, message: "Vui lòng nhập lý do điều chỉnh giá." };
+    }
+
+    const logItem: IngredientPriceLog = {
+      id: `PRC-${Date.now()}-${Math.floor(Math.random() * 100)}`,
+      branchId: payload.branchId,
+      ingredientId: target.id,
+      ingredientName: target.name,
+      unit: target.unit,
+      oldUnitCost: payload.oldUnitCost,
+      newUnitCost: Math.round(payload.newUnitCost),
+      reason: cleanReason,
+      updatedBy: payload.updatedBy,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const nextIngredients = state.ingredients.map((ing) =>
+      ing.id === target.id
+        ? { ...ing, standardUnitCost: Math.round(payload.newUnitCost) }
+        : ing,
+    );
+
+    this.saveState({
+      ...state,
+      ingredients: nextIngredients,
+      ingredientPriceLogs: [logItem, ...(state.ingredientPriceLogs ?? [])],
+      activities: this.prependActivity(
+        state.activities,
+        "Bảng giá NVL",
+        `${payload.updatedBy} điều chỉnh giá "${target.name}" từ ` +
+          `${formatVnd(payload.oldUnitCost)} thành ` +
+          `${formatVnd(logItem.newUnitCost)}.`,
+      ),
+    });
+
+    return {
+      ok: true,
+      message:
+        `Đã cập nhật giá chuẩn "${target.name}" thành ` +
+        `${formatVnd(logItem.newUnitCost)}/${target.unit}.`,
+      data: logItem,
+    };
   }
 
   /** Prepends an activity log entry while keeping history bounded to 40 items. */

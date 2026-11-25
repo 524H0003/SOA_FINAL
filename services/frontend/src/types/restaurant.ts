@@ -210,6 +210,32 @@ export interface Ingredient {
   readonly primaryExpiryDate?: string;
   /** Standard shelf-life hours after opening package (configured by Admin). */
   readonly openedShelfLifeHours?: number;
+  /** Standard unit cost in VND governed by Admin/HTTT. */
+  readonly standardUnitCost?: number;
+}
+
+/** Audit record whenever Admin/HTTT adjusts standard ingredient cost. */
+export interface IngredientPriceLog {
+  /** Unique price log identifier. */
+  readonly id: string;
+  /** Branch identifier where adjustment was recorded. */
+  readonly branchId: string;
+  /** Adjusted ingredient identifier. */
+  readonly ingredientId: string;
+  /** Ingredient display name. */
+  readonly ingredientName: string;
+  /** Ingredient unit e.g. KG, PAK. */
+  readonly unit: string;
+  /** Previous unit cost in VND. */
+  readonly oldUnitCost: number;
+  /** New unit cost in VND. */
+  readonly newUnitCost: number;
+  /** Reason for price adjustment. */
+  readonly reason: string;
+  /** Full name of Admin/HTTT user who updated the price. */
+  readonly updatedBy: string;
+  /** ISO timestamp of adjustment. */
+  readonly updatedAt: string;
 }
 
 /** Cart draft item before placing an order round. */
@@ -602,6 +628,8 @@ export interface RestaurantState {
   readonly stocktakeHistory: readonly StocktakeRecord[];
   /** Physical waste & spoilage disposal history across branches. */
   readonly wasteRecords?: readonly WasteDisposalRecord[];
+  /** Standard ingredient unit cost adjustment logs. */
+  readonly ingredientPriceLogs?: readonly IngredientPriceLog[];
   /** All placed order rounds. */
   readonly orders: readonly OrderRecord[];
   /** Marketing vouchers. */

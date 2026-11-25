@@ -19,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -31,8 +30,6 @@ import {
 import {
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
 } from "@/components/ui/tabs";
 import {
   CenteredCell,
@@ -43,9 +40,7 @@ import {
   InlineRow,
   LargeTableBox,
   LargeTabsBox,
-  ScrollRow,
   Stack,
-  SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import type {
   Ingredient,
@@ -53,7 +48,7 @@ import type {
   PrepTemplate,
 } from "@/src/types/restaurant";
 
-import { formatDateTimeVn, formatDateVn } from "./inventoryHelpers";
+import { formatDateVn } from "./inventoryHelpers";
 
 /** Props for Shelf-Life Rules, Primary Expiry Governance & Label Designer. */
 export interface InventoryShelfLifeSectionProps {
@@ -88,39 +83,15 @@ export interface InventoryShelfLifeSectionProps {
   readonly onSaveLabelTemplateConfig?: (config: LabelTemplateConfig) => void;
 }
 
-const DEFAULT_LABEL_CONFIG: LabelTemplateConfig = {
-  headerTitle: "LẨU À LA CARTE",
-  showTypeBadge: true,
-  showStartedAt: true,
-  showCreatedBy: true,
-  storageNote: "Bảo quản lạnh 0–4°C · Dùng theo FIFO",
-};
-
-/** Renders Shelf-Life Rules Governance & Thermal Label Designer tabs. */
+/** Renders Shelf-Life Rules Governance tabs (NVL and BTP). */
 export function InventoryShelfLifeSection({
   isAdmin,
   branchIngredients,
   prepTemplates,
   onUpdatePostOpenHours,
   onUpsertPrepTemplate,
-  labelTemplateConfig,
-  onSaveLabelTemplateConfig,
 }: InventoryShelfLifeSectionProps): React.JSX.Element {
-  const activeConfig = labelTemplateConfig ?? DEFAULT_LABEL_CONFIG;
-  const [tplHeader, setTplHeader] = useState<string>(activeConfig.headerTitle);
-  const [tplShowType, setTplShowType] = useState<boolean>(
-    activeConfig.showTypeBadge,
-  );
-  const [tplShowStarted, setTplShowStarted] = useState<boolean>(
-    activeConfig.showStartedAt,
-  );
-  const [tplShowCreator, setTplShowCreator] = useState<boolean>(
-    activeConfig.showCreatedBy,
-  );
-  const [tplStorageNote, setTplStorageNote] = useState<string>(
-    activeConfig.storageNote,
-  );
-
+  const [activeTab, setActiveTab] = useState<"nvl" | "btp">("nvl");
   const [ruleModalIng, setRuleModalIng] = useState<Ingredient | null>(null);
   const [ruleHoursInput, setRuleHoursInput] = useState<string>("48");
   const [ruleExpiryInput, setRuleExpiryInput] = useState<string>("");
@@ -198,47 +169,137 @@ export function InventoryShelfLifeSection({
     setPrepModalOpen(false);
   }
 
-  /** Saves Admin thermal label layout & content settings. */
-  function handleSaveLabelTemplate(): void {
-    onSaveLabelTemplateConfig?.({
-      headerTitle: tplHeader,
-      showTypeBadge: tplShowType,
-      showStartedAt: tplShowStarted,
-      showCreatedBy: tplShowCreator,
-      storageNote: tplStorageNote,
-    });
-  }
-
-  const sampleIng = branchIngredients[0];
-  const sampleStartedIso = new Date().toISOString();
-  const sampleExpiryIso = new Date(
-    Date.now() + (sampleIng?.openedShelfLifeHours ?? 24) * 3600000,
-  ).toISOString();
-
   return (
     <>
       <LargeTabsBox>
-        <Tabs defaultValue="rules">
-          <ScrollRow>
-            <TabsList>
-              <TabsTrigger value="rules">Quy chuẩn & HSD gốc</TabsTrigger>
-              {isAdmin ? (
-                <TabsTrigger value="template">Mẫu tem Date</TabsTrigger>
-              ) : null}
-            </TabsList>
-          </ScrollRow>
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            if (v === "nvl" || v === "btp") setActiveTab(v);
+          }}
+        >
+          <div className="flex justify-center">
+            <div
+              className={
+                "flex items-center gap-1.5 rounded-full border bg-card p-1 shadow-xs"
+              }
+            >
+              <button
+                type="button"
+                onClick={() => setActiveTab("nvl")}
+                className={
+                  "inline-flex items-center h-9 px-4 rounded-full " +
+                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                  (activeTab === "nvl"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                Nguyên vật liệu (NVL)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("btp")}
+                className={
+                  "inline-flex items-center h-9 px-4 rounded-full " +
+                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                  (activeTab === "btp"
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                Bán thành phẩm (BTP)
+              </button>
+            </div>
+          </div>
 
-          <TabsContent value="rules">
+          <TabsContent value="nvl">
             <Card>
               <CardHeader>
                 <InlineRow justify="between">
                   <Stack gap="xs">
                     <CardTitle>
-                      HSD gốc (NCC) & Quy chuẩn sau khui / Bán thành phẩm
+                      HSD gốc (NCC) &amp; Quy chuẩn sau khui (NVL)
                     </CardTitle>
                     <CardDescription>
                       HSD gốc nhập từ bao bì NCC khi nhận hàng PO. Chuẩn giờ
-                      sau khui và BTP do bộ phận HTTT (Admin) ban hành.
+                      sau khui do bộ phận HTTT (Admin) ban hành.
+                    </CardDescription>
+                  </Stack>
+                  {!isAdmin ? (
+                    <Badge variant="secondary">
+                      <ShieldAlert />
+                      Thông số chuẩn do HTTT khóa
+                    </Badge>
+                  ) : null}
+                </InlineRow>
+              </CardHeader>
+              <CardContent>
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Nguyên vật liệu</TableHead>
+                        <TableHead>HSD gốc NCC</TableHead>
+                        <TableHead>
+                          <CenteredCell>Chuẩn sau khui</CenteredCell>
+                        </TableHead>
+                        {isAdmin ? (
+                          <TableHead>
+                            <CenteredCell>Cấu hình HTTT</CenteredCell>
+                          </TableHead>
+                        ) : null}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {branchIngredients.map((ing) => (
+                        <TableRow key={ing.id}>
+                          <TableCell>
+                            <strong>{ing.name}</strong>
+                          </TableCell>
+                          <TableCell>
+                            {ing.primaryExpiryDate
+                              ? formatDateVn(ing.primaryExpiryDate)
+                              : "Chưa cập nhật"}
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <Badge variant="outline">
+                                {ing.openedShelfLifeHours ?? 48} giờ
+                              </Badge>
+                            </CenteredCell>
+                          </TableCell>
+                          {isAdmin ? (
+                            <TableCell>
+                              <CenteredCell>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openRuleModal(ing)}
+                                >
+                                  Chỉnh chuẩn
+                                </Button>
+                              </CenteredCell>
+                            </TableCell>
+                          ) : null}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="btp">
+            <Card>
+              <CardHeader>
+                <InlineRow justify="between">
+                  <Stack gap="xs">
+                    <CardTitle>Quy chuẩn Bán thành phẩm (BTP)</CardTitle>
+                    <CardDescription>
+                      Danh sách bán thành phẩm sơ chế tại bếp và hạn sử dụng
+                      chuẩn do bộ phận HTTT (Admin) ban hành.
                     </CardDescription>
                   </Stack>
                   {isAdmin ? (
@@ -255,280 +316,64 @@ export function InventoryShelfLifeSection({
                 </InlineRow>
               </CardHeader>
               <CardContent>
-                <Stack gap="lg">
-                  <LargeTableBox>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Nguyên vật liệu</TableHead>
-                          <TableHead>HSD gốc NCC</TableHead>
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Bán thành phẩm chuẩn (BTP)</TableHead>
+                        <TableHead>NVL gốc cấu thành</TableHead>
+                        <TableHead>
+                          <CenteredCell>Đơn vị</CenteredCell>
+                        </TableHead>
+                        <TableHead>
+                          <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
+                        </TableHead>
+                        {isAdmin ? (
                           <TableHead>
-                            <CenteredCell>Chuẩn sau khui</CenteredCell>
+                            <CenteredCell>Cấu hình HTTT</CenteredCell>
                           </TableHead>
+                        ) : null}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {prepTemplates.map((tpl) => (
+                        <TableRow key={tpl.id}>
+                          <TableCell>
+                            <strong>{tpl.name}</strong>
+                          </TableCell>
+                          <TableCell>{tpl.sourceIngredientName}</TableCell>
+                          <TableCell>
+                            <CenteredCell>{tpl.unit}</CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <Badge variant="secondary">
+                                {tpl.prepShelfLifeHours} giờ
+                              </Badge>
+                            </CenteredCell>
+                          </TableCell>
                           {isAdmin ? (
-                            <TableHead>
-                              <CenteredCell>Cấu hình HTTT</CenteredCell>
-                            </TableHead>
-                          ) : null}
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {branchIngredients.map((ing) => (
-                          <TableRow key={ing.id}>
-                            <TableCell>
-                              <strong>{ing.name}</strong>
-                            </TableCell>
-                            <TableCell>
-                              {ing.primaryExpiryDate
-                                ? formatDateVn(ing.primaryExpiryDate)
-                                : "Chưa cập nhật"}
-                            </TableCell>
                             <TableCell>
                               <CenteredCell>
-                                <Badge variant="outline">
-                                  {ing.openedShelfLifeHours ?? 48} giờ
-                                </Badge>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openPrepModal(tpl)}
+                                >
+                                  <Pencil />
+                                  Sửa chuẩn
+                                </Button>
                               </CenteredCell>
                             </TableCell>
-                            {isAdmin ? (
-                              <TableCell>
-                                <CenteredCell>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => openRuleModal(ing)}
-                                  >
-                                    Chỉnh chuẩn
-                                  </Button>
-                                </CenteredCell>
-                              </TableCell>
-                            ) : null}
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </LargeTableBox>
-
-                  <LargeTableBox>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Bán thành phẩm chuẩn (BTP)</TableHead>
-                          <TableHead>NVL gốc cấu thành</TableHead>
-                          <TableHead>
-                            <CenteredCell>Đơn vị</CenteredCell>
-                          </TableHead>
-                          <TableHead>
-                            <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
-                          </TableHead>
-                          {isAdmin ? (
-                            <TableHead>
-                              <CenteredCell>Cấu hình HTTT</CenteredCell>
-                            </TableHead>
                           ) : null}
                         </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {prepTemplates.map((tpl) => (
-                          <TableRow key={tpl.id}>
-                            <TableCell>
-                              <strong>{tpl.name}</strong>
-                            </TableCell>
-                            <TableCell>{tpl.sourceIngredientName}</TableCell>
-                            <TableCell>
-                              <CenteredCell>{tpl.unit}</CenteredCell>
-                            </TableCell>
-                            <TableCell>
-                              <CenteredCell>
-                                <Badge variant="secondary">
-                                  {tpl.prepShelfLifeHours} giờ
-                                </Badge>
-                              </CenteredCell>
-                            </TableCell>
-                            {isAdmin ? (
-                              <TableCell>
-                                <CenteredCell>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => openPrepModal(tpl)}
-                                  >
-                                    <Pencil />
-                                    Sửa chuẩn
-                                  </Button>
-                                </CenteredCell>
-                              </TableCell>
-                            ) : null}
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </LargeTableBox>
-                </Stack>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
               </CardContent>
             </Card>
           </TabsContent>
-
-          {isAdmin ? (
-            <TabsContent value="template">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Mẫu tem Date hiển thị (Cấu hình HTTT)</CardTitle>
-                  <CardDescription>
-                    Quản trị HTTT thiết kế bố cục và thông tin in trên tem
-                    nhiệt để Bếp in và dán đồng bộ tại chi nhánh.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div
-                    className={
-                      "grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch"
-                    }
-                  >
-                    <div
-                      className={
-                        "lg:col-span-2 rounded-2xl border border-border/70 " +
-                        "bg-muted/40 p-6 flex items-center justify-center"
-                      }
-                    >
-                      <div
-                        className={
-                          "w-full max-w-xs rounded-xl border-2 border-dashed " +
-                          "border-foreground/30 bg-card p-5 flex flex-col " +
-                          "justify-between gap-3 shadow-xs"
-                        }
-                      >
-                        <div className="flex flex-col gap-1">
-                          <span
-                            className={
-                              "text-[10px] font-bold tracking-wider " +
-                              "text-muted-foreground uppercase"
-                            }
-                          >
-                            {tplHeader.trim() || "LẨU À LA CARTE"}
-                          </span>
-                          {tplShowType ? (
-                            <Badge variant="outline" className="w-fit">
-                              NVL KHUI
-                            </Badge>
-                          ) : null}
-                        </div>
-
-                        <strong className="text-base font-extrabold text-foreground">
-                          {sampleIng?.name ?? "Tôm sú tươi sống"}
-                        </strong>
-
-                        <div
-                          className={
-                            "border-t border-border/80 pt-2.5 flex flex-col gap-1"
-                          }
-                        >
-                          {tplShowStarted ? (
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="text-muted-foreground">
-                                Mở / Làm:
-                              </span>
-                              <span className="font-medium tabular-nums">
-                                {formatDateTimeVn(sampleStartedIso)}
-                              </span>
-                            </div>
-                          ) : null}
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="font-bold text-foreground">
-                              HSD:
-                            </span>
-                            <strong
-                              className={
-                                "font-extrabold text-destructive tabular-nums"
-                              }
-                            >
-                              {formatDateTimeVn(sampleExpiryIso)}
-                            </strong>
-                          </div>
-                          {tplShowCreator ? (
-                            <span className="text-[11px] text-muted-foreground pt-0.5">
-                              Người in: Trần Thanh Tâm (Bếp trưởng)
-                            </span>
-                          ) : null}
-                          {tplStorageNote.trim().length > 0 ? (
-                            <span className="text-[11px] text-muted-foreground">
-                              {tplStorageNote}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="lg:col-span-3">
-                      <Stack gap="md">
-                        <Stack gap="xs">
-                          <Label htmlFor="it-tpl-header">Tiêu đề đầu tem</Label>
-                          <Input
-                            id="it-tpl-header"
-                            value={tplHeader}
-                            onChange={(e) => setTplHeader(e.target.value)}
-                            placeholder="VD: LẨU À LA CARTE"
-                          />
-                        </Stack>
-                        <SurfaceBox>
-                          <InlineRow justify="between">
-                            <Label htmlFor="it-tpl-type">
-                              Hiển thị nhãn loại (NVL / BTP)
-                            </Label>
-                            <Switch
-                              id="it-tpl-type"
-                              checked={tplShowType}
-                              onCheckedChange={setTplShowType}
-                            />
-                          </InlineRow>
-                        </SurfaceBox>
-                        <SurfaceBox>
-                          <InlineRow justify="between">
-                            <Label htmlFor="it-tpl-started">
-                              Hiển thị thời điểm Mở / Làm
-                            </Label>
-                            <Switch
-                              id="it-tpl-started"
-                              checked={tplShowStarted}
-                              onCheckedChange={setTplShowStarted}
-                            />
-                          </InlineRow>
-                        </SurfaceBox>
-                        <SurfaceBox>
-                          <InlineRow justify="between">
-                            <Label htmlFor="it-tpl-creator">
-                              Hiển thị tên người in tem
-                            </Label>
-                            <Switch
-                              id="it-tpl-creator"
-                              checked={tplShowCreator}
-                              onCheckedChange={setTplShowCreator}
-                            />
-                          </InlineRow>
-                        </SurfaceBox>
-                        <Stack gap="xs">
-                          <Label htmlFor="it-tpl-note">
-                            Dòng ghi chú bảo quản cuối tem
-                          </Label>
-                          <Input
-                            id="it-tpl-note"
-                            value={tplStorageNote}
-                            onChange={(e) => setTplStorageNote(e.target.value)}
-                            placeholder="VD: Bảo quản lạnh 0–4°C · Dùng theo FIFO"
-                          />
-                        </Stack>
-                        <div className="flex justify-end pt-1">
-                          <Button onClick={handleSaveLabelTemplate}>
-                            Lưu mẫu tem
-                          </Button>
-                        </div>
-                      </Stack>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          ) : null}
         </Tabs>
       </LargeTabsBox>
 

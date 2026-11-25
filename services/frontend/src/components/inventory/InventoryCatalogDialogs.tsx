@@ -607,7 +607,6 @@ export function InventoryCatalogDialogs(
                 <TableRow>
                   <TableHead>Mã biên bản</TableHead>
                   <TableHead>Thời gian chốt</TableHead>
-                  <TableHead>Người thực hiện</TableHead>
                   <TableHead>
                     <CenteredCell>SL kiểm kê</CenteredCell>
                   </TableHead>
@@ -624,9 +623,6 @@ export function InventoryCatalogDialogs(
                       <RefCodeText>{rec.id}</RefCodeText>
                     </TableCell>
                     <TableCell>{formatDateTimeVn(rec.closedAt)}</TableCell>
-                    <TableCell>
-                      <strong>{rec.closedBy}</strong>
-                    </TableCell>
                     <TableCell>
                       <CenteredCell>
                         <MetricValue>{rec.totalItems} mục</MetricValue>

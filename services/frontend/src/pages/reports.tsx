@@ -18,15 +18,8 @@ import { PERMISSIONS } from "@/src/types/restaurant";
 function ReportsPage(): React.JSX.Element {
   const { state } = useRestaurant();
 
-  const branchPaidOrders = state.orders.filter(
-    (o) =>
-      o.branchId === state.activeBranchId &&
-      o.status !== "CANCELLED" &&
-      o.paymentStatus !== "UNPAID",
-  );
-  const shiftRevenue = branchPaidOrders.reduce(
-    (sum, o) => sum + o.finalTotal,
-    0,
+  const activeBranch = state.branches.find(
+    (b) => b.id === state.activeBranchId,
   );
 
   const branchReviews = state.reviews.filter(
@@ -43,19 +36,20 @@ function ReportsPage(): React.JSX.Element {
           <Tabs defaultValue="revenue">
             <ScrollRow>
               <TabsList>
-                <TabsTrigger value="revenue">Báo cáo Doanh thu</TabsTrigger>
-                <TabsTrigger value="feedback">
-                  Phản hồi khách hàng
-                  {branchReviews.length > 0
-                    ? ` (${branchReviews.length})`
-                    : ""}
+                <TabsTrigger value="revenue">
+                  Doanh thu &amp; Ma trận Cost
                 </TabsTrigger>
+                <TabsTrigger value="feedback">Phản hồi khách hàng</TabsTrigger>
               </TabsList>
             </ScrollRow>
 
             <ReportsRevenueTab
-              shiftRevenue={shiftRevenue}
-              paidOrdersCount={branchPaidOrders.length}
+              activeBranchName={activeBranch?.name ?? ""}
+              activeBranchId={state.activeBranchId}
+              menuItems={state.menuItems}
+              ingredients={state.ingredients}
+              purchaseOrders={state.purchaseOrders}
+              orders={state.orders}
             />
             <ReportsFeedbackTab reviews={branchReviews} />
           </Tabs>

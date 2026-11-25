@@ -40,7 +40,6 @@ import {
   LargeTableBox,
   MetricValue,
   PageContainer,
-  PaginationBar,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
@@ -55,8 +54,6 @@ import {
   getStationLabel,
   hasBitPermission,
 } from "@/src/utils/formatters";
-
-const CATALOG_ITEMS_PER_PAGE = 7;
 
 const STANDARD_CATEGORIES: readonly string[] = [
   "Nước lẩu",
@@ -115,7 +112,7 @@ function CatalogPage(): React.JSX.Element {
 
   const [draftQuery, setDraftQuery] = useState<string>("");
   const [submittedQuery, setSubmittedQuery] = useState<string>("");
-  const [page, setPage] = useState<number>(1);
+  const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [dishModalOpen, setDishModalOpen] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
   const [dishName, setDishName] = useState<string>("");
@@ -196,30 +193,21 @@ function CatalogPage(): React.JSX.Element {
   /** Submits search keyword to filter menu catalog. */
   function handleSubmitSearch(): void {
     setSubmittedQuery(draftQuery);
-    setPage(1);
   }
 
-  /** Clears search keywords and resets pagination. */
+  /** Clears search keywords. */
   function handleClearSearch(): void {
     setDraftQuery("");
     setSubmittedQuery("");
-    setPage(1);
   }
 
   const filteredMenu = state.menuItems.filter((m) => {
+    if (categoryFilter !== "ALL" && m.category !== categoryFilter) {
+      return false;
+    }
     const q = submittedQuery.trim().toLowerCase();
     return q.length === 0 || m.name.toLowerCase().includes(q);
   });
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredMenu.length / CATALOG_ITEMS_PER_PAGE),
-  );
-  const safePage = Math.min(page, totalPages);
-  const pagedMenu = filteredMenu.slice(
-    (safePage - 1) * CATALOG_ITEMS_PER_PAGE,
-    safePage * CATALOG_ITEMS_PER_PAGE,
-  );
 
   const categoryChoices = STANDARD_CATEGORIES.includes(dishCat)
     ? STANDARD_CATEGORIES
@@ -445,6 +433,30 @@ function CatalogPage(): React.JSX.Element {
               </div>
 
               <InlineRow>
+                <Select
+                  value={categoryFilter}
+                  onValueChange={(val) => {
+                    if (val) {
+                      setCategoryFilter(val);
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-11 w-[180px]">
+                    <SelectValue>
+                      {categoryFilter === "ALL"
+                        ? "Tất cả danh mục"
+                        : categoryFilter}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">Tất cả danh mục</SelectItem>
+                    {STANDARD_CATEGORIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <Button
                   size="lg"
                   variant="secondary"
@@ -463,10 +475,10 @@ function CatalogPage(): React.JSX.Element {
             </div>
           </CardHeader>
           <CardContent>
-            <Stack gap="md">
+            <div className="max-h-[65vh] overflow-y-auto rounded-xl border border-border">
               <LargeTableBox>
                 <Table>
-                        <TableHeader>
+                        <TableHeader className="sticky top-0 z-10 bg-stone-50">
                           <TableRow>
                             <TableHead>Món ăn</TableHead>
                             <TableHead>
@@ -490,7 +502,7 @@ function CatalogPage(): React.JSX.Element {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {pagedMenu.map((dish) => (
+                          {filteredMenu.map((dish) => (
                             <TableRow key={dish.id}>
                               <TableCell>
                                 <DishThumbnailCell
@@ -559,13 +571,7 @@ function CatalogPage(): React.JSX.Element {
                         </TableBody>
                       </Table>
                     </LargeTableBox>
-
-              <PaginationBar
-                currentPage={safePage}
-                totalPages={totalPages}
-                onPageChange={setPage}
-              />
-            </Stack>
+            </div>
           </CardContent>
         </Card>
         )}

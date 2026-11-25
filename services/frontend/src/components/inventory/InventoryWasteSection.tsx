@@ -193,7 +193,6 @@ export function InventoryWasteSection({
                         </TableHead>
                         <TableHead>Nhóm lý do</TableHead>
                         <TableHead>Chi tiết lý do</TableHead>
-                        <TableHead>Người xác nhận</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -218,7 +217,6 @@ export function InventoryWasteSection({
                             </Badge>
                           </TableCell>
                           <TableCell>{rec.reasonDetail}</TableCell>
-                          <TableCell>{rec.createdBy}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

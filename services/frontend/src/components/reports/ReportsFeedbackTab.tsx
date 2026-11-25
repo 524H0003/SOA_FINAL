@@ -54,7 +54,7 @@ export function ReportsFeedbackTab({
     /** Button label. */
     readonly label: string;
   }[] = [
-    { id: "ALL", label: `Tất cả (${reviews.length})` },
+    { id: "ALL", label: "Tất cả" },
     { id: "5", label: "5 sao" },
     { id: "4", label: "4 sao" },
     { id: "3", label: "3 sao" },
@@ -73,12 +73,11 @@ export function ReportsFeedbackTab({
             }
           >
             <Stack gap="xs">
-              <CardTitle>
-                Đánh giá &amp; Phản hồi từ khách hàng
-                {filtered.length > 0 ? ` (${filtered.length})` : ""}
-              </CardTitle>
+              <CardTitle>Đánh giá &amp; Phản hồi từ khách hàng</CardTitle>
               <CardDescription>
-                Tổng hợp nhận xét từ bàn ăn theo từng mức sao.
+                Tổng hợp{" "}
+                {filtered.length.toLocaleString("vi-VN")} nhận xét từ bàn ăn
+                theo từng mức sao.
               </CardDescription>
             </Stack>
             <InlineRow>

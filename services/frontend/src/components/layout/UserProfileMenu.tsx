@@ -1,7 +1,5 @@
 import {
-  ChevronRight,
   Flame,
-  LayoutDashboard,
   LogOut,
   Moon,
   ShieldCheck,
@@ -160,29 +158,6 @@ export function UserProfileMenu(): React.JSX.Element {
               </div>
             </div>
           </div>
-
-          {/* Quick Navigation based on Role */}
-          {!isCustomer ? (
-            <div className="py-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate("/dashboard");
-                }}
-                className={
-                  "flex w-full items-center justify-between rounded-xl px-3 " +
-                  "py-2 text-sm font-medium hover:bg-accent transition-colors"
-                }
-              >
-                <span className="flex items-center gap-2.5">
-                  <LayoutDashboard className="size-4 text-primary" />
-                  <span>Bàn Vận hành Nhà hàng</span>
-                </span>
-                <ChevronRight className="size-4 text-muted-foreground" />
-              </button>
-            </div>
-          ) : null}
 
           <div className="my-1.5 h-px bg-border" />
 

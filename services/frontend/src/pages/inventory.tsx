@@ -1,21 +1,8 @@
-import {
-  AlertTriangle,
-  ArrowRight,
-} from "lucide-react";
 import { useState } from "react";
-
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-
-
-
-
-
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
-  InlineRow,
   LargeTabsBox,
   PageContainer,
   ScrollRow,
@@ -42,6 +29,9 @@ import {
   InventoryCatalogDialogs,
   InventoryIngredientCreateView,
 } from "@/src/components/inventory/InventoryCatalogDialogs";
+import {
+  InventoryIngredientPriceSection,
+} from "@/src/components/inventory/InventoryIngredientPriceSection";
 import {
   InventoryPoCreateView,
   InventoryPoDialogs,
@@ -715,38 +705,6 @@ function InventoryPage(): React.JSX.Element {
           />
         ) : (
         <Stack gap="lg">
-          {lowStockItems.length > 0 ? (
-            <Alert variant="destructive">
-              <AlertTriangle />
-              <AlertTitle>
-                Cảnh báo {lowStockItems.length} nguyên liệu sắp hết tại{" "}
-                {activeBranch?.name ?? "chi nhánh"}
-              </AlertTitle>
-              <AlertDescription>
-                <InlineRow justify="between">
-                  <span>
-                    {lowStockItems
-                      .map(
-                        (i) =>
-                          `${i.name} (còn ${computeAvailableStock(i)} ${i.unit})`,
-                      )
-                      .join(" · ")}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() =>
-                      openCreatePoModal(lowStockItems.map((i) => i.id))
-                    }
-                  >
-                    Lập phiếu đặt hàng ngay
-                    <ArrowRight />
-                  </Button>
-                </InlineRow>
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
           <LargeTabsBox>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <ScrollRow>
@@ -762,6 +720,7 @@ function InventoryPage(): React.JSX.Element {
                     {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
                   </TabsTrigger>
                   <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
+                  <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
                   <TabsTrigger value="stocktake">
                     Kiểm kê cuối ngày
                   </TabsTrigger>
@@ -799,6 +758,31 @@ function InventoryPage(): React.JSX.Element {
                 reasonCategory: payload.reasonCategory,
                 reasonDetail: payload.reasonDetail,
                 staffName: currentUser?.fullName ?? "Quản lý Kho",
+              });
+              if (!res.ok) {
+                toast.error(res.message);
+                return false;
+              }
+              toast.success(res.message);
+              refreshState();
+              return true;
+            }}
+          />
+          <InventoryIngredientPriceSection
+            branchIngredients={branchIngredients}
+            purchaseOrders={branchPurchaseOrders}
+            priceLogs={(state.ingredientPriceLogs ?? []).filter(
+              (l) => l.branchId === state.activeBranchId,
+            )}
+            canEditPrice={currentUser?.role === "ADMIN"}
+            onUpdatePrice={(payload) => {
+              const res = restaurantService.updateIngredientPrice({
+                branchId: state.activeBranchId,
+                ingredientId: payload.ingredientId,
+                oldUnitCost: payload.oldUnitCost,
+                newUnitCost: payload.newUnitCost,
+                reason: payload.reason,
+                updatedBy: currentUser?.fullName ?? "Quản trị HTTT",
               });
               if (!res.ok) {
                 toast.error(res.message);
