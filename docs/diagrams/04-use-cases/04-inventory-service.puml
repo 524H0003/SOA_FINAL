@@ -7,9 +7,9 @@ actor "Order Service (ACT-09)" as OrderService
 actor "Payment Service (ACT-11)" as PaymentService
 
 rectangle "Inventory Service" {
-  usecase "UC-019: Quản lý danh mục nguyên liệu" as UC019
-  usecase "UC-020: Quản lý kho lưu trữ" as UC020
-  usecase "UC-021: Thiết lập định mức món" as UC021
+  usecase "UC-019: Quản lý nguyên liệu" as UC019
+  usecase "UC-020: Quản lý kho" as UC020
+  usecase "UC-021: Thiết lập định mức" as UC021
   usecase "UC-022: Nhận hàng và ghi nguồn nguyên liệu" as UC022
   usecase "UC-023: Xuất và lấy nguyên liệu" as UC023
   usecase "UC-024: Kiểm kê tồn kho" as UC024

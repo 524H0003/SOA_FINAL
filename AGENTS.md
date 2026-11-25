@@ -7,4 +7,4 @@
 - Services share the `app` namespace: check/test them in separate processes. Select central configuration explicitly; never mask missing tests, typing/lint errors or coverage deficits with exclusions, blanket suppressions or lower thresholds.
 - Report commands actually executed, their results and per-service coverage. If a gate fails or cannot run, report the blocker explicitly; configuration changes alone do not establish compliance. Existing legacy failures do not permit new violations.
 
-- Khi tạo hoặc cập nhật tài liệu Use Case, tuân thủ mục 13 “Quy chuẩn tài liệu Use Case” trong `CONSTRAINTS.md`.
+- Khi tạo hoặc cập nhật tài liệu Use Case, tuân thủ mục 6 “Tài liệu Use Case” trong `CONSTRAINTS.md`.

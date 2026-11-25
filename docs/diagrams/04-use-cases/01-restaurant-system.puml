@@ -11,6 +11,7 @@ actor "Quản trị IT (ACT-05)" as ITAdmin
 actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
 actor "Order Service (ACT-09)" as OrderService
 actor "Payment Service (ACT-11)" as PaymentService
+actor "Message Broker (ACT-14)" as Broker
 
 rectangle "User Service" {
   usecase "UC-001: Đăng ký tài khoản" as UC001
@@ -22,27 +23,27 @@ rectangle "User Service" {
 }
 
 rectangle "Restaurant Service" {
-  usecase "UC-007: Xem nhà hàng và thực đơn" as UC007
+  usecase "UC-007: Xem thực đơn" as UC007
   usecase "UC-008: Quản lý chi nhánh" as UC008
-  usecase "UC-009: Quản lý thực đơn và trạng thái bán" as UC009
+  usecase "UC-009: Quản lý thực đơn" as UC009
   usecase "UC-010: Quản lý bàn" as UC010
   usecase "UC-011: Mở phiên phục vụ bàn" as UC011
   usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
 }
 
 rectangle "Order Service" {
-  usecase "UC-013: Chuẩn bị đơn hàng" as UC013
-  usecase "UC-014: Chốt đơn và báo giá" as UC014
-  usecase "UC-015: Chỉnh sửa đơn chưa khóa" as UC015
-  usecase "UC-016: Hủy đơn chưa thanh toán" as UC016
-  usecase "UC-017: Theo dõi đơn hàng" as UC017
-  usecase "UC-018: Xử lý công việc bếp" as UC018
+  usecase "UC-013: Chuẩn bị đơn" as UC013
+  usecase "UC-014: Chốt báo giá" as UC014
+  usecase "UC-015: Sửa đơn chưa khóa" as UC015
+  usecase "UC-016: Hủy đơn" as UC016
+  usecase "UC-017: Theo dõi đơn" as UC017
+  usecase "UC-018: Xử lý bếp" as UC018
 }
 
 rectangle "Inventory Service" {
-  usecase "UC-019: Quản lý danh mục nguyên liệu" as UC019
-  usecase "UC-020: Quản lý kho lưu trữ" as UC020
-  usecase "UC-021: Thiết lập định mức món" as UC021
+  usecase "UC-019: Quản lý nguyên liệu" as UC019
+  usecase "UC-020: Quản lý kho" as UC020
+  usecase "UC-021: Thiết lập định mức" as UC021
   usecase "UC-022: Nhận hàng và ghi nguồn nguyên liệu" as UC022
   usecase "UC-023: Xuất và lấy nguyên liệu" as UC023
   usecase "UC-024: Kiểm kê tồn kho" as UC024
@@ -128,8 +129,6 @@ ITAdmin --> UC003
 ITAdmin --> UC004
 ITAdmin --> UC005
 ITAdmin --> UC006
-ITAdmin --> UC008
-ITAdmin --> UC009
 
 KitchenManager --> UC002
 KitchenManager --> UC003
@@ -143,5 +142,8 @@ OrderService --> UC028
 OrderService --> UC036
 PaymentService --> UC028
 PaymentService --> UC036
+PromotionService --> UC016
+PaymentService --> UC016
+Broker --> UC036
 
 @enduml

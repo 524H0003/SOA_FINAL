@@ -1,35 +1,34 @@
 """Database setup and session management."""
 
-from sqlalchemy import StaticPool, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from shared.database import (
+    create_engine_from_settings,
+    create_get_db,
+    create_session_factory,
+    init_db,
+)
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase
+
 from app.core.config import settings
 
-# Database URL from settings
-DATABASE_URL = settings.DATABASE_URL
 
-engine = create_engine(
-    DATABASE_URL,
-    poolclass=StaticPool,
-    pool_pre_ping=True,
-    echo=False,
-)
+class Base(DeclarativeBase):
+    """Declarative model registry for this service."""
+
+    pass
+
+
+# Create engine from settings
+engine: Engine = create_engine_from_settings(settings)
 
 # Create session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+SessionLocal = create_session_factory(engine)
 
-Base = declarative_base()
+# FastAPI dependency
+get_db = create_get_db(SessionLocal)
 
-def get_db():
-    """Dependency for getting database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
-def init_db():
+# Initialize database tables
+def init_database() -> None:
     """Initialize database tables."""
-    from app.models.restaurant import Restaurant
-    from app.models.menu_item import MenuItem
-
-    Base.metadata.create_all(bind=engine)
+    init_db(Base.metadata, engine)

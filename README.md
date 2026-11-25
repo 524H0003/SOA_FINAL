@@ -1,6 +1,6 @@
 # SOA Final - Restaurant Management Microservices
 
-Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
+Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Frontend chỉ yêu cầu unit test, lint và type check; không yêu cầu coverage frontend. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
 
 > Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Sáu service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
 
@@ -157,14 +157,14 @@ Sau khi khởi động, truy cập tài liệu API tại:
 Mỗi permission là một lũy thừa của 2 (bit):
 
 ```python
-USER_READ     = 1 << 0   # 1
-USER_WRITE    = 1 << 1   # 2
-MENU_MANAGE   = 1 << 2   # 4
-ORDER_CREATE  = 1 << 3   # 8
-ORDER_PROCESS = 1 << 4   # 16
-INVENTORY_MAN = 1 << 5   # 32
-PAYMENT_MAN   = 1 << 6   # 64
-PROMO_MANAGE  = 1 << 7   # 128
+USER_READ = 1 << 0  # 1
+USER_WRITE = 1 << 1  # 2
+MENU_MANAGE = 1 << 2  # 4
+ORDER_CREATE = 1 << 3  # 8
+ORDER_PROCESS = 1 << 4  # 16
+INVENTORY_MAN = 1 << 5  # 32
+PAYMENT_MAN = 1 << 6  # 64
+PROMO_MANAGE = 1 << 7  # 128
 ```
 
 **Kiểm tra quyền**: `(user_bitmask & required_bit) == required_bit`
@@ -175,8 +175,9 @@ Thiết kế RBAC chuẩn hóa: `users.role_name : VARCHAR(50) <<FK>>` trỏ t�
 
 ```python
 @router.get("/users")
-def get_users(current_user = Depends(RequireBitmaskPermission(Permissions.USER_READ))):
-    ...
+def get_users(
+    current_user=Depends(RequireBitmaskPermission(Permissions.USER_READ)),
+): ...
 ```
 
 ---
@@ -194,6 +195,13 @@ python3 -m venv .venvs/user-auth-service
 source .venvs/user-auth-service/bin/activate
 pip install -e services/shared -e services/test-utils -e 'services/user-auth-service[dev]'
 ```
+
+Không chạy `pip install -e services` hoặc `pip install -e .` từ thư mục
+`services/`: `services/pyproject.toml` chỉ chứa cấu hình chất lượng, không có
+metadata/build backend, và setuptools sẽ báo lỗi
+`Multiple top-level packages discovered in a flat-layout: ['shared', 'frontend']`.
+Chỉ cài từng manifest có metadata (`services/shared`, `services/test-utils` và
+manifest của service được chọn) như lệnh trên.
 
 Thay `user-auth-service` bằng service cần làm việc; không cài nhiều package
 `app` vào cùng môi trường. Cài đồng thời các package local để pip giải quyết

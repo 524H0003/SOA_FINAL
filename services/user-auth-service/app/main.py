@@ -1,44 +1,43 @@
 """Main FastAPI application for User & Auth Service."""
 
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
 from fastapi_controllers import create_router
+from shared.app_factory import create_app
+from shared.database import Base
+from sqlalchemy import Engine
 
 from app.core.config import settings
-from app.core.database import init_db
-from app.routers import auth, users
-import uvicorn
+from app.core.database import engine
+from app.routers import admin, auth, users
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Lifecycle hook for startup and shutdown."""
-    init_db()
-    yield
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="1.0.0",
-    lifespan=lifespan,
+def get_engine() -> Engine:
+    """Return the active engine so startup uses patched test engines."""
+    return engine
+
+
+# Collect all routers
+routers = [
+    create_router(auth.AuthController),
+    create_router(users.UserController),
+    create_router(admin.AdminController),
+]
+
+# Create app using shared factory
+app = create_app(
+    settings=settings,
+    routers=routers,
+    base_metadata=Base.metadata,
+    get_engine=get_engine,
+    enable_metrics=True,
+    enable_request_id=True,
+    enable_error_handlers=True,
 )
-
-# Include Routers
-app.include_router(create_router(auth.AuthController))
-app.include_router(create_router(users.UserController))
-
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.get("/health")
-async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy", "service": settings.PROJECT_NAME}
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)
+    uvicorn.run(
+        app,
+        host="0.0.0.0",  # noqa: S104 - required for container port mapping
+        port=80,
+        reload=False,
+    )

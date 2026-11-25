@@ -1,17 +1,22 @@
 """Restaurant router providing CRUD operations for restaurants."""
 
-from typing import List
 from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
 from sqlalchemy.orm import Session
-from fastapi_controllers import router, get, post
 
 from app.core.database import get_db
-from app.schemas.restaurant_schemas import RestaurantResponse, RestaurantCreateRequest
-from app.services.restaurant_service import get_restaurant_service
+from app.schemas.restaurant.restaurant_response import RestaurantResponse
+from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
+from app.schemas.restaurant.restaurant_update_request import RestaurantUpdateRequest
+from app.services.restaurant.restaurant_service import get_restaurant_service
+
 
 @router(prefix="/api/v1/restaurants")
 class RestaurantController:
-    def __init__(self, db: Session = Depends(get_db)):
+    """Restaurant controller for managing restaurant operations."""
+
+    def __init__(self, db: Session = Depends(get_db)) -> None:
+        """Initialize the restaurant controller."""
         self.restaurantService = get_restaurant_service(db)
 
     @post(
@@ -23,16 +28,16 @@ class RestaurantController:
     async def create_restaurant(self, body: RestaurantCreateRequest) -> RestaurantResponse:
         """Create a new restaurant."""
         restaurant = self.restaurantService.create(body)
-        return restaurant
+        return RestaurantResponse.model_validate(restaurant)
 
     @get(
         "/",
-        response_model=List[RestaurantResponse],
+        response_model=list[RestaurantResponse],
         summary="Get All Restaurants",
     )
-    async def get_restaurants(self) -> List[RestaurantResponse]:
+    async def get_restaurants(self) -> list[RestaurantResponse]:
         """Retrieve all restaurants."""
-        return self.restaurantService.get_all()
+        return [RestaurantResponse.model_validate(r) for r in self.restaurantService.get_all()]
 
     @get(
         "/{restaurant_id}",
@@ -47,4 +52,35 @@ class RestaurantController:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Restaurant not found",
             )
-        return restaurant
+        return RestaurantResponse.model_validate(restaurant)
+
+    @put(
+        "/{restaurant_id}",
+        response_model=RestaurantResponse,
+        summary="Update Restaurant",
+    )
+    async def update_restaurant(
+        self, restaurant_id: str, body: RestaurantUpdateRequest
+    ) -> RestaurantResponse:
+        """Update a restaurant."""
+        restaurant = self.restaurantService.update(restaurant_id, body)
+        if not restaurant:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Restaurant not found",
+            )
+        return RestaurantResponse.model_validate(restaurant)
+
+    @delete(
+        "/{restaurant_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        summary="Delete Restaurant",
+    )
+    async def delete_restaurant(self, restaurant_id: str) -> None:
+        """Delete a restaurant."""
+        success = self.restaurantService.delete(restaurant_id)
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Restaurant not found",
+            )

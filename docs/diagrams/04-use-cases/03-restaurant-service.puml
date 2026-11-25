@@ -7,9 +7,9 @@ actor "Quản lý (ACT-03)" as Manager
 actor "Order Service (ACT-09)" as OrderService
 
 rectangle "Restaurant Service" {
-  usecase "UC-007: Xem nhà hàng và thực đơn" as UC007
+  usecase "UC-007: Xem thực đơn" as UC007
   usecase "UC-008: Quản lý chi nhánh" as UC008
-  usecase "UC-009: Quản lý thực đơn và trạng thái bán" as UC009
+  usecase "UC-009: Quản lý thực đơn" as UC009
   usecase "UC-010: Quản lý bàn" as UC010
   usecase "UC-011: Mở phiên phục vụ bàn" as UC011
   usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
@@ -22,6 +22,5 @@ Staff --> UC011
 Staff --> UC012
 Manager --> UC008
 Manager --> UC009
-OrderService --> UC007
 
 @enduml

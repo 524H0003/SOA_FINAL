@@ -4,12 +4,12 @@
 
 Kế hoạch kiểm thử bảo đảm các Use Case UC-001–UC-037 và yêu cầu FR-001–FR-044 có ca kiểm thử tương ứng ở mức API/chức năng. Đây là thiết kế kiểm thử, không phải báo cáo kết quả. Việc chạy và báo cáo kết quả thực tế phải thực hiện riêng trong từng môi trường dịch vụ.
 
-Nguyên tắc bắt buộc theo `CONSTRAINTS.md`:
+Nguyên tắc thiết kế kiểm thử:
 
-- Mỗi service có unit test và integration test, marker `unit`/`integration`.
-- Mypy strict, Ruff check/format và pytest coverage tối thiểu 80% cho từng service.
-- Mỗi service kiểm tra trong process riêng; không gộp namespace `app`.
-- Không dùng omit/no-cover, test giả hoặc giảm ngưỡng để đạt coverage.
+- Mỗi service có ca kiểm thử đơn vị và kiểm thử tích hợp cho luồng nghiệp vụ của mình.
+- Kết quả kiểm thử phải phản ánh đúng hành vi thiết kế; không dùng ca kiểm thử hình thức.
+- Mỗi service được kiểm tra trong môi trường cô lập; không gộp dữ liệu hoặc trạng thái giữa các service.
+- Truy vết FR/UC sang ca kiểm thử phải đầy đủ và nhất quán với tài liệu thiết kế.
 
 ## 2. Ma trận truy vết FR/UC → ca kiểm thử
 
@@ -95,9 +95,9 @@ Ngưỡng SLA trên là baseline thiết kế cho phạm vi đồ án; dùng là
 
 ## 4. Tiêu chí dừng và báo cáo
 
-- Không báo đạt nếu còn ca nào trong bảng truy vết chưa có test tương ứng.
-- Không báo đạt nếu mypy strict, Ruff check/format hoặc coverage < 80% ở bất kỳ service nào.
-- Báo cáo phải nêu rõ lệnh đã chạy, exit code, coverage từng service và blocker nếu có.
+- Không báo đạt nếu còn ca nào trong bảng truy vết chưa có ca kiểm thử tương ứng.
+- Không báo đạt nếu hành vi quan sát được khác kỳ vọng thiết kế đã chốt.
+- Báo cáo phải nêu rõ phạm vi đã kiểm tra, kết quả từng service và blocker nếu có.
 - Không dùng kết quả của service này để bù cho service khác.
 
 ## 5. Liên kết

@@ -1,8 +1,12 @@
-"""MenuItem model definition."""
+"""Menu Item module."""
 
-from sqlalchemy import Column, String, Text, Numeric, Integer, ForeignKey
-from app.core.database import Base
 from shared.base_entity import BaseEntity
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.database import Base
+from app.models.menu_item_state import MenuItemState
 
 
 class MenuItem(Base, BaseEntity):
@@ -10,10 +14,14 @@ class MenuItem(Base, BaseEntity):
 
     __tablename__ = "menu_items"
 
-    name = Column(String(100), nullable=False)
-    description = Column(Text, nullable=True)
-    sell_price = Column(Numeric(10, 2), nullable=False)
-    cost_price = Column(Numeric(10, 2), nullable=False)
-    category_id = Column(String(36), ForeignKey("categories.id"), nullable=False)
-    preparation_time = Column(Integer, default=15)
-    is_available = Column(String(10), default="true")
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sell_price: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+    cost_price: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+    category_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("categories.id"), nullable=False, index=True
+    )
+    preparation_time: Mapped[int] = mapped_column(Integer, default=15)
+    state: Mapped[MenuItemState] = mapped_column(
+        SQLEnum(MenuItemState), nullable=False, default=MenuItemState.DRAFT
+    )

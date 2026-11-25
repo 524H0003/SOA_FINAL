@@ -1,68 +1,69 @@
-"""Module cung cấp cơ chế phân quyền Role-Based Access Control bằng Bitmask."""
+"""Bitmask-based RBAC utilities."""
 
-from typing import Dict, Any
-from fastapi import Depends, HTTPException, status, Request
-from shared.clients.user_auth_client import UserAuthClient
+from pydantic import BaseModel
 
 
-class Permissions:
-    """Lớp định nghĩa các hằng số quyền hạn (Permissions) dưới dạng bitmask (lũy thừa của 2)."""
+class UserClaims(BaseModel):
+    """User claims from JWT token."""
 
-    USER_READ: int = 1 << 0
-    USER_WRITE: int = 1 << 1
-    MENU_MANAGE: int = 1 << 2
-    ORDER_CREATE: int = 1 << 3
-    ORDER_PROCESS: int = 1 << 4
-    INVENTORY_MAN: int = 1 << 5
-    PAYMENT_MAN: int = 1 << 6
-    PROMO_MANAGE: int = 1 << 7
+    sub: str
+    email: str
+    role_name: str
+    permissions_bitmask: int
+    session_id: str | None = None
+    exp: int
+    iat: int
 
 
-class RequireBitmaskPermission:
-    """Dependency kiểm tra quyền hạn dựa trên bitmask của người dùng.
+# Individual permission bits
+USER_READ = 1 << 0  # 1
+USER_WRITE = 1 << 1  # 2
+ORDER_CREATE = 1 << 2  # 4
+ORDER_PROCESS = 1 << 3  # 8
+PAYMENT_MAN = 1 << 4  # 16
+MENU_MANAGE = 1 << 5  # 32
+INVENTORY_MAN = 1 << 6  # 64
+PROMO_MANAGE = 1 << 7  # 128
 
-    Dependency này gọi tới user-auth-service để xác thực cookie và lấy permissions_bitmask.
+# Role bitmasks (composed from individual permissions)
+ROLE_BITMASKS = {
+    "CUSTOMER": 0,
+    "CASHIER": USER_READ | ORDER_CREATE | ORDER_PROCESS | PAYMENT_MAN,
+    "MANAGER": USER_READ | MENU_MANAGE | INVENTORY_MAN | PAYMENT_MAN | PROMO_MANAGE,
+    "MARKETING": USER_READ | PROMO_MANAGE,
+    "ORDER_MANAGER": USER_READ | ORDER_PROCESS | INVENTORY_MAN,
+    "IT_ADMIN": USER_READ | USER_WRITE | MENU_MANAGE,
+}
 
-    Attributes:
-        required_bits (int): Tổng các bit quyền yêu cầu để truy cập endpoint.
-    """
 
-    def __init__(self, required_bits: int) -> None:
-        """Khởi tạo dependency với các bit quyền yêu cầu."""
-        self.required_bits: int = required_bits
+def get_role_bitmask(role_name: str) -> int:
+    """Get bitmask for a role name."""
+    return ROLE_BITMASKS.get(role_name, 0)
 
-    def __call__(
-        self,
-        request: Request,
-        auth_client: UserAuthClient = Depends(),
-    ) -> Dict[str, Any]:
-        """Xác thực người dùng thông qua cookie và kiểm tra quyền hạn bằng phép toán bitwise AND.
 
-        Args:
-            request (Request): FastAPI Request object để truy cập cookies.
-            auth_client (UserAuthClient): Client để gọi user-auth-service.
+def has_permission(user_bitmask: int, required_bitmask: int) -> bool:
+    """Check if user has required permission."""
+    return (user_bitmask & required_bitmask) == required_bitmask
 
-        Returns:
-            Dict[str, Any]: Payload chứa thông tin người dùng được lấy từ user-auth-service.
 
-        Raises:
-            HTTPException: Trả về lỗi 401 nếu không thể xác thực hoặc 403 nếu thiếu quyền.
-        """
-        cookies = request.cookies
-        try:
-            user_info: Dict[str, Any] = auth_client.get_current_user(cookies=cookies)
-            user_bitmask: int = int(user_info.get("permissions_bitmask", 0))
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=f"Could not validate credentials: {str(e)}",
-            )
+def has_any_permission(user_bitmask: int, required_bitmasks: list[int]) -> bool:
+    """Check if user has any of the required permissions."""
+    return any(has_permission(user_bitmask, req) for req in required_bitmasks)
 
-        if (user_bitmask & self.required_bits) != self.required_bits:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient permissions (Bitmask check failed)"
-            )
-        return user_info
+
+def has_all_permissions(user_bitmask: int, required_bitmasks: list[int]) -> bool:
+    """Check if user has all required permissions."""
+    return all(has_permission(user_bitmask, req) for req in required_bitmasks)
+
+
+def get_user_claims_from_token(token_data: dict[str, object]) -> UserClaims:
+    """Extract and validate user claims from token data."""
+    return UserClaims(
+        sub=token_data["sub"],
+        email=token_data["email"],
+        role_name=token_data["role_name"],
+        permissions_bitmask=token_data["permissions_bitmask"],
+        session_id=token_data.get("session_id"),
+        exp=token_data["exp"],
+        iat=token_data["iat"],
+    )

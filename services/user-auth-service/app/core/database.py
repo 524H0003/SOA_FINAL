@@ -1,37 +1,54 @@
 """Database setup and session management."""
 
-from sqlalchemy import StaticPool, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from shared.database import (
+    create_engine_from_settings,
+    create_get_db,
+    create_session_factory,
+    init_db,
+)
+from shared.security.bitmask import ROLE_BITMASKS
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase
+
 from app.core.config import settings
 
-# Database URL from settings
-DATABASE_URL = settings.DATABASE_URL
 
-engine = create_engine(
-    DATABASE_URL,
-    poolclass=StaticPool,
-    pool_pre_ping=True,
-    echo=False,
-)
+class Base(DeclarativeBase):
+    """Declarative model registry for this service."""
+
+    pass
+
+
+# Create engine from settings
+engine: Engine = create_engine_from_settings(settings)
 
 # Create session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+SessionLocal = create_session_factory(engine)
 
-Base = declarative_base()
+# FastAPI dependency
+get_db = create_get_db(SessionLocal)
 
-def get_db():
-    """Dependency for getting database session."""
+
+# Initialize database tables
+def init_database() -> None:
+    """Initialize database tables."""
+    # Import models here to register them with Base.metadata
+    # This avoids circular imports since models import Base from this module
+    # These imports are needed for SQLAlchemy relationship resolution
+    from app.models.session import UserSession  # noqa: F401, PLC0415
+    from app.models.user import User  # noqa: F401, PLC0415
+    from app.models.user_role import UserRole  # noqa: PLC0415
+
+    init_db(Base.metadata, engine)
+
+    # Seed default roles if not exist
     db = SessionLocal()
     try:
-        yield db
+        for role_name, bitmask in ROLE_BITMASKS.items():
+            existing = db.query(UserRole).filter(UserRole.role_name == role_name).first()
+            if not existing:
+                role = UserRole(role_name=role_name, role_bitmask=bitmask)
+                db.add(role)
+        db.commit()
     finally:
         db.close()
-
-def init_db():
-    """Initialize database tables."""
-    from app.models.address import Address
-    from app.models.user import User
-
-    # Keep model imports local while ensuring both user tables are registered.
-    _ = (Address, User)
-    Base.metadata.create_all(bind=engine)

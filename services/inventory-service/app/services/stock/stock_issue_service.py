@@ -1,0 +1,80 @@
+"""StockIssueService definition."""
+
+from sqlalchemy.orm import Session
+
+from app.models.inventory import Inventory
+from app.models.inventory_ledger import InventoryLedger
+from app.models.stock_issue import StockIssue
+from app.schemas.stock.stock_issue_create_request import StockIssueCreateRequest
+
+
+class StockIssueService:
+    """Service for stock issue operations."""
+
+    def __init__(self, db: Session) -> None:
+        """Initialize the service."""
+        self.db = db
+
+    def create_stock_issue(self, request: StockIssueCreateRequest) -> StockIssue:
+        """Create a new stock issue and update inventory."""
+        # Create issue
+        issue = StockIssue(
+            warehouse_id=request.warehouse_id,
+            ingredient_id=request.ingredient_id,
+            reference_type=request.reference_type,
+            reference_id=request.reference_id,
+            quantity_issued=request.quantity_issued,
+            unit=request.unit,
+            notes=request.notes,
+        )
+        self.db.add(issue)
+        self.db.flush()  # Flush to get issue.id
+
+        # Update inventory
+        inventory = (
+            self.db.query(Inventory)
+            .filter(
+                Inventory.warehouse_id == request.warehouse_id,
+                Inventory.ingredient_id == request.ingredient_id,
+            )
+            .first()
+        )
+        if inventory:
+            inventory.quantity -= request.quantity_issued
+            quantity_before = inventory.quantity + request.quantity_issued
+        else:
+            quantity_before = request.quantity_issued
+            inventory = Inventory(
+                warehouse_id=request.warehouse_id,
+                ingredient_id=request.ingredient_id,
+                quantity=0,
+                unit=request.unit,
+            )
+            self.db.add(inventory)
+
+        # Create ledger entry
+        ledger = InventoryLedger(
+            warehouse_id=request.warehouse_id,
+            ingredient_id=request.ingredient_id,
+            movement_type="issue",
+            reference_type="stock_issue",
+            reference_id=issue.id,
+            quantity_change=-request.quantity_issued,
+            quantity_before=quantity_before,
+            quantity_after=inventory.quantity,
+            unit=request.unit,
+            notes=request.notes,
+        )
+        self.db.add(ledger)
+
+        self.db.commit()
+        self.db.refresh(issue)
+        return issue
+
+    def get_stock_issue(self, issue_id: str) -> StockIssue | None:
+        """Get stock issue by ID."""
+        return self.db.query(StockIssue).filter(StockIssue.id == issue_id).first()
+
+    def list_stock_issues(self, skip: int = 0, limit: int = 100) -> list[StockIssue]:
+        """List all stock issues with pagination."""
+        return self.db.query(StockIssue).offset(skip).limit(limit).all()

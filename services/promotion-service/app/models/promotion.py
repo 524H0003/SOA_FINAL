@@ -1,28 +1,31 @@
-"""Promotion model definition."""
+"""Promotion module."""
 
-from sqlalchemy import Column, String, DateTime, Numeric, Integer, Text, Boolean
+from datetime import datetime
+from decimal import Decimal
+
+from shared.base_entity import BaseEntity
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy import Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from shared.base_entity import BaseEntity
+from app.models.promotion_type import PromotionType
 
 
 class Promotion(Base, BaseEntity):
-    """Promotion entity."""
+    """Promotion entity (legacy)."""
 
     __tablename__ = "promotions"
 
-    code = Column(String(50), nullable=False, unique=True, index=True)
-    name = Column(String(100), nullable=False)
-    description = Column(Text, nullable=True)
-    type = Column(
-        String(20),
-        nullable=False,
-    )
-    value = Column(Numeric(10, 2), nullable=False)  # percentage or fixed amount
-    min_order_amount = Column(Numeric(10, 2), nullable=True)
-    max_discount_amount = Column(Numeric(10, 2), nullable=True)
-    usage_limit = Column(Integer, nullable=True)
-    used_count = Column(Integer, default=0, nullable=False)
-    is_active = Column(Boolean, default=True, nullable=False)
-    valid_from = Column(DateTime, nullable=False)
-    valid_until = Column(DateTime, nullable=False)
+    code: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    type: Mapped[PromotionType] = mapped_column(SQLEnum(PromotionType), nullable=False)
+    value: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    min_order_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    max_discount_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    usage_limit: Mapped[int | None] = mapped_column(nullable=True)
+    used_count: Mapped[int] = mapped_column(default=0, nullable=False)
+    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+    valid_from: Mapped[datetime] = mapped_column(nullable=False)
+    valid_until: Mapped[datetime] = mapped_column(nullable=False)

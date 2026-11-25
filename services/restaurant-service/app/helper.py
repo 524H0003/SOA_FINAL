@@ -1,14 +1,19 @@
 """Helper script for creating seed data from CLI."""
 
-from app.services.restaurant_service import get_restaurant_service, get_menu_item_service
-from app.core.database import get_db
-from app.schemas.restaurant_schemas import RestaurantCreateRequest, MenuItemCreateRequest
+import argparse
 from decimal import Decimal
+
+from app.core.database import get_db
+from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
+from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
+from app.services.menu_item.menu_item_service import get_menu_item_service
+from app.services.restaurant.restaurant_service import get_restaurant_service
+
 
 def create_restaurant(
     name: str,
-    address: str = None,
-    phone: str = None,
+    address: str | None = None,
+    phone: str | None = None,
 ) -> None:
     """Create a new restaurant."""
     session = next(get_db())
@@ -22,14 +27,13 @@ def create_restaurant(
         )
     )
 
-    print(f"Restaurant {name} created successfully.")
 
 def create_menu_item(
     name: str,
     sell_price: float,
     cost_price: float,
     category_id: str,
-    description: str = None,
+    description: str | None = None,
     preparation_time: int = 15,
 ) -> None:
     """Create a new menu item."""
@@ -47,11 +51,8 @@ def create_menu_item(
         )
     )
 
-    print(f"Menu item {name} created successfully.")
 
 if __name__ == "__main__":
-    import argparse
-
     parser = argparse.ArgumentParser(description="Create seed data for Restaurant & Menu Service")
     subparsers = parser.add_subparsers(dest="command", help="Commands")
 
@@ -68,7 +69,9 @@ if __name__ == "__main__":
     menu_parser.add_argument("--cost-price", type=float, required=True, help="Cost price")
     menu_parser.add_argument("--category-id", required=True, help="Category ID")
     menu_parser.add_argument("--description", help="Description (optional)")
-    menu_parser.add_argument("--preparation-time", type=int, default=15, help="Preparation time (optional)")
+    menu_parser.add_argument(
+        "--preparation-time", type=int, default=15, help="Preparation time (optional)"
+    )
 
     args = parser.parse_args()
 

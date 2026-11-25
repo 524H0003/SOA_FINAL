@@ -44,8 +44,8 @@ Mật khẩu demo do người trình bày đặt trong môi trường demo; khô
 | 4 | Áp voucher hợp lệ (UC-035) | Giảm giá xuất hiện trong báo giá; lượt voucher ở trạng thái reserved. |
 | 5 | Chốt đơn (UC-014) | Snapshot/quote có phiên bản; Inventory trả hold xác nhận. |
 | 6 | Thanh toán trực tuyến (UC-029, UC-030) | Attempt được ghi với idempotency key; hold được bảo vệ. |
-| 7 | Cổng trả `PaymentSucceeded` (UC-032) | Payment lưu kết quả; Inventory phát `StockConsumed`; Promotion chốt lượt. |
-| 8 | Theo dõi đơn (UC-017) | Đơn chuyển `CONFIRMED` chỉ sau payment success và `StockConsumed`. |
+| 7 | Cổng trả `PaymentSucceeded` (UC-032) | Payment lưu kết quả; Inventory chuyển lượng giữ sang trạng thái chờ đối soát cuối ngày; Promotion chốt lượt. |
+| 8 | Theo dõi đơn (UC-017) | Đơn chuyển `CONFIRMED` chỉ sau payment success và Inventory xác nhận chờ đối soát cuối ngày. |
 | 9 | Bếp xử lý (UC-018) | Trạng thái tiến độ cập nhật; không trừ tồn lần hai. |
 | 10 | Quản lý chốt sổ cuối ngày (UC-024) | `physical` giảm theo đối soát; phát `StockReconciled`. |
 | 11 | Đóng phiên bàn (UC-012) | Điều kiện thanh toán và bếp hoàn tất được kiểm tra. |
@@ -86,7 +86,7 @@ Mật khẩu demo do người trình bày đặt trong môi trường demo; khô
 
 1. Dùng `demo.customer` gọi endpoint quản trị UC-005/UC-006.
 2. Quan sát: từ chối theo BR-004; không tiết lộ dữ liệu tài khoản khác.
-3. Dùng `demo.admin` gán vai trò cho tài khoản mẫu; quan sát audit và hiệu lực trên phiên hiện tại.
+3. Dùng `demo.it@example.test` (IT_ADMIN) gán vai trò cho tài khoản mẫu; quan sát audit và hiệu lực trên phiên hiện tại.
 
 ## 5. Hướng dẫn xem Grafana
 
@@ -117,7 +117,7 @@ Dùng bộ lọc `service`, `env` và `window` để thu hẹp đúng thời đi
 | --- | --- |
 | Vì sao tách Order và Payment? | Order sở hữu nội dung/quote; Payment sở hữu tiền. Tránh xung đột giá và thu tiền. |
 | Vì sao không trừ tồn vật lý ngay? | Nghiệp vụ chỉ chốt physical khi Quản lý đối soát cuối ngày; trong ngày chỉ reserve/consume. |
-| Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận `StockConsumed`. |
+| Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận chờ đối soát cuối ngày. |
 | Xử lý kết quả thanh toán trễ? | Giữ `PAYMENT_PENDING`, bảo vệ hold, phát đối soát; không suy diễn thất bại. |
 | Có hoàn tiền không? | Không. Sai lệch đi qua đối soát theo phạm vi đã chốt. |
 | Có thể thêm cổng thanh toán khác không? | Có. FR-044/BR-021 mô tả cấu hình và định tuyến provider; sepay.vn vẫn là cổng demo mặc định, provider khác nằm ở Extended/Deferred. |

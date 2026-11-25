@@ -1,17 +1,21 @@
 """User router providing CRUD operations for users."""
 
-from fastapi import Depends,  status
+from fastapi import Depends, status
+from fastapi_controllers import post, router
 from sqlalchemy.orm import Session
-from fastapi_controllers import router, get, post
 
 from app.core.database import get_db
-from app.schemas.users import UserResponse, CreateUserRequest
-from app.services.UserService import get_user_service
+from app.schemas.user.create_user_request import CreateUserRequest
+from app.schemas.user.user_response import UserResponse
+from app.services.user.UserService import get_user_service
 
 
 @router(prefix="/api/v1/users")
 class UserController:
-    def __init__(self, db: Session = Depends(get_db)):
+    """User controller for CRUD operations."""
+
+    def __init__(self, db: Session = Depends(get_db)) -> None:
+        """Initialize UserController."""
         self.userService = get_user_service(db)
 
     @post(
@@ -23,4 +27,4 @@ class UserController:
     async def create_user(self, body: CreateUserRequest) -> UserResponse:
         """Create a new user."""
         user = self.userService.create(body)
-        return user
+        return UserResponse.model_validate(user)

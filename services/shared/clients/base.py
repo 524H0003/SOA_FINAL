@@ -1,117 +1,91 @@
-"""Base client with centralized error handling for service clients."""
+"""Base HTTP client for inter-service communication."""
+
+from typing import Generic, TypeVar
 
 import httpx
-from typing import Dict, Any, Optional
-from fastapi import HTTPException, Response, status
+from pydantic import BaseModel
+
+T = TypeVar("T", bound=BaseModel)
 
 
-class BaseClient:
-    """Base client providing centralized error handling for service clients."""
+class BaseClient(Generic[T]):
+    """Base client for service-to-service HTTP calls."""
 
-    def __init__(self, base_url: str = "", timeout: float = 10.0, service_name: str = "Service"):
-        self.base_url = base_url
+    def __init__(
+        self,
+        base_url: str,
+        timeout: float = 30.0,
+        service_name: str = "unknown",
+    ) -> None:
+        """Initialize the base client."""
+        self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.service_name = service_name
+        self._client: httpx.AsyncClient | None = None
 
-    def _make_request(
+    async def _get_client(self) -> httpx.AsyncClient:
+        """Get or create the HTTP client."""
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=self.timeout)
+        return self._client
+
+    async def close(self) -> None:
+        """Close the HTTP client."""
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
+
+    async def _request(
         self,
         method: str,
-        url: str,
-        json: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None,
-        cookies: Optional[Dict[str, str]] = None,
-        params: Optional[Dict[str, Any]] = None,
-        status_4xx_handler: Optional[Dict[int, int]] = None,
-        detail_4xx: Optional[Dict[int, str]] = None,
-        api_response: Optional[Response] = None,
-    ) -> Dict[str, Any]:
-        """
-        Execute HTTP request with centralized error handling.
-        
-        Args:
-            method: HTTP method (GET, POST, PATCH, etc.)
-            url: Full URL for the request
-            json: JSON body for the request
-            headers: Request headers
-            cookies: Request cookies
-            params: Query parameters
-            status_4xx_handler: Dict mapping response status codes to HTTPException status codes
-            detail_4xx: Dict mapping response status codes to custom error details
-        
-        Returns:
-            Parsed JSON response
-        """
-        try:
-            with httpx.Client(timeout=self.timeout) as client:
-                upstream_response = client.request(
-                    method,
-                    url,
-                    json=json,
-                    headers=headers,
-                    cookies=cookies,
-                    params=params,
-                )
+        path: str,
+        *,
+        json: dict[str, object] | None = None,
+        params: dict[str, str | int | float | bool | None] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
+        """Make an HTTP request."""
+        client = await self._get_client()
+        url = f"{self.base_url}{path}"
+        request_headers = {"X-Service-Name": self.service_name}
+        if headers:
+            request_headers.update(headers)
+        return await client.request(method, url, json=json, params=params, headers=request_headers)
 
-            if api_response is not None:
-                for cookie in upstream_response.headers.get_list("set-cookie"):
-                    api_response.headers.append("set-cookie", cookie)
+    async def get(
+        self, path: str, *, params: dict[str, str | int | float | bool | None] | None = None
+    ) -> httpx.Response:
+        """Make a GET request."""
+        return await self._request("GET", path, params=params)
 
-            # Handle specific 4xx status codes
-            if status_4xx_handler and upstream_response.status_code in status_4xx_handler:
-                detail = None
-                if detail_4xx and upstream_response.status_code in detail_4xx:
-                    detail = detail_4xx[upstream_response.status_code]
-                else:
-                    try:
-                        err_json = upstream_response.json()
-                        detail = err_json.get("detail")
-                    except Exception:
-                        pass
-                raise HTTPException(
-                    status_code=status_4xx_handler[upstream_response.status_code],
-                    detail=detail or f"{self.service_name} error",
-                )
+    async def post(self, path: str, *, json: dict[str, object] | None = None) -> httpx.Response:
+        """Make a POST request."""
+        return await self._request("POST", path, json=json)
 
-            upstream_response.raise_for_status()
-            return upstream_response.json()
+    async def put(self, path: str, *, json: dict[str, object] | None = None) -> httpx.Response:
+        """Make a PUT request."""
+        return await self._request("PUT", path, json=json)
 
-        except httpx.TimeoutException:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"{self.service_name} timeout",
-            )
-        except httpx.ConnectError:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"{self.service_name} unavailable",
-            )
-        except httpx.HTTPStatusError as e:
-            detail = None
-            if status_4xx_handler and e.response.status_code in status_4xx_handler:
-                if detail_4xx and e.response.status_code in detail_4xx:
-                    detail = detail_4xx[e.response.status_code]
-                else:
-                    try:
-                        err_json = e.response.json()
-                        detail = err_json.get("detail")
-                    except Exception:
-                        pass
-                raise HTTPException(
-                    status_code=status_4xx_handler[e.response.status_code],
-                    detail=detail or f"{self.service_name} error",
-                )
-            try:
-                err_detail = e.response.json().get("detail")
-            except Exception:
-                err_detail = None
-            raise HTTPException(
-                status_code=e.response.status_code if e.response.status_code < 500 else status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=err_detail or f"{self.service_name} error: {e.response.status_code}",
-            )
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Failed to process request: {str(e)}",
-            )
+    async def delete(self, path: str) -> httpx.Response:
+        """Make a DELETE request."""
+        return await self._request("DELETE", path)
+
+    async def get_model(
+        self,
+        path: str,
+        model: type[T],
+        *,
+        params: dict[str, str | int | float | bool | None] | None = None,
+    ) -> T:
+        """Make a GET request and parse response as model."""
+        response = await self.get(path, params=params)
+        response.raise_for_status()
+        return model.model_validate(response.json())
+
+    async def post_model(
+        self, path: str, model: type[T], *, json: dict[str, object] | None = None
+    ) -> T:
+        """Make a POST request and parse response as model."""
+        response = await self.post(path, json=json)
+        response.raise_for_status()
+        return model.model_validate(response.json())

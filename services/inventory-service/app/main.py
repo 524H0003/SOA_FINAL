@@ -1,44 +1,45 @@
 """Main FastAPI application for Inventory Service."""
 
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi_controllers import create_router
+import uvicorn
+from shared.app_factory import create_app
+from sqlalchemy import Engine
 
 from app.core.config import settings
-from app.core.database import init_db
-from app.routers import inventory
-import uvicorn
+from app.core.database import Base, engine
+from app.routers import inventory_router
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Lifecycle hook for startup and shutdown."""
-    init_db()
-    yield
+# Collect all routers
+routers = [
+    inventory_router.warehouse_router,
+    inventory_router.ingredient_router,
+    inventory_router.inventory_router,
+    inventory_router.recipe_router,
+    inventory_router.stock_receipt_router,
+    inventory_router.stock_issue_router,
+    inventory_router.stocktake_router,
+    inventory_router.stock_adjustment_router,
+    inventory_router.inventory_ledger_router,
+    inventory_router.hold_router,
+]
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="1.0.0",
-    lifespan=lifespan,
+
+def get_engine() -> Engine:
+    """Return the active engine so startup uses patched test engines."""
+    return engine
+
+
+# Create app using shared factory
+app = create_app(
+    settings=settings,
+    routers=routers,
+    base_metadata=Base.metadata,
+    get_engine=get_engine,
 )
-
-# Include Routers
-app.include_router(create_router(inventory.InventoryController))
-app.include_router(create_router(inventory.IngredientController))
-
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.get("/health")
-async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy", "service": settings.PROJECT_NAME}
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)
+    uvicorn.run(
+        app,
+        host="0.0.0.0",  # noqa: S104 - required for container port mapping
+        port=80,
+        reload=False,
+    )

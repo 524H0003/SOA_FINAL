@@ -4,6 +4,8 @@
         "**/.venv*": true,
         "**/*_cache": true,
         "docs/diagrams/**/*.png": true,
-        "docs/public": true
+        "docs/public": true,
+        "**/build": true,
+        "**/*.egg-info": true
     }
 }

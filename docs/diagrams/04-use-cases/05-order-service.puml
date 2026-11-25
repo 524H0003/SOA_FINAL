@@ -10,12 +10,12 @@ actor "Promotion Service (ACT-12)" as PromotionService
 actor "Payment Service (ACT-11)" as PaymentService
 
 rectangle "Order Service" {
-  usecase "UC-013: Chuẩn bị đơn hàng" as UC013
-  usecase "UC-014: Chốt đơn và báo giá" as UC014
-  usecase "UC-015: Chỉnh sửa đơn chưa khóa" as UC015
-  usecase "UC-016: Hủy đơn chưa thanh toán" as UC016
-  usecase "UC-017: Theo dõi đơn hàng" as UC017
-  usecase "UC-018: Xử lý công việc bếp" as UC018
+  usecase "UC-013: Chuẩn bị đơn" as UC013
+  usecase "UC-014: Chốt báo giá" as UC014
+  usecase "UC-015: Sửa đơn chưa khóa" as UC015
+  usecase "UC-016: Hủy đơn" as UC016
+  usecase "UC-017: Theo dõi đơn" as UC017
+  usecase "UC-018: Xử lý bếp" as UC018
 }
 
 Customer --> UC013

@@ -42,7 +42,7 @@ Giao tiếp đồng bộ dùng cho kiểm tra và lấy dữ liệu tin cậy ng
 - Order → Payment: cung cấp snapshot/quote đã khóa để tạo attempt.
 - Service nghiệp vụ → Email: yêu cầu gửi email giao dịch.
 
-HTTP liên service đi qua lớp Client kế thừa `BaseClient` theo `CONSTRAINTS.md` §9. Client đóng gói timeout, lỗi upstream và chuyển đổi lỗi sang ngữ cảnh service hiện tại.
+HTTP liên service đi qua lớp Client kế thừa `BaseClient`. Client đóng gói timeout, lỗi upstream và chuyển đổi lỗi sang ngữ cảnh service hiện tại.
 
 ### 4.2. Giao tiếp bất đồng bộ
 
@@ -114,7 +114,7 @@ Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và ph�
 | Use Case và tác nhân | [Tổng quan Use Case](USE_CASE.md) |
 | Sơ đồ thành phần | [Component Diagram](diagrams/07-architecture/component-diagram.puml) |
 | Luồng điều phối | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
-| Vòng đời trạng thái | [State Machine](diagrams/07-architecture/state-machine-diagram.puml) |
+| Vòng đời trạng thái | [Quote State](diagrams/07-architecture/state-machines/quote-state.puml), [Voucher Hold State](diagrams/07-architecture/state-machines/voucher-hold-state.puml), [Order State](diagrams/07-architecture/state-machines/order-state.puml), [Payment Attempt State](diagrams/07-architecture/state-machines/payment-attempt-state.puml), [Inventory Hold State](diagrams/07-architecture/state-machines/inventory-hold-state.puml), [User State](diagrams/07-architecture/state-machines/user-state.puml), [Menu Item State](diagrams/07-architecture/state-machines/menu-item-state.puml), [Email State](diagrams/07-architecture/state-machines/email-state.puml) |
 | Cấu trúc dữ liệu | [ERD theo service](diagrams/07-architecture/erd/) |
 | Triển khai và giám sát | [Deployment & Monitoring](DEPLOYMENT_MONITORING.md) |
 | Hợp đồng tích hợp | [Integration & Security](INTEGRATION_SECURITY.md) |
