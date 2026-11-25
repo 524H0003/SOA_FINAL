@@ -1,5 +1,7 @@
 """User-auth fixtures; only this service knows its models and startup hooks."""
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
@@ -50,7 +52,7 @@ def client(database: MemoryDatabase) -> Iterator[TestClient]:
 
 
 @pytest.fixture
-def registered_user(db_session: Session) -> "User":
+def registered_user(db_session: Session) -> User:
     """Create a real user for login and JWT lookup tests, without global seeds."""
     from app.schemas.users import CreateUserRequest
     from app.services.UserService import UserService

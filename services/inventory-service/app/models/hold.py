@@ -1,5 +1,7 @@
 """Hold model definition."""
 
+from __future__ import annotations
+
 from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -45,5 +47,5 @@ class Hold(Base, BaseEntity):
     released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="holds")
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="holds")
+    warehouse: Mapped[Warehouse] = relationship(back_populates="holds")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="holds")

@@ -1,5 +1,7 @@
 """Payment service fixtures; only this service knows its models and startup hooks."""
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
@@ -46,7 +48,7 @@ def client(database: MemoryDatabase) -> Iterator[TestClient]:
         yield test_client
 
 @pytest.fixture
-def sample_payment(db_session: Session) -> "Payment":
+def sample_payment(db_session: Session) -> Payment:
     """Create a sample payment for testing."""
     from app.models.payment import Payment
     from app.models.payment_method import PaymentMethod

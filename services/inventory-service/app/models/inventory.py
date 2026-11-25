@@ -1,5 +1,7 @@
 """Inventory model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -31,5 +33,5 @@ class Inventory(Base, BaseEntity):
     min_threshold: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=10)
     max_threshold: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=1000)
 
-    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="inventories")
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="inventories")
+    warehouse: Mapped[Warehouse] = relationship(back_populates="inventories")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="inventories")

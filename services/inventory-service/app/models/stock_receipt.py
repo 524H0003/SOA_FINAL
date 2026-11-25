@@ -1,5 +1,7 @@
 """StockReceipt model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -33,5 +35,5 @@ class StockReceipt(Base, BaseEntity):
     lot_number: Mapped[str] = mapped_column(String(50), nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="stock_receipts")
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="stock_receipts")
+    warehouse: Mapped[Warehouse] = relationship(back_populates="stock_receipts")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="stock_receipts")

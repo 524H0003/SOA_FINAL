@@ -57,9 +57,7 @@ class Voucher(Base, BaseEntity):
     valid_from: Mapped[datetime] = mapped_column(nullable=False)
     valid_until: Mapped[datetime] = mapped_column(nullable=False)
 
-    campaign: Mapped[Campaign] = relationship(
-        "Campaign", back_populates="vouchers"
-    )
+    campaign: Mapped[Campaign] = relationship(back_populates="vouchers")
     holds: Mapped[list[VoucherHold]] = relationship(
-        "VoucherHold", back_populates="voucher", cascade="all, delete-orphan"
+        back_populates="voucher", cascade="all, delete-orphan"
     )

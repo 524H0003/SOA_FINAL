@@ -1,12 +1,18 @@
 """User Session model for DB-backed sessions with refresh token rotation."""
 
+from __future__ import annotations
+
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from app.core.database import Base
 from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from shared.base_entity import BaseEntity
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 
 class UserSession(Base, BaseEntity):
@@ -43,7 +49,7 @@ class UserSession(Base, BaseEntity):
     ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
 
     # Relationship
-    user = relationship("User", back_populates="sessions")
+    user: Mapped[User] = relationship(back_populates="sessions")
 
     # Indexes
     __table_args__ = (

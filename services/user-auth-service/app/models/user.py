@@ -1,6 +1,9 @@
 """User model definition according to Database ERD."""
 
+from __future__ import annotations
+
 import enum
+from typing import TYPE_CHECKING
 
 from app.core.database import Base
 from sqlalchemy import Date, ForeignKey, String
@@ -8,6 +11,11 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from shared.base_entity import BaseEntity
+
+if TYPE_CHECKING:
+    from app.models.address import Address
+    from app.models.session import UserSession
+    from app.models.user_role import UserRole
 
 
 class UserStatus(enum.StrEnum):
@@ -43,19 +51,17 @@ class User(Base, BaseEntity):
     )
 
     # Relationships
-    addresses = relationship(
-        "Address",
+    addresses: Mapped[list[Address]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    sessions = relationship(
-        "UserSession",
+    sessions: Mapped[list[UserSession]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    role = relationship("UserRole", back_populates="users")
+    role: Mapped[UserRole | None] = relationship(back_populates="users")
 
     @property
     def permissions_bitmask(self) -> int:

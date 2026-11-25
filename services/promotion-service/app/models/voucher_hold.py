@@ -47,6 +47,4 @@ class VoucherHold(Base, BaseEntity):
     released_at: Mapped[datetime | None] = mapped_column(nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    voucher: Mapped[Voucher] = relationship(
-        "Voucher", back_populates="holds"
-    )
+    voucher: Mapped[Voucher] = relationship(back_populates="holds")

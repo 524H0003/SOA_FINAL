@@ -1,5 +1,7 @@
 """Stocktake model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -33,8 +35,8 @@ class Stocktake(Base, BaseEntity):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="stocktakes")
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="stocktakes")
-    adjustments: Mapped[list["StockAdjustment"]] = relationship(
-        "StockAdjustment", back_populates="stocktake", cascade="all, delete-orphan"
+    warehouse: Mapped[Warehouse] = relationship(back_populates="stocktakes")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="stocktakes")
+    adjustments: Mapped[list[StockAdjustment]] = relationship(
+        back_populates="stocktake", cascade="all, delete-orphan"
     )

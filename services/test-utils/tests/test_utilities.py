@@ -18,21 +18,26 @@ def unavailable_db() -> Iterator[Session]:
     yield  # pragma: no cover
 
 
+# Module-level dependency to avoid B008 warning
+_unavailable_db_dependency = Depends(unavailable_db)
+
+
 @router(prefix="/probe")
 class ProbeController:
     """Exercise the override from a TestClient worker thread."""
 
-    def __init__(self, db: Session) -> None:
-        """Initialize the controller with a database session.""
+    def __init__(self, db: Session = _unavailable_db_dependency) -> None:
+        """Initialize the controller with a database session."""
         self.db = db
 
     @get("")
     def probe(self) -> dict[str, bool]:
+        """Return connection status."""
         return {"connected": bool(self.db.connection())}
 
 
 def test_database_sessions_and_disposal() -> None:
-    """Test that database sessions are created and disposed correctly.""
+    """Test that database sessions are created and disposed correctly."""
     memory = MemoryDatabase(MetaData())
     with memory.lifespan():
         with memory.session_factory() as session:
@@ -42,7 +47,7 @@ def test_database_sessions_and_disposal() -> None:
 
 
 def test_database_disposed_on_failure() -> None:
-    """Test that database is disposed on failure.""
+    """Test that database is disposed on failure."""
     memory = MemoryDatabase(MetaData())
     old_pool = memory.engine.pool
     with pytest.raises(RuntimeError, match="test failure"):
@@ -52,7 +57,7 @@ def test_database_disposed_on_failure() -> None:
 
 
 def test_independent_memory_engines() -> None:
-    """Test that independent memory engines are created.""
+    """Test that independent memory engines are created."""
     with MemoryDatabase(MetaData()).lifespan() as first:
         with MemoryDatabase(MetaData()).lifespan() as second:
             assert first.engine is not second.engine
@@ -61,6 +66,7 @@ def test_independent_memory_engines() -> None:
 
 @pytest.mark.parametrize("fail_inside_client", [False, True])
 def test_client_lifespan_and_override_cleanup(fail_inside_client: bool) -> None:
+    """Test client lifespan and override cleanup."""
     events: list[str] = []
 
     @asynccontextmanager
@@ -92,7 +98,8 @@ def test_client_lifespan_and_override_cleanup(fail_inside_client: bool) -> None:
 
 
 def test_overrides_restored_when_startup_fails() -> None:
-    """Test that overrides are restored when startup fails.""
+    """Test that overrides are restored when startup fails."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         raise RuntimeError("startup failure")

@@ -1,10 +1,17 @@
 """Address model definition for user addresses."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from app.core.database import Base
 from sqlalchemy import Boolean, Column, Float, ForeignKey, Index, String
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Mapped, relationship
 
 from shared.base_entity import BaseEntity
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 
 class Address(Base, BaseEntity):
@@ -35,7 +42,7 @@ class Address(Base, BaseEntity):
     is_default = Column(Boolean, default=False, nullable=False, comment="Địa chỉ mặc định")
 
     # Relationship
-    user = relationship("User", back_populates="addresses")
+    user: Mapped[User] = relationship(back_populates="addresses")
 
     # Composite indexes for common queries
     __table_args__ = (

@@ -1,5 +1,7 @@
 """InventoryLedger model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -34,5 +36,5 @@ class InventoryLedger(Base, BaseEntity):
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="ledger_entries")
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="ledger_entries")
+    warehouse: Mapped[Warehouse] = relationship(back_populates="ledger_entries")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="ledger_entries")

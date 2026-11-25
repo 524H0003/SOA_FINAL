@@ -1,5 +1,7 @@
 """Ingredient model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -32,27 +34,11 @@ class Ingredient(Base, BaseEntity):
     supplier_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
 
-    inventories: Mapped[list["Inventory"]] = relationship(
-        "Inventory", back_populates="ingredient"
-    )
-    stock_receipts: Mapped[list["StockReceipt"]] = relationship(
-        "StockReceipt", back_populates="ingredient"
-    )
-    stock_issues: Mapped[list["StockIssue"]] = relationship(
-        "StockIssue", back_populates="ingredient"
-    )
-    stocktakes: Mapped[list["Stocktake"]] = relationship(
-        "Stocktake", back_populates="ingredient"
-    )
-    stock_adjustments: Mapped[list["StockAdjustment"]] = relationship(
-        "StockAdjustment", back_populates="ingredient"
-    )
-    ledger_entries: Mapped[list["InventoryLedger"]] = relationship(
-        "InventoryLedger", back_populates="ingredient"
-    )
-    recipes: Mapped[list["Recipe"]] = relationship(
-        "Recipe", back_populates="ingredient"
-    )
-    holds: Mapped[list["Hold"]] = relationship(
-        "Hold", back_populates="ingredient"
-    )
+    inventories: Mapped[list[Inventory]] = relationship(back_populates="ingredient")
+    stock_receipts: Mapped[list[StockReceipt]] = relationship(back_populates="ingredient")
+    stock_issues: Mapped[list[StockIssue]] = relationship(back_populates="ingredient")
+    stocktakes: Mapped[list[Stocktake]] = relationship(back_populates="ingredient")
+    stock_adjustments: Mapped[list[StockAdjustment]] = relationship(back_populates="ingredient")
+    ledger_entries: Mapped[list[InventoryLedger]] = relationship(back_populates="ingredient")
+    recipes: Mapped[list[Recipe]] = relationship(back_populates="ingredient")
+    holds: Mapped[list[Hold]] = relationship(back_populates="ingredient")

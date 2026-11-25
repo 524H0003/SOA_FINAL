@@ -1,5 +1,7 @@
 """Isolated SQLite database shared by the threads of a single test."""
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -22,7 +24,7 @@ class MemoryDatabase:
         self.session_factory = sessionmaker(bind=self.engine, autoflush=False)
 
     @contextmanager
-    def lifespan(self) -> Iterator["MemoryDatabase"]:
+    def lifespan(self) -> Iterator[MemoryDatabase]:
         """Create the schema and always dispose the database, even on failure."""
         try:
             self.metadata.create_all(self.engine)

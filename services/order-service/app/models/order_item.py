@@ -1,5 +1,7 @@
 """OrderItem model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -26,4 +28,4 @@ class OrderItem(Base, BaseEntity):
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     total_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
 
-    order: Mapped["Order"] = relationship("Order", back_populates="items")
+    order: Mapped[Order] = relationship(back_populates="items")

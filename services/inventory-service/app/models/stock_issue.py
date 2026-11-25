@@ -1,5 +1,7 @@
 """StockIssue model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -31,5 +33,5 @@ class StockIssue(Base, BaseEntity):
     reference_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    warehouse: Mapped["Warehouse"] = relationship("Warehouse", back_populates="stock_issues")
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="stock_issues")
+    warehouse: Mapped[Warehouse] = relationship(back_populates="stock_issues")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="stock_issues")

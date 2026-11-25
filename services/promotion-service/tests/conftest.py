@@ -1,5 +1,7 @@
 """Promotion service fixtures; only this service knows its models and startup hooks."""
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
@@ -53,7 +55,7 @@ def client(database: MemoryDatabase) -> Iterator[TestClient]:
 
 
 @pytest.fixture
-def sample_campaign(db_session: Session) -> "Campaign":
+def sample_campaign(db_session: Session) -> Campaign:
     """Create a sample campaign for testing."""
     from app.schemas.campaign_schemas import CampaignCreateRequest
     from app.services.campaign_service import CampaignService
@@ -84,7 +86,7 @@ def sample_campaign(db_session: Session) -> "Campaign":
 
 
 @pytest.fixture
-def sample_voucher(db_session: Session, sample_campaign: "Campaign") -> "Voucher":
+def sample_voucher(db_session: Session, sample_campaign: Campaign) -> Voucher:
     """Create a sample voucher for testing."""
     from app.schemas.campaign_schemas import VoucherCreateRequest
     from app.services.voucher_service import VoucherService

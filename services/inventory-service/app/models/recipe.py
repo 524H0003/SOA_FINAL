@@ -1,5 +1,7 @@
 """Recipe model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -27,4 +29,4 @@ class Recipe(Base, BaseEntity):
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
 
-    ingredient: Mapped["Ingredient"] = relationship("Ingredient", back_populates="recipes")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="recipes")

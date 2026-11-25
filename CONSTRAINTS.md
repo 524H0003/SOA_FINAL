@@ -66,25 +66,27 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
   - Trong hàm `init_db()` của `app/core/database.py` để đăng ký model với `Base.metadata` và tránh circular import (models import `Base` từ module này).
   - Trong block `if __name__ == "__main__":` (ví dụ: script seed data, CLI helper).
   - Trong block `if TYPE_CHECKING:` cho forward reference type hints.
-- Cấm sử dụng `from __future__ import annotations`.
 - **Type Annotations and Forward References**:
-  - Không sử dụng string annotation (`"TypeName"`) không cần thiết.
-  - Sử dụng block `TYPE_CHECKING` cho các import chỉ cần thiết cho static type checking.
-  - **SQLAlchemy ORM relationships được ngoại lệ khỏi cấm string annotation** khi cần forward reference để resolve model tại runtime.
-  - Ví dụ:
+  - Sử dụng `from __future__ import annotations` trong module cần forward reference (đặc biệt model SQLAlchemy ORM) để annotation được đánh giá dưới dạng chuỗi bởi Python, cho phép tham chiếu class định nghĩa sau hoặc import trong `TYPE_CHECKING`.
+  - Sử dụng block `TYPE_CHECKING` cho các import chỉ cần thiết cho static type checking; không import runtime không cần thiết chỉ để phục vụ annotation.
+  - **Cấm string annotation tường minh** (`"TypeName"`, `'TypeName'`) trong mọi annotation, kể cả `Mapped[list["Inventory"]]`. Viết `Mapped[list[Inventory]]` và để `from __future__ import annotations` xử lý việc trì hoãn đánh giá.
+  - SQLAlchemy ORM (2.1+) resolve target của `relationship()` qua declarative class registry, không cần string annotation tường minh hay import runtime. Ví dụ:
     ```python
+    from __future__ import annotations
+
     from typing import TYPE_CHECKING
+
+    from sqlalchemy.orm import Mapped, relationship
 
     if TYPE_CHECKING:
         from app.models.inventory import Inventory
 
     class Warehouse(Base):
-        inventory: Mapped[list["Inventory"]] = relationship(
+        inventory: Mapped[list[Inventory]] = relationship(
             back_populates="warehouse"
         )
     ```
-  - Giới hạn string annotation chỉ trong khai báo relationship của SQLAlchemy ORM khi cần thiết.
-  - Không dùng string annotation trong signature hàm/phương thức thông thường trừ khi có lý do chính đáng.
+  - Không thêm ngoại lệ mới cho string annotation. Mọi forward reference phải dùng `from __future__ import annotations` kết hợp `TYPE_CHECKING`.
 - Ruff rule `PLC0415` (import-outside-top-level) được bật để bắt buộc tuân thủ; ngoại lệ `init_db()` được cho phép qua `# noqa: PLC0415`.
 
 ---

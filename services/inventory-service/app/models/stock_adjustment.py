@@ -1,5 +1,7 @@
 """StockAdjustment model definition."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 from typing import TYPE_CHECKING, Optional
 
@@ -36,12 +38,6 @@ class StockAdjustment(Base, BaseEntity):
     reason: Mapped[str] = mapped_column(String(100), nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    warehouse: Mapped["Warehouse"] = relationship(
-        "Warehouse", back_populates="stock_adjustments"
-    )
-    ingredient: Mapped["Ingredient"] = relationship(
-        "Ingredient", back_populates="stock_adjustments"
-    )
-    stocktake: Mapped[Optional["Stocktake"]] = relationship(
-        "Stocktake", back_populates="adjustments"
-    )
+    warehouse: Mapped[Warehouse] = relationship(back_populates="stock_adjustments")
+    ingredient: Mapped[Ingredient] = relationship(back_populates="stock_adjustments")
+    stocktake: Mapped[Optional[Stocktake]] = relationship(back_populates="adjustments")
