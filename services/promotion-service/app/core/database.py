@@ -20,8 +20,10 @@ engine = create_engine(
 # Create session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+
 class Base(DeclarativeBase):
     """Declarative model registry; common fields are supplied by BaseEntity."""
+
 
 def get_db() -> Generator[Session, None, None]:
     """Dependency for getting database session."""
@@ -31,12 +33,13 @@ def get_db() -> Generator[Session, None, None]:
     finally:
         db.close()
 
+
 def init_db() -> None:
     """Initialize database tables."""
     # Import models here to register them with Base.metadata
     # This avoids circular imports since models import Base from this module
-    from app.models.campaign import Campaign  # noqa: F401
-    from app.models.promotion import Promotion  # noqa: F401
-    from app.models.voucher import Voucher  # noqa: F401
-    from app.models.voucher_hold import VoucherHold  # noqa: F401
+    from app.models.campaign import Campaign  # noqa: PLC0415
+    from app.models.promotion import Promotion  # noqa: PLC0415
+    from app.models.voucher import Voucher  # noqa: PLC0415
+    from app.models.voucher_hold import VoucherHold  # noqa: PLC0415
     Base.metadata.create_all(bind=engine)

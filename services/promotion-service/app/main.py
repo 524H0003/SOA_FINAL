@@ -20,6 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     init_db()
     yield
 
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version="1.0.0",
@@ -44,10 +45,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/health")
 async def health_check() -> dict[str, str]:
     """Health check endpoint."""
     return {"status": "healthy", "service": settings.PROJECT_NAME}
 
+
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)  # noqa: S104
+    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)  # ruff: ignore[hardcoded-bind-all-interfaces]

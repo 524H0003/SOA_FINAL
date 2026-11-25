@@ -1,7 +1,10 @@
 """VoucherHold model definition."""
 
+from __future__ import annotations
+
 import enum
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
 from sqlalchemy import Enum as SQLEnum
@@ -9,6 +12,9 @@ from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.voucher import Voucher
 
 
 class VoucherHoldStatus(enum.StrEnum):
@@ -41,6 +47,6 @@ class VoucherHold(Base, BaseEntity):
     released_at: Mapped[datetime | None] = mapped_column(nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    voucher: Mapped["Voucher"] = relationship(
+    voucher: Mapped[Voucher] = relationship(
         "Voucher", back_populates="holds"
     )

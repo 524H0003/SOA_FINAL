@@ -8,7 +8,6 @@ from fastapi import Depends, FastAPI
 from fastapi_controllers import create_router, get, router
 from sqlalchemy import MetaData, inspect
 from sqlalchemy.orm import Session
-
 from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
 
@@ -23,7 +22,8 @@ def unavailable_db() -> Iterator[Session]:
 class ProbeController:
     """Exercise the override from a TestClient worker thread."""
 
-    def __init__(self, db: Session = Depends(unavailable_db)) -> None:
+    def __init__(self, db: Session) -> None:
+        """Initialize the controller with a database session.""
         self.db = db
 
     @get("")
@@ -32,6 +32,7 @@ class ProbeController:
 
 
 def test_database_sessions_and_disposal() -> None:
+    """Test that database sessions are created and disposed correctly.""
     memory = MemoryDatabase(MetaData())
     with memory.lifespan():
         with memory.session_factory() as session:
@@ -41,6 +42,7 @@ def test_database_sessions_and_disposal() -> None:
 
 
 def test_database_disposed_on_failure() -> None:
+    """Test that database is disposed on failure.""
     memory = MemoryDatabase(MetaData())
     old_pool = memory.engine.pool
     with pytest.raises(RuntimeError, match="test failure"):
@@ -50,6 +52,7 @@ def test_database_disposed_on_failure() -> None:
 
 
 def test_independent_memory_engines() -> None:
+    """Test that independent memory engines are created.""
     with MemoryDatabase(MetaData()).lifespan() as first:
         with MemoryDatabase(MetaData()).lifespan() as second:
             assert first.engine is not second.engine
@@ -89,6 +92,7 @@ def test_client_lifespan_and_override_cleanup(fail_inside_client: bool) -> None:
 
 
 def test_overrides_restored_when_startup_fails() -> None:
+    """Test that overrides are restored when startup fails.""
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         raise RuntimeError("startup failure")

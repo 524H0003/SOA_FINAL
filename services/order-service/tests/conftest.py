@@ -10,8 +10,8 @@ from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
 
 if TYPE_CHECKING:
-    from app.models.order import Order
-    from app.models.order_item import OrderItem
+    pass
+
 
 @pytest.fixture
 def database(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryDatabase]:
@@ -30,11 +30,13 @@ def database(monkeypatch: pytest.MonkeyPatch) -> Iterator[MemoryDatabase]:
         monkeypatch.setattr(db_module, "SessionLocal", memory.session_factory)
         yield memory
 
+
 @pytest.fixture
 def db_session(database: MemoryDatabase) -> Iterator[Session]:
     """Provide a fresh session, closed before the engine is disposed."""
     with database.session_factory() as session:
         yield session
+
 
 @pytest.fixture
 def client(database: MemoryDatabase) -> Iterator[TestClient]:

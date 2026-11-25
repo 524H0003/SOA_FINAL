@@ -2,14 +2,10 @@
 
 from collections.abc import Generator
 
+from app.core.config import settings
 from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.core.config import settings
-from app.models.address import Address
-from app.models.session import UserSession
-from app.models.user import User
-from app.models.user_role import UserRole
 from shared.security.bitmask import ROLE_BITMASKS
 
 # Database URL from settings
@@ -41,8 +37,10 @@ def get_db() -> Generator[Session, None, None]:
 
 def init_db() -> None:
     """Initialize database tables."""
-    # Ensure all tables are registered.
-    _ = (Address, User, UserRole, UserSession)
+    # Import models here to register them with Base.metadata
+    # This avoids circular imports since models import Base from this module
+    from app.models.user_role import UserRole  # noqa: PLC0415
+
     Base.metadata.create_all(bind=engine)
 
     # Seed default roles if not exist

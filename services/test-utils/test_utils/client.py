@@ -1,7 +1,8 @@
 """Context-managed FastAPI clients with reversible database overrides."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import Protocol
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -9,10 +10,18 @@ from sqlalchemy.orm import Session
 from test_utils.database import MemoryDatabase
 
 
+class GetDBProtocol(Protocol):
+    """Protocol for database dependency callable."""
+
+    def __call__(self) -> Iterator[Session]:
+        """Return a database session iterator."""
+        ...
+
+
 @contextmanager
 def service_client(
     app: FastAPI,
-    get_db: Callable[..., Iterator[Session]],
+    get_db: GetDBProtocol,
     database: MemoryDatabase,
 ) -> Iterator[TestClient]:
     """Run real application startup/shutdown and restore existing overrides.

@@ -22,6 +22,7 @@ class PromotionCreateRequest(BaseModel):
     valid_from: datetime = Field(..., examples=["2024-06-01T00:00:00Z"])
     valid_until: datetime = Field(..., examples=["2024-08-31T23:59:59Z"])
 
+
 class PromotionResponse(BaseModel):
     """Promotion response schema."""
 
@@ -40,6 +41,7 @@ class PromotionResponse(BaseModel):
     valid_until: datetime = Field(..., examples=["2024-08-31T23:59:59Z"])
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class PromotionUpdateRequest(BaseModel):
     """Request to update a promotion."""

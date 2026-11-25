@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./promotion.db"
 
     # JWT Settings
-    SECRET_KEY: str = "CHANGE_ME_IN_PRODUCTION"  # noqa: S105
+    SECRET_KEY: str = "CHANGE_ME_IN_PRODUCTION"  # ruff: ignore[hardcoded-password-string]
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
@@ -23,5 +23,6 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
+
 
 settings: Settings = Settings()

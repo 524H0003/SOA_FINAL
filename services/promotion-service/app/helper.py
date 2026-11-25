@@ -20,10 +20,12 @@ text = Text(Locale.EN)
 
 logger = logging.getLogger(__name__)
 
+
 def init_db() -> None:
     """Initialize database tables."""
     Base.metadata.create_all(bind=engine)
     logger.info("Database tables created successfully.")
+
 
 def seed_promotions(db: Session, count: int = 20) -> list[Promotion]:
     """Seed promotions with realistic data."""
@@ -80,6 +82,7 @@ def seed_promotions(db: Session, count: int = 20) -> list[Promotion]:
     logger.info("Seeded %d promotions.", len(promotions))
     return promotions
 
+
 def seed_all(promotion_count: int = 20) -> None:
     """Seed all data."""
     db = SessionLocal()
@@ -88,6 +91,7 @@ def seed_all(promotion_count: int = 20) -> None:
         logger.info("All seed data created successfully!")
     finally:
         db.close()
+
 
 def main() -> None:
     """Main CLI entry point."""
@@ -112,6 +116,7 @@ def main() -> None:
     else:
         parser.print_help()
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

@@ -4,10 +4,6 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi_controllers import create_router
-
 from app.core.config import settings
 from app.core.database import init_db
 from app.routers import (
@@ -18,6 +14,9 @@ from app.routers import (
     table,
     table_session,
 )
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi_controllers import create_router
 
 
 @asynccontextmanager

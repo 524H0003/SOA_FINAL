@@ -1,6 +1,7 @@
 """Promotion model definition - legacy model, kept for backward compatibility.
 
-This model is deprecated. Use Campaign, Voucher, and VoucherHold instead.
+This model is deprecated. Use Campaign, Voucher, and VoucherHold
+instead.
 """
 
 import enum

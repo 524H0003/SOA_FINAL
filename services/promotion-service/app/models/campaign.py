@@ -1,8 +1,11 @@
 """Campaign model definition."""
 
+from __future__ import annotations
+
 import enum
 from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
 from sqlalchemy import Enum as SQLEnum
@@ -10,6 +13,9 @@ from sqlalchemy import Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.voucher import Voucher
 
 
 class CampaignStatus(enum.StrEnum):
@@ -58,6 +64,6 @@ class Campaign(Base, BaseEntity):
     valid_from: Mapped[datetime] = mapped_column(nullable=False)
     valid_until: Mapped[datetime] = mapped_column(nullable=False)
 
-    vouchers: Mapped[list["Voucher"]] = relationship(
+    vouchers: Mapped[list[Voucher]] = relationship(
         "Voucher", back_populates="campaign", cascade="all, delete-orphan"
     )

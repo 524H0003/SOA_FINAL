@@ -26,6 +26,7 @@ class CampaignCreateRequest(BaseModel):
     valid_from: datetime = Field(..., examples=["2024-06-01T00:00:00Z"])
     valid_until: datetime = Field(..., examples=["2024-08-31T23:59:59Z"])
 
+
 class CampaignResponse(BaseModel):
     """Campaign response schema."""
 
@@ -48,6 +49,7 @@ class CampaignResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class CampaignUpdateRequest(BaseModel):
     """Request to update a campaign."""
 
@@ -61,6 +63,7 @@ class CampaignUpdateRequest(BaseModel):
     status: CampaignStatus | None = None
     valid_from: datetime | None = None
     valid_until: datetime | None = None
+
 
 # Voucher schemas
 class VoucherCreateRequest(BaseModel):
@@ -77,6 +80,7 @@ class VoucherCreateRequest(BaseModel):
     usage_limit: int | None = Field(None, examples=[100])
     valid_from: datetime = Field(..., examples=["2024-06-01T00:00:00Z"])
     valid_until: datetime = Field(..., examples=["2024-08-31T23:59:59Z"])
+
 
 class VoucherResponse(BaseModel):
     """Voucher response schema."""
@@ -100,6 +104,7 @@ class VoucherResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class VoucherUpdateRequest(BaseModel):
     """Request to update a voucher."""
 
@@ -113,6 +118,7 @@ class VoucherUpdateRequest(BaseModel):
     valid_from: datetime | None = None
     valid_until: datetime | None = None
 
+
 # VoucherHold schemas
 class VoucherHoldCreateRequest(BaseModel):
     """Request to create a voucher hold."""
@@ -122,6 +128,7 @@ class VoucherHoldCreateRequest(BaseModel):
     checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     quote_version: int = Field(..., examples=[1])
     expires_at: datetime = Field(..., examples=["2024-06-15T23:59:59Z"])
+
 
 class VoucherHoldResponse(BaseModel):
     """Voucher hold response schema."""
@@ -142,11 +149,13 @@ class VoucherHoldResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class VoucherHoldConsumeRequest(BaseModel):
     """Request to consume a voucher hold."""
 
     hold_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
+
 
 class VoucherHoldReleaseRequest(BaseModel):
     """Request to release a voucher hold."""
@@ -154,6 +163,7 @@ class VoucherHoldReleaseRequest(BaseModel):
     hold_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     reason: str | None = Field(None, examples=["Payment failed"])
+
 
 # Apply promo schemas
 class ApplyPromoRequest(BaseModel):
@@ -164,6 +174,7 @@ class ApplyPromoRequest(BaseModel):
     checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     quote_version: int = Field(..., examples=[1])
 
+
 class ApplyPromoResponse(BaseModel):
     """Response for applying a promotion code."""
 
@@ -173,6 +184,7 @@ class ApplyPromoResponse(BaseModel):
     hold_id: str | None = Field(None, examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     message: str | None = Field(None, examples=["Promotion applied successfully"])
 
+
 # Promotion usage report schemas
 class PromotionUsageReportRequest(BaseModel):
     """Request for promotion usage report."""
@@ -181,6 +193,7 @@ class PromotionUsageReportRequest(BaseModel):
     voucher_id: str | None = Field(None, examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
     date_from: datetime | None = Field(None, examples=["2024-06-01T00:00:00Z"])
     date_to: datetime | None = Field(None, examples=["2024-06-30T23:59:59Z"])
+
 
 class PromotionUsageReportResponse(BaseModel):
     """Response for promotion usage report."""

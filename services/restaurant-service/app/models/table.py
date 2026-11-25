@@ -3,12 +3,12 @@
 import enum
 from datetime import UTC, datetime
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class TableStatus(enum.StrEnum):
@@ -18,6 +18,7 @@ class TableStatus(enum.StrEnum):
     OCCUPIED = "occupied"
     RESERVED = "reserved"
     MAINTENANCE = "maintenance"
+
 
 class Table(Base, BaseEntity):
     """Table entity."""
@@ -33,11 +34,13 @@ class Table(Base, BaseEntity):
         String(36), ForeignKey("branches.id"), nullable=False, index=True
     )
 
+
 class TableSessionStatus(enum.StrEnum):
     """Table session status."""
 
     OPEN = "open"
     CLOSED = "closed"
+
 
 class TableSession(Base, BaseEntity):
     """Table session entity."""
