@@ -6,12 +6,12 @@ from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from app.core.database import Base
-from app.models.hold_status import HoldStatus
+from shared.base_entity import BaseEntity
 from sqlalchemy import DateTime, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.hold_status import HoldStatus
 
 if TYPE_CHECKING:
     from app.models.ingredient import Ingredient

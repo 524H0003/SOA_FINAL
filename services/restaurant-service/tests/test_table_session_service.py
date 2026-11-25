@@ -1,6 +1,8 @@
 """TestTableSessionService definition."""
 
 import pytest
+from sqlalchemy.orm import Session
+
 from app.models.table_session_status import TableSessionStatus
 from app.schemas.branch.branch_create_request import BranchCreateRequest
 from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
@@ -11,7 +13,6 @@ from app.services.branch.branch_service import BranchService
 from app.services.restaurant.restaurant_service import RestaurantService
 from app.services.table.table_service import TableService
 from app.services.table_session.table_session_service import TableSessionService
-from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.unit
 

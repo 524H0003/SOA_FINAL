@@ -1,6 +1,11 @@
 """Main FastAPI application for Restaurant & Menu Service."""
 
 import uvicorn
+from fastapi_controllers import create_router
+from shared.app_factory import create_app
+from shared.database import Base
+from sqlalchemy import Engine
+
 from app.core.config import settings
 from app.core.database import engine
 from app.routers import (
@@ -11,11 +16,6 @@ from app.routers import (
     table,
     table_session,
 )
-from fastapi_controllers import create_router
-from sqlalchemy import Engine
-
-from shared.app_factory import create_app
-from shared.database import Base
 
 
 def get_engine() -> Engine:

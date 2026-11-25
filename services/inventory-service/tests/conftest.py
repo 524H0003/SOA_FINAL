@@ -2,6 +2,8 @@
 
 import sys
 
+from test_utils.fixtures import apply_test_fixtures
+
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, get_db
@@ -16,7 +18,6 @@ from app.models.stock_issue import StockIssue
 from app.models.stock_receipt import StockReceipt
 from app.models.stocktake import Stocktake
 from app.models.warehouse import Warehouse
-from test_utils.fixtures import apply_test_fixtures
 
 models = [
     Warehouse,

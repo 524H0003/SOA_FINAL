@@ -2,11 +2,12 @@
 
 from datetime import UTC, datetime
 
+from sqlalchemy.orm import Session
+
 from app.models.table_session import TableSession
 from app.models.table_session_status import TableSessionStatus
 from app.schemas.table_session.table_session_close_request import TableSessionCloseRequest
 from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
-from sqlalchemy.orm import Session
 
 
 class TableSessionService:

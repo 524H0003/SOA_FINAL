@@ -2,8 +2,9 @@
 
 from datetime import datetime
 
-from app.models.branch_status import BranchStatus
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.branch_status import BranchStatus
 
 
 class BranchResponse(BaseModel):

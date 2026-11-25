@@ -1,14 +1,15 @@
 """Table router providing CRUD operations for tables."""
 
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.models.table_status import TableStatus
 from app.schemas.table.table_create_request import TableCreateRequest
 from app.schemas.table.table_response import TableResponse
 from app.schemas.table.table_update_request import TableUpdateRequest
 from app.services.table.table_service import get_table_service
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/tables")

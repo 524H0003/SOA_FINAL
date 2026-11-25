@@ -1,15 +1,15 @@
 """Database setup and session management."""
 
-from app.core.config import settings
-from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase
-
 from shared.database import (
     create_engine_from_settings,
     create_get_db,
     create_session_factory,
     init_db,
 )
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase
+
+from app.core.config import settings
 
 
 class Base(DeclarativeBase):

@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI
 from fastapi_controllers import create_router, get, router
 from sqlalchemy import MetaData, inspect
 from sqlalchemy.orm import Session
+
 from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
 

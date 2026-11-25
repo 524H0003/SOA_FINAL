@@ -2,11 +2,12 @@
 
 from decimal import Decimal
 
+from sqlalchemy.orm import Session
+
 from app.models.inventory import Inventory
 from app.schemas.inventory.inventory_schemas import (
     InventoryCreateRequest,
 )
-from sqlalchemy.orm import Session
 
 
 class InventoryService:

@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+from sqlalchemy.orm import Session
+
 from app.models.hold import Hold
 from app.models.hold_status import HoldStatus
 from app.models.inventory import Inventory
@@ -10,7 +12,6 @@ from app.schemas.hold.hold_confirm_request import HoldConfirmRequest
 from app.schemas.hold.hold_consume_request import HoldConsumeRequest
 from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_release_request import HoldReleaseRequest
-from sqlalchemy.orm import Session
 
 
 class HoldService:

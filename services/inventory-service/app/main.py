@@ -1,12 +1,12 @@
 """Main FastAPI application for Inventory Service."""
 
 import uvicorn
+from shared.app_factory import create_app
+from sqlalchemy import Engine
+
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.routers import inventory_router
-from sqlalchemy import Engine
-
-from shared.app_factory import create_app
 
 # Collect all routers
 routers = [

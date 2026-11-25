@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
-from app.models.payment_method import PaymentMethod
 from pydantic import BaseModel, Field
+
+from app.models.payment_method import PaymentMethod
 
 
 class PaymentCreateRequest(BaseModel):

@@ -1,12 +1,12 @@
 """Table module."""
 
-from app.core.database import Base
-from app.models.table_status import TableStatus
+from shared.base_entity import BaseEntity
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.table_status import TableStatus
 
 
 class Table(Base, BaseEntity):

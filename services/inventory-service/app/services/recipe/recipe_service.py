@@ -1,8 +1,9 @@
 """RecipeService definition."""
 
+from sqlalchemy.orm import Session
+
 from app.models.recipe import Recipe
 from app.schemas.recipe.recipe_create_request import RecipeCreateRequest
-from sqlalchemy.orm import Session
 
 
 class RecipeService:

@@ -2,13 +2,14 @@
 
 import sys
 
+from test_utils.fixtures import apply_test_fixtures
+
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.main import app
 from app.models.order import Order
 from app.models.order_item import OrderItem
-from test_utils.fixtures import apply_test_fixtures
 
 models = [
     Order,

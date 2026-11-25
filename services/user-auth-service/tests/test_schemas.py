@@ -1,6 +1,7 @@
 """Unit tests for user-auth Pydantic schemas."""
 
 import pytest
+
 from app.schemas.auth.user_login_request import UserLoginRequest
 from app.schemas.auth.user_login_response import UserLoginResponse
 from app.schemas.role.role_assign_request import RoleAssignRequest

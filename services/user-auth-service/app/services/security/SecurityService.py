@@ -4,11 +4,11 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from app.core.config import settings
 from bcrypt import checkpw, gensalt, hashpw
+from shared.security.bitmask import get_role_bitmask
 from starlette.responses import Response
 
-from shared.security.bitmask import get_role_bitmask
+from app.core.config import settings
 
 
 class SecurityService:

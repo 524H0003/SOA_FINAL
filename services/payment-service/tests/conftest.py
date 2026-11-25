@@ -6,6 +6,9 @@ import sys
 from decimal import Decimal
 
 import pytest
+from sqlalchemy.orm import Session
+from test_utils.fixtures import apply_test_fixtures
+
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, get_db
@@ -13,8 +16,6 @@ from app.main import app
 from app.models.payment import Payment
 from app.models.payment_method import PaymentMethod
 from app.models.payment_status import PaymentStatus
-from sqlalchemy.orm import Session
-from test_utils.fixtures import apply_test_fixtures
 
 models = [
     Payment,

@@ -1,13 +1,14 @@
 """Category router providing CRUD operations for categories."""
 
+from fastapi import Depends, HTTPException, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.schemas.category.category_create_request import CategoryCreateRequest
 from app.schemas.category.category_response import CategoryResponse
 from app.schemas.category.category_update_request import CategoryUpdateRequest
 from app.services.category.category_service import get_category_service
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/categories")

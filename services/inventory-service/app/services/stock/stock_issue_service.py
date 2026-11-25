@@ -1,10 +1,11 @@
 """StockIssueService definition."""
 
+from sqlalchemy.orm import Session
+
 from app.models.inventory import Inventory
 from app.models.inventory_ledger import InventoryLedger
 from app.models.stock_issue import StockIssue
 from app.schemas.stock.stock_issue_create_request import StockIssueCreateRequest
-from sqlalchemy.orm import Session
 
 
 class StockIssueService:

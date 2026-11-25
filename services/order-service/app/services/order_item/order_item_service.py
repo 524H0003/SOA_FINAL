@@ -1,10 +1,11 @@
 """OrderItemService definition."""
 
+from sqlalchemy.orm import Session
+
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.schemas.order_item.order_item_update_request import OrderItemUpdateRequest
-from sqlalchemy.orm import Session
 
 
 class OrderItemService:

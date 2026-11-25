@@ -2,6 +2,8 @@
 
 import sys
 
+from test_utils.fixtures import apply_test_fixtures
+
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, get_db
@@ -12,7 +14,6 @@ from app.models.menu_item import MenuItem
 from app.models.restaurant import Restaurant
 from app.models.table import Table
 from app.models.table_session import TableSession
-from test_utils.fixtures import apply_test_fixtures
 
 models = [
     Restaurant,

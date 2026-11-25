@@ -1,10 +1,11 @@
 """Database CRUD operations for Table service."""
 
+from sqlalchemy.orm import Session
+
 from app.models.table import Table
 from app.models.table_status import TableStatus
 from app.schemas.table.table_create_request import TableCreateRequest
 from app.schemas.table.table_update_request import TableUpdateRequest
-from sqlalchemy.orm import Session
 
 
 class TableService:

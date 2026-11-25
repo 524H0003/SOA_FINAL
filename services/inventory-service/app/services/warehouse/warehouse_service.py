@@ -1,8 +1,9 @@
 """Warehouse Service module."""
 
+from sqlalchemy.orm import Session
+
 from app.models.warehouse import Warehouse
 from app.schemas.warehouse.warehouse_create_request import WarehouseCreateRequest
-from sqlalchemy.orm import Session
 
 
 class WarehouseService:

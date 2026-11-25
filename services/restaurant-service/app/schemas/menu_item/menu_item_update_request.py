@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
-from app.models.menu_item_state import MenuItemState
 from pydantic import BaseModel, Field
+
+from app.models.menu_item_state import MenuItemState
 
 
 class MenuItemUpdateRequest(BaseModel):
