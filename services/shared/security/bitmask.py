@@ -16,14 +16,14 @@ class UserClaims(BaseModel):
 
 
 # Individual permission bits
-USER_READ = 1 << 0        # 1
-USER_WRITE = 1 << 1       # 2
-ORDER_CREATE = 1 << 2     # 4
-ORDER_PROCESS = 1 << 3    # 8
-PAYMENT_MAN = 1 << 4      # 16
-MENU_MANAGE = 1 << 5      # 32
-INVENTORY_MAN = 1 << 6    # 64
-PROMO_MANAGE = 1 << 7     # 128
+USER_READ = 1 << 0  # 1
+USER_WRITE = 1 << 1  # 2
+ORDER_CREATE = 1 << 2  # 4
+ORDER_PROCESS = 1 << 3  # 8
+PAYMENT_MAN = 1 << 4  # 16
+MENU_MANAGE = 1 << 5  # 32
+INVENTORY_MAN = 1 << 6  # 64
+PROMO_MANAGE = 1 << 7  # 128
 
 # Role bitmasks (composed from individual permissions)
 ROLE_BITMASKS = {

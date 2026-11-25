@@ -1,12 +1,11 @@
 """Database CRUD operations for Category service."""
 
-from sqlalchemy.orm import Session
-
 from app.models.category import Category
 from app.schemas.restaurant_schemas import (
     CategoryCreateRequest,
     CategoryUpdateRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class CategoryService:

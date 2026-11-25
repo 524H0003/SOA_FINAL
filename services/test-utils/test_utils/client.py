@@ -6,7 +6,6 @@ from contextlib import contextmanager
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
-
 from test_utils.database import MemoryDatabase
 
 

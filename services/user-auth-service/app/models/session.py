@@ -2,11 +2,11 @@
 
 from datetime import UTC, datetime
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class UserSession(Base, BaseEntity):

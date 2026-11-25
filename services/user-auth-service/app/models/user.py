@@ -2,12 +2,12 @@
 
 import enum
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Date, ForeignKey, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class UserStatus(enum.StrEnum):

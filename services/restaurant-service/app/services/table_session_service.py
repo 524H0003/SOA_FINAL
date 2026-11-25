@@ -2,13 +2,12 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy.orm import Session
-
 from app.models.table import TableSession, TableSessionStatus
 from app.schemas.restaurant_schemas import (
     TableSessionCloseRequest,
     TableSessionOpenRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class TableSessionService:

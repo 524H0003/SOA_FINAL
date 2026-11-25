@@ -1,6 +1,5 @@
 """Module định nghĩa các Pydantic Request và Response Schemas cho User & Auth Service."""
 
-
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -59,7 +58,7 @@ class UserLoginResponse(BaseModel):
     """Schema phản hồi kết quả đăng nhập thành công kèm theo JWT token và bitmask permissions."""
 
     access_token: str
-    token_type: str = "bearer"  # noqa: S105
+    token_type: str = "bearer"
     permissions_bitmask: int
 
 

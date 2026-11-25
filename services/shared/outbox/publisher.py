@@ -3,9 +3,10 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from shared.events.envelope import EventEnvelope
-from shared.outbox.models import EventOutbox
 from sqlalchemy.orm import Session
+
+from ..events.envelope import EventEnvelope
+from .models import EventOutbox
 
 
 class EventPublisher(ABC):

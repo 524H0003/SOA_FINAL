@@ -1,12 +1,11 @@
 """Database CRUD operations for Branch service."""
 
-from sqlalchemy.orm import Session
-
 from app.models.branch import Branch, BranchStatus
 from app.schemas.restaurant_schemas import (
     BranchCreateRequest,
     BranchUpdateRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class BranchService:

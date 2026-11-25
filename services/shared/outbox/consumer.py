@@ -2,9 +2,10 @@
 
 from abc import ABC, abstractmethod
 
-from shared.events.envelope import EventEnvelope
-from shared.outbox.models import ProcessedEvent
 from sqlalchemy.orm import Session
+
+from ..events.envelope import EventEnvelope
+from .models import ProcessedEvent
 
 
 class EventConsumer(ABC):

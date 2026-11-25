@@ -12,6 +12,7 @@ class MemoryDatabase:
     """Own a fresh in-memory engine and its sessions; never use a configured URL."""
 
     def __init__(self, metadata: MetaData) -> None:
+        """Initialize with SQLAlchemy metadata for schema creation."""
         self.metadata = metadata
         self.engine = create_engine(
             "sqlite:///:memory:",

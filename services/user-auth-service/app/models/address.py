@@ -1,10 +1,10 @@
 """Address model definition for user addresses."""
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Boolean, Column, Float, ForeignKey, Index, String
 from sqlalchemy.orm import relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class Address(Base, BaseEntity):

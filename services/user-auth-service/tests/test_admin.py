@@ -40,7 +40,9 @@ def test_admin_list_users(client: TestClient, registered_user: User, db_session:
     assert len(users) >= 1
 
 
-def test_admin_list_users_with_filters(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_list_users_with_filters(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin can filter users by role and status."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -70,7 +72,9 @@ def test_admin_get_user(client: TestClient, registered_user: User, db_session: S
     assert user["email"] == registered_user.email
 
 
-def test_admin_get_user_not_found(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_get_user_not_found(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin get user returns 404 for non-existent user."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -79,7 +83,9 @@ def test_admin_get_user_not_found(client: TestClient, registered_user: User, db_
     assert response.status_code == 404
 
 
-def test_admin_update_user_role(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_update_user_role(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin can update user role."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -93,7 +99,9 @@ def test_admin_update_user_role(client: TestClient, registered_user: User, db_se
     assert user["role_name"] == "CASHIER"
 
 
-def test_admin_update_user_role_invalid(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_update_user_role_invalid(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin update user role fails for invalid role."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -105,7 +113,9 @@ def test_admin_update_user_role_invalid(client: TestClient, registered_user: Use
     assert response.status_code == 400
 
 
-def test_admin_update_user_status(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_update_user_status(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin can update user status."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -134,7 +144,9 @@ def test_admin_delete_user(client: TestClient, registered_user: User, db_session
     assert user["status"] == "inactive"
 
 
-def test_admin_list_sessions(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_list_sessions(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin can list user sessions."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -145,7 +157,9 @@ def test_admin_list_sessions(client: TestClient, registered_user: User, db_sessi
     assert isinstance(sessions, list)
 
 
-def test_admin_revoke_session(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_revoke_session(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin can revoke a specific session."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -194,7 +208,9 @@ def test_admin_create_role(client: TestClient, registered_user: User, db_session
     assert role["role_bitmask"] == 128
 
 
-def test_admin_create_role_duplicate(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_create_role_duplicate(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin create role fails for duplicate."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -206,7 +222,9 @@ def test_admin_create_role_duplicate(client: TestClient, registered_user: User, 
     assert response.status_code == 400
 
 
-def test_admin_update_role_bitmask(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_update_role_bitmask(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin can update role bitmask."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -235,7 +253,9 @@ def test_admin_delete_role(client: TestClient, registered_user: User, db_session
     assert response.status_code == 204
 
 
-def test_admin_delete_role_with_users_fails(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_delete_role_with_users_fails(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test admin cannot delete role with assigned users."""
     token = create_admin_token(registered_user, db_session)
     client.cookies.set("access_token", token)
@@ -246,7 +266,9 @@ def test_admin_delete_role_with_users_fails(client: TestClient, registered_user:
     assert response.status_code in (204, 400)
 
 
-def test_admin_forbidden_for_non_admin(client: TestClient, registered_user: User, db_session: Session) -> None:
+def test_admin_forbidden_for_non_admin(
+    client: TestClient, registered_user: User, db_session: Session
+) -> None:
     """Test non-admin users cannot access admin endpoints."""
     # Regular user token
     payload = SecurityService.build_token_payload(

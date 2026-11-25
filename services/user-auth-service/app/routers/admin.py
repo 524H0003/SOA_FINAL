@@ -1,11 +1,6 @@
 """Admin router for user and role management."""
 
-
 from typing import Annotated
-
-from fastapi import Body, Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.session import UserSession
@@ -22,6 +17,9 @@ from app.schemas.users import (
 )
 from app.services.SecurityService import SecurityService
 from app.services.UserService import get_user_service
+from fastapi import Body, Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, post, put, router
+from sqlalchemy.orm import Session
 
 
 def require_admin(request: Request, db: Session = Depends(get_db)) -> dict[str, object]:

@@ -2,9 +2,8 @@
 
 from datetime import date
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field
-
 from app.models.user import UserStatus
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field
 
 
 class LoginRequest(BaseModel):

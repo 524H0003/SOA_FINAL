@@ -42,7 +42,6 @@ def create_user(
         )
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create seed data for User & Auth Service")
     parser.add_argument("--email", required=True, help="Email")

@@ -1,10 +1,10 @@
 """User Role lookup table for RBAC."""
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class UserRole(Base, BaseEntity):

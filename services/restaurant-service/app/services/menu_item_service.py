@@ -1,12 +1,11 @@
 """Database CRUD operations for Menu Item service."""
 
-from sqlalchemy.orm import Session
-
 from app.models.menu_item import MenuItem, MenuItemState
 from app.schemas.restaurant_schemas import (
     MenuItemCreateRequest,
     MenuItemUpdateRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class MenuItemService:

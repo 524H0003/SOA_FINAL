@@ -62,7 +62,13 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
 - Route theo OOP với `fastapi_controllers`; mỗi controller là class, mỗi phương thức tương ứng một HTTP method.
 - HTTP liên service chỉ qua Client kế thừa `BaseClient` (`services/shared/clients/base.py`): quản lý `httpx.Client`, timeout và lỗi tập trung (`HTTPStatusError`, `Timeout`, `ConnectionError`). Mỗi service có `ServiceClient` riêng (ví dụ `UserAuthClient`, `OrderClient`), truyền `cookies` và `headers` cần thiết, chuyển lỗi upstream thành `HTTPException` phù hợp ngữ cảnh. Cấm gọi `httpx`/`requests` trực tiếp trong Router hoặc Service logic.
 - **Mỗi class (model, schema, service, router/controller, helper) phải nằm trong file riêng biệt**; cấm tập trung nhiều class vào một file duy nhất. Cấu trúc thư mục tuân theo: `app/models/`, `app/schemas/`, `app/services/`, `app/routers/`, `app/core/`, `app/helpers/` (nếu có).
-- **Tất cả câu lệnh `import` và `from ... import ...` phải nằm ở cấp độ module (top-level), không được đặt bên trong hàm, phương thức, class hoặc block `if __name__ == "__main__":`**. Cấm sử dụng `TYPE_CHECKING` block cho forward reference type hints; hãy dùng string annotation (`"TypeName"`) hoặc `from __future__ import annotations` (Python 3.7+). Ruff rule `I001` (import-outside-toplevel) được bật để bắt buộc tuân thủ.
+- **Tất cả câu lệnh `import` và `from ... import ...` phải nằm ở cấp độ module (top-level), không được đặt bên trong hàm, phương thức, class**. Các ngoại lệ được phép:
+  - Trong hàm `init_db()` của `app/core/database.py` để đăng ký model với `Base.metadata` và tránh circular import (models import `Base` từ module này).
+  - Trong block `if __name__ == "__main__":` (ví dụ: script seed data, CLI helper).
+  - Trong block `if TYPE_CHECKING:` cho forward reference type hints.
+- Cấm sử dụng `from __future__ import annotations`.
+- Cấm sử dụng string annotation (`"TypeName"`) cho forward reference. Bắt buộc dùng `TYPE_CHECKING` block để import type hint.
+- Ruff rule `I001` (import-outside-toplevel) được bật để bắt buộc tuân thủ; ngoại lệ `init_db()` được cho phép qua `# noqa: I001`.
 
 ---
 

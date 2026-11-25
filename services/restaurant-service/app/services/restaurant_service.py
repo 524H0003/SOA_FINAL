@@ -1,12 +1,11 @@
 """Database CRUD operations for Restaurant service."""
 
-from sqlalchemy.orm import Session
-
 from app.models.restaurant import Restaurant
 from app.schemas.restaurant_schemas import (
     RestaurantCreateRequest,
     RestaurantUpdateRequest,
 )
+from sqlalchemy.orm import Session
 
 
 class RestaurantService:

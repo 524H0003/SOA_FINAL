@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./inventory.db"
 
     # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here"  # noqa: S105
+    SECRET_KEY: str = "your_jwt_secret_key_here"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
@@ -23,5 +23,6 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore"
     )
+
 
 settings: Settings = Settings()

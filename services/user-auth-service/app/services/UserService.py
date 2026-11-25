@@ -2,13 +2,12 @@
 
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy.orm import Session
-
 from app.models.session import UserSession
 from app.models.user import User, UserStatus
 from app.models.user_role import UserRole
 from app.schemas.users import CreateUserRequest, LoginRequest, UpdateUserRequest
 from app.services.SecurityService import SecurityService
+from sqlalchemy.orm import Session
 
 
 class UserService:

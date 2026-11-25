@@ -1,12 +1,11 @@
 """User router providing CRUD operations for users."""
 
-from fastapi import Depends, status
-from fastapi_controllers import post, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.schemas.users import CreateUserRequest, UserResponse
 from app.services.UserService import get_user_service
+from fastapi import Depends, status
+from fastapi_controllers import post, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/users")
