@@ -1,6 +1,13 @@
 @startuml uc_027_hold_ingredients
 title Activity - UC-027: Giữ nguyên liệu cho checkout
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Order Service|
 start
 :Gọi Inventory API giữ nguyên liệu (orderId, lines, idempotency_key);

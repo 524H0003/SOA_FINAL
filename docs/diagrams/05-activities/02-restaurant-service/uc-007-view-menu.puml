@@ -1,6 +1,13 @@
 @startuml uc_007_view_menu
 title Activity - UC-007: Xem nhà hàng và thực đơn
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Khách hàng / Nhân viên|
 start
 :Yêu cầu xem danh sách nhà hàng / chi nhánh;

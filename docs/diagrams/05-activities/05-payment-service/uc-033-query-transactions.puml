@@ -1,6 +1,13 @@
 @startuml uc_033_query_transactions
 title Activity - UC-033: Tra cứu giao dịch và biên nhận
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Khách hàng / Thu ngân / Quản trị|
 start
 :Gửi yêu cầu tra cứu (orderId, transactionId, khoảng thời gian, trạng thái);

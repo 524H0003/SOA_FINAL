@@ -1,6 +1,13 @@
 @startuml uc_018_kitchen_workflow
 title Activity - UC-018: Xử lý công việc bếp
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Quản lý đơn hàng|
 start
 :Xem danh sách đơn cần chế biến (lọc theo chi nhánh, trạng thái);

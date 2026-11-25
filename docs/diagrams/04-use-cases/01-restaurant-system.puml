@@ -2,6 +2,23 @@
 title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-037)
 
 left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 25
+skinparam ranksep 140
+skinparam padding 8
+skinparam ArrowThickness 1.2
+skinparam BackgroundColor #FFFFFF
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #111111
+skinparam RectangleBorderColor #111111
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
+left to right direction
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
@@ -68,7 +85,6 @@ rectangle "Promotion Service" {
   usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
 }
 
-Customer --> UC001
 Customer --> UC002
 Customer --> UC003
 Customer --> UC004
@@ -123,7 +139,6 @@ Marketing --> UC034
 Marketing --> UC035
 Marketing --> UC037
 
-ITAdmin --> UC001
 ITAdmin --> UC002
 ITAdmin --> UC003
 ITAdmin --> UC004

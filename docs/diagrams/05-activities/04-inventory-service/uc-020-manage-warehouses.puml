@@ -1,6 +1,13 @@
 @startuml uc_020_manage_warehouses
 title Activity - UC-020: Quản lý kho lưu trữ
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Quản lý|
 start
 :Gửi yêu cầu quản lý kho kèm phiên;

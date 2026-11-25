@@ -1,6 +1,13 @@
 @startuml uc_011_open_table_session
 title Activity - UC-011: Mở phiên phục vụ bàn
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Thu ngân|
 start
 :Chọn bàn trống và mở phiên phục vụ;

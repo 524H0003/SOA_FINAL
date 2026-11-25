@@ -1,0 +1,28 @@
+@startuml uc041_revenue_cost_matrix
+title Activity - UC-041: Xem Báo cáo Doanh thu & Ma trận Cost theo ngày
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
+|Quản lý / HTTT|
+start
+:Mở trang Báo cáo -> Tab Doanh thu & Ma trận Cost;
+:Chọn khoảng Từ ngày - Đến ngày, Nhóm món hoặc Tìm kiếm;
+
+|Analytics / Report|
+:Lấy đơn hàng đã thanh toán theo chi nhánh & khoảng ngày;
+:Tính Cost 1 phần từ BOM và Bảng giá NVL;
+:Tổng hợp Doanh thu, Tổng Cost, % Cost trung bình;
+:Dựng bảng ma trận 2 chiều (Cụm món cố định | Cụm ngày cuộn ngang);
+
+|Quản lý / HTTT|
+:Cuộn dọc xem món và kéo ngang đối chiếu từng ngày;
+if (Cần lưu trữ / đối soát Excel?) then (Có)
+  :Bấm "Xuất Excel (CSV)" tải file UTF-8 BOM;
+endif
+stop
+@enduml

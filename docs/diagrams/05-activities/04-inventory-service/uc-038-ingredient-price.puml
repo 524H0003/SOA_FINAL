@@ -1,0 +1,31 @@
+@startuml uc038_ingredient_price_governance
+title Activity - UC-038: Quản lý Bảng giá NVL
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
+|Quản lý / HTTT|
+start
+:Mở Quản lý Kho -> Tab Bảng giá NVL;
+
+|Inventory Service|
+:Tổng hợp đơn giá chuẩn từng NVL (HTTT -> PO gần nhất -> mặc định);
+:Hiển thị bảng giá NVL (PAK / KG);
+
+|Quản lý / HTTT|
+if (Vai trò là Quản trị HTTT?) then (Đúng)
+  :Chọn NVL và nhấn "Điều chỉnh giá";
+  :Nhập đơn giá mới (> 0) và lý do điều chỉnh;
+  |Inventory Service|
+  :Cập nhật standardUnitCost của NVL;
+  :Lưu nhật ký điều chỉnh giá;
+  :Đồng bộ đơn giá mới sang tính Cost Báo cáo;
+else (Không - Quản lý chi nhánh)
+  :Xem bảng giá NVL ở chế độ chỉ đọc để kiểm soát;
+endif
+stop
+@enduml

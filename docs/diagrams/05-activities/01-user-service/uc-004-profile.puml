@@ -1,6 +1,13 @@
 @startuml uc_004_profile
 title Activity - UC-004: Xem và cập nhật hồ sơ
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Khách hàng / Nhân viên|
 start
 :Gửi yêu cầu xem/cập nhật hồ sơ kèm phiên;

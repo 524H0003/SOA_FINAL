@@ -1,6 +1,13 @@
 @startuml uc_031_cash_payment
 title Activity - UC-031: Ghi nhận thanh toán tiền mặt
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Thu ngân|
 start
 :Chọn thanh toán tiền mặt cho đơn;

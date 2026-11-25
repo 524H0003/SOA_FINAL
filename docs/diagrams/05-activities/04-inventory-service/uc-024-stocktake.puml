@@ -1,6 +1,13 @@
 @startuml uc_024_stocktake
 title Activity - UC-024: Kiểm kê tồn kho
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 |Quản lý|
 start
 :Tạo phiên kiểm kê (kho, khu vực, người kiểm, loại: đầy đủ/chu kỳ);

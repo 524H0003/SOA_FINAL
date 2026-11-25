@@ -1,6 +1,23 @@
 @startuml user_service_use_cases
 title Use Case - User Service (UC-001–UC-006)
 
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 25
+skinparam ranksep 140
+skinparam padding 8
+skinparam ArrowThickness 1.2
+skinparam BackgroundColor #FFFFFF
+skinparam ActorBackgroundColor #FFFFFF
+skinparam ActorBorderColor #111111
+skinparam UsecaseBackgroundColor #FFFFFF
+skinparam UsecaseBorderColor #111111
+skinparam RectangleBorderColor #111111
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
@@ -17,7 +34,6 @@ rectangle "User Service" {
   usecase "UC-006: Phân quyền người dùng" as UC006
 }
 
-Customer --> UC001
 Customer --> UC002
 Customer --> UC003
 Customer --> UC004
@@ -30,7 +46,6 @@ Manager --> UC004
 Marketing --> UC002
 Marketing --> UC003
 Marketing --> UC004
-ITAdmin --> UC001
 ITAdmin --> UC002
 ITAdmin --> UC003
 ITAdmin --> UC004
