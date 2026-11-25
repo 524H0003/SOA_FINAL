@@ -1,12 +1,11 @@
 """Admin router integration tests."""
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app.models.user import User
 from app.models.user_role import UserRole
 from app.services.security.SecurityService import SecurityService
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 def create_admin_token(user: User, db: Session) -> str:

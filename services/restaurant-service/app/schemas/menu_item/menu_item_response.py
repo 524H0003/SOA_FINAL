@@ -3,9 +3,8 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.models.menu_item_state import MenuItemState
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemResponse(BaseModel):

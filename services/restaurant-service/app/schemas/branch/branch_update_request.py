@@ -1,8 +1,7 @@
 """BranchUpdateRequest definition."""
 
-from pydantic import BaseModel, Field
-
 from app.models.branch_status import BranchStatus
+from pydantic import BaseModel, Field
 
 
 class BranchUpdateRequest(BaseModel):

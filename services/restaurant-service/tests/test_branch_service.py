@@ -1,13 +1,12 @@
 """TestBranchService definition."""
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app.models.branch_status import BranchStatus
 from app.schemas.branch.branch_create_request import BranchCreateRequest
 from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
 from app.services.branch.branch_service import BranchService
 from app.services.restaurant.restaurant_service import RestaurantService
+from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.unit
 

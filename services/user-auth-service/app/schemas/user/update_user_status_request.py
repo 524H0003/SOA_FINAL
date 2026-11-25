@@ -1,8 +1,7 @@
 """UpdateUserStatusRequest definition."""
 
-from pydantic import BaseModel, Field
-
 from app.models.user_status import UserStatus
+from pydantic import BaseModel, Field
 
 
 class UpdateUserStatusRequest(BaseModel):

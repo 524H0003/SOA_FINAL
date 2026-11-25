@@ -3,8 +3,6 @@
 from decimal import Decimal
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app.models.menu_item_state import MenuItemState
 from app.schemas.category.category_create_request import CategoryCreateRequest
 from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
@@ -13,6 +11,7 @@ from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
 from app.services.category.category_service import CategoryService
 from app.services.menu_item.menu_item_service import MenuItemService
 from app.services.restaurant.restaurant_service import RestaurantService
+from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.unit
 

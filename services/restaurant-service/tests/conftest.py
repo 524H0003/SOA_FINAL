@@ -3,16 +3,15 @@
 from collections.abc import Iterator
 
 import pytest
+from app.core import database as db_module
+from app.core.config import settings
+from app.core.database import Base, get_db
+from app.main import app
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, StaticPool, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from test_utils.client import service_client
 from test_utils.database import MemoryDatabase
-
-from app.core import database as db_module
-from app.core.config import settings
-from app.core.database import Base, get_db
-from app.main import app
 
 
 @pytest.fixture(scope="session")

@@ -1,10 +1,10 @@
 """Category model definition."""
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class Category(Base, BaseEntity):

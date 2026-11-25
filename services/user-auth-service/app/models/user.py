@@ -4,19 +4,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.user_status import UserStatus
 from sqlalchemy import Date, ForeignKey, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
-from app.models.user_status import UserStatus
+from shared.base_entity import BaseEntity
 
 if TYPE_CHECKING:
-    from app.models.address import Address
     from app.models.session import UserSession
     from app.models.user_role import UserRole
-
 
 class User(Base, BaseEntity):
     """User entity storing credentials and payer profile information."""
@@ -43,11 +41,6 @@ class User(Base, BaseEntity):
     )
 
     # Relationships
-    addresses: Mapped[list[Address]] = relationship(
-        back_populates="user",
-        cascade="all, delete-orphan",
-        passive_deletes=True,
-    )
     sessions: Mapped[list[UserSession]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",

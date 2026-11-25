@@ -1,14 +1,12 @@
 """Seed data utility tests using a per-test memory database."""
 
 import pytest
+from app.helper import create_user
+from app.models.user import User
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.helper import create_user
-from app.models.user import User
-
 pytestmark = pytest.mark.unit
-
 
 def test_create_user_seed_data(db_session: Session) -> None:
     """Test that create_user helper function creates a user in the database."""
@@ -28,7 +26,6 @@ def test_create_user_seed_data(db_session: Session) -> None:
     assert user.phone == "0901234567"
     assert user.permissions_bitmask == 0  # Default permissions
 
-
 def test_create_user_with_random_data(db_session: Session) -> None:
     """Test that create_user generates random data for missing fields."""
     # Create a user with only required fields
@@ -44,9 +41,6 @@ def test_create_user_with_random_data(db_session: Session) -> None:
     assert user.name is not None
     assert user.phone is not None
     assert user.date_of_birth is not None
-    # Addresses are separate entities, not a string property on User.
-    assert user.addresses == []
-
 
 def test_create_user_duplicate_email(db_session: Session) -> None:
     """Test that creating a user with duplicate email raises an error."""

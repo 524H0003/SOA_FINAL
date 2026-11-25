@@ -1,12 +1,11 @@
 """TestCategoryService definition."""
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app.schemas.category.category_create_request import CategoryCreateRequest
 from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
 from app.services.category.category_service import CategoryService
 from app.services.restaurant.restaurant_service import RestaurantService
+from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.unit
 

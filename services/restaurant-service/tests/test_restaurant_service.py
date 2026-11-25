@@ -1,11 +1,10 @@
 """Test Restaurant Service module."""
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app.schemas.restaurant.restaurant_schemas import RestaurantCreateRequest
 from app.schemas.restaurant.restaurant_update_request import RestaurantUpdateRequest
 from app.services.restaurant.restaurant_service import RestaurantService
+from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.unit
 

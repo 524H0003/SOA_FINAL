@@ -2,10 +2,6 @@
 
 from datetime import timedelta
 
-from fastapi import Depends, HTTPException, Request, Response, status
-from fastapi_controllers import get, post, put, router
-from sqlalchemy.orm import Session
-
 from app.core.config import settings
 from app.core.database import get_db
 from app.schemas.common.error_response import ErrorResponse
@@ -15,6 +11,9 @@ from app.schemas.user.user_response import UserResponse
 from app.schemas.user.users import LoginRequest
 from app.services.security.SecurityService import SecurityService
 from app.services.user.UserService import get_user_service
+from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi_controllers import get, post, put, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/auth")

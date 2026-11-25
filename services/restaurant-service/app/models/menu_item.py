@@ -1,12 +1,12 @@
 """Menu Item module."""
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.menu_item_state import MenuItemState
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.menu_item_state import MenuItemState
+from shared.base_entity import BaseEntity
 
 
 class MenuItem(Base, BaseEntity):

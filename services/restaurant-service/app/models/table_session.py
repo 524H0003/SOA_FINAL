@@ -2,13 +2,13 @@
 
 from datetime import UTC, datetime
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.table_session_status import TableSessionStatus
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.table_session_status import TableSessionStatus
+from shared.base_entity import BaseEntity
 
 
 class TableSession(Base, BaseEntity):

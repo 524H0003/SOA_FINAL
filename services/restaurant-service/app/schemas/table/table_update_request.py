@@ -1,8 +1,7 @@
 """TableUpdateRequest definition."""
 
-from pydantic import BaseModel, Field
-
 from app.models.table_status import TableStatus
+from pydantic import BaseModel, Field
 
 
 class TableUpdateRequest(BaseModel):

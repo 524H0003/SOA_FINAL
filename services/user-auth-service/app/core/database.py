@@ -2,11 +2,11 @@
 
 from collections.abc import Generator
 
-from shared.security.bitmask import ROLE_BITMASKS
+from app.core.config import settings
 from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.core.config import settings
+from shared.security.bitmask import ROLE_BITMASKS
 
 # Database URL from settings
 DATABASE_URL = settings.DATABASE_URL
