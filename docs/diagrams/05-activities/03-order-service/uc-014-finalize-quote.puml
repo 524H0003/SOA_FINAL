@@ -1,7 +1,6 @@
 @startuml uc_014_finalize_quote
 title Activity - UC-014: Chốt đơn và báo giá
 
-
 |Khách hàng / Thu ngân|
 start
 :Xác nhận đơn, chọn checkout;

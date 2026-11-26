@@ -1,7 +1,6 @@
 @startuml uc_030_online_payment
 title Activity - UC-030: Thanh toán trực tuyến
 
-
 |Khách hàng|
 start
 :Chọn thanh toán trực tuyến, cung cấp thông tin thẻ/ewallet;

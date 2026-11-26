@@ -1,7 +1,6 @@
 @startuml uc_011_open_table_session
 title Activity - UC-011: Mở phiên phục vụ bàn
 
-
 |Thu ngân|
 start
 :Chọn bàn trống và mở phiên phục vụ;

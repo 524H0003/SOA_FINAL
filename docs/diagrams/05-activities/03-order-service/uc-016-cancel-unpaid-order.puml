@@ -1,7 +1,6 @@
 @startuml uc_016_cancel_unpaid_order
 title Activity - UC-016: Hủy đơn chưa thanh toán
 
-
 |Khách hàng / Thu ngân|
 start
 :Gửi yêu cầu hủy đơn kèm request_id;

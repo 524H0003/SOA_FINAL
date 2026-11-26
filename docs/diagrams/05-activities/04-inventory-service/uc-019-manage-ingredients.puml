@@ -1,7 +1,6 @@
 @startuml uc_019_manage_ingredients
 title Activity - UC-019: Quản lý nguyên liệu
 
-
 |Quản lý|
 start
 :Mở Quản lý Kho -> Tab Tồn kho -> Bấm "Thêm nguyên liệu mới";

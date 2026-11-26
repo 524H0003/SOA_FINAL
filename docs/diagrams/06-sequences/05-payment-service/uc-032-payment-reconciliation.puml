@@ -2,7 +2,6 @@
 
 title UC-032: Xác nhận kết quả thanh toán - nhánh đối soát kết quả trễ/mâu thuẫn
 
-
 actor "Quản lý / Quản trị HTTT" as Accountant
 participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
@@ -20,7 +19,7 @@ group Đối soát thủ công
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
   ResultRepo --> PaymentService: results
-  
+
   loop For each gateway
     PaymentService -> PaymentGateway: fetchTransactions(gateway, fromDate, toDate)
     PaymentGateway --> PaymentService: gatewayTransactions
@@ -31,7 +30,7 @@ group Đối soát thủ công
       EmailService --> PaymentService: queued
     end
   end
-  
+
   PaymentService --> Gateway: 200 OK\n{matched, discrepancies, summary}
   Gateway --> Accountant: 200 OK
   deactivate PaymentService
@@ -43,7 +42,7 @@ group Đối soát tự động (Scheduler)
   PaymentService -> PaymentService: getLastReconcileDate()
   PaymentService -> AttemptRepo: findSince(lastReconcileDate)
   AttemptRepo --> PaymentService: recentAttempts
-  
+
   loop For each gateway
     PaymentService -> PaymentGateway: fetchTransactions(gateway, lastReconcileDate, now)
     PaymentGateway --> PaymentService: gatewayTransactions
@@ -54,7 +53,7 @@ group Đối soát tự động (Scheduler)
       EmailService --> PaymentService: queued
     end
   end
-  
+
   PaymentService -> PaymentService: updateLastReconcileDate(now)
   deactivate PaymentService
 end

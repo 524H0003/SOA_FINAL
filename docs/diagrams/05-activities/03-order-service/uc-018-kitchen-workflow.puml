@@ -1,7 +1,6 @@
 @startuml uc_018_kitchen_workflow
 title Activity - UC-018: Xử lý bếp (KDS)
 
-
 |Bếp / KDS|
 start
 :Mở màn hình KDS (/kitchen) theo chi nhánh;

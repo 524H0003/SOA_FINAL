@@ -2,7 +2,6 @@
 
 title UC-010: Quản lý bàn - Sequence Diagram
 
-
 actor "Nhân viên / Quản trị" as Staff
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService

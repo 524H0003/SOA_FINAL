@@ -1,7 +1,6 @@
 @startuml checkout_payment_sequence
 title Quy trình Chốt đơn & Thanh toán (UC-014, UC-029, UC-030, UC-031, UC-032)
 
-
 actor "Khách hàng / Nhân viên phục vụ" as User
 participant "Order Service" as Order
 participant "Inventory Service" as Inventory

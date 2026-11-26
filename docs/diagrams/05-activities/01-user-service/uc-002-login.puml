@@ -1,7 +1,6 @@
 @startuml uc_002_login
 title Activity - UC-002: Đăng nhập hệ thống
 
-
 |Khách hàng / Nhân viên|
 start
 :Nhập thông tin đăng nhập (email/sđt, mật khẩu);

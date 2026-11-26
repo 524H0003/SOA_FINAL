@@ -2,7 +2,6 @@
 
 title UC-033: Tra cứu giao dịch và biên nhận - Sequence Diagram
 
-
 actor "Khách hàng / Quản lý" as Requester
 participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService

@@ -1,7 +1,6 @@
 @startuml uc_008_manage_branches
 title Activity - UC-008: Quản lý chi nhánh
 
-
 |Quản lý|
 start
 :Gửi yêu cầu quản lý chi nhánh kèm phiên;

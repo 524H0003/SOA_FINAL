@@ -1,7 +1,6 @@
 @startuml uc_021_set_recipe
 title Activity - UC-021: Thiết lập định mức món
 
-
 |Quản lý|
 start
 :Gửi yêu cầu thiết lập định mức món kèm phiên;

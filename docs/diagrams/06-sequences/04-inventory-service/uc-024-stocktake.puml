@@ -2,7 +2,6 @@
 
 title UC-024: Kiểm kê tồn kho - Sequence Diagram
 
-
 actor "Quản lý" as Manager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService

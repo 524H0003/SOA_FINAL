@@ -1,7 +1,6 @@
 @startuml uc_022_receive_stock
 title Activity - UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
-
 |Quản lý|
 start
 :Tạo phiếu nhập (nhà cung cấp, kho, ngày, người nhận);

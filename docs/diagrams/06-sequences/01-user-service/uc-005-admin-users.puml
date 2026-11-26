@@ -2,7 +2,6 @@
 
 title UC-005: Quản trị tài khoản người dùng - Sequence Diagram
 
-
 actor "Quản trị HTTT" as Admin
 participant "API Gateway" as Gateway
 participant "User Auth Service" as AuthService

@@ -2,7 +2,6 @@
 
 title UC-036: Giữ và chốt lượt voucher - Sequence Diagram
 
-
 actor "Order Service" as OrderService
 participant "API Gateway" as Gateway
 participant "Promotion Service" as PromotionService

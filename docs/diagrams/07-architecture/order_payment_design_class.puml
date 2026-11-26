@@ -1,7 +1,6 @@
 @startuml order_payment_design_class
 title Order & Payment Design Class Diagram
 
-
 package "Restaurant Service" {
   class TableSession {
     +id: UUID

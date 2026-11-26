@@ -1,7 +1,6 @@
 @startuml uc_003_logout
 title Activity - UC-003: Đăng xuất phiên
 
-
 |Khách hàng / Nhân viên|
 start
 :Yêu cầu đăng xuất;

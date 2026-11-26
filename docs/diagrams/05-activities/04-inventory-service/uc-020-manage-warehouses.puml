@@ -1,7 +1,6 @@
 @startuml uc_020_manage_warehouses
 title Activity - UC-020: Quản lý kho chi nhánh
 
-
 |Quản lý / HTTT|
 start
 :Chọn chi nhánh làm việc (HTTT có khóa chọn & đồng bộ khi đổi chi nhánh);

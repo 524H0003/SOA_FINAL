@@ -2,7 +2,6 @@
 
 title UC-039: Kiểm soát Date & In tem Date - Sequence Diagram
 
-
 actor "Quản trị HTTT" as Admin
 actor "Bếp / KDS" as Kitchen
 participant "API Gateway" as Gateway

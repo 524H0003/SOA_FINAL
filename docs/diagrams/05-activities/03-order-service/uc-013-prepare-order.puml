@@ -1,7 +1,6 @@
 @startuml uc_013_prepare_order
 title Activity - UC-013: Chuẩn bị đơn hàng
 
-
 |Khách hàng / Thu ngân|
 start
 :Thêm / sửa / xóa món trong đơn;

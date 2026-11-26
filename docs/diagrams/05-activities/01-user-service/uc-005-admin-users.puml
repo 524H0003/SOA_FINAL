@@ -1,7 +1,6 @@
 @startuml uc_005_admin_users
 title Activity - UC-005: Quản trị tài khoản người dùng
 
-
 |Quản trị HTTT|
 start
 :Mở màn hình Phân quyền RBAC (/admin/users);

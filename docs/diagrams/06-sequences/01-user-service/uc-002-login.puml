@@ -2,7 +2,6 @@
 
 title UC-002: Đăng nhập hệ thống - Sequence Diagram
 
-
 actor "Người dùng" as User
 participant "API Gateway" as Gateway
 participant "User Auth Service" as AuthService
@@ -30,13 +29,13 @@ else User found
     else User active
       AuthService -> SessionRepo: save(new Session(userId))
       SessionRepo --> AuthService: sessionId, token
-      
+
       AuthService -> UserRepo: findRolesByUserId(userId)
       UserRepo --> AuthService: roles
-      
+
       AuthService -> EmailService: sendTemplatedEmail(LOGIN_ALERT, userId)
       EmailService --> AuthService: queued
-      
+
       AuthService --> Gateway: 200 OK\n{sessionToken, userProfile, roles}
       Gateway --> User: 200 OK\n{sessionToken, userProfile, roles}
     end

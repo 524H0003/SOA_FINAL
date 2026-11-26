@@ -2,7 +2,6 @@
 
 title UC-022: Nhận hàng và ghi nguồn nguyên liệu - Sequence Diagram
 
-
 actor "Quản lý" as WarehouseStaff
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService

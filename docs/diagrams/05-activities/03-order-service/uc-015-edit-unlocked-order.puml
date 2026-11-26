@@ -1,7 +1,6 @@
 @startuml uc_015_edit_unlocked_order
 title Activity - UC-015: Chỉnh sửa đơn chưa khóa
 
-
 |Khách hàng / Thu ngân|
 start
 :Chọn đơn chưa khóa, gửi thay đổi món/số lượng;

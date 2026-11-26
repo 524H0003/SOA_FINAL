@@ -1,7 +1,6 @@
 @startuml uc038_ingredient_price_governance
 title Activity - UC-038: Quản lý Bảng giá NVL
 
-
 |Quản lý / HTTT|
 start
 :Mở Quản lý Kho -> Tab Bảng giá NVL;

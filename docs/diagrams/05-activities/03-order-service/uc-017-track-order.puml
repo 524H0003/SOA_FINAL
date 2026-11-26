@@ -1,7 +1,6 @@
 @startuml uc_017_track_order
 title Activity - UC-017: Theo dõi đơn hàng
 
-
 |Khách hàng / Thu ngân|
 start
 :Yêu cầu tra cứu trạng thái đơn (order_id hoặc mã tra cứu);

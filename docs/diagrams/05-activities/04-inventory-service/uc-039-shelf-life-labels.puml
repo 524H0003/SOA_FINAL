@@ -1,7 +1,6 @@
 @startuml uc039_shelf_life_and_labels
 title Activity - UC-039: Kiểm soát Date & In tem Date (NVL / BTP)
 
-
 |Quản trị HTTT|
 start
 :Mở Kiểm soát Date (/shelf-life);

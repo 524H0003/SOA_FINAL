@@ -1,7 +1,6 @@
 @startuml uc040_waste_disposal
 title Activity - UC-040: Xuất hủy / Hao hụt kho
 
-
 |Quản lý|
 start
 :Mở Quản lý Kho -> Tab Xuất hủy / Hao hụt;

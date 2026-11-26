@@ -2,7 +2,6 @@
 
 title UC-019: Quản lý nguyên liệu - Sequence Diagram
 
-
 actor "Quản lý" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService

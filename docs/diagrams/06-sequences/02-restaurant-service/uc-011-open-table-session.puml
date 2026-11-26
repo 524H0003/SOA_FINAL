@@ -2,7 +2,6 @@
 
 title UC-011: Mở phiên phục vụ bàn - Sequence Diagram
 
-
 actor "Nhân viên" as Staff
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
@@ -30,10 +29,10 @@ else Table found
     else No active session
       RestaurantService -> SessionRepo: save(new TableSession)
       SessionRepo --> RestaurantService: sessionId
-      
+
       RestaurantService -> OrderService: createOrderForSession(sessionId, branchId)
       OrderService --> RestaurantService: orderId
-      
+
       RestaurantService --> Gateway: 201 Created\n{sessionId, orderId, tableId, openedAt}
       Gateway --> Staff: 201 Created
     end

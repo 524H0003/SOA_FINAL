@@ -1,7 +1,6 @@
 @startuml uc_012_close_table_session
 title Activity - UC-012: Đóng phiên phục vụ bàn
 
-
 |Thu ngân|
 start
 :Yêu cầu đóng phiên phục vụ bàn;

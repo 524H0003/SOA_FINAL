@@ -1,7 +1,6 @@
 @startuml uc_036_hold_confirm_voucher
 title Activity - UC-036: Giữ và chốt lượt voucher
 
-
 |Order Service|
 start
 fork

@@ -1,7 +1,6 @@
 @startuml uc_029_pay_order
 title Activity - UC-029: Thanh toán đơn hàng
 
-
 |Khách hàng / Thu ngân|
 start
 :Gửi yêu cầu thanh toán (orderId, idempotency_key);

@@ -2,7 +2,6 @@
 
 title UC-030: Thanh toán trực tuyến - Sequence Diagram
 
-
 actor "Khách hàng" as Customer
 participant "Payment Gateway" as PaymentGateway
 participant "API Gateway" as Gateway

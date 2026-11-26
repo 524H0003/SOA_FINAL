@@ -1,7 +1,6 @@
 @startuml uc_037_promo_report
 title Activity - UC-037: Xem báo cáo sử dụng ưu đãi
 
-
 |Quản trị marketing / Quản trị|
 start
 :Gửi yêu cầu báo cáo (chiến dịch, voucher, khoảng thời gian, chi nhánh);

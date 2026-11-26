@@ -1,7 +1,6 @@
 @startuml uc_010_manage_tables
 title Activity - UC-010: Quản lý bàn
 
-
 |Quản lý / Thu ngân|
 start
 :Gửi yêu cầu quản lý bàn kèm phiên;

@@ -2,7 +2,6 @@
 
 title Deployment Diagram - Kiến trúc Triển khai Hệ thống
 
-
 node "Internet" as Internet
 
 node "Public Access" {

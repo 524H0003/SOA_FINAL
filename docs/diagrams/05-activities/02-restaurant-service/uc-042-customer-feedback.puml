@@ -1,7 +1,6 @@
 @startuml uc042_customer_feedback
 title Activity - UC-042: Gửi & Xem phản hồi khách hàng
 
-
 |Khách hàng|
 start
 :Quét QR tại bàn và hoàn tất dùng bữa;

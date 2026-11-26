@@ -1,7 +1,6 @@
 @startuml uc_009_manage_menu
 title Activity - UC-009: Quản lý thực đơn và trạng thái bán
 
-
 |Quản lý|
 start
 :Gửi yêu cầu quản lý thực đơn kèm phiên;

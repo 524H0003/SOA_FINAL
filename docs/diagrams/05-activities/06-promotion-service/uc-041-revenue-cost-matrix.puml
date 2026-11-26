@@ -1,7 +1,6 @@
 @startuml uc041_revenue_cost_matrix
 title Activity - UC-041: Xem Báo cáo Doanh thu & Ma trận Cost theo ngày
 
-
 |Quản lý / HTTT|
 start
 :Mở trang Báo cáo -> Tab Doanh thu & Ma trận Cost;

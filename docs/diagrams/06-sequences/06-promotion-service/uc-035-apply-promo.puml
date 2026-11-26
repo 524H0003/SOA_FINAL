@@ -2,7 +2,6 @@
 
 title UC-035: Áp dụng mã khuyến mãi - Sequence Diagram
 
-
 actor "Khách hàng" as Customer
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
@@ -64,7 +63,7 @@ deactivate OrderService
 
 group Xác nhận sử dụng (khi thanh toán thành công)
   participant "Message Broker" as Broker
-  
+
   Broker -> PromotionService: PaymentSucceeded(orderId, voucherId)
   activate PromotionService
   PromotionService -> VoucherHoldRepo: findById(voucherId)

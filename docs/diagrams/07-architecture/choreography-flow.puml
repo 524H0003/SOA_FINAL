@@ -1,7 +1,6 @@
 @startuml choreography-flow
 title Choreography - Snapshot, Reserve, Protect, Consume, Reconcile
 
-
 actor "Quản lý" as Manager
 participant "Order Service" as Order
 participant "Inventory Service" as Inventory

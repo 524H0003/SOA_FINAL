@@ -2,7 +2,6 @@
 
 title UC-028: Chốt hoặc giải phóng giữ nguyên liệu - Sequence Diagram
 
-
 actor "Order Service" as OrderService
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService

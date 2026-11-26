@@ -2,7 +2,6 @@
 
 title UC-013: Chuẩn bị đơn hàng - Sequence Diagram
 
-
 actor "Khách hàng / Nhân viên phục vụ" as User
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService

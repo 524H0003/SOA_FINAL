@@ -1,7 +1,6 @@
 @startuml uc_032_confirm_payment
 title Activity - UC-032: Xác nhận kết quả thanh toán
 
-
 |Hệ thống / Quản trị|
 start
 :Nhận kết quả PaymentSucceeded / PaymentFailed / chưa rõ kèm provider và gateway_config_id;

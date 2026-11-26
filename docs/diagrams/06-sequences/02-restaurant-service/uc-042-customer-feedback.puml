@@ -2,7 +2,6 @@
 
 title UC-042: Gửi & Xem phản hồi khách hàng - Sequence Diagram
 
-
 actor "Khách hàng" as Customer
 actor "Quản lý / HTTT" as Manager
 participant "API Gateway" as Gateway
