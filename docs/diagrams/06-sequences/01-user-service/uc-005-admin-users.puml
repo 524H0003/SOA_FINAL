@@ -10,7 +10,7 @@ participant "User Role Lookup" as RoleLookup
 participant "Email Service" as EmailService
 
 group Tạo tài khoản nhân viên
-  Admin -> Gateway: POST /api/v1/admin/users\n{email, phone, full_name, role_name}
+  Admin -> Gateway: POST /api/v1/admin/users
   Gateway -> AuthService: adminCreateUser(cmd)
   activate AuthService
   AuthService -> UserRepo: existsByEmail(email)
@@ -24,7 +24,7 @@ group Tạo tài khoản nhân viên
     UserRepo --> AuthService: userId
     AuthService -> EmailService: sendTemplatedEmail(ADMIN_CREATED_ACCOUNT, userId)
     EmailService --> AuthService: queued (SMTP Gmail)
-    AuthService --> Gateway: 201 Created\n{userId, email, full_name, role_name}
+    AuthService --> Gateway: 201 Created
     Gateway --> Admin: 201 Created
   else Trùng email hoặc vai trò không hợp lệ
     AuthService --> Gateway: 400 / 409 Error
@@ -34,7 +34,7 @@ group Tạo tài khoản nhân viên
 end
 
 group Phân quyền RBAC (Bitmask 8-bit) & Trạng thái
-  Admin -> Gateway: PATCH /api/v1/admin/users/{userId}\n{role_name, bitmask, status}
+  Admin -> Gateway: PATCH /api/v1/admin/users/{userId}
   Gateway -> AuthService: updateUserRbac(userId, cmd)
   activate AuthService
   AuthService -> UserRepo: updateRbacAndStatus(userId, role_name, bitmask, status)
@@ -55,7 +55,7 @@ group Xóa tài khoản nhân viên
     AuthService -> UserRepo: deleteById(userId)
     UserRepo --> AuthService: deleted
     AuthService --> Gateway: 200 OK
-    Gateway --> Admin: 200 OK\nCập nhật danh sách
+    Gateway --> Admin: 200 OK
   end
   deactivate AuthService
 end

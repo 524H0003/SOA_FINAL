@@ -11,7 +11,7 @@ participant "Hold Repository" as HoldRepo
 participant "StockLedger Repository" as LedgerRepo
 
 group Áp dụng sai lệch đã được phê duyệt
-  Manager -> Gateway: POST /api/v1/stock-adjustments\nCookie: session=<manager_session>\n{stock_take_id, ingredient_id, delta_qty, reason, approval_ref, stock_version}
+  Manager -> Gateway: POST /api/v1/stock-adjustments
   Gateway -> InventoryService: adjustVariance(cmd)
   activate InventoryService
   InventoryService -> StockTakeRepo: findVariance(stockTakeId, ingredientId)
@@ -21,7 +21,7 @@ group Áp dụng sai lệch đã được phê duyệt
   InventoryService -> HoldRepo: findActiveHolds(warehouseId, ingredientId)
   HoldRepo --> InventoryService: activeHolds
   alt Chưa phê duyệt, sai phiên bản hoặc tồn thực tế không bảo đảm hold
-    InventoryService --> Gateway: 409 Conflict\n"Chưa duyệt, tồn đã đổi hoặc xung đột hold"
+    InventoryService --> Gateway: 409 Conflict
     Gateway --> Manager: 409 Conflict
   else Hợp lệ
     InventoryService -> StockRepo: applyAdjustment(stockId, deltaQty, stockVersion)
@@ -30,7 +30,7 @@ group Áp dụng sai lệch đã được phê duyệt
     LedgerRepo --> InventoryService: ledgerEntry
     InventoryService -> StockTakeRepo: markVarianceApplied(stockTakeId, ingredientId)
     InventoryService -> InventoryService: evaluateReorderLevel(warehouseId, ingredientId)
-    InventoryService --> Gateway: 200 OK\n{stock, ledgerEntry}
+    InventoryService --> Gateway: 200 OK
     Gateway --> Manager: 200 OK
   end
   deactivate InventoryService

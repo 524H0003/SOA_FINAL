@@ -12,8 +12,8 @@ Gateway -> InventoryService: getBranchWarehouse(branchId)
 activate InventoryService
 InventoryService -> WarehouseRepo: findDefaultByBranchId(branchId)
 WarehouseRepo --> InventoryService: warehouse (1 chi nhánh = 1 kho)
-InventoryService --> Gateway: 200 OK\n{warehouse}
+InventoryService --> Gateway: 200 OK
 deactivate InventoryService
-Gateway --> User: 200 OK\nHiển thị dữ liệu kho của chi nhánh
+Gateway --> User: 200 OK
 
 @enduml

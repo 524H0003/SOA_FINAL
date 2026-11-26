@@ -8,7 +8,7 @@ participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "Message Broker" as Broker
 
-Cashier -> Gateway: POST /api/v1/payments/cash\nCookie: session=<cashier_session>\n{attempt_id, received_amount, note}
+Cashier -> Gateway: POST /api/v1/payments/cash
 Gateway -> PaymentService: confirmCashPayment(attemptId, cmd)
 activate PaymentService
 
@@ -18,18 +18,18 @@ alt Not found
   Gateway --> Cashier: 404 Not Found
 else Found
   alt Status != PENDING_CASH
-    PaymentService --> Gateway: 409 Conflict\n"Trạng thái không hợp lệ"
+    PaymentService --> Gateway: 409 Conflict
     Gateway --> Cashier: 409 Conflict
   else Status = PENDING_CASH
     PaymentService -> PaymentService: validateAmount(received_amount, attempt.amount)
     alt Amount mismatch
-      PaymentService --> Gateway: 400 Bad Request\n"Số tiền không khớp"
+      PaymentService --> Gateway: 400 Bad Request
       Gateway --> Cashier: 400 Bad Request
     else Amount valid
       PaymentService -> PaymentService: createCashEvidence(attemptId, received_amount, cashier_token)
       PaymentService -> AttemptRepo: saveEvidence(attemptId, evidenceId, status: PAYMENT_PENDING)
       PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, evidenceId, provider: CASH, gateway_config_id)
-      PaymentService --> Gateway: 200 OK\n{attemptId, evidenceId, status: PAYMENT_PENDING,\nmessage: "Đang xác nhận tại UC-032"}
+      PaymentService --> Gateway: 200 OK
       Gateway --> Cashier: 200 OK
     end
   end

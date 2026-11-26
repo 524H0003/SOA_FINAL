@@ -8,7 +8,7 @@ participant "Inventory Service" as InventoryService
 participant "Ingredient Repository" as IngredientRepo
 participant "Waste Repository" as WasteRepo
 
-Manager -> Gateway: POST /api/v1/waste-disposals\n{branchId, ingredientId, quantity, reasonCategory, reasonDetail}
+Manager -> Gateway: POST /api/v1/waste-disposals
 Gateway -> InventoryService: recordWasteDisposal(cmd)
 activate InventoryService
 InventoryService -> IngredientRepo: findById(ingredientId)
@@ -21,8 +21,8 @@ else Hợp lệ
   InventoryService -> IngredientRepo: deductPhysicalStock(ingredientId, quantity)
   InventoryService -> WasteRepo: save(wasteRecord)
   WasteRepo --> InventoryService: recordId
-  InventoryService --> Gateway: 201 Created\n{wasteRecord}
-  Gateway --> Manager: 201 Created\nCập nhật tồn kho & danh sách phiếu hủy
+  InventoryService --> Gateway: 201 Created
+  Gateway --> Manager: 201 Created
 end
 deactivate InventoryService
 

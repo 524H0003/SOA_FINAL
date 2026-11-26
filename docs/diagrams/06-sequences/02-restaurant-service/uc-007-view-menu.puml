@@ -16,7 +16,7 @@ group Xem danh sách nhà hàng
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findAllActive()
   RestaurantRepo --> RestaurantService: restaurants
-  RestaurantService --> Gateway: 200 OK\n{restaurants}
+  RestaurantService --> Gateway: 200 OK
   Gateway --> User: 200 OK
   deactivate RestaurantService
 end
@@ -32,7 +32,7 @@ group Xem chi tiết nhà hàng
   else Found
     RestaurantService -> BranchRepo: findByRestaurantId(restaurantId)
     BranchRepo --> RestaurantService: branches
-    RestaurantService --> Gateway: 200 OK\n{restaurant, branches}
+    RestaurantService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end
   deactivate RestaurantService
@@ -44,14 +44,14 @@ group Xem thực đơn
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
   alt Branch not found or not serving
-    RestaurantService --> Gateway: 400 Bad Request\n"Chi nhánh không phục vụ"
+    RestaurantService --> Gateway: 400 Bad Request
     Gateway --> User: 400 Bad Request
   else Branch valid
     RestaurantService -> CategoryRepo: findByRestaurantId(restaurantId)
     CategoryRepo --> RestaurantService: categories
     RestaurantService -> MenuItemRepo: findByCategoryIdsAndAvailable(categoryIds)
     MenuItemRepo --> RestaurantService: menuItems
-    RestaurantService --> Gateway: 200 OK\n{categories, menuItems}
+    RestaurantService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end
   deactivate RestaurantService
@@ -66,7 +66,7 @@ group Xem chi tiết món ăn
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> User: 404 Not Found
   else Found
-    RestaurantService --> Gateway: 200 OK\n{menuItem}
+    RestaurantService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end
   deactivate RestaurantService

@@ -9,17 +9,17 @@ participant "TableSession Repository" as SessionRepo
 participant "Order Service" as OrderService
 participant "Payment Service" as PaymentService
 
-Staff -> Gateway: POST /api/v1/table-sessions/close\nCookie: session=<staff_session>\n{session_id}
+Staff -> Gateway: POST /api/v1/table-sessions/close
 Gateway -> RestaurantService: closeTableSession(sessionId)
 activate RestaurantService
 
 RestaurantService -> SessionRepo: findById(sessionId)
 alt Session not found
-  RestaurantService --> Gateway: 404 Not Found\n"Phiên không tồn tại"
+  RestaurantService --> Gateway: 404 Not Found
   Gateway --> Staff: 404 Not Found
 else Session found
   alt Session already closed
-    RestaurantService --> Gateway: 409 Conflict\n"Phiên đã đóng"
+    RestaurantService --> Gateway: 409 Conflict
     Gateway --> Staff: 409 Conflict
   else Session open
     RestaurantService -> OrderService: getOrderBySession(sessionId)
@@ -29,18 +29,18 @@ else Session found
       RestaurantService -> PaymentService: getPaymentStatus(order.orderId)
       PaymentService --> RestaurantService: paymentStatus
       alt Payment pending or failed
-        RestaurantService --> Gateway: 409 Conflict\n"Đơn chưa thanh toán"
+        RestaurantService --> Gateway: 409 Conflict
         Gateway --> Staff: 409 Conflict
       else Payment succeeded
         RestaurantService -> SessionRepo: close(sessionId)
         SessionRepo --> RestaurantService: closed
-        RestaurantService --> Gateway: 200 OK\n"Phiên đã đóng"
+        RestaurantService --> Gateway: 200 OK
         Gateway --> Staff: 200 OK
       end
     else Order empty or no order
       RestaurantService -> SessionRepo: close(sessionId)
       SessionRepo --> RestaurantService: closed
-      RestaurantService --> Gateway: 200 OK\n"Phiên đã đóng"
+      RestaurantService --> Gateway: 200 OK
       Gateway --> Staff: 200 OK
     end
   end

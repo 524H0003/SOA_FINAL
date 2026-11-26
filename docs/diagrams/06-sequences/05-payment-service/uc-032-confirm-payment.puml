@@ -13,7 +13,7 @@ participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 participant "Email Service" as EmailService
 
-Source -> Gateway: POST /api/v1/payments/results\n{attemptId, provider, gateway_config_id, evidence, signature}
+Source -> Gateway: POST /api/v1/payments/results
 Gateway -> PaymentService: confirmPayment(cmd)
 activate PaymentService
 
@@ -22,13 +22,13 @@ AttemptRepo --> PaymentService: attempt
 PaymentService -> PaymentService: verifyEvidence(provider, signature, amount, currency, orderId)
 
 alt Evidence invalid or conflicting
-  PaymentService --> Gateway: 409 Conflict\n{status: PAYMENT_PENDING}
+  PaymentService --> Gateway: 409 Conflict
   Gateway --> Source: 409 Conflict
 else Evidence valid
   PaymentService -> ResultRepo: findByIdempotencyKey(evidenceId)
   alt Result already committed
     ResultRepo --> PaymentService: existingResult
-    PaymentService --> Gateway: 200 OK\n{status: existingResult.status}
+    PaymentService --> Gateway: 200 OK
   else New final result
     ResultRepo --> PaymentService: none
     PaymentService -> ResultRepo: save(result, paidAt, outbox)
@@ -45,7 +45,7 @@ else Evidence valid
     end
 
     Broker --> PaymentService: published
-    PaymentService --> Gateway: 200 OK\n{status: finalStatus}
+    PaymentService --> Gateway: 200 OK
     Gateway --> Source: 200 OK
   end
 end

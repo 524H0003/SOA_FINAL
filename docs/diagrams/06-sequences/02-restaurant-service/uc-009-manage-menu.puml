@@ -11,7 +11,7 @@ participant "Order Service" as OrderService
 participant "Email Service" as EmailService
 
 group Tạo món ăn
-  Admin -> Gateway: POST /api/v1/admin/menu-items\nCookie: session=<admin_session>\n{name, description, price, prep_time_minutes}
+  Admin -> Gateway: POST /api/v1/admin/menu-items
   Gateway -> RestaurantService: createMenuItem(categoryId, cmd)
   activate RestaurantService
   RestaurantService -> CategoryRepo: findById(categoryId)
@@ -21,14 +21,14 @@ group Tạo món ăn
   else Category found
     RestaurantService -> MenuItemRepo: save(new MenuItem)
     MenuItemRepo --> RestaurantService: itemId
-    RestaurantService --> Gateway: 201 Created\n{menuItem}
+    RestaurantService --> Gateway: 201 Created
     Gateway --> Admin: 201 Created
   end
   deactivate RestaurantService
 end
 
 group Cập nhật món ăn
-  Admin -> Gateway: PATCH /api/v1/admin/menu-items/{itemId}\nCookie: session=<admin_session>\n{name, description, price, prep_time_minutes, is_available}
+  Admin -> Gateway: PATCH /api/v1/admin/menu-items/{itemId}
   Gateway -> RestaurantService: updateMenuItem(itemId, cmd)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)
@@ -43,17 +43,17 @@ group Cập nhật món ăn
       OrderService --> RestaurantService: acknowledged
       RestaurantService -> EmailService: sendTemplatedEmail(MENU_PRICE_CHANGED, itemId)
       EmailService --> RestaurantService: queued
-      RestaurantService --> Gateway: 200 OK\n{updatedItem}
+      RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
     else Availability changed
       RestaurantService -> MenuItemRepo: save(item)
       RestaurantService -> OrderService: notifyAvailabilityChange(itemId, isAvailable)
       OrderService --> RestaurantService: acknowledged
-      RestaurantService --> Gateway: 200 OK\n{updatedItem}
+      RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
     else Other updates
       RestaurantService -> MenuItemRepo: save(item)
-      RestaurantService --> Gateway: 200 OK\n{updatedItem}
+      RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
     end
   end
@@ -69,7 +69,7 @@ group Xem món ăn
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> Admin: 404 Not Found
   else Found
-    RestaurantService --> Gateway: 200 OK\n{menuItem}
+    RestaurantService --> Gateway: 200 OK
     Gateway --> Admin: 200 OK
   end
   deactivate RestaurantService

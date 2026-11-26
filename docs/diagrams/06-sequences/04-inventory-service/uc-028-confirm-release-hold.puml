@@ -12,18 +12,18 @@ participant "Outbox Repository" as OutboxRepo
 participant "Scheduler" as Scheduler
 
 group Xác nhận hold trước khi thu tiền
-  OrderService -> Gateway: POST /api/v1/holds/{id}/consume\nCookie: session=<service_session>\n{order_id, quote_version}
+  OrderService -> Gateway: POST /api/v1/holds/{id}/consume
   Gateway -> InventoryService: consumeHold(holdId, cmd)
   activate InventoryService
   InventoryService -> HoldRepo: findById(holdId)
   HoldRepo --> InventoryService: hold
   alt Hold hết hạn, sai order/quote hoặc đã consume/release
-    InventoryService --> Gateway: 409 Conflict\n"Hold không thể xác nhận"
+    InventoryService --> Gateway: 409 Conflict
     Gateway --> OrderService: 409 Conflict
   else Hold còn hiệu lực
     InventoryService -> HoldRepo: updateStatus(holdId, PAYMENT_PENDING)
     HoldRepo --> InventoryService: updatedHold
-    InventoryService --> Gateway: 200 OK\n{status: PAYMENT_PENDING}
+    InventoryService --> Gateway: 200 OK
     Gateway --> OrderService: 200 OK
   end
   deactivate InventoryService

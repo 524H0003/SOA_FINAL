@@ -7,7 +7,7 @@ participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Ingredient Repository" as IngredientRepo
 
-WarehouseManager -> Gateway: POST /api/v1/ingredients\n{name, category, unit, openedShelfLifeHours, physical, minThreshold, primaryExpiryDate}
+WarehouseManager -> Gateway: POST /api/v1/ingredients
 Gateway -> InventoryService: addIngredient(branchId, cmd)
 activate InventoryService
 InventoryService -> InventoryService: resolveDefaultWarehouse(branchId)
@@ -20,12 +20,12 @@ else Hợp lệ
   InventoryService -> IngredientRepo: existsByNameInBranch(branchId, name)
   IngredientRepo --> InventoryService: exists
   alt Trùng tên nguyên liệu trong chi nhánh
-    InventoryService --> Gateway: 409 Conflict\n"Nguyên liệu đã tồn tại"
+    InventoryService --> Gateway: 409 Conflict
     Gateway --> WarehouseManager: 409 Conflict
   else Tên hợp lệ
     InventoryService -> IngredientRepo: save(new Ingredient)
     IngredientRepo --> InventoryService: ingredientId
-    InventoryService --> Gateway: 201 Created\n{ingredient}
+    InventoryService --> Gateway: 201 Created
     Gateway --> WarehouseManager: 201 Created
   end
 end

@@ -16,7 +16,7 @@ group Xem danh sách đơn
   activate OrderService
   OrderService -> OrderRepo: findByUserId(userId, filters)
   OrderRepo --> OrderService: orders
-  OrderService --> Gateway: 200 OK\n{orders}
+  OrderService --> Gateway: 200 OK
   Gateway --> User: 200 OK
   deactivate OrderService
 end
@@ -37,7 +37,7 @@ group Xem chi tiết đơn
     OrderService -> PromotionService: getVoucherStatuses(orderId)
     PromotionService --> OrderService: voucherStatuses
 
-    OrderService --> Gateway: 200 OK\n{order, items, paymentStatus, holdStatuses, voucherStatuses}
+    OrderService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end
   deactivate OrderService

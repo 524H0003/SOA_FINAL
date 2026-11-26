@@ -16,8 +16,8 @@ OrderService --> ReportService: orders
 ReportService -> InventoryService: getBomAndIngredientCosts(branchId)
 InventoryService --> ReportService: bomAndCosts
 ReportService -> ReportService: computeDailyRevenueCostAndPct()
-ReportService --> Gateway: 200 OK\n{kpis, rows, dailyTotals}
+ReportService --> Gateway: 200 OK
 deactivate ReportService
-Gateway --> User: 200 OK\nHiển thị KPI & Ma trận cuộn 2 chiều (hỗ trợ xuất CSV)
+Gateway --> User: 200 OK
 
 @enduml

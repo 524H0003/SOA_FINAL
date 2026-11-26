@@ -9,7 +9,7 @@ participant "Restaurant Service" as RestaurantService
 participant "Review Repository" as ReviewRepo
 
 group Khách hàng gửi đánh giá tại bàn
-  Customer -> Gateway: POST /api/v1/reviews\n{branchId, tableNumber, rating (1-5), comment}
+  Customer -> Gateway: POST /api/v1/reviews
   Gateway -> RestaurantService: submitReview(cmd)
   activate RestaurantService
   RestaurantService -> ReviewRepo: save(review)
@@ -25,7 +25,7 @@ group Quản lý / HTTT xem phản hồi theo mức sao
   activate RestaurantService
   RestaurantService -> ReviewRepo: findByBranchAndRating(branchId, star)
   ReviewRepo --> RestaurantService: reviews
-  RestaurantService --> Gateway: 200 OK\n{reviews}
+  RestaurantService --> Gateway: 200 OK
   deactivate RestaurantService
   Gateway --> Manager: 200 OK
 end

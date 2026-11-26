@@ -9,7 +9,7 @@ participant "Inventory Service" as InventoryService
 participant "ShelfLife Repository" as ShelfRepo
 
 group Cấu hình quy chuẩn giờ & HSD gốc (NVL / BTP)
-  Admin -> Gateway: PUT /api/v1/shelf-life/rules\n{type: NVL|BTP, itemId, shelfLifeHours, primaryExpiryDate}
+  Admin -> Gateway: PUT /api/v1/shelf-life/rules
   Gateway -> InventoryService: updateShelfLifeRule(cmd)
   activate InventoryService
   InventoryService -> ShelfRepo: saveRule(cmd)
@@ -25,9 +25,9 @@ group In tem Date nhiệt tại bếp
   activate InventoryService
   InventoryService -> ShelfRepo: findByBranchAndMode(branchId, mode)
   ShelfRepo --> InventoryService: items
-  InventoryService --> Gateway: 200 OK\n{items}
+  InventoryService --> Gateway: 200 OK
   deactivate InventoryService
-  Gateway --> Kitchen: 200 OK\nChọn mục, điều chỉnh SL & In tem nhiệt
+  Gateway --> Kitchen: 200 OK
 end
 
 @enduml

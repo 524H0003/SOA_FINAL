@@ -13,9 +13,9 @@ group Xem phiếu bếp theo trạm
   activate OrderService
   OrderService -> OrderRepo: findActiveAndServedByBranch(branchId)
   OrderRepo --> OrderService: orders
-  OrderService --> Gateway: 200 OK\n{orders}
+  OrderService --> Gateway: 200 OK
   deactivate OrderService
-  Gateway --> KitchenStaff: 200 OK\nHiển thị Đang cần làm / Chờ mang ra bàn
+  Gateway --> KitchenStaff: 200 OK
 end
 
 group Tích xanh từng món hoặc Xong tất cả món
@@ -34,16 +34,16 @@ group Tích xanh từng món hoặc Xong tất cả món
     activate OrderService
     OrderService -> OrderRepo: updateOrderStatus(orderId, SERVED)
     OrderRepo --> OrderService: updated
-    OrderService --> Gateway: 200 OK\n{status: SERVED}
+    OrderService --> Gateway: 200 OK
     deactivate OrderService
-    Gateway --> KitchenStaff: 200 OK\nChuyển sang tab Chờ mang ra bàn
+    Gateway --> KitchenStaff: 200 OK
   else Bấm "Đã mang lên bàn"
     KitchenStaff -> Gateway: POST /api/v1/orders/{orderId}/complete
     Gateway -> OrderService: advanceKitchenOrder(orderId)
     activate OrderService
     OrderService -> OrderRepo: updateOrderStatus(orderId, COMPLETED)
     OrderRepo --> OrderService: updated
-    OrderService --> Gateway: 200 OK\n{status: COMPLETED}
+    OrderService --> Gateway: 200 OK
     deactivate OrderService
     Gateway --> KitchenStaff: 200 OK
   end

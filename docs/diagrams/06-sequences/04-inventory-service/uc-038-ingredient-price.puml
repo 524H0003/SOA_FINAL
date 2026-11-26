@@ -13,13 +13,13 @@ group Xem Bảng giá NVL
   activate InventoryService
   InventoryService -> IngredientRepo: findByBranch(branchId)
   IngredientRepo --> InventoryService: ingredients
-  InventoryService --> Gateway: 200 OK\n{ingredientPrices (PAK/KG)}
+  InventoryService --> Gateway: 200 OK
   deactivate InventoryService
   Gateway --> User: 200 OK
 end
 
 group Điều chỉnh đơn giá chuẩn (Chỉ HTTT)
-  User -> Gateway: PATCH /api/v1/ingredients/{id}/price\n{newUnitCost, reason}
+  User -> Gateway: PATCH /api/v1/ingredients/{id}/price
   Gateway -> InventoryService: updateIngredientPrice(id, cmd)
   activate InventoryService
   alt Không phải quyền HTTT hoặc giá <= 0
@@ -29,7 +29,7 @@ group Điều chỉnh đơn giá chuẩn (Chỉ HTTT)
     InventoryService -> IngredientRepo: updateStandardUnitCost(id, newUnitCost)
     IngredientRepo --> InventoryService: updated
     InventoryService --> Gateway: 200 OK
-    Gateway --> User: 200 OK\nĐồng bộ sang tính Cost Báo cáo
+    Gateway --> User: 200 OK
   end
   deactivate InventoryService
 end

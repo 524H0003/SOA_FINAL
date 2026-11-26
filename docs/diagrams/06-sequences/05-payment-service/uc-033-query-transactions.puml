@@ -17,7 +17,7 @@ group Tra cứu giao dịch
   AttemptRepo --> PaymentService: attempts
   PaymentService -> ResultRepo: findByAttemptIds(attemptIds)
   ResultRepo --> PaymentService: results
-  PaymentService --> Gateway: 200 OK\n{attempts, results, pagination}
+  PaymentService --> Gateway: 200 OK
   Gateway --> Requester: 200 OK
   deactivate PaymentService
 end
@@ -29,12 +29,12 @@ group Xem biên nhận hợp lệ
   PaymentService -> ResultRepo: findConfirmedByAttemptId(attemptId)
   ResultRepo --> PaymentService: result
   alt Không có kết quả xác nhận
-    PaymentService --> Gateway: 404 Not Found\n"Chưa có biên nhận hợp lệ"
+    PaymentService --> Gateway: 404 Not Found
     Gateway --> Requester: 404 Not Found
   else Có kết quả xác nhận
     PaymentService -> ReceiptRepo: findOrCreate(resultId)
     ReceiptRepo --> PaymentService: receipt
-    PaymentService --> Gateway: 200 OK\n{receipt}
+    PaymentService --> Gateway: 200 OK
     Gateway --> Requester: 200 OK
   end
   deactivate PaymentService

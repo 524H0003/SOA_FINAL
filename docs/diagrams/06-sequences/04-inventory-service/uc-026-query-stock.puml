@@ -16,8 +16,8 @@ StockRepo --> InventoryService: physicalStock
 InventoryService -> HoldRepo: sumActiveHolds(branchId)
 HoldRepo --> InventoryService: heldQty
 InventoryService -> InventoryService: computeAvailable(physicalStock - heldQty)
-InventoryService --> Gateway: 200 OK\n{physical, hold, available}
+InventoryService --> Gateway: 200 OK
 deactivate InventoryService
-Gateway --> Requester: 200 OK\nHiển thị bảng tồn kho theo nhóm hàng
+Gateway --> Requester: 200 OK
 
 @enduml

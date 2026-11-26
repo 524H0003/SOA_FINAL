@@ -12,7 +12,7 @@ participant "Email Service" as EmailService
 participant "Scheduler" as Scheduler
 
 group Đối soát thủ công
-  Accountant -> Gateway: GET /api/v1/payments/transactions\nCookie: session=<accountant_session>\n{from_date, to_date, provider: SEPAY|ALL}
+  Accountant -> Gateway: GET /api/v1/payments/transactions
   Gateway -> PaymentService: reconcilePayments(cmd)
   activate PaymentService
   PaymentService -> AttemptRepo: findByDateRangeAndProvider(fromDate, toDate, provider)
@@ -31,7 +31,7 @@ group Đối soát thủ công
     end
   end
 
-  PaymentService --> Gateway: 200 OK\n{matched, discrepancies, summary}
+  PaymentService --> Gateway: 200 OK
   Gateway --> Accountant: 200 OK
   deactivate PaymentService
 end
@@ -63,7 +63,7 @@ group Xem lịch sử đối soát
   Gateway -> PaymentService: getReconciliationHistory(filters)
   activate PaymentService
   PaymentService -> PaymentService: queryReconciliationLog(filters)
-  PaymentService --> Gateway: 200 OK\n{reconciliations}
+  PaymentService --> Gateway: 200 OK
   Gateway --> Accountant: 200 OK
   deactivate PaymentService
 end

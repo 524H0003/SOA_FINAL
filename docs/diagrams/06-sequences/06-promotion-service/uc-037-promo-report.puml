@@ -20,7 +20,7 @@ group Xem báo cáo sử dụng ưu đãi
   PromotionService -> UsageRepo: findByCampaigns(campaignIds, fromDate, toDate)
   UsageRepo --> PromotionService: usages
   PromotionService -> PromotionService: aggregateUsage(campaigns, holdCounts, usages)
-  PromotionService --> Gateway: 200 OK\n{campaigns, holdCounts, usageCount, totalDiscount, redemptionRate}
+  PromotionService --> Gateway: 200 OK
   Gateway --> MarketingManager: 200 OK
   deactivate PromotionService
 end
@@ -31,7 +31,7 @@ group Xem chi tiết lượt sử dụng
   activate PromotionService
   PromotionService -> UsageRepo: findByFilters(filters)
   UsageRepo --> PromotionService: usages
-  PromotionService --> Gateway: 200 OK\n{usages, pagination}
+  PromotionService --> Gateway: 200 OK
   Gateway --> MarketingManager: 200 OK
   deactivate PromotionService
 end

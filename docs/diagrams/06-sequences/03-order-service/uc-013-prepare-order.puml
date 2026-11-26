@@ -10,7 +10,7 @@ participant "Restaurant Service" as RestaurantService
 participant "Email Service" as EmailService
 
 group Thêm món vào đơn
-  User -> Gateway: POST /api/v1/orders/items\nCookie: session=<session_cookie>\n{order_id, menu_item_id, quantity, note}
+  User -> Gateway: POST /api/v1/orders/items
   Gateway -> OrderService: addItem(orderId, cmd)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
@@ -19,20 +19,20 @@ group Thêm món vào đơn
     Gateway --> User: 404 Not Found
   else Order found
     alt Order locked
-      OrderService --> Gateway: 409 Conflict\n"Đơn đã khóa, không thể sửa"
+      OrderService --> Gateway: 409 Conflict
       Gateway --> User: 409 Conflict
     else Order active
       OrderService -> RestaurantService: getMenuItem(menuItemId)
       RestaurantService --> OrderService: menuItem
       alt Item not available
-        OrderService --> Gateway: 400 Bad Request\n"Món không còn bán"
+        OrderService --> Gateway: 400 Bad Request
         Gateway --> User: 400 Bad Request
       else Item available
         OrderService -> OrderRepo: save(new OrderItem)
         OrderRepo --> OrderService: itemId
         OrderService -> OrderRepo: updateOrderSubtotal(orderId)
         OrderRepo --> OrderService: updated
-        OrderService --> Gateway: 201 Created\n{orderItem, subtotal}
+        OrderService --> Gateway: 201 Created
         Gateway --> User: 201 Created
       end
     end
@@ -41,7 +41,7 @@ group Thêm món vào đơn
 end
 
 group Cập nhật số lượng
-  User -> Gateway: PATCH /api/v1/orders/items/{itemId}\nCookie: session=<session_cookie>\n{quantity}
+  User -> Gateway: PATCH /api/v1/orders/items/{itemId}
   Gateway -> OrderService: updateItem(orderId, itemId, cmd)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
@@ -63,7 +63,7 @@ group Cập nhật số lượng
         OrderService -> OrderRepo: updateOrderSubtotal(orderId)
         OrderRepo --> OrderService: updated
       end
-      OrderService --> Gateway: 200 OK\n{order, subtotal}
+      OrderService --> Gateway: 200 OK
       Gateway --> User: 200 OK
     end
   end
@@ -71,7 +71,7 @@ group Cập nhật số lượng
 end
 
 group Xóa món
-  User -> Gateway: DELETE /api/v1/orders/items/{itemId}\nCookie: session=<session_cookie>
+  User -> Gateway: DELETE /api/v1/orders/items/{itemId}
   Gateway -> OrderService: removeItem(orderId, itemId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
@@ -82,7 +82,7 @@ group Xóa món
     OrderService -> OrderRepo: deleteItem(itemId)
     OrderService -> OrderRepo: updateOrderSubtotal(orderId)
     OrderRepo --> OrderService: updated
-    OrderService --> Gateway: 200 OK\n{order, subtotal}
+    OrderService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end
   deactivate OrderService

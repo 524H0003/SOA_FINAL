@@ -12,7 +12,7 @@ participant "Stock Repository" as StockRepo
 participant "StockLedger Repository" as LedgerRepo
 
 group Ghi nhận phiếu nhập thực tế
-  WarehouseStaff -> Gateway: POST /api/v1/receipts\nCookie: session=<staff_session>\n{document_no, supplier, warehouse_id,\nlines: [{ingredient_id, lot_no, received_qty, unit, expiry_date}]}
+  WarehouseStaff -> Gateway: POST /api/v1/receipts
   Gateway -> InventoryService: createReceipt(cmd)
   activate InventoryService
   InventoryService -> IngredientRepo: findByIds(ingredientIds)
@@ -20,13 +20,13 @@ group Ghi nhận phiếu nhập thực tế
   InventoryService -> WarehouseRepo: findById(warehouseId)
   WarehouseRepo --> InventoryService: warehouse
   alt Thiếu nguồn/lô, sai đơn vị hoặc kho không hợp lệ
-    InventoryService --> Gateway: 400 Bad Request\n"Thiếu chứng từ, nguồn/lô hoặc đơn vị không hợp lệ"
+    InventoryService --> Gateway: 400 Bad Request
     Gateway --> WarehouseStaff: 400 Bad Request
   else Dữ liệu hợp lệ
     InventoryService -> ReceiptRepo: findByDocumentAndLot(document_no, supplier, lot_no)
     ReceiptRepo --> InventoryService: existingReceipts
     alt Phiếu đã tồn tại
-      InventoryService --> Gateway: 409 Conflict\n"Phiếu nhập đã được ghi nhận"
+      InventoryService --> Gateway: 409 Conflict
       Gateway --> WarehouseStaff: 409 Conflict
     else Phiếu mới
       InventoryService -> ReceiptRepo: saveReceipt(receipt, lines, source, lot)
@@ -36,7 +36,7 @@ group Ghi nhận phiếu nhập thực tế
       InventoryService -> LedgerRepo: save(INBOUND, reference=receiptId, before, after)
       LedgerRepo --> InventoryService: ledgerEntry
       InventoryService -> InventoryService: evaluateReorderLevel(warehouseId, ingredientIds)
-      InventoryService --> Gateway: 201 Created\n{receiptId, stockItems, ledgerEntries}
+      InventoryService --> Gateway: 201 Created
       Gateway --> WarehouseStaff: 201 Created
     end
   end
