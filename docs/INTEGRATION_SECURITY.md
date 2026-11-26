@@ -19,44 +19,95 @@ Quy ước chung:
 | User Auth | `POST /api/v1/auth/login` | UC-002 | Đăng nhập nhân sự và cấp phiên cookie. |
 | User Auth | `POST /api/v1/auth/logout` | UC-003 | Thu hồi phiên hiện tại. |
 | User Auth | `GET /api/v1/users/me` | UC-004 | Xem hồ sơ tài khoản đang đăng nhập (chỉ đọc). |
-| User Auth | `GET/POST/PATCH /api/v1/admin/users`, `DELETE /api/v1/admin/users/{id}` | UC-005 | Quản trị tạo (gửi email onboarding), sửa, khóa và xóa mềm tài khoản nhân sự. |
-| User Auth | `POST /api/v1/admin/users/{id}/role` | UC-006 | Gán hoặc thu hồi vai trò theo RBAC Bitmask 8-bit. |
-| Restaurant | `GET /api/v1/branches`, `GET /api/v1/menus` | UC-007 | Xem chi nhánh và thực đơn công khai. |
-| Restaurant | `POST/PATCH /api/v1/admin/branches` | UC-008 | Quản trị HTTT quản lý chi nhánh. |
-| Restaurant | `POST/PATCH /api/v1/admin/menu-items` | UC-009 | Quản trị HTTT quản lý món/giá; Quản lý bật/tắt trạng thái bán. |
-| Restaurant | `POST/PATCH /api/v1/tables` | UC-010 | Quản lý bàn và mã QR. |
+| User Auth | `GET /api/v1/admin/permissions/catalog` | UC-006 | Danh mục quyền cho gán vai trò. |
+| User Auth | `POST /api/v1/admin/users` | UC-005 | Quản trị tạo tài khoản nhân sự (gửi email onboarding). |
+| User Auth | `PATCH /api/v1/admin/users/{userId}` | UC-005 | Quản trị sửa tài khoản nhân sự. |
+| User Auth | `DELETE /api/v1/admin/users/{userId}` | UC-005 | Quản trị xóa mềm tài khoản nhân sự. |
+| User Auth | `POST /api/v1/admin/users/{userId}/role` | UC-006 | Gán hoặc thu hồi vai trò theo RBAC Bitmask 8-bit. |
+| Restaurant | `GET /api/v1/restaurants` | UC-007 | Xem danh sách nhà hàng. |
+| Restaurant | `GET /api/v1/restaurants/{restaurantId}` | UC-007 | Xem chi tiết nhà hàng. |
+| Restaurant | `GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}` | UC-007 | Xem thực đơn theo chi nhánh. |
+| Restaurant | `GET /api/v1/branches` | UC-007 | Xem danh sách chi nhánh. |
+| Restaurant | `GET /api/v1/branches/{branchId}` | UC-008 | Xem chi tiết chi nhánh. |
+| Restaurant | `GET /api/v1/branches/{branchId}/tables` | UC-010 | Xem bàn theo chi nhánh. |
+| Restaurant | `GET /api/v1/menus` | UC-007 | Xem thực đơn công khai. |
+| Restaurant | `GET /api/v1/menu-items/{itemId}` | UC-007, UC-009 | Xem chi tiết món. |
+| Restaurant | `POST /api/v1/admin/branches` | UC-008 | Quản trị tạo chi nhánh. |
+| Restaurant | `PATCH /api/v1/admin/branches/{branchId}` | UC-008 | Quản trị sửa chi nhánh. |
+| Restaurant | `POST /api/v1/admin/menu-items` | UC-009 | Quản trị tạo món/giá. |
+| Restaurant | `PATCH /api/v1/admin/menu-items/{itemId}` | UC-009 | Quản trị sửa món/giá; Quản lý bật/tắt trạng thái bán. |
+| Restaurant | `POST /api/v1/tables` | UC-010 | Tạo bàn và mã QR. |
+| Restaurant | `PATCH /api/v1/tables/{tableId}` | UC-010 | Sửa bàn/mã QR. |
 | Restaurant | `POST /api/v1/table-sessions/open` | UC-011 | Mở phiên bàn. |
 | Restaurant | `POST /api/v1/table-sessions/close` | UC-012 | Đóng phiên bàn. |
-| Restaurant | `POST /api/v1/feedbacks`, `GET /api/v1/admin/feedbacks` | UC-042 | Khách hàng gửi phản hồi; Quản lý / Quản trị HTTT xem phản hồi. |
-| Order | `POST /api/v1/orders/items` | UC-013 | Chuẩn bị đơn. |
+| Restaurant | `POST /api/v1/reviews` | UC-042 | Khách hàng gửi đánh giá sao 1–5. |
+| Restaurant | `GET /api/v1/reviews?branch_id={branchId}&rating={star}` | UC-042 | Quản lý / HTTT xem thống kê phản hồi theo chi nhánh. |
+| Restaurant | `POST /api/v1/feedbacks` | UC-042 | Khách hàng gửi phản hồi. |
+| Restaurant | `GET /api/v1/feedbacks` | UC-042 | Khách hàng xem phản hồi của mình. |
+| Restaurant | `GET /api/v1/admin/feedbacks` | UC-042 | Quản lý / Quản trị HTTT xem phản hồi. |
+| Order | `POST /api/v1/orders/items` | UC-013 | Chuẩn bị đơn (thêm/sửa/xóa dòng). |
+| Order | `PATCH /api/v1/orders/items/{itemId}` | UC-013 | Sửa dòng đơn. |
+| Order | `DELETE /api/v1/orders/items/{itemId}` | UC-013 | Xóa dòng đơn. |
 | Order | `POST /api/v1/orders/quote` | UC-014 | Chốt snapshot và báo giá. |
 | Order | `POST /api/v1/orders/{id}/requote` | UC-015 | Chỉnh sửa và báo giá lại. |
+| Order | `PATCH /api/v1/orders/{orderId}` | UC-015 | Cập nhật đơn (chỉ khi chưa chốt). |
 | Order | `POST /api/v1/orders/{id}/cancel` | UC-016 | Hủy đơn chưa thu tiền. |
-| Order | `GET /api/v1/orders/{id}` | UC-017 | Theo dõi đơn. |
-| Order | `POST /api/v1/orders/{id}/kitchen` | UC-018 | Bếp KDS tick xong từng món / hoàn tất phục vụ (`SERVED` → `COMPLETED`). |
-| Inventory | `POST/PATCH /api/v1/ingredients` | UC-019 | Quản lý nguyên liệu, gán kho mặc định, ràng buộc HSD khi `physical > 0`. |
-| Inventory | `GET /api/v1/warehouses/default?branch_id={branchId}`, `POST /api/v1/warehouses` | UC-020 | Lấy kho mặc định chi nhánh (1 chi nhánh = 1 kho mặc định) và khai báo kho. |
+| Order | `POST /api/v1/orders/{orderId}/cancel` | UC-016 | Hủy đơn chưa thu tiền (alias path param). |
+| Order | `GET /api/v1/orders/{orderId}` | UC-017 | Theo dõi đơn (chi tiết). |
+| Order | `GET /api/v1/orders?user_id={userId}&status={status}` | UC-017 | Lọc đơn theo người dùng/trạng thái. |
+| Order | `POST /api/v1/orders/{orderId}/kitchen` | UC-018 | Bếp KDS tick xong từng món / hoàn tất phục vụ (`SERVED` → `COMPLETED`). |
+| Order | `GET /api/v1/orders/kitchen?branch_id={branchId}` | UC-018 | Bếp KDS lấy danh sách đơn cần xử lý theo chi nhánh. |
+| Order | `PATCH /api/v1/orders/{orderId}/lines/{lineIndex}/ready` | UC-018 | Bếp đánh dấu món sẵn sàng. |
+| Order | `POST /api/v1/orders/{orderId}/serve` | UC-018 | Đánh dấu đã phục vụ (`SERVED`). |
+| Order | `POST /api/v1/orders/{orderId}/complete` | UC-018 | Hoàn tất đơn (`COMPLETED`). |
+| Inventory | `POST /api/v1/ingredients` | UC-019 | Tạo nguyên liệu, gán kho mặc định, ràng buộc HSD khi `physical > 0`. |
+| Inventory | `PATCH /api/v1/ingredients` | UC-019 | Cập nhật nguyên liệu. |
+| Inventory | `GET /api/v1/warehouses/default?branch_id={branchId}` | UC-020 | Lấy kho mặc định chi nhánh (1 chi nhánh = 1 kho mặc định). |
+| Inventory | `POST /api/v1/warehouses` | UC-020 | Khai báo kho. |
 | Inventory | `POST /api/v1/recipes` | UC-021 | Quản lý BOM. |
+| Inventory | `GET /api/v1/recipes?menu_item_id={menuItemId}` | UC-021 | Xem BOM theo món. |
 | Inventory | `POST /api/v1/receipts` | UC-022 | Nhận hàng và ghi nguồn. |
 | Inventory | `POST /api/v1/stock-issues` | UC-023 | Xuất và lấy nguyên liệu. |
-| Inventory | `POST /api/v1/stocktakes` | UC-024 | Kiểm kê và chốt sổ cuối ngày. |
-| Inventory | `POST /api/v1/stock-adjustments` | UC-025 | Điều chỉnh sai lệch. |
-| Inventory | `GET /api/v1/stock` | UC-026 | Tra cứu tồn vật lý, đang giữ và khả dụng. |
-| Inventory | `POST /api/v1/holds` | UC-027 | Giữ nguyên liệu theo BOM. |
-| Inventory | `POST /api/v1/holds/{id}/consume`, `POST /api/v1/holds/{id}/release` | UC-028 | Chốt hoặc giải phóng hold. |
+| Inventory | `POST /api/v1/stock-issues/{issueId}/confirm` | UC-023 | Xác nhận xuất kho (actual lines). |
+| Inventory | `POST /api/v1/stocktakes` | UC-024 | Tạo phiếu kiểm kê. |
+| Inventory | `POST /api/v1/stocktakes/{stockTakeId}/counts` | UC-024 | Ghi số lượng kiểm kê. |
+| Inventory | `POST /api/v1/stocktakes/{stockTakeId}/close` | UC-024 | Chốt sổ cuối ngày. |
+| Inventory | `POST /api/v1/stock-adjustments` | UC-025 | Điều chỉnh sai lệch (cần duyệt). |
+| Inventory | `GET /api/v1/stock?branch_id={branchId}&q={keyword}` | UC-026 | Tra cứu tồn vật lý, đang giữ, khả dụng theo kho chi nhánh. |
+| Inventory | `POST /api/v1/holds` | UC-027 | Giữ nguyên liệu theo BOM (reserve nguyên tử, TTL, chống trùng). |
+| Inventory | `POST /api/v1/holds/{id}/consume` | UC-028 | Chốt hold sau khi tiền rõ. |
+| Inventory | `POST /api/v1/holds/{id}/release` | UC-028 | Giải phóng hold chưa consume. |
 | Inventory | `PATCH /api/v1/ingredients/{id}/price` | UC-038 | Quản trị HTTT điều chỉnh đơn giá NVL và lưu lịch sử giá. |
-| Inventory | `POST /api/v1/shelf-life/rules`, `POST /api/v1/shelf-life/labels` | UC-039 | HTTT cấu hình quy chuẩn Date; Bếp KDS in tem Date NVL/BTP. |
+| Inventory | `GET /api/v1/ingredients/prices?branch_id={branchId}` | UC-038 | Xem bảng giá NVL theo chi nhánh. |
+| Inventory | `PUT /api/v1/shelf-life/rules` | UC-039 | HTTT cấu hình quy chuẩn Date (`ShelfLifeRule`). |
+| Inventory | `POST /api/v1/shelf-life/rules` | UC-039 | HTTT tạo quy chuẩn Date (`ShelfLifeRule`). |
+| Inventory | `POST /api/v1/shelf-life/labels` | UC-039 | Bếp KDS in tem Date NVL/BTP (`ShelfLifeLabel`). |
+| Inventory | `GET /api/v1/shelf-life/items?mode=NVL|BTP` | UC-039 | Tra cứu mặt hàng cần in tem. |
 | Inventory | `POST /api/v1/waste-disposals` | UC-040 | Quản lý lập phiếu xuất hủy / hao hụt kho. |
 | Payment | `POST /api/v1/payments/attempts` | UC-029 | Tạo lần thử thu; body gồm `payment_method` và `provider` tùy chọn. |
 | Payment | `POST /api/v1/payments/online` | UC-030 | Thanh toán trực tuyến; trả `provider` và `gateway_config_id`. |
+| Payment | `POST /api/v1/payments/results?{gateway_params}` | UC-030 | Callback cổng thanh toán (sepay.vn webhook). |
 | Payment | `POST /api/v1/payments/cash` | UC-031 | Nhân viên phục vụ xác nhận thu tiền mặt. |
 | Payment | `POST /api/v1/payments/results` | UC-032 | Ghi nhận bằng chứng và xác nhận kết quả thanh toán. |
 | Payment | `GET /api/v1/payments/transactions` | UC-033 | Tra cứu giao dịch và biên nhận. |
-| Promotion | `POST/PATCH /api/v1/campaigns`, `POST/PATCH /api/v1/vouchers` | UC-034 | Quản lý chiến dịch và voucher. |
-| Promotion | `POST /api/v1/promotions/apply` | UC-035 | Áp mã vào báo giá. |
+| Payment | `GET /api/v1/payments/transactions?order_id={oid}&from={date}&to={date}&status={status}` | UC-033 | Lọc giao dịch theo đơn/ngày/trạng thái. |
+| Payment | `GET /api/v1/payments/transactions/{attemptId}/receipt` | UC-033 | Xem biên nhận chi tiết. |
+| Payment | `GET /api/v1/payments/reconciliation-history` | UC-032 | Lịch sử đối soát tiền chưa rõ. |
+| Payment | `GET /api/v1/payments/reconciliation-history?from={date}&to={date}` | UC-032 | Lịch sử đối soát tiền chưa rõ (có lọc ngày). |
+| Promotion | `POST /api/v1/campaigns` | UC-034 | Tạo chiến dịch ưu đãi. |
+| Promotion | `PATCH /api/v1/campaigns/{campaignId}` | UC-034 | Sửa chiến dịch. |
+| Promotion | `GET /api/v1/campaigns/{campaignId}` | UC-034 | Xem chi tiết chiến dịch. |
+| Promotion | `POST /api/v1/campaigns/{campaignId}/end` | UC-034 | Kết thúc chiến dịch. |
+| Promotion | `POST/PATCH /api/v1/vouchers` | UC-034 | Quản lý voucher (tạo/sửa). |
+| Promotion | `POST /api/v1/promotions/apply` | UC-035 | Áp mã vào báo giá (kiểm tra điều kiện, không áp dụng hai lần). |
+| Promotion | `POST /api/v1/voucher-holds` | UC-036 | Giữ lượt voucher (không vượt hạn mức, cộng dồn theo ưu tiên). |
 | Promotion | `POST /api/v1/voucher-holds/{id}/consume`, `POST /api/v1/voucher-holds/{id}/release` | UC-036 | Chốt hoặc giải phóng lượt voucher. |
-| Promotion | `GET /api/v1/promotions/usage-report` | UC-037 | Báo cáo sử dụng ưu đãi. |
+| Promotion | `GET /api/v1/promotions/usage-report` | UC-037 | Báo cáo sử dụng ưu đãi (tổng quan). |
+| Promotion | `GET /api/v1/promotions/usage-report?campaign_id={cid}&order_id={oid}` | UC-037 | Báo cáo sử dụng theo chiến dịch/đơn. |
+| Promotion | `GET /api/v1/promotions/usage-report?campaign_ids={ids}&from={date}&to={date}` | UC-037 | Báo cáo sử dụng theo nhiều chiến dịch/khoảng ngày. |
 | Promotion | `GET /api/v1/reports/revenue-cost-matrix` | UC-041 | Báo cáo Doanh thu & Ma trận Cost theo ngày. |
+| Promotion | `GET /api/v1/reports/cogs-matrix` | UC-041 | Ma trận giá vốn (COGS) theo chi nhánh/ngày. |
+| Promotion | `GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}` | UC-041 | Ma trận giá vốn (COGS) theo chi nhánh/ngày (có lọc). |
 | Email | Nội bộ qua Broker (`user.events`) hoặc `POST /api/v1/email/send` | Hỗ trợ UC-005 | Gửi email onboarding nhân sự qua Gmail SMTP. |
 
 ### 2.1. Payment gateway resolution

@@ -60,6 +60,58 @@ Nguyên tắc thiết kế kiểm thử:
 | FR-048 / UC-041 | TC-044 báo cáo Doanh thu & Ma trận Cost | API | Tính chính xác doanh thu thuần, chi phí voucher, giá vốn BOM và lợi nhuận gộp theo ngày. |
 | FR-049 / UC-042 | TC-045 phản hồi khách hàng | API | Khách gửi đánh giá sao 1–5 thành công; Quản lý / HTTT xem thống kê theo chi nhánh. |
 
+## 2.1. Định nghĩa ca kiểm thử (TC)
+
+Bảng dưới đây định nghĩa 45 ca kiểm thử được tham chiếu trong ma trận truy vết ở trên. Mỗi TC là một trường hợp kiểm thử cụ thể có thể thực thi.
+
+| Mã TC | Tên ca kiểm thử | Loại | Mô tả ngắn |
+| --- | --- | --- | --- |
+| TC-001 | Tạo nhân sự hợp lệ | API | Quản trị HTTT tạo tài khoản nhân sự gắn chi nhánh, băm mật khẩu, phát `UserCreated` gửi email onboarding. |
+| TC-002 | Trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
+| TC-003 | Đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite có danh tính, vai trò và chi nhánh. |
+| TC-004 | Đăng nhập sai | API | Không trả hash/token; thông báo lỗi an toàn. |
+| TC-005 | Logout và refresh | API | Thu hồi phiên qua `revoked_at`; refresh rotation vô hiệu token cũ. |
+| TC-006 | Xem hồ sơ cá nhân | API | Trả thông tin chỉ đọc qua `GET /api/v1/users/me`; không cho tự sửa quyền/hồ sơ. |
+| TC-007 | Quản trị và xóa mềm nhân sự | API | Sửa/khóa/xóa mềm có audit; chặn tự xóa và chặn xóa Quản trị HTTT cuối cùng. |
+| TC-008 | Gán vai trò | API | Gán `role_name` & RBAC Bitmask 8-bit hợp lệ; ghi lịch sử; hiệu lực lên phiên. |
+| TC-009 | Xem thực đơn | API | Trả chi nhánh/món công khai không cần đăng nhập. |
+| TC-010 | Quản lý chi nhánh | API | Chỉ Quản trị HTTT tạo/sửa chi nhánh; kiểm tra ảnh hưởng phiên/đơn. |
+| TC-011 | Quản lý món | API | HTTT quản lý món/giá; Quản lý chỉ bật/tắt trạng thái bán. |
+| TC-012 | Vòng đời bàn | Integration | Nhân viên phục vụ mở/đóng/gộp/chuyển bàn; một phiên hoạt động/bàn. |
+| TC-013 | Thêm/sửa/xóa dòng | API | Tổng tạm tính đúng; xóa không dùng số lượng âm. |
+| TC-014 | Chốt quote | Integration | Snapshot → reserve → quote version; không thu tiền. |
+| TC-015 | Báo giá lại | Integration | Giữ hold mới rồi release hold cũ; ack sau commit. |
+| TC-016 | Hủy đơn | Integration | Vô hiệu quote; release hold chưa consume; không hủy khi tiền chưa rõ. |
+| TC-017 | Theo dõi đơn | API | Trạng thái tiền/tồn nhất quán; không suy diễn `CONFIRMED`. |
+| TC-018 | Xử lý KDS | Integration | Bếp KDS tick xong từng món / tất cả món → `SERVED` → `COMPLETED`; không trừ tồn lần hai. |
+| TC-019 | Nhập liệu kho | API | Tự gán kho mặc định chi nhánh (`is_default`), `physical > 0` bắt buộc có `primaryExpiryDate`, BOM/lô hợp lệ. |
+| TC-020 | Xuất nguyên liệu | Integration | Có truy vết; không trừ tồn hai lần. |
+| TC-021 | Kiểm kê và điều chỉnh | Integration | Kiểm kê không tự đổi tồn; điều chỉnh cần duyệt và audit. |
+| TC-022 | Tra cứu tồn kho | API | Phân biệt chính xác physical, reserved và available theo kho chi nhánh. |
+| TC-023 | Giữ nguyên liệu | Integration | Reserve nguyên tử, TTL, chống trùng. |
+| TC-024 | Consume/release | Integration | Consume reserved sau tiền rõ; release chỉ hold chưa consume. |
+| TC-025 | Chốt sổ cuối ngày | Integration | Physical chỉ giảm khi Quản lý đối soát cuối ngày. |
+| TC-026 | Khóa attempt | Integration | Quote khóa, hold được bảo vệ, idempotency key có hiệu lực. |
+| TC-027 | Cổng thanh toán | Integration | sepay.vn là mặc định; lưu bằng chứng `PaymentEvidenceReceived` để `UC-032` xác nhận. |
+| TC-028 | Tiền mặt | API | Nhân viên phục vụ có quyền xác nhận thu tiền mặt tại quầy; chặn xác nhận lặp. |
+| TC-029 | Xác nhận kết quả | Integration | Xác minh nguồn/chữ ký; `paid_at` ổn định; outbox được ghi. |
+| TC-030 | Tiền chưa rõ | Integration | Giữ `PAYMENT_PENDING` / `RECONCILING`; không expire/release hold; phát đối soát. |
+| TC-031 | Tra cứu giao dịch | API | Phân biệt `PENDING_CASH`/`PAYMENT_PENDING`/`FAILED`/`SUCCEEDED`; biên nhận đủ điều kiện. |
+| TC-032 | Quản lý ưu đãi | API | Cấu hình có phiên bản; bảo toàn lịch sử consume. |
+| TC-033 | Áp mã | Integration | Kiểm tra điều kiện; giảm giá không áp dụng hai lần. |
+| TC-034 | Giữ/chốt voucher | Integration | Không vượt hạn mức; cộng dồn theo thứ tự ưu tiên. |
+| TC-035 | Báo cáo ưu đãi | API | Phân biệt `HELD`/`CONSUMED`/`RELEASED`; nêu kỳ và độ trễ. |
+| TC-036 | Phân quyền và scope | API | Từ chối truy cập ngoài phạm vi; không tiết lộ dữ liệu. |
+| TC-037 | Điều kiện confirmed | Integration | Chỉ confirmed khi payment success và `StockConsumed`. |
+| TC-038 | Database per service | Kiến trúc | Không JOIN chéo; HTTP qua BaseClient; sự kiện qua broker. |
+| TC-039 | Idempotency và outbox | Integration | Event lặp không tạo tác động kép; ack sau commit. |
+| TC-040 | Bảo toàn lịch sử | API | Xóa mềm; không ẩn danh; audit đầy đủ. |
+| TC-041 | Bảng giá NVL | API | Quản trị HTTT sửa giá NVL lưu lịch sử `IngredientPriceHistory`; Quản lý chỉ đọc. |
+| TC-042 | Kiểm soát & in tem Date | API | HTTT cấu hình `ShelfLifeRule`; Bếp KDS in `ShelfLifeLabel` tính đúng `expires_at`. |
+| TC-043 | Xuất hủy kho | Integration | Quản lý lập phiếu xuất hủy trừ `quantity_on_hand`, ghi `StockLedger` và chặn vượt `available`. |
+| TC-044 | Báo cáo Doanh thu & Ma trận Cost | API | Tính chính xác doanh thu thuần, chi phí voucher, giá vốn BOM và lợi nhuận gộp theo ngày. |
+| TC-045 | Phản hồi khách hàng | API | Khách gửi đánh giá sao 1–5 thành công; Quản lý / HTTT xem thống kê theo chi nhánh. |
+
 ## 3. Phân lớp kiểm thử
 
 ### 3.1. Unit test

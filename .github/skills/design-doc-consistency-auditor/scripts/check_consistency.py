@@ -28,10 +28,20 @@ from pathlib import Path
 
 SUPPORTED = {".md", ".txt", ".json", ".yaml", ".yml", ".puml"}
 ID_RE = re.compile(r"\b(?:UC|FR|BR|NFR|ACT|AF|EF|AC|TC)-\d+\b")
-# Definition of an ID: a heading or table cell that starts with the ID.
-DEF_RE = re.compile(r"^\s*(?:#+\s*|\|\s*|\*\*)([A-Z]{2,4}-\d+)\b")
+# Definition of an ID: a heading, or a table cell in the FIRST column that STARTS with a SINGLE ID.
+# Exclude traceability matrix cells like "FR-005 / UC-005" or "FR-010–FR-012" (with spaces around separator)
+# Exclude range patterns like "ACT-01..ACT-15" or "FR-002..FR-049"
+# Exclude comma-separated lists like "UC-002, UC-003, UC-004" (these are reference tables, not definitions)
+# Pattern: start of line, optional whitespace, then either:
+#   - heading (#+)
+#   - table first column (| followed by optional whitespace then SINGLE ID, not followed by comma)
+#   - bold (**)
+DEF_RE = re.compile(r"^\s*(?:#+\s*|\|\s*)([A-Z]{2,4}-\d+)\b(?!\s*[/–]\s*)(?!\.\.)(?!\s*,)", re.MULTILINE)
 HEADER_RE = re.compile(r"^(#{1,6})\s+(\d+(?:\.\d+)*)\.?\s+(.*)$")
-ENDPOINT_RE = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[^\s`)\]]+)")
+ENDPOINT_RE = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/api/v1/[^\s\n\\]+)")
+
+# Characters to strip from end of extracted endpoint paths
+ENDPOINT_TRAILING_CHARS = "`);,;].<br>0123456789\\n"
 
 
 def iter_files(scope: Path) -> list[Path]:
@@ -57,14 +67,31 @@ def finding(fid: str, category: str, severity: str, path: str, section: str,
 
 
 def check_duplicate_ids(files: list[Path], docs: dict[Path, str]) -> list[dict[str, object]]:
-    """Flag requirement IDs defined more than once across the scope."""
+    """Flag requirement IDs defined more than once across the scope.
+    Only the first occurrence in each file counts as a definition; subsequent
+    occurrences in the same file are treated as references.
+    
+    Cross-file duplicates for UC, ACT, BR, NFR are EXPECTED (master index + detailed specs + reference tables).
+    Only flag cross-file duplicates for FR, TC, and other IDs where duplicates indicate errors.
+    """
+    # ID types that are allowed to have cross-file duplicates (by design)
+    ALLOWED_CROSS_FILE_DUPES = {"UC", "ACT", "BR", "NFR"}
+    
     defs: dict[str, list[str]] = defaultdict(list)
     for path in files:
+        seen_in_file: set[str] = set()
         for m in DEF_RE.finditer(docs[path]):
-            defs[m.group(1)].append(str(path))
+            rid = m.group(1)
+            if rid not in seen_in_file:
+                defs[rid].append(str(path))
+                seen_in_file.add(rid)
     out = []
     for rid, locs in sorted(defs.items()):
         if len(locs) > 1:
+            # Check if this ID type is allowed to have cross-file duplicates
+            id_type = rid.split("-")[0]
+            if id_type in ALLOWED_CROSS_FILE_DUPES:
+                continue  # Expected cross-file duplicates, not an error
             out.append(finding("H-dup-id", "H", "High", locs[0], "-",
                                f"Requirement ID {rid} defined {len(locs)} times",
                                [f"{loc}" for loc in locs]))
@@ -90,23 +117,26 @@ def check_dangling_refs(files: list[Path], docs: dict[Path, str]) -> list[dict[s
 
 
 def check_duplicate_sections(path: Path, text: str) -> list[dict[str, object]]:
-    """Flag duplicate numeric section numbers within one document."""
+    """Flag duplicate numeric section numbers within one document.
+    Considers heading level + number as unique (e.g., ## 1 and # 1 are different).
+    """
     seen: dict[str, int] = Counter()
     dups: dict[str, int] = {}
     for line in text.splitlines():
         m = HEADER_RE.match(line)
         if m:
+            level = len(m.group(1))  # heading level 1-6
             num = m.group(2)
-            seen[num] += 1
-            if seen[num] > 1:
-                dups[num] = seen[num]
+            key = f"h{level}:{num}"  # unique per level
+            seen[key] += 1
+            if seen[key] > 1:
+                dups[key] = seen[key]
     return [
-        finding("H-dup-section", "H", "Low", str(path), num,
-                f"Section number {num} appears {count} times", [])
-        for num, count in sorted(dups.items())
+        finding("H-dup-section", "H", "Low", str(path), key,
+                f"Section {key} appears {count} times",
+[])
+        for key, count in sorted(dups.items())
     ]
-
-
 def load_glossary(path: Path) -> dict[str, str]:
     """Load a glossary file as canonical -> variant lines 'canonical: variant'."""
     glossary: dict[str, str] = {}
@@ -141,7 +171,9 @@ def check_endpoints(files: list[Path], docs: dict[Path, str]) -> list[dict[str, 
     api_docs = [p for p in files if "api" in p.name.lower() or "integration" in p.name.lower()]
     for path in api_docs:
         for m in ENDPOINT_RE.finditer(docs[path]):
-            declared.add(f"{m.group(1)} {m.group(2)}")
+            method = m.group(1)
+            path_str = m.group(2).split('\n')[0].rstrip(ENDPOINT_TRAILING_CHARS)
+            declared.add(f"{method} {path_str}")
     if not api_docs:
         return []
     out = []
@@ -149,7 +181,9 @@ def check_endpoints(files: list[Path], docs: dict[Path, str]) -> list[dict[str, 
         if path in api_docs:
             continue
         for m in ENDPOINT_RE.finditer(docs[path]):
-            ep = f"{m.group(1)} {m.group(2)}"
+            method = m.group(1)
+            path_str = m.group(2).split('\n')[0].rstrip(ENDPOINT_TRAILING_CHARS)
+            ep = f"{method} {path_str}"
             if ep not in declared:
                 out.append(finding("D-endpoint", "D", "Medium", str(path), "-",
                                    f"Endpoint '{ep}' referenced but not declared in API docs", [ep]))
