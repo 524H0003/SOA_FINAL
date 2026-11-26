@@ -1,5 +1,12 @@
 @startuml voucher-hold-state
-title Voucher Hold Lifecycle (Promotion Service)
+title Vòng đời Giữ lượt Voucher (Promotion Service)
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+hide empty description
 
 state "AVAILABLE" as VoucherAvailable
 state "HELD" as VoucherHeld
@@ -8,14 +15,16 @@ state "CONSUMED" as VoucherConsumed
 state "RELEASED" as VoucherReleased
 state "RECONCILING" as VoucherReconciling
 
-[*] --> VoucherAvailable : Create voucher hold
-VoucherAvailable --> VoucherHeld : Hold voucher (UC-036)
-VoucherHeld --> VoucherAvailable : Release hold (UC-036)
-VoucherHeld --> VoucherPending : Payment attempted (UC-029/UC-030)
+[*] --> VoucherAvailable : Khởi tạo lượt voucher
+VoucherAvailable --> VoucherHeld : Giữ lượt voucher (UC-036)
+VoucherHeld --> VoucherAvailable : Giải phóng giữ lượt (UC-036)
+VoucherHeld --> VoucherPending : Bảo vệ khi thanh toán (UC-029 / UC-030)
 VoucherPending --> VoucherConsumed : PaymentSucceeded & VoucherConfirmed (UC-032)
-VoucherPending --> VoucherReleased : PaymentFailed / Cancelled (UC-032)
-VoucherPending --> VoucherReconciling : End-of-Day / Timeout
-VoucherReconciling --> VoucherConsumed : Reconciled Success
-VoucherReconciling --> VoucherReleased : Reconciled Failure / Cancelled
+VoucherPending --> VoucherReleased : PaymentFailed / Hủy đơn (UC-032)
+VoucherPending --> VoucherReconciling : Timeout / Chờ đối soát
+VoucherReconciling --> VoucherConsumed : Đối soát thành công
+VoucherReconciling --> VoucherReleased : Đối soát thất bại / Hủy
 VoucherConsumed --> [*]
+VoucherReleased --> [*]
+
 @enduml

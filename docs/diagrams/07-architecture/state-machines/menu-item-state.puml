@@ -1,12 +1,25 @@
 @startuml menu-item-state
-title Menu Item Lifecycle
+title Vòng đời Món ăn (MenuItem Lifecycle - Restaurant Service)
 
-[*] --> DRAFT : Create
-DRAFT --> PUBLISHED : Publish
-PUBLISHED --> UNAVAILABLE : Toggle Off / Out of Stock
-UNAVAILABLE --> PUBLISHED : Restock / Toggle On
-PUBLISHED --> ARCHIVED : Archive
-UNAVAILABLE --> ARCHIVED : Archive
-DRAFT --> ARCHIVED : Discard
-ARCHIVED --> [*]
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+hide empty description
+
+state "DRAFT" as Draft
+state "AVAILABLE" as Available
+state "UNAVAILABLE" as Unavailable
+state "ARCHIVED" as Archived
+
+[*] --> Draft : Quản trị HTTT tạo món (UC-009)
+Draft --> Available : Mở bán món
+Available --> Unavailable : Quản lý / HTTT tắt trạng thái bán
+Unavailable --> Available : Quản lý / HTTT bật bán lại
+Available --> Archived : Quản trị HTTT lưu trữ món
+Unavailable --> Archived : Quản trị HTTT lưu trữ món
+Draft --> Archived : Hủy bỏ bản nháp
+Archived --> [*]
+
 @enduml

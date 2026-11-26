@@ -1,6 +1,14 @@
 @startuml choreography-flow
 title Choreography - Snapshot, Reserve, Protect, Consume, Reconcile
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam SequenceMessageAlign center
+
+actor "Quản lý" as Manager
 participant "Order Service" as Order
 participant "Inventory Service" as Inventory
 participant "Promotion Service" as Promo
@@ -8,46 +16,84 @@ participant "Payment Service" as Payment
 participant "Message Broker" as Broker
 
 == 1. Chốt snapshot và giữ chỗ ==
-Order -> Order : Chốt snapshot món/giá/phiên bản quote
+activate Order
+Order -> Order : Chốt snapshot món / giá / phiên bản quote
 Order -> Inventory : Yêu cầu giữ nguyên liệu theo BOM
+activate Inventory
 Inventory --> Order : Hold xác nhận + hạn giữ
+deactivate Inventory
 Order -> Promo : Yêu cầu giữ lượt voucher tùy chọn
+activate Promo
 Promo --> Order : Voucher hold xác nhận + hạn giữ
+deactivate Promo
 Order -> Order : Lưu quote có phiên bản, chưa thu tiền
+deactivate Order
 
 == 2. Khóa attempt và bảo vệ hold ==
-Order -> Payment : Cung cấp snapshot/quote đã khóa
+Order -> Payment : Cung cấp snapshot / quote đã khóa
+activate Payment
 Payment -> Payment : Ghi attempt có idempotency key
 Payment -> Inventory : Bảo vệ hold (PAYMENT_PENDING)
-Payment -> Promo : Bảo vệ voucher hold (PAYMENT_PENDING)
+activate Inventory
 Inventory --> Payment : Hold được bảo vệ
+deactivate Inventory
+Payment -> Promo : Bảo vệ voucher hold (PAYMENT_PENDING)
+activate Promo
 Promo --> Payment : Voucher hold được bảo vệ
+deactivate Promo
+deactivate Payment
 
 == 3. Kết quả tiền rõ ==
 Payment -> Broker : PaymentSucceeded / PaymentFailed (event_id)
+activate Broker
 Broker -> Inventory : PaymentSucceeded / PaymentFailed
+activate Inventory
 Broker -> Promo : PaymentSucceeded / PaymentFailed
+activate Promo
 Broker -> Order : PaymentSucceeded / PaymentFailed
-Inventory -> Inventory : Consume reserved hold hoặc release hold chưa consume
-Promo -> Promo : Consume voucher hold hoặc release hold chưa consume
+activate Order
+deactivate Broker
+Inventory -> Inventory : Consume hoặc release hold
+Promo -> Promo : Consume hoặc release voucher hold
+deactivate Promo
 Inventory -> Broker : StockConsumed / StockHoldReleased (event_id)
+deactivate Inventory
+activate Broker
 Broker -> Order : StockConsumed / StockHoldReleased
+deactivate Broker
 Order -> Order : CONFIRMED chỉ khi payment success + StockConsumed
 Order -> Broker : OrderConfirmed (event_id)
+deactivate Order
 
 == 4. Kết quả tiền chưa rõ ==
+activate Payment
 Payment -> Payment : Giữ PAYMENT_PENDING, không suy đoán thất bại
 Payment -> Broker : PaymentReconciliationRequired (event_id)
+deactivate Payment
+activate Broker
 Broker -> Order : PaymentReconciliationRequired
+activate Order
 Order -> Order : Giữ trạng thái chờ đối soát
+deactivate Order
+deactivate Broker
+activate Inventory
 Inventory -> Inventory : Tiếp tục bảo vệ hold
+deactivate Inventory
+activate Promo
 Promo -> Promo : Tiếp tục bảo vệ voucher hold
+deactivate Promo
 
 == 5. Chốt sổ vật lý cuối ngày ==
-actor "Quản lý (ACT-03)" as Manager
 Manager -> Inventory : Yêu cầu đối soát cuối ngày (UC-024)
+activate Inventory
 Inventory -> Inventory : Đối soát consumed/reserved, ghi chênh lệch
 Inventory -> Broker : StockReconciled (event_id)
+deactivate Inventory
+activate Broker
 Broker -> Order : StockReconciled
+activate Order
 Order -> Order : Lưu truy vết chốt sổ; không trừ tồn vật lý trong checkout
+deactivate Order
+deactivate Broker
+
 @enduml

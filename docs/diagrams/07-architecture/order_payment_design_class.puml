@@ -1,102 +1,125 @@
 @startuml order_payment_design_class
 title Order & Payment Design Class Diagram
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+
+package "Restaurant Service" {
+  class TableSession {
+    +id: UUID
+    +branch_id: UUID
+    +table_id: UUID
+    +status: SessionStatus
+    +opened_at: LocalDateTime
+    +closed_at: LocalDateTime
+  }
+}
+
 package "Order Service" {
   class Order {
-    +UUID id
-    +UUID table_session_id
-    +UUID quote_id
-    +OrderStatus status
-    +LocalDateTime created_at
-    +LocalDateTime updated_at
+    +id: UUID
+    +session_id: UUID
+    +quote_id: UUID
+    +status: OrderStatus
+    +created_at: LocalDateTime
+    +updated_at: LocalDateTime
     +confirm()
     +cancel()
   }
 
   class OrderItem {
-    +UUID id
-    +UUID order_id
-    +UUID menu_item_id
-    +int quantity
-    +Money unit_price
-    +Money line_total
+    +id: UUID
+    +order_id: UUID
+    +menu_item_id: UUID
+    +quantity: Integer
+    +unit_price: Money
+    +line_total: Money
+    +status: OrderItemStatus
+    +markReady()
   }
 
   class Quote {
-    +UUID id
-    +UUID order_id
-    +int version
-    +QuoteStatus status
-    +Money subtotal
-    +Money discount
-    +Money tax
-    +Money total
-    +LocalDateTime locked_at
-    +LocalDateTime expires_at
+    +id: UUID
+    +order_id: UUID
+    +version: Integer
+    +status: QuoteStatus
+    +subtotal: Money
+    +discount: Money
+    +tax: Money
+    +total: Money
+    +locked_at: LocalDateTime
+    +expires_at: LocalDateTime
     +lock()
     +invalidate()
   }
 
-  class TableSession {
-    +UUID id
-    +UUID branch_id
-    +UUID table_id
-    +SessionStatus status
-    +LocalDateTime opened_at
-    +LocalDateTime closed_at
-  }
-
   Order "1" *-- "0..*" OrderItem
   Order "1" --> "1" Quote
-  Order "1" --> "1" TableSession
 }
 
 package "Payment Service" {
+  class PaymentGatewayConfig {
+    +id: UUID
+    +provider: String
+    +payment_method: PaymentMethod
+    +supported_currency: String
+    +webhook_secret_ref: String
+    +priority: Integer
+    +active: Boolean
+  }
+
   class PaymentAttempt {
-    +UUID id
-    +UUID quote_id
-    +UUID idempotency_key
-    +PaymentMethod method
-    +Money amount
-    +PaymentStatus status
-    +String gateway_ref
-    +LocalDateTime created_at
-    +LocalDateTime paid_at
+    +id: UUID
+    +quote_id: UUID
+    +gateway_config_id: UUID
+    +provider: String
+    +idempotency_key: UUID
+    +method: PaymentMethod
+    +amount: Money
+    +status: PaymentStatus
+    +gateway_ref: String
+    +created_at: LocalDateTime
+    +paid_at: LocalDateTime
     +initiate()
     +verify()
     +reconcile()
   }
 
-  class PaymentTransaction {
-    +UUID id
-    +UUID attempt_id
-    +TransactionType type
-    +Money amount
-    +String gateway_response
-    +LocalDateTime created_at
+  class PaymentResult {
+    +id: UUID
+    +attempt_id: UUID
+    +status: PaymentStatus
+    +gateway_response: JSON
+    +paid_at: LocalDateTime
+    +verified_by: String
   }
 
   class Receipt {
-    +UUID id
-    +UUID attempt_id
-    +String receipt_number
-    +String content
-    +LocalDateTime issued_at
+    +id: UUID
+    +result_id: UUID
+    +receipt_number: String
+    +content: String
+    +issued_at: LocalDateTime
     +generate()
   }
 
-  PaymentAttempt "1" *-- "0..*" PaymentTransaction
-  PaymentAttempt "1" --> "0..1" Receipt
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
+  PaymentAttempt "1" --> "0..1" PaymentResult
+  PaymentResult "1" --> "0..1" Receipt
 }
 
 package "Inventory Service" {
   class StockHold {
-    +UUID id
-    +UUID quote_id
-    +UUID ingredient_id
-    +int quantity
-    +HoldStatus status
-    +LocalDateTime expires_at
+    +id: UUID
+    +quote_id: UUID
+    +ingredient_id: UUID
+    +quantity: Decimal
+    +status: HoldStatus
+    +expires_at: LocalDateTime
     +reserve()
     +protect()
     +consume()
@@ -106,12 +129,12 @@ package "Inventory Service" {
 
 package "Promotion Service" {
   class VoucherHold {
-    +UUID id
-    +UUID quote_id
-    +UUID voucher_id
-    +int quantity
-    +HoldStatus status
-    +LocalDateTime expires_at
+    +id: UUID
+    +quote_id: UUID
+    +campaign_id: UUID
+    +quantity: Integer
+    +status: HoldStatus
+    +expires_at: LocalDateTime
     +hold()
     +protect()
     +consume()
@@ -119,8 +142,8 @@ package "Promotion Service" {
   }
 }
 
-' Cross-service relationships (via events, not direct references)
-Order ..> PaymentAttempt : quote_id (via UC-029)
+Order ..> TableSession : session_id
+Order ..> PaymentAttempt : quote_id (UC-029)
 PaymentAttempt ..> StockHold : quote_id (via events)
 PaymentAttempt ..> VoucherHold : quote_id (via events)
 

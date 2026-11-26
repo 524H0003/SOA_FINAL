@@ -1,10 +1,16 @@
 @startuml component-diagram
 
-title Component Diagram - Microservices Architecture
+title Component Diagram - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam componentStyle uml2
 
 package "Client Layer" {
-  [Web App] as WebApp
-  [Admin Portal] as AdminPortal
+  [Unified Web App (SPA)\nKhách hàng QR & Nhân sự POS/KDS/Kho/HTTT] as WebApp
 }
 
 package "Edge Layer" {
@@ -23,7 +29,6 @@ package "Core Services" {
 
 package "Support Services" {
   [Email Service] as Email
-  [Gmail SMTP] as GmailSMTP
 }
 
 package "Data Layer" {
@@ -40,12 +45,15 @@ package "Infrastructure" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
-  [sepay.vn (default demo)] as Sepay
-  [Other Payment Providers (extended)] as OtherProviders
+}
+
+package "External Systems" {
+  [sepay.vn (default)] as Sepay
+  [Other Payment Providers] as OtherProviders
+  [Gmail SMTP] as GmailSMTP
 }
 
 WebApp --> Tunnel : HTTPS
-AdminPortal --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
 
 Nginx --> UserAuth : REST
@@ -63,18 +71,19 @@ Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 Email --> EmailDB : SQL
 
-Order --> UserAuth : Validate session/permission
-Order --> Restaurant : Validate menu/price/session
-Order --> Inventory : Hold/release ingredients
-Order --> Promotion : Apply/reserve vouchers
+Order --> UserAuth : Validate session / permission
+Order --> Restaurant : Validate menu / price / session
+Order --> Inventory : Hold / release ingredients
+Order --> Promotion : Apply / reserve vouchers
 Order --> Payment : Initiate payment
-Order --> Email : Request transactional email
-Payment --> Sepay : Create/query payment (default)
-Payment --> OtherProviders : Create/query payment (extended)
-Sepay --> Payment : Signed webhook
-OtherProviders --> Payment : Signed webhook (extended)
-Email --> GmailSMTP : Send mail
 
+Payment --> Sepay : Create / query payment
+Payment --> OtherProviders : Create / query payment
+Sepay --> Payment : Signed webhook
+OtherProviders --> Payment : Signed webhook
+Email --> GmailSMTP : SMTP / TLS
+
+UserAuth --> Broker : User onboarding events (UC-005)
 Payment --> Broker : Payment result events
 Inventory --> Broker : Stock events
 Promotion --> Broker : Voucher events

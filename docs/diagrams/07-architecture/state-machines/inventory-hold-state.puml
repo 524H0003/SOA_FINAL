@@ -1,14 +1,28 @@
 @startuml inventory-hold-state
-title Inventory Hold Lifecycle
+title Vòng đời Giữ chỗ Kho (Inventory Hold Lifecycle)
 
-[*] --> ON_HAND : Stock Available
-ON_HAND --> RESERVED : Create Hold (Reserve)
-RESERVED --> ON_HAND : Release Hold
-RESERVED --> PAYMENT_PENDING : Payment Attempted
-PAYMENT_PENDING --> CONSUMED : PaymentSucceeded & InventoryConfirmed
-PAYMENT_PENDING --> ON_HAND : PaymentFailed / Cancelled
-PAYMENT_PENDING --> RECONCILING : End-of-Day / Timeout
-RECONCILING --> CONSUMED : Reconciled Success
-RECONCILING --> ON_HAND : Reconciled Failure / Cancelled
-CONSUMED --> [*]
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+hide empty description
+
+state "ON_HAND" as OnHand
+state "RESERVED" as Reserved
+state "PAYMENT_PENDING" as PaymentPending
+state "RECONCILING" as Reconciling
+state "CONSUMED" as Consumed
+
+[*] --> OnHand : Tồn kho khả dụng
+OnHand --> Reserved : Tạo giữ chỗ (UC-027)
+Reserved --> OnHand : Giải phóng giữ chỗ (UC-028)
+Reserved --> PaymentPending : Bắt đầu thanh toán (UC-029)
+PaymentPending --> Consumed : PaymentSucceeded & StockConsumed (UC-032)
+PaymentPending --> OnHand : PaymentFailed / Hủy đơn (UC-032)
+PaymentPending --> Reconciling : Timeout / Chờ đối soát
+Reconciling --> Consumed : Đối soát thành công
+Reconciling --> OnHand : Đối soát thất bại / Hủy
+Consumed --> [*]
+
 @enduml
