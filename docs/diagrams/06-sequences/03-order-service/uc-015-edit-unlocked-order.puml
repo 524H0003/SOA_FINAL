@@ -2,7 +2,7 @@
 
 title UC-015: Chỉnh sửa đơn chưa khóa - Sequence Diagram
 
-actor "Khách hàng / Thu ngân" as User
+actor "Khách hàng / Nhân viên phục vụ" as User
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
 participant "Order Repository" as OrderRepo
@@ -11,7 +11,7 @@ participant "Restaurant Service" as RestaurantService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 
-User -> Gateway: PATCH /api/v1/orders/{orderId}\nCookie: session=<session_cookie>\n{items_changes, promo_code}
+User -> Gateway: PATCH /api/v1/orders/{orderId}
 Gateway -> OrderService: updateOrder(orderId, cmd)
 activate OrderService
 
@@ -21,7 +21,7 @@ alt Order not found
   Gateway --> User: 404 Not Found
 else Order found
   alt Order locked or paid
-    OrderService --> Gateway: 409 Conflict\n"Đơn đã khóa hoặc đã thanh toán"
+    OrderService --> Gateway: 409 Conflict
     Gateway --> User: 409 Conflict
   else Order editable
     OrderService -> QuoteRepo: findByOrderId(orderId)
@@ -41,7 +41,7 @@ else Order found
     OrderService -> RestaurantService: validateMenuItemsAndPrices(newItems)
     RestaurantService --> OrderService: priceValidation
     alt Price mismatch or item unavailable
-      OrderService --> Gateway: 409 Conflict\n"Giá thay đổi hoặc món không còn bán"
+      OrderService --> Gateway: 409 Conflict
       Gateway --> User: 409 Conflict
     else Prices valid
       OrderService -> InventoryService: holdIngredients(newItems)
@@ -50,7 +50,7 @@ else Order found
       alt Insufficient stock
         InventoryService --> OrderService: holdFailed(items)
         OrderService -> InventoryService: restoreOldHolds(oldQuote.holdReferences.stockHoldIds)
-        OrderService --> Gateway: 409 Conflict\n"Thiếu nguyên liệu"
+        OrderService --> Gateway: 409 Conflict
         Gateway --> User: 409 Conflict
       else Hold successful
         InventoryService --> OrderService: newHoldReferences
@@ -63,7 +63,7 @@ else Order found
           alt Voucher invalid
             PromotionService --> OrderService: voucherFailed
             OrderService -> InventoryService: releaseHolds(newHoldReferences)
-            OrderService --> Gateway: 400 Bad Request\n"Mã không hợp lệ"
+            OrderService --> Gateway: 400 Bad Request
             Gateway --> User: 400 Bad Request
           else Voucher valid
             PromotionService --> OrderService: newVoucherHoldId, discount
@@ -73,7 +73,7 @@ else Order found
             OrderService -> QuoteRepo: save(new Quote with new holds)
             QuoteRepo --> OrderService: newQuoteId
 
-            OrderService --> Gateway: 200 OK\n{orderId, newQuoteId, quoteDetails, expiresAt}
+            OrderService --> Gateway: 200 OK
             Gateway --> User: 200 OK
           end
         else No promo code
@@ -81,7 +81,7 @@ else Order found
           OrderService -> QuoteRepo: save(new Quote with new holds)
           QuoteRepo --> OrderService: newQuoteId
 
-          OrderService --> Gateway: 200 OK\n{orderId, newQuoteId, quoteDetails, expiresAt}
+          OrderService --> Gateway: 200 OK
           Gateway --> User: 200 OK
         end
       end

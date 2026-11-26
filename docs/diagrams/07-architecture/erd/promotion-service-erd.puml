@@ -2,6 +2,8 @@
 
 title ERD - Promotion Service Database
 
+hide circle
+
 entity "campaigns" as campaigns {
   * id : UUID <<PK>>
   --

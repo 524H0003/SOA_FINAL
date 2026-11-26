@@ -22,14 +22,14 @@ group Xem danh sách bàn
     TableRepo --> RestaurantService: tables
     RestaurantService -> SessionRepo: findActiveByTableIds(tableIds)
     SessionRepo --> RestaurantService: activeSessions
-    RestaurantService --> Gateway: 200 OK\n{tables with session info}
+    RestaurantService --> Gateway: 200 OK
     Gateway --> Staff: 200 OK
   end
   deactivate RestaurantService
 end
 
 group Tạo bàn
-  Staff -> Gateway: POST /api/v1/tables\nCookie: session=<staff_session>\n{branch_id, table_number, capacity}
+  Staff -> Gateway: POST /api/v1/tables
   Gateway -> RestaurantService: createTable(branchId, cmd)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
@@ -39,12 +39,12 @@ group Tạo bàn
   else Branch found
     RestaurantService -> TableRepo: existsByTableNumber(branchId, tableNumber)
     alt Table number exists
-      RestaurantService --> Gateway: 409 Conflict\n"Số bàn đã tồn tại"
+      RestaurantService --> Gateway: 409 Conflict
       Gateway --> Staff: 409 Conflict
     else Available
       RestaurantService -> TableRepo: save(new Table)
       TableRepo --> RestaurantService: tableId
-      RestaurantService --> Gateway: 201 Created\n{table}
+      RestaurantService --> Gateway: 201 Created
       Gateway --> Staff: 201 Created
     end
   end
@@ -52,7 +52,7 @@ group Tạo bàn
 end
 
 group Cập nhật bàn
-  Staff -> Gateway: PATCH /api/v1/tables/{tableId}\nCookie: session=<staff_session>\n{table_number, capacity, status}
+  Staff -> Gateway: PATCH /api/v1/tables/{tableId}
   Gateway -> RestaurantService: updateTable(tableId, cmd)
   activate RestaurantService
   RestaurantService -> TableRepo: findById(tableId)
@@ -68,17 +68,17 @@ group Cập nhật bàn
       else Available
         RestaurantService -> SessionRepo: findActiveByTableId(tableId)
         alt Has active session
-          RestaurantService --> Gateway: 409 Conflict\n"Bàn đang có phiên phục vụ"
+          RestaurantService --> Gateway: 409 Conflict
           Gateway --> Staff: 409 Conflict
         else No active session
           RestaurantService -> TableRepo: save(table)
-          RestaurantService --> Gateway: 200 OK\n{updatedTable}
+          RestaurantService --> Gateway: 200 OK
           Gateway --> Staff: 200 OK
         end
       end
     else Other updates
       RestaurantService -> TableRepo: save(table)
-      RestaurantService --> Gateway: 200 OK\n{updatedTable}
+      RestaurantService --> Gateway: 200 OK
       Gateway --> Staff: 200 OK
     end
   end

@@ -1,34 +1,18 @@
-@startuml uc_026_query_stock
-title Activity - UC-026: Tra cứu tồn và cảnh báo thiếu
+@startuml uc026_query_stock
+title Activity - UC-026: Tra cứu tồn kho
 
-|Quản lý / Hệ thống khác|
+|Quản lý / HTTT|
 start
-:Gửi yêu cầu tra cứu tồn (nguyên liệu, kho, lô, hoặc cảnh báo);
+:Mở màn hình Quản lý Kho -> Tab Tồn kho;
+:Chọn chi nhánh (nếu là HTTT) và nhập từ khóa tìm kiếm;
 
 |Inventory Service|
-:Xác thực phiên và quyền;
-if (Có quyền?) then (Có)
-  :Xử lý theo loại yêu cầu;
-fork
-    :Tra cứu tồn khả dụng = thực tế - hold - reserved;
-fork again
-    :Tra cứu chi tiết theo lô, vị trí, hạn sử dụng (FEFO);
-fork again
-    :Tra cứu lịch sử ledger (nhập/xuất/điều chỉnh);
-fork again
-    :Lấy danh sách cảnh báo LowStockDetected chưa xử lý;
-fork again
-    :Đăng ký/ hủy đăng ký nhận cảnh báo realtime;
-end fork
-  :Trả kết quả tra cứu;
-else (Không)
-  :Trả lỗi 403;
-  |Quản lý / Hệ thống khác|
-  :Nhận lỗi;
-  stop
-endif
+:Truy vấn danh sách nguyên liệu thuộc kho chi nhánh;
+:Tính tồn khả dụng = Tồn vật lý - Đang giữ (Hold);
+:Nhóm nguyên liệu theo danh mục hàng hóa;
+:Trả về bảng tồn kho hiện tại;
 
-|Quản lý / Hệ thống khác|
-:Nhận kết quả;
+|Quản lý / HTTT|
+:Xem chi tiết tồn vật lý, đang giữ và khả dụng;
 stop
 @enduml

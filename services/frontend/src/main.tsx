@@ -5,6 +5,7 @@ import { BrowserRouter, useRoutes } from "react-router-dom";
 import routes from "~react-pages";
 import { RestaurantProvider } from "./context/RestaurantContext";
 import { AppToaster } from "./components/layout/PillToaster";
+import "./index.css";
 
 /** Root application component. */
 function App() {

@@ -2,6 +2,8 @@
 
 title ERD - Payment Service Database
 
+hide circle
+
 entity "payment_gateway_configs" as payment_gateway_configs {
   * id : UUID <<PK>>
   --

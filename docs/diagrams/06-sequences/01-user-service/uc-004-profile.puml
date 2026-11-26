@@ -1,50 +1,19 @@
 @startuml uc-004-profile
 
-title UC-004: Xem và cập nhật hồ sơ - Sequence Diagram
+title UC-004: Xem thông tin tài khoản - Sequence Diagram
 
-actor "Người dùng" as User
+actor "Người dùng (Nhân sự)" as User
 participant "API Gateway" as Gateway
 participant "User Auth Service" as AuthService
 participant "User Repository" as UserRepo
-participant "Email Service" as EmailService
 
-group Xem hồ sơ
-  User -> Gateway: GET /api/v1/users/me\nCookie: session=<session_cookie>
-  Gateway -> AuthService: getProfile(userId)
-  activate AuthService
-  AuthService -> UserRepo: findById(userId)
-  UserRepo --> AuthService: user
-  AuthService --> Gateway: 200 OK\n{userProfile}
-  Gateway --> User: 200 OK\n{userProfile}
-  deactivate AuthService
-end
-
-group Cập nhật hồ sơ
-  User -> Gateway: PATCH /api/v1/users/me\nCookie: session=<session_cookie>\n{full_name, phone}
-  Gateway -> AuthService: updateProfile(userId, cmd)
-  activate AuthService
-  AuthService -> UserRepo: findById(userId)
-  UserRepo --> AuthService: user
-  
-  alt Update email/phone
-    AuthService -> UserRepo: existsByEmail(newEmail)
-    UserRepo --> AuthService: false
-    AuthService -> UserRepo: existsByPhone(newPhone)
-    UserRepo --> AuthService: false
-    AuthService -> UserRepo: save(user)
-    AuthService -> EmailService: sendTemplatedEmail(PROFILE_UPDATED, userId)
-    EmailService --> AuthService: queued
-    AuthService --> Gateway: 200 OK\n{updatedProfile}
-    Gateway --> User: 200 OK
-  else Update name/phone only
-    AuthService -> UserRepo: save(user)
-    AuthService --> Gateway: 200 OK\n{updatedProfile}
-    Gateway --> User: 200 OK
-  else Email/phone conflict
-    AuthService --> Gateway: 409 Conflict\n"Định danh đã tồn tại"
-    Gateway --> User: 409 Conflict
-  end
-  deactivate AuthService
-end
+User -> Gateway: GET /api/v1/users/me
+Gateway -> AuthService: getProfile(userId)
+activate AuthService
+AuthService -> UserRepo: findById(userId)
+UserRepo --> AuthService: user (Họ tên, Vai trò, Chi nhánh)
+AuthService --> Gateway: 200 OK
+deactivate AuthService
+Gateway --> User: 200 OK
 
 @enduml

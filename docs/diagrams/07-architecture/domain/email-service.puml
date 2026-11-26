@@ -2,6 +2,8 @@
 
 title Domain Class Diagram - Email Service
 
+hide empty methods
+
 package "Email Service" {
   class EmailQueue {
     +id: UUID
@@ -23,6 +25,8 @@ package "Email Service" {
     +body_html_template: String
     +variables: JSON
   }
+
+  EmailTemplate "0..1" -- "*" EmailQueue : renders
 }
 
 @enduml

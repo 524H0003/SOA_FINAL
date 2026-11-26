@@ -2,6 +2,8 @@
 
 title ERD - Email Service Database
 
+hide circle
+
 entity "email_templates" as email_templates {
   * id : UUID <<PK>>
   --

@@ -2,7 +2,7 @@
 
 title UC-014: Chốt đơn và báo giá - Sequence Diagram
 
-actor "Khách hàng / Thu ngân" as User
+actor "Khách hàng / Nhân viên phục vụ" as User
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
 participant "Restaurant Service" as RestaurantService

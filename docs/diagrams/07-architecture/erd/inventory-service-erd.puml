@@ -2,6 +2,8 @@
 
 title ERD - Inventory Service Database
 
+hide circle
+
 entity "ingredients" as ingredients {
   * id : UUID <<PK>>
   --
@@ -21,6 +23,7 @@ entity "warehouses" as warehouses {
   branch_id : UUID
   name : VARCHAR(255)
   location : TEXT
+  is_default : BOOLEAN
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
@@ -30,11 +33,11 @@ entity "warehouses" as warehouses {
 entity "stock" as stock {
   * id : UUID <<PK>>
   --
-  warehouse_id : UUID <<FK>>
-  ingredient_id : UUID <<FK>>
+  warehouse_id : UUID <<FK, UK>>
+  ingredient_id : UUID <<FK, UK>>
   quantity_on_hand : DECIMAL(12,4)
   reserved_quantity : DECIMAL(12,4)
-  reorder_level : DECIMAL(12,4)
+  primary_expiry_date : DATE
   is_deleted : BOOLEAN
   updated_at : TIMESTAMP
 }
@@ -115,19 +118,6 @@ entity "stock_receipt_lines" as stock_receipt_lines {
   is_deleted : BOOLEAN
 }
 
-entity "low_stock_alerts" as low_stock_alerts {
-  * id : UUID <<PK>>
-  --
-  stock_id : UUID <<FK>>
-  warehouse_id : UUID <<FK>>
-  ingredient_id : UUID <<FK>>
-  threshold_type : VARCHAR(20)
-  threshold_value : DECIMAL(12,4)
-  status : VARCHAR(20)
-  is_deleted : BOOLEAN
-  created_at : TIMESTAMP
-}
-
 entity "stocktakes" as stocktakes {
   * id : UUID <<PK>>
   --
@@ -149,6 +139,49 @@ entity "stock_adjustments" as stock_adjustments {
   approved_by : UUID
   reason : TEXT
   is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "ingredient_price_histories" as ingredient_price_histories {
+  * id : UUID <<PK>>
+  --
+  ingredient_id : UUID <<FK>>
+  old_unit_cost : DECIMAL(12,4)
+  new_unit_cost : DECIMAL(12,4)
+  updated_by : UUID
+  effective_at : TIMESTAMP
+}
+
+entity "shelf_life_rules" as shelf_life_rules {
+  * id : UUID <<PK>>
+  --
+  ingredient_id : UUID <<FK, UK>>
+  item_type : VARCHAR(20)
+  shelf_life_hours : INTEGER
+  storage_condition : VARCHAR(100)
+  is_active : BOOLEAN
+  is_deleted : BOOLEAN
+}
+
+entity "shelf_life_labels" as shelf_life_labels {
+  * id : UUID <<PK>>
+  --
+  rule_id : UUID <<FK>>
+  branch_id : UUID
+  printed_by : UUID
+  prepared_at : TIMESTAMP
+  expires_at : TIMESTAMP
+}
+
+entity "waste_disposals" as waste_disposals {
+  * id : UUID <<PK>>
+  --
+  warehouse_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
+  ledger_id : UUID <<FK, UK>>
+  quantity : DECIMAL(12,4)
+  reason : TEXT
+  disposed_by : UUID
   created_at : TIMESTAMP
 }
 
@@ -177,9 +210,17 @@ recipes ||--o{ recipe_items : "contains"
 recipe_items }o--|| ingredients : "uses"
 stock ||--o{ stock_ledger : "audit trail"
 stock ||--o{ stock_holds : "has holds"
+warehouses ||--o{ stock_receipts : "receives"
 stock_receipts ||--o{ stock_receipt_lines : "contains"
-stock ||--o{ low_stock_alerts : "alerts"
+ingredients ||--o{ stock_receipt_lines : "listed in"
 warehouses ||--o{ stocktakes : "counted in"
 stocktakes ||--o{ stock_adjustments : "produces"
+ingredients ||--o{ stock_adjustments : "adjusted in"
+ingredients ||--o{ ingredient_price_histories : "price history"
+ingredients ||--o| shelf_life_rules : "has rule"
+shelf_life_rules ||--o{ shelf_life_labels : "prints"
+warehouses ||--o{ waste_disposals : "disposes"
+ingredients ||--o{ waste_disposals : "wasted in"
+waste_disposals ||--|| stock_ledger : "records"
 
 @enduml

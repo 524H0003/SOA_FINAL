@@ -1,7 +1,5 @@
 @startuml restaurant_system_use_cases
-title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-037)
-
-left to right direction
+title Use Case - Hệ thống quản lý nhà hàng (UC-002–UC-037)
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
@@ -14,10 +12,9 @@ actor "Payment Service (ACT-11)" as PaymentService
 actor "Message Broker (ACT-14)" as Broker
 
 rectangle "User Service" {
-  usecase "UC-001: Đăng ký tài khoản" as UC001
   usecase "UC-002: Đăng nhập hệ thống" as UC002
   usecase "UC-003: Đăng xuất phiên" as UC003
-  usecase "UC-004: Xem và cập nhật hồ sơ" as UC004
+  usecase "UC-004: Xem hồ sơ cá nhân" as UC004
   usecase "UC-005: Quản trị tài khoản người dùng" as UC005
   usecase "UC-006: Phân quyền người dùng" as UC006
 }
@@ -68,7 +65,6 @@ rectangle "Promotion Service" {
   usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
 }
 
-Customer --> UC001
 Customer --> UC002
 Customer --> UC003
 Customer --> UC004
@@ -123,7 +119,6 @@ Marketing --> UC034
 Marketing --> UC035
 Marketing --> UC037
 
-ITAdmin --> UC001
 ITAdmin --> UC002
 ITAdmin --> UC003
 ITAdmin --> UC004

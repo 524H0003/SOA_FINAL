@@ -1,0 +1,23 @@
+@startuml uc-041-revenue-cost-matrix
+
+title UC-041: Xem Báo cáo Doanh thu & Ma trận Cost - Sequence Diagram
+
+actor "Quản lý / HTTT" as User
+participant "API Gateway" as Gateway
+participant "Report / Analytics" as ReportService
+participant "Order Service" as OrderService
+participant "Inventory Service" as InventoryService
+
+User -> Gateway: GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}
+Gateway -> ReportService: buildCogsMatrix(branchId, from, to, category, q)
+activate ReportService
+ReportService -> OrderService: getPaidOrdersByDateRange(branchId, from, to)
+OrderService --> ReportService: orders
+ReportService -> InventoryService: getBomAndIngredientCosts(branchId)
+InventoryService --> ReportService: bomAndCosts
+ReportService -> ReportService: computeDailyRevenueCostAndPct()
+ReportService --> Gateway: 200 OK
+deactivate ReportService
+Gateway --> User: 200 OK
+
+@enduml

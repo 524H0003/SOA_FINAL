@@ -1,0 +1,19 @@
+@startuml uc039_shelf_life_and_labels
+title Activity - UC-039: Kiểm soát Date & In tem Date (NVL / BTP)
+
+|Quản trị HTTT|
+start
+:Mở Kiểm soát Date (/shelf-life);
+:Chọn tab Nguyên vật liệu (NVL) hoặc Bán thành phẩm (BTP);
+:Cập nhật chuẩn giờ sau khui / sau sơ chế & HSD gốc NCC;
+
+|Inventory Service|
+:Lưu quy chuẩn hạn sử dụng theo NVL / BTP;
+
+|Bếp / KDS|
+:Mở In tem Date (/kitchen/shelf-life);
+:Chọn chế độ NVL hoặc BTP và tick các mục cần in;
+:Bấm "In tem" và điều chỉnh số lượng tem;
+:In tem nhiệt (Tên, Loại, Giờ Mở/Làm, HSD, Bảo quản);
+stop
+@enduml

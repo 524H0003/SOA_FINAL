@@ -2,8 +2,10 @@
 
 title Layered Class Diagram - Payment Service Internal Structure
 
+top to bottom direction
+
 package "Payment Service" {
-  package "API Layer" {
+  package "API Layer" as PayApi {
     interface PaymentController {
       +initiatePayment(InitiatePaymentRequest)
       +processOnlinePayment(ProcessOnlineRequest)
@@ -15,7 +17,7 @@ package "Payment Service" {
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as PayApp {
     class PaymentService {
       +initiatePayment(cmd)
       +processOnlinePayment(cmd)
@@ -24,10 +26,19 @@ package "Payment Service" {
       +handleGatewayCallback(callback)
       +reconcilePayment(attemptId)
     }
-
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as PayDomain {
+    entity PaymentGatewayConfig {
+      +id: UUID
+      +provider: String
+      +paymentMethod: PaymentMethod
+      +supportedCurrency: String
+      +webhookSecretRef: String
+      +priority: Integer
+      +active: Boolean
+    }
+
     entity PaymentAttempt {
       +id: UUID
       +orderId: UUID
@@ -61,7 +72,7 @@ package "Payment Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as PayInfra {
     interface PaymentGatewayConfigRepository {
       +findActiveByMethodAndProvider()
       +findDefault()
@@ -94,6 +105,10 @@ package "Payment Service" {
       +releaseVouchers()
     }
   }
+
+  PayApi ..down..> PayApp
+  PayApp ..down..> PayDomain
+  PayApp ..down..> PayInfra
 }
 
 @enduml

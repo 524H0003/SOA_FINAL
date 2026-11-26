@@ -2,7 +2,7 @@
 
 title UC-008: Quản lý chi nhánh - Sequence Diagram
 
-actor "Quản lý" as Admin
+actor "Quản trị HTTT" as Admin
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
@@ -11,7 +11,7 @@ participant "Order Service" as OrderService
 participant "Email Service" as EmailService
 
 group Tạo chi nhánh
-  Admin -> Gateway: POST /api/v1/admin/branches\nCookie: session=<admin_session>\n{name, address, phone}
+  Admin -> Gateway: POST /api/v1/admin/branches
   Gateway -> RestaurantService: createBranch(restaurantId, cmd)
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findById(restaurantId)
@@ -21,14 +21,14 @@ group Tạo chi nhánh
   else Restaurant found
     RestaurantService -> BranchRepo: save(new Branch)
     BranchRepo --> RestaurantService: branchId
-    RestaurantService --> Gateway: 201 Created\n{branchId, name, address, phone}
+    RestaurantService --> Gateway: 201 Created
     Gateway --> Admin: 201 Created
   end
   deactivate RestaurantService
 end
 
 group Cập nhật chi nhánh
-  Admin -> Gateway: PATCH /api/v1/admin/branches/{branchId}\nCookie: session=<admin_session>\n{name, address, phone, is_serving}
+  Admin -> Gateway: PATCH /api/v1/admin/branches/{branchId}
   Gateway -> RestaurantService: updateBranch(branchId, cmd)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
@@ -40,16 +40,16 @@ group Cập nhật chi nhánh
       RestaurantService -> OrderService: checkActiveSessions(branchId)
       OrderService --> RestaurantService: hasActiveSessions
       alt Has active sessions
-        RestaurantService --> Gateway: 409 Conflict\n"Còn phiên đang phục vụ"
+        RestaurantService --> Gateway: 409 Conflict
         Gateway --> Admin: 409 Conflict
       else No active sessions
         RestaurantService -> BranchRepo: save(branch)
-        RestaurantService --> Gateway: 200 OK\n{updatedBranch}
+        RestaurantService --> Gateway: 200 OK
         Gateway --> Admin: 200 OK
       end
     else Other updates
       RestaurantService -> BranchRepo: save(branch)
-      RestaurantService --> Gateway: 200 OK\n{updatedBranch}
+      RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
     end
   end
@@ -65,7 +65,7 @@ group Xem chi nhánh
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> Admin: 404 Not Found
   else Found
-    RestaurantService --> Gateway: 200 OK\n{branch}
+    RestaurantService --> Gateway: 200 OK
     Gateway --> Admin: 200 OK
   end
   deactivate RestaurantService

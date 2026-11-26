@@ -2,8 +2,10 @@
 
 title Layered Class Diagram - Restaurant Service Internal Structure
 
+top to bottom direction
+
 package "Restaurant Service" {
-  package "API Layer" {
+  package "API Layer" as RestApi {
     interface RestaurantController {
       +getRestaurants()
       +getRestaurant(id)
@@ -19,10 +21,12 @@ package "Restaurant Service" {
       +getTables(branchId)
       +openTableSession(OpenSessionRequest)
       +closeTableSession(sessionId)
+      +submitFeedback(SubmitFeedbackRequest)
+      +listFeedbacks(branchId)
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as RestApp {
     class RestaurantService {
       +createRestaurant(cmd)
       +updateRestaurant(id, cmd)
@@ -54,9 +58,14 @@ package "Restaurant Service" {
       +openSession(tableId, userId)
       +closeSession(sessionId)
     }
+
+    class FeedbackService {
+      +submitFeedback(cmd)
+      +listFeedbacks(branchId)
+    }
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as RestDomain {
     entity Restaurant {
       +id: UUID
       +name: String
@@ -115,13 +124,22 @@ package "Restaurant Service" {
       +close()
     }
 
+    entity CustomerFeedback {
+      +id: UUID
+      +branchId: UUID
+      +orderId: UUID
+      +rating: Integer
+      +comment: String
+      +createdAt: DateTime
+    }
+
     class Money {
       +amount: Decimal
       +currency: String
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as RestInfra {
     interface RestaurantRepository {
       +save()
       +findById()
@@ -152,7 +170,15 @@ package "Restaurant Service" {
       +findById()
       +findActiveByTableId()
     }
+    interface CustomerFeedbackRepository {
+      +save()
+      +findByBranchId()
+    }
   }
+
+  RestApi ..down..> RestApp
+  RestApp ..down..> RestDomain
+  RestApp ..down..> RestInfra
 }
 
 @enduml

@@ -11,7 +11,7 @@ participant "StockLedger Repository" as LedgerRepo
 participant "Pick Repository" as PickRepo
 
 group Yêu cầu xuất hoặc lấy nguyên liệu
-  Operator -> Gateway: POST /api/v1/stock-issues\nCookie: session=<operator_session>\n{warehouse_id, purpose, order_id,\nlines: [{ingredient_id, qty, lot_no}]}
+  Operator -> Gateway: POST /api/v1/stock-issues
   Gateway -> InventoryService: createIssue(cmd)
   activate InventoryService
   InventoryService -> StockRepo: findByWarehouseAndIngredient(warehouseId, ingredientId)
@@ -19,16 +19,16 @@ group Yêu cầu xuất hoặc lấy nguyên liệu
   InventoryService -> HoldRepo: findActiveHolds(warehouseId, ingredientIds)
   HoldRepo --> InventoryService: activeHolds
   alt Không đủ khả dụng hoặc trùng hold của đơn khác
-    InventoryService --> Gateway: 409 Conflict\n"Không đủ tồn khả dụng hoặc xung đột hold"
+    InventoryService --> Gateway: 409 Conflict
     Gateway --> Operator: 409 Conflict
   else Đủ khả dụng
-    Operator -> Gateway: POST /api/v1/stock-issues/{issueId}/confirm\n{actual_lines: [{ingredient_id, actual_qty, lot_no}]}
+    Operator -> Gateway: POST /api/v1/stock-issues/{issueId}/confirm
     Gateway -> InventoryService: confirmIssue(issueId, actualLines)
     alt Đơn đã có PaymentSucceeded và hold đã consume
       InventoryService -> PickRepo: savePhysicalPick(issueId, orderId, actualLines)
       PickRepo --> InventoryService: pickId
       InventoryService -> InventoryService: markNoSecondDeduction(issueId)
-      InventoryService --> Gateway: 200 OK\n{pickId, deducted: false}
+      InventoryService --> Gateway: 200 OK
     else Chưa tiêu thụ hoặc xuất nội bộ
       InventoryService -> StockRepo: decreaseAvailable(warehouseId, ingredientId, lotNo, actualQty)
       StockRepo --> InventoryService: updatedStock
@@ -37,7 +37,7 @@ group Yêu cầu xuất hoặc lấy nguyên liệu
       InventoryService -> PickRepo: savePhysicalPick(issueId, orderId, actualLines)
       PickRepo --> InventoryService: pickId
       InventoryService -> InventoryService: evaluateReorderLevel(warehouseId, ingredientIds)
-      InventoryService --> Gateway: 200 OK\n{issueId, pickId, ledgerEntries, deducted: true}
+      InventoryService --> Gateway: 200 OK
     end
     Gateway --> Operator: 200 OK
   end

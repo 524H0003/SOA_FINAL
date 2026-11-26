@@ -2,7 +2,7 @@
 
 title UC-034: Quản lý chiến dịch và voucher - Sequence Diagram
 
-actor "Quản lý marketing" as MarketingManager
+actor "Quản lý / Quản trị HTTT" as MarketingManager
 participant "API Gateway" as Gateway
 participant "Promotion Service" as PromotionService
 participant "Campaign Repository" as CampaignRepo
@@ -10,7 +10,7 @@ participant "VoucherHold Repository" as VoucherHoldRepo
 participant "Email Service" as EmailService
 
 group Tạo chiến dịch
-  MarketingManager -> Gateway: POST /api/v1/campaigns\nCookie: session=<manager_session>\n{name, type: PERCENT|FIXED|BUY_X_GET_Y, value, conditions, start_date, end_date, usage_limit, voucher_codes}
+  MarketingManager -> Gateway: POST /api/v1/campaigns
   Gateway -> PromotionService: createCampaign(cmd)
   activate PromotionService
   PromotionService -> PromotionService: validateCampaign(cmd)
@@ -20,21 +20,21 @@ group Tạo chiến dịch
   else Valid
     PromotionService -> CampaignRepo: save(new Campaign)
     CampaignRepo --> PromotionService: campaignId
-    
+
     alt Has voucher codes
       loop For each code
         PromotionService -> VoucherHoldRepo: save(new VoucherHold)
       end
     end
-    
-    PromotionService --> Gateway: 201 Created\n{campaign}
+
+    PromotionService --> Gateway: 201 Created
     Gateway --> MarketingManager: 201 Created
   end
   deactivate PromotionService
 end
 
 group Cập nhật chiến dịch
-  MarketingManager -> Gateway: PATCH /api/v1/campaigns/{campaignId}\nCookie: session=<manager_session>\n{name, value, conditions, end_date, usage_limit, is_active}
+  MarketingManager -> Gateway: PATCH /api/v1/campaigns/{campaignId}
   Gateway -> PromotionService: updateCampaign(campaignId, cmd)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
@@ -45,16 +45,16 @@ group Cập nhật chiến dịch
     alt Campaign has active vouchers/usage
       PromotionService -> PromotionService: checkModificationAllowed(campaign, cmd)
       alt Not allowed
-        PromotionService --> Gateway: 409 Conflict\n"Không thể sửa khi đang có voucher hoạt động"
+        PromotionService --> Gateway: 409 Conflict
         Gateway --> MarketingManager: 409 Conflict
       else Allowed
         PromotionService -> CampaignRepo: save(campaign)
-        PromotionService --> Gateway: 200 OK\n{updatedCampaign}
+        PromotionService --> Gateway: 200 OK
         Gateway --> MarketingManager: 200 OK
       end
     else No active usage
       PromotionService -> CampaignRepo: save(campaign)
-      PromotionService --> Gateway: 200 OK\n{updatedCampaign}
+      PromotionService --> Gateway: 200 OK
       Gateway --> MarketingManager: 200 OK
     end
   end
@@ -72,14 +72,14 @@ group Xem chiến dịch
   else Found
     PromotionService -> VoucherHoldRepo: countByCampaign(campaignId)
     VoucherHoldRepo --> PromotionService: counts
-    PromotionService --> Gateway: 200 OK\n{campaign, voucherStats}
+    PromotionService --> Gateway: 200 OK
     Gateway --> MarketingManager: 200 OK
   end
   deactivate PromotionService
 end
 
 group Kết thúc chiến dịch
-  MarketingManager -> Gateway: POST /api/v1/campaigns/{campaignId}/end\nCookie: session=<manager_session>
+  MarketingManager -> Gateway: POST /api/v1/campaigns/{campaignId}/end
   Gateway -> PromotionService: endCampaign(campaignId)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
@@ -93,7 +93,7 @@ group Kết thúc chiến dịch
     PromotionService -> CampaignRepo: updateStatus(campaignId, ENDED)
     PromotionService -> EmailService: sendTemplatedEmail(CAMPAIGN_ENDED, campaignId)
     EmailService --> PromotionService: queued
-    PromotionService --> Gateway: 200 OK\n{endedCampaign, expiredVoucherCount}
+    PromotionService --> Gateway: 200 OK
     Gateway --> MarketingManager: 200 OK
   end
   deactivate PromotionService

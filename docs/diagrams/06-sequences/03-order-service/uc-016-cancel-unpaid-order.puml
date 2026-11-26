@@ -2,7 +2,7 @@
 
 title UC-016: Hủy đơn chưa thanh toán - Sequence Diagram
 
-actor "Khách hàng / Thu ngân" as User
+actor "Khách hàng / Nhân viên phục vụ" as User
 participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
 participant "Order Repository" as OrderRepo
@@ -11,7 +11,7 @@ participant "Payment Service" as PaymentService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
 
-User -> Gateway: POST /api/v1/orders/{orderId}/cancel\nCookie: session=<session_cookie>
+User -> Gateway: POST /api/v1/orders/{orderId}/cancel
 Gateway -> OrderService: cancelOrder(orderId)
 activate OrderService
 
@@ -23,7 +23,7 @@ else Order found
   OrderService -> PaymentService: getPaymentStatus(orderId)
   PaymentService --> OrderService: paymentStatus
   alt Payment succeeded or pending
-    OrderService --> Gateway: 409 Conflict\n"Đơn đã thanh toán hoặc đang xử lý"
+    OrderService --> Gateway: 409 Conflict
     Gateway --> User: 409 Conflict
   else No payment or failed
     OrderService -> QuoteRepo: findByOrderId(orderId)
@@ -59,7 +59,7 @@ else Order found
     OrderService -> OrderRepo: updateStatus(orderId, CANCELLED)
     OrderRepo --> OrderService: updated
 
-    OrderService --> Gateway: 200 OK\n{orderId, status: CANCELLED, compensationTasks}
+    OrderService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end
 end

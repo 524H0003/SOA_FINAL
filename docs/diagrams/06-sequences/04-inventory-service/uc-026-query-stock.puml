@@ -1,53 +1,23 @@
 @startuml uc-026-query-stock
 
-title UC-026: Tra cứu tồn và cảnh báo thiếu - Sequence Diagram
+title UC-026: Tra cứu tồn kho - Sequence Diagram
 
-actor "Quản lý / Hệ thống khác" as Requester
+actor "Quản lý / HTTT" as Requester
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Stock Repository" as StockRepo
 participant "Hold Repository" as HoldRepo
-participant "StockLedger Repository" as LedgerRepo
-participant "Alert Repository" as AlertRepo
-participant "Message Broker" as Broker
-participant "Scheduler" as Scheduler
 
-group Tra cứu tồn và cảnh báo
-  Requester -> Gateway: GET /api/v1/stock?warehouse_id={wid}&ingredient_id={iid}
-  Gateway -> InventoryService: queryStock(filters)
-  activate InventoryService
-  InventoryService -> StockRepo: findByFilters(filters)
-  StockRepo --> InventoryService: physicalStock
-  InventoryService -> HoldRepo: sumActiveHolds(filters)
-  HoldRepo --> InventoryService: heldQty
-  InventoryService -> InventoryService: calculateAvailable(physicalStock, heldQty, reservedQty)
-  InventoryService -> LedgerRepo: findRecent(filters)
-  LedgerRepo --> InventoryService: ledgerEntries
-  InventoryService -> AlertRepo: findUnresolved(filters)
-  AlertRepo --> InventoryService: alerts
-  InventoryService --> Gateway: 200 OK\n{physical, held, available, ledgerEntries, alerts}
-  Gateway --> Requester: 200 OK
-  deactivate InventoryService
-end
-
-group Đánh giá ngưỡng theo lịch hoặc sự kiện
-  Scheduler -> InventoryService: checkReorderLevels()
-  activate InventoryService
-  InventoryService -> StockRepo: findBelowReorderLevel()
-  StockRepo --> InventoryService: lowStockItems
-  deactivate InventoryService
-
-  Broker -> InventoryService: StockReconciled(ingredientId, warehouseId, newQty, version)
-  activate InventoryService
-  InventoryService -> InventoryService: checkReorderLevel(ingredientId, warehouseId, newQty)
-  alt Dưới ngưỡng và chưa có cảnh báo trùng lặp
-    InventoryService -> AlertRepo: saveIfAbsent(ingredientId, warehouseId, reason)
-    AlertRepo --> InventoryService: alert
-    InventoryService -> InventoryService: notifyInApp(alert)
-  else Đã có cảnh báo hoặc đủ tồn
-    InventoryService -> InventoryService: skipDuplicateOrClear()
-  end
-  deactivate InventoryService
-end
+Requester -> Gateway: GET /api/v1/stock?branch_id={branchId}&q={keyword}
+Gateway -> InventoryService: queryStock(branchId, keyword)
+activate InventoryService
+InventoryService -> StockRepo: findByBranch(branchId, keyword)
+StockRepo --> InventoryService: physicalStock
+InventoryService -> HoldRepo: sumActiveHolds(branchId)
+HoldRepo --> InventoryService: heldQty
+InventoryService -> InventoryService: computeAvailable(physicalStock - heldQty)
+InventoryService --> Gateway: 200 OK
+deactivate InventoryService
+Gateway --> Requester: 200 OK
 
 @enduml

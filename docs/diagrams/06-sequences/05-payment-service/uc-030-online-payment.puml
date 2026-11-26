@@ -10,21 +10,21 @@ participant "PaymentAttempt Repository" as AttemptRepo
 participant "Message Broker" as Broker
 
 group Khởi tạo giao dịch trực tuyến
-  Customer -> Gateway: POST /api/v1/payments/online\n{attempt_id, provider: SEPAY}
+  Customer -> Gateway: POST /api/v1/payments/online
   Gateway -> PaymentService: startOnlinePayment(attemptId, provider)
   activate PaymentService
   PaymentService -> AttemptRepo: findById(attemptId)
   AttemptRepo --> PaymentService: attempt
   PaymentService -> PaymentService: resolveGatewayConfig(method, provider, priority)
   alt Attempt không ở trạng thái PENDING
-    PaymentService --> Gateway: 409 Conflict\n"Giao dịch không thể khởi tạo"
+    PaymentService --> Gateway: 409 Conflict
     Gateway --> Customer: 409 Conflict
   else Hợp lệ
     PaymentService -> PaymentGateway: createPayment(attemptId, amount, currency, returnUrl, config)
     PaymentGateway --> PaymentService: {paymentUrl, gatewayRef, expiresAt}
     PaymentService -> AttemptRepo: updateGatewayRef(attemptId, gatewayRef, expiresAt, provider, gateway_config_id)
-    PaymentService --> Gateway: 200 OK\n{paymentUrl, expiresAt, provider, gateway_config_id}
-    Gateway --> Customer: 200 OK\n{paymentUrl}
+    PaymentService --> Gateway: 200 OK
+    Gateway --> Customer: 200 OK
   end
   deactivate PaymentService
 end
@@ -38,7 +38,7 @@ group Khách hàng thanh toán tại cổng và quay lại
   PaymentService -> AttemptRepo: findByGatewayRef(gatewayRef)
   PaymentService -> PaymentService: recordRawResult(attemptId, provider, gateway_config_id, gatewayParams)
   PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, provider, gateway_config_id)
-  PaymentService --> Gateway: 200 OK\n"Đã tiếp nhận; kết quả xác nhận tại UC-032"
+  PaymentService --> Gateway: 200 OK
   Gateway --> PaymentGateway: 200 OK
   deactivate PaymentService
 end

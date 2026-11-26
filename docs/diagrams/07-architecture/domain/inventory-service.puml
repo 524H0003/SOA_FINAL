@@ -2,6 +2,8 @@
 
 title Domain Class Diagram - Inventory Service
 
+hide empty methods
+
 package "Inventory Service" {
   class Ingredient {
     +id: UUID
@@ -19,6 +21,7 @@ package "Inventory Service" {
     +branch_id: UUID
     +name: String
     +location: String
+    +is_default: Boolean
     +is_active: Boolean
     +created_at: DateTime
     +updated_at: DateTime
@@ -30,7 +33,7 @@ package "Inventory Service" {
     +ingredient_id: UUID
     +quantity_on_hand: Decimal
     +reserved_quantity: Decimal
-    +reorder_level: Decimal
+    +primary_expiry_date: Date
     +updated_at: DateTime
   }
 
@@ -77,13 +80,55 @@ package "Inventory Service" {
     +released_at: DateTime
   }
 
+  class IngredientPriceHistory {
+    +id: UUID
+    +ingredient_id: UUID
+    +old_unit_cost: Decimal
+    +new_unit_cost: Decimal
+    +updated_by: UUID
+    +effective_at: DateTime
+  }
+
+  class ShelfLifeRule {
+    +id: UUID
+    +ingredient_id: UUID
+    +item_type: String
+    +shelf_life_hours: Integer
+    +storage_condition: String
+    +is_active: Boolean
+  }
+
+  class ShelfLifeLabel {
+    +id: UUID
+    +rule_id: UUID
+    +branch_id: UUID
+    +printed_by: UUID
+    +prepared_at: DateTime
+    +expires_at: DateTime
+  }
+
+  class WasteDisposal {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity: Decimal
+    +reason: String
+    +disposed_by: UUID
+    +created_at: DateTime
+  }
+
   Ingredient "1" -- "*" Stock
   Warehouse "1" -- "*" Stock
-  MenuItem "1" -- "*" Recipe
   Recipe "1" -- "*" RecipeItem
   RecipeItem "1" -- "1" Ingredient
   Stock "1" -- "*" StockLedger
   Stock "1" -- "*" StockHold
+  Ingredient "1" -- "*" IngredientPriceHistory
+  Ingredient "1" -- "0..1" ShelfLifeRule
+  ShelfLifeRule "1" -- "*" ShelfLifeLabel
+  Warehouse "1" -- "*" WasteDisposal
+  Ingredient "1" -- "*" WasteDisposal
+  WasteDisposal "1" -- "1" StockLedger : records
 }
 
 @enduml

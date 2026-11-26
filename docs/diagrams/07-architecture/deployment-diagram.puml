@@ -1,6 +1,6 @@
 @startuml deployment-diagram
 
-title Deployment Topology - Proposed
+title Deployment Diagram - Kiến trúc Triển khai Hệ thống
 
 node "Internet" as Internet
 
@@ -10,6 +10,7 @@ node "Public Access" {
 
 node "Edge" {
   [Nginx Reverse Proxy] as Nginx
+  [Frontend SPA (React/Vite)] as Frontend
 }
 
 node "Application Services" {
@@ -38,13 +39,15 @@ node "Infrastructure" {
   [Grafana] as Grafana
 }
 
-node "External Payment Providers" {
-  [sepay.vn (default demo)] as Sepay
+node "External Services" {
+  [sepay.vn (default)] as Sepay
   [Other providers (extended)] as OtherProviders
+  [Gmail SMTP] as GmailSMTP
 }
 
 Internet --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
+Nginx --> Frontend : Static SPA
 
 Nginx --> UserAuth : REST
 Nginx --> Restaurant : REST
@@ -63,7 +66,9 @@ Email --> EmailDB : SQL
 
 Payment --> Sepay : HTTPS + webhook (default)
 Payment --> OtherProviders : HTTPS + webhook (extended)
+Email --> GmailSMTP : SMTP / TLS
 
+UserAuth --> Broker : Onboarding events (UC-005)
 Order --> Broker : Order events
 Inventory --> Broker : Stock events
 Payment --> Broker : Payment events

@@ -12,13 +12,13 @@ participant "Message Broker" as Broker
 participant "Outbox Repository" as OutboxRepo
 
 group Giữ voucher cho checkout
-  OrderService -> Gateway: POST /api/v1/voucher-holds\nCookie: session=<service_session>\n{request_id, order_id, quote_version, voucher_code}
+  OrderService -> Gateway: POST /api/v1/voucher-holds
   Gateway -> PromotionService: holdVoucher(cmd)
   activate PromotionService
   PromotionService -> HoldRepo: findByRequestId(request_id)
   HoldRepo --> PromotionService: existingHold
   alt Retry cùng request_id
-    PromotionService --> Gateway: 200 OK\n{holdId, replayed: true}
+    PromotionService --> Gateway: 200 OK
     Gateway --> OrderService: 200 OK
   else Yêu cầu mới
     PromotionService -> VoucherRepo: findActiveByCode(voucher_code)
@@ -26,7 +26,7 @@ group Giữ voucher cho checkout
     PromotionService -> PromotionService: validateEligibility(voucher, order, quoteVersion)
     PromotionService -> HoldRepo: saveHold(voucherId, orderId, quoteVersion, expiresAt)
     HoldRepo --> PromotionService: holdId
-    PromotionService --> Gateway: 201 Created\n{holdId, discount, expiresAt}
+    PromotionService --> Gateway: 201 Created
     Gateway --> OrderService: 201 Created
   end
   deactivate PromotionService

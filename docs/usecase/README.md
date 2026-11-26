@@ -1,30 +1,30 @@
 # Mô tả Use Case
 
-Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng. 37 Use Case dùng mẫu 14 trường. Mỗi Use Case là một bảng Markdown có hai cột: `Trường thông tin | Nội dung chi tiết`.
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng cho **41 Use Case (`UC-002`–`UC-042`)** dùng mẫu 14 trường (`Trường thông tin | Nội dung chi tiết`).
 
-Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại tài liệu tổng quan, không lặp lại trong bảng Use Case. Dữ liệu và thông tin chấp nhận được ghi trong các trường liên quan. Mẫu không có dòng thừa.
+Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại [USE_CASE.md](../USE_CASE.md), không lặp lại trong bảng Use Case.
 
 ## Phạm vi Core MVP và Extended
 
-Phân loại dưới đây là ưu tiên triển khai/demo, không phải báo cáo trạng thái triển khai hiện tại. Giữ nguyên 37 UC ID.
+Phân loại dưới đây là ưu tiên triển khai/demo, đồng bộ hoàn toàn với giao diện Frontend hiện tại (`UC-002`–`UC-042`, không dùng tính năng tự đăng ký).
 
-- **Core MVP**: UC-001–UC-004, UC-005/UC-006 (tối thiểu), UC-007, UC-011/UC-012, UC-013/UC-014, UC-017/UC-018, UC-024, UC-027–UC-032, UC-035/UC-036.
-- **Extended/Deferred**: UC-008–UC-010, UC-015/UC-016, UC-019–UC-023, UC-025/UC-026, UC-033, UC-034/UC-037, FR-044/BR-021 (provider thanh toán khác; sepay.vn vẫn là mặc định demo).
+- **Core MVP**: `UC-002`–`UC-006` (đăng nhập, đăng xuất, xem hồ sơ, quản trị tài khoản nhân sự + xóa mềm + email onboarding, phân quyền), `UC-007`, `UC-011`/`UC-012`, `UC-013`/`UC-014`, `UC-017`/`UC-018` (KDS), `UC-024`, `UC-027`–`UC-032`, `UC-035`/`UC-036`.
+- **Extended / Vận hành mở rộng**: `UC-008`–`UC-010`, `UC-015`/`UC-016`, `UC-019`–`UC-023`, `UC-025`/`UC-026`, `UC-033`, `UC-034`/`UC-037`, `UC-038`–`UC-042` (Bảng giá NVL, Kiểm soát Date & in tem Date, Xuất hủy kho, Báo cáo Doanh thu & Ma trận Cost theo ngày, Phản hồi khách hàng), `FR-044`/`BR-021`.
 
 ## Các service
 
 | Service | Tệp | Mã UC | Mô tả ngắn |
 | --- | --- | --- | --- |
-| User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng ký, đăng nhập, đăng xuất, quản lý hồ sơ, quản trị tài khoản và phân quyền. |
-| Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012 | Xem nhà hàng và thực đơn. Quản lý chi nhánh, thực đơn, bàn và phiên phục vụ. |
-| Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị đơn, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý đơn hàng trong bếp. |
-| Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028 | Quản lý nguyên liệu, kho, định mức, nhập xuất, kiểm kê, giữ chỗ, tiêu thụ tồn và đối soát cuối ngày. |
-| Payment | [payment-service.md](payment-service.md) | UC-029–UC-033 | Thanh toán đơn, xử lý trực tuyến và tiền mặt, xác nhận kết quả, tra cứu giao dịch. Không hỗ trợ hoàn tiền. |
-| Promotion | [promotion-service.md](promotion-service.md) | UC-034–UC-037 | Quản lý chiến dịch, áp mã, giữ và chốt lượt ưu đãi, báo cáo sử dụng. |
+| User | [user-service.md](user-service.md) | UC-002–UC-006 | Đăng nhập, đăng xuất, xem hồ sơ cá nhân, quản trị tài khoản nhân sự và phân quyền. |
+| Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012, UC-042 | Xem thực đơn, quản lý chi nhánh, thực đơn, bàn, phiên phục vụ và phản hồi khách hàng. |
+| Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị đơn, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý đơn trên KDS. |
+| Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028, UC-038–UC-040 | Nguyên liệu, kho mặc định, bảng giá NVL, kiểm soát Date/tem Date, BOM, nhập/xuất/xuất hủy, kiểm kê và giữ tồn. |
+| Payment | [payment-service.md](payment-service.md) | UC-029–UC-033 | Thanh toán đơn, trực tuyến và tiền mặt, xác nhận kết quả, tra cứu giao dịch. Không hoàn tiền. |
+| Promotion | [promotion-service.md](promotion-service.md) | UC-034–UC-037, UC-041 | Quản lý chiến dịch, áp mã, giữ/chốt lượt ưu đãi, báo cáo sử dụng và ma trận Doanh thu & Cost theo ngày. |
 
 ## Thứ tự đọc
 
-1. [Tổng quan chung](../USE_CASE.md) — tác nhân, quy tắc nghiệp vụ, truy vết, vấn đề mở và rà soát thiết kế.
+1. [Tổng quan chung](../USE_CASE.md) — tác nhân, quy tắc nghiệp vụ, truy vết và NFR.
 2. [Tổng quan Use Case hệ thống](../diagrams/04-use-cases/00-system-overview.puml) và [Use Case theo service](../diagrams/04-use-cases/) — ý định thiết kế và quan hệ.
 3. [Sơ đồ hoạt động](../diagrams/05-activities/) — luồng giữ chỗ, khóa báo giá và thanh toán.
 4. Tệp từng service — đặc tả chi tiết trong bảng 14 trường.
@@ -36,14 +36,13 @@ Phân loại dưới đây là ưu tiên triển khai/demo, không phải báo c
 
 ## Quy ước
 
-- **Giá trị đã chốt** — chính sách được quyết định trong lập kế hoạch và ghi trực tiếp trong các trường; không tự thêm ngưỡng, tiền tệ, thời gian hoặc quyền.
+- **Giá trị đã chốt** — chính sách được quyết định trong lập kế hoạch và ghi trực tiếp trong các trường.
 - **Thiết kế** — yêu cầu trong baseline thiết kế cho phạm vi đồ án.
-- **Giả định** — giả định khi mô hình hóa, đã được phản ánh trong baseline thiết kế.
-- Mọi họ mã thiết kế và kiểm thử (`UC`, `AF`, `EF`, `BR`, `FR`, `ACT`, `NFR`, `AC`, `TC`) chỉ được tạo, đổi hoặc xóa theo quyết định đã chốt trong lập kế hoạch. Mã mới lấy số kế tiếp; khi xóa mã, xóa dấu vết và dồn số. Mọi thay đổi mã phải nhất quán giữa các tài liệu và sơ đồ liên quan.
+- Mọi thay đổi mã (`UC`, `FR`, `BR`, `ACT`) được đồng bộ nhất quán giữa tài liệu đặc tả và các sơ đồ liên quan.
 
 ## Kiến trúc và thiết kế
 
-Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không dùng Mermaid hay kiểu tùy biến. Nguồn `.puml` nằm trong [docs/diagrams](../diagrams/).
+Các hình dưới đây được tạo từ nguồn PlantUML nằm trong [docs/diagrams](../diagrams/).
 
 ![Sơ đồ thành phần](../public/07-architecture/component-diagram.png)
 
@@ -91,7 +90,7 @@ Các hình dưới đây được tạo từ nguồn PlantUML. Dự án không d
 
 ## Sơ đồ hoạt động và trình tự
 
-Mỗi Use Case có một sơ đồ hoạt động. Sơ đồ trình tự được tạo khi đã định nghĩa. Toàn bộ nguồn và hình ảnh được tổ chức theo service tại đây:
+Mỗi Use Case có một sơ đồ hoạt động và một sơ đồ trình tự tương ứng tại:
 
 - [Sơ đồ hoạt động](../diagrams/05-activities/)
 - [Hình ảnh sơ đồ hoạt động](../public/05-activities/)

@@ -2,6 +2,8 @@
 
 title ERD - User Auth Service Database
 
+hide circle
+
 entity "user_role" as user_role {
   * role_name : VARCHAR(50) <<PK>>
   --
@@ -11,6 +13,7 @@ entity "user_role" as user_role {
 entity "users" as users {
   * id : UUID <<PK>>
   --
+  branch_id : UUID
   email : VARCHAR(255) <<UK>>
   phone : VARCHAR(20) <<UK>>
   password_hash : VARCHAR(255)

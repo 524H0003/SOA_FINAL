@@ -2,8 +2,10 @@
 
 title Layered Class Diagram - Email Service Internal Structure
 
+top to bottom direction
+
 package "Email Service" {
-  package "API Layer" {
+  package "API Layer" as EmailApi {
     interface EmailController {
       +sendEmail(SendEmailRequest)
       +sendTemplatedEmail(SendTemplatedRequest)
@@ -12,7 +14,7 @@ package "Email Service" {
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as EmailApp {
     class EmailService {
       +sendEmail(cmd)
       +sendTemplatedEmail(cmd)
@@ -21,7 +23,7 @@ package "Email Service" {
     }
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as EmailDomain {
     entity EmailQueue {
       +id: UUID
       +toEmail: String
@@ -53,7 +55,7 @@ package "Email Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as EmailInfra {
     interface EmailQueueRepository {
       +save()
       +findById()
@@ -72,6 +74,10 @@ package "Email Service" {
       +render(template, variables)
     }
   }
+
+  EmailApi ..down..> EmailApp
+  EmailApp ..down..> EmailDomain
+  EmailApp ..down..> EmailInfra
 }
 
 @enduml

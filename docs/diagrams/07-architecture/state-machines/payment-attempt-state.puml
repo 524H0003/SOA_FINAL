@@ -1,25 +1,32 @@
 @startuml payment-attempt-state
-title Payment Attempt Lifecycle
+title Vòng đời Lần thử Thanh toán (Payment Attempt Lifecycle)
 
-state Created
-state Pending
-state Processing
-state Succeeded
-state Failed
-state Cancelled
-state Reconciling
+hide empty description
 
-[*] --> Created : Initiate Payment
-Created --> Pending : Gateway Request Sent
-Pending --> Processing : Gateway Callback Received
-Processing --> Succeeded : Verified Success (Publish: PaymentSucceeded)
-Processing --> Failed : Verified Failure (Publish: PaymentFailed)
-Pending --> Failed : Gateway Rejected
-Created --> Cancelled : User Cancelled
-Pending --> Reconciling : Timeout / Inconclusive Result
-Reconciling --> Succeeded : Reconciliation Verified Success
-Reconciling --> Failed : Reconciliation Verified Failure
+state "CREATED" as Created
+state "PENDING" as Pending
+state "PENDING_CASH" as PendingCash
+state "PAYMENT_PENDING" as PaymentPending
+state "RECONCILING" as Reconciling
+state "SUCCEEDED" as Succeeded
+state "FAILED" as Failed
+state "CANCELLED" as Cancelled
+
+[*] --> Created : Khởi tạo thanh toán (UC-029)
+Created --> Pending : Tạo giao dịch trực tuyến (UC-030)
+Created --> PendingCash : Chọn thanh toán tại quầy (UC-031)
+Pending --> PaymentPending : Nhận callback cổng thanh toán (PaymentEvidenceReceived)
+PendingCash --> PaymentPending : Thu ngân xác nhận thu tiền mặt (UC-031)
+PaymentPending --> Succeeded : Xác nhận thành công (UC-032)
+PaymentPending --> Failed : Xác nhận thất bại (UC-032)
+Pending --> Failed : Cổng thanh toán từ chối / Hết hạn
+Created --> Cancelled : Khách hàng / POS hủy thanh toán
+PaymentPending --> Reconciling : Chưa rõ kết quả / Timeout
+Pending --> Reconciling : Timeout chờ đối soát
+Reconciling --> Succeeded : Đối soát thành công (UC-032)
+Reconciling --> Failed : Đối soát thất bại (UC-032)
 Cancelled --> [*]
 Succeeded --> [*]
 Failed --> [*]
+
 @enduml

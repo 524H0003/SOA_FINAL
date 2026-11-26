@@ -1,0 +1,29 @@
+@startuml uc-040-waste-disposal
+
+title UC-040: Xuất hủy / Hao hụt kho - Sequence Diagram
+
+actor "Quản lý" as Manager
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Ingredient Repository" as IngredientRepo
+participant "Waste Repository" as WasteRepo
+
+Manager -> Gateway: POST /api/v1/waste-disposals
+Gateway -> InventoryService: recordWasteDisposal(cmd)
+activate InventoryService
+InventoryService -> IngredientRepo: findById(ingredientId)
+IngredientRepo --> InventoryService: ingredient
+
+alt Số lượng <= 0 hoặc > tồn hiện tại
+  InventoryService --> Gateway: 400 Bad Request
+  Gateway --> Manager: Hiển thị lỗi kiểm tra tồn kho
+else Hợp lệ
+  InventoryService -> IngredientRepo: deductPhysicalStock(ingredientId, quantity)
+  InventoryService -> WasteRepo: save(wasteRecord)
+  WasteRepo --> InventoryService: recordId
+  InventoryService --> Gateway: 201 Created
+  Gateway --> Manager: 201 Created
+end
+deactivate InventoryService
+
+@enduml

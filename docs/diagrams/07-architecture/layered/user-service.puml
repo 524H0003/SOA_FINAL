@@ -2,14 +2,14 @@
 
 title Layered Class Diagram - User Auth Service Internal Structure
 
+top to bottom direction
+
 package "User Auth Service" {
-  package "API Layer" {
+  package "API Layer" as UserApi {
     interface AuthController {
-      +register(RegisterRequest)
       +login(LoginRequest)
       +logout(LogoutRequest)
       +getProfile()
-      +updateProfile(UpdateProfileRequest)
       +adminCreateUser(AdminCreateUserRequest)
       +adminUpdateUser(AdminUpdateUserRequest)
       +adminDeleteUser(userId)
@@ -18,13 +18,11 @@ package "User Auth Service" {
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as UserApp {
     class AuthService {
-      +register(cmd)
       +authenticate(cmd)
       +revokeSession(cmd)
       +getProfile(userId)
-      +updateProfile(userId, cmd)
       +adminCreateUser(cmd)
       +adminUpdateUser(userId, cmd)
       +adminDeleteUser(userId)
@@ -41,9 +39,10 @@ package "User Auth Service" {
     }
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as UserDomain {
     entity User {
       +id: UUID
+      +branchId: UUID
       +email: Email
       +phone: Phone
       +passwordHash: String
@@ -88,7 +87,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as UserInfra {
     interface UserRepository {
       +save(user)
       +findById(id)
@@ -121,6 +120,10 @@ package "User Auth Service" {
       +validate(token)
     }
   }
+
+  UserApi ..down..> UserApp
+  UserApp ..down..> UserDomain
+  UserApp ..down..> UserInfra
 }
 
 @enduml

@@ -10,7 +10,7 @@ participant "Campaign Repository" as CampaignRepo
 participant "VoucherHold Repository" as VoucherHoldRepo
 participant "VoucherUsage Repository" as VoucherUsageRepo
 
-Customer -> Gateway: POST /api/v1/promotions/apply\nCookie: session=<session_cookie>\n{order_id, voucher_code}
+Customer -> Gateway: POST /api/v1/promotions/apply
 Gateway -> OrderService: applyVoucher(orderId, voucherCode)
 activate OrderService
 
@@ -23,7 +23,7 @@ else Order found
   activate PromotionService
   PromotionService -> VoucherHoldRepo: findByCode(voucherCode)
   alt Voucher not found
-    PromotionService --> OrderService: 404 Not Found\n"Voucher không tồn tại"
+    PromotionService --> OrderService: 404 Not Found
     OrderService --> Gateway: 404 Not Found
     Gateway --> Customer: 404 Not Found
   else Voucher found
@@ -31,26 +31,26 @@ else Order found
     CampaignRepo --> PromotionService: campaign
 
     alt Campaign not active/expired
-      PromotionService --> OrderService: 400 Bad Request\n"Chiến dịch không hoạt động"
+      PromotionService --> OrderService: 400 Bad Request
       OrderService --> Gateway: 400 Bad Request
       Gateway --> Customer: 400 Bad Request
     else Campaign active
       PromotionService -> PromotionService: checkConditions(campaign, order)
       alt Conditions not met
-        PromotionService --> OrderService: 400 Bad Request\n"Không đáp ứng điều kiện"
+        PromotionService --> OrderService: 400 Bad Request
         OrderService --> Gateway: 400 Bad Request
         Gateway --> Customer: 400 Bad Request
       else Conditions met
         alt Voucher already used/held
-          PromotionService --> OrderService: 409 Conflict\n"Voucher đã được sử dụng"
+          PromotionService --> OrderService: 409 Conflict
           OrderService --> Gateway: 409 Conflict
           Gateway --> Customer: 409 Conflict
         else Voucher available
           PromotionService -> VoucherHoldRepo: markHeld(voucherId, orderId)
           VoucherHoldRepo --> PromotionService: held
-          PromotionService --> OrderService: 200 OK\n{discountAmount, voucherId}
+          PromotionService --> OrderService: 200 OK
           OrderService -> OrderService: applyDiscount(discountAmount)
-          OrderService --> Gateway: 200 OK\n{order, appliedVoucher}
+          OrderService --> Gateway: 200 OK
           Gateway --> Customer: 200 OK
         end
       end
@@ -63,7 +63,7 @@ deactivate OrderService
 
 group Xác nhận sử dụng (khi thanh toán thành công)
   participant "Message Broker" as Broker
-  
+
   Broker -> PromotionService: PaymentSucceeded(orderId, voucherId)
   activate PromotionService
   PromotionService -> VoucherHoldRepo: findById(voucherId)

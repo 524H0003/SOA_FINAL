@@ -1,0 +1,33 @@
+@startuml uc-039-shelf-life-labels
+
+title UC-039: Kiểm soát Date & In tem Date - Sequence Diagram
+
+actor "Quản trị HTTT" as Admin
+actor "Bếp / KDS" as Kitchen
+participant "API Gateway" as Gateway
+participant "Inventory Service" as InventoryService
+participant "ShelfLife Repository" as ShelfRepo
+
+group Cấu hình quy chuẩn giờ & HSD gốc (NVL / BTP)
+  Admin -> Gateway: PUT /api/v1/shelf-life/rules
+  Gateway -> InventoryService: updateShelfLifeRule(cmd)
+  activate InventoryService
+  InventoryService -> ShelfRepo: saveRule(cmd)
+  ShelfRepo --> InventoryService: saved
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> Admin: 200 OK
+end
+
+group In tem Date nhiệt tại bếp
+  Kitchen -> Gateway: GET /api/v1/shelf-life/items?mode=NVL|BTP
+  Gateway -> InventoryService: getPrintableItems(branchId, mode)
+  activate InventoryService
+  InventoryService -> ShelfRepo: findByBranchAndMode(branchId, mode)
+  ShelfRepo --> InventoryService: items
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> Kitchen: 200 OK
+end
+
+@enduml

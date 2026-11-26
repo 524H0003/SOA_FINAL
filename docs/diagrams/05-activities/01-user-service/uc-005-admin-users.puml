@@ -1,34 +1,28 @@
 @startuml uc_005_admin_users
 title Activity - UC-005: Quản trị tài khoản người dùng
 
-|Quản trị viên|
+|Quản trị HTTT|
 start
-:Gửi yêu cầu quản trị tài khoản kèm phiên admin;
+:Mở màn hình Phân quyền RBAC (/admin/users);
 
 |User Service|
-:Xác thực phiên và quyền ADMIN;
-if (Có quyền ADMIN?) then (Có)
-  :Xử lý theo hành động;
+:Xác thực quyền USER_WRITE (Quản trị HTTT);
+if (Hợp lệ?) then (Có)
+  :Tải danh sách tài khoản nhân sự;
+  |Quản trị HTTT|
   fork
-    :Xem danh sách tài khoản (lọc, phân trang);
+    :Tìm kiếm theo tên/email hoặc lọc vai trò;
   fork again
-    :Tạo tài khoản nhân viên mới;
+    :Tạo tài khoản nhân viên mới (Họ tên, Email, SĐT, Vai trò);
   fork again
-    :Vô hiệu hóa / kích hoạt tài khoản;
+    :Mở bảng Phân quyền (chỉnh Bitmask 8-bit & Trạng thái);
   fork again
-    :Đặt lại mật khẩu / mở khóa tài khoản;
-  fork again
-    :Gán / thu hồi vai trò;
+    :Xóa tài khoản (chặn tự xóa & giữ tối thiểu 1 HTTT);
   end fork
-  :Trả kết quả thao tác;
+  |User Service|
+  :Lưu thay đổi vào hệ thống và trả kết quả;
 else (Không)
-  :Trả lỗi 403;
-  |Quản trị viên|
-  :Nhận lỗi quyền không đủ;
-  stop
+  :Chuyển hướng về phân hệ hợp lệ của tài khoản;
 endif
-
-|Quản trị viên|
-:Nhận kết quả;
 stop
 @enduml

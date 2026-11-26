@@ -9,31 +9,31 @@ participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
 participant "Order Service" as OrderService
 
-Staff -> Gateway: POST /api/v1/table-sessions/open\nCookie: session=<staff_session>\n{table_id, branch_id}
+Staff -> Gateway: POST /api/v1/table-sessions/open
 Gateway -> RestaurantService: openTableSession(tableId, branchId, staffId)
 activate RestaurantService
 
 RestaurantService -> TableRepo: findById(tableId)
 alt Table not found
-  RestaurantService --> Gateway: 404 Not Found\n"Bàn không tồn tại"
+  RestaurantService --> Gateway: 404 Not Found
   Gateway --> Staff: 404 Not Found
 else Table found
   alt Table not in branch
-    RestaurantService --> Gateway: 400 Bad Request\n"Bàn không thuộc chi nhánh"
+    RestaurantService --> Gateway: 400 Bad Request
     Gateway --> Staff: 400 Bad Request
   else Table in branch
     RestaurantService -> SessionRepo: findActiveByTableId(tableId)
     alt Active session exists
-      RestaurantService --> Gateway: 409 Conflict\n"Bàn đã có phiên đang mở"
+      RestaurantService --> Gateway: 409 Conflict
       Gateway --> Staff: 409 Conflict
     else No active session
       RestaurantService -> SessionRepo: save(new TableSession)
       SessionRepo --> RestaurantService: sessionId
-      
+
       RestaurantService -> OrderService: createOrderForSession(sessionId, branchId)
       OrderService --> RestaurantService: orderId
-      
-      RestaurantService --> Gateway: 201 Created\n{sessionId, orderId, tableId, openedAt}
+
+      RestaurantService --> Gateway: 201 Created
       Gateway --> Staff: 201 Created
     end
   end

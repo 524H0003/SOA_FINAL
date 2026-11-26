@@ -2,6 +2,8 @@
 
 title ERD - Order Service Database
 
+hide circle
+
 entity "orders" as orders {
   * id : UUID <<PK>>
   --
@@ -27,7 +29,10 @@ entity "order_items" as order_items {
   quantity : INTEGER
   unit_price : DECIMAL(12,2)
   item_note : TEXT
+  status : VARCHAR(20)
   is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
 entity "quotes" as quotes {

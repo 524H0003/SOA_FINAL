@@ -2,6 +2,8 @@
 
 title Domain Class Diagram - Order Service
 
+hide empty methods
+
 package "Order Service" {
   class Order {
     +id: UUID
@@ -22,6 +24,9 @@ package "Order Service" {
     +quantity: Integer
     +unit_price: Decimal
     +note: String
+    +status: String
+    +created_at: DateTime
+    +updated_at: DateTime
   }
 
   class Quote {

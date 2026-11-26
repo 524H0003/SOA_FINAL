@@ -1,13 +1,19 @@
 @startuml quote-state
-title Quote State Machine (Order Service)
+title Vòng đời Báo giá (Quote State Machine - Order Service)
+
+hide empty description
 
 state "DRAFT" as QuoteDraft
 state "LOCKED" as QuoteLocked
 state "INVALIDATED" as QuoteInvalidated
+state "EXPIRED" as QuoteExpired
 
-[*] --> QuoteDraft : Build quote (UC-013)
-QuoteDraft --> QuoteLocked : Confirm quote (UC-014)
-QuoteLocked --> QuoteInvalidated : Edit/cancel before payment (UC-015/UC-016)
+[*] --> QuoteDraft : Khởi tạo báo giá (UC-013)
+QuoteDraft --> QuoteLocked : Chốt báo giá (UC-014)
+QuoteLocked --> QuoteInvalidated : Sửa / Hủy trước thanh toán (UC-015 / UC-016)
+QuoteLocked --> QuoteExpired : Hết hạn giữ chỗ chưa thanh toán
 QuoteInvalidated --> [*]
-QuoteLocked --> [*] : Payment success (UC-029/UC-032)
+QuoteExpired --> [*]
+QuoteLocked --> [*] : Thanh toán thành công (UC-029 / UC-032)
+
 @enduml
