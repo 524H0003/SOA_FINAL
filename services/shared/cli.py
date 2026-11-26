@@ -5,9 +5,10 @@ import sys
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from shared.database import create_engine_from_settings, create_session_factory, init_db
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.schema import MetaData
+
+from shared.database import create_engine_from_settings, create_session_factory, init_db
 
 
 class SettingsProtocol(Protocol):
