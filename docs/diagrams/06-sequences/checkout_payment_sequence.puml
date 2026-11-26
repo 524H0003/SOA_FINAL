@@ -8,7 +8,7 @@ skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 skinparam SequenceMessageAlign center
 
-actor "Khách hàng / Nhân viên phục vụ / Thu ngân (POS)" as User
+actor "Khách hàng / Nhân viên phục vụ" as User
 participant "Order Service" as Order
 participant "Inventory Service" as Inventory
 participant "Promotion Service" as Promotion

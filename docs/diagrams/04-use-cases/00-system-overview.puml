@@ -20,7 +20,7 @@ skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 
 actor "Khách hàng (ACT-01)" as Customer
-actor "Nhân viên phục vụ / Thu ngân (ACT-02)" as Staff
+actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
 actor "Quản trị HTTT (ACT-05)" as ITAdmin
