@@ -1,5 +1,5 @@
 @startuml system_use_cases_overview
-title Use Case - Tổng quan hệ thống (UC-001–UC-042)
+title Use Case - Tổng quan hệ thống (UC-002–UC-042)
 
 left to right direction
 
@@ -14,10 +14,9 @@ actor "Payment Service (ACT-11)" as PaymentService
 actor "Message Broker (ACT-14)" as Broker
 
 rectangle "User Service" {
-  usecase "UC-001: Đăng ký tài khoản" as UC001
   usecase "UC-002: Đăng nhập hệ thống" as UC002
   usecase "UC-003: Đăng xuất phiên" as UC003
-  usecase "UC-004: Xem và cập nhật hồ sơ" as UC004
+  usecase "UC-004: Xem hồ sơ cá nhân" as UC004
   usecase "UC-005: Quản trị tài khoản người dùng" as UC005
   usecase "UC-006: Phân quyền người dùng" as UC006
 }

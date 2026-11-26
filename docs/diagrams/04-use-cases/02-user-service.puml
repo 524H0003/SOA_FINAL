@@ -1,5 +1,5 @@
 @startuml user_service_use_cases
-title Use Case - User Service (UC-001–UC-006)
+title Use Case - User Service (UC-002–UC-006)
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
@@ -9,10 +9,9 @@ actor "Quản trị IT (ACT-05)" as ITAdmin
 actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
 
 rectangle "User Service" {
-  usecase "UC-001: Đăng ký tài khoản" as UC001
   usecase "UC-002: Đăng nhập hệ thống" as UC002
   usecase "UC-003: Đăng xuất phiên" as UC003
-  usecase "UC-004: Xem và cập nhật hồ sơ" as UC004
+  usecase "UC-004: Xem hồ sơ cá nhân" as UC004
   usecase "UC-005: Quản trị tài khoản người dùng" as UC005
   usecase "UC-006: Phân quyền người dùng" as UC006
 }
