@@ -1,12 +1,6 @@
 @startuml uc_006_assign_permissions
 title Activity - UC-006: Phân quyền người dùng
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản trị viên|
 start

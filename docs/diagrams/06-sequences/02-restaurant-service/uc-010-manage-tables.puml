@@ -2,12 +2,6 @@
 
 title UC-010: Quản lý bàn - Sequence Diagram
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
-skinparam SequenceMessageAlign center
 
 actor "Nhân viên / Quản trị" as Staff
 participant "API Gateway" as Gateway

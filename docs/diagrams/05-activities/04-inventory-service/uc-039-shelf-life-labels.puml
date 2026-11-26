@@ -1,12 +1,6 @@
 @startuml uc039_shelf_life_and_labels
 title Activity - UC-039: Kiểm soát Date & In tem Date (NVL / BTP)
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản trị HTTT|
 start

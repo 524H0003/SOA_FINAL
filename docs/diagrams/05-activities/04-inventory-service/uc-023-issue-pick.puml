@@ -1,12 +1,6 @@
 @startuml uc_023_issue_pick
 title Activity - UC-023: Xuất và lấy nguyên liệu
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản lý|
 start

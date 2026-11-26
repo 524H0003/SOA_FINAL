@@ -2,16 +2,7 @@
 
 title Layered Class Diagram - Payment Service Internal Structure
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 top to bottom direction
-skinparam linetype ortho
-skinparam nodesep 45
-skinparam ranksep 55
-skinparam classAttributeIconSize 0
 
 package "Payment Service" {
   package "API Layer" as PayApi {

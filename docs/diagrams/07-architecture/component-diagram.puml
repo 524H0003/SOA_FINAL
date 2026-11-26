@@ -2,15 +2,6 @@
 
 title Component Diagram - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
-skinparam linetype ortho
-skinparam nodesep 45
-skinparam ranksep 55
-skinparam componentStyle uml2
 
 package "Client Layer" {
   [Unified Web App (SPA)\nKhách hàng QR & Nhân sự POS/KDS/Kho/HTTT] as WebApp

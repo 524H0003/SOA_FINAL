@@ -1,12 +1,6 @@
 @startuml uc026_query_stock
 title Activity - UC-026: Tra cứu tồn kho
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản lý / HTTT|
 start

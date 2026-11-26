@@ -1,12 +1,6 @@
 @startuml uc_019_manage_ingredients
 title Activity - UC-019: Quản lý nguyên liệu
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản lý|
 start

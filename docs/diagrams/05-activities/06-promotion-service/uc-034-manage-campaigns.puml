@@ -1,12 +1,6 @@
 @startuml uc_034_manage_campaigns
 title Activity - UC-034: Quản lý chiến dịch và voucher
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản trị marketing|
 start

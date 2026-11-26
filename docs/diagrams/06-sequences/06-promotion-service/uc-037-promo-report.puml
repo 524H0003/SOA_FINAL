@@ -2,12 +2,6 @@
 
 title UC-037: Xem báo cáo sử dụng ưu đãi - Sequence Diagram
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
-skinparam SequenceMessageAlign center
 
 actor "Quản lý / Quản trị HTTT" as MarketingManager
 participant "API Gateway" as Gateway

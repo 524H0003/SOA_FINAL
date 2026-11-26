@@ -2,12 +2,6 @@
 
 title ERD - User Auth Service Database
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
-skinparam linetype ortho
 hide circle
 
 entity "user_role" as user_role {

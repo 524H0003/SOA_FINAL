@@ -3,21 +3,6 @@ title Use Case - Restaurant Service (UC-007–UC-012, UC-042)
 
 left to right direction
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype polyline
-skinparam nodesep 25
-skinparam ranksep 140
-skinparam padding 8
-skinparam ArrowThickness 1.2
-skinparam BackgroundColor #FFFFFF
-skinparam ActorBackgroundColor #FFFFFF
-skinparam ActorBorderColor #111111
-skinparam UsecaseBackgroundColor #FFFFFF
-skinparam UsecaseBorderColor #111111
-skinparam RectangleBorderColor #111111
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff

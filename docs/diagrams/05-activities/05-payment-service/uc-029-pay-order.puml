@@ -1,12 +1,6 @@
 @startuml uc_029_pay_order
 title Activity - UC-029: Thanh toán đơn hàng
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Khách hàng / Thu ngân|
 start

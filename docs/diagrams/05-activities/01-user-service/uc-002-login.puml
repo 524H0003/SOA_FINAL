@@ -1,12 +1,6 @@
 @startuml uc_002_login
 title Activity - UC-002: Đăng nhập hệ thống
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Khách hàng / Nhân viên|
 start

@@ -1,12 +1,6 @@
 @startuml uc040_waste_disposal
 title Activity - UC-040: Xuất hủy / Hao hụt kho
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype ortho
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 |Quản lý|
 start

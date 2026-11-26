@@ -3,21 +3,6 @@ title Use Case - Inventory Service (UC-019–UC-028, UC-038–UC-040)
 
 left to right direction
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam linetype polyline
-skinparam nodesep 25
-skinparam ranksep 140
-skinparam padding 8
-skinparam ArrowThickness 1.2
-skinparam BackgroundColor #FFFFFF
-skinparam ActorBackgroundColor #FFFFFF
-skinparam ActorBorderColor #111111
-skinparam UsecaseBackgroundColor #FFFFFF
-skinparam UsecaseBorderColor #111111
-skinparam RectangleBorderColor #111111
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
 
 actor "Quản lý (ACT-03)" as Manager
 actor "Quản trị HTTT (ACT-05)" as ITAdmin

@@ -2,12 +2,6 @@
 
 title UC-029: Thanh toán đơn hàng - Sequence Diagram
 
-skinparam monochrome true
-skinparam shadowing false
-skinparam BackgroundColor #FFFFFF
-skinparam DefaultFontName "Segoe UI"
-skinparam DefaultFontSize 13
-skinparam SequenceMessageAlign center
 
 actor "Khách hàng" as Customer
 participant "API Gateway" as Gateway
