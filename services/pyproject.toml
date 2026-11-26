@@ -58,6 +58,14 @@ max-complexity = 10
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
+
+[tool.pylint.main]
+disable = ["all"]
+enable = ["too-many-lines"]
+
+[tool.pylint.format]
+max-module-lines = 350
+
 [tool.ruff.lint.per-file-ignores]
 # pytest asserts are test assertions, not production security checks.
 "**/tests/**/*.py" = ["S101"]

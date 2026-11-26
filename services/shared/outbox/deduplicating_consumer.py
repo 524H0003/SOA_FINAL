@@ -1,10 +1,9 @@
 """DeduplicatingConsumer definition."""
 
-from sqlalchemy.orm import Session
-
 from shared.events.envelope import EventEnvelope
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.processed_event import ProcessedEvent
+from sqlalchemy.orm import Session
 
 
 class DeduplicatingConsumer:

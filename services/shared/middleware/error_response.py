@@ -3,7 +3,6 @@
 from uuid import UUID
 
 from pydantic import BaseModel, Field
-
 from shared.middleware.error_detail import ErrorDetail
 
 

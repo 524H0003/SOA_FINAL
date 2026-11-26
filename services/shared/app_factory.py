@@ -9,13 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.routing import APIRouter
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from sqlalchemy import Engine
-from sqlalchemy.sql.schema import MetaData
-
 from shared.database import init_db
 from shared.metrics.registry import MetricsMiddleware, create_metrics_registry
 from shared.middleware.error_envelope import register_error_handlers
 from shared.middleware.request_id import RequestIDMiddleware
+from sqlalchemy import Engine
+from sqlalchemy.sql.schema import MetaData
 
 
 class SettingsProtocol(Protocol):
