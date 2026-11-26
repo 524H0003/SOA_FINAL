@@ -6,6 +6,7 @@
         "docs/diagrams/**/*.png": true,
         "docs/public": true,
         "**/build": true,
-        "**/*.egg-info": true
+        "**/*.egg-info": true,
+        "**/node_modules": true
     }
 }

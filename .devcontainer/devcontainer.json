@@ -21,9 +21,8 @@
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"MermaidChart.vscode-mermaid-chart",
-				"johnny-zhao.oai-compatible-copilot",
-				"jebbs.plantuml"
+				"jebbs.plantuml",
+				"esbenp.prettier-vscode"
 			]
 		}
 	}
