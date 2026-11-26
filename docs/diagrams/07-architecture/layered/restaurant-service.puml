@@ -7,6 +7,10 @@ skinparam shadowing false
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
+top to bottom direction
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam classAttributeIconSize 0
 
 package "Restaurant Service" {
@@ -181,9 +185,9 @@ package "Restaurant Service" {
     }
   }
 
-  RestApi ..> RestApp
-  RestApp ..> RestDomain
-  RestApp ..> RestInfra
+  RestApi ..down..> RestApp
+  RestApp ..down..> RestDomain
+  RestApp ..down..> RestInfra
 }
 
 @enduml

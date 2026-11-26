@@ -2,23 +2,22 @@
 
 ## 1. Phạm vi
 
-Tài liệu mô tả topology triển khai baseline, cách công khai hệ thống qua Internet và thiết kế giám sát bằng Prometheus/Grafana. Đây là cấu hình thiết kế, không phải báo cáo hiện trạng. Các giá trị cụ thể là baseline cho phạm vi đồ án.
-
-Sơ đồ minh họa: [Deployment Topology](diagrams/07-architecture/deployment-diagram.puml) / [PNG](public/07-architecture/deployment-diagram.png).
+Tài liệu mô tả topology triển khai baseline, cách công khai hệ thống qua Internet và thiết kế giám sát bằng Prometheus/Grafana, đồng bộ hoàn toàn với [Deployment Diagram](diagrams/07-architecture/deployment-diagram.puml) và [Component Diagram](diagrams/07-architecture/component-diagram.puml).
 
 ## 2. Topology baseline
 
 | Tầng | Thành phần | Vai trò |
 | --- | --- | --- |
-| Client | Web App, Admin Portal | Giao diện người dùng và quản trị. |
+| Client | Unified Web App (SPA — React/Vite) | Giao diện hợp nhất gồm Cổng Khách hàng QR và Cổng Điều hành Nhân sự (Phục vụ POS, Bếp KDS, Kho, Quản lý, Quản trị HTTT). |
 | Public access | ngrok | Công khai HTTPS mà không mở cổng inbound trực tiếp tới máy chủ. |
-| Edge | Nginx reverse proxy | TLS termination, route theo service, giới hạn request, header bảo mật. |
-| Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý nghiệp vụ. |
-| Support service | Email | Gửi email giao dịch. |
-| Data | Mỗi service một database | Database per Service theo BR-018. |
+| Edge | Nginx reverse proxy | TLS termination, phục vụ Static SPA, route REST API theo service, giới hạn request, header bảo mật. |
+| Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý toàn bộ nghiệp vụ nhà hàng (`UC-002`–`UC-042`). |
+| Support service | Email Service | Tiêu thụ sự kiện từ broker (`user.events`) để gửi email onboarding nhân sự (`UC-005`). |
+| Data | Mỗi service một database | Database per Service theo BR-018 (7 database riêng biệt). |
 | Infrastructure | RabbitMQ, Prometheus, Grafana | Chuyển sự kiện, thu thập và hiển thị metrics. |
+| External Services | sepay.vn (default), Other Payment Providers, Gmail SMTP | Cổng thanh toán trực tuyến và máy chủ gửi mail SMTP/TLS. |
 
-Luồng công khai: `Internet → Public Tunnel → Nginx → service`. Service và database chỉ liên lạc qua tên service nội bộ trong mạng Compose. Không công khai trực tiếp cổng database.
+Luồng công khai: `Internet → Public Tunnel (ngrok) → Nginx → Unified Web App / Services`. Service và database chỉ liên lạc qua tên service nội bộ trong mạng Compose. Không công khai trực tiếp cổng database.
 
 ## 3. Docker Compose — cấu hình baseline
 
@@ -41,7 +40,7 @@ Nhóm biến môi trường baseline, quản lý qua `pydantic_settings.BaseSett
 | Broker | `RABBITMQ_URL`, `EXCHANGE_NAME`, `DLQ_NAME` | Kết nối và hợp đồng sự kiện. |
 | Auth | `SESSION_SECRET`, `SESSION_TTL`, `REFRESH_TTL` | Bảo vệ và quản lý vòng đời phiên cookie. |
 | Payment | `PAYMENT_GATEWAY_CONFIG`, `SEPAY_CONFIG` | Danh sách cấu hình provider active; `SEPAY_CONFIG` là cổng demo mặc định. |
-| Email | `GMAIL_SMTP_HOST`, `GMAIL_SMTP_PORT`, `GMAIL_SMTP_USER` | Cấu hình Gmail SMTP cho email giao dịch. |
+| Email | `GMAIL_SMTP_HOST`, `GMAIL_SMTP_PORT`, `GMAIL_SMTP_USER` | Cấu hình Gmail SMTP/TLS cho email onboarding nhân sự (`UC-005`). |
 | Observability | `METRICS_ENABLED`, `LOG_LEVEL` | Bật `/metrics` và mức log. |
 | Public access | `PUBLIC_BASE_URL`, `TUNNEL_TOKEN` | URL công khai và token tunnel. |
 
@@ -60,18 +59,17 @@ Không mount source code vào container production. Không dùng volume dùng ch
 
 ### 3.4. Nginx và public tunnel
 
-- Nginx nhận HTTPS từ tunnel và chuyển tiếp nội bộ theo prefix logic của từng service.
+- Nginx nhận HTTPS từ tunnel, phục vụ bản build Frontend SPA và chuyển tiếp nội bộ `/api/v1/...` tới từng service.
 - Cấu hình `proxy_set_header` cho `X-Request-ID`, `X-Forwarded-For` và `X-Forwarded-Proto` để correlate log và metric.
 - Bật CORS theo danh sách origin được phê duyệt; không dùng wildcard cho credential request.
 - Giới hạn request theo IP và theo tài khoản cho thao tác nhạy cảm như đăng nhập và thanh toán.
 - ngrok tạo URL HTTPS công khai trỏ tới Nginx. Không mở cổng service trực tiếp ra Internet.
-- URL công khai được kiểm tra bằng request `/health` và một luồng demo tối thiểu trước khi bàn giao.
 
 ## 4. Chiến lược quan sát
 
 ### 4.1. Prometheus
 
-Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheus scrape theo tên service nội bộ. Cấu hình baseline:
+Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheus scrape theo tên service nội bộ:
 
 | Job | Target | Interval | Timeout |
 | --- | --- | --- | --- |
@@ -83,8 +81,6 @@ Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheu
 | `promotion-service` | service nội bộ | 15s | 5s |
 | `email-service` | service nội bộ | 15s | 5s |
 | `rabbitmq` | broker nội bộ | 15s | 5s |
-
-Mọi metric có nhãn `service`, `operation` và `env`. Metric nghiệp vụ có thêm nhãn `status`, `reason` hoặc `state` khi cần phân tích. Không đưa dữ liệu nhạy cảm như email, số điện thoại, token hay số tiền vào nhãn.
 
 ### 4.2. Metric catalog
 
@@ -99,7 +95,7 @@ Mọi metric có nhãn `service`, `operation` và `env`. Metric nghiệp vụ c�
 | Order | `orders_confirmed_total` | Số đơn chuyển `CONFIRMED`. |
 | Order | `orders_cancelled_total` | Số đơn hủy theo lý do. |
 | Payment | `payments_succeeded_total` | Số attempt có kết quả thành công. |
-| Payment | `payments_pending_total` | Số attempt ở `PAYMENT_PENDING`. |
+| Payment | `payments_pending_total` | Số attempt ở `PENDING_CASH` / `PAYMENT_PENDING`. |
 | Payment | `payment_reconciliation_required_total` | Số ca cần đối soát. |
 | Inventory | `stock_holds_active` | Số hold đang hoạt động. |
 | Inventory | `stock_holds_aged_seconds` | Tuổi hold theo trạng thái bảo vệ. |
@@ -107,7 +103,7 @@ Mọi metric có nhãn `service`, `operation` và `env`. Metric nghiệp vụ c�
 | Inventory | `stock_reconciled_total` | Số lần chốt sổ vật lý. |
 | Promotion | `voucher_holds_active` | Số lượt voucher đang giữ. |
 | Promotion | `voucher_consumed_total` | Số lượt voucher đã chốt. |
-| Email | `email_queue_depth` | Số email chờ gửi. |
+| Email | `email_queue_depth` | Số email onboarding chờ gửi. |
 | Email | `email_delivery_failures_total` | Số lần gửi thất bại. |
 
 ### 4.3. Dashboard Grafana
@@ -119,14 +115,12 @@ Mọi metric có nhãn `service`, `operation` và `env`. Metric nghiệp vụ c�
 | Error rate | Tỷ lệ lỗi theo service, status và reason. |
 | Latency p95/p99 | Service nào vượt ngưỡng 500ms của NFR-001. |
 | Order funnel | snapshot → hold → payment → consume → confirmed; điểm rớt ở đâu. |
-| Payment state | Phân bố `PENDING`, `PAYMENT_PENDING`, `SUCCEEDED`, `FAILED`, `RECONCILING`. |
+| Payment state | Phân bố `CREATED`, `PENDING`, `PENDING_CASH`, `PAYMENT_PENDING`, `SUCCEEDED`, `FAILED`, `RECONCILING`. |
 | Hold aging | Hold nào bị bảo vệ quá lâu do tiền chưa rõ. |
 | Outbox/DLQ | Sự kiện nào chưa publish hoặc cần đối soát. |
 | Inventory reconciliation | Số lần chốt sổ và chênh lệch theo kỳ. |
-| Email delivery | Độ sâu queue và tỷ lệ gửi thất bại. |
+| Email delivery | Độ sâu queue và tỷ lệ gửi email onboarding qua Gmail SMTP. |
 | Public access | Tỷ lệ lỗi đi qua tunnel/Nginx và độ trễ edge. |
-
-Dashboard có biến `service`, `env` và `window` để lọc nhanh trong demo và sự cố.
 
 ### 4.4. Ngưỡng cảnh báo baseline
 
@@ -140,8 +134,6 @@ Dashboard có biến `service`, `env` và `window` để lọc nhanh trong demo 
 | DLQ message | `dlq_messages_total` tăng | Đối soát sự kiện theo `event_id`. |
 | Email backlog | `email_queue_depth` tăng 15 phút | Kiểm tra Gmail SMTP. |
 | Public endpoint down | `/health` qua tunnel thất bại 2 lần liên tiếp | Kiểm tra tunnel và Nginx. |
-
-Các ngưỡng trên là baseline thiết kế cho phạm vi đồ án; có thể tinh chỉnh khi có SLA vận hành chính thức.
 
 ## 5. Kiểm tra triển khai
 

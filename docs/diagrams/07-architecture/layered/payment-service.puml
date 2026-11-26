@@ -7,6 +7,10 @@ skinparam shadowing false
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
+top to bottom direction
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam classAttributeIconSize 0
 
 package "Payment Service" {
@@ -111,9 +115,9 @@ package "Payment Service" {
     }
   }
 
-  PayApi ..> PayApp
-  PayApp ..> PayDomain
-  PayApp ..> PayInfra
+  PayApi ..down..> PayApp
+  PayApp ..down..> PayDomain
+  PayApp ..down..> PayInfra
 }
 
 @enduml

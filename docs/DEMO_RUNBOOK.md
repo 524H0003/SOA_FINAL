@@ -2,112 +2,105 @@
 
 ## 1. Mục đích
 
-Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana. Đây là kịch bản demo baseline; số liệu và tài khoản cần được chuẩn bị trong môi trường demo trước khi trình bày. Không dùng dữ liệu thật của khách hàng.
+Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana theo bộ 41 Use Case (`UC-002`–`UC-042`) đã đồng bộ với giao diện Frontend. Không dùng dữ liệu thật của khách hàng.
 
 ## 2. Chuẩn bị
 
 ### 2.1. Điều kiện trước demo
 
-- Topology baseline trong [Triển khai và giám sát](DEPLOYMENT_MONITORING.md) đã được dựng: bảy service, bảy database, broker, Prometheus, Grafana, Nginx và public tunnel.
+- Topology baseline trong [Triển khai và giám sát](DEPLOYMENT_MONITORING.md) đã được dựng: Unified Web App (SPA), bảy service, bảy database, broker, Prometheus, Grafana, Nginx và public tunnel.
 - `/health` của bảy service phản hồi qua mạng nội bộ và qua URL công khai.
 - Prometheus thấy tất cả target `UP`; Grafana đã chọn datasource Prometheus.
 - Dữ liệu mẫu được seed theo từng service bằng CLI/helper riêng của service đó.
-- Đồng hồ hệ thống và múi giờ được thống nhất; thời gian hiển thị theo UTC hoặc múi giờ đã duyệt.
 
 ### 2.2. Tài khoản mẫu cần có
 
-| Tài khoản | Vai trò | Dùng cho |
+Khách hàng (`ACT-01`) không cần đăng ký tài khoản; khách dùng trực tiếp Cổng Khách hàng qua mã QR tại bàn (`UC-007`, `UC-013`–`UC-017`, `UC-029`, `UC-030`, `UC-035`, `UC-042`). Các tài khoản nhân sự do Quản trị HTTT quản lý gồm:
+
+| Tài khoản | Vai trò (Tác nhân) | Dùng cho |
 | --- | --- | --- |
-| `demo.customer@example.test` | `CUSTOMER` (bitmask 0) | UC-001, UC-002, UC-007, UC-013–UC-017, UC-029, UC-035. |
-| `demo.cashier@example.test` | `CASHIER` | UC-010–UC-012, UC-031, UC-032. |
-| `demo.manager@example.test` | `MANAGER` | UC-008, UC-009, UC-019–UC-026, UC-034, UC-037, chốt sổ cuối ngày. |
-| `demo.it@example.test` | `IT_ADMIN` | UC-005, UC-006, cấu hình hệ thống. |
-| `demo.marketing@example.test` | `MARKETING` | UC-034, UC-035, UC-037. |
-| `demo.kitchen@example.test` | `ORDER_MANAGER` | UC-018, UC-023. |
+| `demo.staff@example.test` | `WAITER_CASHIER` (Nhân viên phục vụ — `ACT-02`) | `UC-002`–`UC-004`, `UC-010`–`UC-017`, `UC-031`, `UC-032`. |
+| `demo.manager@example.test` | `MANAGER` (Quản lý — `ACT-03`) | `UC-002`–`UC-004`, bật/tắt trạng thái bán (`UC-009`), kho/BOM/kiểm kê/xuất hủy (`UC-019`–`UC-026`, `UC-040`), bảng giá (`UC-038`), ưu đãi (`UC-034`, `UC-037`), báo cáo & phản hồi (`UC-041`, `UC-042`). |
+| `demo.it@example.test` | `IT_ADMIN` (Quản trị HTTT — `ACT-05`) | `UC-002`–`UC-006`, quản lý chi nhánh (`UC-008`), thực đơn/giá (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), quy chuẩn Date (`UC-039`), xem báo cáo & phản hồi (`UC-041`, `UC-042`). |
+| `demo.marketing@example.test` | `MARKETING` (Nhân viên marketing — `ACT-04`) | `UC-002`–`UC-004`, `UC-034`, `UC-037`. |
+| `demo.kitchen@example.test` | `KITCHEN_KDS` (Bếp KDS — `ACT-06`) | `UC-002`–`UC-004`, `UC-018` (xử lý KDS), `UC-023` (lấy nguyên liệu), `UC-039` (in tem Date). |
 
 Mật khẩu demo do người trình bày đặt trong môi trường demo; không ghi vào tài liệu công khai.
 
 ### 2.3. Dữ liệu mẫu tối thiểu
 
-- Một chi nhánh đang phục vụ, ít nhất hai bàn, một bàn có mã QR.
-- Ba món có giá và BOM; một nguyên liệu có tồn khả dụng đủ cho hai đơn.
+- Một chi nhánh đang phục vụ kèm 1 kho mặc định (`UC-020`), ít nhất hai bàn có mã QR.
+- Ba món có giá và BOM; nguyên liệu có đơn giá, tồn khả dụng và hạn sử dụng chính (`primaryExpiryDate`).
 - Một chiến dịch voucher còn hiệu lực và một mã không hợp lệ để demo nhánh lỗi.
-- sepay.vn sandbox là cổng demo mặc định và có thể trả thành công, thất bại và trễ/mâu thuẫn.
+- sepay.vn sandbox là cổng demo mặc định.
 
 ## 3. Luồng happy path
 
 | Bước | Thao tác | Quan sát |
 | --- | --- | --- |
-| 1 | Đăng ký/đăng nhập `demo.customer` | Phiên được cấp; hồ sơ trả về không kèm credential. |
-| 2 | Xem thực đơn và mở phiên bàn bằng `demo.cashier` | Món và giá từ Restaurant; bàn có một phiên hoạt động. |
-| 3 | Thêm món vào đơn (UC-013) | Tổng tạm tính từ giá Restaurant. |
-| 4 | Áp voucher hợp lệ (UC-035) | Giảm giá xuất hiện trong báo giá; lượt voucher ở trạng thái reserved. |
-| 5 | Chốt đơn (UC-014) | Snapshot/quote có phiên bản; Inventory trả hold xác nhận. |
-| 6 | Thanh toán trực tuyến (UC-029, UC-030) | Attempt được ghi với idempotency key; hold được bảo vệ. |
-| 7 | Cổng trả `PaymentSucceeded` (UC-032) | Payment lưu kết quả; Inventory chuyển lượng giữ sang trạng thái chờ đối soát cuối ngày; Promotion chốt lượt. |
-| 8 | Theo dõi đơn (UC-017) | Đơn chuyển `CONFIRMED` chỉ sau payment success và Inventory xác nhận chờ đối soát cuối ngày. |
-| 9 | Bếp xử lý (UC-018) | Trạng thái tiến độ cập nhật; không trừ tồn lần hai. |
-| 10 | Quản lý chốt sổ cuối ngày (UC-024) | `physical` giảm theo đối soát; phát `StockReconciled`. |
-| 11 | Đóng phiên bàn (UC-012) | Điều kiện thanh toán và bếp hoàn tất được kiểm tra. |
-
-Điểm nhấn khi giải thích: reserve không trừ tồn vật lý; `CONFIRMED` có điều kiện; physical stock chỉ giảm ở bước 10.
+| 1 | Nhân viên phục vụ `demo.staff` đăng nhập (`UC-002`) và mở phiên bàn (`UC-011`) | Phiên cookie được cấp; bàn có 1 phiên hoạt động và tạo QR đặt món cho bàn. |
+| 2 | Khách quét mã QR tại bàn xem thực đơn (`UC-007`) | Món, giá và trạng thái bán tải trực tiếp từ Restaurant Service (không cần đăng nhập). |
+| 3 | Khách / Nhân viên phục vụ thêm món vào đơn (`UC-013`) | Tổng tạm tính theo giá Restaurant. |
+| 4 | Áp voucher hợp lệ (`UC-035`) | Giảm giá xuất hiện trong báo giá; lượt voucher được giữ (`HELD`). |
+| 5 | Chốt đơn & báo giá (`UC-014`) | Snapshot/quote có phiên bản; Inventory giữ nguyên liệu theo BOM (`RESERVED`). |
+| 6 | Thanh toán trực tuyến (`UC-029`, `UC-030`) hoặc tiền mặt (`UC-031`) | Attempt được ghi với idempotency key; hold được bảo vệ sang `PAYMENT_PENDING`. |
+| 7 | Xác nhận kết quả thanh toán (`UC-032`) | Phát `PaymentSucceeded`; Inventory chuyển giữ sang chờ chốt sổ; Promotion chốt lượt (`CONSUMED`). |
+| 8 | Theo dõi đơn (`UC-017`) | Đơn chuyển `CONFIRMED` sau khi đủ `PaymentSucceeded` và `StockConsumed`. |
+| 9 | Bếp KDS xử lý đơn (`UC-018`) | Bếp tick xong từng món hoặc `Xong tất cả món` → `SERVED` (báo Nhân viên phục vụ) → `COMPLETED`, không trừ tồn lần hai. |
+| 10 | Quản lý kiểm kê chốt sổ cuối ngày (`UC-024`) | `physical` giảm theo đối soát; phát `StockReconciled`. |
+| 11 | Đóng phiên bàn (`UC-012`) | Tất toán và bếp xong đều hợp lệ trước khi đóng phiên. |
+| 12 | Khách hàng gửi phản hồi (`UC-042`) & Quản lý xem Báo cáo (`UC-041`, `UC-042`) | Phản hồi sao/bình luận hiển thị tại mục Báo cáo kèm Ma trận Doanh thu & Cost theo ngày. |
 
 ## 4. Luồng lỗi và bù trừ
 
 ### 4.1. Thanh toán thất bại rõ ràng
 
 1. Tạo attempt mới cho đơn đã chốt.
-2. Cổng trả `PaymentFailed` có chữ ký hợp lệ.
-3. Quan sát: hold chưa consume được release; attempt ghi trạng thái failed; không phát `OrderConfirmed`.
-4. Giải thích: nhiều attempt là retry theo BR-007, không phải chia nhỏ số tiền.
+2. Cổng trả `PaymentFailed` có chữ ký hợp lệ tại `UC-032`.
+3. Quan sát: hold chưa consume được release; attempt ghi trạng thái `FAILED`; không phát `OrderConfirmed`.
 
 ### 4.2. Kết quả tiền chưa rõ
 
-1. Chọn cổng mô phỏng trả kết quả trễ hoặc mâu thuẫn.
-2. Quan sát: Payment giữ `PAYMENT_PENDING`, phát `PaymentReconciliationRequired`.
-3. Quan sát: Inventory và Promotion tiếp tục bảo vệ hold dù quá TTL gốc.
-4. Giải thích BR-009: chưa rõ tiền không được coi là thất bại; không tự expire/release.
-5. Thực hiện đối soát thủ công theo kết quả đã xác minh; chỉ consume hoặc release sau khi có kết quả cuối.
+1. Mô phỏng cổng trả kết quả trễ hoặc mâu thuẫn.
+2. Quan sát: Payment giữ `PAYMENT_PENDING` / `RECONCILING`, phát `PaymentReconciliationRequired`.
+3. Quan sát: Inventory và Promotion tiếp tục bảo vệ hold dù quá TTL gốc (`BR-009`).
+4. Thực hiện đối soát thủ công theo kết quả đã xác minh để consume hoặc release cuối.
 
 ### 4.3. Voucher không hợp lệ
 
 1. Áp mã hết hạn hoặc sai điều kiện tại bước 4 của happy path.
-2. Quan sát: hệ thống bỏ mã theo BR-014 hoặc yêu cầu hủy checkout; giảm giá không áp dụng hai lần.
-3. Giải thích: voucher cộng dồn không giới hạn theo thứ tự ưu tiên, nhưng vẫn kiểm tra điều kiện trước khóa giá.
+2. Quan sát: hệ thống từ chối áp mã và hiển thị lý do rõ ràng, không áp giảm giá hai lần.
 
 ### 4.4. Sự kiện trùng và DLQ
 
 1. Phát lại một sự kiện có cùng `event_id`.
-2. Quan sát `dedup_duplicates_total` tăng nhưng tổng, tồn và lượt voucher không đổi.
+2. Quan sát `dedup_duplicates_total` tăng nhưng tổng tiền, tồn kho và lượt voucher không đổi.
 3. Gây lỗi consumer để sự kiện vào DLQ; quan sát `dlq_messages_total`.
-4. Giải thích: ack sau commit; DLQ cần đối soát, không tự phát lại khi tiền chưa rõ.
 
-### 4.5. Phân quyền
+### 4.5. Phân quyền và xóa mềm HTTT
 
-1. Dùng `demo.customer` gọi endpoint quản trị UC-005/UC-006.
-2. Quan sát: từ chối theo BR-004; không tiết lộ dữ liệu tài khoản khác.
-3. Dùng `demo.it@example.test` (IT_ADMIN) gán vai trò cho tài khoản mẫu; quan sát audit và hiệu lực trên phiên hiện tại.
+1. Dùng `demo.staff` gọi endpoint quản trị `UC-005` / `UC-006` hoặc dùng `demo.manager` gọi endpoint tạo/sửa chi nhánh (`UC-008`) / sửa bảng giá NVL (`UC-038`).
+2. Quan sát: hệ thống từ chối `403 Forbidden` theo `BR-004`.
+3. Dùng `demo.it` (`IT_ADMIN`) tạo nhân sự mới (`UC-005`, sinh sự kiện onboarding email `UserCreated`), thử tự xóa chính mình (bị chặn `409`) và gán vai trò tại `UC-006`.
 
 ## 5. Hướng dẫn xem Grafana
 
 Mở dashboard theo [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) và trình bày theo thứ tự:
 
-1. **Service health** — chỉ bảy service và broker `UP`.
-2. **Request rate / Error rate / Latency p95** — chỉ luồng demo tạo ra request; giải thích ngưỡng 500ms của NFR-001.
-3. **Order funnel** — chỉ các bước snapshot → hold → payment → consume → confirmed; đối chiếu với bước happy path.
-4. **Payment state** — chỉ `payments_succeeded_total` tăng ở luồng happy path và `payment_reconciliation_required_total` tăng ở luồng lỗi 4.2.
-5. **Hold aging** — chỉ hold được bảo vệ trong `PAYMENT_PENDING` không bị expire.
-6. **Outbox/DLQ** — chỉ retry có kiểm soát và sự kiện vào DLQ ở luồng 4.4.
-7. **Inventory reconciliation** — chỉ `stock_consumed_total` trong ngày và `stock_reconciled_total` sau chốt sổ.
-8. **Email delivery** — chỉ email giao dịch được xếp hàng và gửi thành công/thất bại.
-
-Dùng bộ lọc `service`, `env` và `window` để thu hẹp đúng thời điểm demo. Correlate một request bằng `X-Request-ID` giữa log, metric và event.
+1. **Service health** — 7 service và broker `UP`.
+2. **Request rate / Error rate / Latency p95** — đối chiếu ngưỡng 500ms của NFR-001.
+3. **Order funnel** — snapshot → hold → payment → consume → confirmed.
+4. **Payment state** — theo dõi `PENDING_CASH`, `PAYMENT_PENDING`, `SUCCEEDED`, `FAILED`, `RECONCILING`.
+5. **Hold aging** — hold được bảo vệ trong `PAYMENT_PENDING` không bị expire.
+6. **Outbox/DLQ** — retry có kiểm soát và sự kiện DLQ.
+7. **Inventory reconciliation** — `stock_consumed_total` trong ngày và `stock_reconciled_total` cuối ngày.
+8. **Email delivery** — email onboarding nhân sự (`UC-005`) được xếp hàng và gửi qua Gmail SMTP.
 
 ## 6. Kiểm tra truy cập công khai
 
 1. Mở URL HTTPS từ public tunnel bằng trình duyệt hoặc `curl`.
 2. Gọi `/health` qua URL công khai; kỳ vọng phản hồi thành công.
-3. Thực hiện lại bước 1–3 của happy path qua URL công khai.
+3. Thực hiện lại luồng xem thực đơn và đặt món QR qua URL công khai.
 4. Xác nhận không truy cập trực tiếp được cổng database hoặc cổng nội bộ service.
 5. Quan sát panel **Public access** trong Grafana; không có đột biến lỗi 5xx.
 
@@ -115,15 +108,13 @@ Dùng bộ lọc `service`, `env` và `window` để thu hẹp đúng thời đi
 
 | Câu hỏi | Ý trả lời ngắn |
 | --- | --- |
+| Vì sao không có chức năng khách hàng tự đăng ký? | Khách dùng bữa gọi món trực tiếp bằng mã QR phiên bàn do Nhân viên phục vụ mở (`UC-011`); tài khoản nhân sự nội bộ do Quản trị HTTT cấp qua `UC-005`. |
 | Vì sao tách Order và Payment? | Order sở hữu nội dung/quote; Payment sở hữu tiền. Tránh xung đột giá và thu tiền. |
-| Vì sao không trừ tồn vật lý ngay? | Nghiệp vụ chỉ chốt physical khi Quản lý đối soát cuối ngày; trong ngày chỉ reserve/consume. |
+| Vì sao không trừ tồn vật lý ngay? | Nghiệp vụ chỉ chốt physical khi Quản lý đối soát cuối ngày (`UC-024`) hoặc lập phiếu xuất hủy (`UC-040`). |
 | Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận chờ đối soát cuối ngày. |
 | Xử lý kết quả thanh toán trễ? | Giữ `PAYMENT_PENDING`, bảo vệ hold, phát đối soát; không suy diễn thất bại. |
 | Có hoàn tiền không? | Không. Sai lệch đi qua đối soát theo phạm vi đã chốt. |
-| Có thể thêm cổng thanh toán khác không? | Có. FR-044/BR-021 mô tả cấu hình và định tuyến provider; sepay.vn vẫn là cổng demo mặc định, provider khác nằm ở Extended/Deferred. |
-| Vì sao có outbox và dedup? | Để bảo đảm phát sự kiện sau commit và chặn tác động kép khi retry/phát lại. |
-| RBAC lưu bitmask ở đâu? | Trong bảng tra cứu `user_role`; `users` chỉ lưu `role_name` làm FK. |
-| Email có phải service nghiệp vụ? | Không. Email là service hỗ trợ, không có UC riêng. |
+| Email Service dùng làm gì? | Gửi email onboarding tài khoản nhân sự (`UC-005`) qua RabbitMQ và Gmail SMTP; là service hỗ trợ, không có UC nghiệp vụ riêng. |
 
 ## 8. Liên kết
 

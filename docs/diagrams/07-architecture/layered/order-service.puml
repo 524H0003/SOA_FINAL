@@ -7,6 +7,10 @@ skinparam shadowing false
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
+top to bottom direction
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam classAttributeIconSize 0
 
 package "Order Service" {
@@ -130,9 +134,9 @@ package "Order Service" {
     }
   }
 
-  OrderApi ..> OrderApp
-  OrderApp ..> OrderDomain
-  OrderApp ..> OrderInfra
+  OrderApi ..down..> OrderApp
+  OrderApp ..down..> OrderDomain
+  OrderApp ..down..> OrderInfra
 }
 
 @enduml

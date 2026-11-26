@@ -6,6 +6,9 @@ skinparam shadowing false
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 55
 hide empty description
 
 state "QUEUED" as Queued

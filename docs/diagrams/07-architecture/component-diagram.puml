@@ -7,6 +7,9 @@ skinparam shadowing false
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam componentStyle uml2
 
 package "Client Layer" {

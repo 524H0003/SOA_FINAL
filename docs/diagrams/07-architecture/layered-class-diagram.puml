@@ -7,6 +7,10 @@ skinparam shadowing false
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
+top to bottom direction
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
 skinparam classAttributeIconSize 0
 
 package "User Auth Service" {
@@ -126,9 +130,9 @@ package "User Auth Service" {
     }
   }
 
-  UserApi ..> UserApp
-  UserApp ..> UserDomain
-  UserApp ..> UserInfra
+  UserApi ..down..> UserApp
+  UserApp ..down..> UserDomain
+  UserApp ..down..> UserInfra
 }
 
 package "Restaurant Service" {
@@ -303,9 +307,9 @@ package "Restaurant Service" {
     }
   }
 
-  RestApi ..> RestApp
-  RestApp ..> RestDomain
-  RestApp ..> RestInfra
+  RestApi ..down..> RestApp
+  RestApp ..down..> RestDomain
+  RestApp ..down..> RestInfra
 }
 
 package "Order Service" {
@@ -429,9 +433,9 @@ package "Order Service" {
     }
   }
 
-  OrderApi ..> OrderApp
-  OrderApp ..> OrderDomain
-  OrderApp ..> OrderInfra
+  OrderApi ..down..> OrderApp
+  OrderApp ..down..> OrderDomain
+  OrderApp ..down..> OrderInfra
 }
 
 package "Inventory Service" {
@@ -684,9 +688,9 @@ package "Inventory Service" {
     }
   }
 
-  InvApi ..> InvApp
-  InvApp ..> InvDomain
-  InvApp ..> InvInfra
+  InvApi ..down..> InvApp
+  InvApp ..down..> InvDomain
+  InvApp ..down..> InvInfra
 }
 
 package "Payment Service" {
@@ -791,9 +795,9 @@ package "Payment Service" {
     }
   }
 
-  PayApi ..> PayApp
-  PayApp ..> PayDomain
-  PayApp ..> PayInfra
+  PayApi ..down..> PayApp
+  PayApp ..down..> PayDomain
+  PayApp ..down..> PayInfra
 }
 
 package "Promotion Service" {
@@ -903,9 +907,9 @@ package "Promotion Service" {
     }
   }
 
-  PromoApi ..> PromoApp
-  PromoApp ..> PromoDomain
-  PromoApp ..> PromoInfra
+  PromoApi ..down..> PromoApp
+  PromoApp ..down..> PromoDomain
+  PromoApp ..down..> PromoInfra
 }
 
 package "Email Service" {
@@ -979,9 +983,9 @@ package "Email Service" {
     }
   }
 
-  EmailApi ..> EmailApp
-  EmailApp ..> EmailDomain
-  EmailApp ..> EmailInfra
+  EmailApi ..down..> EmailApp
+  EmailApp ..down..> EmailDomain
+  EmailApp ..down..> EmailInfra
 }
 
 @enduml
