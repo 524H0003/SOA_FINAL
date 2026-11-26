@@ -9,7 +9,7 @@ skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 skinparam SequenceMessageAlign center
 
-actor "Quản trị viên" as Admin
+actor "Quản trị HTTT" as Admin
 participant "API Gateway" as Gateway
 participant "User Auth Service" as AuthService
 participant "User Repository" as UserRepo

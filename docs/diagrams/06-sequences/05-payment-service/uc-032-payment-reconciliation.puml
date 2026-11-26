@@ -9,7 +9,7 @@ skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 skinparam SequenceMessageAlign center
 
-actor "Kế toán / Quản lý" as Accountant
+actor "Quản lý / Quản trị HTTT" as Accountant
 participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo

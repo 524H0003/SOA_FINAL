@@ -9,7 +9,7 @@ skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 skinparam SequenceMessageAlign center
 
-actor "Quản lý marketing" as MarketingManager
+actor "Quản lý / Quản trị HTTT" as MarketingManager
 participant "API Gateway" as Gateway
 participant "Promotion Service" as PromotionService
 participant "Campaign Repository" as CampaignRepo

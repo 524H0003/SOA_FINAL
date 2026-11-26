@@ -9,7 +9,7 @@ skinparam DefaultFontName "Segoe UI"
 skinparam DefaultFontSize 13
 skinparam SequenceMessageAlign center
 
-actor "Nhân viên thu ngân" as Cashier
+actor "Nhân viên phục vụ / Thu ngân (POS)" as Cashier
 participant "API Gateway" as Gateway
 participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
