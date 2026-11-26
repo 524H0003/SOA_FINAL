@@ -1,8 +1,6 @@
 @startuml payment_service_use_cases
 title Use Case - Payment Service (UC-029–UC-033)
 
-left to right direction
-
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
 actor "Order Service (ACT-09)" as OrderService

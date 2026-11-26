@@ -1,10 +1,6 @@
 @startuml restaurant_system_use_cases
 title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-037)
 
-left to right direction
-
-left to right direction
-
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager

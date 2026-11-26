@@ -1,8 +1,6 @@
 @startuml restaurant_service_use_cases
 title Use Case - Restaurant Service (UC-007–UC-012, UC-042)
 
-left to right direction
-
 actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager

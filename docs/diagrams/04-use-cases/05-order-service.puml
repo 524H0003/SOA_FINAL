@@ -1,8 +1,6 @@
 @startuml order_service_use_cases
 title Use Case - Order Service (UC-013–UC-018)
 
-left to right direction
-
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
 actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
