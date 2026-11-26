@@ -2,6 +2,13 @@
 
 title UC-007: Xem nhà hàng và thực đơn - Sequence Diagram
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam SequenceMessageAlign center
+
 actor "Khách hàng / Nhân viên" as User
 participant "API Gateway" as Gateway
 participant "Restaurant Service" as RestaurantService

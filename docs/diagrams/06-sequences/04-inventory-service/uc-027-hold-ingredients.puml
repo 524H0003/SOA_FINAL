@@ -2,6 +2,13 @@
 
 title UC-027: Giữ nguyên liệu cho checkout - Sequence Diagram
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam SequenceMessageAlign center
+
 actor "Order Service" as OrderService
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService

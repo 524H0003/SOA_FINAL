@@ -2,6 +2,13 @@
 
 title UC-030: Thanh toán trực tuyến - Sequence Diagram
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam SequenceMessageAlign center
+
 actor "Khách hàng" as Customer
 participant "Payment Gateway" as PaymentGateway
 participant "API Gateway" as Gateway

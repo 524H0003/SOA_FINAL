@@ -1,0 +1,40 @@
+@startuml uc-042-customer-feedback
+
+title UC-042: Gửi & Xem phản hồi khách hàng - Sequence Diagram
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam SequenceMessageAlign center
+
+actor "Khách hàng" as Customer
+actor "Quản lý / HTTT" as Manager
+participant "API Gateway" as Gateway
+participant "Restaurant Service" as RestaurantService
+participant "Review Repository" as ReviewRepo
+
+group Khách hàng gửi đánh giá tại bàn
+  Customer -> Gateway: POST /api/v1/reviews\n{branchId, tableNumber, rating (1-5), comment}
+  Gateway -> RestaurantService: submitReview(cmd)
+  activate RestaurantService
+  RestaurantService -> ReviewRepo: save(review)
+  ReviewRepo --> RestaurantService: reviewId
+  RestaurantService --> Gateway: 201 Created
+  deactivate RestaurantService
+  Gateway --> Customer: 201 Created
+end
+
+group Quản lý / HTTT xem phản hồi theo mức sao
+  Manager -> Gateway: GET /api/v1/reviews?branch_id={branchId}&rating={star}
+  Gateway -> RestaurantService: listReviews(branchId, star)
+  activate RestaurantService
+  RestaurantService -> ReviewRepo: findByBranchAndRating(branchId, star)
+  ReviewRepo --> RestaurantService: reviews
+  RestaurantService --> Gateway: 200 OK\n{reviews}
+  deactivate RestaurantService
+  Gateway --> Manager: 200 OK
+end
+
+@enduml
