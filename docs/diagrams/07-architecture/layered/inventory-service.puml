@@ -2,16 +2,25 @@
 
 title Layered Class Diagram - Inventory Service Internal Structure
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+
 package "Inventory Service" {
-  package "API Layer" {
+  package "API Layer" as InvApi {
     interface InventoryController {
       +createIngredient(CreateIngredientRequest)
       +updateIngredient(id, UpdateIngredientRequest)
+      +updateIngredientPrice(id, UpdatePriceRequest)
       +getIngredient(id)
       +listIngredients()
       +createWarehouse(CreateWarehouseRequest)
       +updateWarehouse(id, UpdateWarehouseRequest)
       +getWarehouse(id)
+      +getDefaultWarehouse(branchId)
       +listWarehouses(branchId)
       +createRecipe(CreateRecipeRequest)
       +updateRecipe(id, UpdateRecipeRequest)
@@ -24,14 +33,17 @@ package "Inventory Service" {
       +releaseHold(holdId)
       +confirmConsume(holdId)
       +getStock(warehouseId, ingredientId)
-      +getLowStockAlerts()
+      +configureShelfLifeRule(ShelfLifeRuleRequest)
+      +printShelfLifeLabel(PrintLabelRequest)
+      +disposeStock(WasteDisposalRequest)
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as InvApp {
     class IngredientService {
       +createIngredient(cmd)
       +updateIngredient(id, cmd)
+      +updateIngredientPrice(id, cmd)
       +getIngredient(id)
       +listIngredients()
       +deactivateIngredient(id)
@@ -41,6 +53,7 @@ package "Inventory Service" {
       +createWarehouse(cmd)
       +updateWarehouse(id, cmd)
       +getWarehouse(id)
+      +getDefaultWarehouse(branchId)
       +listWarehouses(branchId)
     }
 
@@ -58,7 +71,6 @@ package "Inventory Service" {
       +stocktake(cmd)
       +getStock(warehouseId, ingredientId)
       +getAvailableQuantity(warehouseId, ingredientId)
-      +checkLowStock()
     }
 
     class HoldService {
@@ -68,9 +80,20 @@ package "Inventory Service" {
       +expireHolds()
       +getHold(holdId)
     }
+
+    class ShelfLifeService {
+      +configureRule(cmd)
+      +printLabel(cmd)
+      +listRules()
+    }
+
+    class WasteDisposalService {
+      +disposeStock(cmd)
+      +listDisposals(warehouseId)
+    }
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as InvDomain {
     entity Ingredient {
       +id: UUID
       +name: String
@@ -85,6 +108,7 @@ package "Inventory Service" {
       +branchId: UUID
       +name: String
       +location: String
+      +isDefault: Boolean
       +isActive: Boolean
     }
 
@@ -94,13 +118,12 @@ package "Inventory Service" {
       +ingredientId: UUID
       +quantityOnHand: Decimal
       +reservedQuantity: Decimal
-      +reorderLevel: Decimal
+      +primaryExpiryDate: Date
       +availableQuantity(): Decimal
       +reserve(quantity)
       +release(quantity)
       +consume(quantity)
       +adjust(newQuantity)
-      +isLowStock(): Boolean
     }
 
     entity Recipe {
@@ -146,9 +169,46 @@ package "Inventory Service" {
       +release()
       +isExpired(): Boolean
     }
+
+    entity IngredientPriceHistory {
+      +id: UUID
+      +ingredientId: UUID
+      +oldUnitCost: Money
+      +newUnitCost: Money
+      +updatedBy: UUID
+      +effectiveAt: DateTime
+    }
+
+    entity ShelfLifeRule {
+      +id: UUID
+      +ingredientId: UUID
+      +itemType: String
+      +shelfLifeHours: Integer
+      +storageCondition: String
+      +isActive: Boolean
+    }
+
+    entity ShelfLifeLabel {
+      +id: UUID
+      +ruleId: UUID
+      +branchId: UUID
+      +printedBy: UUID
+      +preparedAt: DateTime
+      +expiresAt: DateTime
+    }
+
+    entity WasteDisposal {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +quantity: Decimal
+      +reason: String
+      +disposedBy: UUID
+      +createdAt: DateTime
+    }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as InvInfra {
     interface IngredientRepository {
       +save()
       +findById()
@@ -181,10 +241,27 @@ package "Inventory Service" {
       +findByReference()
       +findExpired()
     }
+    interface IngredientPriceHistoryRepository {
+      +save()
+      +findByIngredientId()
+    }
+    interface ShelfLifeRepository {
+      +saveRule()
+      +findRuleByIngredientId()
+      +saveLabel()
+    }
+    interface WasteDisposalRepository {
+      +save()
+      +findByWarehouseId()
+    }
     class RestaurantClient {
       +getMenuItem()
     }
   }
+
+  InvApi ..> InvApp
+  InvApp ..> InvDomain
+  InvApp ..> InvInfra
 }
 
 @enduml

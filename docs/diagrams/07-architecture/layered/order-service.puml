@@ -2,8 +2,15 @@
 
 title Layered Class Diagram - Order Service Internal Structure
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+
 package "Order Service" {
-  package "API Layer" {
+  package "API Layer" as OrderApi {
     interface OrderController {
       +prepareOrder(sessionId, PrepareOrderRequest)
       +addItem(orderId, AddItemRequest)
@@ -14,10 +21,13 @@ package "Order Service" {
       +updateOrder(orderId, UpdateOrderRequest)
       +cancelOrder(orderId)
       +getOrderHistory(userId)
+      +markItemReady(orderId, itemId)
+      +markOrderServed(orderId)
+      +completeOrder(orderId)
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as OrderApp {
     class OrderSessionService {
       +getOrCreateOrder(userId, sessionId, branchId)
       +addItem(orderId, menuItemId, quantity)
@@ -32,6 +42,9 @@ package "Order Service" {
       +cancelOrder(orderId)
       +getOrder(orderId)
       +listOrders(userId)
+      +markItemReady(orderId, itemId)
+      +markOrderServed(orderId)
+      +completeOrder(orderId)
     }
 
     class QuoteService {
@@ -42,7 +55,7 @@ package "Order Service" {
     }
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as OrderDomain {
     entity Order {
       +id: UUID
       +userId: UUID
@@ -63,6 +76,8 @@ package "Order Service" {
       +quantity: Integer
       +unitPrice: Money
       +note: String
+      +status: OrderItemStatus
+      +markReady()
     }
 
     entity Quote {
@@ -84,7 +99,7 @@ package "Order Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as OrderInfra {
     interface OrderRepository {
       +save()
       +findById()
@@ -113,10 +128,11 @@ package "Order Service" {
     class PaymentClient {
       +initiatePayment()
     }
-    class EmailClient {
-      +sendOrderConfirmation()
-    }
   }
+
+  OrderApi ..> OrderApp
+  OrderApp ..> OrderDomain
+  OrderApp ..> OrderInfra
 }
 
 @enduml

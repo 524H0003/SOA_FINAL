@@ -2,8 +2,15 @@
 
 title Layered Class Diagram - Promotion Service Internal Structure
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+
 package "Promotion Service" {
-  package "API Layer" {
+  package "API Layer" as PromoApi {
     interface PromotionController {
       +createCampaign(CreateCampaignRequest)
       +updateCampaign(id, UpdateCampaignRequest)
@@ -12,10 +19,11 @@ package "Promotion Service" {
       +applyVoucher(ApplyVoucherRequest)
       +getVoucherHold(holdId)
       +getUsageReport(ReportRequest)
+      +getRevenueCostMatrix(ReportRequest)
     }
   }
 
-  package "Application Layer" {
+  package "Application Layer" as PromoApp {
     class CampaignService {
       +createCampaign(cmd)
       +updateCampaign(id, cmd)
@@ -36,10 +44,11 @@ package "Promotion Service" {
 
     class ReportService {
       +generateUsageReport(cmd)
+      +generateRevenueCostMatrix(cmd)
     }
   }
 
-  package "Domain Layer" {
+  package "Domain Layer" as PromoDomain {
     entity Campaign {
       +id: UUID
       +code: String
@@ -82,7 +91,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Infrastructure Layer" as PromoInfra {
     interface CampaignRepository {
       +save()
       +findById()
@@ -106,6 +115,10 @@ package "Promotion Service" {
       +recalculateQuote()
     }
   }
+
+  PromoApi ..> PromoApp
+  PromoApp ..> PromoDomain
+  PromoApp ..> PromoInfra
 }
 
 @enduml
