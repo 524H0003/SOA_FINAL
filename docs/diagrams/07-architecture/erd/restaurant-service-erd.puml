@@ -2,6 +2,14 @@
 
 title ERD - Restaurant Service Database
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam linetype ortho
+hide circle
+
 entity "restaurants" as restaurants {
   * id : UUID <<PK>>
   --
@@ -77,28 +85,9 @@ entity "table_operations" as table_operations {
   table_id : UUID <<FK>>
   target_table_id : UUID <<FK>>
   operation_type : VARCHAR(20)
-  session_id : UUID
+  session_id : UUID <<FK>>
   operated_by : UUID
   created_at : TIMESTAMP
-}
-
-entity "event_outbox" as event_outbox {
-  * id : UUID <<PK>>
-  --
-  event_id : UUID <<UK>>
-  aggregate_type : VARCHAR(50)
-  aggregate_id : UUID
-  event_type : VARCHAR(100)
-  payload : JSON
-  published_at : TIMESTAMP
-  created_at : TIMESTAMP
-}
-
-entity "processed_events" as processed_events {
-  * event_id : UUID <<PK>>
-  --
-  consumer_name : VARCHAR(100)
-  processed_at : TIMESTAMP
 }
 
 entity "tables" as tables {
@@ -126,13 +115,47 @@ entity "table_sessions" as table_sessions {
   is_deleted : BOOLEAN
 }
 
+entity "customer_feedbacks" as customer_feedbacks {
+  * id : UUID <<PK>>
+  --
+  branch_id : UUID <<FK>>
+  order_id : UUID
+  rating : INTEGER
+  comment : TEXT
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "event_outbox" as event_outbox {
+  * id : UUID <<PK>>
+  --
+  event_id : UUID <<UK>>
+  aggregate_type : VARCHAR(50)
+  aggregate_id : UUID
+  event_type : VARCHAR(100)
+  payload : JSON
+  published_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "processed_events" as processed_events {
+  * event_id : UUID <<PK>>
+  --
+  consumer_name : VARCHAR(100)
+  processed_at : TIMESTAMP
+}
+
 restaurants ||--o{ branches : "has"
 restaurants ||--o{ categories : "has"
 categories ||--o{ menu_items : "contains"
 menu_items ||--o{ menu_item_modifiers : "has modifiers"
 branches ||--o{ tax_configs : "configures"
 branches ||--o{ tables : "has"
+branches ||--o{ table_sessions : "hosts"
+branches ||--o{ customer_feedbacks : "receives"
 tables ||--o{ table_sessions : "has sessions"
-tables ||--o{ table_operations : "tracks operations"
+tables ||--o{ table_operations : "source table"
+tables |o--o{ table_operations : "target table"
+table_sessions |o--o{ table_operations : "logs"
 
 @enduml

@@ -2,6 +2,14 @@
 
 title ERD - Payment Service Database
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam linetype ortho
+hide circle
+
 entity "payment_gateway_configs" as payment_gateway_configs {
   * id : UUID <<PK>>
   --
