@@ -2,6 +2,14 @@
 
 title Domain Class Diagram - Payment Service
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+hide empty methods
+
 package "Payment Service" {
   class PaymentGatewayConfig {
     +id: UUID

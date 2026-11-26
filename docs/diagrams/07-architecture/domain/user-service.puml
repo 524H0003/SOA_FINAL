@@ -2,9 +2,18 @@
 
 title Domain Class Diagram - User Auth Service
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+hide empty methods
+
 package "User Auth Service" {
   class User {
     +id: UUID
+    +branch_id: UUID
     +email: String
     +phone: String
     +password_hash: String
@@ -29,7 +38,7 @@ package "User Auth Service" {
     +revoked_at: DateTime
   }
 
-  User "*" -- "1" UserRole : "has role"
+  User "*" -- "1" UserRole : has role
   User "1" -- "*" Session
 }
 

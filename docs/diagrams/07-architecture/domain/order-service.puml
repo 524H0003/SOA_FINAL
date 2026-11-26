@@ -2,6 +2,14 @@
 
 title Domain Class Diagram - Order Service
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+hide empty methods
+
 package "Order Service" {
   class Order {
     +id: UUID
@@ -22,6 +30,9 @@ package "Order Service" {
     +quantity: Integer
     +unit_price: Decimal
     +note: String
+    +status: String
+    +created_at: DateTime
+    +updated_at: DateTime
   }
 
   class Quote {

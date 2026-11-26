@@ -2,6 +2,14 @@
 
 title Domain Class Diagram - Restaurant Service
 
+skinparam monochrome true
+skinparam shadowing false
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontName "Segoe UI"
+skinparam DefaultFontSize 13
+skinparam classAttributeIconSize 0
+hide empty methods
+
 package "Restaurant Service" {
   class Restaurant {
     +id: UUID
@@ -64,11 +72,21 @@ package "Restaurant Service" {
     +status: String
   }
 
+  class CustomerFeedback {
+    +id: UUID
+    +branch_id: UUID
+    +order_id: UUID
+    +rating: Integer
+    +comment: String
+    +created_at: DateTime
+  }
+
   Restaurant "1" -- "*" Branch
   Restaurant "1" -- "*" Category
   Category "1" -- "*" MenuItem
   Branch "1" -- "*" Table
   Table "1" -- "0..1" TableSession
+  Branch "1" -- "*" CustomerFeedback
 }
 
 @enduml
