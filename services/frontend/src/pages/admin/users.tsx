@@ -36,16 +36,14 @@ import {
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
   type AccountStatus,
   PERMISSIONS,
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
-import {
-  getRoleLabel,
-} from "@/src/utils/formatters";
+import { getRoleLabel } from "@/src/utils/formatters";
 
 /** Resolves valid role label safely without type assertion. */
 function parseRoleValue(val: string | null): UserRole {
@@ -113,11 +111,11 @@ function AdminUsersPage(): React.JSX.Element {
   }
 
   /** Saves updated role, bitmask, and active lock status. */
-  function handleSaveRbac(): void {
+  async function handleSaveRbac(): Promise<void> {
     if (!rbacTarget) {
       return;
     }
-    const res = restaurantService.updateUserRbac(
+    const res = await restaurantService.updateUserRbac(
       rbacTarget.id,
       draftRole,
       draftMask,
@@ -133,7 +131,7 @@ function AdminUsersPage(): React.JSX.Element {
   }
 
   /** Validates inline fields and creates a new staff user account. */
-  function handleCreateUser(): void {
+  async function handleCreateUser(): Promise<void> {
     const errs = new Map<string, string>();
     const cleanEmail = newEmail.trim().toLowerCase();
     if (newName.trim().length === 0) {
@@ -162,7 +160,7 @@ function AdminUsersPage(): React.JSX.Element {
               : newRole === "MARKETING"
                 ? 129
                 : 9;
-    const res = restaurantService.createUserAccount({
+    const res = await restaurantService.createUserAccount({
       fullName: newName,
       email: cleanEmail,
       phone: newPhone,
@@ -206,9 +204,7 @@ function AdminUsersPage(): React.JSX.Element {
                 <InlineRow justify="between">
                   <CardTitle>
                     Danh sách Tài khoản
-                    {visibleUsers.length > 0
-                      ? ` (${visibleUsers.length})`
-                      : ""}
+                    {visibleUsers.length > 0 ? ` (${visibleUsers.length})` : ""}
                   </CardTitle>
                   <InlineRow>
                     <SearchField
@@ -250,63 +246,65 @@ function AdminUsersPage(): React.JSX.Element {
                   </InlineRow>
                 </InlineRow>
               </CardHeader>
-            <CardContent>
-              <LargeTableBox>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Họ và tên</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Vai trò</TableHead>
-                      <TableHead>Bitmask</TableHead>
-                      <TableHead>Trạng thái</TableHead>
-                      <TableHead>Phân quyền</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {visibleUsers.map((usr) => (
-                      <TableRow key={usr.id}>
-                        <TableCell>
-                          <strong>{usr.fullName}</strong>
-                        </TableCell>
-                        <TableCell>{usr.email}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
-                            {getRoleLabel(usr.role)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{usr.bitmask}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              usr.status === "ACTIVE"
-                                ? "default"
-                                : "destructive"
-                            }
-                          >
-                            {usr.status === "ACTIVE" ? "Hoạt động" : "Đã khóa"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleOpenRbacSheet(usr)}
-                          >
-                            <Shield />
-                            Phân quyền
-                          </Button>
-                        </TableCell>
+              <CardContent>
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Họ và tên</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Vai trò</TableHead>
+                        <TableHead>Bitmask</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Phân quyền</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </LargeTableBox>
-            </CardContent>
-          </Card>
-        </Stack>
+                    </TableHeader>
+                    <TableBody>
+                      {visibleUsers.map((usr) => (
+                        <TableRow key={usr.id}>
+                          <TableCell>
+                            <strong>{usr.fullName}</strong>
+                          </TableCell>
+                          <TableCell>{usr.email}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">
+                              {getRoleLabel(usr.role)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{usr.bitmask}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                usr.status === "ACTIVE"
+                                  ? "default"
+                                  : "destructive"
+                              }
+                            >
+                              {usr.status === "ACTIVE"
+                                ? "Hoạt động"
+                                : "Đã khóa"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleOpenRbacSheet(usr)}
+                            >
+                              <Shield />
+                              Phân quyền
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
+              </CardContent>
+            </Card>
+          </Stack>
         )}
       </PageContainer>
 

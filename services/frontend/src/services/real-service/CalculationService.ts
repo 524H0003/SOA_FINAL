@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service - Calculation Utilities.
- * Pure calculation methods for BOM, voucher evaluation, and stock computation.
+ * Real Restaurant Service - Calculation Utilities. Pure calculation methods for
+ * BOM, voucher evaluation, and stock computation.
  */
 
 import type {

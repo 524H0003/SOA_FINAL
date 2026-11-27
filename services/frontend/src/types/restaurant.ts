@@ -1,25 +1,17 @@
 /** Role identifier for system users and quick-demo switcher. */
 export type UserRole =
-  | "CUSTOMER"
-  | "CASHIER"
-  | "KITCHEN"
-  | "MANAGER"
-  | "MARKETING"
-  | "ADMIN";
+  "CUSTOMER" | "CASHIER" | "KITCHEN" | "MANAGER" | "MARKETING" | "ADMIN";
 
 /** Kitchen preparation station mapped from dish category. */
 export type KitchenStation = "HOT_POT" | "COLD_PREP" | "BAR";
 
 /** Physical table status in a branch floor map. */
-export type TableStatus = "AVAILABLE" | "OCCUPIED" | "RESERVED" | "OUT_OF_SERVICE";
+export type TableStatus =
+  "AVAILABLE" | "OCCUPIED" | "RESERVED" | "OUT_OF_SERVICE";
 
 /** Order lifecycle status matching kitchen progression. */
 export type OrderStatus =
-  | "PENDING_KITCHEN"
-  | "PREPARING"
-  | "SERVED"
-  | "COMPLETED"
-  | "CANCELLED";
+  "PENDING_KITCHEN" | "PREPARING" | "SERVED" | "COMPLETED" | "CANCELLED";
 
 /** Payment status of a placed order. */
 export type PaymentStatus = "UNPAID" | "PAID_ONLINE" | "PAID_CASH";
@@ -62,6 +54,26 @@ export const PERMISSIONS: PermissionBits = {
   PROMO_MANAGE: 128,
 };
 
+/** Minimal entity with only an identifier. */
+export interface EntityWithId {
+  readonly id: string;
+}
+
+/** Entity scoped to a branch. */
+export interface BranchEntity extends EntityWithId {
+  readonly branchId: string;
+}
+
+/** Entity with creation timestamp. */
+export interface TimestampedEntity extends EntityWithId {
+  readonly createdAt: string;
+}
+
+/** Branch-scoped entity with creation timestamp. */
+export interface TimestampedBranchEntity extends BranchEntity {
+  readonly createdAt: string;
+}
+
 /** Definition of one permission bit for UI rendering in RBAC sheet. */
 export interface PermissionMeta {
   /** Numeric bit value (power of 2). */
@@ -75,9 +87,7 @@ export interface PermissionMeta {
 }
 
 /** Restaurant branch entity. */
-export interface Branch {
-  /** Unique branch code or identifier. */
-  readonly id: string;
+export interface Branch extends EntityWithId {
   /** Display name of the branch. */
   readonly name: string;
   /** Street address of the branch. */
@@ -89,13 +99,9 @@ export interface Branch {
 }
 
 /** Active dining session tied to an occupied table. */
-export interface TableSession {
-  /** Unique session identifier. */
-  readonly id: string;
+export interface TableSession extends BranchEntity {
   /** Opaque session token encoded in table QR URL to prevent IDOR tampering. */
   readonly qrToken: string;
-  /** Reference to branch id. */
-  readonly branchId: string;
   /** Reference to dining table id. */
   readonly tableId: string;
   /** ISO timestamp when session started. */
@@ -105,11 +111,7 @@ export interface TableSession {
 }
 
 /** Dining table entity on the restaurant floor. */
-export interface DiningTable {
-  /** Unique table identifier. */
-  readonly id: string;
-  /** Branch identifier owning this table. */
-  readonly branchId: string;
+export interface DiningTable extends BranchEntity {
   /** Display code such as B01, B02. */
   readonly tableNumber: string;
   /** Seating area name such as Tầng 1, Tầng 2, VIP. */
@@ -123,9 +125,7 @@ export interface DiningTable {
 }
 
 /** Dish customization modifier option matching ERD item_modifiers. */
-export interface ItemModifier {
-  /** Unique modifier identifier. */
-  readonly id: string;
+export interface ItemModifier extends EntityWithId {
   /** Display name such as Ít cay, Đĩa lớn. */
   readonly name: string;
   /** Multiplier applied to base ingredient BOM quantity. */
@@ -147,9 +147,7 @@ export interface BomItem {
 }
 
 /** Hotpot À la carte menu item. */
-export interface MenuItem {
-  /** Unique menu item identifier. */
-  readonly id: string;
+export interface MenuItem extends EntityWithId {
   /** Menu category name. */
   readonly category: string;
   /** Target kitchen preparation station. */
@@ -175,11 +173,7 @@ export interface MenuItem {
 }
 
 /** Warehouse location entity. */
-export interface Warehouse {
-  /** Unique warehouse identifier. */
-  readonly id: string;
-  /** Branch identifier owning this warehouse. */
-  readonly branchId: string;
+export interface Warehouse extends BranchEntity {
   /** Display name of warehouse. */
   readonly name: string;
   /** Storage type description such as Kho lạnh, Kho khô. */
@@ -187,9 +181,7 @@ export interface Warehouse {
 }
 
 /** Inventory ingredient tracking physical, held, consumed, and available stock. */
-export interface Ingredient {
-  /** Unique ingredient identifier. */
-  readonly id: string;
+export interface Ingredient extends EntityWithId {
   /** Warehouse identifier storing this ingredient. */
   readonly warehouseId: string;
   /** Ingredient display name. */
@@ -261,11 +253,7 @@ export interface OrderLine {
 }
 
 /** Order round record tied to a table session. */
-export interface OrderRecord {
-  /** Unique order code e.g. ORD-1001. */
-  readonly id: string;
-  /** Branch identifier. */
-  readonly branchId: string;
+export interface OrderRecord extends TimestampedBranchEntity {
   /** Table identifier. */
   readonly tableId: string;
   /** Table display number e.g. B02. */
@@ -290,8 +278,6 @@ export interface OrderRecord {
   readonly paymentStatus: PaymentStatus;
   /** Whether kitchen has confirmed ingredient pick from inventory. */
   readonly ingredientsPicked: boolean;
-  /** ISO timestamp when order was placed. */
-  readonly createdAt: string;
   /** Reference receipt id when paid, otherwise null. */
   readonly receiptId: string | null;
 }
@@ -331,9 +317,7 @@ export interface Voucher {
 }
 
 /** System user account with 8-bit RBAC permission mask. */
-export interface UserAccount {
-  /** Unique user identifier. */
-  readonly id: string;
+export interface UserAccount extends EntityWithId {
   /** Login email address. */
   readonly email: string;
   /** Phone number. */
@@ -349,37 +333,25 @@ export interface UserAccount {
 }
 
 /** Table service call raised from QR customer screen. */
-export interface ServiceCall {
-  /** Unique service request id. */
-  readonly id: string;
-  /** Branch identifier. */
-  readonly branchId: string;
+export interface ServiceCall extends TimestampedBranchEntity {
   /** Table number calling for service. */
   readonly tableNumber: string;
   /** Request label such as Châm nước lẩu, Thêm chén đũa. */
   readonly requestType: string;
-  /** ISO creation timestamp. */
-  readonly createdAt: string;
   /** Whether staff has acknowledged this call. */
   readonly resolved: boolean;
 }
 
 /** Live operational feed item across services. */
-export interface ActivityEvent {
-  /** Unique event id. */
-  readonly id: string;
+export interface ActivityEvent extends TimestampedEntity {
   /** Source domain label e.g. Khách hàng, Bếp, Thu ngân, Kho. */
   readonly source: string;
   /** Human-readable Vietnamese event message. */
   readonly message: string;
-  /** ISO event timestamp. */
-  readonly createdAt: string;
 }
 
 /** Signed food & beverage supplier entity for procurement and stock intake. */
-export interface Supplier {
-  /** Unique supplier identifier. */
-  readonly id: string;
+export interface Supplier extends EntityWithId {
   /** Registered supplier company name. */
   readonly name: string;
   /** Contact phone number for ordering. */
@@ -412,11 +384,7 @@ export interface PurchaseOrderLine {
 }
 
 /** Supplier purchase order tracking ordering, hand-counting, and stock posting. */
-export interface PurchaseOrder {
-  /** Human-friendly purchase order code e.g. PO-2026-001. */
-  readonly id: string;
-  /** Receiving branch identifier. */
-  readonly branchId: string;
+export interface PurchaseOrder extends BranchEntity {
   /** Supplier identifier. */
   readonly supplierId: string;
   /** Snapshot supplier company name. */
@@ -436,11 +404,7 @@ export interface PurchaseOrder {
 }
 
 /** Persisted end-of-day stocktake audit report saved on shift closure. */
-export interface StocktakeRecord {
-  /** Unique audit report identifier. */
-  readonly id: string;
-  /** Branch identifier where stocktake was finalized. */
-  readonly branchId: string;
+export interface StocktakeRecord extends BranchEntity {
   /** ISO timestamp when stocktake was finalized. */
   readonly closedAt: string;
   /** Full name of manager who posted end-of-day stocktake. */
@@ -457,15 +421,10 @@ export interface StocktakeRecord {
 export type ShelfLifeLabelType = "RAW_OPENED" | "PREP_BATCH";
 
 /** Lifecycle status of an active, reported, or disposed shelf-life label. */
-export type ShelfLifeLabelStatus =
-  | "ACTIVE"
-  | "PENDING_DISPOSAL"
-  | "DISPOSED";
+export type ShelfLifeLabelStatus = "ACTIVE" | "PENDING_DISPOSAL" | "DISPOSED";
 
 /** Standardized semi-finished prep batch template governed by Admin/HTTT. */
-export interface PrepTemplate {
-  /** Unique prep template identifier. */
-  readonly id: string;
+export interface PrepTemplate extends EntityWithId {
   /** Semi-finished prep item name e.g. Nước lẩu Thái pha sẵn 10L. */
   readonly name: string;
   /** Primary source ingredient id limiting max shelf-life. */
@@ -479,11 +438,7 @@ export interface PrepTemplate {
 }
 
 /** Tracked shelf-life label for opened raw ingredients or prep batches. */
-export interface ShelfLifeLabel {
-  /** Unique batch/label identifier. */
-  readonly id: string;
-  /** Branch identifier owning this shelf-life label. */
-  readonly branchId: string;
+export interface ShelfLifeLabel extends BranchEntity {
   /** Label category distinguishing opened raw goods vs prep batches. */
   readonly labelType: ShelfLifeLabelType;
   /** Referenced raw ingredient id. */
@@ -517,11 +472,7 @@ export interface ShelfLifeLabel {
 }
 
 /** Physical stock waste / spoilage disposal record audited by Management & HTTT. */
-export interface WasteDisposalRecord {
-  /** Unique waste disposal slip identifier. */
-  readonly id: string;
-  /** Branch identifier where disposal occurred. */
-  readonly branchId: string;
+export interface WasteDisposalRecord extends TimestampedBranchEntity {
   /** Disposed ingredient identifier. */
   readonly ingredientId: string;
   /** Ingredient display name. */
@@ -536,8 +487,6 @@ export interface WasteDisposalRecord {
   readonly reasonDetail: string;
   /** Full name of the manager confirming physical disposal. */
   readonly createdBy: string;
-  /** ISO timestamp when disposal slip was recorded. */
-  readonly createdAt: string;
 }
 
 /** Thermal sticker layout & content configuration governed by Admin/HTTT. */
@@ -555,11 +504,7 @@ export interface LabelTemplateConfig {
 }
 
 /** Customer dining review submitted from table checkout/completion. */
-export interface CustomerReview {
-  /** Unique review identifier. */
-  readonly id: string;
-  /** Branch identifier where dining occurred. */
-  readonly branchId: string;
+export interface CustomerReview extends TimestampedBranchEntity {
   /** Table number e.g. B01. */
   readonly tableNumber: string;
   /** Star rating from 1 to 5. */
@@ -568,8 +513,6 @@ export interface CustomerReview {
   readonly topic: string;
   /** Customer comment text. */
   readonly comment: string;
-  /** ISO timestamp when review was submitted. */
-  readonly createdAt: string;
 }
 
 /** Entire synchronized state persisted in browser storage. */

@@ -149,8 +149,7 @@ export function ReportsRevenueTab({
   const maxAmount = Math.max(1, ...series.map((p) => p.amount));
   const totalRevenue = series.reduce((sum, p) => sum + p.amount, 0);
   const totalOrders = series.reduce((sum, p) => sum + p.orders, 0);
-  const avgOrder =
-    totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+  const avgOrder = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
 
   const periodButtons: readonly {
     /** Period key. */
@@ -167,24 +166,24 @@ export function ReportsRevenueTab({
   return (
     <TabsContent value="revenue">
       <Stack gap="lg">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <KpiTile
             label="Tổng doanh thu kỳ"
             value={formatVnd(totalRevenue)}
             hint="Bao gồm tiền mặt & chuyển khoản VietQR"
-            action={<Wallet className="size-4 text-muted-foreground" />}
+            action={<Wallet className="text-muted-foreground size-4" />}
           />
           <KpiTile
             label="Tổng số hóa đơn"
             value={`${totalOrders} đơn`}
             hint="Đơn đã thanh toán hoàn tất"
-            action={<ShoppingBag className="size-4 text-muted-foreground" />}
+            action={<ShoppingBag className="text-muted-foreground size-4" />}
           />
           <KpiTile
             label="Trung bình mỗi bàn"
             value={formatVnd(avgOrder)}
             hint="Giá trị bình quân / hóa đơn"
-            action={<TrendingUp className="size-4 text-muted-foreground" />}
+            action={<TrendingUp className="text-muted-foreground size-4" />}
           />
         </div>
 
@@ -236,7 +235,7 @@ export function ReportsRevenueTab({
                 Vui lòng chọn ngày bắt đầu nhỏ hơn hoặc bằng ngày kết thúc.
               </MutedText>
             ) : (
-              <div className="relative h-72 flex items-end gap-3 pt-8 pb-2">
+              <div className="relative flex h-72 items-end gap-3 pt-8 pb-2">
                 {series.map((pt, idx) => {
                   const pct = Math.max(
                     8,
@@ -252,19 +251,19 @@ export function ReportsRevenueTab({
                     <div
                       key={pt.label}
                       className={
-                        "flex-1 flex flex-col items-center justify-end " +
-                        "gap-2 h-full"
+                        "flex flex-1 flex-col items-center justify-end " +
+                        "h-full gap-2"
                       }
                     >
                       <span
                         className={
-                          "text-[11px] font-bold text-foreground " +
+                          "text-foreground text-[11px] font-bold " +
                           "tabular-nums"
                         }
                       >
                         {Math.round(pt.amount / 1000).toLocaleString("vi-VN")}k
                       </span>
-                      <div className="w-full flex-1 flex items-end">
+                      <div className="flex w-full flex-1 items-end">
                         <div
                           style={{ height: `${pct}%` }}
                           className={`w-full rounded-t-xl transition-all ${barColor}`}
@@ -274,7 +273,7 @@ export function ReportsRevenueTab({
                           }
                         />
                       </div>
-                      <span className="text-xs font-semibold text-muted-foreground">
+                      <span className="text-muted-foreground text-xs font-semibold">
                         {pt.label}
                       </span>
                     </div>

@@ -30,8 +30,6 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 
-
-
 /** Props for centered responsive page content wrapper. */
 export interface PageContainerProps {
   /** Page section content. */
@@ -104,8 +102,7 @@ export function InlineRow({
       : justify === "end"
         ? "justify-end w-full"
         : "justify-start";
-  const gapCls =
-    gap === "xs" ? "gap-1.5" : gap === "md" ? "gap-4" : "gap-2.5";
+  const gapCls = gap === "xs" ? "gap-1.5" : gap === "md" ? "gap-4" : "gap-2.5";
   const wrapCls = wrap ? "flex-wrap" : "flex-nowrap";
   return (
     <div className={`flex items-center ${justifyCls} ${gapCls} ${wrapCls}`}>
@@ -175,9 +172,7 @@ export function SurfaceBox({
   /** Inner surface box content. */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
-  return (
-    <div className="rounded-2xl border bg-muted/30 p-3.5">{children}</div>
-  );
+  return <div className="bg-muted/30 rounded-2xl border p-3.5">{children}</div>;
 }
 
 /** Horizontally scrollable wrapper preventing tab bars from overflowing mobile. */
@@ -256,7 +251,7 @@ export function SearchField({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-center gap-2 w-full sm:w-auto"
+      className="flex w-full items-center gap-2 sm:w-auto"
     >
       <div className="w-full sm:w-64">
         <InputGroup>
@@ -296,7 +291,7 @@ export function MutedText({
   /** Secondary muted text content. */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
-  return <p className="text-base text-muted-foreground">{children}</p>;
+  return <p className="text-muted-foreground text-base">{children}</p>;
 }
 
 /** Semantic strong tabular number display for prices and counts. */
@@ -348,7 +343,7 @@ export function KpiTile({
 
   return (
     <Card className={cardCls}>
-      <CardHeader className={isLarge ? "pb-3 gap-2" : "pb-2"}>
+      <CardHeader className={isLarge ? "gap-2 pb-3" : "pb-2"}>
         <CardDescription className={descCls}>{label}</CardDescription>
         <p className={valCls}>{value}</p>
       </CardHeader>
@@ -398,7 +393,7 @@ export function CenteredFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={widthCls}>
         <DialogHeader className="pr-8">
-          <DialogTitle className="text-xl sm:text-2xl font-extrabold">
+          <DialogTitle className="text-xl font-extrabold sm:text-2xl">
             {title}
           </DialogTitle>
           {description ? (
@@ -453,7 +448,10 @@ export function FullWidthSelectBox({
   return <div className={cls}>{children}</div>;
 }
 
-/** Enlarged readable tab strip & card header styling wrapper for backoffice tabs. */
+/**
+ * Enlarged readable tab strip & card header styling wrapper for backoffice
+ * tabs.
+ */
 export function LargeTabsBox({
   children,
 }: {
@@ -494,7 +492,9 @@ export function FormTwoColGrid({
   /** Paired form fields arranged in two columns on desktop. */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
-  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
+  );
 }
 
 /** Inline red validation error caption displayed beneath invalid form fields. */
@@ -508,7 +508,7 @@ export function FormFieldError({
     return null;
   }
   return (
-    <p className="text-xs sm:text-sm font-medium text-destructive">{message}</p>
+    <p className="text-destructive text-xs font-medium sm:text-sm">{message}</p>
   );
 }
 
@@ -649,13 +649,13 @@ export function DatePickerField({
         <span
           className={
             value.trim().length > 0
-              ? "font-medium text-foreground tabular-nums"
+              ? "text-foreground font-medium tabular-nums"
               : "text-muted-foreground"
           }
         >
           {value.trim().length > 0 ? formatYmdToVn(value) : placeholder}
         </span>
-        <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+        <CalendarDays className="text-muted-foreground size-4 shrink-0" />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
@@ -675,7 +675,7 @@ export function DatePickerField({
               >
                 <ChevronLeft className="size-4" />
               </Button>
-              <span className="text-sm font-bold text-foreground">
+              <span className="text-foreground text-sm font-bold">
                 Tháng {month + 1}, {year}
               </span>
               <Button
@@ -693,7 +693,7 @@ export function DatePickerField({
               {WEEKDAY_HEADERS.map((wd) => (
                 <span
                   key={wd}
-                  className="text-xs font-semibold text-muted-foreground"
+                  className="text-muted-foreground text-xs font-semibold"
                 >
                   {wd}
                 </span>
@@ -730,7 +730,6 @@ export function DatePickerField({
                 );
               })}
             </div>
-
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>

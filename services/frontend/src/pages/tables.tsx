@@ -59,7 +59,7 @@ import {
 } from "@/components/ui/empty";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
   type DiningTable,
   PERMISSIONS,
@@ -99,6 +99,7 @@ function getFloorStatusHint(status: TableStatus): string {
 
 /**
  * Dining table management screen:
+ *
  * - Admin/HTTT manages branch areas, table configuration & static QR identities
  * - Floor staff & managers operate live customer sessions & POS links
  */
@@ -157,8 +158,8 @@ function TablesPage(): React.JSX.Element {
   ).length;
 
   /** Opens a new dining table session. */
-  function handleOpenSession(tableId: string): void {
-    const res = restaurantService.openTableSession(tableId);
+  async function handleOpenSession(tableId: string): Promise<void> {
+    const res = await restaurantService.openTableSession(tableId);
     refreshState();
     if (res.ok) {
       toast.success(res.message);
@@ -168,8 +169,8 @@ function TablesPage(): React.JSX.Element {
   }
 
   /** Cancels a table reservation and restores available state. */
-  function handleCancelReservation(tableId: string): void {
-    const res = restaurantService.cancelTableReservation(tableId);
+  async function handleCancelReservation(tableId: string): Promise<void> {
+    const res = await restaurantService.cancelTableReservation(tableId);
     refreshState();
     if (res.ok) {
       toast.info(res.message);
@@ -179,8 +180,8 @@ function TablesPage(): React.JSX.Element {
   }
 
   /** Closes an occupied table session with unpaid & cooking guards. */
-  function handleCloseSession(tableId: string): void {
-    const res = restaurantService.closeTableSession(tableId);
+  async function handleCloseSession(tableId: string): Promise<void> {
+    const res = await restaurantService.closeTableSession(tableId);
     refreshState();
     if (res.ok) {
       toast.info(res.message);
@@ -207,8 +208,8 @@ function TablesPage(): React.JSX.Element {
   }
 
   /** Deletes an idle available dining table from the active branch. */
-  function handleDeleteTable(tbl: DiningTable): void {
-    const res = restaurantService.deleteDiningTable(tbl.id);
+  async function handleDeleteTable(tbl: DiningTable): Promise<void> {
+    const res = await restaurantService.deleteDiningTable(tbl.id);
     if (!res.ok) {
       toast.error(res.message);
       return;
@@ -218,7 +219,7 @@ function TablesPage(): React.JSX.Element {
   }
 
   /** Validates inline fields and creates or updates a dining table record. */
-  function handleSaveTable(): void {
+  async function handleSaveTable(): Promise<void> {
     const errs = new Map<string, string>();
     const capNum = Number(newCap);
     if (newCode.trim().length === 0) {
@@ -235,12 +236,12 @@ function TablesPage(): React.JSX.Element {
       return;
     }
     const res = editingTableId
-      ? restaurantService.updateDiningTable(editingTableId, {
+      ? await restaurantService.updateDiningTable(editingTableId, {
           tableNumber: newCode,
           areaName: newArea,
           capacity: capNum,
         })
-      : restaurantService.addDiningTable(
+      : await restaurantService.addDiningTable(
           state.activeBranchId,
           newCode,
           newArea,
@@ -279,7 +280,7 @@ function TablesPage(): React.JSX.Element {
   }
 
   /** Saves renamed area across all branch tables & custom area list. */
-  function handleRenameAreaSave(oldName: string): void {
+  async function handleRenameAreaSave(oldName: string): Promise<void> {
     const cleanNew = renameAreaInput.trim();
     if (cleanNew.length === 0) {
       toast.error("Vui lòng nhập tên khu vực mới.");
@@ -289,7 +290,7 @@ function TablesPage(): React.JSX.Element {
       toast.error(`Khu vực "${cleanNew}" đã tồn tại.`);
       return;
     }
-    const res = restaurantService.renameTableArea(
+    const res = await restaurantService.renameTableArea(
       state.activeBranchId,
       oldName,
       cleanNew,
@@ -411,9 +412,13 @@ function TablesPage(): React.JSX.Element {
           {visibleTables.length === 0 ? (
             <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
               <EmptyHeader>
-                <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                <EmptyMedia variant="icon">
+                  <UtensilsCrossed />
+                </EmptyMedia>
                 <EmptyTitle>Không có bàn ăn nào trong khu vực này</EmptyTitle>
-                <EmptyDescription>Thử chọn 'Tất cả khu vực' để xem toàn bộ sơ đồ bàn.</EmptyDescription>
+                <EmptyDescription>
+                  Thử chọn 'Tất cả khu vực' để xem toàn bộ sơ đồ bàn.
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
@@ -772,7 +777,7 @@ function TablesPage(): React.JSX.Element {
                     }
                   }}
                   placeholder="Nhập tên khu vực mới (VD: Sân thượng)..."
-                  className="flex-1 min-w-0"
+                  className="min-w-0 flex-1"
                 />
                 <Button className="shrink-0" onClick={handleAddArea}>
                   <Plus />
@@ -793,7 +798,7 @@ function TablesPage(): React.JSX.Element {
                           <Input
                             value={renameAreaInput}
                             onChange={(e) => setRenameAreaInput(e.target.value)}
-                            className="flex-1 min-w-0"
+                            className="min-w-0 flex-1"
                           />
                           <Button
                             size="sm"

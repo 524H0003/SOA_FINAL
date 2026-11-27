@@ -10,9 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  DashboardAnalyticsSection,
-} from "@/components/dashboard/DashboardAnalyticsSection";
+import { DashboardAnalyticsSection } from "@/components/dashboard/DashboardAnalyticsSection";
 import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   GridLayout,
@@ -27,7 +25,7 @@ import { useRestaurant } from "@/src/context/RestaurantContext";
 import {
   computeAvailableStock,
   restaurantService,
-} from "@/src/services/MockRestaurantService";
+} from "@/src/services/RealRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import {
   formatTimeShort,
@@ -36,8 +34,8 @@ import {
 } from "@/src/utils/formatters";
 
 /**
- * Role-aware operational dashboard displaying spacious 2x2 branch-scoped
- * KPI tiles and pending table assistance requests.
+ * Role-aware operational dashboard displaying spacious 2x2 branch-scoped KPI
+ * tiles and pending table assistance requests.
  */
 function DashboardPage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -57,9 +55,7 @@ function DashboardPage(): React.JSX.Element {
     .filter((o) => o.paymentStatus !== "UNPAID")
     .reduce((sum, o) => sum + o.finalTotal, 0);
 
-  const unpaidOrders = branchOrders.filter(
-    (o) => o.paymentStatus === "UNPAID",
-  );
+  const unpaidOrders = branchOrders.filter((o) => o.paymentStatus === "UNPAID");
   const unpaidTotal = unpaidOrders.reduce((sum, o) => sum + o.finalTotal, 0);
   const unpaidTableCount = new Set(unpaidOrders.map((o) => o.tableId)).size;
 
@@ -103,8 +99,8 @@ function DashboardPage(): React.JSX.Element {
   );
 
   /** Marks a customer table request as attended by staff. */
-  function handleResolveCall(callId: string): void {
-    restaurantService.resolveServiceCall(callId);
+  async function handleResolveCall(callId: string): Promise<void> {
+    await restaurantService.resolveServiceCall(callId);
     refreshState();
   }
 
@@ -196,9 +192,7 @@ function DashboardPage(): React.JSX.Element {
                   label="Doanh thu trong ca"
                   value={formatVnd(shiftRevenue)}
                   hint="Tổng thu tiền mặt & trực tuyến"
-                  action={
-                    canOpenPos ? renderKpiLink("POS", "/pos") : undefined
-                  }
+                  action={canOpenPos ? renderKpiLink("POS", "/pos") : undefined}
                 />
                 <KpiTile
                   size="lg"

@@ -1,15 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockRestaurantService } from "@/src/services/MockRestaurantService";
 import { MenuService } from "@/src/services/real-service/MenuService";
 import { inventoryApi } from "@/src/services/api";
 
 describe("MenuService", () => {
   let menuService: MenuService;
-  let mockService: MockRestaurantService;
 
   beforeEach(() => {
-    mockService = new MockRestaurantService();
-    menuService = new MenuService(() => false, () => mockService);
+    menuService = new MenuService();
   });
 
   it("reports a failed BOM recipe write instead of claiming success", async () => {

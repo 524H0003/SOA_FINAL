@@ -33,13 +33,13 @@ import {
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
- * Restaurant Branch directory page: System Admins register new branches,
- * toggle active/inactive status safely, and delete unused branches.
+ * Restaurant Branch directory page: System Admins register new branches, toggle
+ * active/inactive status safely, and delete unused branches.
  */
 function BranchesPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
@@ -57,12 +57,12 @@ function BranchesPage(): React.JSX.Element {
   );
 
   /** Validates inline fields and creates a new restaurant branch. */
-  function handleCreateBranch(): void {
+  async function handleCreateBranch(): Promise<void> {
     if (brName.trim().length === 0) {
       setBranchErrors(new Map([["name", "Vui lòng nhập tên chi nhánh."]]));
       return;
     }
-    const res = restaurantService.addBranch(brName, brAddr, brPhone);
+    const res = await restaurantService.addBranch(brName, brAddr, brPhone);
     if (!res.ok) {
       setBranchErrors(new Map([["name", res.message]]));
       return;
@@ -76,8 +76,8 @@ function BranchesPage(): React.JSX.Element {
   }
 
   /** Toggles active status for a branch with single-active guard. */
-  function handleToggleActive(branchId: string): void {
-    const res = restaurantService.toggleBranchActive(branchId);
+  async function handleToggleActive(branchId: string): Promise<void> {
+    const res = await restaurantService.toggleBranchActive(branchId);
     if (!res.ok) {
       toast.error(res.message);
       return;
@@ -86,8 +86,8 @@ function BranchesPage(): React.JSX.Element {
   }
 
   /** Deletes an unused branch without operational transactions. */
-  function handleDeleteBranch(branchId: string): void {
-    const res = restaurantService.deleteBranch(branchId);
+  async function handleDeleteBranch(branchId: string): Promise<void> {
+    const res = await restaurantService.deleteBranch(branchId);
     if (!res.ok) {
       toast.error(res.message);
       return;
@@ -222,9 +222,7 @@ function BranchesPage(): React.JSX.Element {
         onOpenChange={setBranchModalOpen}
         title="Khai báo Chi nhánh mới"
         description="Hệ thống tự tạo sẵn Kho Lạnh và Kho Khô cho chi nhánh mới."
-        footer={
-          <Button onClick={handleCreateBranch}>Lưu chi nhánh</Button>
-        }
+        footer={<Button onClick={handleCreateBranch}>Lưu chi nhánh</Button>}
       >
         <Stack gap="md">
           <Stack gap="xs">

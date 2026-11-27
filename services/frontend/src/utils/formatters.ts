@@ -108,7 +108,10 @@ export function getStationLabel(station: KitchenStation): string {
 }
 
 /** Checks whether a bitmask includes the required permission bit. */
-export function hasBitPermission(userBitmask: number, requiredBit: number): boolean {
+export function hasBitPermission(
+  userBitmask: number,
+  requiredBit: number,
+): boolean {
   if (requiredBit === 0) {
     return true;
   }

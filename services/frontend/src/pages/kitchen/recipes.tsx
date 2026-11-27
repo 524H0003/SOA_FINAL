@@ -6,12 +6,13 @@ import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import { PageContainer } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Unified Dish Recipe (SOP) & BOM governance page:
+ *
  * - Kitchen / Managers browse plating photos, BOM weights & SOP steps
  * - Admin/HTTT creates dishes and edits BOM quantities & preparation steps
  */
@@ -34,11 +35,13 @@ function KitchenRecipesPage(): React.JSX.Element {
     branchIngredients.length > 0 ? branchIngredients : state.ingredients;
 
   /** Persists dish info, BOM ingredients, and SOP preparation steps together. */
-  function handleUpsertDishRecipe(payload: UpsertDishRecipePayload): boolean {
+  async function handleUpsertDishRecipe(
+    payload: UpsertDishRecipePayload,
+  ): Promise<boolean> {
     const existing = payload.id
       ? state.menuItems.find((m) => m.id === payload.id)
       : undefined;
-    const itemRes = restaurantService.upsertMenuItem({
+    const itemRes = await restaurantService.upsertMenuItem({
       id: payload.id,
       name: payload.name,
       category: payload.category,
@@ -52,7 +55,7 @@ function KitchenRecipesPage(): React.JSX.Element {
       toast.error(itemRes.message);
       return false;
     }
-    const bomRes = restaurantService.updateMenuBom(
+    const bomRes = await restaurantService.updateMenuBom(
       itemRes.data.id,
       payload.bom,
       payload.recipeSteps,

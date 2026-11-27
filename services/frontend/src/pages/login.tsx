@@ -256,11 +256,7 @@ function LoginPage(): React.JSX.Element {
         </form>
       </Card>
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => navigate("/menu")}
-      >
+      <Button variant="ghost" size="sm" onClick={() => navigate("/menu")}>
         <UtensilsCrossed />
         <span>Quay về Cổng Thực đơn dành cho Khách hàng</span>
       </Button>

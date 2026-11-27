@@ -10,18 +10,12 @@
   UtensilsCrossed,
 } from "lucide-react";
 
-
-
-import {
-  DialogContent,
-} from "@/components/ui/dialog";
+import { DialogContent } from "@/components/ui/dialog";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-
-
 
 /** Full-page dining cart view occupying 100% of the browser window. */
 export function FullPageCartView({
@@ -42,7 +36,7 @@ export function FullPageCartView({
       role="dialog"
       aria-modal="true"
       className={
-        "fixed inset-0 z-50 flex flex-col h-screen w-screen " +
+        "fixed inset-0 z-50 flex h-screen w-screen flex-col " +
         "bg-background text-foreground overflow-hidden " +
         "animate-in fade-in duration-150"
       }
@@ -71,23 +65,21 @@ export function FullPageCartHeader({
   return (
     <div
       className={
-        "w-full px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border/80 " +
+        "border-border/80 w-full border-b px-4 py-3.5 sm:px-6 sm:py-4 " +
         "bg-card/95 backdrop-blur-md"
       }
     >
       <div
-        className={
-          "max-w-4xl mx-auto w-full flex items-center justify-between"
-        }
+        className={"mx-auto flex w-full max-w-4xl items-center justify-between"}
       >
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onClose}
             className={
-              "size-9 rounded-xl border border-border/80 bg-background " +
-              "flex items-center justify-center text-foreground " +
-              "hover:bg-muted active:scale-95 transition-all shadow-xs"
+              "border-border/80 bg-background size-9 rounded-xl border " +
+              "text-foreground flex items-center justify-center " +
+              "hover:bg-muted shadow-xs transition-all active:scale-95"
             }
             aria-label="Quay lại thực đơn"
           >
@@ -95,13 +87,13 @@ export function FullPageCartHeader({
           </button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold tracking-tight">
+              <h2 className="text-base font-bold tracking-tight sm:text-lg">
                 Giỏ gọi món
               </h2>
               {tableNumber ? (
                 <span
                   className={
-                    "px-2 py-0.5 rounded-md bg-secondary " +
+                    "bg-secondary rounded-md px-2 py-0.5 " +
                     "text-secondary-foreground text-xs font-semibold"
                   }
                 >
@@ -109,7 +101,7 @@ export function FullPageCartHeader({
                 </span>
               ) : null}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               {itemCount > 0
                 ? `${itemCount} món đã chọn gửi bếp`
                 : "Chưa có món ăn nào trong giỏ"}
@@ -122,8 +114,8 @@ export function FullPageCartHeader({
             type="button"
             onClick={onClearCart}
             className={
-              "text-xs text-muted-foreground hover:text-destructive " +
-              "hover:underline transition-colors px-2 py-1 font-medium"
+              "text-muted-foreground hover:text-destructive text-xs " +
+              "px-2 py-1 font-medium transition-colors hover:underline"
             }
           >
             Xóa tất cả
@@ -142,8 +134,8 @@ export function FullPageCartBody({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 sm:py-8">
-      <div className="max-w-4xl mx-auto w-full flex flex-col gap-6">
+    <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         {children}
       </div>
     </div>
@@ -166,20 +158,20 @@ export function FullPageCartFooter({
   return (
     <div
       className={
-        "w-full px-4 sm:px-8 py-4 sm:py-5 border-t border-border/80 " +
+        "border-border/80 w-full border-t px-4 py-4 sm:px-8 sm:py-5 " +
         "bg-background/95 backdrop-blur-md"
       }
     >
-      <div className="max-w-4xl mx-auto w-full">
+      <div className="mx-auto w-full max-w-4xl">
         <button
           type="button"
           disabled={disabled}
           onClick={onClick}
           className={
-            "w-full h-14 rounded-2xl bg-primary text-primary-foreground " +
-            "font-bold text-base shadow-lg hover:bg-primary/90 " +
-            "disabled:opacity-50 disabled:cursor-not-allowed " +
-            "active:scale-[0.99] transition-all flex items-center " +
+            "bg-primary text-primary-foreground h-14 w-full rounded-2xl " +
+            "hover:bg-primary/90 text-base font-bold shadow-lg " +
+            "disabled:cursor-not-allowed disabled:opacity-50 " +
+            "flex items-center transition-all active:scale-[0.99] " +
             "justify-center gap-2"
           }
         >
@@ -202,9 +194,9 @@ export function AddMoreDishesButton({
       type="button"
       onClick={onClick}
       className={
-        "w-full py-3.5 px-4 rounded-xl border border-border/80 " +
+        "border-border/80 w-full rounded-xl border px-4 py-3.5 " +
         "bg-secondary/30 text-foreground hover:bg-secondary/60 " +
-        "font-semibold text-sm flex items-center justify-center " +
+        "flex items-center justify-center text-sm font-semibold " +
         "gap-2 transition-all active:scale-[0.99]"
       }
     >
@@ -238,14 +230,14 @@ export function VoucherSelectionRow({
         }
       }}
       className={
-        "p-3.5 sm:p-4 rounded-xl border border-border/80 bg-card " +
-        "hover:bg-muted/40 cursor-pointer flex items-center justify-between " +
+        "border-border/80 bg-card rounded-xl border p-3.5 sm:p-4 " +
+        "hover:bg-muted/40 flex cursor-pointer items-center justify-between " +
         "gap-3 transition-colors"
       }
     >
       <div className="flex items-center gap-2.5">
-        <Ticket className="size-4 text-muted-foreground" />
-        <span className="text-sm font-semibold text-foreground">
+        <Ticket className="text-muted-foreground size-4" />
+        <span className="text-foreground text-sm font-semibold">
           Mã ưu đãi / Khuyến mãi
         </span>
       </div>
@@ -254,13 +246,12 @@ export function VoucherSelectionRow({
         {appliedCode ? (
           <span
             className={
-              "px-2.5 py-1 rounded-md bg-primary/10 text-primary " +
-              "border border-primary/20 flex items-center gap-1"
+              "bg-primary/10 text-primary rounded-md px-2.5 py-1 " +
+              "border-primary/20 flex items-center gap-1 border"
             }
           >
             {appliedCode}
-            {discountAmountText ? ` · -${discountAmountText}` : ""}
-            {" "}Thay đổi →
+            {discountAmountText ? ` · -${discountAmountText}` : ""} Thay đổi →
           </span>
         ) : (
           <span className="text-primary hover:underline">
@@ -282,8 +273,8 @@ export function SpaciousVoucherDialogContent({
   return (
     <DialogContent
       className={
-        "w-full sm:max-w-2xl md:max-w-3xl max-h-[90vh] overflow-y-auto " +
-        "p-6 sm:p-8 rounded-3xl gap-6"
+        "max-h-[90vh] w-full overflow-y-auto sm:max-w-2xl md:max-w-3xl " +
+        "gap-6 rounded-3xl p-6 sm:p-8"
       }
     >
       {children}
@@ -307,21 +298,21 @@ export function VoucherInputRow({
   return (
     <div
       className={
-        "flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+        "flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
       }
     >
       <div className="flex-1">
         <InputGroup className="h-11 rounded-xl">
           <InputGroupAddon>
-            <Ticket className="size-4 text-muted-foreground" />
+            <Ticket className="text-muted-foreground size-4" />
           </InputGroupAddon>
           <InputGroupInput
             placeholder="Nhập mã ưu đãi..."
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className={
-              "text-sm font-semibold uppercase tracking-wide " +
-              "placeholder:normal-case placeholder:font-normal " +
+              "text-sm font-semibold tracking-wide uppercase " +
+              "placeholder:font-normal placeholder:normal-case " +
               "placeholder:tracking-normal"
             }
           />
@@ -331,9 +322,9 @@ export function VoucherInputRow({
         type="button"
         onClick={onApply}
         className={
-          "h-11 px-6 rounded-xl bg-primary text-primary-foreground " +
-          "font-bold text-sm hover:bg-primary/90 active:scale-95 " +
-          "transition-all shrink-0 shadow-xs cursor-pointer"
+          "bg-primary text-primary-foreground h-11 rounded-xl px-6 " +
+          "hover:bg-primary/90 text-sm font-bold active:scale-95 " +
+          "shrink-0 cursor-pointer shadow-xs transition-all"
         }
       >
         Áp dụng
@@ -389,15 +380,15 @@ export function VoucherTicketCard({
         }
       }}
       className={
-        "p-4 sm:p-5 rounded-2xl border-2 " +
+        "rounded-2xl border-2 p-4 sm:p-5 " +
         borderCls +
         " flex items-center justify-between gap-4 transition-all select-none"
       }
     >
-      <div className="flex items-start gap-3.5 min-w-0">
+      <div className="flex min-w-0 items-start gap-3.5">
         <div
           className={
-            "size-10 sm:size-11 rounded-xl flex items-center justify-center " +
+            "flex size-10 items-center justify-center rounded-xl sm:size-11 " +
             "shrink-0 " +
             (isSelected
               ? "bg-emerald-500 text-white shadow-xs"
@@ -409,39 +400,39 @@ export function VoucherTicketCard({
           <Ticket className="size-5" />
         </div>
 
-        <div className="flex flex-col gap-1 min-w-0">
+        <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className={
-                "font-black text-base sm:text-lg text-foreground " +
-                "tracking-wide font-mono"
+                "text-foreground text-base font-black sm:text-lg " +
+                "font-mono tracking-wide"
               }
             >
               {code}
             </span>
             <span
               className={
-                "px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-extrabold " +
+                "rounded-lg px-2.5 py-0.5 text-xs font-extrabold sm:text-sm " +
                 (isSelected
                   ? "bg-emerald-500/15 text-emerald-700 " +
-                    "dark:text-emerald-400 border border-emerald-500/30"
-                  : "bg-primary/10 text-primary border border-primary/20")
+                    "border border-emerald-500/30 dark:text-emerald-400"
+                  : "bg-primary/10 text-primary border-primary/20 border")
               }
             >
               {discountText}
             </span>
           </div>
-          <p className="text-sm font-semibold text-foreground/90 line-clamp-1">
+          <p className="text-foreground/90 line-clamp-1 text-sm font-semibold">
             {campaignName}
           </p>
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-xs sm:text-sm">
             {conditionText}
           </p>
           {!isEligible && missingAmountText ? (
             <p
               className={
-                "text-xs sm:text-sm text-amber-600 dark:text-amber-400 " +
-                "font-semibold mt-0.5"
+                "text-xs text-amber-600 sm:text-sm dark:text-amber-400 " +
+                "mt-0.5 font-semibold"
               }
             >
               Cần thêm {missingAmountText} để dùng mã này
@@ -450,11 +441,11 @@ export function VoucherTicketCard({
         </div>
       </div>
 
-      <div className="shrink-0 flex items-center justify-center pl-2">
+      <div className="flex shrink-0 items-center justify-center pl-2">
         {isSelected ? (
           <div
             className={
-              "size-8 rounded-full bg-emerald-500 text-white flex " +
+              "flex size-8 rounded-full bg-emerald-500 text-white " +
               "items-center justify-center shadow-xs ring-4 ring-emerald-500/20"
             }
           >
@@ -463,14 +454,14 @@ export function VoucherTicketCard({
         ) : isEligible ? (
           <div
             className={
-              "size-8 rounded-full border-2 border-border/80 bg-background " +
+              "border-border/80 bg-background size-8 rounded-full border-2 " +
               "hover:border-primary transition-all"
             }
           />
         ) : (
           <div
             className={
-              "size-8 rounded-full border border-border/40 bg-muted/40 opacity-40"
+              "border-border/40 bg-muted/40 size-8 rounded-full border opacity-40"
             }
           />
         )}
@@ -536,53 +527,57 @@ export function SessionBillCard({
   return (
     <div
       className={
-        "rounded-2xl border-2 border-border/90 bg-card p-5 sm:p-6 " +
+        "border-border/90 bg-card rounded-2xl border-2 p-5 sm:p-6 " +
         "flex flex-col gap-5 shadow-xs"
       }
     >
       <div
         className={
-          "flex items-center justify-between pb-3 border-b border-border/60"
+          "border-border/60 flex items-center justify-between border-b pb-3"
         }
       >
         <div className="flex flex-col">
           <span
             className={
-              "text-xs font-semibold text-muted-foreground " +
-              "uppercase tracking-wider"
+              "text-muted-foreground text-xs font-semibold " +
+              "tracking-wider uppercase"
             }
           >
             Hóa đơn tổng hợp toàn tiệc
           </span>
-          <h3 className="text-lg sm:text-xl font-bold text-foreground">
+          <h3 className="text-foreground text-lg font-bold sm:text-xl">
             Bàn {tableNumber}
           </h3>
         </div>
-        <span className={"px-3 py-1 rounded-full text-xs font-bold " + statusBadgeCls}>
+        <span
+          className={
+            "rounded-full px-3 py-1 text-xs font-bold " + statusBadgeCls
+          }
+        >
           {isPaid ? "Đã thanh toán hoàn tất" : "Chưa thanh toán"}
         </span>
       </div>
 
       <div className="flex flex-col gap-2.5">
-        <span className="text-xs font-semibold text-muted-foreground">
+        <span className="text-muted-foreground text-xs font-semibold">
           Danh sách món đã gọi trong bữa ăn:
         </span>
-        <div className="flex flex-col divide-y divide-border/40">
+        <div className="divide-border/40 flex flex-col divide-y">
           {items.map((item, idx) => (
             <div
               key={idx}
-              className="py-2 flex items-center justify-between text-sm"
+              className="flex items-center justify-between py-2 text-sm"
             >
               <div className="flex items-center gap-2">
-                <span className="font-bold text-foreground min-w-[28px]">
+                <span className="text-foreground min-w-[28px] font-bold">
                   {item.quantity}x
                 </span>
                 <span className="text-foreground">{item.name}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-muted-foreground text-xs">
                   ({item.modifierName})
                 </span>
               </div>
-              <span className="font-semibold text-foreground">
+              <span className="text-foreground font-semibold">
                 {item.lineTotal.toLocaleString("vi-VN")} Ä‘
               </span>
             </div>
@@ -600,15 +595,15 @@ export function SessionBillCard({
 
       <div
         className={
-          "pt-3 border-t border-border/60 flex flex-col gap-1.5 text-sm"
+          "border-border/60 flex flex-col gap-1.5 border-t pt-3 text-sm"
         }
       >
-        <div className="flex items-center justify-between text-muted-foreground">
+        <div className="text-muted-foreground flex items-center justify-between">
           <span>Tạm tính toàn bàn</span>
           <span>{subtotalText}</span>
         </div>
         {discountText && voucherCode ? (
-          <div className="flex items-center justify-between text-primary">
+          <div className="text-primary flex items-center justify-between">
             <span>Ưu đãi áp dụng ({voucherCode})</span>
             <span>-{discountText}</span>
           </div>
@@ -616,7 +611,7 @@ export function SessionBillCard({
         <div
           className={
             "flex items-center justify-between text-base sm:text-lg " +
-            "font-bold text-foreground pt-1"
+            "text-foreground pt-1 font-bold"
           }
         >
           <span>Tổng thanh toán toàn tiệc</span>
@@ -624,15 +619,15 @@ export function SessionBillCard({
         </div>
       </div>
 
-      <div className="pt-2 flex items-center justify-end">
+      <div className="flex items-center justify-end pt-2">
         {!isPaid && onCheckout ? (
           <button
             type="button"
             onClick={onCheckout}
             className={
-              "w-full sm:w-auto px-6 py-3 rounded-xl bg-primary " +
-              "text-primary-foreground font-bold text-sm shadow-md " +
-              "hover:bg-primary/90 active:scale-95 transition-all"
+              "bg-primary w-full rounded-xl px-6 py-3 sm:w-auto " +
+              "text-primary-foreground text-sm font-bold shadow-md " +
+              "hover:bg-primary/90 transition-all active:scale-95"
             }
           >
             Thanh toán toàn bộ bàn · {totalText}
@@ -643,9 +638,9 @@ export function SessionBillCard({
             type="button"
             onClick={onViewReceipt}
             className={
-              "w-full sm:w-auto px-5 py-2.5 rounded-xl border border-border " +
-              "bg-background text-foreground font-semibold text-sm " +
-              "hover:bg-muted active:scale-95 transition-all flex " +
+              "border-border w-full rounded-xl border px-5 py-2.5 sm:w-auto " +
+              "bg-background text-foreground text-sm font-semibold " +
+              "hover:bg-muted flex transition-all active:scale-95 " +
               "items-center gap-2"
             }
           >
@@ -668,35 +663,34 @@ export function EmptyCartView({
   return (
     <div
       className={
-        "min-h-[50vh] flex flex-col items-center justify-center " +
-        "text-center gap-4 py-12 px-4"
+        "flex min-h-[50vh] flex-col items-center justify-center " +
+        "gap-4 px-4 py-12 text-center"
       }
     >
       <div
         className={
-          "size-24 rounded-full bg-muted/60 border border-border/60 " +
-          "flex items-center justify-center text-muted-foreground/80 shadow-xs"
+          "bg-muted/60 border-border/60 size-24 rounded-full border " +
+          "text-muted-foreground/80 flex items-center justify-center shadow-xs"
         }
       >
         <UtensilsCrossed className="size-10" />
       </div>
-      <div className="flex flex-col gap-1.5 max-w-md">
-        <h3 className="text-xl font-bold text-foreground tracking-tight">
+      <div className="flex max-w-md flex-col gap-1.5">
+        <h3 className="text-foreground text-xl font-bold tracking-tight">
           Giỏ gọi món của bạn đang trống
         </h3>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Hãy khám phá thực đơn lẩu đậm đà và các món
-          nhúng tươi ngon đặc sắc
-          để bắt đầu bữa tiệc tại bàn.
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Hãy khám phá thực đơn lẩu đậm đà và các món nhúng tươi ngon đặc sắc để
+          bắt đầu bữa tiệc tại bàn.
         </p>
       </div>
       <button
         type="button"
         onClick={onExploreMenu}
         className={
-          "mt-2 inline-flex items-center gap-2 px-6 py-3 rounded-xl " +
-          "bg-primary text-primary-foreground font-semibold text-sm " +
-          "shadow-md hover:bg-primary/90 active:scale-95 transition-all"
+          "mt-2 inline-flex items-center gap-2 rounded-xl px-6 py-3 " +
+          "bg-primary text-primary-foreground text-sm font-semibold " +
+          "hover:bg-primary/90 shadow-md transition-all active:scale-95"
         }
       >
         <span>Khám phá thực đơn ngay</span>
@@ -714,13 +708,17 @@ export function PreparationNoteText({
   readonly note: string;
 }): React.JSX.Element {
   return (
-    <span className="text-xs text-amber-600 dark:text-amber-400 italic">
-      {" "}· Ghi chú: {note}
+    <span className="text-xs text-amber-600 italic dark:text-amber-400">
+      {" "}
+      · Ghi chú: {note}
     </span>
   );
 }
 
-/** Large cart item row with dish photo, info, modifier badge, stepper, and subtotal. */
+/**
+ * Large cart item row with dish photo, info, modifier badge, stepper, and
+ * subtotal.
+ */
 export function CartItemCard({
   name,
   modifierName,
@@ -757,7 +755,7 @@ export function CartItemCard({
   return (
     <div
       className={
-        "rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 " +
+        "border-border/80 bg-card rounded-2xl border p-3.5 sm:p-4 " +
         "flex flex-col gap-3 shadow-xs"
       }
     >
@@ -767,17 +765,17 @@ export function CartItemCard({
             src={imageUrl}
             alt={name}
             className={
-              "size-20 sm:size-24 rounded-xl object-cover shrink-0 " +
-              "border border-border/60 bg-muted/30"
+              "size-20 shrink-0 rounded-xl object-cover sm:size-24 " +
+              "border-border/60 bg-muted/30 border"
             }
             loading="lazy"
           />
         ) : null}
-        <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-start justify-between gap-2">
             <h4
               className={
-                "text-base font-bold text-foreground leading-snug line-clamp-2"
+                "text-foreground line-clamp-2 text-base leading-snug font-bold"
               }
             >
               {name}
@@ -786,7 +784,7 @@ export function CartItemCard({
               type="button"
               onClick={onRemove}
               className={
-                "size-8 rounded-lg flex items-center justify-center shrink-0 " +
+                "flex size-8 shrink-0 items-center justify-center rounded-lg " +
                 "text-muted-foreground hover:text-destructive " +
                 "hover:bg-destructive/10 transition-colors"
               }
@@ -798,22 +796,22 @@ export function CartItemCard({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={
-                "rounded-md bg-secondary/80 px-2 py-0.5 text-xs " +
-                "font-semibold text-secondary-foreground border border-border/50"
+                "bg-secondary/80 rounded-md px-2 py-0.5 text-xs " +
+                "text-secondary-foreground border-border/50 border font-semibold"
               }
             >
               {modifierName}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-muted-foreground text-xs">
               {unitPriceText} / phần
             </span>
           </div>
           {note && note.length > 0 && (
             <p
               className={
-                "text-xs text-amber-700 dark:text-amber-400 italic " +
-                "bg-amber-500/10 px-2.5 py-1 rounded-md border " +
-                "border-amber-500/20 mt-1 line-clamp-2"
+                "text-xs text-amber-700 italic dark:text-amber-400 " +
+                "rounded-md border bg-amber-500/10 px-2.5 py-1 " +
+                "mt-1 line-clamp-2 border-amber-500/20"
               }
             >
               Ghi chú: {note}
@@ -822,37 +820,37 @@ export function CartItemCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-border/40">
+      <div className="border-border/40 flex items-center justify-between border-t pt-2">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onDecrease}
             className={
-              "size-9 rounded-lg border border-border bg-background " +
-              "flex items-center justify-center font-bold hover:bg-muted " +
-              "active:scale-95 transition-all"
+              "border-border bg-background size-9 rounded-lg border " +
+              "hover:bg-muted flex items-center justify-center font-bold " +
+              "transition-all active:scale-95"
             }
             aria-label="Giảm"
           >
             <Minus className="size-4" />
           </button>
-          <span className="min-w-[36px] text-center font-bold text-base">
+          <span className="min-w-[36px] text-center text-base font-bold">
             {quantity}
           </span>
           <button
             type="button"
             onClick={onIncrease}
             className={
-              "size-9 rounded-lg border border-border bg-background " +
-              "flex items-center justify-center font-bold hover:bg-muted " +
-              "active:scale-95 transition-all"
+              "border-border bg-background size-9 rounded-lg border " +
+              "hover:bg-muted flex items-center justify-center font-bold " +
+              "transition-all active:scale-95"
             }
             aria-label="TÄƒng"
           >
             <Plus className="size-4" />
           </button>
         </div>
-        <span className="text-base sm:text-lg font-bold text-foreground">
+        <span className="text-foreground text-base font-bold sm:text-lg">
           {totalPriceText}
         </span>
       </div>

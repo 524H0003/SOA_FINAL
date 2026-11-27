@@ -1,16 +1,8 @@
-import {
-  AlertTriangle,
-  ArrowRight,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-
-
-
-
-
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
@@ -27,7 +19,7 @@ import {
   type CreatePurchaseOrderLineInput,
   computeAvailableStock,
   restaurantService,
-} from "@/src/services/MockRestaurantService";
+} from "@/src/services/RealRestaurantService";
 import {
   type BomItem,
   type Ingredient,
@@ -35,9 +27,7 @@ import {
   PERMISSIONS,
 } from "@/src/types/restaurant";
 
-import {
-  InventoryBomStocktakeSection,
-} from "@/components/inventory/InventoryBomStocktakeSection";
+import { InventoryBomStocktakeSection } from "@/components/inventory/InventoryBomStocktakeSection";
 import {
   InventoryCatalogDialogs,
   InventoryIngredientCreateView,
@@ -46,13 +36,9 @@ import {
   InventoryPoCreateView,
   InventoryPoDialogs,
 } from "@/components/inventory/InventoryPoDialogs";
-import {
-  InventoryProcurementSection,
-} from "@/components/inventory/InventoryProcurementSection";
+import { InventoryProcurementSection } from "@/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/components/inventory/InventoryStockSection";
-import {
-  InventoryWasteSection,
-} from "@/components/inventory/InventoryWasteSection";
+import { InventoryWasteSection } from "@/components/inventory/InventoryWasteSection";
 import {
   type PoDraftLine,
   getTodayYmd,
@@ -219,7 +205,7 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Validates and creates a new ingredient inside active branch warehouse. */
-  function handleCreateIngredient(): void {
+  async function handleCreateIngredient(): Promise<void> {
     const resolvedWh = branchWarehouses[0]?.id ?? "";
     const qtyNum = Number(newIngQty);
     const minNum = Number(newIngMin);
@@ -246,18 +232,10 @@ function InventoryPage(): React.JSX.Element {
     ) {
       nextErrors.set("shelfLife", "Vui lòng nhập số giờ hợp lệ (> 0).");
     }
-    if (
-      newIngQty.trim().length === 0 ||
-      Number.isNaN(qtyNum) ||
-      qtyNum < 0
-    ) {
+    if (newIngQty.trim().length === 0 || Number.isNaN(qtyNum) || qtyNum < 0) {
       nextErrors.set("qty", "Vui lòng nhập tồn đầu hợp lệ (>= 0).");
     }
-    if (
-      newIngMin.trim().length === 0 ||
-      Number.isNaN(minNum) ||
-      minNum < 0
-    ) {
+    if (newIngMin.trim().length === 0 || Number.isNaN(minNum) || minNum < 0) {
       nextErrors.set("min", "Vui lòng nhập ngưỡng cảnh báo (>= 0).");
     }
     if (
@@ -277,7 +255,7 @@ function InventoryPage(): React.JSX.Element {
       return;
     }
 
-    const res = restaurantService.addIngredient({
+    const res = await restaurantService.addIngredient({
       name: newIngName,
       category: newIngCategory,
       warehouseId: resolvedWh,
@@ -308,7 +286,7 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Validates and saves a new signed supplier into DB. */
-  function handleCreateSupplier(): void {
+  async function handleCreateSupplier(): Promise<void> {
     const nextErrors = new Map<string, string>();
     if (supName.trim().length === 0) {
       nextErrors.set("name", "Vui lòng nhập tên nhà cung cấp.");
@@ -327,7 +305,7 @@ function InventoryPage(): React.JSX.Element {
       return;
     }
 
-    const res = restaurantService.addSupplier({
+    const res = await restaurantService.addSupplier({
       name: supName,
       phone: supPhone,
       category: supCategory,
@@ -342,7 +320,10 @@ function InventoryPage(): React.JSX.Element {
     refreshState();
   }
 
-  /** Opens Purchase Order modal pre-selecting either one or multiple ingredients. */
+  /**
+   * Opens Purchase Order modal pre-selecting either one or multiple
+   * ingredients.
+   */
   function openCreatePoModal(preselectedIds: readonly string[] = []): void {
     if (branchIngredients.length === 0) {
       toast.error("Chi nhánh chưa có nguyên liệu để lập đơn đặt hàng.");
@@ -397,7 +378,9 @@ function InventoryPage(): React.JSX.Element {
   /** Updates field on a specific PO draft line cleanly without object mutation. */
   function updatePoDraftLine(
     rowKey: string,
-    patch: Partial<Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">>,
+    patch: Partial<
+      Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">
+    >,
   ): void {
     setPoDraftLines((prev) =>
       prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row)),
@@ -414,7 +397,7 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Submits a new PENDING purchase order without touching physical stock yet. */
-  function handleSubmitPurchaseOrder(): void {
+  async function handleSubmitPurchaseOrder(): Promise<void> {
     const nextErrors = new Map<string, string>();
     if (!poSupplierId) {
       nextErrors.set("supplierId", "Vui lòng chọn nhà cung cấp đã ký kết.");
@@ -472,7 +455,7 @@ function InventoryPage(): React.JSX.Element {
       return;
     }
 
-    const res = restaurantService.createPurchaseOrder({
+    const res = await restaurantService.createPurchaseOrder({
       branchId: state.activeBranchId,
       supplierId: poSupplierId,
       orderDate: poOrderDate,
@@ -516,7 +499,7 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Posts actual hand-counted goods receipt and adds stock into DB. */
-  function handleConfirmReceivePo(): void {
+  async function handleConfirmReceivePo(): Promise<void> {
     if (!receivePoTarget) {
       return;
     }
@@ -533,7 +516,7 @@ function InventoryPage(): React.JSX.Element {
       parsedMap.set(line.ingredientId, num);
     }
 
-    const res = restaurantService.receivePurchaseOrder(
+    const res = await restaurantService.receivePurchaseOrder(
       receivePoTarget.id,
       parsedMap,
       receiptExpiries,
@@ -548,8 +531,8 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Cancels a PENDING purchase order. */
-  function handleCancelPo(poId: string): void {
-    const res = restaurantService.cancelPurchaseOrder(poId);
+  async function handleCancelPo(poId: string): Promise<void> {
+    const res = await restaurantService.cancelPurchaseOrder(poId);
     if (!res.ok) {
       toast.error(res.message);
       return;
@@ -559,7 +542,7 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Adds or updates an ingredient entry inside dish BOM recipe. */
-  function handleSaveBomLine(): void {
+  async function handleSaveBomLine(): Promise<void> {
     if (!bomDish) {
       return;
     }
@@ -586,7 +569,7 @@ function InventoryPage(): React.JSX.Element {
         unit: ing.unit,
       },
     ];
-    restaurantService.updateMenuBom(bomDish.id, updatedBom);
+    await restaurantService.updateMenuBom(bomDish.id, updatedBom);
     setBomErrors(new Map<string, string>());
     setBomModalOpen(false);
     refreshState();
@@ -618,7 +601,7 @@ function InventoryPage(): React.JSX.Element {
   }
 
   /** Finalizes branch end-of-day stocktake, saving audit report to DB. */
-  function handleFinalizeStocktake(): void {
+  async function handleFinalizeStocktake(): Promise<void> {
     const parsedMap = new Map<string, number>();
     for (const [k, rawVal] of countedInputs.entries()) {
       const num = Number(rawVal);
@@ -626,7 +609,7 @@ function InventoryPage(): React.JSX.Element {
         parsedMap.set(k, num);
       }
     }
-    const res = restaurantService.finalizeEndOfDayStocktake(
+    const res = await restaurantService.finalizeEndOfDayStocktake(
       parsedMap,
       state.activeBranchId,
       currentUser.fullName,
@@ -714,116 +697,116 @@ function InventoryPage(): React.JSX.Element {
             onCreateIngredient={handleCreateIngredient}
           />
         ) : (
-        <Stack gap="lg">
-          {lowStockItems.length > 0 ? (
-            <Alert variant="destructive">
-              <AlertTriangle />
-              <AlertTitle>
-                Cảnh báo {lowStockItems.length} nguyên liệu sắp hết tại{" "}
-                {activeBranch?.name ?? "chi nhánh"}
-              </AlertTitle>
-              <AlertDescription>
-                <InlineRow justify="between">
-                  <span>
-                    {lowStockItems
-                      .map(
-                        (i) =>
-                          `${i.name} (còn ${computeAvailableStock(i)} ${i.unit})`,
-                      )
-                      .join(" · ")}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() =>
-                      openCreatePoModal(lowStockItems.map((i) => i.id))
+          <Stack gap="lg">
+            {lowStockItems.length > 0 ? (
+              <Alert variant="destructive">
+                <AlertTriangle />
+                <AlertTitle>
+                  Cảnh báo {lowStockItems.length} nguyên liệu sắp hết tại{" "}
+                  {activeBranch?.name ?? "chi nhánh"}
+                </AlertTitle>
+                <AlertDescription>
+                  <InlineRow justify="between">
+                    <span>
+                      {lowStockItems
+                        .map(
+                          (i) =>
+                            `${i.name} (còn ${computeAvailableStock(i)} ${i.unit})`,
+                        )
+                        .join(" · ")}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() =>
+                        openCreatePoModal(lowStockItems.map((i) => i.id))
+                      }
+                    >
+                      Lập phiếu đặt hàng ngay
+                      <ArrowRight />
+                    </Button>
+                  </InlineRow>
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            <LargeTabsBox>
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <ScrollRow>
+                  <TabsList>
+                    <TabsTrigger value="stock">
+                      Tồn kho
+                      {lowStockItems.length > 0
+                        ? ` (${lowStockItems.length})`
+                        : ""}
+                    </TabsTrigger>
+                    <TabsTrigger value="procurement">
+                      Nhập hàng NCC
+                      {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
+                    </TabsTrigger>
+                    <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
+                    <TabsTrigger value="stocktake">
+                      Kiểm kê cuối ngày
+                    </TabsTrigger>
+                  </TabsList>
+                </ScrollRow>
+
+                <InventoryStockSection
+                  query={query}
+                  onQueryChange={setQuery}
+                  stockGroups={stockGroups}
+                  collapsedStockGroups={collapsedStockGroups}
+                  onToggleGroup={(name) =>
+                    toggleGroupVisibility(setCollapsedStockGroups, name)
+                  }
+                  pendingQtyByIngredient={pendingQtyByIngredient}
+                  onOpenCreateIngredientModal={openCreateIngredientModal}
+                  onOpenCreatePoModal={openCreatePoModal}
+                />
+                <InventoryProcurementSection
+                  branchPurchaseOrders={branchPurchaseOrders}
+                  suppliers={state.suppliers}
+                  onOpenCreateSupplierModal={openCreateSupplierModal}
+                  onOpenCreatePoModal={() => openCreatePoModal()}
+                  onOpenReceivePoModal={openReceivePoModal}
+                  onCancelPo={handleCancelPo}
+                />
+                <InventoryWasteSection
+                  branchIngredients={branchIngredients}
+                  wasteRecords={branchWasteRecords}
+                  onRecordWaste={async (payload) => {
+                    const res = await restaurantService.recordWasteDisposal({
+                      branchId: state.activeBranchId,
+                      ingredientId: payload.ingredientId,
+                      quantity: payload.quantity,
+                      reasonCategory: payload.reasonCategory,
+                      reasonDetail: payload.reasonDetail,
+                      staffName: currentUser?.fullName ?? "Quản lý Kho",
+                    });
+                    if (!res.ok) {
+                      toast.error(res.message);
+                      return false;
                     }
-                  >
-                    Lập phiếu đặt hàng ngay
-                    <ArrowRight />
-                  </Button>
-                </InlineRow>
-              </AlertDescription>
-            </Alert>
-          ) : null}
-
-          <LargeTabsBox>
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <ScrollRow>
-                <TabsList>
-                  <TabsTrigger value="stock">
-                    Tồn kho
-                    {lowStockItems.length > 0
-                      ? ` (${lowStockItems.length})`
-                      : ""}
-                  </TabsTrigger>
-                  <TabsTrigger value="procurement">
-                    Nhập hàng NCC
-                    {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
-                  </TabsTrigger>
-                  <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
-                  <TabsTrigger value="stocktake">
-                    Kiểm kê cuối ngày
-                  </TabsTrigger>
-                </TabsList>
-              </ScrollRow>
-
-          <InventoryStockSection
-            query={query}
-            onQueryChange={setQuery}
-            stockGroups={stockGroups}
-            collapsedStockGroups={collapsedStockGroups}
-            onToggleGroup={(name) =>
-              toggleGroupVisibility(setCollapsedStockGroups, name)
-            }
-            pendingQtyByIngredient={pendingQtyByIngredient}
-            onOpenCreateIngredientModal={openCreateIngredientModal}
-            onOpenCreatePoModal={openCreatePoModal}
-          />
-          <InventoryProcurementSection
-            branchPurchaseOrders={branchPurchaseOrders}
-            suppliers={state.suppliers}
-            onOpenCreateSupplierModal={openCreateSupplierModal}
-            onOpenCreatePoModal={() => openCreatePoModal()}
-            onOpenReceivePoModal={openReceivePoModal}
-            onCancelPo={handleCancelPo}
-          />
-          <InventoryWasteSection
-            branchIngredients={branchIngredients}
-            wasteRecords={branchWasteRecords}
-            onRecordWaste={(payload) => {
-              const res = restaurantService.recordWasteDisposal({
-                branchId: state.activeBranchId,
-                ingredientId: payload.ingredientId,
-                quantity: payload.quantity,
-                reasonCategory: payload.reasonCategory,
-                reasonDetail: payload.reasonDetail,
-                staffName: currentUser?.fullName ?? "Quản lý Kho",
-              });
-              if (!res.ok) {
-                toast.error(res.message);
-                return false;
-              }
-              toast.success(res.message);
-              refreshState();
-              return true;
-            }}
-          />
-          <InventoryBomStocktakeSection
-            stocktakeGroups={stocktakeGroups}
-            collapsedGroups={collapsedGroups}
-            onToggleGroup={(name) =>
-              toggleGroupVisibility(setCollapsedGroups, name)
-            }
-            countedInputs={countedInputs}
-            onUpdateCountInput={updateCountInput}
-            branchStocktakeHistoryCount={branchStocktakeHistory.length}
-            onOpenHistoryModal={() => setHistoryModalOpen(true)}
-            onFinalizeStocktake={handleFinalizeStocktake}
-          />
-        </Tabs>
-        </LargeTabsBox>
-        </Stack>
+                    toast.success(res.message);
+                    refreshState();
+                    return true;
+                  }}
+                />
+                <InventoryBomStocktakeSection
+                  stocktakeGroups={stocktakeGroups}
+                  collapsedGroups={collapsedGroups}
+                  onToggleGroup={(name) =>
+                    toggleGroupVisibility(setCollapsedGroups, name)
+                  }
+                  countedInputs={countedInputs}
+                  onUpdateCountInput={updateCountInput}
+                  branchStocktakeHistoryCount={branchStocktakeHistory.length}
+                  onOpenHistoryModal={() => setHistoryModalOpen(true)}
+                  onFinalizeStocktake={handleFinalizeStocktake}
+                />
+              </Tabs>
+            </LargeTabsBox>
+          </Stack>
         )}
       </PageContainer>
 

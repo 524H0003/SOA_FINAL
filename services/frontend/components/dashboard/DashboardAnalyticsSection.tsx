@@ -108,8 +108,8 @@ function buildRevenueSeries(
 }
 
 /**
- * Manager analytics section featuring an interactive Day/Week/Month revenue
- * bar chart and live customer rating/feedback stream.
+ * Manager analytics section featuring an interactive Day/Week/Month revenue bar
+ * chart and live customer rating/feedback stream.
  */
 export function DashboardAnalyticsSection({
   shiftRevenue,
@@ -131,7 +131,7 @@ export function DashboardAnalyticsSection({
   ];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
         <CardHeader>
           <div
@@ -148,7 +148,8 @@ export function DashboardAnalyticsSection({
                 </InlineRow>
               </CardTitle>
               <CardDescription>
-                Tổng kỳ đang xem: <strong>{formatVnd(totalPeriodRevenue)}</strong>
+                Tổng kỳ đang xem:{" "}
+                <strong>{formatVnd(totalPeriodRevenue)}</strong>
               </CardDescription>
             </Stack>
             <InlineRow>
@@ -166,33 +167,36 @@ export function DashboardAnalyticsSection({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="h-60 flex items-end gap-3 pt-6">
+          <div className="flex h-60 items-end gap-3 pt-6">
             {series.map((pt) => {
-              const pct = Math.max(8, Math.round((pt.amount / maxAmount) * 100));
+              const pct = Math.max(
+                8,
+                Math.round((pt.amount / maxAmount) * 100),
+              );
               return (
                 <div
                   key={pt.label}
-                  className="flex-1 flex flex-col items-center justify-end gap-2 h-full"
+                  className="flex h-full flex-1 flex-col items-center justify-end gap-2"
                 >
                   <span
                     className={
-                      "text-[11px] font-semibold text-muted-foreground " +
+                      "text-muted-foreground text-[11px] font-semibold " +
                       "tabular-nums"
                     }
                   >
                     {Math.round(pt.amount / 1000).toLocaleString("vi-VN")}k
                   </span>
-                  <div className="w-full flex-1 flex items-end">
+                  <div className="flex w-full flex-1 items-end">
                     <div
                       style={{ height: `${pct}%` }}
                       className={
-                        "w-full rounded-t-xl bg-primary/85 " +
+                        "bg-primary/85 w-full rounded-t-xl " +
                         "hover:bg-primary transition-all"
                       }
                       title={`${pt.label}: ${formatVnd(pt.amount)}`}
                     />
                   </div>
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-foreground text-xs font-bold">
                     {pt.label}
                   </span>
                 </div>
@@ -234,7 +238,7 @@ export function DashboardAnalyticsSection({
                     </InlineRow>
                     <MutedText>{fb.timeLabel}</MutedText>
                   </InlineRow>
-                  <span className="text-xs text-foreground/90 leading-relaxed">
+                  <span className="text-foreground/90 text-xs leading-relaxed">
                     {fb.comment}
                   </span>
                 </Stack>

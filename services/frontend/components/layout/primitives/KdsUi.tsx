@@ -1,21 +1,9 @@
-﻿import {
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-} from "lucide-react";
+﻿import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 
-
-
-
-import type {
-  KitchenStation,
-  OrderStatus,
-} from "@/src/types/restaurant";
+import type { KitchenStation, OrderStatus } from "@/src/types/restaurant";
 
 /** Station filter counter item rendered inside KdsToolbar. */
 export interface KdsStationCount {
@@ -28,8 +16,9 @@ export interface KdsStationCount {
 }
 
 /**
- * Clean 2-mode toolbar for real-world KDS screens separating active kitchen prep
- * tickets from ready-to-serve food runner tickets alongside station counters.
+ * Clean 2-mode toolbar for real-world KDS screens separating active kitchen
+ * prep tickets from ready-to-serve food runner tickets alongside station
+ * counters.
  */
 export function KdsToolbar({
   viewMode,
@@ -58,17 +47,17 @@ export function KdsToolbar({
   return (
     <div
       className={
-        "flex flex-col lg:flex-row lg:items-center justify-between gap-3 " +
-        "rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-xs"
+        "flex flex-col justify-between gap-3 lg:flex-row lg:items-center " +
+        "border-border/80 bg-card rounded-2xl border px-4 py-3 shadow-xs"
       }
     >
-      <div className="flex items-center gap-2 rounded-xl bg-muted/60 p-1 w-fit">
+      <div className="bg-muted/60 flex w-fit items-center gap-2 rounded-xl p-1">
         <button
           type="button"
           onClick={() => onViewModeChange("ACTIVE")}
           className={
-            "h-9 px-4 rounded-lg text-xs sm:text-sm font-bold " +
-            "transition-all cursor-pointer " +
+            "h-9 rounded-lg px-4 text-xs font-bold sm:text-sm " +
+            "cursor-pointer transition-all " +
             (viewMode === "ACTIVE"
               ? "bg-primary text-primary-foreground shadow-xs"
               : "text-muted-foreground hover:text-foreground")
@@ -80,8 +69,8 @@ export function KdsToolbar({
           type="button"
           onClick={() => onViewModeChange("SERVED")}
           className={
-            "h-9 px-4 rounded-lg text-xs sm:text-sm font-bold " +
-            "transition-all cursor-pointer " +
+            "h-9 rounded-lg px-4 text-xs font-bold sm:text-sm " +
+            "cursor-pointer transition-all " +
             (viewMode === "SERVED"
               ? "bg-primary text-primary-foreground shadow-xs"
               : "text-muted-foreground hover:text-foreground")
@@ -100,8 +89,8 @@ export function KdsToolbar({
               type="button"
               onClick={() => onStationChange(st.id)}
               className={
-                "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold " +
-                "transition-all cursor-pointer " +
+                "h-9 rounded-xl px-3.5 text-xs font-semibold sm:text-sm " +
+                "cursor-pointer transition-all " +
                 (isActive
                   ? "bg-foreground text-background shadow-xs"
                   : "bg-muted/70 text-foreground hover:bg-muted")
@@ -117,7 +106,10 @@ export function KdsToolbar({
   );
 }
 
-/** Prepared dish item displayed inside KdsTicketCard without billing/BOM clutter. */
+/**
+ * Prepared dish item displayed inside KdsTicketCard without billing/BOM
+ * clutter.
+ */
 export interface KdsTicketLineItem {
   /** Original zero-based index inside OrderRecord.lines. */
   readonly lineIndex: number;
@@ -220,12 +212,12 @@ export function KdsTicketCard({
   return (
     <Card
       className={
-        "overflow-hidden border border-border/80 shadow-xs " +
-        "flex flex-col py-0 gap-0 self-start"
+        "border-border/80 overflow-hidden border shadow-xs " +
+        "flex flex-col gap-0 self-start py-0"
       }
     >
       <div className={headerCls}>
-        <div className="flex flex-col gap-0.5 min-w-0">
+        <div className="flex min-w-0 flex-col gap-0.5">
           <div className="flex items-center gap-2">
             <strong className={titleCls}>Bàn {tableNumber}</strong>
             <span className={timeCls}>{createdTimeLabel}</span>
@@ -239,7 +231,7 @@ export function KdsTicketCard({
         </span>
       </div>
 
-      <div className="p-4 flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5 p-4">
         {lines.map((line) => {
           const cleanNote = line.note.trim();
           const canTap = onToggleLineReady !== undefined && status !== "SERVED";
@@ -253,13 +245,13 @@ export function KdsTicketCard({
 
           const inner = (
             <>
-              <div className="flex items-start justify-between gap-2 w-full">
-                <strong className="text-sm sm:text-base font-bold text-foreground">
+              <div className="flex w-full items-start justify-between gap-2">
+                <strong className="text-foreground text-sm font-bold sm:text-base">
                   {line.quantity}× {line.name}
                 </strong>
                 <span
                   className={
-                    "rounded-md border border-border/70 bg-background " +
+                    "border-border/70 bg-background rounded-md border " +
                     "px-2 py-0.5 text-[11px] font-semibold " +
                     "text-muted-foreground shrink-0"
                   }
@@ -267,13 +259,13 @@ export function KdsTicketCard({
                   {line.stationLabel}
                 </span>
               </div>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-muted-foreground text-xs">
                 {line.modifierName}
               </span>
               {cleanNote.length > 0 ? (
                 <div
                   className={
-                    "mt-0.5 rounded-lg bg-amber-500/12 border " +
+                    "mt-0.5 rounded-lg border bg-amber-500/12 " +
                     "border-amber-500/30 px-2.5 py-1.5 text-xs " +
                     "font-semibold text-amber-900 dark:text-amber-200"
                   }
@@ -306,10 +298,10 @@ export function KdsTicketCard({
       </div>
 
       {onAdvance && actionLabel ? (
-        <div className="px-4 pb-4 pt-1">
+        <div className="px-4 pt-1 pb-4">
           <Button
             size="lg"
-            className="w-full h-11 font-bold"
+            className="h-11 w-full font-bold"
             onClick={onAdvance}
           >
             {status === "SERVED" ? (

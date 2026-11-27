@@ -54,7 +54,7 @@ import {
 } from "@/components/ui/empty";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import type { MenuItem } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
@@ -128,34 +128,39 @@ function MenuPage(): React.JSX.Element {
       setTamperBlocked(false);
       return;
     }
-    const resolved = restaurantService.resolveSessionByQrToken(qrTokenParam);
-    if (!resolved) {
-      setTamperBlocked(true);
-      return;
-    }
-    const currentSeated = state.tables.find(
-      (t) =>
-        t.id === selectedTableId &&
-        t.status === "OCCUPIED" &&
-        t.activeSessionId !== null,
-    );
-    if (currentSeated && currentSeated.id !== resolved.table.id) {
-      toast.error(
-        `Bạn đang có phiên dùng bữa tại Bàn ${currentSeated.tableNumber}. ` +
-          "Không thể chuyển bàn khi chưa thanh toán!",
+    async function fetchResolved() {
+      const resolved = await restaurantService.resolveSessionByQrToken(
+        qrTokenParam!,
       );
-      setTamperBlocked(true);
-      return;
-    }
+      if (!resolved) {
+        setTamperBlocked(true);
+        return;
+      }
+      const currentSeated = state.tables.find(
+        (t) =>
+          t.id === selectedTableId &&
+          t.status === "OCCUPIED" &&
+          t.activeSessionId !== null,
+      );
+      if (currentSeated && currentSeated.id !== resolved.table.id) {
+        toast.error(
+          `Bạn đang có phiên dùng bữa tại Bàn ${currentSeated.tableNumber}. ` +
+            "Không thể chuyển bàn khi chưa thanh toán!",
+        );
+        setTamperBlocked(true);
+        return;
+      }
 
-    setTamperBlocked(false);
-    if (state.activeBranchId !== resolved.table.branchId) {
-      selectBranch(resolved.table.branchId);
+      setTamperBlocked(false);
+      if (state.activeBranchId !== resolved.table.branchId) {
+        selectBranch(resolved.table.branchId);
+      }
+      if (activeQrToken !== qrTokenParam && qrTokenParam !== null) {
+        setActiveQrToken(qrTokenParam);
+      }
+      window.history.replaceState(null, "", "/menu");
     }
-    if (activeQrToken !== qrTokenParam) {
-      setActiveQrToken(qrTokenParam);
-    }
-    window.history.replaceState(null, "", "/menu");
+    fetchResolved();
   }, [
     qrTokenParam,
     legacyBranch,
@@ -169,11 +174,32 @@ function MenuPage(): React.JSX.Element {
   ]);
 
   const effectiveToken = qrTokenParam ?? activeQrToken;
-  const resolvedSession = useMemo(() => {
-    if (effectiveToken.trim().length === 0) {
-      return null;
+  const [resolvedSession, setResolvedSession] =
+    useState<
+      typeof restaurantService.resolveSessionByQrToken extends (
+        ...args: any[]
+      ) => Promise<infer R>
+        ? R
+        : never | null
+    >(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchSession() {
+      if (effectiveToken.trim().length === 0) {
+        setResolvedSession(null);
+        return;
+      }
+      const result =
+        await restaurantService.resolveSessionByQrToken(effectiveToken);
+      if (!cancelled) {
+        setResolvedSession(result);
+      }
     }
-    return restaurantService.resolveSessionByQrToken(effectiveToken);
+    fetchSession();
+    return () => {
+      cancelled = true;
+    };
   }, [effectiveToken]);
 
   const activeTable = resolvedSession?.table;
@@ -252,12 +278,12 @@ function MenuPage(): React.JSX.Element {
   }
 
   /** Submits order round directly to kitchen and clears cart on success. */
-  function handleSubmitOrder(): void {
+  async function handleSubmitOrder(): Promise<void> {
     if (!activeTable) {
       toast.error("Không xác định được bàn để đặt món.");
       return;
     }
-    const result = restaurantService.placeOrder({
+    const result = await restaurantService.placeOrder({
       tableId: activeTable.id,
       items: cart,
       voucherCode: null,
@@ -520,8 +546,8 @@ function MenuPage(): React.JSX.Element {
             open={serviceCallOpen}
             onOpenChange={setServiceCallOpen}
             tableNumber={activeTable.tableNumber}
-            onSubmit={(req) => {
-              const res = restaurantService.createServiceCall(
+            onSubmit={async (req) => {
+              const res = await restaurantService.createServiceCall(
                 activeTable.branchId,
                 activeTable.tableNumber,
                 req,

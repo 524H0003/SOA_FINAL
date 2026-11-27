@@ -36,8 +36,8 @@ export interface CustomerLayoutProps {
 }
 
 /**
- * Modern responsive customer dining header & shell inspired by leading
- * QR Order & Pay applications.
+ * Modern responsive customer dining header & shell inspired by leading QR Order
+ * & Pay applications.
  */
 export function CustomerLayout({
   children,
@@ -77,12 +77,11 @@ export function CustomerLayout({
 
   if (mode === "table-focus") {
     return (
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="bg-background text-foreground min-h-screen">
         <header className={headerCls}>
           <div
             className={
-              `${widthCls} flex items-center justify-between ` +
-              "h-16 sm:h-18"
+              `${widthCls} flex items-center justify-between ` + "h-16 sm:h-18"
             }
           >
             <div className="flex items-center gap-3">
@@ -90,9 +89,9 @@ export function CustomerLayout({
                 type="button"
                 onClick={onBack ?? (() => navigate("/menu"))}
                 className={
-                  "size-9 rounded-xl border border-border/80 bg-background " +
-                  "flex items-center justify-center text-foreground " +
-                  "hover:bg-muted active:scale-95 transition-all shadow-xs"
+                  "border-border/80 bg-background size-9 rounded-xl border " +
+                  "text-foreground flex items-center justify-center " +
+                  "hover:bg-muted shadow-xs transition-all active:scale-95"
                 }
                 aria-label="Quay lại thực đơn"
               >
@@ -100,13 +99,13 @@ export function CustomerLayout({
               </button>
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold tracking-tight">
+                  <h2 className="text-base font-bold tracking-tight sm:text-lg">
                     {focusTitle ?? "Đơn hàng của bàn"}
                   </h2>
                   {tableBadgeText ? (
                     <span
                       className={
-                        "px-2 py-0.5 rounded-md bg-secondary " +
+                        "bg-secondary rounded-md px-2 py-0.5 " +
                         "text-secondary-foreground text-xs font-semibold"
                       }
                     >
@@ -130,16 +129,16 @@ export function CustomerLayout({
   const actionsCls = "flex items-center gap-2 sm:gap-3";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="bg-background text-foreground min-h-screen">
       <header className={headerCls}>
         <div
           className={
             `${widthCls} flex items-center justify-between ` +
-            "h-16 sm:h-18 gap-2 sm:gap-4"
+            "h-16 gap-2 sm:h-18 sm:gap-4"
           }
         >
           {/* Left: Brand Identity & Table Context */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={
@@ -157,26 +156,26 @@ export function CustomerLayout({
             >
               <div
                 className={
-                  "flex size-9 sm:size-10 items-center justify-center " +
+                  "flex size-9 items-center justify-center sm:size-10 " +
                   "rounded-xl bg-orange-500/15 text-orange-600 shadow-xs " +
-                  "group-hover:scale-105 transition-transform shrink-0"
+                  "shrink-0 transition-transform group-hover:scale-105"
                 }
               >
                 <Flame className="size-5 sm:size-6" />
               </div>
-              <div className="flex flex-col min-w-0">
+              <div className="flex min-w-0 flex-col">
                 <span
                   className={
-                    "text-base sm:text-lg font-black tracking-tight " +
-                    "leading-none text-foreground truncate"
+                    "text-base font-black tracking-tight sm:text-lg " +
+                    "text-foreground truncate leading-none"
                   }
                 >
                   Lẩu À la carte
                 </span>
                 <span
                   className={
-                    "text-[11px] text-muted-foreground font-medium " +
-                    "hidden lg:inline leading-tight mt-0.5"
+                    "text-muted-foreground text-[11px] font-medium " +
+                    "mt-0.5 hidden leading-tight lg:inline"
                   }
                 >
                   Hệ thống Đặt món & Vận hành
@@ -188,8 +187,8 @@ export function CustomerLayout({
               <Badge
                 variant="secondary"
                 className={
-                  "hidden sm:inline-flex px-2.5 py-1 text-xs font-semibold " +
-                  "border border-border/70 shrink-0"
+                  "hidden px-2.5 py-1 text-xs font-semibold sm:inline-flex " +
+                  "border-border/70 shrink-0 border"
                 }
               >
                 {tableBadgeText}
@@ -205,8 +204,8 @@ export function CustomerLayout({
                 : "Điều hướng trang chủ và thực đơn"
             }
             className={
-              "flex items-center p-1 bg-muted/60 rounded-xl " +
-              "border border-border/60 shadow-xs shrink-0"
+              "bg-muted/60 flex items-center rounded-xl p-1 " +
+              "border-border/60 shrink-0 border shadow-xs"
             }
           >
             {seated ? (
@@ -215,7 +214,7 @@ export function CustomerLayout({
                   type="button"
                   onClick={() => navigate("/menu")}
                   className={
-                    "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm " +
+                    "rounded-lg px-3 py-1.5 text-xs sm:px-4 sm:text-sm " +
                     "font-bold transition-all " +
                     (isMenu
                       ? "bg-primary text-primary-foreground shadow-xs"
@@ -229,8 +228,8 @@ export function CustomerLayout({
                   type="button"
                   onClick={() => navigate("/orders")}
                   className={
-                    "flex items-center gap-1.5 px-3 sm:px-4 py-1.5 " +
-                    "rounded-lg text-xs sm:text-sm font-bold transition-all " +
+                    "flex items-center gap-1.5 px-3 py-1.5 sm:px-4 " +
+                    "rounded-lg text-xs font-bold transition-all sm:text-sm " +
                     (isOrders
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground " +
@@ -247,7 +246,7 @@ export function CustomerLayout({
                   type="button"
                   onClick={() => navigate("/")}
                   className={
-                    "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm " +
+                    "rounded-lg px-3 py-1.5 text-xs sm:px-4 sm:text-sm " +
                     "font-bold transition-all " +
                     (isHome
                       ? "bg-primary text-primary-foreground shadow-xs"
@@ -261,7 +260,7 @@ export function CustomerLayout({
                   type="button"
                   onClick={() => navigate("/menu")}
                   className={
-                    "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm " +
+                    "rounded-lg px-3 py-1.5 text-xs sm:px-4 sm:text-sm " +
                     "font-bold transition-all " +
                     (isMenu
                       ? "bg-primary text-primary-foreground shadow-xs"
@@ -282,10 +281,10 @@ export function CustomerLayout({
                 type="button"
                 onClick={onCallService}
                 className={
-                  "flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 " +
-                  "rounded-xl text-xs sm:text-sm font-bold border " +
+                  "flex h-9 items-center gap-1.5 px-2.5 sm:h-10 sm:px-3 " +
+                  "rounded-xl border text-xs font-bold sm:text-sm " +
                   "border-border/80 bg-background hover:bg-muted text-foreground " +
-                  "transition-all shrink-0 active:scale-95 shadow-xs"
+                  "shrink-0 shadow-xs transition-all active:scale-95"
                 }
                 title="Gọi nhân viên phục vụ tại bàn"
                 aria-label="Gọi phục vụ"
@@ -300,20 +299,20 @@ export function CustomerLayout({
                 type="button"
                 onClick={onOpenCart}
                 className={
-                  "flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 " +
-                  "sm:px-4 rounded-xl text-xs sm:text-sm font-bold " +
-                  "transition-all shrink-0 " +
+                  "flex h-9 items-center gap-1.5 px-3 sm:h-10 sm:gap-2 " +
+                  "rounded-xl text-xs font-bold sm:px-4 sm:text-sm " +
+                  "shrink-0 transition-all " +
                   (cartQty > 0
-                    ? "bg-orange-500 hover:bg-orange-600 text-white " +
+                    ? "bg-orange-500 text-white hover:bg-orange-600 " +
                       "shadow-xs active:scale-95"
-                    : "border border-border/80 bg-background hover:bg-muted " +
+                    : "border-border/80 bg-background hover:bg-muted border " +
                       "text-foreground")
                 }
               >
                 <ShoppingBag className="size-4" />
                 <span>Giỏ{cartQty > 0 ? ` (${cartQty})` : ""}</span>
                 {cartQty > 0 ? (
-                  <span className="font-extrabold ml-0.5 hidden md:inline">
+                  <span className="ml-0.5 hidden font-extrabold md:inline">
                     {formatVnd(cartTotal)}
                   </span>
                 ) : null}

@@ -18,6 +18,50 @@ vi.mock("swagger-ui-react", () => ({
   ),
 }));
 
+vi.mock("@/src/services/RealRestaurantService", () => {
+  return {
+    restaurantService: {
+      getState: vi.fn().mockReturnValue({
+        branches: [],
+        tables: [],
+        menuItems: [],
+        ingredients: [],
+        warehouses: [],
+        suppliers: [],
+        purchaseOrders: [],
+        orders: [],
+        sessions: [],
+        vouchers: [],
+        prepTemplates: [],
+        shelfLifeLabels: [],
+        labelTemplateConfig: undefined,
+        stocktakeHistory: [],
+        wasteRecords: [],
+        users: [
+          {
+            id: "USR-ADMIN",
+            email: "admin@test.com",
+            phone: "0900000000",
+            fullName: "Admin User",
+            role: "ADMIN" as const,
+            bitmask: 255,
+            status: "ACTIVE" as const,
+          },
+        ],
+        serviceCalls: [],
+        reviews: [],
+        activities: [],
+        orderSequence: 0,
+        activeBranchId: "",
+      }),
+      resetDemoData: vi.fn(),
+      setActiveBranch: vi.fn(),
+      // Other methods will be mocked as needed
+    },
+    RealRestaurantService: vi.fn(),
+  };
+});
+
 describe("pages", () => {
   it("renders the home page", () => {
     render(<HomePage />);

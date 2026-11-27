@@ -12,14 +12,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-
-
-
-
-
-import type {
-  PurchaseOrderStatus,
-} from "@/src/types/restaurant";
+import type { PurchaseOrderStatus } from "@/src/types/restaurant";
 
 /** Quick demo credential chip button. */
 export function AuthDemoChip({
@@ -42,7 +35,7 @@ export function AuthDemoChip({
   return (
     <button type="button" onClick={onClick} className={chipCls}>
       <span>{label}</span>
-      <span className="text-[10px] text-muted-foreground">({roleName})</span>
+      <span className="text-muted-foreground text-[10px]">({roleName})</span>
     </button>
   );
 }
@@ -60,7 +53,7 @@ export function AuthScreenShell({
     "px-4 py-10 sm:px-6 relative";
   return (
     <div className={outerCls}>
-      <div className="w-full max-w-lg flex flex-col items-center gap-6">
+      <div className="flex w-full max-w-lg flex-col items-center gap-6">
         {children}
       </div>
     </div>
@@ -79,10 +72,10 @@ export function AuthBrandHeader(): React.JSX.Element {
         <Flame className="size-8" />
       </div>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
           Lẩu À la carte
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+        <p className="text-muted-foreground text-xs font-medium sm:text-sm">
           Hệ thống Quản lý Vận hành Chuỗi Nhà hàng Tập trung
         </p>
       </div>
@@ -130,14 +123,14 @@ export function StaffPersonaBanner({
               <span className="size-1.5 rounded-full bg-emerald-500" />
               Đang hoạt động: {roleLabel}
             </span>
-            <code className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+            <code className="text-muted-foreground bg-muted rounded px-2 py-0.5 text-xs">
               {bitmaskText}
             </code>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
             Cổng Điều hành Vận hành — {name}
           </h2>
-          <p className="text-sm text-muted-foreground max-w-xl">
+          <p className="text-muted-foreground max-w-xl text-sm">
             {description}
           </p>
         </div>
@@ -156,7 +149,10 @@ export function StaffPersonaBanner({
 export function PoLineRowGrid({
   children,
 }: {
-  /** Ingredient select, ordered quantity input, unit cost input, and delete button. */
+  /**
+   * Ingredient select, ordered quantity input, unit cost input, and delete
+   * button.
+   */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   const cls =
@@ -190,8 +186,8 @@ export function BomDishList({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="rounded-3xl border bg-card p-3.5 shadow-xs">
-      <p className="px-2 pb-2.5 text-sm font-bold text-foreground">{title}</p>
+    <div className="bg-card rounded-3xl border p-3.5 shadow-xs">
+      <p className="text-foreground px-2 pb-2.5 text-sm font-bold">{title}</p>
       <div className="flex max-h-[540px] flex-col gap-1 overflow-y-auto pr-0.5">
         {children}
       </div>
@@ -249,7 +245,7 @@ export function StockVarianceBadge({
 }): React.JSX.Element {
   if (!hasInput) {
     return (
-      <span className="text-sm font-medium text-muted-foreground">Khớp</span>
+      <span className="text-muted-foreground text-sm font-medium">Khớp</span>
     );
   }
   if (Math.abs(diff) < 0.001) {
@@ -257,7 +253,7 @@ export function StockVarianceBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300"
+          "text-xs font-bold text-emerald-700 sm:text-sm dark:text-emerald-300"
         }
       >
         Khớp 100%
@@ -269,7 +265,7 @@ export function StockVarianceBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold tabular-nums text-emerald-700 " +
+          "text-xs font-bold text-emerald-700 tabular-nums sm:text-sm " +
           "dark:text-emerald-300"
         }
       >
@@ -281,7 +277,7 @@ export function StockVarianceBadge({
     <span
       className={
         "inline-flex items-center rounded-full bg-rose-500/15 px-3 py-1 " +
-        "text-xs sm:text-sm font-bold tabular-nums text-rose-700 " +
+        "text-xs font-bold text-rose-700 tabular-nums sm:text-sm " +
         "dark:text-rose-300"
       }
     >
@@ -302,7 +298,7 @@ export function PoStatusBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-amber-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300"
+          "text-xs font-bold text-amber-800 sm:text-sm dark:text-amber-300"
         }
       >
         Chờ giao hàng
@@ -314,7 +310,7 @@ export function PoStatusBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300"
+          "text-xs font-bold text-emerald-700 sm:text-sm dark:text-emerald-300"
         }
       >
         Đã nhập kho
@@ -324,8 +320,8 @@ export function PoStatusBadge({
   return (
     <span
       className={
-        "inline-flex items-center rounded-full bg-muted px-3 py-1 " +
-        "text-xs sm:text-sm font-semibold text-muted-foreground"
+        "bg-muted inline-flex items-center rounded-full px-3 py-1 " +
+        "text-muted-foreground text-xs font-semibold sm:text-sm"
       }
     >
       Đã hủy
@@ -341,7 +337,7 @@ export function RefCodeText({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <span className="font-mono text-sm font-bold text-foreground">
+    <span className="text-foreground font-mono text-sm font-bold">
       {children}
     </span>
   );
@@ -373,7 +369,7 @@ export function DishThumbnailCell({
           <UtensilsCrossed className="size-5" />
         </div>
       )}
-      <strong className="text-base font-bold text-foreground">{name}</strong>
+      <strong className="text-foreground text-base font-bold">{name}</strong>
     </div>
   );
 }
@@ -423,7 +419,7 @@ export function DishImagePickerBox({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground">
+          <div className="text-muted-foreground flex flex-col items-center gap-2">
             <Image className="size-8 opacity-60" />
             <span className="text-xs font-medium">Chưa có ảnh món</span>
           </div>
@@ -448,11 +444,7 @@ export function DishImagePickerBox({
             Tải ảnh từ máy
           </Button>
           {imageUrl.trim().length > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onChange("")}
-            >
+            <Button type="button" variant="ghost" onClick={() => onChange("")}>
               <X />
               Xóa ảnh
             </Button>
@@ -496,9 +488,9 @@ export function StocktakeGroupRow({
         <button type="button" onClick={onToggle} className={btnCls}>
           <span className={titleCls}>
             {collapsed ? (
-              <ChevronRight className="size-4 text-muted-foreground" />
+              <ChevronRight className="text-muted-foreground size-4" />
             ) : (
-              <ChevronDown className="size-4 text-muted-foreground" />
+              <ChevronDown className="text-muted-foreground size-4" />
             )}
             <span>{title}</span>
           </span>

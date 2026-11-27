@@ -1,24 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockRestaurantService } from "@/src/services/MockRestaurantService";
+import { beforeEach, describe, expect, it } from "vitest";
 import { UserService } from "@/src/services/real-service/UserService";
-
-/** Minimal failure payload used as the mocked return value. */
-const mockSuccess = { ok: true, message: "mock called" };
 
 describe("UserService", () => {
   let userService: UserService;
-  let mockService: MockRestaurantService;
 
   beforeEach(() => {
-    mockService = new MockRestaurantService();
-    userService = new UserService(() => false, () => mockService);
+    userService = new UserService();
   });
 
-  it("returns failure instead of calling mock for user creation", async () => {
-    const spy = vi
-      .spyOn(mockService, "createUserAccount")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for user creation (not implemented)", async () => {
     const result = await userService.createUserAccount({
       fullName: "New User",
       email: "new@example.com",
@@ -27,7 +17,6 @@ describe("UserService", () => {
       bitmask: 1,
     });
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });

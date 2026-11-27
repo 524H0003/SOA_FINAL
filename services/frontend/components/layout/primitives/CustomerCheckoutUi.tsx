@@ -1,22 +1,13 @@
-﻿import {
-  CheckCircle2,
-  QrCode,
-  Star,
-  UtensilsCrossed,
-} from "lucide-react";
+﻿import { CheckCircle2, QrCode, Star, UtensilsCrossed } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-
-
-
-
-
 import { Textarea } from "@/components/ui/textarea";
 
-
-
-/** Unified single-frame card with floating vertical divider for checkout & rating. */
+/**
+ * Unified single-frame card with floating vertical divider for checkout &
+ * rating.
+ */
 export function UnifiedCheckoutExperienceCard({
   paymentSection,
   ratingSection,
@@ -29,31 +20,26 @@ export function UnifiedCheckoutExperienceCard({
   return (
     <div
       className={
-        "w-full rounded-3xl border border-border/80 bg-card " +
-        "p-6 sm:p-8 lg:p-10 shadow-sm relative"
+        "border-border/80 bg-card w-full rounded-3xl border " +
+        "relative p-6 shadow-sm sm:p-8 lg:p-10"
       }
     >
       <div
         className={
-          "grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 " +
-          "items-stretch"
+          "grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14 " + "items-stretch"
         }
       >
-        <div className="flex flex-col w-full h-full">
-          {paymentSection}
-        </div>
+        <div className="flex h-full w-full flex-col">{paymentSection}</div>
 
         {/* Floating vertical divider: stops 32px before top/bottom edges */}
         <div
           className={
-            "hidden lg:block absolute left-1/2 top-8 bottom-8 w-px " +
-            "bg-border/70 -translate-x-1/2 pointer-events-none"
+            "absolute top-8 bottom-8 left-1/2 hidden w-px lg:block " +
+            "bg-border/70 pointer-events-none -translate-x-1/2"
           }
         />
 
-        <div className="flex flex-col w-full h-full">
-          {ratingSection}
-        </div>
+        <div className="flex h-full w-full flex-col">{ratingSection}</div>
       </div>
     </div>
   );
@@ -109,33 +95,28 @@ export function RestaurantRatingSection({
   }
 
   return (
-    <div className="flex flex-col justify-between h-full gap-5">
+    <div className="flex h-full flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-primary">
+          <div className="text-primary flex items-center gap-2">
             <UtensilsCrossed className="size-4" />
-            <span
-              className={
-                "text-xs font-bold uppercase tracking-wider"
-              }
-            >
+            <span className={"text-xs font-bold tracking-wider uppercase"}>
               Trải nghiệm ẩm thực
             </span>
           </div>
-          <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
+          <h3 className="text-foreground text-lg font-extrabold sm:text-xl">
             Đánh giá bữa tiệc lẩu hôm nay
           </h3>
-          <p className="text-xs text-muted-foreground">
-            Đánh giá của quý khách giúp đội ngũ bếp và phục
-            vụ hoàn thiện
-            chất lượng mỗi ngày.
+          <p className="text-muted-foreground text-xs">
+            Đánh giá của quý khách giúp đội ngũ bếp và phục vụ hoàn thiện chất
+            lượng mỗi ngày.
           </p>
         </div>
 
         <div
           className={
             "flex flex-col items-center justify-center gap-2.5 py-4 " +
-            "rounded-2xl bg-muted/30 border border-border/60"
+            "bg-muted/30 border-border/60 rounded-2xl border"
           }
         >
           <div className="flex items-center gap-2 sm:gap-2.5">
@@ -147,19 +128,17 @@ export function RestaurantRatingSection({
                   type="button"
                   onClick={() => onRatingChange(star)}
                   className={
-                    "p-1 rounded-xl transition-all hover:scale-110 " +
-                    "active:scale-95 focus:outline-none"
+                    "rounded-xl p-1 transition-all hover:scale-110 " +
+                    "focus:outline-none active:scale-95"
                   }
                   title={`${star} sao`}
                 >
                   <Star
-                    className={
-                      `size-8 sm:size-9 transition-colors ${
-                        isFilled
-                          ? "text-amber-400 fill-amber-400 drop-shadow-sm"
-                          : "text-muted-foreground/30 hover:text-amber-300"
-                      }`
-                    }
+                    className={`size-8 transition-colors sm:size-9 ${
+                      isFilled
+                        ? "fill-amber-400 text-amber-400 drop-shadow-sm"
+                        : "text-muted-foreground/30 hover:text-amber-300"
+                    }`}
                   />
                 </button>
               );
@@ -167,7 +146,7 @@ export function RestaurantRatingSection({
           </div>
           <span
             className={
-              "text-xs sm:text-sm font-semibold transition-all " +
+              "text-xs font-semibold transition-all sm:text-sm " +
               (rating > 0
                 ? "text-amber-600 dark:text-amber-400"
                 : "text-muted-foreground")
@@ -180,7 +159,7 @@ export function RestaurantRatingSection({
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-muted-foreground">
+          <span className="text-muted-foreground text-xs font-semibold">
             Điểm quý khách ấn tượng nhất:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -192,13 +171,13 @@ export function RestaurantRatingSection({
                   type="button"
                   onClick={() => onToggleTag(tag)}
                   className={
-                    "px-2.5 py-1 rounded-full text-xs font-medium " +
+                    "rounded-full px-2.5 py-1 text-xs font-medium " +
                     "transition-all " +
                     (isSelected
                       ? "bg-primary text-primary-foreground font-semibold " +
                         "shadow-xs"
                       : "bg-muted/60 text-muted-foreground hover:bg-muted " +
-                        "border border-border/60")
+                        "border-border/60 border")
                   }
                 >
                   {tag}
@@ -211,28 +190,26 @@ export function RestaurantRatingSection({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="customer-feedback"
-            className="text-xs font-semibold text-muted-foreground"
+            className="text-muted-foreground text-xs font-semibold"
           >
             Góp ý hoặc lời nhắn gửi thêm (tùy chọn):
           </label>
           <Textarea
             id="customer-feedback"
             placeholder={
-              "Chia sẻ cảm nhận về món ăn, nước " +
-              "lẩu, phục vụ..."
+              "Chia sẻ cảm nhận về món ăn, nước " + "lẩu, phục vụ..."
             }
             value={feedback}
             onChange={(e) => onFeedbackChange(e.target.value)}
-            className="min-h-[110px] text-xs sm:text-sm resize-none"
+            className="min-h-[110px] resize-none text-xs sm:text-sm"
           />
         </div>
       </div>
 
-      <div className="pt-2 border-t border-border/60">
-        <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-          * Đánh giá và bình luận hoàn toàn tùy chọn. Quý
-          khách có thể gửi
-          đánh giá bất kỳ lúc nào trước hoặc sau khi thanh toán.
+      <div className="border-border/60 border-t pt-2">
+        <p className="text-muted-foreground/80 text-[11px] leading-relaxed">
+          * Đánh giá và bình luận hoàn toàn tùy chọn. Quý khách có thể gửi đánh
+          giá bất kỳ lúc nào trước hoặc sau khi thanh toán.
         </p>
       </div>
     </div>
@@ -261,19 +238,19 @@ export function TipSelectorGroup({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-foreground">
+        <span className="text-foreground text-xs font-semibold">
           Tip cảm ơn nhân viên phục vụ bàn:
         </span>
         {selectedTip > 0 ? (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-primary">
+            <span className="text-primary text-xs font-bold">
               +{selectedTip.toLocaleString("vi-VN")} Ä‘
             </span>
             <button
               type="button"
               onClick={() => onSelectTip(0)}
               className={
-                "text-[11px] text-muted-foreground " +
+                "text-muted-foreground text-[11px] " +
                 "hover:text-destructive underline"
               }
             >
@@ -283,7 +260,7 @@ export function TipSelectorGroup({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
         {tipOptions.map((opt) => {
           const isSelected = selectedTip === opt.value;
           return (
@@ -292,11 +269,11 @@ export function TipSelectorGroup({
               type="button"
               onClick={() => onSelectTip(isSelected ? 0 : opt.value)}
               className={
-                "py-2 px-1 sm:px-1.5 rounded-xl text-xs font-semibold " +
-                "whitespace-nowrap transition-all text-center border " +
+                "rounded-xl px-1 py-2 text-xs font-semibold sm:px-1.5 " +
+                "border text-center whitespace-nowrap transition-all " +
                 (isSelected
                   ? "border-primary bg-primary/10 text-primary font-bold " +
-                    "shadow-xs ring-1 ring-primary/30"
+                    "ring-primary/30 shadow-xs ring-1"
                   : "border-border/80 bg-card hover:bg-muted/50 " +
                     "text-foreground")
               }
@@ -362,217 +339,219 @@ export function CheckoutPaymentSection({
   readonly onBack: () => void;
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col justify-between h-full gap-5">
+    <div className="flex h-full flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between pb-3 border-b border-border/60">
-        <div className="flex flex-col">
+        <div className="border-border/60 flex items-center justify-between border-b pb-3">
+          <div className="flex flex-col">
+            <span
+              className={
+                "text-muted-foreground text-xs font-semibold " +
+                "tracking-wider uppercase"
+              }
+            >
+              Hóa đơn thanh toán
+            </span>
+            <h3 className="text-foreground text-lg font-extrabold sm:text-xl">
+              Bàn {tableNumber}
+            </h3>
+          </div>
+
           <span
             className={
-              "text-xs font-semibold text-muted-foreground " +
-              "uppercase tracking-wider"
+              "rounded-full px-3 py-1 text-xs font-bold shadow-xs " +
+              (isPaid
+                ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+                : "border border-sky-300 bg-sky-50 text-sky-950")
             }
           >
-            Hóa đơn thanh toán
+            {isPaid ? "Đã thanh toán" : "Chờ thanh toán"}
           </span>
-          <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
-            Bàn {tableNumber}
-          </h3>
         </div>
 
-        <span
-          className={
-            "px-3 py-1 rounded-full text-xs font-bold shadow-xs " +
-            (isPaid
-              ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-              : "bg-sky-50 text-sky-950 border border-sky-300")
-          }
-        >
-          {isPaid ? "Đã thanh toán" : "Chờ thanh toán"}
-        </span>
-      </div>
-
-      <div className="flex flex-col gap-1.5 text-xs sm:text-sm">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span>Tạm tính món ăn</span>
-          <span>{subtotalText}</span>
-        </div>
-        {discountText && voucherCode ? (
-          <div className="flex items-center justify-between text-primary font-medium">
-            <span>Ưu đãi voucher ({voucherCode})</span>
-            <span>-{discountText}</span>
+        <div className="flex flex-col gap-1.5 text-xs sm:text-sm">
+          <div className="text-muted-foreground flex items-center justify-between">
+            <span>Tạm tính món ăn</span>
+            <span>{subtotalText}</span>
           </div>
-        ) : null}
-        {tipText ? (
-          <div
-            className={
-              "flex items-center justify-between text-amber-600 " +
-              "dark:text-amber-400 font-medium"
-            }
-          >
-            <span>Tiền tip nhân viên phục vụ</span>
-            <span>+{tipText}</span>
-          </div>
-        ) : null}
-
-        <div className="flex items-center justify-between pt-2 border-t border-border/60">
-          <span className="text-sm sm:text-base font-bold text-foreground">
-            Tổng thanh toán
-          </span>
-          <span className="text-xl sm:text-2xl font-extrabold text-primary">
-            {totalAmountText}
-          </span>
-        </div>
-      </div>
-
-      {!isPaid ? (
-        <div className="flex flex-col gap-4">
-          {tipSelector}
+          {discountText && voucherCode ? (
+            <div className="text-primary flex items-center justify-between font-medium">
+              <span>Ưu đãi voucher ({voucherCode})</span>
+              <span>-{discountText}</span>
+            </div>
+          ) : null}
+          {tipText ? (
+            <div
+              className={
+                "flex items-center justify-between text-amber-600 " +
+                "font-medium dark:text-amber-400"
+              }
+            >
+              <span>Tiền tip nhân viên phục vụ</span>
+              <span>+{tipText}</span>
+            </div>
+          ) : null}
 
           <div
             className={
-              "flex items-center gap-1.5 p-1 rounded-2xl bg-muted/50 " +
-              "border border-border/60"
+              "border-border/60 flex items-center justify-between border-t pt-2"
             }
           >
-            <button
-              type="button"
-              onClick={() => onMethodChange("QR")}
-              className={
-                "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all " +
-                (paymentMethod === "QR"
-                  ? "bg-card text-foreground shadow-xs border border-border/70"
-                  : "text-muted-foreground hover:text-foreground")
-              }
-            >
-              Chuyển khoản VietQR
-            </button>
-            <button
-              type="button"
-              onClick={() => onMethodChange("CASH")}
-              className={
-                "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all " +
-                (paymentMethod === "CASH"
-                  ? "bg-card text-foreground shadow-xs border border-border/70"
-                  : "text-muted-foreground hover:text-foreground")
-              }
-            >
-              Tiền mặt tại bàn
-            </button>
+            <span className="text-foreground text-sm font-bold sm:text-base">
+              Tổng thanh toán
+            </span>
+            <span className="text-primary text-xl font-extrabold sm:text-2xl">
+              {totalAmountText}
+            </span>
           </div>
+        </div>
 
-          {paymentMethod === "QR" ? (
-            <div className="flex flex-col items-center gap-2.5 text-center">
-              <div
+        {!isPaid ? (
+          <div className="flex flex-col gap-4">
+            {tipSelector}
+
+            <div
+              className={
+                "bg-muted/50 flex items-center gap-1.5 rounded-2xl p-1 " +
+                "border-border/60 border"
+              }
+            >
+              <button
+                type="button"
+                onClick={() => onMethodChange("QR")}
                 className={
-                  "size-44 sm:size-48 rounded-2xl border-2 " +
-                  "border-border/80 bg-white p-3 shadow-sm flex flex-col " +
-                  "items-center justify-center gap-1.5"
+                  "flex-1 rounded-xl py-1.5 text-xs font-bold transition-all " +
+                  (paymentMethod === "QR"
+                    ? "bg-card text-foreground border-border/70 border shadow-xs"
+                    : "text-muted-foreground hover:text-foreground")
                 }
               >
-                <QrCode className="size-28 sm:size-32 text-neutral-900" />
-                <span
+                Chuyển khoản VietQR
+              </button>
+              <button
+                type="button"
+                onClick={() => onMethodChange("CASH")}
+                className={
+                  "flex-1 rounded-xl py-1.5 text-xs font-bold transition-all " +
+                  (paymentMethod === "CASH"
+                    ? "bg-card text-foreground border-border/70 border shadow-xs"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                Tiền mặt tại bàn
+              </button>
+            </div>
+
+            {paymentMethod === "QR" ? (
+              <div className="flex flex-col items-center gap-2.5 text-center">
+                <div
                   className={
-                    "text-[9px] font-bold text-neutral-500 " +
-                    "tracking-wider font-mono"
+                    "size-44 rounded-2xl border-2 sm:size-48 " +
+                    "border-border/80 flex flex-col bg-white p-3 shadow-sm " +
+                    "items-center justify-center gap-1.5"
                   }
                 >
-                  VIETQR · SEPAY
+                  <QrCode className="size-28 text-neutral-900 sm:size-32" />
+                  <span
+                    className={
+                      "text-[9px] font-bold text-neutral-500 " +
+                      "font-mono tracking-wider"
+                    }
+                  >
+                    VIETQR · SEPAY
+                  </span>
+                </div>
+                <p className="text-muted-foreground max-w-xs text-xs">
+                  Mã QR đã tự động tích hợp số tiền và nội dung chuyển khoản.
+                  Quý khách quét bằng bất kỳ ứng dụng ngân hàng nào.
+                </p>
+                <code
+                  className={
+                    "text-muted-foreground/70 font-mono text-[10px] " +
+                    "bg-muted/50 max-w-sm rounded px-2 py-0.5 break-all"
+                  }
+                >
+                  {qrPayload}
+                </code>
+              </div>
+            ) : (
+              <div
+                className={
+                  "bg-muted/30 border-border/60 rounded-2xl border p-4 " +
+                  "flex flex-col gap-1.5 text-center"
+                }
+              >
+                <span className="text-foreground text-xs font-bold sm:text-sm">
+                  Thanh toán tiền mặt trực tiếp tại Bàn {tableNumber}
+                </span>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  Nhân viên phục vụ hoặc thu ngân sẽ mang phiếu hóa đơn đến tận
+                  bàn để thu tiền và gửi tiền thừa cho quý khách.
+                </p>
+              </div>
+            )}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="border-border/60 flex flex-col gap-2 border-t pt-2">
+        {!isPaid ? (
+          <>
+            {paymentMethod === "QR" ? (
+              <Button size="lg" onClick={onConfirmPayment}>
+                <CheckCircle2 />
+                Xác nhận đã chuyển khoản thành công
+              </Button>
+            ) : (
+              <Button size="lg" onClick={onRequestCash}>
+                Gọi nhân viên thu tiền mặt
+              </Button>
+            )}
+
+            <Button variant="ghost" size="sm" onClick={onBack}>
+              Quay lại xem đơn món
+            </Button>
+          </>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {/* Circular green checkmark badge in place */}
+            <div
+              className={
+                "flex flex-col items-center justify-center gap-3 px-4 py-6 " +
+                "rounded-3xl border-2 border-emerald-500/25 bg-emerald-500/10 " +
+                "text-center"
+              }
+            >
+              <div
+                className={
+                  "size-16 rounded-full bg-emerald-600/15 sm:size-20 " +
+                  "flex items-center border-2 border-emerald-600/30 " +
+                  "justify-center text-emerald-600 dark:text-emerald-400"
+                }
+              >
+                <CheckCircle2 className="size-10 animate-pulse sm:size-12" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span
+                  className={
+                    "text-base font-extrabold text-emerald-700 sm:text-lg " +
+                    "dark:text-emerald-300"
+                  }
+                >
+                  Thanh toán thành công!
+                </span>
+                <span className="text-muted-foreground max-w-xs text-xs">
+                  Đã ghi nhận thanh toán {totalAmountText} cho Bàn {tableNumber}
+                  . Chúc quý khách một ngày tuyệt vời!
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                Mã QR đã tự động tích hợp số tiền và nội dung
-                chuyển khoản.
-                Quý khách quét bằng bất kỳ ứng dụng ngân hàng nào.
-              </p>
-              <code
-                className={
-                  "text-[10px] text-muted-foreground/70 font-mono " +
-                  "bg-muted/50 px-2 py-0.5 rounded break-all max-w-sm"
-                }
-              >
-                {qrPayload}
-              </code>
             </div>
-          ) : (
-            <div
-              className={
-                "p-4 rounded-2xl bg-muted/30 border border-border/60 " +
-                "text-center flex flex-col gap-1.5"
-              }
-            >
-              <span className="text-xs sm:text-sm font-bold text-foreground">
-                Thanh toán tiền mặt trực tiếp tại Bàn {tableNumber}
-              </span>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Nhân viên phục vụ hoặc thu ngân sẽ mang phiếu hóa
-                đơn đến tận bàn
-                để thu tiền và gửi tiền thừa cho quý khách.
-              </p>
-            </div>
-          )}
-        </div>
-      ) : null}
-    </div>
 
-    <div className="flex flex-col gap-2 pt-2 border-t border-border/60">
-      {!isPaid ? (
-        <>
-          {paymentMethod === "QR" ? (
-            <Button size="lg" onClick={onConfirmPayment}>
-              <CheckCircle2 />
-              Xác nhận đã chuyển khoản thành công
+            <Button size="lg" onClick={onFinishSession}>
+              Hoàn tất bữa ăn
             </Button>
-          ) : (
-            <Button size="lg" onClick={onRequestCash}>
-              Gọi nhân viên thu tiền mặt
-            </Button>
-          )}
-
-          <Button variant="ghost" size="sm" onClick={onBack}>
-            Quay lại xem đơn món
-          </Button>
-        </>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {/* Circular green checkmark badge in place */}
-          <div
-            className={
-              "flex flex-col items-center justify-center gap-3 py-6 px-4 " +
-              "rounded-3xl bg-emerald-500/10 border-2 border-emerald-500/25 " +
-              "text-center"
-            }
-          >
-            <div
-              className={
-                "size-16 sm:size-20 rounded-full bg-emerald-600/15 " +
-                "border-2 border-emerald-600/30 flex items-center " +
-                "justify-center text-emerald-600 dark:text-emerald-400"
-              }
-            >
-              <CheckCircle2 className="size-10 sm:size-12 animate-pulse" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <span
-                className={
-                  "text-base sm:text-lg font-extrabold text-emerald-700 " +
-                  "dark:text-emerald-300"
-                }
-              >
-                Thanh toán thành công!
-              </span>
-              <span className="text-xs text-muted-foreground max-w-xs">
-                Đã ghi nhận thanh toán {totalAmountText} cho Bàn {tableNumber}.
-                Chúc quý khách một ngày tuyệt vời!
-              </span>
-            </div>
           </div>
-
-          <Button size="lg" onClick={onFinishSession}>
-            Hoàn tất bữa ăn
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
 }

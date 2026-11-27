@@ -19,7 +19,7 @@ import {
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
   type KitchenStation,
   type OrderRecord,
@@ -149,8 +149,8 @@ function KitchenPage(): React.JSX.Element {
   );
 
   /** Moves order ticket to next preparation stage. */
-  function handleAdvance(orderId: string): void {
-    const res = restaurantService.advanceKitchenOrder(orderId);
+  async function handleAdvance(orderId: string): Promise<void> {
+    const res = await restaurantService.advanceKitchenOrder(orderId);
     refreshState();
     if (!res.ok) {
       toast.error(res.message);
@@ -158,8 +158,14 @@ function KitchenPage(): React.JSX.Element {
   }
 
   /** Marks an individual dish ready on KDS so service staff can run it early. */
-  function handleToggleLine(orderId: string, lineIndex: number): void {
-    const res = restaurantService.toggleOrderLineReady(orderId, lineIndex);
+  async function handleToggleLine(
+    orderId: string,
+    lineIndex: number,
+  ): Promise<void> {
+    const res = await restaurantService.toggleOrderLineReady(
+      orderId,
+      lineIndex,
+    );
     refreshState();
     if (!res.ok) {
       toast.error(res.message);

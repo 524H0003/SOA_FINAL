@@ -1,6 +1,6 @@
 /**
- * Promotion API module.
- * Provides typed methods for promotion, campaign, voucher, and voucher hold operations.
+ * Promotion API module. Provides typed methods for promotion, campaign,
+ * voucher, and voucher hold operations.
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -146,7 +146,8 @@ export interface VoucherHold {
   readonly id: string;
   readonly voucher_id: string;
   readonly order_id: string | null;
-  readonly status: "pending" | "confirmed" | "consumed" | "released" | "expired";
+  readonly status:
+    "pending" | "confirmed" | "consumed" | "released" | "expired";
   readonly expires_at: string;
   readonly created_at: string;
   readonly updated_at: string;
@@ -159,7 +160,8 @@ export interface CreateVoucherHoldRequest {
 }
 
 export interface UpdateVoucherHoldRequest {
-  readonly status?: "pending" | "confirmed" | "consumed" | "released" | "expired";
+  readonly status?:
+    "pending" | "confirmed" | "consumed" | "released" | "expired";
   readonly order_id?: string;
   readonly expires_at?: string;
 }
@@ -167,48 +169,98 @@ export interface UpdateVoucherHoldRequest {
 /** Promotion API */
 export const promotionApi = {
   // Promotions
-  async applyPromotion(data: ApplyPromotionRequest): Promise<ApiResult<{ discount_amount: number; promotion: Promotion }>> {
-    return apiClient.post<{ discount_amount: number; promotion: Promotion }>("/api/v1/promotions/apply", data, {
-      errorPrefix: "Failed to apply promotion",
-    });
+  async applyPromotion(
+    data: ApplyPromotionRequest,
+  ): Promise<ApiResult<{ discount_amount: number; promotion: Promotion }>> {
+    return apiClient.post<{ discount_amount: number; promotion: Promotion }>(
+      "/api/v1/promotions/apply",
+      data,
+      {
+        errorPrefix: "Failed to apply promotion",
+      },
+    );
   },
 
-  async confirmVoucherHold(data: ConfirmVoucherHoldRequest): Promise<ApiResult<VoucherHold>> {
-    return apiClient.post<VoucherHold>("/api/v1/promotions/holds/confirm", data, {
-      errorPrefix: "Failed to confirm voucher hold",
-    });
+  async confirmVoucherHold(
+    data: ConfirmVoucherHoldRequest,
+  ): Promise<ApiResult<VoucherHold>> {
+    return apiClient.post<VoucherHold>(
+      "/api/v1/promotions/holds/confirm",
+      data,
+      {
+        errorPrefix: "Failed to confirm voucher hold",
+      },
+    );
   },
 
-  async consumeVoucherHold(data: ConsumeVoucherHoldRequest): Promise<ApiResult<VoucherHold>> {
-    return apiClient.post<VoucherHold>("/api/v1/promotions/holds/consume", data, {
-      errorPrefix: "Failed to consume voucher hold",
-    });
+  async consumeVoucherHold(
+    data: ConsumeVoucherHoldRequest,
+  ): Promise<ApiResult<VoucherHold>> {
+    return apiClient.post<VoucherHold>(
+      "/api/v1/promotions/holds/consume",
+      data,
+      {
+        errorPrefix: "Failed to consume voucher hold",
+      },
+    );
   },
 
-  async releaseVoucherHold(data: ReleaseVoucherHoldRequest): Promise<ApiResult<void>> {
+  async releaseVoucherHold(
+    data: ReleaseVoucherHoldRequest,
+  ): Promise<ApiResult<void>> {
     return apiClient.post<void>("/api/v1/promotions/holds/release", data, {
       errorPrefix: "Failed to release voucher hold",
     });
   },
 
-  async getPromotionReport(data: PromotionReportRequest): Promise<ApiResult<{ total_discount: number; total_orders: number; promotions: Array<{ promotion_id: string; name: string; discount_amount: number; order_count: number }> }>> {
-    return apiClient.post<{ total_discount: number; total_orders: number; promotions: Array<{ promotion_id: string; name: string; discount_amount: number; order_count: number }> }>("/api/v1/promotions/report", data, {
+  async getPromotionReport(data: PromotionReportRequest): Promise<
+    ApiResult<{
+      total_discount: number;
+      total_orders: number;
+      promotions: Array<{
+        promotion_id: string;
+        name: string;
+        discount_amount: number;
+        order_count: number;
+      }>;
+    }>
+  > {
+    return apiClient.post<{
+      total_discount: number;
+      total_orders: number;
+      promotions: Array<{
+        promotion_id: string;
+        name: string;
+        discount_amount: number;
+        order_count: number;
+      }>;
+    }>("/api/v1/promotions/report", data, {
       errorPrefix: "Failed to get promotion report",
     });
   },
 
   async expireHolds(): Promise<ApiResult<{ expired_count: number }>> {
-    return apiClient.post<{ expired_count: number }>("/api/v1/promotions/expire-holds", undefined, {
-      errorPrefix: "Failed to expire holds",
-    });
+    return apiClient.post<{ expired_count: number }>(
+      "/api/v1/promotions/expire-holds",
+      undefined,
+      {
+        errorPrefix: "Failed to expire holds",
+      },
+    );
   },
 
   // Campaigns
-  async listCampaigns(params?: { page?: number; size?: number }): Promise<ApiResult<{ items: Campaign[]; total: number }>> {
-    return apiClient.get<{ items: Campaign[]; total: number }>("/api/v1/campaigns", {
-      params,
-      errorPrefix: "Failed to list campaigns",
-    });
+  async listCampaigns(params?: {
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: Campaign[]; total: number }>> {
+    return apiClient.get<{ items: Campaign[]; total: number }>(
+      "/api/v1/campaigns",
+      {
+        params,
+        errorPrefix: "Failed to list campaigns",
+      },
+    );
   },
 
   async getCampaign(id: string): Promise<ApiResult<Campaign>> {
@@ -217,13 +269,18 @@ export const promotionApi = {
     });
   },
 
-  async createCampaign(data: CreateCampaignRequest): Promise<ApiResult<Campaign>> {
+  async createCampaign(
+    data: CreateCampaignRequest,
+  ): Promise<ApiResult<Campaign>> {
     return apiClient.post<Campaign>("/api/v1/campaigns", data, {
       errorPrefix: "Failed to create campaign",
     });
   },
 
-  async updateCampaign(id: string, data: UpdateCampaignRequest): Promise<ApiResult<Campaign>> {
+  async updateCampaign(
+    id: string,
+    data: UpdateCampaignRequest,
+  ): Promise<ApiResult<Campaign>> {
     return apiClient.put<Campaign>(`/api/v1/campaigns/${id}`, data, {
       errorPrefix: "Failed to update campaign",
     });
@@ -236,11 +293,19 @@ export const promotionApi = {
   },
 
   // Vouchers
-  async listVouchers(params?: { campaign_id?: string; is_active?: boolean; page?: number; size?: number }): Promise<ApiResult<{ items: Voucher[]; total: number }>> {
-    return apiClient.get<{ items: Voucher[]; total: number }>("/api/v1/vouchers", {
-      params,
-      errorPrefix: "Failed to list vouchers",
-    });
+  async listVouchers(params?: {
+    campaign_id?: string;
+    is_active?: boolean;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: Voucher[]; total: number }>> {
+    return apiClient.get<{ items: Voucher[]; total: number }>(
+      "/api/v1/vouchers",
+      {
+        params,
+        errorPrefix: "Failed to list vouchers",
+      },
+    );
   },
 
   async getVoucher(id: string): Promise<ApiResult<Voucher>> {
@@ -255,7 +320,10 @@ export const promotionApi = {
     });
   },
 
-  async updateVoucher(id: string, data: UpdateVoucherRequest): Promise<ApiResult<Voucher>> {
+  async updateVoucher(
+    id: string,
+    data: UpdateVoucherRequest,
+  ): Promise<ApiResult<Voucher>> {
     return apiClient.put<Voucher>(`/api/v1/vouchers/${id}`, data, {
       errorPrefix: "Failed to update voucher",
     });
@@ -268,11 +336,19 @@ export const promotionApi = {
   },
 
   // Voucher Holds
-  async listVoucherHolds(params?: { voucher_id?: string; status?: string; page?: number; size?: number }): Promise<ApiResult<{ items: VoucherHold[]; total: number }>> {
-    return apiClient.get<{ items: VoucherHold[]; total: number }>("/api/v1/voucher-holds", {
-      params,
-      errorPrefix: "Failed to list voucher holds",
-    });
+  async listVoucherHolds(params?: {
+    voucher_id?: string;
+    status?: string;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: VoucherHold[]; total: number }>> {
+    return apiClient.get<{ items: VoucherHold[]; total: number }>(
+      "/api/v1/voucher-holds",
+      {
+        params,
+        errorPrefix: "Failed to list voucher holds",
+      },
+    );
   },
 
   async getVoucherHold(id: string): Promise<ApiResult<VoucherHold>> {
@@ -281,13 +357,18 @@ export const promotionApi = {
     });
   },
 
-  async createVoucherHold(data: CreateVoucherHoldRequest): Promise<ApiResult<VoucherHold>> {
+  async createVoucherHold(
+    data: CreateVoucherHoldRequest,
+  ): Promise<ApiResult<VoucherHold>> {
     return apiClient.post<VoucherHold>("/api/v1/voucher-holds", data, {
       errorPrefix: "Failed to create voucher hold",
     });
   },
 
-  async updateVoucherHold(id: string, data: UpdateVoucherHoldRequest): Promise<ApiResult<VoucherHold>> {
+  async updateVoucherHold(
+    id: string,
+    data: UpdateVoucherHoldRequest,
+  ): Promise<ApiResult<VoucherHold>> {
     return apiClient.put<VoucherHold>(`/api/v1/voucher-holds/${id}`, data, {
       errorPrefix: "Failed to update voucher hold",
     });

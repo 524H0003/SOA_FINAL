@@ -56,7 +56,7 @@ import {
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import { PERMISSIONS, type Voucher } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
@@ -73,7 +73,10 @@ function formatDateVn(ymd: string): string {
 }
 
 /** Resolves human-friendly Vietnamese lifecycle status for a voucher. */
-function getVoucherHealthLabel(voucher: Voucher, todayYmd: string): {
+function getVoucherHealthLabel(
+  voucher: Voucher,
+  todayYmd: string,
+): {
   /** Short Vietnamese status label. */
   readonly label: string;
   /** Visual badge variant. */
@@ -175,13 +178,14 @@ function PromotionsPage(): React.JSX.Element {
   }
 
   /** Validates inline fields and saves a new or updated voucher campaign. */
-  function handleSaveVoucher(): void {
+  async function handleSaveVoucher(): Promise<void> {
     const errs = new Map<string, string>();
     const cleanCode = code.trim().toUpperCase();
     const valNum = Number(discountValue);
     const minNum = Number(minOrder);
     const limNum = Number(usageLimit);
-    const maxCapNum = maxDiscount.trim().length > 0 ? Number(maxDiscount) : null;
+    const maxCapNum =
+      maxDiscount.trim().length > 0 ? Number(maxDiscount) : null;
 
     if (cleanCode.length < 3) {
       errs.set("code", "Mã ưu đãi tối thiểu 3 ký tự.");
@@ -204,11 +208,7 @@ function PromotionsPage(): React.JSX.Element {
     if (minOrder.trim().length === 0 || Number.isNaN(minNum) || minNum < 0) {
       errs.set("minOrder", "Vui lòng nhập đơn tối thiểu hợp lệ (>= 0).");
     }
-    if (
-      usageLimit.trim().length === 0 ||
-      Number.isNaN(limNum) ||
-      limNum <= 0
-    ) {
+    if (usageLimit.trim().length === 0 || Number.isNaN(limNum) || limNum <= 0) {
       errs.set("usageLimit", "Vui lòng nhập giới hạn lượt (> 0).");
     }
     if (validUntil.trim().length === 0) {
@@ -222,7 +222,7 @@ function PromotionsPage(): React.JSX.Element {
       return;
     }
 
-    const res = restaurantService.upsertVoucher({
+    const res = await restaurantService.upsertVoucher({
       originalCode: editingCode,
       code: cleanCode,
       campaignName,
@@ -245,8 +245,8 @@ function PromotionsPage(): React.JSX.Element {
   }
 
   /** Deletes an unused voucher campaign after confirmation check in service. */
-  function handleDeleteVoucher(targetCode: string): void {
-    const res = restaurantService.deleteVoucher(targetCode);
+  async function handleDeleteVoucher(targetCode: string): Promise<void> {
+    const res = await restaurantService.deleteVoucher(targetCode);
     if (!res.ok) {
       toast.error(res.message);
       return;
@@ -328,9 +328,16 @@ function PromotionsPage(): React.JSX.Element {
                     {filteredVouchers.length === 0 ? (
                       <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
                         <EmptyHeader>
-                          <EmptyMedia variant="icon"><TicketPercent /></EmptyMedia>
-                          <EmptyTitle>Không tìm thấy chiến dịch phù hợp</EmptyTitle>
-                          <EmptyDescription>Thử xóa từ khóa tìm kiếm hoặc bấm Tạo chiến dịch để phát hành mã mới.</EmptyDescription>
+                          <EmptyMedia variant="icon">
+                            <TicketPercent />
+                          </EmptyMedia>
+                          <EmptyTitle>
+                            Không tìm thấy chiến dịch phù hợp
+                          </EmptyTitle>
+                          <EmptyDescription>
+                            Thử xóa từ khóa tìm kiếm hoặc bấm Tạo chiến dịch để
+                            phát hành mã mới.
+                          </EmptyDescription>
                         </EmptyHeader>
                       </Empty>
                     ) : (
@@ -695,9 +702,7 @@ function PromotionsPage(): React.JSX.Element {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="PERCENT">Theo phần trăm (%)</SelectItem>
-                    <SelectItem value="FIXED">
-                      Số tiền cố định (VND)
-                    </SelectItem>
+                    <SelectItem value="FIXED">Số tiền cố định (VND)</SelectItem>
                   </SelectContent>
                 </Select>
               </FullWidthSelectBox>

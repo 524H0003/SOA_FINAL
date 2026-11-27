@@ -23,7 +23,10 @@ export type ApiResult<T> =
 /** Request options extending fetch RequestInit */
 export interface RequestOptions extends RequestInit {
   /** Query parameters to append to URL */
-  readonly params?: Record<string, string | number | boolean | undefined | null>;
+  readonly params?: Record<
+    string,
+    string | number | boolean | undefined | null
+  >;
   /** Skip auth header for this request */
   readonly skipAuth?: boolean;
   /** Custom error message prefix */
@@ -57,10 +60,12 @@ export interface WebSocketHandlers {
   readonly onError?: (error: Event) => void;
 }
 
-/**
- * Builds URL with query parameters
- */
-function buildUrl(baseUrl: string, path: string, params?: Record<string, unknown>): string {
+/** Builds URL with query parameters */
+function buildUrl(
+  baseUrl: string,
+  path: string,
+  params?: Record<string, unknown>,
+): string {
   const url = new URL(path, baseUrl);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -72,35 +77,34 @@ function buildUrl(baseUrl: string, path: string, params?: Record<string, unknown
   return url.toString();
 }
 
-/**
- * Gets stored access token
- */
+/** Gets stored access token */
 function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-/**
- * Gets stored refresh token
- */
+/** Gets stored refresh token */
 function getRefreshToken(): string | null {
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
-/**
- * Stores tokens
- */
-function setTokens(accessToken: string, refreshToken: string, expiresIn: number): void {
+/** Stores tokens */
+function setTokens(
+  accessToken: string,
+  refreshToken: string,
+  expiresIn: number,
+): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-  window.localStorage.setItem(TOKEN_EXPIRY_KEY, String(Date.now() + expiresIn * 1000));
+  window.localStorage.setItem(
+    TOKEN_EXPIRY_KEY,
+    String(Date.now() + expiresIn * 1000),
+  );
 }
 
-/**
- * Clears stored tokens
- */
+/** Clears stored tokens */
 function clearTokens(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
@@ -108,9 +112,7 @@ function clearTokens(): void {
   window.localStorage.removeItem(TOKEN_EXPIRY_KEY);
 }
 
-/**
- * Checks if token is expired or about to expire (within 30 seconds)
- */
+/** Checks if token is expired or about to expire (within 30 seconds) */
 function isTokenExpired(): boolean {
   if (typeof window === "undefined") return true;
   const expiry = window.localStorage.getItem(TOKEN_EXPIRY_KEY);
@@ -118,9 +120,7 @@ function isTokenExpired(): boolean {
   return Date.now() >= Number(expiry) - 30_000;
 }
 
-/**
- * Base API Client Class
- */
+/** Base API Client Class */
 export class ApiClient {
   private readonly baseUrl: string;
   private refreshPromise: Promise<string> | null = null;
@@ -129,11 +129,17 @@ export class ApiClient {
     this.baseUrl = baseUrl;
   }
 
-  /**
-   * Core request method with interceptors
-   */
-  async request<T>(path: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
-    const { params, skipAuth = false, errorPrefix = "API Error", ...fetchOptions } = options;
+  /** Core request method with interceptors */
+  async request<T>(
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<ApiResult<T>> {
+    const {
+      params,
+      skipAuth = false,
+      errorPrefix = "API Error",
+      ...fetchOptions
+    } = options;
 
     const url = buildUrl(this.baseUrl, path, params);
 
@@ -147,7 +153,8 @@ export class ApiClient {
     if (!skipAuth) {
       const token = getAccessToken();
       if (token) {
-        (headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
+        (headers as Record<string, string>)["Authorization"] =
+          `Bearer ${token}`;
       }
     }
 
@@ -159,11 +166,16 @@ export class ApiClient {
       });
 
       // Handle 401 - try token refresh
-      if (response.status === 401 && !skipAuth && !url.includes("/auth/refresh")) {
+      if (
+        response.status === 401 &&
+        !skipAuth &&
+        !url.includes("/auth/refresh")
+      ) {
         const newToken = await this.refreshAccessToken();
         if (newToken) {
           // Retry original request with new token
-          (headers as Record<string, string>)["Authorization"] = `Bearer ${newToken}`;
+          (headers as Record<string, string>)["Authorization"] =
+            `Bearer ${newToken}`;
           const retryResponse = await fetch(url, {
             ...fetchOptions,
             headers,
@@ -176,7 +188,13 @@ export class ApiClient {
         if (typeof window !== "undefined") {
           window.location.href = "/login";
         }
-        return { ok: false, error: { status: 401, message: "Session expired. Please log in again." } };
+        return {
+          ok: false,
+          error: {
+            status: 401,
+            message: "Session expired. Please log in again.",
+          },
+        };
       }
 
       return this.handleResponse<T>(response, errorPrefix);
@@ -191,10 +209,11 @@ export class ApiClient {
     }
   }
 
-  /**
-   * Handles response parsing and error formatting
-   */
-  private async handleResponse<T>(response: Response, errorPrefix: string): Promise<ApiResult<T>> {
+  /** Handles response parsing and error formatting */
+  private async handleResponse<T>(
+    response: Response,
+    errorPrefix: string,
+  ): Promise<ApiResult<T>> {
     const contentType = response.headers.get("content-type");
     const isJson = contentType?.includes("application/json");
 
@@ -236,7 +255,10 @@ export class ApiClient {
       } catch (error) {
         return {
           ok: false,
-          error: { status: 500, message: `${errorPrefix}: Failed to parse JSON response` },
+          error: {
+            status: 500,
+            message: `${errorPrefix}: Failed to parse JSON response`,
+          },
         };
       }
     }
@@ -251,8 +273,8 @@ export class ApiClient {
   }
 
   /**
-   * Refreshes access token using refresh token
-   * Returns the new access token on success, null on failure
+   * Refreshes access token using refresh token Returns the new access token on
+   * success, null on failure
    */
   private async refreshAccessToken(): Promise<string | null> {
     // Prevent multiple simultaneous refresh attempts
@@ -299,7 +321,11 @@ export class ApiClient {
     return this.request<T>(path, { ...options, method: "GET" });
   }
 
-  async post<T>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> {
+  async post<T>(
+    path: string,
+    body?: unknown,
+    options?: RequestOptions,
+  ): Promise<ApiResult<T>> {
     return this.request<T>(path, {
       ...options,
       method: "POST",
@@ -307,7 +333,11 @@ export class ApiClient {
     });
   }
 
-  async put<T>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> {
+  async put<T>(
+    path: string,
+    body?: unknown,
+    options?: RequestOptions,
+  ): Promise<ApiResult<T>> {
     return this.request<T>(path, {
       ...options,
       method: "PUT",
@@ -315,7 +345,11 @@ export class ApiClient {
     });
   }
 
-  async patch<T>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResult<T>> {
+  async patch<T>(
+    path: string,
+    body?: unknown,
+    options?: RequestOptions,
+  ): Promise<ApiResult<T>> {
     return this.request<T>(path, {
       ...options,
       method: "PATCH",
@@ -323,13 +357,14 @@ export class ApiClient {
     });
   }
 
-  async delete<T>(path: string, options?: RequestOptions): Promise<ApiResult<T>> {
+  async delete<T>(
+    path: string,
+    options?: RequestOptions,
+  ): Promise<ApiResult<T>> {
     return this.request<T>(path, { ...options, method: "DELETE" });
   }
 
-  /**
-   * Creates a WebSocket connection to the backend
-   */
+  /** Creates a WebSocket connection to the backend */
   createWebSocket(path: string, handlers: WebSocketHandlers): WebSocket | null {
     if (typeof window === "undefined") return null;
 
@@ -366,10 +401,11 @@ export class ApiClient {
     }
   }
 
-  /**
-   * Routes WebSocket messages to appropriate handlers
-   */
-  private handleWebSocketMessage(message: WebSocketMessage, handlers: WebSocketHandlers): void {
+  /** Routes WebSocket messages to appropriate handlers */
+  private handleWebSocketMessage(
+    message: WebSocketMessage,
+    handlers: WebSocketHandlers,
+  ): void {
     switch (message.type) {
       case "order_status":
         handlers.onOrderStatusChange?.(message.payload);
@@ -389,59 +425,51 @@ export class ApiClient {
     }
   }
 
-  /**
-   * Static method to set tokens (for login)
-   */
-  static setTokens(accessToken: string, refreshToken: string, expiresIn: number): void {
+  /** Static method to set tokens (for login) */
+  static setTokens(
+    accessToken: string,
+    refreshToken: string,
+    expiresIn: number,
+  ): void {
     setTokens(accessToken, refreshToken, expiresIn);
   }
 
-  /**
-   * Static method to clear tokens (for logout)
-   */
+  /** Static method to clear tokens (for logout) */
   static clearTokens(): void {
     clearTokens();
   }
 
-  /**
-   * Static method to check if authenticated
-   */
+  /** Static method to check if authenticated */
   static isAuthenticated(): boolean {
     const token = getAccessToken();
     return !!token && !isTokenExpired();
   }
 
-  /**
-   * Static method to get current access token
-   */
+  /** Static method to get current access token */
   static getAccessToken(): string | null {
     return getAccessToken();
   }
 
-  /**
-   * Instance method to set tokens (delegates to static)
-   */
-  setTokens(accessToken: string, refreshToken: string, expiresIn: number): void {
+  /** Instance method to set tokens (delegates to static) */
+  setTokens(
+    accessToken: string,
+    refreshToken: string,
+    expiresIn: number,
+  ): void {
     ApiClient.setTokens(accessToken, refreshToken, expiresIn);
   }
 
-  /**
-   * Instance method to clear tokens (delegates to static)
-   */
+  /** Instance method to clear tokens (delegates to static) */
   clearTokens(): void {
     ApiClient.clearTokens();
   }
 
-  /**
-   * Instance method to check if authenticated (delegates to static)
-   */
+  /** Instance method to check if authenticated (delegates to static) */
   isAuthenticated(): boolean {
     return ApiClient.isAuthenticated();
   }
 
-  /**
-   * Instance method to get current access token (delegates to static)
-   */
+  /** Instance method to get current access token (delegates to static) */
   getAccessToken(): string | null {
     return ApiClient.getAccessToken();
   }

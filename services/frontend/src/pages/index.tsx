@@ -58,11 +58,8 @@ import {
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
-import {
-  PERMISSIONS,
-  type UserRole,
-} from "@/src/types/restaurant";
+import { restaurantService } from "@/src/services/RealRestaurantService";
+import { PERMISSIONS, type UserRole } from "@/src/types/restaurant";
 import {
   formatVnd,
   getRoleLabel,
@@ -98,7 +95,8 @@ const ROLE_SHORTCUTS: readonly RoleShortcut[] = [
     role: "CASHIER",
     title: "Bán hàng POS",
     targetPath: "/pos",
-    summary: "Hỗ trợ gọi món tại bàn, gom hóa đơn nhiều đợt & xác nhận thu tiền.",
+    summary:
+      "Hỗ trợ gọi món tại bàn, gom hóa đơn nhiều đợt & xác nhận thu tiền.",
     requiredBit: PERMISSIONS.PAYMENT_MAN,
     icon: <CreditCard />,
   },
@@ -444,10 +442,7 @@ function HomePage(): React.JSX.Element {
                     Tiếp tục gọi món tại bàn
                     <ArrowRight />
                   </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate("/orders")}
-                  >
+                  <Button variant="outline" onClick={() => navigate("/orders")}>
                     Xem đơn bàn
                   </Button>
                 </InlineRow>
@@ -467,8 +462,8 @@ function HomePage(): React.JSX.Element {
                     </InlineRow>
                   </CardTitle>
                   <CardDescription>
-                    Áp dụng trực tiếp tại bước xác nhận giỏ hàng khi gọi món
-                    qua mã QR tại bàn.
+                    Áp dụng trực tiếp tại bước xác nhận giỏ hàng khi gọi món qua
+                    mã QR tại bàn.
                   </CardDescription>
                 </Stack>
                 <Badge variant="outline">
@@ -614,7 +609,9 @@ function HomePage(): React.JSX.Element {
                         onClick={() => {
                           setBannerImg(preset.url);
                           setBgDialogOpen(false);
-                          toast.success(`Đã áp dụng ảnh banner: ${preset.name}`);
+                          toast.success(
+                            `Đã áp dụng ảnh banner: ${preset.name}`,
+                          );
                         }}
                       >
                         {bannerImg === preset.url ? "Đang dùng" : "Chọn ảnh"}

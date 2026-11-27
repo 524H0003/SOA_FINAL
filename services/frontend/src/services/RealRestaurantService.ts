@@ -5,8 +5,6 @@
  * This file is now a thin orchestrator that delegates to specialized services.
  */
 
-import { apiClient } from "./api";
-import { MockRestaurantService } from "./MockRestaurantService";
 import type { RestaurantState } from "@/src/types/restaurant";
 
 import { TableService } from "./real-service/TableService";
@@ -25,6 +23,7 @@ import type {
   AddIngredientPayload,
   AddSupplierPayload,
   CreatePurchaseOrderPayload,
+  CreatePurchaseOrderLineInput,
   CreateVoucherPayload,
   CreateUserPayload,
   VoucherEvalResult,
@@ -64,6 +63,7 @@ export type {
   AddIngredientPayload,
   AddSupplierPayload,
   CreatePurchaseOrderPayload,
+  CreatePurchaseOrderLineInput,
   CreateVoucherPayload,
   CreateUserPayload,
   VoucherEvalResult,
@@ -73,14 +73,8 @@ export type {
 /** Re-export computeAvailableStock for backward compatibility. */
 export { computeAvailableStock } from "./real-service/utils";
 
-/**
- * Real service implementation using backend APIs. Falls back to localStorage
- * for offline/demo mode when API is unavailable.
- */
+/** Real service implementation using backend APIs. */
 export class RealRestaurantService {
-  private useMockFallback = false;
-  private mockService: MockRestaurantService | null = null;
-
   private tableService: TableService;
   private orderService: OrderService;
   private menuService: MenuService;
@@ -91,114 +85,115 @@ export class RealRestaurantService {
   private branchService: BranchService;
   private calculationService: CalculationService;
 
-  /** Initializes the service and checks API availability. */
   constructor() {
-    this.tableService = new TableService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.orderService = new OrderService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.menuService = new MenuService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.inventoryService = new InventoryService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.promotionService = new PromotionService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.userService = new UserService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.shelfLifeService = new ShelfLifeService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
-    this.branchService = new BranchService(() => this.useMockFallback, () =>
-      this.getMockService(),
-    );
+    this.tableService = new TableService();
+    this.orderService = new OrderService();
+    this.menuService = new MenuService();
+    this.inventoryService = new InventoryService();
+    this.promotionService = new PromotionService();
+    this.userService = new UserService();
+    this.shelfLifeService = new ShelfLifeService();
+    this.branchService = new BranchService();
     this.calculationService = new CalculationService();
-
-    this.checkApiHealth();
   }
 
-  /** Checks if backend API is reachable. */
-  private async checkApiHealth(): Promise<void> {
-    try {
-      await apiClient.get("/health", { errorPrefix: "Health check" });
-      this.useMockFallback = false;
-    } catch {
-      this.useMockFallback = true;
-      this.mockService = new MockRestaurantService();
-    }
-  }
-
-  /** Gets the mock service instance, creating if needed. */
-  private getMockService(): MockRestaurantService {
-    if (!this.mockService) {
-      this.mockService = new MockRestaurantService();
-    }
-    return this.mockService;
-  }
-
-  /** Reads current state - delegates to mock in fallback mode. */
+  /** Reads current state from localStorage for activeBranchId. */
   public getState(): RestaurantState {
-    if (this.useMockFallback) {
-      return this.getMockService().getState();
-    }
-    return this.getMockService().getState();
+    // Real mode: state is managed server-side; return empty local state
+    return {
+      branches: [],
+      tables: [],
+      menuItems: [],
+      ingredients: [],
+      warehouses: [],
+      suppliers: [],
+      purchaseOrders: [],
+      orders: [],
+      sessions: [],
+      vouchers: [],
+      prepTemplates: [],
+      shelfLifeLabels: [],
+      labelTemplateConfig: undefined,
+      stocktakeHistory: [],
+      wasteRecords: [],
+      users: [],
+      serviceCalls: [],
+      reviews: [],
+      activities: [],
+      orderSequence: 0,
+      activeBranchId: localStorage.getItem("activeBranchId") || "",
+    };
   }
 
-  /** Persists state - delegates to mock in fallback mode. */
-  public saveState(state: RestaurantState): void {
-    if (this.useMockFallback) {
-      this.getMockService().saveState(state);
-    }
+  /** Persists state - no-op in real mode. */
+  public saveState(): void {
+    // No-op in real mode
   }
 
-  /** Restores all demo data - delegates to mock in fallback mode. */
+  /** Restores all demo data - clears localStorage in real mode. */
   public resetDemoData(): RestaurantState {
-    if (this.useMockFallback) {
-      return this.getMockService().resetDemoData();
-    }
-    return this.getMockService().resetDemoData();
+    localStorage.removeItem("activeBranchId");
+    return {
+      branches: [],
+      tables: [],
+      menuItems: [],
+      ingredients: [],
+      warehouses: [],
+      suppliers: [],
+      purchaseOrders: [],
+      orders: [],
+      sessions: [],
+      vouchers: [],
+      prepTemplates: [],
+      shelfLifeLabels: [],
+      labelTemplateConfig: undefined,
+      stocktakeHistory: [],
+      wasteRecords: [],
+      users: [],
+      serviceCalls: [],
+      reviews: [],
+      activities: [],
+      orderSequence: 0,
+      activeBranchId: "",
+    };
   }
 
   /** Sets the active restaurant branch id. */
   public setActiveBranch(branchId: string): RestaurantState {
-    if (this.useMockFallback) {
-      return this.getMockService().setActiveBranch(branchId);
-    }
     localStorage.setItem("activeBranchId", branchId);
-    // shortcut: real mode has no server state endpoint yet, returns local state.
     return this.getState();
   }
 
   // Table & Session Management
+  /** Resolves a QR token to a table session. */
   public async resolveSessionByQrToken(
     token: string,
   ): Promise<ResolvedQrSession | null> {
     return this.tableService.resolveSessionByQrToken(token);
   }
 
+  /** Opens a new table session for the given table. */
   public async openTableSession(
     tableId: string,
   ): Promise<OperationResult<TableSession>> {
     return this.tableService.openTableSession(tableId);
   }
 
+  /** Closes an active table session. */
   public async closeTableSession(
     tableId: string,
   ): Promise<OperationResult<null>> {
     return this.tableService.closeTableSession(tableId);
   }
 
+  /** Cancels a table reservation. */
   public async cancelTableReservation(
     tableId: string,
   ): Promise<OperationResult<null>> {
     return this.tableService.cancelTableReservation(tableId);
   }
 
+  /** Adds a new dining table to a branch. */
   public async addDiningTable(
     branchId: string,
     tableNumber: string,
@@ -213,6 +208,7 @@ export class RealRestaurantService {
     );
   }
 
+  /** Updates an existing dining table. */
   public async updateDiningTable(
     tableId: string,
     payload: {
@@ -224,12 +220,14 @@ export class RealRestaurantService {
     return this.tableService.updateDiningTable(tableId, payload);
   }
 
+  /** Deletes a dining table. */
   public async deleteDiningTable(
     tableId: string,
   ): Promise<OperationResult<null>> {
     return this.tableService.deleteDiningTable(tableId);
   }
 
+  /** Renames a table area within a branch. */
   public async renameTableArea(
     branchId: string,
     oldAreaName: string,
@@ -243,22 +241,26 @@ export class RealRestaurantService {
   }
 
   // Order & Payment Management
+  /** Places a new order with the given parameters. */
   public async placeOrder(
     params: PlaceOrderParams,
   ): Promise<OperationResult<OrderRecord>> {
     return this.orderService.placeOrder(params);
   }
 
+  /** Cancels an existing order. */
   public async cancelOrder(orderId: string): Promise<OperationResult<null>> {
     return this.orderService.cancelOrder(orderId);
   }
 
+  /** Advances a kitchen order to the next stage. */
   public async advanceKitchenOrder(
     orderId: string,
   ): Promise<OperationResult<OrderRecord>> {
     return this.orderService.advanceKitchenOrder(orderId);
   }
 
+  /** Toggles ready state of an order line. */
   public async toggleOrderLineReady(
     orderId: string,
     lineIndex: number,
@@ -266,6 +268,7 @@ export class RealRestaurantService {
     return this.orderService.toggleOrderLineReady(orderId, lineIndex);
   }
 
+  /** Pays for a single order. */
   public async paySingleOrder(
     orderId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -273,6 +276,7 @@ export class RealRestaurantService {
     return this.orderService.paySingleOrder(orderId, method);
   }
 
+  /** Pays for all orders in a session. */
   public async paySessionOrders(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -281,6 +285,7 @@ export class RealRestaurantService {
     return this.orderService.paySessionOrders(sessionId, method, voucherCode);
   }
 
+  /** Settles and closes a session. */
   public async settleAndCloseSession(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -293,6 +298,7 @@ export class RealRestaurantService {
     );
   }
 
+  /** Creates a service call for a table. */
   public async createServiceCall(
     branchId: string,
     tableNumber: string,
@@ -305,21 +311,25 @@ export class RealRestaurantService {
     );
   }
 
+  /** Resolves a service call. */
   public async resolveServiceCall(callId: string): Promise<void> {
     return this.orderService.resolveServiceCall(callId);
   }
 
   // Menu & Category Management
+  /** Toggles menu item availability. */
   public async toggleMenuItemAvailability(menuId: string): Promise<void> {
     return this.menuService.toggleMenuItemAvailability(menuId);
   }
 
+  /** Creates or updates a menu item. */
   public async upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
     return this.menuService.upsertMenuItem(payload);
   }
 
+  /** Updates menu BOM, recipe steps, and modifiers. */
   public async updateMenuBom(
     menuId: string,
     bom: readonly BomItem[],
@@ -330,6 +340,7 @@ export class RealRestaurantService {
   }
 
   // Inventory Management
+  /** Receives a stock batch for an ingredient. */
   public async receiveStockBatch(
     ingredientId: string,
     addedQuantity: number,
@@ -337,12 +348,14 @@ export class RealRestaurantService {
     return this.inventoryService.receiveStockBatch(ingredientId, addedQuantity);
   }
 
+  /** Adds a new ingredient. */
   public async addIngredient(
     payload: AddIngredientPayload,
   ): Promise<OperationResult<Ingredient>> {
     return this.inventoryService.addIngredient(payload);
   }
 
+  /** Adds a new warehouse to a branch. */
   public async addWarehouse(
     branchId: string,
     name: string,
@@ -351,18 +364,21 @@ export class RealRestaurantService {
     return this.inventoryService.addWarehouse(branchId, name, storageType);
   }
 
+  /** Adds a new supplier. */
   public async addSupplier(
     payload: AddSupplierPayload,
   ): Promise<OperationResult<Supplier>> {
     return this.inventoryService.addSupplier(payload);
   }
 
+  /** Creates a purchase order. */
   public async createPurchaseOrder(
     payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
     return this.inventoryService.createPurchaseOrder(payload);
   }
 
+  /** Receives a purchase order. */
   public async receivePurchaseOrder(
     poId: string,
     receivedMap: ReadonlyMap<string, number>,
@@ -375,12 +391,14 @@ export class RealRestaurantService {
     );
   }
 
+  /** Cancels a purchase order. */
   public async cancelPurchaseOrder(
     poId: string,
   ): Promise<OperationResult<null>> {
     return this.inventoryService.cancelPurchaseOrder(poId);
   }
 
+  /** Finalizes end-of-day stocktake. */
   public async finalizeEndOfDayStocktake(
     countedMap: Map<string, number>,
     branchId?: string,
@@ -394,33 +412,39 @@ export class RealRestaurantService {
   }
 
   // Promotion & Voucher Management
+  /** Creates a voucher. */
   public async createVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
     return this.promotionService.createVoucher(payload);
   }
 
+  /** Updates or creates a voucher. */
   public async upsertVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
     return this.promotionService.upsertVoucher(payload);
   }
 
+  /** Deletes a voucher. */
   public async deleteVoucher(code: string): Promise<OperationResult<null>> {
     return this.promotionService.deleteVoucher(code);
   }
 
+  /** Toggles voucher active status. */
   public async toggleVoucher(code: string): Promise<void> {
     return this.promotionService.toggleVoucher(code);
   }
 
   // User Management
+  /** Creates a user account. */
   public async createUserAccount(
     payload: CreateUserPayload,
   ): Promise<OperationResult<UserAccount>> {
     return this.userService.createUserAccount(payload);
   }
 
+  /** Updates user RBAC settings. */
   public async updateUserRbac(
     userId: string,
     role: UserRole,
@@ -431,6 +455,7 @@ export class RealRestaurantService {
   }
 
   // Shelf Life & Waste Management
+  /** Updates ingredient shelf life rule. */
   public async updateIngredientShelfLifeRule(
     ingredientId: string,
     openedShelfLifeHours: number,
@@ -443,12 +468,14 @@ export class RealRestaurantService {
     );
   }
 
+  /** Updates label template configuration. */
   public async updateLabelTemplateConfig(
     config: LabelTemplateConfig,
   ): Promise<OperationResult<LabelTemplateConfig>> {
     return this.shelfLifeService.updateLabelTemplateConfig(config);
   }
 
+  /** Creates or updates a prep template. */
   public async upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
@@ -459,6 +486,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.upsertPrepTemplate(payload);
   }
 
+  /** Opens an ingredient package and creates a label. */
   public async openIngredientPackage(
     ingredientId: string,
     batchQtyLabel: string,
@@ -473,6 +501,7 @@ export class RealRestaurantService {
     );
   }
 
+  /** Creates a prep batch label. */
   public async createPrepBatchLabel(
     templateId: string,
     batchQtyLabel: string,
@@ -487,6 +516,7 @@ export class RealRestaurantService {
     );
   }
 
+  /** Reports a label for disposal. */
   public async reportLabelForDisposal(
     labelId: string,
     disposalNote: string,
@@ -494,6 +524,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.reportLabelForDisposal(labelId, disposalNote);
   }
 
+  /** Approves a label disposal. */
   public async approveLabelDisposal(
     labelId: string,
     managerName: string,
@@ -501,6 +532,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.approveLabelDisposal(labelId, managerName);
   }
 
+  /** Records a waste disposal. */
   public async recordWasteDisposal(payload: {
     readonly branchId: string;
     readonly ingredientId: string;
@@ -512,6 +544,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.recordWasteDisposal(payload);
   }
 
+  /** Submits a customer review. */
   public async submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
@@ -522,6 +555,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.submitCustomerReview(payload);
   }
 
+  /** Cancels a shelf life label by admin. */
   public async cancelShelfLifeLabelByAdmin(
     labelId: string,
     adminName: string,
@@ -533,6 +567,7 @@ export class RealRestaurantService {
   }
 
   // Branch Management
+  /** Adds a new branch. */
   public async addBranch(
     name: string,
     address: string,
@@ -541,17 +576,20 @@ export class RealRestaurantService {
     return this.branchService.addBranch(name, address, phone);
   }
 
+  /** Toggles branch active status. */
   public async toggleBranchActive(
     branchId: string,
   ): Promise<OperationResult<Branch>> {
     return this.branchService.toggleBranchActive(branchId);
   }
 
+  /** Deletes a branch. */
   public async deleteBranch(branchId: string): Promise<OperationResult<null>> {
     return this.branchService.deleteBranch(branchId);
   }
 
   // Calculation Utilities
+  /** Evaluates a voucher against the given subtotal. */
   public evaluateVoucher(
     vouchers: readonly Voucher[],
     code: string | null,
@@ -566,6 +604,7 @@ export class RealRestaurantService {
     );
   }
 
+  /** Computes BOM map from order lines and menu items. */
   public computeBomMap(
     lines: readonly OrderLine[],
     menuItems: readonly MenuItem[],
@@ -573,6 +612,7 @@ export class RealRestaurantService {
     return this.calculationService.computeBomMap(lines, menuItems);
   }
 
+  /** Resolves branch-specific BOM map with ingredients and warehouses. */
   public resolveBranchBomMap(
     lines: readonly OrderLine[],
     menuItems: readonly MenuItem[],
@@ -588,19 +628,7 @@ export class RealRestaurantService {
       warehouses,
     );
   }
-
-  /** Checks if currently using mock fallback mode. */
-  public isUsingMockFallback(): boolean {
-    return this.useMockFallback;
-  }
-
-  /** Forces a re-check of API health. */
-  public async refreshApiHealth(): Promise<void> {
-    await this.checkApiHealth();
-  }
 }
+
 /** Singleton service instance shared across React components. */
 export const restaurantService = new RealRestaurantService();
-
-// Re-export MockRestaurantService for fallback access
-export { MockRestaurantService } from "./MockRestaurantService";

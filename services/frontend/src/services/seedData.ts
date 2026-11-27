@@ -38,7 +38,10 @@ function buildBranches(): readonly Branch[] {
 }
 
 /** Builds default active sessions matching occupied seed tables. */
-function buildSessions(nowIso: string, pastTenMinIso: string): readonly TableSession[] {
+function buildSessions(
+  nowIso: string,
+  pastTenMinIso: string,
+): readonly TableSession[] {
   return [
     {
       id: "SS-102",
@@ -492,7 +495,12 @@ function buildMenuItems(): readonly MenuItem[] {
       modifiers: [
         { id: "MOD-1", name: "Ít cay", quantityFactor: 1, additionalPrice: 0 },
         { id: "MOD-2", name: "Cay vừa", quantityFactor: 1, additionalPrice: 0 },
-        { id: "MOD-3", name: "Siêu cay", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-3",
+          name: "Siêu cay",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
       ],
       bom: [
         {
@@ -515,7 +523,12 @@ function buildMenuItems(): readonly MenuItem[] {
       badge: "HOT",
       modifiers: [
         { id: "MOD-1", name: "Cay dịu", quantityFactor: 1, additionalPrice: 0 },
-        { id: "MOD-2", name: "Chuẩn vị", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-2",
+          name: "Chuẩn vị",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
         {
           id: "MOD-3",
           name: "Thêm váng dầu cay",
@@ -542,7 +555,12 @@ function buildMenuItems(): readonly MenuItem[] {
       isAvailable: true,
       imageUrl: IMG_MUSHROOM_POT,
       modifiers: [
-        { id: "MOD-1", name: "Thanh đạm", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-1",
+          name: "Thanh đạm",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
         {
           id: "MOD-2",
           name: "Thêm thảo mộc",
@@ -564,7 +582,8 @@ function buildMenuItems(): readonly MenuItem[] {
       category: "Thịt nhúng",
       station: "COLD_PREP",
       name: "Ba Chỉ Bò Mỹ Cuộn",
-      description: "Thịt bò Mỹ cắt lát mỏng vân mỡ đều, nhúng 10 giây mềm ngọt.",
+      description:
+        "Thịt bò Mỹ cắt lát mỏng vân mỡ đều, nhúng 10 giây mềm ngọt.",
       price: 119000,
       isAvailable: true,
       imageUrl: IMG_BEEF_BELLY,
@@ -700,7 +719,12 @@ function buildMenuItems(): readonly MenuItem[] {
       imageUrl: IMG_BALLS,
       badge: "NEW",
       modifiers: [
-        { id: "MOD-1", name: "Tiêu chuẩn", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-1",
+          name: "Tiêu chuẩn",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
         {
           id: "MOD-2",
           name: "Phần lớn",
@@ -727,7 +751,12 @@ function buildMenuItems(): readonly MenuItem[] {
       isAvailable: true,
       imageUrl: IMG_VEGGIE,
       modifiers: [
-        { id: "MOD-1", name: "Phần vừa", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-1",
+          name: "Phần vừa",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
         {
           id: "MOD-2",
           name: "Thêm nhiều nấm",
@@ -754,7 +783,12 @@ function buildMenuItems(): readonly MenuItem[] {
       isAvailable: true,
       imageUrl: IMG_TEA,
       modifiers: [
-        { id: "MOD-1", name: "Bình thường", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-1",
+          name: "Bình thường",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
         {
           id: "MOD-2",
           name: "Ít đường ít đá",
@@ -782,12 +816,18 @@ function buildMenuItems(): readonly MenuItem[] {
       category: "Đồ ăn kèm",
       station: "COLD_PREP",
       name: "Mì Trứng Tươi Thượng Hạng",
-      description: "Mì trứng sợi tươi dai mềm, nhúng lẩu thấm đẫm vị nước dùng.",
+      description:
+        "Mì trứng sợi tươi dai mềm, nhúng lẩu thấm đẫm vị nước dùng.",
       price: 25000,
       isAvailable: true,
       imageUrl: IMG_NOODLES,
       modifiers: [
-        { id: "MOD-1", name: "Phần 1 vắt", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-1",
+          name: "Phần 1 vắt",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
         {
           id: "MOD-2",
           name: "Phần 2 vắt",
@@ -809,12 +849,18 @@ function buildMenuItems(): readonly MenuItem[] {
       category: "Đồ ăn kèm",
       station: "COLD_PREP",
       name: "Váng Đậu Chiên Giòn (Tàu Hũ Ky)",
-      description: "Váng đậu chiên phồng vàng rụm, nhúng lẩu béo ngậy thơm ngon.",
+      description:
+        "Váng đậu chiên phồng vàng rụm, nhúng lẩu béo ngậy thơm ngon.",
       price: 35000,
       isAvailable: true,
       imageUrl: IMG_TOFU_SKIN,
       modifiers: [
-        { id: "MOD-1", name: "Đĩa tiêu chuẩn", quantityFactor: 1, additionalPrice: 0 },
+        {
+          id: "MOD-1",
+          name: "Đĩa tiêu chuẩn",
+          quantityFactor: 1,
+          additionalPrice: 0,
+        },
       ],
       bom: [
         {
@@ -1430,13 +1476,15 @@ export function createSeedState(): RestaurantState {
       {
         id: "ACT-003",
         source: "Khách hàng",
-        message: "Bàn B04 đặt đợt 1 gồm Lẩu Nấm, Rau Nấm, 2 Trà Đào (326.000 đ).",
+        message:
+          "Bàn B04 đặt đợt 1 gồm Lẩu Nấm, Rau Nấm, 2 Trà Đào (326.000 đ).",
         createdAt: nowIso,
       },
       {
         id: "ACT-002",
         source: "Bếp",
-        message: "Bếp trưởng đã nhận đơn #ORD-1001 (Bàn B02) và xuất nguyên liệu.",
+        message:
+          "Bếp trưởng đã nhận đơn #ORD-1001 (Bàn B02) và xuất nguyên liệu.",
         createdAt: pastTenMinIso,
       },
       {

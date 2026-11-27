@@ -27,11 +27,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-
 import { Separator } from "@/components/ui/separator";
-import type {
-  TableStatus,
-} from "@/src/types/restaurant";
+import type { TableStatus } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 import { Stack, SurfaceBox } from "./CoreLayout";
 import type { ConsolidatedBillItem } from "./CustomerCartUi";
@@ -50,7 +47,7 @@ export function TableStatusBadge({
       "text-xs font-semibold text-emerald-700 dark:text-emerald-400";
     return (
       <span className={occCls}>
-        <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
         Đang phục vụ
       </span>
     );
@@ -85,7 +82,7 @@ export function TableStatusBadge({
     "font-semibold text-muted-foreground";
   return (
     <span className={emptyCls}>
-      <span className="size-2 rounded-full bg-muted-foreground/40" />
+      <span className="bg-muted-foreground/40 size-2 rounded-full" />
       Bàn trống
     </span>
   );
@@ -107,7 +104,7 @@ export function TableCardBox({
   return (
     <Card
       className={
-        "h-full flex flex-col [&>[data-slot=card-content]]:flex-1 " +
+        "flex h-full flex-col [&>[data-slot=card-content]]:flex-1 " +
         `transition-all duration-200 hover:shadow-md ${borderCls}`
       }
     >
@@ -148,7 +145,7 @@ export function TableSessionDetailBox({
 
     return (
       <SurfaceBox>
-        <div className="min-h-11 flex items-center justify-between gap-3 w-full">
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
           <Stack gap="xs">
             <span
               className={
@@ -162,12 +159,12 @@ export function TableSessionDetailBox({
             <span className={payCls}>{paymentLabel ?? "Chưa gọi món"}</span>
           </Stack>
           <Stack gap="xs">
-            <span className="text-xs text-muted-foreground text-right">
+            <span className="text-muted-foreground text-right text-xs">
               {roundCount > 0
                 ? `Tổng bill (${roundCount} đợt):`
                 : "Chưa gọi món:"}
             </span>
-            <span className="text-sm font-bold tabular-nums text-right">
+            <span className="text-right text-sm font-bold tabular-nums">
               {subtotalVnd ?? "0 Ä‘"}
             </span>
           </Stack>
@@ -179,11 +176,11 @@ export function TableSessionDetailBox({
   if (status === "RESERVED") {
     return (
       <SurfaceBox>
-        <div className="min-h-11 flex items-center justify-between gap-3 w-full">
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
           <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
             Đã giữ chỗ cho khách đặt trước
           </span>
-          <span className="text-xs text-muted-foreground">Chờ khách đến</span>
+          <span className="text-muted-foreground text-xs">Chờ khách đến</span>
         </div>
       </SurfaceBox>
     );
@@ -192,11 +189,11 @@ export function TableSessionDetailBox({
   if (status === "OUT_OF_SERVICE") {
     return (
       <SurfaceBox>
-        <div className="min-h-11 flex items-center justify-between gap-3 w-full">
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
           <span className="text-xs font-medium text-rose-700 dark:text-rose-400">
             Bàn đang tạm ngưng phục vụ
           </span>
-          <span className="text-xs text-muted-foreground">Bảo trì</span>
+          <span className="text-muted-foreground text-xs">Bảo trì</span>
         </div>
       </SurfaceBox>
     );
@@ -204,11 +201,11 @@ export function TableSessionDetailBox({
 
   return (
     <SurfaceBox>
-      <div className="min-h-11 flex items-center justify-between gap-3 w-full">
-        <span className="text-xs text-muted-foreground">
+      <div className="flex min-h-11 w-full items-center justify-between gap-3">
+        <span className="text-muted-foreground text-xs">
           Bàn trống sẵn sàng đón khách
         </span>
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="text-muted-foreground text-xs font-medium">
           Mở bàn khi khách vào
         </span>
       </div>
@@ -255,8 +252,8 @@ export function TableFloorFilterBar({
   return (
     <div
       className={
-        "flex flex-col lg:flex-row lg:items-center justify-between gap-3 " +
-        "rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-xs"
+        "flex flex-col justify-between gap-3 lg:flex-row lg:items-center " +
+        "border-border/80 bg-card rounded-2xl border px-4 py-3 shadow-xs"
       }
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -268,8 +265,8 @@ export function TableFloorFilterBar({
               type="button"
               onClick={() => onSelectArea(item.value)}
               className={
-                "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold " +
-                "transition-all cursor-pointer " +
+                "h-9 rounded-xl px-3.5 text-xs font-semibold sm:text-sm " +
+                "cursor-pointer transition-all " +
                 (isActive
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-muted/70 text-foreground hover:bg-muted")
@@ -284,13 +281,14 @@ export function TableFloorFilterBar({
       <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
         {!hideOperationalStats ? (
           <>
-            <span className="inline-flex items-center gap-1.5 text-foreground">
+            <span className="text-foreground inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-emerald-500" />
               Đang phục vụ: <strong>{occupiedCount}</strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <span className="size-2 rounded-full bg-muted-foreground/50" />
-              Bàn trống: <strong className="text-foreground">{availableCount}</strong>
+            <span className="text-muted-foreground inline-flex items-center gap-1.5">
+              <span className="bg-muted-foreground/50 size-2 rounded-full" />
+              Bàn trống:{" "}
+              <strong className="text-foreground">{availableCount}</strong>
             </span>
             <span
               className={
@@ -379,8 +377,8 @@ export function PosTableSwitcherBar({
           <div className="relative w-44">
             <Search
               className={
-                "size-3.5 text-muted-foreground absolute left-2.5 top-1/2 " +
-                "-translate-y-1/2 pointer-events-none"
+                "text-muted-foreground absolute top-1/2 left-2.5 size-3.5 " +
+                "pointer-events-none -translate-y-1/2"
               }
             />
             <Input
@@ -417,7 +415,7 @@ export function PosTableSwitcherBar({
               onClick={() => onSelectTable(tbl.id)}
               className={
                 "flex shrink-0 items-center justify-between gap-3 rounded-2xl border " +
-                "px-3.5 py-2.5 text-left transition-all cursor-pointer " +
+                "cursor-pointer px-3.5 py-2.5 text-left transition-all " +
                 "min-w-48 active:scale-95 " +
                 (isActive
                   ? "border-primary bg-primary text-primary-foreground shadow-sm"
@@ -496,8 +494,8 @@ export function PosDishTile({
   return (
     <div
       className={
-        "rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 " +
-        "flex items-center gap-3.5 transition-all hover:border-primary/40 " +
+        "border-border/80 bg-card rounded-2xl border p-3.5 sm:p-4 " +
+        "hover:border-primary/40 flex items-center gap-3.5 transition-all " +
         "hover:shadow-xs " +
         (!isAvailable ? "opacity-55" : "")
       }
@@ -513,14 +511,14 @@ export function PosDishTile({
           }
         }}
         className={
-          "flex items-center gap-3.5 flex-1 min-w-0 " +
+          "flex min-w-0 flex-1 items-center gap-3.5 " +
           (canCustom ? "cursor-pointer" : "")
         }
       >
         <div
           className={
-            "size-16 sm:size-18 rounded-xl overflow-hidden bg-muted shrink-0 " +
-            "flex items-center justify-center border border-border/50"
+            "bg-muted size-16 shrink-0 overflow-hidden rounded-xl sm:size-18 " +
+            "border-border/50 flex items-center justify-center border"
           }
         >
           {imageUrl ? (
@@ -528,31 +526,31 @@ export function PosDishTile({
               src={imageUrl}
               alt={name}
               loading="lazy"
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
-            <Soup className="size-6 text-muted-foreground" />
+            <Soup className="text-muted-foreground size-6" />
           )}
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-1">
-          <strong className="text-sm sm:text-base font-bold text-foreground truncate">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <strong className="text-foreground truncate text-sm font-bold sm:text-base">
             {name}
           </strong>
-          <span className="text-xs text-muted-foreground truncate">
+          <span className="text-muted-foreground truncate text-xs">
             {category}
           </span>
-          <span className="text-sm sm:text-base font-extrabold text-foreground">
+          <span className="text-foreground text-sm font-extrabold sm:text-base">
             {priceText}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         {draftQty > 0 ? (
           <span
             className={
-              "px-2.5 py-1 rounded-lg bg-primary text-primary-foreground " +
+              "bg-primary text-primary-foreground rounded-lg px-2.5 py-1 " +
               "text-xs font-extrabold tabular-nums"
             }
           >
@@ -561,7 +559,9 @@ export function PosDishTile({
         ) : null}
         {readOnly ? (
           !isAvailable ? (
-            <span className="text-xs font-medium text-muted-foreground">Hết</span>
+            <span className="text-muted-foreground text-xs font-medium">
+              Hết
+            </span>
           ) : null
         ) : (
           <Button
@@ -620,22 +620,22 @@ export function PosDraftLineRow({
         "border-border/70 bg-muted/30 px-3.5 py-2.5"
       }
     >
-      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-        <strong className="text-sm font-bold text-foreground truncate">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <strong className="text-foreground truncate text-sm font-bold">
           {name}
         </strong>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-muted-foreground text-xs">
           {modifierName} · {lineTotalText}
         </span>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={onDecrease}
           aria-label={`Giảm ${name}`}
           className={
-            "size-8 rounded-lg border border-border/80 bg-background " +
+            "border-border/80 bg-background size-8 rounded-lg border " +
             "hover:bg-muted flex items-center justify-center transition-colors"
           }
         >
@@ -649,7 +649,7 @@ export function PosDraftLineRow({
           onClick={onIncrease}
           aria-label={`TÄƒng ${name}`}
           className={
-            "size-8 rounded-lg border border-border/80 bg-background " +
+            "border-border/80 bg-background size-8 rounded-lg border " +
             "hover:bg-muted flex items-center justify-center transition-colors"
           }
         >
@@ -660,9 +660,9 @@ export function PosDraftLineRow({
           onClick={onRemove}
           aria-label={`Xóa ${name}`}
           className={
-            "size-8 rounded-lg text-muted-foreground hover:text-destructive " +
+            "text-muted-foreground hover:text-destructive size-8 rounded-lg " +
             "hover:bg-destructive/10 flex items-center justify-center " +
-            "transition-colors ml-0.5"
+            "ml-0.5 transition-colors"
           }
         >
           <Trash2 className="size-3.5" />
@@ -696,7 +696,7 @@ export function PosQuickCashRow({
   ] as const;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+    <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
       {presets.map((p) => {
         const isMatched = currentValue === String(p.amount);
         return (
@@ -705,8 +705,8 @@ export function PosQuickCashRow({
             type="button"
             onClick={() => onSelectAmount(p.amount)}
             className={
-              "h-9 px-2.5 rounded-xl border text-xs font-bold " +
-              "whitespace-nowrap transition-all active:scale-95 cursor-pointer " +
+              "h-9 rounded-xl border px-2.5 text-xs font-bold " +
+              "cursor-pointer whitespace-nowrap transition-all active:scale-95 " +
               (isMatched
                 ? "border-primary bg-primary text-primary-foreground shadow-xs"
                 : "border-border/80 bg-background hover:bg-muted text-foreground")
@@ -732,7 +732,7 @@ export function PosBillItemsList({
 }): React.JSX.Element {
   if (items.length === 0) {
     return (
-      <p className="text-xs sm:text-sm text-muted-foreground py-2">
+      <p className="text-muted-foreground py-2 text-xs sm:text-sm">
         Bàn chưa gọi món nào trong lượt phục vụ này.
       </p>
     );
@@ -742,15 +742,15 @@ export function PosBillItemsList({
     <div className="flex flex-col gap-1.5">
       <span
         className={
-          "text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          "text-muted-foreground text-xs font-semibold tracking-wider uppercase"
         }
       >
         Chi tiết món bàn đã gọi ({items.length} loại)
       </span>
       <div
         className={
-          "max-h-56 overflow-y-auto rounded-xl border border-border/70 " +
-          "bg-muted/25 p-3 flex flex-col gap-2"
+          "border-border/70 max-h-56 overflow-y-auto rounded-xl border " +
+          "bg-muted/25 flex flex-col gap-2 p-3"
         }
       >
         {items.map((item) => (
@@ -758,25 +758,25 @@ export function PosBillItemsList({
             key={`${item.name}::${item.modifierName}::${item.unitPrice}`}
             className="flex items-start justify-between gap-3 text-xs sm:text-sm"
           >
-            <div className="flex items-start gap-2 min-w-0">
+            <div className="flex min-w-0 items-start gap-2">
               <span
                 className={
-                  "px-1.5 py-0.5 rounded bg-background border border-border/70 " +
-                  "font-extrabold tabular-nums text-xs shrink-0"
+                  "bg-background border-border/70 rounded border px-1.5 py-0.5 " +
+                  "shrink-0 text-xs font-extrabold tabular-nums"
                 }
               >
                 {item.quantity}x
               </span>
-              <div className="flex flex-col min-w-0">
-                <span className="font-semibold text-foreground truncate">
+              <div className="flex min-w-0 flex-col">
+                <span className="text-foreground truncate font-semibold">
                   {item.name}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-muted-foreground text-[11px]">
                   {item.modifierName}
                 </span>
               </div>
             </div>
-            <span className="font-bold text-foreground whitespace-nowrap">
+            <span className="text-foreground font-bold whitespace-nowrap">
               {formatVnd(item.lineTotal)}
             </span>
           </div>
@@ -788,8 +788,8 @@ export function PosBillItemsList({
 
 /**
  * Spacious, print-ready consolidated receipt modal showing branch context,
- * payment timestamp, payment method, all dishes across rounds, voucher deduction,
- * and final paid total.
+ * payment timestamp, payment method, all dishes across rounds, voucher
+ * deduction, and final paid total.
  */
 export function PaymentReceiptDialog({
   open,
@@ -838,36 +838,36 @@ export function PaymentReceiptDialog({
 }): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-6 sm:p-7 gap-5">
-        <DialogHeader className="pr-8 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <DialogContent className="gap-5 p-6 sm:max-w-lg sm:p-7">
+        <DialogHeader className="space-y-1.5 pr-8">
+          <div className="text-muted-foreground flex items-center gap-2 text-xs">
             <Receipt className="size-3.5" />
             <span>{branchName}</span>
           </div>
-          <DialogTitle className="text-lg sm:text-xl font-extrabold">
+          <DialogTitle className="text-lg font-extrabold sm:text-xl">
             Biên nhận thanh toán · {receiptId}
           </DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm leading-relaxed">
+          <DialogDescription className="text-xs leading-relaxed sm:text-sm">
             Bàn {tableNumber} · {paidAtLabel} · {paymentMethodLabel} (
             {roundCount} đợt gọi món)
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-64 overflow-y-auto space-y-2.5 pr-1">
+        <div className="max-h-64 space-y-2.5 overflow-y-auto pr-1">
           {items.map((item) => (
             <div
               key={`${item.name}::${item.modifierName}::${item.unitPrice}`}
-              className="flex items-start justify-between gap-4 text-sm py-1"
+              className="flex items-start justify-between gap-4 py-1 text-sm"
             >
-              <div className="flex flex-col min-w-0">
-                <span className="font-medium text-foreground">
+              <div className="flex min-w-0 flex-col">
+                <span className="text-foreground font-medium">
                   {item.quantity}x {item.name}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-muted-foreground text-xs">
                   {item.modifierName}
                 </span>
               </div>
-              <span className="font-semibold tabular-nums whitespace-nowrap">
+              <span className="font-semibold whitespace-nowrap tabular-nums">
                 {formatVnd(item.lineTotal)}
               </span>
             </div>
@@ -876,13 +876,13 @@ export function PaymentReceiptDialog({
 
         <div
           className={
-            "rounded-2xl border border-border/70 bg-muted/40 p-4 " +
+            "border-border/70 bg-muted/40 rounded-2xl border p-4 " +
             "flex flex-col gap-2 text-sm"
           }
         >
-          <div className="flex items-center justify-between text-muted-foreground">
+          <div className="text-muted-foreground flex items-center justify-between">
             <span>Tạm tính ({items.length} loại món)</span>
-            <span className="tabular-nums font-medium text-foreground">
+            <span className="text-foreground font-medium tabular-nums">
               {subtotalVnd}
             </span>
           </div>
@@ -894,15 +894,15 @@ export function PaymentReceiptDialog({
               }
             >
               <span>Giảm giá ({voucherCode ?? "Ưu đãi"})</span>
-              <span className="tabular-nums font-semibold">-{discountVnd}</span>
+              <span className="font-semibold tabular-nums">-{discountVnd}</span>
             </div>
           ) : null}
           <Separator />
           <div className="flex items-center justify-between pt-0.5">
-            <strong className="text-base font-bold text-foreground">
+            <strong className="text-foreground text-base font-bold">
               Tổng thanh toán
             </strong>
-            <strong className="text-lg sm:text-xl font-extrabold tabular-nums">
+            <strong className="text-lg font-extrabold tabular-nums sm:text-xl">
               {finalTotalVnd}
             </strong>
           </div>
@@ -922,7 +922,8 @@ export function PaymentReceiptDialog({
 
 /**
  * Large, customer-ready QR display dialog rendering a scannable 280x280px SVG
- * QR code on a high-contrast white quiet-zone card without raw URL or dev clutter.
+ * QR code on a high-contrast white quiet-zone card without raw URL or dev
+ * clutter.
  */
 export function QrDisplayModal({
   open,
@@ -956,23 +957,23 @@ export function QrDisplayModal({
 }): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl p-6 sm:p-8 gap-5">
-        <DialogHeader className="text-center items-center pr-6 space-y-1.5">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+      <DialogContent className="gap-5 p-6 sm:max-w-xl sm:p-8">
+        <DialogHeader className="items-center space-y-1.5 pr-6 text-center">
+          <span className="text-muted-foreground text-xs font-medium sm:text-sm">
             {branchName}
           </span>
-          <DialogTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <DialogTitle className="text-2xl font-extrabold tracking-tight sm:text-3xl">
             Bàn {tableNumber}
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground pt-0.5">
+          <DialogDescription className="text-muted-foreground pt-0.5 text-sm">
             {guideText}
           </DialogDescription>
         </DialogHeader>
 
         <div
           className={
-            "mx-auto rounded-3xl border-2 border-border/80 bg-white " +
-            "p-5 sm:p-6 shadow-sm flex items-center justify-center"
+            "border-border/80 mx-auto rounded-3xl border-2 bg-white " +
+            "flex items-center justify-center p-5 shadow-sm sm:p-6"
           }
         >
           {qrValue.length > 0 ? (
@@ -986,7 +987,7 @@ export function QrDisplayModal({
           ) : (
             <div
               className={
-                "size-70 flex items-center justify-center text-muted-foreground"
+                "text-muted-foreground flex size-70 items-center justify-center"
               }
             >
               <QrCode className="size-16" />
@@ -997,7 +998,7 @@ export function QrDisplayModal({
         {amountText || waitingText ? (
           <div className="flex flex-col items-center gap-2 text-center">
             {amountText ? (
-              <strong className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+              <strong className="text-2xl font-extrabold tabular-nums sm:text-3xl">
                 {amountText}
               </strong>
             ) : null}
@@ -1006,17 +1007,17 @@ export function QrDisplayModal({
                 className={
                   "inline-flex items-center gap-2 rounded-full border " +
                   "border-border/80 bg-muted/50 px-3.5 py-1.5 text-xs " +
-                  "sm:text-sm font-medium text-muted-foreground"
+                  "text-muted-foreground font-medium sm:text-sm"
                 }
               >
-                <Loader2 className="size-4 animate-spin text-foreground" />
+                <Loader2 className="text-foreground size-4 animate-spin" />
                 <span>{waitingText}</span>
               </div>
             ) : null}
           </div>
         ) : null}
 
-        <DialogFooter className="gap-2 sm:gap-3 sm:justify-center pt-1">
+        <DialogFooter className="gap-2 pt-1 sm:justify-center sm:gap-3">
           {actions}
         </DialogFooter>
       </DialogContent>
@@ -1038,13 +1039,13 @@ export function PosPaymentMethodTabs({
   readonly onChange: (method: "CASH" | "QR") => void;
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-muted/70 p-1">
+    <div className="bg-muted/70 grid grid-cols-2 gap-1.5 rounded-xl p-1">
       <button
         type="button"
         onClick={() => onChange("CASH")}
         className={
-          "h-10 rounded-lg text-xs sm:text-sm font-bold flex items-center " +
-          "justify-center gap-2 transition-all cursor-pointer " +
+          "flex h-10 items-center rounded-lg text-xs font-bold sm:text-sm " +
+          "cursor-pointer justify-center gap-2 transition-all " +
           (method === "CASH"
             ? "bg-background text-foreground shadow-xs"
             : "text-muted-foreground hover:text-foreground")
@@ -1057,8 +1058,8 @@ export function PosPaymentMethodTabs({
         type="button"
         onClick={() => onChange("QR")}
         className={
-          "h-10 rounded-lg text-xs sm:text-sm font-bold flex items-center " +
-          "justify-center gap-2 transition-all cursor-pointer " +
+          "flex h-10 items-center rounded-lg text-xs font-bold sm:text-sm " +
+          "cursor-pointer justify-center gap-2 transition-all " +
           (method === "QR"
             ? "bg-background text-foreground shadow-xs"
             : "text-muted-foreground hover:text-foreground")
@@ -1079,7 +1080,7 @@ export function PosActionPair({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-2 gap-2.5 w-full [&>button]:w-full">
+    <div className="grid w-full grid-cols-2 gap-2.5 [&>button]:w-full">
       {children}
     </div>
   );
@@ -1093,7 +1094,7 @@ export function PosFullWidthAction({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="w-full flex flex-col gap-2 [&>button]:w-full">
+    <div className="flex w-full flex-col gap-2 [&>button]:w-full">
       {children}
     </div>
   );
@@ -1128,7 +1129,7 @@ export function VoucherQuickPickBar({
   }
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1">
-      <span className="text-xs font-medium text-muted-foreground">
+      <span className="text-muted-foreground text-xs font-medium">
         Chọn nhanh:
       </span>
       {items.map((item) => {

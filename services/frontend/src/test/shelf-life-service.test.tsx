@@ -1,40 +1,25 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockRestaurantService } from "@/src/services/MockRestaurantService";
+import { beforeEach, describe, expect, it } from "vitest";
 import { ShelfLifeService } from "@/src/services/real-service/ShelfLifeService";
-
-/** Minimal failure payload used as the mocked return value. */
-const mockSuccess = { ok: true, message: "mock called" };
 
 describe("ShelfLifeService", () => {
   let shelfLifeService: ShelfLifeService;
-  let mockService: MockRestaurantService;
 
   beforeEach(() => {
-    mockService = new MockRestaurantService();
-    shelfLifeService = new ShelfLifeService(() => false, () => mockService);
+    shelfLifeService = new ShelfLifeService();
   });
 
-  it("returns failure instead of calling mock for shelf-life rules", async () => {
-    const spy = vi
-      .spyOn(mockService, "updateIngredientShelfLifeRule")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for shelf-life rules (not implemented)", async () => {
     const result = await shelfLifeService.updateIngredientShelfLifeRule(
       "ingredient-123",
       24,
       "2024-12-31",
     );
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for label config", async () => {
-    const spy = vi
-      .spyOn(mockService, "updateLabelTemplateConfig")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for label config (not implemented)", async () => {
     const result = await shelfLifeService.updateLabelTemplateConfig({
       headerTitle: "HẠN SỬ DỤNG",
       showTypeBadge: true,
@@ -43,16 +28,11 @@ describe("ShelfLifeService", () => {
       storageNote: "Bảo quản lạnh",
     });
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for prep templates", async () => {
-    const spy = vi
-      .spyOn(mockService, "upsertPrepTemplate")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for prep templates (not implemented)", async () => {
     const result = await shelfLifeService.upsertPrepTemplate({
       name: "Prep Template 1",
       sourceIngredientId: "ingredient-123",
@@ -60,16 +40,11 @@ describe("ShelfLifeService", () => {
       prepShelfLifeHours: 12,
     });
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for opening packages", async () => {
-    const spy = vi
-      .spyOn(mockService, "openIngredientPackage")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for opening packages (not implemented)", async () => {
     const result = await shelfLifeService.openIngredientPackage(
       "ingredient-123",
       "BATCH001",
@@ -77,16 +52,11 @@ describe("ShelfLifeService", () => {
       "Staff Name",
     );
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for prep batch labels", async () => {
-    const spy = vi
-      .spyOn(mockService, "createPrepBatchLabel")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for prep batch labels (not implemented)", async () => {
     const result = await shelfLifeService.createPrepBatchLabel(
       "template-123",
       "BATCH001",
@@ -94,46 +64,31 @@ describe("ShelfLifeService", () => {
       "Staff Name",
     );
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for disposal reports", async () => {
-    const spy = vi
-      .spyOn(mockService, "reportLabelForDisposal")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for disposal reports (not implemented)", async () => {
     const result = await shelfLifeService.reportLabelForDisposal(
       "label-123",
       "Expired batch",
     );
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for disposal approval", async () => {
-    const spy = vi
-      .spyOn(mockService, "approveLabelDisposal")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for disposal approval (not implemented)", async () => {
     const result = await shelfLifeService.approveLabelDisposal(
       "label-123",
       "Manager Name",
     );
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for waste disposal", async () => {
-    const spy = vi
-      .spyOn(mockService, "recordWasteDisposal")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for waste disposal (not implemented)", async () => {
     const result = await shelfLifeService.recordWasteDisposal({
       branchId: "branch-1",
       ingredientId: "ingredient-123",
@@ -143,16 +98,11 @@ describe("ShelfLifeService", () => {
       staffName: "Staff Name",
     });
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for customer reviews", async () => {
-    const spy = vi
-      .spyOn(mockService, "submitCustomerReview")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for customer reviews (not implemented)", async () => {
     const result = await shelfLifeService.submitCustomerReview({
       branchId: "branch-1",
       tableNumber: "T1",
@@ -161,22 +111,16 @@ describe("ShelfLifeService", () => {
       comment: "Great service!",
     });
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });
 
-  it("returns failure instead of calling mock for label cancellation", async () => {
-    const spy = vi
-      .spyOn(mockService, "cancelShelfLifeLabelByAdmin")
-      .mockResolvedValue(mockSuccess);
-
+  it("returns failure for label cancellation (not implemented)", async () => {
     const result = await shelfLifeService.cancelShelfLifeLabelByAdmin(
       "label-123",
       "Admin Name",
     );
 
-    expect(spy).not.toHaveBeenCalled();
     expect(result.ok).toBe(false);
     expect(result.message).toContain("chưa được triển khai");
   });

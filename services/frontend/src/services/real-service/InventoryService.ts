@@ -1,10 +1,9 @@
 /**
- * Real Restaurant Service - Inventory Management.
- * Methods for managing ingredients, warehouses, suppliers, purchase orders, and stocktakes.
+ * Real Restaurant Service - Inventory Management. Methods for managing
+ * ingredients, warehouses, suppliers, purchase orders, and stocktakes.
  */
 
 import { inventoryApi } from "../api";
-import { MockRestaurantService } from "../MockRestaurantService";
 import type {
   Ingredient,
   OperationResult,
@@ -33,34 +32,22 @@ function unsupported(capability: string): OperationResult<never> {
 }
 
 export class InventoryService {
-  private useMockFallback: () => boolean;
-  private getMockService: () => MockRestaurantService;
-
-  constructor(
-    useMockFallback: () => boolean,
-    getMockService: () => MockRestaurantService,
-  ) {
-    this.useMockFallback = useMockFallback;
-    this.getMockService = getMockService;
-  }
-
   /** Adds a new inventory ingredient or warehouse batch intake. */
   public async receiveStockBatch(
     ingredientId: string,
     addedQuantity: number,
   ): Promise<OperationResult<null>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().receiveStockBatch(ingredientId, addedQuantity);
-    }
-
     try {
       // Get ingredient to find warehouse
       const ingredientResult = await inventoryApi.getIngredient(ingredientId);
       if (!ingredientResult.ok) {
-        return { ok: false, message: ingredientResult.error?.message || "Ingredient not found" };
+        return {
+          ok: false,
+          message: ingredientResult.error?.message || "Ingredient not found",
+        };
       }
       const ingredient = ingredientResult.data;
-      
+
       // Create stock receipt
       const result = await inventoryApi.createStockReceipt({
         warehouse_id: ingredient.warehouse_id,
@@ -70,19 +57,33 @@ export class InventoryService {
         notes: `Nhập ${addedQuantity} ${ingredient.unit} cho ${ingredient.name}`,
       });
       if (!result.ok) {
-        return { ok: false, message: result.error?.message || "Failed to create stock receipt" };
+        return {
+          ok: false,
+          message: result.error?.message || "Failed to create stock receipt",
+        };
       }
-      
+
       // Update inventory quantity
-      const inventoryResult = await inventoryApi.listInventory({ ingredient_id: ingredientId, warehouse_id: ingredient.warehouse_id });
+      const inventoryResult = await inventoryApi.listInventory({
+        ingredient_id: ingredientId,
+        warehouse_id: ingredient.warehouse_id,
+      });
       if (inventoryResult.ok && inventoryResult.data.items.length > 0) {
         const inv = inventoryResult.data.items[0];
-        await inventoryApi.updateInventory(inv.id, { quantity: inv.quantity + addedQuantity });
+        await inventoryApi.updateInventory(inv.id, {
+          quantity: inv.quantity + addedQuantity,
+        });
       }
-      
-      return { ok: true, message: `Đã nhập ${addedQuantity} ${ingredient.unit} ${ingredient.name}.` };
+
+      return {
+        ok: true,
+        message: `Đã nhập ${addedQuantity} ${ingredient.unit} ${ingredient.name}.`,
+      };
     } catch (error) {
-      return { ok: false, message: `Lỗi nhập kho: ${error instanceof Error ? error.message : "Unknown error"}` };
+      return {
+        ok: false,
+        message: `Lỗi nhập kho: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
     }
   }
 
@@ -90,10 +91,6 @@ export class InventoryService {
   public async addIngredient(
     payload: AddIngredientPayload,
   ): Promise<OperationResult<Ingredient>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().addIngredient(payload);
-    }
-
     try {
       const result = await inventoryApi.createIngredient({
         warehouse_id: payload.warehouseId,
@@ -105,12 +102,22 @@ export class InventoryService {
         cost_per_unit: 0,
       });
       if (!result.ok) {
-        return { ok: false, message: result.error?.message || "Failed to add ingredient" };
+        return {
+          ok: false,
+          message: result.error?.message || "Failed to add ingredient",
+        };
       }
       const frontendIngredient = convertApiIngredientToFrontend(result.data);
-      return { ok: true, message: `Đã thêm nguyên liệu "${payload.name}".`, data: frontendIngredient };
+      return {
+        ok: true,
+        message: `Đã thêm nguyên liệu "${payload.name}".`,
+        data: frontendIngredient,
+      };
     } catch (error) {
-      return { ok: false, message: `Lỗi thêm nguyên liệu: ${error instanceof Error ? error.message : "Unknown error"}` };
+      return {
+        ok: false,
+        message: `Lỗi thêm nguyên liệu: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
     }
   }
 
@@ -120,10 +127,6 @@ export class InventoryService {
     name: string,
     storageType: string,
   ): Promise<OperationResult<Warehouse>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().addWarehouse(branchId, name, storageType);
-    }
-
     try {
       const result = await inventoryApi.createWarehouse({
         branch_id: branchId,
@@ -131,81 +134,89 @@ export class InventoryService {
         address: storageType.trim() || "Kho tổng hợp",
       });
       if (!result.ok) {
-        return { ok: false, message: result.error?.message || "Failed to add warehouse" };
+        return {
+          ok: false,
+          message: result.error?.message || "Failed to add warehouse",
+        };
       }
       const frontendWarehouse = convertApiWarehouseToFrontend(result.data);
-      return { ok: true, message: `Đã thêm kho "${result.data.name}".`, data: frontendWarehouse };
+      return {
+        ok: true,
+        message: `Đã thêm kho "${result.data.name}".`,
+        data: frontendWarehouse,
+      };
     } catch (error) {
-      return { ok: false, message: `Lỗi thêm kho: ${error instanceof Error ? error.message : "Unknown error"}` };
+      return {
+        ok: false,
+        message: `Lỗi thêm kho: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
     }
   }
 
   /** Registers a new signed supplier. */
-  public async addSupplier(payload: AddSupplierPayload): Promise<OperationResult<Supplier>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().addSupplier(payload);
-    }
-
+  public async addSupplier(
+    _payload: AddSupplierPayload,
+  ): Promise<OperationResult<Supplier>> {
     return unsupported("thêm nhà cung cấp");
   }
 
   /** Creates a new supplier purchase order. */
   public async createPurchaseOrder(
-    payload: CreatePurchaseOrderPayload,
+    _payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().createPurchaseOrder(payload);
-    }
-
     return unsupported("tạo đơn đặt hàng nhà cung cấp");
   }
 
-  /** Records actual hand-counted delivery quantities on a PENDING purchase order. */
+  /**
+   * Records actual hand-counted delivery quantities on a PENDING purchase
+   * order.
+   */
   public async receivePurchaseOrder(
-    poId: string,
-    receivedMap: ReadonlyMap<string, number>,
-    expiryDatesMap?: ReadonlyMap<string, string>,
+    _poId: string,
+    _receivedMap: ReadonlyMap<string, number>,
+    _expiryDatesMap?: ReadonlyMap<string, string>,
   ): Promise<OperationResult<PurchaseOrder>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().receivePurchaseOrder(poId, receivedMap, expiryDatesMap);
-    }
-
     return unsupported("nhập hàng đơn đặt hàng");
   }
 
   /** Cancels an active PENDING supplier purchase order. */
-  public async cancelPurchaseOrder(poId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().cancelPurchaseOrder(poId);
-    }
-
+  public async cancelPurchaseOrder(
+    _poId: string,
+  ): Promise<OperationResult<null>> {
     return unsupported("hủy đơn đặt hàng nhà cung cấp");
   }
 
   /** Finalizes end-of-day stocktake. */
   public async finalizeEndOfDayStocktake(
-    countedMap: Map<string, number>,
+    _countedMap: Map<string, number>,
     branchId?: string,
     closedBy?: string,
   ): Promise<OperationResult<StocktakeRecord | null>> {
-    if (this.useMockFallback()) {
-      return this.getMockService().finalizeEndOfDayStocktake(countedMap, branchId, closedBy);
-    }
-
     try {
-      const activeBranchId = branchId || localStorage.getItem("activeBranchId") || "";
+      const activeBranchId =
+        branchId || localStorage.getItem("activeBranchId") || "";
       const result = await inventoryApi.createStocktake({
         warehouse_id: activeBranchId, // API expects warehouse_id
         stocktake_date: new Date().toISOString().slice(0, 10),
         notes: closedBy?.trim() || "Quản lý chi nhánh",
       });
       if (!result.ok) {
-        return { ok: false, message: result.error?.message || "Failed to finalize stocktake" };
+        return {
+          ok: false,
+          message: result.error?.message || "Failed to finalize stocktake",
+        };
       }
       const frontendStocktake = convertApiStocktakeToFrontend(result.data);
-      return { ok: true, message: `Đã chốt & lưu báo cáo kiểm kê ${result.data.id}!`, data: frontendStocktake };
+      return {
+        ok: true,
+        message: `Đã chốt & lưu báo cáo kiểm kê ${result.data.id}!`,
+        data: frontendStocktake,
+      };
     } catch (error) {
-      return { ok: false, message: `Lỗi chốt kiểm kê: ${error instanceof Error ? error.message : "Unknown error"}` };
+      return {
+        ok: false,
+        message: `Lỗi chốt kiểm kê: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
     }
   }
 }

@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service - Utilities.
- * Pure utility functions used by RealRestaurantService.
+ * Real Restaurant Service - Utilities. Pure utility functions used by
+ * RealRestaurantService.
  */
 
 import type { Ingredient } from "@/src/types/restaurant";
@@ -16,7 +16,8 @@ export function convertApiVoucherToFrontend(apiVoucher: any): any {
   return {
     code: apiVoucher.code,
     campaignName: apiVoucher.campaign_id,
-    discountType: apiVoucher.discount_type === "percentage" ? "PERCENT" : "FIXED",
+    discountType:
+      apiVoucher.discount_type === "percentage" ? "PERCENT" : "FIXED",
     discountValue: apiVoucher.discount_value,
     minOrderAmount: apiVoucher.min_order_amount,
     usageLimit: apiVoucher.usage_limit,
@@ -36,12 +37,12 @@ export function convertApiIngredientToFrontend(apiIngredient: any): Ingredient {
     name: apiIngredient.name,
     category: apiIngredient.category,
     unit: apiIngredient.unit,
-    physical: 0,
-    hold: 0,
-    consumedToday: 0,
+    physical: apiIngredient.physical_quantity ?? apiIngredient.quantity ?? 0,
+    hold: apiIngredient.reserved_quantity ?? apiIngredient.hold_quantity ?? 0,
+    consumedToday: apiIngredient.consumed_today ?? 0,
     minThreshold: apiIngredient.min_stock_level,
-    primaryExpiryDate: undefined,
-    openedShelfLifeHours: undefined,
+    primaryExpiryDate: apiIngredient.primary_expiry_date,
+    openedShelfLifeHours: apiIngredient.opened_shelf_life_hours,
   };
 }
 
@@ -56,15 +57,18 @@ export function convertApiWarehouseToFrontend(apiWarehouse: any): any {
 }
 
 /** Converts API Table to frontend DiningTable. */
-export function convertApiTableToFrontend(apiTable: any, areaName?: string): any {
+export function convertApiTableToFrontend(
+  apiTable: any,
+  areaName?: string,
+): any {
   return {
     id: apiTable.id,
     branchId: apiTable.branch_id,
     tableNumber: apiTable.table_number,
-    areaName: areaName?.trim() || "Tầng 1",
+    areaName: areaName?.trim() || apiTable.area_name || "Tầng 1",
     capacity: apiTable.capacity,
-    status: "AVAILABLE",
-    activeSessionId: null,
+    status: apiTable.status || "AVAILABLE",
+    activeSessionId: apiTable.active_session_id ?? null,
   };
 }
 

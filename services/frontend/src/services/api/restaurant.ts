@@ -1,6 +1,6 @@
 /**
- * Restaurant API module.
- * Provides typed methods for restaurant, branch, table, and session operations.
+ * Restaurant API module. Provides typed methods for restaurant, branch, table,
+ * and session operations.
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -172,11 +172,17 @@ export interface UpdateTableSessionRequest {
 /** Restaurant API */
 export const restaurantApi = {
   // Restaurants
-  async listRestaurants(params?: { page?: number; size?: number }): Promise<ApiResult<{ items: Restaurant[]; total: number }>> {
-    return apiClient.get<{ items: Restaurant[]; total: number }>("/api/v1/restaurants", {
-      params,
-      errorPrefix: "Failed to list restaurants",
-    });
+  async listRestaurants(params?: {
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: Restaurant[]; total: number }>> {
+    return apiClient.get<{ items: Restaurant[]; total: number }>(
+      "/api/v1/restaurants",
+      {
+        params,
+        errorPrefix: "Failed to list restaurants",
+      },
+    );
   },
 
   async getRestaurant(id: string): Promise<ApiResult<Restaurant>> {
@@ -185,13 +191,18 @@ export const restaurantApi = {
     });
   },
 
-  async createRestaurant(data: CreateRestaurantRequest): Promise<ApiResult<Restaurant>> {
+  async createRestaurant(
+    data: CreateRestaurantRequest,
+  ): Promise<ApiResult<Restaurant>> {
     return apiClient.post<Restaurant>("/api/v1/restaurants", data, {
       errorPrefix: "Failed to create restaurant",
     });
   },
 
-  async updateRestaurant(id: string, data: UpdateRestaurantRequest): Promise<ApiResult<Restaurant>> {
+  async updateRestaurant(
+    id: string,
+    data: UpdateRestaurantRequest,
+  ): Promise<ApiResult<Restaurant>> {
     return apiClient.put<Restaurant>(`/api/v1/restaurants/${id}`, data, {
       errorPrefix: "Failed to update restaurant",
     });
@@ -204,11 +215,18 @@ export const restaurantApi = {
   },
 
   // Branches
-  async listBranches(params?: { restaurant_id?: string; page?: number; size?: number }): Promise<ApiResult<{ items: Branch[]; total: number }>> {
-    return apiClient.get<{ items: Branch[]; total: number }>("/api/v1/branches", {
-      params,
-      errorPrefix: "Failed to list branches",
-    });
+  async listBranches(params?: {
+    restaurant_id?: string;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: Branch[]; total: number }>> {
+    return apiClient.get<{ items: Branch[]; total: number }>(
+      "/api/v1/branches",
+      {
+        params,
+        errorPrefix: "Failed to list branches",
+      },
+    );
   },
 
   async getBranch(id: string): Promise<ApiResult<Branch>> {
@@ -223,7 +241,10 @@ export const restaurantApi = {
     });
   },
 
-  async updateBranch(id: string, data: UpdateBranchRequest): Promise<ApiResult<Branch>> {
+  async updateBranch(
+    id: string,
+    data: UpdateBranchRequest,
+  ): Promise<ApiResult<Branch>> {
     return apiClient.put<Branch>(`/api/v1/branches/${id}`, data, {
       errorPrefix: "Failed to update branch",
     });
@@ -236,11 +257,18 @@ export const restaurantApi = {
   },
 
   // Categories
-  async listCategories(params?: { restaurant_id?: string; page?: number; size?: number }): Promise<ApiResult<{ items: Category[]; total: number }>> {
-    return apiClient.get<{ items: Category[]; total: number }>("/api/v1/categories", {
-      params,
-      errorPrefix: "Failed to list categories",
-    });
+  async listCategories(params?: {
+    restaurant_id?: string;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: Category[]; total: number }>> {
+    return apiClient.get<{ items: Category[]; total: number }>(
+      "/api/v1/categories",
+      {
+        params,
+        errorPrefix: "Failed to list categories",
+      },
+    );
   },
 
   async getCategory(id: string): Promise<ApiResult<Category>> {
@@ -249,13 +277,18 @@ export const restaurantApi = {
     });
   },
 
-  async createCategory(data: CreateCategoryRequest): Promise<ApiResult<Category>> {
+  async createCategory(
+    data: CreateCategoryRequest,
+  ): Promise<ApiResult<Category>> {
     return apiClient.post<Category>("/api/v1/categories", data, {
       errorPrefix: "Failed to create category",
     });
   },
 
-  async updateCategory(id: string, data: UpdateCategoryRequest): Promise<ApiResult<Category>> {
+  async updateCategory(
+    id: string,
+    data: UpdateCategoryRequest,
+  ): Promise<ApiResult<Category>> {
     return apiClient.put<Category>(`/api/v1/categories/${id}`, data, {
       errorPrefix: "Failed to update category",
     });
@@ -268,11 +301,19 @@ export const restaurantApi = {
   },
 
   // Menu Items
-  async listMenuItems(params?: { category_id?: string; is_available?: boolean; page?: number; size?: number }): Promise<ApiResult<{ items: MenuItem[]; total: number }>> {
-    return apiClient.get<{ items: MenuItem[]; total: number }>("/api/v1/menu-items", {
-      params,
-      errorPrefix: "Failed to list menu items",
-    });
+  async listMenuItems(params?: {
+    category_id?: string;
+    is_available?: boolean;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: MenuItem[]; total: number }>> {
+    return apiClient.get<{ items: MenuItem[]; total: number }>(
+      "/api/v1/menu-items",
+      {
+        params,
+        errorPrefix: "Failed to list menu items",
+      },
+    );
   },
 
   async getMenuItem(id: string): Promise<ApiResult<MenuItem>> {
@@ -281,13 +322,18 @@ export const restaurantApi = {
     });
   },
 
-  async createMenuItem(data: CreateMenuItemRequest): Promise<ApiResult<MenuItem>> {
+  async createMenuItem(
+    data: CreateMenuItemRequest,
+  ): Promise<ApiResult<MenuItem>> {
     return apiClient.post<MenuItem>("/api/v1/menu-items", data, {
       errorPrefix: "Failed to create menu item",
     });
   },
 
-  async updateMenuItem(id: string, data: UpdateMenuItemRequest): Promise<ApiResult<MenuItem>> {
+  async updateMenuItem(
+    id: string,
+    data: UpdateMenuItemRequest,
+  ): Promise<ApiResult<MenuItem>> {
     return apiClient.put<MenuItem>(`/api/v1/menu-items/${id}`, data, {
       errorPrefix: "Failed to update menu item",
     });
@@ -300,7 +346,12 @@ export const restaurantApi = {
   },
 
   // Tables
-  async listTables(params?: { branch_id?: string; status?: string; page?: number; size?: number }): Promise<ApiResult<{ items: Table[]; total: number }>> {
+  async listTables(params?: {
+    branch_id?: string;
+    status?: string;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: Table[]; total: number }>> {
     return apiClient.get<{ items: Table[]; total: number }>("/api/v1/tables", {
       params,
       errorPrefix: "Failed to list tables",
@@ -319,7 +370,10 @@ export const restaurantApi = {
     });
   },
 
-  async updateTable(id: string, data: UpdateTableRequest): Promise<ApiResult<Table>> {
+  async updateTable(
+    id: string,
+    data: UpdateTableRequest,
+  ): Promise<ApiResult<Table>> {
     return apiClient.put<Table>(`/api/v1/tables/${id}`, data, {
       errorPrefix: "Failed to update table",
     });
@@ -332,11 +386,20 @@ export const restaurantApi = {
   },
 
   // Table Sessions
-  async listTableSessions(params?: { branch_id?: string; table_id?: string; status?: string; page?: number; size?: number }): Promise<ApiResult<{ items: TableSession[]; total: number }>> {
-    return apiClient.get<{ items: TableSession[]; total: number }>("/api/v1/table-sessions", {
-      params,
-      errorPrefix: "Failed to list table sessions",
-    });
+  async listTableSessions(params?: {
+    branch_id?: string;
+    table_id?: string;
+    status?: string;
+    page?: number;
+    size?: number;
+  }): Promise<ApiResult<{ items: TableSession[]; total: number }>> {
+    return apiClient.get<{ items: TableSession[]; total: number }>(
+      "/api/v1/table-sessions",
+      {
+        params,
+        errorPrefix: "Failed to list table sessions",
+      },
+    );
   },
 
   async getTableSession(id: string): Promise<ApiResult<TableSession>> {
@@ -345,13 +408,18 @@ export const restaurantApi = {
     });
   },
 
-  async createTableSession(data: CreateTableSessionRequest): Promise<ApiResult<TableSession>> {
+  async createTableSession(
+    data: CreateTableSessionRequest,
+  ): Promise<ApiResult<TableSession>> {
     return apiClient.post<TableSession>("/api/v1/table-sessions", data, {
       errorPrefix: "Failed to create table session",
     });
   },
 
-  async updateTableSession(id: string, data: UpdateTableSessionRequest): Promise<ApiResult<TableSession>> {
+  async updateTableSession(
+    id: string,
+    data: UpdateTableSessionRequest,
+  ): Promise<ApiResult<TableSession>> {
     return apiClient.put<TableSession>(`/api/v1/table-sessions/${id}`, data, {
       errorPrefix: "Failed to update table session",
     });

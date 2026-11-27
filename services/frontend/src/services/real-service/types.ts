@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service - Types.
- * All interfaces and types used by RealRestaurantService.
+ * Real Restaurant Service - Types. All interfaces and types used by
+ * RealRestaurantService.
  */
 
 import type {

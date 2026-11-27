@@ -1,10 +1,4 @@
-import {
-  Banknote,
-  DoorClosed,
-  QrCode,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+import { Banknote, DoorClosed, QrCode, UtensilsCrossed, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -68,7 +62,7 @@ import {
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
   type CartItem,
   type MenuItem,
@@ -174,7 +168,9 @@ function PosPage(): React.JSX.Element {
         : [],
     [sessionId, state.orders],
   );
-  const unpaidOrders = sessionOrders.filter((o) => o.paymentStatus === "UNPAID");
+  const unpaidOrders = sessionOrders.filter(
+    (o) => o.paymentStatus === "UNPAID",
+  );
   const unpaidTotal = unpaidOrders.reduce((s, o) => s + o.finalTotal, 0);
   const cookingRounds = sessionOrders.filter(
     (o) => o.status === "PENDING_KITCHEN" || o.status === "PREPARING",
@@ -404,11 +400,11 @@ function PosPage(): React.JSX.Element {
   }
 
   /** Submits POS draft items as a new round to the kitchen for selected table. */
-  function handleSendPosDraft(): void {
+  async function handleSendPosDraft(): Promise<void> {
     if (!activeTable || posDraft.length === 0) {
       return;
     }
-    const res = restaurantService.placeOrder({
+    const res = await restaurantService.placeOrder({
       tableId: activeTable.id,
       items: posDraft,
       voucherCode: null,
@@ -424,7 +420,9 @@ function PosPage(): React.JSX.Element {
   }
 
   /** Executes 1-step end-of-meal settlement, completes KDS, and frees table. */
-  function handleBatchPay(method: "PAID_CASH" | "PAID_ONLINE"): void {
+  async function handleBatchPay(
+    method: "PAID_CASH" | "PAID_ONLINE",
+  ): Promise<void> {
     if (!sessionId) {
       return;
     }
@@ -445,7 +443,7 @@ function PosPage(): React.JSX.Element {
       );
       return;
     }
-    const res = restaurantService.settleAndCloseSession(
+    const res = await restaurantService.settleAndCloseSession(
       sessionId,
       method,
       posVoucherCode,
@@ -484,7 +482,7 @@ function PosPage(): React.JSX.Element {
   }
 
   /** Closes active table session after verifying settlement and empty draft. */
-  function handleCloseSession(): void {
+  async function handleCloseSession(): Promise<void> {
     if (!activeTable) {
       return;
     }
@@ -494,7 +492,7 @@ function PosPage(): React.JSX.Element {
       );
       return;
     }
-    const res = restaurantService.closeTableSession(activeTable.id);
+    const res = await restaurantService.closeTableSession(activeTable.id);
     refreshState();
     if (!res.ok) {
       toast.error(res.message);
@@ -594,9 +592,13 @@ function PosPage(): React.JSX.Element {
           {!activeTable ? (
             <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
               <EmptyHeader>
-                <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                <EmptyMedia variant="icon">
+                  <UtensilsCrossed />
+                </EmptyMedia>
                 <EmptyTitle>Hiện chưa có bàn nào đang mở phiên</EmptyTitle>
-                <EmptyDescription>Vào mục Bàn ăn & Mã QR để mở phiên bàn khi khách vào quán.</EmptyDescription>
+                <EmptyDescription>
+                  Vào mục Bàn ăn & Mã QR để mở phiên bàn khi khách vào quán.
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
@@ -626,9 +628,13 @@ function PosPage(): React.JSX.Element {
                       {filteredDishes.length === 0 ? (
                         <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
                           <EmptyHeader>
-                            <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                            <EmptyMedia variant="icon">
+                              <UtensilsCrossed />
+                            </EmptyMedia>
                             <EmptyTitle>Không tìm thấy món phù hợp</EmptyTitle>
-                            <EmptyDescription>Thử xóa từ khóa hoặc chuyển sang danh mục Tất cả.</EmptyDescription>
+                            <EmptyDescription>
+                              Thử xóa từ khóa hoặc chuyển sang danh mục Tất cả.
+                            </EmptyDescription>
                           </EmptyHeader>
                         </Empty>
                       ) : (
@@ -663,9 +669,7 @@ function PosPage(): React.JSX.Element {
                 <Card>
                   <CardHeader>
                     <InlineRow justify="between">
-                      <CardTitle>
-                        Phiếu bàn {activeTable.tableNumber}
-                      </CardTitle>
+                      <CardTitle>Phiếu bàn {activeTable.tableNumber}</CardTitle>
                       {posDraft.length > 0 ? (
                         <Badge>{posDraft.length} món chưa gửi bếp</Badge>
                       ) : unpaidTotal > 0 ? (
@@ -1032,9 +1036,7 @@ function PosPage(): React.JSX.Element {
           receiptDiscount > 0 ? formatVnd(receiptDiscount) : undefined
         }
         voucherCode={
-          receiptVoucherCodes.length > 0
-            ? receiptVoucherCodes.join(", ")
-            : null
+          receiptVoucherCodes.length > 0 ? receiptVoucherCodes.join(", ") : null
         }
         finalTotalVnd={formatVnd(receiptFinalTotal)}
         onPrint={() => {

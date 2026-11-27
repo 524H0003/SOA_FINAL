@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { UtensilsCrossed } from "lucide-react";
 
@@ -51,7 +51,7 @@ import {
 import type { ConsolidatedBillItem } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import { formatTimeShort, formatVnd } from "@/src/utils/formatters";
 
 /**
@@ -81,10 +81,34 @@ function OrdersPage(): React.JSX.Element {
   const [paymentMethod, setPaymentMethod] = useState<"QR" | "CASH">("QR");
   const [serviceCallOpen, setServiceCallOpen] = useState<boolean>(false);
 
-  const resolvedSession =
-    activeQrToken.trim().length > 0
-      ? restaurantService.resolveSessionByQrToken(activeQrToken)
-      : null;
+  const [resolvedSession, setResolvedSession] =
+    useState<
+      typeof restaurantService.resolveSessionByQrToken extends (
+        ...args: any[]
+      ) => Promise<infer R>
+        ? R
+        : never | null
+    >(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchSession() {
+      if (activeQrToken.trim().length === 0) {
+        setResolvedSession(null);
+        return;
+      }
+      const result =
+        await restaurantService.resolveSessionByQrToken(activeQrToken);
+      if (!cancelled) {
+        setResolvedSession(result);
+      }
+    }
+    fetchSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeQrToken]);
+
   const activeTable = resolvedSession?.table;
   const activeSessionId = resolvedSession?.session.id ?? null;
 
@@ -155,8 +179,8 @@ function OrdersPage(): React.JSX.Element {
   );
 
   /** Cancels an unconfirmed pending order round and frees held stock. */
-  function handleCancelOrder(orderId: string): void {
-    const res = restaurantService.cancelOrder(orderId);
+  async function handleCancelOrder(orderId: string): Promise<void> {
+    const res = await restaurantService.cancelOrder(orderId);
     refreshState();
     if (res.ok) {
       toast.info(res.message);
@@ -166,7 +190,7 @@ function OrdersPage(): React.JSX.Element {
   }
 
   /** Applies typed or chosen voucher code to active table session. */
-  function handleApplyVoucher(codeToApply: string): void {
+  async function handleApplyVoucher(codeToApply: string): Promise<void> {
     const evalRes = restaurantService.evaluateVoucher(
       state.vouchers,
       codeToApply,
@@ -183,11 +207,11 @@ function OrdersPage(): React.JSX.Element {
   }
 
   /** Pays all orders for this dining table session via online QR. */
-  function handleConfirmSessionPayment(): void {
+  async function handleConfirmSessionPayment(): Promise<void> {
     if (!activeSessionId) {
       return;
     }
-    const res = restaurantService.paySessionOrders(
+    const res = await restaurantService.paySessionOrders(
       activeSessionId,
       "PAID_ONLINE",
       sessionVoucherCode,
@@ -203,13 +227,13 @@ function OrdersPage(): React.JSX.Element {
   }
 
   /** Calls service staff to handle cash payment at table or front desk. */
-  function handleRequestCashPayment(): void {
+  async function handleRequestCashPayment(): Promise<void> {
     if (!activeTable) {
       return;
     }
     const tipMsg =
       selectedTip > 0 ? ` (kèm tip ${formatVnd(selectedTip)})` : "";
-    const res = restaurantService.createServiceCall(
+    const res = await restaurantService.createServiceCall(
       activeTable.branchId,
       activeTable.tableNumber,
       `Yêu cầu thanh toán tiền mặt tại bàn${tipMsg}`,
@@ -223,12 +247,12 @@ function OrdersPage(): React.JSX.Element {
   }
 
   /** Completes dining session, frees table, and releases device session. */
-  function handleFinishTableSession(): void {
+  async function handleFinishTableSession(): Promise<void> {
     if (!activeTable) {
       return;
     }
     if (rating > 0 || feedback.trim().length > 0 || selectedTags.length > 0) {
-      restaurantService.submitCustomerReview({
+      await restaurantService.submitCustomerReview({
         branchId: activeTable.branchId,
         tableNumber: activeTable.tableNumber,
         rating: rating > 0 ? rating : 5,
@@ -236,7 +260,7 @@ function OrdersPage(): React.JSX.Element {
         comment: feedback,
       });
     }
-    const res = restaurantService.closeTableSession(activeTable.id);
+    const res = await restaurantService.closeTableSession(activeTable.id);
     if (res.ok) {
       clearActiveQrToken();
       refreshState();
@@ -523,11 +547,11 @@ function OrdersPage(): React.JSX.Element {
         open={serviceCallOpen}
         onOpenChange={setServiceCallOpen}
         tableNumber={activeTable?.tableNumber ?? "---"}
-        onSubmit={(req) => {
+        onSubmit={async (req) => {
           if (!activeTable) {
             return;
           }
-          const res = restaurantService.createServiceCall(
+          const res = await restaurantService.createServiceCall(
             activeTable.branchId,
             activeTable.tableNumber,
             req,

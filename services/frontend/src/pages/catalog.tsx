@@ -1,10 +1,4 @@
-import {
-  ArrowLeft,
-  Edit3,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Edit3, Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +38,7 @@ import {
   Stack,
 } from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/MockRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
   type KitchenStation,
   type MenuItem,
@@ -158,7 +152,7 @@ function CatalogPage(): React.JSX.Element {
   }
 
   /** Validates inline fields and saves menu dish details back to store. */
-  function handleSaveDish(): void {
+  async function handleSaveDish(): Promise<void> {
     const errs = new Map<string, string>();
     const priceNum = Number(dishPrice);
     if (dishName.trim().length === 0) {
@@ -175,7 +169,7 @@ function CatalogPage(): React.JSX.Element {
       setDishErrors(errs);
       return;
     }
-    const res = restaurantService.upsertMenuItem({
+    const res = await restaurantService.upsertMenuItem({
       id: editingId,
       name: dishName,
       category: dishCat,
@@ -234,10 +228,7 @@ function CatalogPage(): React.JSX.Element {
         {dishModalOpen ? (
           <Stack gap="lg">
             <InlineRow justify="between">
-              <Button
-                variant="outline"
-                onClick={() => setDishModalOpen(false)}
-              >
+              <Button variant="outline" onClick={() => setDishModalOpen(false)}>
                 <ArrowLeft />
                 Quay lại thực đơn
               </Button>
@@ -253,7 +244,7 @@ function CatalogPage(): React.JSX.Element {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
                   <Stack gap="xs">
                     <Label>Hình ảnh món ăn</Label>
                     <DishImagePickerBox
@@ -407,167 +398,161 @@ function CatalogPage(): React.JSX.Element {
             </Card>
           </Stack>
         ) : (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <div className="relative flex-1 flex items-center">
-                <Search
-                  className={
-                    "size-4 text-muted-foreground absolute left-3.5 " +
-                    "pointer-events-none"
-                  }
-                />
-                <Input
-                  value={draftQuery}
-                  onChange={(e) => setDraftQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleSubmitSearch();
-                    }
-                  }}
-                  placeholder="Nhập tên món ăn cần tìm rồi bấm Tìm kiếm..."
-                  className="h-11 rounded-full pl-10 pr-9 w-full"
-                />
-                {draftQuery.length > 0 || submittedQuery.length > 0 ? (
-                  <button
-                    type="button"
-                    aria-label="Xóa từ khóa"
-                    onClick={handleClearSearch}
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative flex flex-1 items-center">
+                  <Search
                     className={
-                      "absolute right-3 text-muted-foreground " +
-                      "hover:text-foreground cursor-pointer"
+                      "text-muted-foreground absolute left-3.5 size-4 " +
+                      "pointer-events-none"
                     }
+                  />
+                  <Input
+                    value={draftQuery}
+                    onChange={(e) => setDraftQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSubmitSearch();
+                      }
+                    }}
+                    placeholder="Nhập tên món ăn cần tìm rồi bấm Tìm kiếm..."
+                    className="h-11 w-full rounded-full pr-9 pl-10"
+                  />
+                  {draftQuery.length > 0 || submittedQuery.length > 0 ? (
+                    <button
+                      type="button"
+                      aria-label="Xóa từ khóa"
+                      onClick={handleClearSearch}
+                      className={
+                        "text-muted-foreground absolute right-3 " +
+                        "hover:text-foreground cursor-pointer"
+                      }
+                    >
+                      <X className="size-4" />
+                    </button>
+                  ) : null}
+                </div>
+
+                <InlineRow>
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    onClick={handleSubmitSearch}
                   >
-                    <X className="size-4" />
-                  </button>
-                ) : null}
-              </div>
-
-              <InlineRow>
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  onClick={handleSubmitSearch}
-                >
-                  <Search />
-                  Tìm kiếm
-                </Button>
-                {canEditCatalog ? (
-                  <Button size="lg" onClick={() => openDishEditor()}>
-                    <Plus />
-                    Thêm món mới
+                    <Search />
+                    Tìm kiếm
                   </Button>
-                ) : null}
-              </InlineRow>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Stack gap="md">
-              <LargeTableBox>
-                <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Món ăn</TableHead>
-                            <TableHead>
-                              <CenteredCell>Danh mục</CenteredCell>
-                            </TableHead>
-                            <TableHead>Trạm bếp</TableHead>
-                            <TableHead>
-                              <CenteredCell>Giá niêm yết</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Nhãn</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Đang bán</CenteredCell>
-                            </TableHead>
-                            {canEditCatalog ? (
-                              <TableHead>
-                                <CenteredCell>Chỉnh sửa</CenteredCell>
-                              </TableHead>
-                            ) : null}
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {pagedMenu.map((dish) => (
-                            <TableRow key={dish.id}>
-                              <TableCell>
-                                <DishThumbnailCell
-                                  imageUrl={dish.imageUrl}
-                                  name={dish.name}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  <Badge variant="outline">
-                                    {dish.category}
-                                  </Badge>
-                                </CenteredCell>
-                              </TableCell>
-                              <TableCell>
-                                {getStationLabel(dish.station)}
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  <MetricValue>
-                                    {formatVnd(dish.price)}
-                                  </MetricValue>
-                                </CenteredCell>
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  {dish.badge ? (
-                                    <Badge variant="secondary">
-                                      {getBadgeText(dish.badge)}
-                                    </Badge>
-                                  ) : (
-                                    "—"
-                                  )}
-                                </CenteredCell>
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  <Switch
-                                    checked={dish.isAvailable}
-                                    onCheckedChange={() => {
-                                      restaurantService.toggleMenuItemAvailability(
-                                        dish.id,
-                                      );
-                                      refreshState();
-                                    }}
-                                    aria-label={`Bật tắt ${dish.name}`}
-                                  />
-                                </CenteredCell>
-                              </TableCell>
-                              {canEditCatalog ? (
-                                <TableCell>
-                                  <CenteredCell>
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => openDishEditor(dish)}
-                                    >
-                                      <Edit3 />
-                                      Sửa
-                                    </Button>
-                                  </CenteredCell>
-                                </TableCell>
-                              ) : null}
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </LargeTableBox>
+                  {canEditCatalog ? (
+                    <Button size="lg" onClick={() => openDishEditor()}>
+                      <Plus />
+                      Thêm món mới
+                    </Button>
+                  ) : null}
+                </InlineRow>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <Stack gap="md">
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Món ăn</TableHead>
+                        <TableHead>
+                          <CenteredCell>Danh mục</CenteredCell>
+                        </TableHead>
+                        <TableHead>Trạm bếp</TableHead>
+                        <TableHead>
+                          <CenteredCell>Giá niêm yết</CenteredCell>
+                        </TableHead>
+                        <TableHead>
+                          <CenteredCell>Nhãn</CenteredCell>
+                        </TableHead>
+                        <TableHead>
+                          <CenteredCell>Đang bán</CenteredCell>
+                        </TableHead>
+                        {canEditCatalog ? (
+                          <TableHead>
+                            <CenteredCell>Chỉnh sửa</CenteredCell>
+                          </TableHead>
+                        ) : null}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {pagedMenu.map((dish) => (
+                        <TableRow key={dish.id}>
+                          <TableCell>
+                            <DishThumbnailCell
+                              imageUrl={dish.imageUrl}
+                              name={dish.name}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <Badge variant="outline">{dish.category}</Badge>
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>{getStationLabel(dish.station)}</TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <MetricValue>{formatVnd(dish.price)}</MetricValue>
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              {dish.badge ? (
+                                <Badge variant="secondary">
+                                  {getBadgeText(dish.badge)}
+                                </Badge>
+                              ) : (
+                                "—"
+                              )}
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <Switch
+                                checked={dish.isAvailable}
+                                onCheckedChange={async () => {
+                                  await restaurantService.toggleMenuItemAvailability(
+                                    dish.id,
+                                  );
+                                  refreshState();
+                                }}
+                                aria-label={`Bật tắt ${dish.name}`}
+                              />
+                            </CenteredCell>
+                          </TableCell>
+                          {canEditCatalog ? (
+                            <TableCell>
+                              <CenteredCell>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openDishEditor(dish)}
+                                >
+                                  <Edit3 />
+                                  Sửa
+                                </Button>
+                              </CenteredCell>
+                            </TableCell>
+                          ) : null}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
 
-              <PaginationBar
-                currentPage={safePage}
-                totalPages={totalPages}
-                onPageChange={setPage}
-              />
-            </Stack>
-          </CardContent>
-        </Card>
+                <PaginationBar
+                  currentPage={safePage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
+              </Stack>
+            </CardContent>
+          </Card>
         )}
       </PageContainer>
     </BackofficeLayout>
