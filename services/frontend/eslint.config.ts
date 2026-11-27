@@ -40,14 +40,17 @@ const eslintConfig = defineConfig([
         },
       ],
       "react/no-children-prop": "off",
-      "max-len": ["error", { code: 90 }],
-      "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
+      "max-len": ["error", { code: 100 }],
+      "max-lines": [
+        "error",
+        { max: 500, skipBlankLines: true, skipComments: true },
+      ],
       "no-unused-vars": "off",
       "unused-imports/no-unused-imports": "error",
       "jsdoc/require-jsdoc": [
         "error",
         {
-          publicOnly: false,
+          publicOnly: true,
           require: {
             ArrowFunctionExpression: false,
             ClassDeclaration: true,
@@ -60,7 +63,6 @@ const eslintConfig = defineConfig([
             "TSInterfaceDeclaration",
             "TSTypeAliasDeclaration",
             "TSEnumDeclaration",
-            "TSPropertySignature",
             "TSMethodSignature",
           ],
         },

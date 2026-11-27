@@ -15,7 +15,7 @@ export default defineConfig({
       },
     },
   },
-  "restaurant": {
+  restaurant: {
     input: {
       target: "http://localhost/api/docs/restaurant/openapi.json",
     },
@@ -29,7 +29,7 @@ export default defineConfig({
       },
     },
   },
-  "order": {
+  order: {
     input: {
       target: "http://localhost/api/docs/order/openapi.json",
     },
@@ -43,7 +43,7 @@ export default defineConfig({
       },
     },
   },
-  "inventory": {
+  inventory: {
     input: {
       target: "http://localhost/api/docs/inventory/openapi.json",
     },
@@ -57,7 +57,7 @@ export default defineConfig({
       },
     },
   },
-  "payment": {
+  payment: {
     input: {
       target: "http://localhost/api/docs/payment/openapi.json",
     },
@@ -71,7 +71,7 @@ export default defineConfig({
       },
     },
   },
-  "promotion": {
+  promotion: {
     input: {
       target: "http://localhost/api/docs/promotion/openapi.json",
     },
