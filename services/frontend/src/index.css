@@ -132,11 +132,45 @@
   }
   html {
     @apply font-sans;
-    font-size: 16px;
+    font-size: 14px;
   }
-  @media (min-width: 1280px) {
+  @media (min-width: 1024px) {
     html {
-      font-size: 17px;
+      font-size: 13.5px;
     }
+  }
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  body > *:not([data-slot="dialog-portal"]) {
+    display: none !important;
+  }
+
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-close"] {
+    display: none !important;
+  }
+
+  [data-slot="dialog-content"] {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    translate: none !important;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }

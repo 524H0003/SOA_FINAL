@@ -3,22 +3,21 @@ import {
   BellRing,
   Flame,
   ReceiptText,
-  ShoppingBag,
 } from "lucide-react";
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { UserProfileMenu } from "@/src/components/layout/UserProfileMenu";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { formatVnd } from "@/src/utils/formatters";
+import { PERMISSIONS } from "@/src/types/restaurant";
+import { hasBitPermission } from "@/src/utils/formatters";
 
 /** Props accepted by CustomerLayout shell. */
 export interface CustomerLayoutProps {
   /** Page body content rendered inside responsive container. */
   readonly children: React.ReactNode;
-  /** Optional click handler to open slide-over cart drawer on /menu. */
-  readonly onOpenCart?: () => void;
   /** Optional click handler to open call-server assistance dialog. */
   readonly onCallService?: () => void;
   /** Optional custom subtitle replacing default branch info. */
@@ -41,7 +40,6 @@ export interface CustomerLayoutProps {
  */
 export function CustomerLayout({
   children,
-  onOpenCart,
   onCallService,
   tableBadgeText,
   isSeated,
@@ -56,13 +54,16 @@ export function CustomerLayout({
   const isMenu = location.pathname.startsWith("/menu");
   const isOrders = location.pathname.startsWith("/orders");
   const seated = isSeated ?? Boolean(tableBadgeText);
-  const { cart } = useRestaurant();
-
-  const cartQty = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotal = cart.reduce(
-    (sum, item) => sum + item.unitPrice * item.quantity,
-    0,
-  );
+  const { isAuthenticated, currentUser } = useRestaurant();
+  const isStaffPreview = isAuthenticated && currentUser.role !== "CUSTOMER";
+  const backofficeHome = hasBitPermission(
+    currentUser.bitmask,
+    PERMISSIONS.USER_WRITE,
+  )
+    ? "/admin/users"
+    : hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE)
+      ? "/promotions"
+      : "/pos";
 
   const headerCls =
     "sticky top-0 z-40 w-full border-b bg-background/95 " +
@@ -86,18 +87,20 @@ export function CustomerLayout({
             }
           >
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onBack ?? (() => navigate("/menu"))}
-                className={
-                  "size-9 rounded-xl border border-border/80 bg-background " +
-                  "flex items-center justify-center text-foreground " +
-                  "hover:bg-muted active:scale-95 transition-all shadow-xs"
-                }
-                aria-label="Quay lại thực đơn"
-              >
-                <ArrowLeft className="size-4" />
-              </button>
+              {onBack ? (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className={
+                    "size-9 rounded-xl border border-border/80 bg-background " +
+                    "flex items-center justify-center text-foreground " +
+                    "hover:bg-muted active:scale-95 transition-all shadow-xs"
+                  }
+                  aria-label="Quay lại thực đơn"
+                >
+                  <ArrowLeft className="size-4" />
+                </button>
+              ) : null}
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base sm:text-lg font-bold tracking-tight">
@@ -117,7 +120,18 @@ export function CustomerLayout({
               </div>
             </div>
             <div className="flex items-center gap-2.5">
-              <UserProfileMenu />
+              {isStaffPreview ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(backofficeHome)}
+              >
+                <ArrowLeft />
+                <span>Quay lại Quản trị</span>
+              </Button>
+            ) : null}
+
+            <UserProfileMenu />
             </div>
           </div>
         </header>
@@ -164,7 +178,7 @@ export function CustomerLayout({
               >
                 <Flame className="size-5 sm:size-6" />
               </div>
-              <div className="flex flex-col min-w-0">
+              <div className="hidden sm:flex flex-col min-w-0">
                 <span
                   className={
                     "text-base sm:text-lg font-black tracking-tight " +
@@ -188,7 +202,7 @@ export function CustomerLayout({
               <Badge
                 variant="secondary"
                 className={
-                  "hidden sm:inline-flex px-2.5 py-1 text-xs font-semibold " +
+                  "inline-flex px-2.5 py-1 text-xs font-semibold " +
                   "border border-border/70 shrink-0"
                 }
               >
@@ -197,7 +211,7 @@ export function CustomerLayout({
             ) : null}
           </div>
 
-          {/* Center / Navigation Pill */}
+          {/* Center: Navigation Pill */}
           <nav
             aria-label={
               seated
@@ -245,7 +259,7 @@ export function CustomerLayout({
               <>
                 <button
                   type="button"
-                  onClick={() => navigate("/")}
+                  onClick={() => navigate(isStaffPreview ? "/?preview=1" : "/")}
                   className={
                     "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm " +
                     "font-bold transition-all " +
@@ -275,7 +289,7 @@ export function CustomerLayout({
             )}
           </nav>
 
-          {/* Right: Call Service, Cart Trigger & Profile */}
+          {/* Right: Optional Call Service (e.g. Orders page), Staff & Profile */}
           <div className={actionsCls}>
             {seated && onCallService ? (
               <button
@@ -284,8 +298,9 @@ export function CustomerLayout({
                 className={
                   "flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 " +
                   "rounded-xl text-xs sm:text-sm font-bold border " +
-                  "border-border/80 bg-background hover:bg-muted text-foreground " +
-                  "transition-all shrink-0 active:scale-95 shadow-xs"
+                  "border-border/80 bg-background hover:bg-muted " +
+                  "text-foreground transition-all shrink-0 active:scale-95 " +
+                  "shadow-xs"
                 }
                 title="Gọi nhân viên phục vụ tại bàn"
                 aria-label="Gọi phục vụ"
@@ -295,29 +310,15 @@ export function CustomerLayout({
               </button>
             ) : null}
 
-            {seated && onOpenCart ? (
-              <button
-                type="button"
-                onClick={onOpenCart}
-                className={
-                  "flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 " +
-                  "sm:px-4 rounded-xl text-xs sm:text-sm font-bold " +
-                  "transition-all shrink-0 " +
-                  (cartQty > 0
-                    ? "bg-orange-500 hover:bg-orange-600 text-white " +
-                      "shadow-xs active:scale-95"
-                    : "border border-border/80 bg-background hover:bg-muted " +
-                      "text-foreground")
-                }
+            {isStaffPreview ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(backofficeHome)}
               >
-                <ShoppingBag className="size-4" />
-                <span>Giỏ{cartQty > 0 ? ` (${cartQty})` : ""}</span>
-                {cartQty > 0 ? (
-                  <span className="font-extrabold ml-0.5 hidden md:inline">
-                    {formatVnd(cartTotal)}
-                  </span>
-                ) : null}
-              </button>
+                <ArrowLeft />
+                <span className="hidden sm:inline">Quay lại Quản trị</span>
+              </Button>
             ) : null}
 
             <UserProfileMenu />

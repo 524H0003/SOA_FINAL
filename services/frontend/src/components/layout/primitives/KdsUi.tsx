@@ -109,7 +109,6 @@ export function KdsToolbar({
               }
             >
               {st.label}
-              {st.count > 0 ? ` (${st.count})` : ""}
             </button>
           );
         })}
@@ -134,23 +133,32 @@ export interface KdsTicketLineItem {
   readonly note: string;
 }
 
-/** Formats KDS wait minutes into readable hours/minutes when >= 60m. */
-function formatKdsDuration(mins: number): string {
-  if (mins < 60) {
-    return `${mins} phút`;
-  }
-  return `${Math.floor(mins / 60)}g ${mins % 60}p`;
+const SLA_SECONDS = 12 * 60;
+
+/** Formats 12-minute SLA countdown MM:SS, switching to count-up when overdue. */
+function formatSlaClock(elapsedSeconds: number): {
+  /** Formatted MM:SS countdown or overdue timer string. */
+  readonly label: string;
+  /** True when elapsed cooking duration exceeds 12 minutes. */
+  readonly isOverdue: boolean;
+} {
+  const safeSec = Math.max(0, Math.floor(elapsedSeconds));
+  const isOverdue = safeSec > SLA_SECONDS;
+  const displaySec = isOverdue ? safeSec - SLA_SECONDS : SLA_SECONDS - safeSec;
+  const mins = String(Math.floor(displaySec / 60)).padStart(2, "0");
+  const secs = String(displaySec % 60).padStart(2, "0");
+  return { label: `${mins}:${secs}`, isOverdue };
 }
 
 /**
  * High-legibility Kitchen Display System ticket card designed for kitchen pass
- * screens with flush header, SLA timer pill, per-dish tap-to-bump readiness,
- * real guest notes only, and a snug full-width action button.
+ * screens with flush header, 12-minute SLA countdown, and per-dish actions.
  */
 export function KdsTicketCard({
   tableNumber,
   createdTimeLabel,
-  elapsedMinutes,
+  elapsedSeconds,
+  isServedView = false,
   status,
   lines,
   actionLabel,
@@ -161,8 +169,10 @@ export function KdsTicketCard({
   readonly tableNumber: string;
   /** HH:mm time order arrived in kitchen. */
   readonly createdTimeLabel: string;
-  /** Elapsed wait minutes since order arrival. */
-  readonly elapsedMinutes: number;
+  /** Elapsed wait seconds since order arrival. */
+  readonly elapsedSeconds: number;
+  /** True when rendering inside ready-to-serve delivery view. */
+  readonly isServedView?: boolean;
   /** Current workflow stage. */
   readonly status: OrderStatus;
   /** Kitchen station lines shown on this ticket. */
@@ -171,10 +181,11 @@ export function KdsTicketCard({
   readonly actionLabel?: string;
   /** Optional advance stage handler (omitted in read-only mode). */
   readonly onAdvance?: () => void;
-  /** Optional individual dish readiness toggle handler. */
+  /** Optional individual dish action handler. */
   readonly onToggleLineReady?: (lineIndex: number) => void;
 }): React.JSX.Element {
-  const isOverdue = elapsedMinutes >= 15 && status !== "SERVED";
+  const sla = formatSlaClock(elapsedSeconds);
+  const isOverdue = sla.isOverdue && !isServedView;
 
   let headerCls =
     "bg-muted/60 border-b border-border/80 px-4 py-3.5 " +
@@ -182,37 +193,28 @@ export function KdsTicketCard({
   let titleCls = "text-xl font-extrabold tracking-tight text-foreground";
   let timeCls = "text-xs font-semibold text-muted-foreground";
   let statusCls = "text-xs font-semibold text-foreground/80";
-  let statusText = "Chờ bếp nhận";
+  let statusText =
+    status === "PREPARING" ? "Đang chế biến" : "Chờ bếp nhận";
   let timerCls =
     "inline-flex items-center gap-1 rounded-full border border-border " +
     "bg-background px-2.5 py-1 text-xs font-bold tabular-nums";
 
-  if (status === "PREPARING") {
-    headerCls =
-      "bg-amber-500/15 border-b border-amber-500/30 px-4 py-3.5 " +
-      "flex items-center justify-between gap-3";
-    statusText = "Đang chế biến";
-    timerCls =
-      "inline-flex items-center gap-1 rounded-full bg-amber-200 " +
-      "px-2.5 py-1 text-xs font-bold text-amber-950 tabular-nums";
-  } else if (status === "SERVED") {
+  if (isServedView) {
     headerCls =
       "bg-emerald-500/15 border-b border-emerald-500/30 px-4 py-3.5 " +
       "flex items-center justify-between gap-3";
-    statusText = "Đã xong · Chờ lên món";
+    statusText = "Đã xong · Chờ mang ra bàn";
     timerCls =
       "inline-flex items-center gap-1 rounded-full bg-emerald-600 " +
       "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
-  }
-
-  if (isOverdue) {
+  } else if (isOverdue) {
     headerCls =
       "bg-rose-600 text-white border-b border-rose-700 px-4 py-3.5 " +
       "flex items-center justify-between gap-3";
     titleCls = "text-xl font-extrabold tracking-tight text-white";
     timeCls = "text-xs font-semibold text-white/85";
     statusCls = "text-xs font-semibold text-white/95";
-    statusText = status === "PREPARING" ? "Đang chế biến · Trễ SLA" : "Trễ SLA";
+    statusText = "Quá giờ ra món";
     timerCls =
       "inline-flex items-center gap-1 rounded-full bg-white/20 " +
       "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
@@ -236,14 +238,14 @@ export function KdsTicketCard({
 
         <span className={timerCls}>
           <Clock className="size-3.5" />
-          <span>{formatKdsDuration(elapsedMinutes)}</span>
+          <span>{sla.label}</span>
         </span>
       </div>
 
       <div className="p-4 flex flex-col gap-2.5">
         {lines.map((line) => {
           const cleanNote = line.note.trim();
-          const canTap = onToggleLineReady !== undefined && status !== "SERVED";
+          const canTap = onToggleLineReady !== undefined;
           const cardCls =
             "rounded-xl border border-border/70 bg-muted/25 p-3 " +
             "flex flex-col gap-1.5 text-left w-full transition-all " +
@@ -326,7 +328,7 @@ export function KdsTicketCard({
             className="w-full h-11 font-bold"
             onClick={onAdvance}
           >
-            {status === "SERVED" ? (
+            {isServedView ? (
               <CheckCircle2 className="size-4" />
             ) : (
               <ArrowRight className="size-4" />

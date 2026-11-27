@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
@@ -16,14 +16,9 @@ import { restaurantService } from "@/src/services/MockRestaurantService";
 import {
   type KitchenStation,
   type OrderRecord,
-  type OrderStatus,
   PERMISSIONS,
 } from "@/src/types/restaurant";
-import {
-  formatTimeShort,
-  getElapsedMinutes,
-  hasBitPermission,
-} from "@/src/utils/formatters";
+import { formatTimeShort } from "@/src/utils/formatters";
 
 /** Station filter option for Kitchen Display System toolbar. */
 type StationFilter = "ALL" | KitchenStation;
@@ -40,14 +35,6 @@ function getShortStationLabel(station: KitchenStation): string {
   }
 }
 
-/** Returns action button text for each KDS preparation stage. */
-function getKdsActionLabel(status: OrderStatus): string {
-  if (status === "PENDING_KITCHEN" || status === "PREPARING") {
-    return "Xong tất cả món";
-  }
-  return "Đã mang lên bàn";
-}
-
 /**
  * Kitchen Display System (KDS) structured as a high-legibility ticket grid
  * scoped to the active branch and sorted FIFO without billing/BOM clutter.
@@ -56,22 +43,19 @@ function KitchenPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
   const [viewMode, setViewMode] = useState<"ACTIVE" | "SERVED">("ACTIVE");
   const [station, setStation] = useState<StationFilter>("ALL");
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
-  const bitmask = currentUser?.bitmask ?? 0;
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const isAdminMonitor = currentUser?.role === "ADMIN";
-  const isAdminOrManager =
-    hasBitPermission(bitmask, PERMISSIONS.USER_WRITE) ||
-    hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN);
-  const canProcessKitchen = hasBitPermission(
-    bitmask,
-    PERMISSIONS.ORDER_PROCESS,
-  );
-
-  const allowedStations: readonly KitchenStation[] = isAdminOrManager
-    ? ["HOT_POT", "COLD_PREP", "BAR"]
-    : canProcessKitchen
-      ? ["HOT_POT", "COLD_PREP"]
-      : ["BAR"];
+  const allowedStations: readonly KitchenStation[] = [
+    "HOT_POT",
+    "COLD_PREP",
+    "BAR",
+  ];
   const effectiveStation: StationFilter =
     allowedStations.length === 1
       ? (allowedStations[0] ?? "BAR")
@@ -86,11 +70,32 @@ function KitchenPage(): React.JSX.Element {
     );
 
   const activeQueue = branchOrders.filter(
-    (ord) => ord.status === "PENDING_KITCHEN" || ord.status === "PREPARING",
+    (ord) =>
+      ord.status !== "CANCELLED" &&
+      ord.status !== "COMPLETED" &&
+      ord.lines.some((l) => !l.isReady),
   );
-  const servedQueue = branchOrders.filter((ord) => ord.status === "SERVED");
+  const servedQueue = branchOrders.filter(
+    (ord) =>
+      ord.status !== "CANCELLED" &&
+      ord.status !== "COMPLETED" &&
+      ord.lines.some((l) => Boolean(l.isReady) && !l.isDelivered),
+  );
   const modeOrders: readonly OrderRecord[] =
     viewMode === "ACTIVE" ? activeQueue : servedQueue;
+
+  /** Checks whether a dish line belongs in the active or delivery tab. */
+  function isLineInView(line: OrderRecord["lines"][number]): boolean {
+    if (!allowedStations.includes(line.station)) {
+      return false;
+    }
+    if (effectiveStation !== "ALL" && line.station !== effectiveStation) {
+      return false;
+    }
+    return viewMode === "ACTIVE"
+      ? !line.isReady
+      : Boolean(line.isReady) && !line.isDelivered;
+  }
 
   /** Counts mode orders having remaining visible dishes for a station. */
   function countByStation(target: StationFilter): number {
@@ -103,7 +108,9 @@ function KitchenPage(): React.JSX.Element {
         if (!matchStation) {
           return false;
         }
-        return viewMode === "SERVED" || !line.isReady;
+        return viewMode === "ACTIVE"
+          ? !line.isReady
+          : Boolean(line.isReady) && !line.isDelivered;
       }),
     ).length;
   }
@@ -127,17 +134,7 @@ function KitchenPage(): React.JSX.Element {
         ];
 
   const visibleOrders = modeOrders.filter((ord) =>
-    ord.lines.some((line) => {
-      if (!allowedStations.includes(line.station)) {
-        return false;
-      }
-      const matchStation =
-        effectiveStation === "ALL" || line.station === effectiveStation;
-      if (!matchStation) {
-        return false;
-      }
-      return viewMode === "SERVED" || !line.isReady;
-    }),
+    ord.lines.some((line) => isLineInView(line)),
   );
 
   /** Moves order ticket to next preparation stage. */
@@ -152,6 +149,15 @@ function KitchenPage(): React.JSX.Element {
   /** Marks an individual dish ready on KDS so service staff can run it early. */
   function handleToggleLine(orderId: string, lineIndex: number): void {
     const res = restaurantService.toggleOrderLineReady(orderId, lineIndex);
+    refreshState();
+    if (!res.ok) {
+      toast.error(res.message);
+    }
+  }
+
+  /** Marks one ready dish or all ready dishes on a ticket delivered to table. */
+  function handleDeliver(orderId: string, lineIndex?: number): void {
+    const res = restaurantService.deliverOrderLines(orderId, lineIndex);
     refreshState();
     if (!res.ok) {
       toast.error(res.message);
@@ -195,18 +201,7 @@ function KitchenPage(): React.JSX.Element {
                   lineIndex,
                 }));
                 const ticketLines = indexedLines
-                  .filter(({ line }) => {
-                    if (!allowedStations.includes(line.station)) {
-                      return false;
-                    }
-                    const matchStation =
-                      effectiveStation === "ALL" ||
-                      line.station === effectiveStation;
-                    if (!matchStation) {
-                      return false;
-                    }
-                    return ord.status === "SERVED" || !line.isReady;
-                  })
+                  .filter(({ line }) => isLineInView(line))
                   .map(({ line, lineIndex }) => ({
                     lineIndex,
                     name: line.name,
@@ -216,24 +211,43 @@ function KitchenPage(): React.JSX.Element {
                     note: line.note,
                   }));
 
+                const elapsedSeconds = Math.max(
+                  0,
+                  Math.floor(
+                    (nowMs - new Date(ord.createdAt).getTime()) / 1000,
+                  ),
+                );
+                const isServed = viewMode === "SERVED";
+
                 return (
                   <KdsTicketCard
                     key={ord.id}
                     tableNumber={ord.tableNumber}
                     createdTimeLabel={formatTimeShort(ord.createdAt)}
-                    elapsedMinutes={getElapsedMinutes(ord.createdAt)}
+                    elapsedSeconds={elapsedSeconds}
+                    isServedView={isServed}
                     status={ord.status}
                     lines={ticketLines}
                     actionLabel={
-                      isAdminMonitor ? undefined : getKdsActionLabel(ord.status)
+                      isAdminMonitor
+                        ? undefined
+                        : isServed
+                          ? "Đã mang lên bàn"
+                          : "Xong tất cả món"
                     }
                     onAdvance={
-                      isAdminMonitor ? undefined : () => handleAdvance(ord.id)
+                      isAdminMonitor
+                        ? undefined
+                        : isServed
+                          ? () => handleDeliver(ord.id)
+                          : () => handleAdvance(ord.id)
                     }
                     onToggleLineReady={
-                      !isAdminMonitor && ord.status !== "SERVED"
-                        ? (lineIdx) => handleToggleLine(ord.id, lineIdx)
-                        : undefined
+                      isAdminMonitor
+                        ? undefined
+                        : isServed
+                          ? (lineIdx) => handleDeliver(ord.id, lineIdx)
+                          : (lineIdx) => handleToggleLine(ord.id, lineIdx)
                     }
                   />
                 );

@@ -1,9 +1,11 @@
 import {
   ArrowRight,
+  Pencil,
   TicketPercent,
   UtensilsCrossed,
 } from "lucide-react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PortalConfigEditorView } from "@/src/components/home/PortalConfigEditorView";
 import { CustomerLayout } from "@/src/components/layout/CustomerLayout";
 import {
   DineInStepsStrip,
@@ -40,7 +43,8 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { formatVnd } from "@/src/utils/formatters";
+import { PERMISSIONS } from "@/src/types/restaurant";
+import { formatVnd, hasBitPermission } from "@/src/utils/formatters";
 
 const HERO_BANNER_URL =
   "https://images.unsplash.com/photo-1547928576-a4a33237cbc3?" +
@@ -95,14 +99,49 @@ const UPCOMING_EVENTS: readonly UpcomingEventItem[] = [
  */
 function HomePage(): React.JSX.Element {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     state,
     currentUser,
     selectedTableId,
     selectBranch,
+    refreshState,
   } = useRestaurant();
+  const [portalEditOpen, setPortalEditOpen] = useState<boolean>(false);
 
-  if (currentUser.role !== "CUSTOMER") {
+  const canPreviewCustomer =
+    searchParams.get("preview") === "1" &&
+    (hasBitPermission(currentUser.bitmask, PERMISSIONS.USER_WRITE) ||
+      hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE) ||
+      hasBitPermission(currentUser.bitmask, PERMISSIONS.MENU_MANAGE));
+  const canEditPortal =
+    canPreviewCustomer &&
+    (hasBitPermission(currentUser.bitmask, PERMISSIONS.USER_WRITE) ||
+      hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE));
+
+  const portalConfig = state.portalConfig ?? {
+    slides: [
+      {
+        title: "Đại tiệc Nhúng Lẩu Thượng Hạng",
+        subtitle:
+          "Thưởng thức 5 vị nước lẩu truyền thống, thịt bò Wagyu mềm tan " +
+          "và hải sản tươi sống mỗi ngày. Gọi món tại bàn tức thì qua mã QR.",
+        badgeText: "Ưu đãi độc quyền hôm nay",
+        imageUrl: HERO_BANNER_URL,
+      },
+    ],
+    events: UPCOMING_EVENTS,
+    announcementActive: false,
+    announcementText: "",
+  };
+  const firstSlide = portalConfig.slides[0] ?? {
+    title: "Đại tiệc Nhúng Lẩu Thượng Hạng",
+    subtitle: "",
+    badgeText: "Ưu đãi độc quyền hôm nay",
+    imageUrl: HERO_BANNER_URL,
+  };
+
+  if (currentUser.role !== "CUSTOMER" && !canPreviewCustomer) {
     const staffHome =
       currentUser.role === "KITCHEN"
         ? "/kitchen"
@@ -153,46 +192,74 @@ function HomePage(): React.JSX.Element {
       }
     >
       <PageContainer>
+        {portalEditOpen ? (
+          <PortalConfigEditorView
+            config={portalConfig}
+            onBack={() => setPortalEditOpen(false)}
+            onSaved={refreshState}
+          />
+        ) : (
         <Stack gap="lg">
           <PageHeading
             title="Nhà hàng Lẩu À la carte"
             description={
-              "Trải nghiệm gọi món nhúng lẩu tại bàn bằng mã QR liên thông " +
-              "thời gian thực với Bếp KDS, Phục vụ POS và Kho BOM."
+              "Lẩu nhúng tươi ngon mỗi ngày — chọn nước lẩu, thịt nhúng và " +
+              "hải sản ngay tại bàn."
             }
             actions={
-              <Select
-                value={state.activeBranchId}
-                onValueChange={(val) => {
-                  if (val !== null) {
-                    selectBranch(val);
-                  }
-                }}
-              >
-                <SelectTrigger aria-label="Chọn chi nhánh">
-                  <SelectValue>
-                    {currentBranch?.name ?? "Chọn chi nhánh"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {state.branches.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <InlineRow>
+                {canEditPortal ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => setPortalEditOpen(true)}
+                  >
+                    <Pencil />
+                    Chỉnh sửa Banner & Thông báo
+                  </Button>
+                ) : null}
+                <Select
+                  value={state.activeBranchId}
+                  onValueChange={(val) => {
+                    if (val !== null) {
+                      selectBranch(val);
+                    }
+                  }}
+                >
+                  <SelectTrigger aria-label="Chọn chi nhánh">
+                    <SelectValue>
+                      {currentBranch?.name ?? "Chọn chi nhánh"}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {state.branches.map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </InlineRow>
             }
           />
 
+          {portalConfig.announcementActive &&
+          portalConfig.announcementText.trim().length > 0 ? (
+            <SurfaceBox>
+              <InlineRow justify="between">
+                <InlineRow>
+                  <Badge variant="secondary">Thông báo</Badge>
+                  <span>{portalConfig.announcementText}</span>
+                </InlineRow>
+              </InlineRow>
+            </SurfaceBox>
+          ) : null}
+
           <HeroShowcase
-            title="Đại tiệc Nhúng Lẩu Thượng Hạng"
-            subtitle={
-              "Thưởng thức 5 vị nước lẩu truyền thống, thịt bò Wagyu mềm tan " +
-              "và hải sản tươi sống mỗi ngày. Gọi món tại bàn tức thì qua mã QR."
-            }
-            badgeText="Ưu đãi độc quyền hôm nay"
-            imageUrl={HERO_BANNER_URL}
+            title={firstSlide.title}
+            subtitle={firstSlide.subtitle}
+            badgeText={firstSlide.badgeText}
+            imageUrl={firstSlide.imageUrl}
+            slides={portalConfig.slides}
             actions={
               <HeroActionButton
                 variant="primary"
@@ -305,13 +372,14 @@ function HomePage(): React.JSX.Element {
               "Ghé thăm nhà hàng cùng gia đình và bạn bè để trải nghiệm " +
               "ẩm thực lẩu đỉnh cao cùng các ưu đãi đặc biệt trong tháng."
             }
-            events={UPCOMING_EVENTS}
+            events={portalConfig.events}
             actionLabel="Xem thực đơn tham khảo"
             onAction={() => navigate("/menu")}
           />
 
           <DineInStepsStrip />
         </Stack>
+        )}
       </PageContainer>
     </CustomerLayout>
   );

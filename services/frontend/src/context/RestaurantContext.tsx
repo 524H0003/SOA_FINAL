@@ -11,6 +11,7 @@ import {
 import { toast } from "@/src/components/layout/PillToaster";
 
 import { restaurantService } from "@/src/services/MockRestaurantService";
+import { syncStateFromDevServer } from "@/src/services/mock/storage";
 import type {
   CartItem,
   RestaurantState,
@@ -165,6 +166,27 @@ export function RestaurantProvider({
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) {
+      return undefined;
+    }
+    let cancelled = false;
+    const pull = async () => {
+      const remote = await syncStateFromDevServer();
+      if (remote && !cancelled) {
+        setState(remote);
+      }
+    };
+    void pull();
+    const timer = window.setInterval(() => {
+      void pull();
+    }, 2000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, []);
 
   const refreshState = useCallback(() => {

@@ -1,0 +1,118 @@
+import type { UserAccount, Voucher } from "@/src/types/restaurant";
+
+/** Builds default promotional vouchers matching Marketing screen. */
+export function buildVouchers(): readonly Voucher[] {
+  return [
+    {
+      code: "LAU10",
+      campaignName: "Ưu đãi Khai trương Lẩu À la carte",
+      discountType: "PERCENT",
+      discountValue: 10,
+      maxDiscountAmount: 100000,
+      minOrderAmount: 200000,
+      usageLimit: 100,
+      heldCount: 0,
+      consumedCount: 18,
+      releasedCount: 3,
+      validFrom: "2026-01-01",
+      validUntil: "2026-12-31",
+      branchId: null,
+      isPublic: true,
+      isActive: true,
+    },
+    {
+      code: "GIAM50K",
+      campaignName: "Tặng nhóm ăn lẩu từ 500k",
+      discountType: "FIXED",
+      discountValue: 50000,
+      maxDiscountAmount: null,
+      minOrderAmount: 500000,
+      usageLimit: 50,
+      heldCount: 0,
+      consumedCount: 9,
+      releasedCount: 1,
+      validFrom: "2026-01-01",
+      validUntil: "2026-12-31",
+      branchId: null,
+      isPublic: true,
+      isActive: true,
+    },
+    {
+      code: "VIP100K",
+      campaignName: "Tri ân thành viên thân thiết",
+      discountType: "FIXED",
+      discountValue: 100000,
+      maxDiscountAmount: null,
+      minOrderAmount: 900000,
+      usageLimit: 30,
+      heldCount: 0,
+      consumedCount: 4,
+      releasedCount: 0,
+      validFrom: "2026-01-01",
+      validUntil: "2026-12-15",
+      branchId: null,
+      isPublic: false,
+      isActive: true,
+    },
+  ];
+}
+
+/** Builds initial 6 role demo accounts with exact bitmasks from README.md. */
+export function buildUsers(): readonly UserAccount[] {
+  return [
+    {
+      id: "USR-CUST",
+      email: "khachhang@hotpot.vn",
+      phone: "0901000001",
+      fullName: "Khách tại bàn",
+      role: "CUSTOMER",
+      bitmask: 8,
+      status: "ACTIVE",
+    },
+    {
+      id: "USR-CASHIER",
+      email: "thungan@hotpot.vn",
+      phone: "0901000002",
+      fullName: "Nguyễn Văn An",
+      role: "CASHIER",
+      bitmask: 72,
+      status: "ACTIVE",
+    },
+    {
+      id: "USR-KITCHEN",
+      email: "bep@hotpot.vn",
+      phone: "0901000003",
+      fullName: "Trần Thanh Tâm",
+      role: "KITCHEN",
+      bitmask: 16,
+      status: "ACTIVE",
+    },
+    {
+      id: "USR-MANAGER",
+      email: "quanly@hotpot.vn",
+      phone: "0901000004",
+      fullName: "Lê Hoàng Nam",
+      role: "MANAGER",
+      bitmask: 125,
+      status: "ACTIVE",
+    },
+    {
+      id: "USR-MKT",
+      email: "marketing@hotpot.vn",
+      phone: "0901000005",
+      fullName: "Phạm Thảo Vy",
+      role: "MARKETING",
+      bitmask: 128,
+      status: "ACTIVE",
+    },
+    {
+      id: "USR-ADMIN",
+      email: "doquoctrung2k@gmail.com",
+      phone: "0901000006",
+      fullName: "Đỗ Quốc Trung",
+      role: "ADMIN",
+      bitmask: 255,
+      status: "ACTIVE",
+    },
+  ];
+}

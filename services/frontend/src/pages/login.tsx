@@ -259,10 +259,10 @@ function LoginPage(): React.JSX.Element {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => navigate("/menu")}
+        onClick={() => navigate("/")}
       >
         <UtensilsCrossed />
-        <span>Quay về Cổng Thực đơn dành cho Khách hàng</span>
+        <span>Quay về Trang chủ Khách hàng</span>
       </Button>
     </AuthScreenShell>
   );

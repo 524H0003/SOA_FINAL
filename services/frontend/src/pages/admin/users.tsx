@@ -4,8 +4,6 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -21,13 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { CreateUserDialog } from "@/src/components/admin/CreateUserDialog";
+import { DeleteUserDialog } from "@/src/components/admin/DeleteUserDialog";
 import { UserPermissionPanel } from "@/src/components/admin/UserPermissionPanel";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
-  CenteredFormDialog,
-  FormFieldError,
-  FormTwoColGrid,
-  FullWidthSelectBox,
   InlineRow,
   LargeTableBox,
   PageContainer,
@@ -45,6 +41,7 @@ import {
 } from "@/src/types/restaurant";
 import {
   getRoleLabel,
+  hasBitPermission,
 } from "@/src/utils/formatters";
 
 /** Resolves valid role label safely without type assertion. */
@@ -67,7 +64,7 @@ function parseRoleValue(val: string | null): UserRole {
  * permission matrix via interactive slide-over sheet.
  */
 function AdminUsersPage(): React.JSX.Element {
-  const { state, refreshState } = useRestaurant();
+  const { state, currentUser, refreshState } = useRestaurant();
 
   const [query, setQuery] = useState<string>("");
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
@@ -82,12 +79,16 @@ function AdminUsersPage(): React.JSX.Element {
   const [newName, setNewName] = useState<string>("");
   const [newEmail, setNewEmail] = useState<string>("");
   const [newPhone, setNewPhone] = useState<string>("");
+  const [newPassword, setNewPassword] = useState<string>("");
   const [newRole, setNewRole] = useState<UserRole>("CASHIER");
   const [userErrors, setUserErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),
   );
 
   const visibleUsers = state.users.filter((u) => {
+    if (u.role === "CUSTOMER") {
+      return false;
+    }
     const roleOk = roleFilter === "ALL" || u.role === roleFilter;
     if (!roleOk) {
       return false;
@@ -146,6 +147,9 @@ function AdminUsersPage(): React.JSX.Element {
     if (newPhone.trim().length > 0 && newPhone.trim().length < 8) {
       errs.set("phone", "Số điện thoại phải có ít nhất 8 chữ số.");
     }
+    if (newPassword.trim().length < 6) {
+      errs.set("password", "Mật khẩu khởi tạo tối thiểu 6 ký tự.");
+    }
     if (errs.size > 0) {
       setUserErrors(errs);
       return;
@@ -155,14 +159,14 @@ function AdminUsersPage(): React.JSX.Element {
       newRole === "ADMIN"
         ? 255
         : newRole === "CASHIER"
-          ? 89
+          ? 72
           : newRole === "KITCHEN"
-            ? 17
+            ? 16
             : newRole === "MANAGER"
               ? 125
               : newRole === "MARKETING"
-                ? 129
-                : 9;
+                ? 128
+                : 8;
     const res = restaurantService.createUserAccount({
       fullName: newName,
       email: cleanEmail,
@@ -178,13 +182,19 @@ function AdminUsersPage(): React.JSX.Element {
     setNewName("");
     setNewEmail("");
     setNewPhone("");
+    setNewPassword("");
     setUserErrors(new Map<string, string>());
     refreshState();
   }
 
+  const canWriteUsers = hasBitPermission(
+    currentUser.bitmask,
+    PERMISSIONS.USER_WRITE,
+  );
+
   return (
     <BackofficeLayout
-      sectionTitle="Phân quyền RBAC"
+      sectionTitle="Tài khoản & Phân quyền"
       requiredBit={PERMISSIONS.USER_WRITE}
     >
       <PageContainer>
@@ -192,25 +202,20 @@ function AdminUsersPage(): React.JSX.Element {
           <UserPermissionPanel
             user={rbacTarget}
             draftRole={draftRole}
-            onDraftRoleChange={setDraftRole}
             draftStatus={draftStatus}
             onDraftStatusChange={setDraftStatus}
             draftMask={draftMask}
             onToggleBit={togglePermissionBit}
             onBack={() => setRbacTarget(null)}
             onSave={handleSaveRbac}
+            canEdit={canWriteUsers}
           />
         ) : (
           <Stack gap="lg">
             <Card>
               <CardHeader>
                 <InlineRow justify="between">
-                  <CardTitle>
-                    Danh sách Tài khoản
-                    {visibleUsers.length > 0
-                      ? ` (${visibleUsers.length})`
-                      : ""}
-                  </CardTitle>
+                  <CardTitle>Danh sách Tài khoản</CardTitle>
                   <InlineRow>
                     <SearchField
                       placeholder="Tìm họ tên hoặc email..."
@@ -234,7 +239,6 @@ function AdminUsersPage(): React.JSX.Element {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="ALL">Tất cả vai trò</SelectItem>
-                        <SelectItem value="CUSTOMER">Khách hàng</SelectItem>
                         <SelectItem value="CASHIER">
                           Nhân viên phục vụ
                         </SelectItem>
@@ -244,10 +248,12 @@ function AdminUsersPage(): React.JSX.Element {
                         <SelectItem value="ADMIN">Quản trị HTTT</SelectItem>
                       </SelectContent>
                     </Select>
-                    <Button onClick={() => setCreateOpen(true)}>
-                      <Plus />
-                      Tạo tài khoản nhân viên
-                    </Button>
+                    {canWriteUsers ? (
+                      <Button onClick={() => setCreateOpen(true)}>
+                        <Plus />
+                        Tạo tài khoản nhân viên
+                      </Button>
+                    ) : null}
                   </InlineRow>
                 </InlineRow>
               </CardHeader>
@@ -259,7 +265,6 @@ function AdminUsersPage(): React.JSX.Element {
                       <TableHead>Họ và tên</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Vai trò</TableHead>
-                      <TableHead>Bitmask</TableHead>
                       <TableHead>Trạng thái</TableHead>
                       <TableHead>Thao tác</TableHead>
                     </TableRow>
@@ -277,9 +282,6 @@ function AdminUsersPage(): React.JSX.Element {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary">{usr.bitmask}</Badge>
-                        </TableCell>
-                        <TableCell>
                           <Badge
                             variant={
                               usr.status === "ACTIVE"
@@ -292,23 +294,58 @@ function AdminUsersPage(): React.JSX.Element {
                         </TableCell>
                         <TableCell>
                           <InlineRow gap="xs">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleOpenRbacSheet(usr)}
-                            >
-                              <Shield />
-                              Phân quyền
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={usr.id === currentUser.id}
-                              aria-label={`Xóa ${usr.fullName}`}
-                              onClick={() => setDeleteTarget(usr)}
-                            >
-                              <Trash2 />
-                            </Button>
+                            {usr.role === "CUSTOMER" ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const nextStatus =
+                                    usr.status === "ACTIVE"
+                                      ? "LOCKED"
+                                      : "ACTIVE";
+                                  const res = restaurantService.updateUserRbac(
+                                    usr.id,
+                                    usr.role,
+                                    usr.bitmask,
+                                    nextStatus,
+                                  );
+                                  if (!res.ok) {
+                                    toast.error(res.message);
+                                    return;
+                                  }
+                                  toast.success(
+                                    nextStatus === "LOCKED"
+                                      ? `Đã khóa tài khoản ${usr.fullName}.`
+                                      : `Đã mở khóa tài khoản ${usr.fullName}.`,
+                                  );
+                                  refreshState();
+                                }}
+                              >
+                                {usr.status === "ACTIVE"
+                                  ? "Khóa tài khoản"
+                                  : "Mở khóa"}
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleOpenRbacSheet(usr)}
+                              >
+                                <Shield />
+                                Phân quyền
+                              </Button>
+                            )}
+                            {canWriteUsers ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={usr.id === currentUser.id}
+                                aria-label={`Xóa ${usr.fullName}`}
+                                onClick={() => setDeleteTarget(usr)}
+                              >
+                                <Trash2 />
+                              </Button>
+                            ) : null}
                           </InlineRow>
                         </TableCell>
                       </TableRow>
@@ -322,49 +359,14 @@ function AdminUsersPage(): React.JSX.Element {
         )}
       </PageContainer>
 
-      <CenteredFormDialog
-        open={deleteTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Xác nhận xóa tài khoản"
-        description={
-          deleteTarget
-            ? `Xóa vĩnh viễn tài khoản ${deleteTarget.fullName} ` +
-              `(${deleteTarget.email}) khỏi hệ thống?`
-            : ""
-        }
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Hủy
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                if (!deleteTarget) return;
-                const res = restaurantService.deleteUserAccount(
-                  deleteTarget.id,
-                  currentUser.id,
-                );
-                if (!res.ok) {
-                  toast.error(res.message);
-                  return;
-                }
-                toast.success(res.message);
-                setDeleteTarget(null);
-                refreshState();
-              }}
-            >
-              Xóa tài khoản
-            </Button>
-          </>
-        }
-      >
-        <div />
-      </CenteredFormDialog>
+      <DeleteUserDialog
+        deleteTarget={deleteTarget}
+        currentUserId={currentUser.id}
+        onClose={() => setDeleteTarget(null)}
+        onDeleted={refreshState}
+      />
 
-      <CenteredFormDialog
+      <CreateUserDialog
         open={createOpen}
         onOpenChange={(open) => {
           setCreateOpen(open);
@@ -372,90 +374,26 @@ function AdminUsersPage(): React.JSX.Element {
             setUserErrors(new Map<string, string>());
           }
         }}
-        title="Tạo tài khoản nhân viên"
-        footer={<Button onClick={handleCreateUser}>Tạo tài khoản</Button>}
-      >
-        <Stack gap="md">
-          <Stack gap="xs">
-            <Label htmlFor="u-name">Họ và tên</Label>
-            <Input
-              id="u-name"
-              aria-invalid={Boolean(userErrors.get("name"))}
-              placeholder="Nhập họ và tên..."
-              value={newName}
-              onChange={(e) => {
-                setNewName(e.target.value);
-                setUserErrors((prev) => {
-                  const next = new Map(prev);
-                  next.delete("name");
-                  return next;
-                });
-              }}
-            />
-            <FormFieldError message={userErrors.get("name")} />
-          </Stack>
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="u-email">Email</Label>
-              <Input
-                id="u-email"
-                type="email"
-                aria-invalid={Boolean(userErrors.get("email"))}
-                placeholder="Nhập địa chỉ email..."
-                value={newEmail}
-                onChange={(e) => {
-                  setNewEmail(e.target.value);
-                  setUserErrors((prev) => {
-                    const next = new Map(prev);
-                    next.delete("email");
-                    return next;
-                  });
-                }}
-              />
-              <FormFieldError message={userErrors.get("email")} />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="u-phone">Số điện thoại</Label>
-              <Input
-                id="u-phone"
-                aria-invalid={Boolean(userErrors.get("phone"))}
-                placeholder="Nhập số điện thoại..."
-                value={newPhone}
-                onChange={(e) => {
-                  setNewPhone(e.target.value);
-                  setUserErrors((prev) => {
-                    const next = new Map(prev);
-                    next.delete("phone");
-                    return next;
-                  });
-                }}
-              />
-              <FormFieldError message={userErrors.get("phone")} />
-            </Stack>
-          </FormTwoColGrid>
-          <Stack gap="xs">
-            <Label>Vai trò khởi tạo</Label>
-            <FullWidthSelectBox>
-              <Select
-                value={newRole}
-                onValueChange={(v) => setNewRole(parseRoleValue(v))}
-              >
-                <SelectTrigger>
-                  <SelectValue>{getRoleLabel(newRole)}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="CASHIER">Nhân viên phục vụ</SelectItem>
-                  <SelectItem value="KITCHEN">Bếp (Đơn hàng)</SelectItem>
-                  <SelectItem value="MANAGER">Quản lý</SelectItem>
-                  <SelectItem value="MARKETING">Marketing</SelectItem>
-                  <SelectItem value="ADMIN">Quản trị HTTT</SelectItem>
-                  <SelectItem value="CUSTOMER">Khách hàng</SelectItem>
-                </SelectContent>
-              </Select>
-            </FullWidthSelectBox>
-          </Stack>
-        </Stack>
-      </CenteredFormDialog>
+        newName={newName}
+        onNameChange={setNewName}
+        newEmail={newEmail}
+        onEmailChange={setNewEmail}
+        newPhone={newPhone}
+        onPhoneChange={setNewPhone}
+        newPassword={newPassword}
+        onPasswordChange={setNewPassword}
+        newRole={newRole}
+        onRoleChange={(v) => setNewRole(parseRoleValue(v))}
+        errors={userErrors}
+        onClearError={(key) =>
+          setUserErrors((prev) => {
+            const next = new Map(prev);
+            next.delete(key);
+            return next;
+          })
+        }
+        onSubmit={handleCreateUser}
+      />
     </BackofficeLayout>
   );
 }

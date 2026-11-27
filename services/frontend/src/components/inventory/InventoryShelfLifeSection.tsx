@@ -10,15 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
+
 import {
   Table,
   TableBody,
@@ -33,10 +26,6 @@ import {
 } from "@/components/ui/tabs";
 import {
   CenteredCell,
-  CenteredFormDialog,
-  FormFieldError,
-  FormTwoColGrid,
-  FullWidthSelectBox,
   InlineRow,
   LargeTableBox,
   LargeTabsBox,
@@ -49,6 +38,7 @@ import type {
 } from "@/src/types/restaurant";
 
 import { formatDateVn } from "./inventoryHelpers";
+import { InventoryShelfLifeDialogs } from "./sub/InventoryShelfLifeDialogs";
 
 /** Props for Shelf-Life Rules, Primary Expiry Governance & Label Designer. */
 export interface InventoryShelfLifeSectionProps {
@@ -377,137 +367,42 @@ export function InventoryShelfLifeSection({
         </Tabs>
       </LargeTabsBox>
 
-      <CenteredFormDialog
-        open={ruleModalIng !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRuleModalIng(null);
-          }
+      <InventoryShelfLifeDialogs
+        ruleModalIng={ruleModalIng}
+        onCloseRuleModal={() => setRuleModalIng(null)}
+        ruleExpiryInput={ruleExpiryInput}
+        onRuleExpiryChange={setRuleExpiryInput}
+        ruleHoursInput={ruleHoursInput}
+        onRuleHoursChange={(val) => {
+          setRuleHoursInput(val);
+          setRuleError("");
         }}
-        title={`Quy chuẩn & HSD gốc — ${ruleModalIng?.name ?? ""}`}
-        description="Quy định ATTP do HTTT ban hành và hiệu chỉnh HSD gốc NCC khi cần."
-        footer={<Button onClick={handleSaveRule}>Lưu cấu hình</Button>}
-      >
-        <Stack gap="md">
-          <Stack gap="xs">
-            <Label htmlFor="rule-primary-expiry">HSD gốc bao bì NCC</Label>
-            <Input
-              id="rule-primary-expiry"
-              type="date"
-              value={ruleExpiryInput}
-              onChange={(e) => setRuleExpiryInput(e.target.value)}
-            />
-          </Stack>
-          <Stack gap="xs">
-            <Label htmlFor="rule-hours">Số giờ sử dụng sau khi khui bao bì</Label>
-            <Input
-              id="rule-hours"
-              type="number"
-              min="1"
-              aria-invalid={ruleError.length > 0}
-              value={ruleHoursInput}
-              onChange={(e) => {
-                setRuleHoursInput(e.target.value);
-                setRuleError("");
-              }}
-            />
-            <FormFieldError message={ruleError || undefined} />
-          </Stack>
-        </Stack>
-      </CenteredFormDialog>
-
-      <CenteredFormDialog
-        open={prepModalOpen}
-        onOpenChange={setPrepModalOpen}
-        title={
-          editingPrepId
-            ? "Cập nhật chuẩn Bán thành phẩm (BTP)"
-            : "Ban hành chuẩn Bán thành phẩm (BTP)"
-        }
-        description="Thiết lập công thức sơ chế sẵn & hạn dùng tối đa cho Bếp."
-        footer={
-          <Button onClick={handleSavePrepTemplate}>Lưu chuẩn BTP</Button>
-        }
-      >
-        <Stack gap="md">
-          <Stack gap="xs">
-            <Label htmlFor="prep-name">Tên bán thành phẩm</Label>
-            <Input
-              id="prep-name"
-              placeholder="Nhập tên mẻ sơ chế..."
-              aria-invalid={prepErrors.has("name")}
-              value={prepName}
-              onChange={(e) => {
-                setPrepName(e.target.value);
-                setPrepErrors((p) => {
-                  const n = new Map(p);
-                  n.delete("name");
-                  return n;
-                });
-              }}
-            />
-            <FormFieldError message={prepErrors.get("name")} />
-          </Stack>
-          <Stack gap="xs">
-            <Label>Nguyên liệu gốc cấu thành</Label>
-            <FullWidthSelectBox>
-              <Select
-                value={prepSourceId}
-                onValueChange={(val) => {
-                  if (val !== null) {
-                    setPrepSourceId(val);
-                  }
-                }}
-              >
-                <SelectTrigger aria-invalid={prepErrors.has("sourceId")}>
-                  <SelectValue>
-                    {branchIngredients.find((i) => i.id === prepSourceId)?.name ??
-                      "Chọn nguyên liệu gốc..."}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {branchIngredients.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {i.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FullWidthSelectBox>
-            <FormFieldError message={prepErrors.get("sourceId")} />
-          </Stack>
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="prep-unit">Đơn vị mẻ</Label>
-              <Input
-                id="prep-unit"
-                placeholder="VD: Nồi, Khay..."
-                value={prepUnit}
-                onChange={(e) => setPrepUnit(e.target.value)}
-              />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="prep-hours">Hạn dùng chuẩn (giờ)</Label>
-              <Input
-                id="prep-hours"
-                type="number"
-                min="1"
-                aria-invalid={prepErrors.has("hours")}
-                value={prepHours}
-                onChange={(e) => {
-                  setPrepHours(e.target.value);
-                  setPrepErrors((p) => {
-                    const n = new Map(p);
-                    n.delete("hours");
-                    return n;
-                  });
-                }}
-              />
-              <FormFieldError message={prepErrors.get("hours")} />
-            </Stack>
-          </FormTwoColGrid>
-        </Stack>
-      </CenteredFormDialog>
+        ruleError={ruleError}
+        onSaveRule={handleSaveRule}
+        prepModalOpen={prepModalOpen}
+        onPrepModalOpenChange={setPrepModalOpen}
+        prepEditingId={editingPrepId ?? undefined}
+        prepName={prepName}
+        onPrepNameChange={(val) => {
+          setPrepName(val);
+          setPrepErrors((p) => { const n = new Map(p); n.delete("name"); return n; });
+        }}
+        prepSourceId={prepSourceId}
+        onPrepSourceIdChange={(val) => {
+          setPrepSourceId(val);
+          setPrepErrors((p) => { const n = new Map(p); n.delete("sourceId"); return n; });
+        }}
+        prepUnit={prepUnit}
+        onPrepUnitChange={setPrepUnit}
+        prepHours={prepHours}
+        onPrepHoursChange={(val) => {
+          setPrepHours(val);
+          setPrepErrors((p) => { const n = new Map(p); n.delete("hours"); return n; });
+        }}
+        prepErrors={prepErrors}
+        branchIngredients={branchIngredients}
+        onSavePrepTemplate={handleSavePrepTemplate}
+      />
     </>
   );
 }

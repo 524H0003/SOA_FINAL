@@ -4,10 +4,12 @@ import {
   ChefHat,
   Clock,
   CreditCard,
+  Eye,
   Flame,
   Loader2,
   LogOut,
   Package,
+  Printer,
   QrCode,
   ShieldCheck,
   Store,
@@ -42,6 +44,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { ServiceCallBell } from "@/src/components/layout/ServiceCallBell";
 import { UserProfileMenu } from "@/src/components/layout/UserProfileMenu";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
@@ -126,7 +129,7 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     label: "In tem Date",
     group: "Vận hành",
     requiredBit: PERMISSIONS.ORDER_PROCESS,
-    icon: <Clock />,
+    icon: <Printer />,
   },
   {
     path: "/inventory",
@@ -173,10 +176,21 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
   },
   {
     path: "/admin/users",
-    label: "Phân quyền RBAC",
+    label: "Tài khoản & Phân quyền",
     group: "Hệ thống",
     requiredBit: PERMISSIONS.USER_WRITE,
     icon: <ShieldCheck />,
+  },
+  {
+    path: "/?preview=1",
+    label: "Giao diện Khách",
+    group: "Hệ thống",
+    requiredBit: 0,
+    anyOfMask:
+      PERMISSIONS.USER_WRITE |
+      PERMISSIONS.PROMO_MANAGE |
+      PERMISSIONS.MENU_MANAGE,
+    icon: <Eye />,
   },
 ];
 
@@ -423,6 +437,7 @@ export function BackofficeLayout({
 
           <div className="flex items-center gap-3 shrink-0">
             {headerActions}
+            <ServiceCallBell />
             <UserProfileMenu />
           </div>
         </header>

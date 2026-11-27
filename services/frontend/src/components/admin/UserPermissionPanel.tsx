@@ -4,13 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
   InlineRow,
@@ -35,8 +28,6 @@ export interface UserPermissionPanelProps {
   readonly user: UserAccount;
   /** Draft primary role. */
   readonly draftRole: UserRole;
-  /** Updates draft primary role. */
-  readonly onDraftRoleChange: (role: UserRole) => void;
   /** Draft account active/locked status. */
   readonly draftStatus: AccountStatus;
   /** Updates draft account status. */
@@ -49,6 +40,8 @@ export interface UserPermissionPanelProps {
   readonly onBack: () => void;
   /** Saves permission changes into database. */
   readonly onSave: () => void;
+  /** Whether current viewer has USER_WRITE permission to edit RBAC. */
+  readonly canEdit?: boolean;
 }
 
 /**
@@ -58,13 +51,13 @@ export interface UserPermissionPanelProps {
 export function UserPermissionPanel({
   user,
   draftRole,
-  onDraftRoleChange,
   draftStatus,
   onDraftStatusChange,
   draftMask,
   onToggleBit,
   onBack,
   onSave,
+  canEdit = true,
 }: UserPermissionPanelProps): React.JSX.Element {
   return (
     <Stack gap="lg">
@@ -73,10 +66,12 @@ export function UserPermissionPanel({
           <ArrowLeft />
           Quay lại danh sách
         </Button>
-        <Button size="lg" onClick={onSave}>
-          <CheckCircle2 />
-          Lưu thay đổi phân quyền
-        </Button>
+        {canEdit ? (
+          <Button size="lg" onClick={onSave}>
+            <CheckCircle2 />
+            Lưu thay đổi phân quyền
+          </Button>
+        ) : null}
       </div>
 
       <Card>
@@ -95,46 +90,19 @@ export function UserPermissionPanel({
             <InlineRow>
               <InlineRow>
                 <Label>Vai trò</Label>
-                <Select
-                  value={draftRole}
-                  onValueChange={(v) => {
-                    if (
-                      v === "CUSTOMER" ||
-                      v === "CASHIER" ||
-                      v === "KITCHEN" ||
-                      v === "MANAGER" ||
-                      v === "MARKETING" ||
-                      v === "ADMIN"
-                    ) {
-                      onDraftRoleChange(v);
-                    }
-                  }}
-                >
-                  <SelectTrigger size="sm">
-                    <SelectValue>{getRoleLabel(draftRole)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CUSTOMER">Khách hàng</SelectItem>
-                    <SelectItem value="CASHIER">Nhân viên phục vụ</SelectItem>
-                    <SelectItem value="KITCHEN">Bếp (Đơn hàng)</SelectItem>
-                    <SelectItem value="MANAGER">Quản lý</SelectItem>
-                    <SelectItem value="MARKETING">Marketing</SelectItem>
-                    <SelectItem value="ADMIN">Quản trị HTTT</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Badge variant="outline">{getRoleLabel(draftRole)}</Badge>
               </InlineRow>
 
               <InlineRow>
                 <Label>Khóa tài khoản</Label>
                 <Switch
+                  disabled={!canEdit}
                   checked={draftStatus === "LOCKED"}
                   onCheckedChange={(locked) =>
                     onDraftStatusChange(locked ? "LOCKED" : "ACTIVE")
                   }
                 />
               </InlineRow>
-
-              <Badge>Bitmask: {draftMask}</Badge>
             </InlineRow>
           </div>
         </CardHeader>
@@ -145,12 +113,11 @@ export function UserPermissionPanel({
               <SurfaceBox key={perm.code}>
                 <InlineRow justify="between">
                   <Stack gap="xs">
-                    <strong>
-                      {perm.label} (Bit {perm.bit})
-                    </strong>
+                    <strong>{perm.label}</strong>
                     <MutedText>{perm.description}</MutedText>
                   </Stack>
                   <Switch
+                    disabled={!canEdit}
                     checked={hasBitPermission(draftMask, perm.bit)}
                     onCheckedChange={() => onToggleBit(perm.bit)}
                   />

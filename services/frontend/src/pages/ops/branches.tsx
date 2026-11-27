@@ -44,9 +44,10 @@ import { hasBitPermission } from "@/src/utils/formatters";
 function BranchesPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
 
-  const canEditCatalog =
-    currentUser.role === "ADMIN" ||
-    hasBitPermission(currentUser.bitmask, PERMISSIONS.USER_WRITE);
+  const canEditCatalog = hasBitPermission(
+    currentUser.bitmask,
+    PERMISSIONS.USER_WRITE,
+  );
 
   const [branchModalOpen, setBranchModalOpen] = useState<boolean>(false);
   const [brName, setBrName] = useState<string>("");
@@ -105,12 +106,7 @@ function BranchesPage(): React.JSX.Element {
           <CardHeader>
             <InlineRow justify="between">
               <Stack gap="xs">
-                <CardTitle>
-                  Hệ thống Chi nhánh
-                  {state.branches.length > 0
-                    ? ` (${state.branches.length})`
-                    : ""}
-                </CardTitle>
+                <CardTitle>Hệ thống Chi nhánh</CardTitle>
                 <CardDescription>
                   {canEditCatalog
                     ? "Khai báo chi nhánh mới, bật/tắt trạng thái hoặc xóa " +

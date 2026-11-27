@@ -68,7 +68,6 @@ export function InventoryBomStocktakeSection({
   onToggleGroup,
   countedInputs,
   onUpdateCountInput,
-  branchStocktakeHistoryCount,
   onOpenHistoryModal,
   onFinalizeStocktake,
 }: InventoryBomStocktakeSectionProps): React.JSX.Element {
@@ -96,9 +95,6 @@ export function InventoryBomStocktakeSection({
                         >
                           <History />
                           Lịch sử kiểm kê
-                          {branchStocktakeHistoryCount > 0
-                            ? ` (${branchStocktakeHistoryCount})`
-                            : ""}
                         </Button>
                         <Button size="lg" onClick={onFinalizeStocktake}>
                           <CheckSquare />

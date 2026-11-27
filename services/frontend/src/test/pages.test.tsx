@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
+import { RestaurantProvider } from "@/src/context/RestaurantContext";
 import DocumentationPage from "@/src/pages/docs";
 import HomePage from "@/src/pages/index";
 
@@ -16,9 +18,15 @@ vi.mock("swagger-ui-react", () => ({
 
 describe("pages", () => {
   it("renders the home page", () => {
-    render(<HomePage />);
+    render(
+      <MemoryRouter>
+        <RestaurantProvider>
+          <HomePage />
+        </RestaurantProvider>
+      </MemoryRouter>,
+    );
     expect(
-      screen.getByRole("heading", { name: "SOA Final Frontend" }),
+      screen.getByRole("heading", { name: "Nhà hàng Lẩu À la carte" }),
     ).toBeInTheDocument();
   });
 
