@@ -1,4 +1,4 @@
-import { BookOpen, UtensilsCrossed } from "lucide-react";
+import { BookOpen, Pencil, UtensilsCrossed } from "lucide-react";
 
 import {
   Empty,
@@ -19,7 +19,7 @@ import {
   Stack,
   SurfaceBox,
 } from "@/components/layout/LayoutPrimitives";
-import type { KitchenStation, MenuItem } from "@/src/types/restaurant";
+import type { Ingredient, KitchenStation, MenuItem } from "@/src/types/restaurant";
 
 const RECIPES_PER_PAGE = 4;
 
@@ -29,6 +29,14 @@ interface KitchenRecipeCardGridProps {
   readonly dishes: readonly MenuItem[];
   /** Current station filter for display. */
   readonly stationFilter: "ALL" | KitchenStation;
+  /** Callback to change station filter. */
+  readonly onStationFilterChange: (filter: "ALL" | KitchenStation) => void;
+  /** Callback to clear search. */
+  readonly onClearSearch: () => void;
+  /** Callback to submit search. */
+  readonly onSubmitSearch: () => void;
+  /** Available ingredient pool for BOM editing. */
+  readonly ingredientPool?: readonly Ingredient[];
   /** Function to resolve effective SOP steps for a dish. */
   readonly resolveEffectiveSopSteps: (dish: MenuItem) => readonly string[];
   /** Function to get Vietnamese station label. */
@@ -62,7 +70,7 @@ function KitchenRecipeCardGrid({
 
   const totalItems = filteredDishes.length;
   const totalPagesCount = Math.max(1, Math.ceil(totalItems / RECIPES_PER_PAGE));
-  const safePageNum = Math.min(setPage ?? 1, totalPagesCount);
+  const safePageNum = Math.min(safePage, totalPagesCount);
   const sliceStart = (safePageNum - 1) * RECIPES_PER_PAGE;
   const pagedDishes = filteredDishes.slice(
     sliceStart,

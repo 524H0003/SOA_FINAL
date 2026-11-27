@@ -1,5 +1,4 @@
-import {
-  KitchenRecipeSection,
+import KitchenRecipeSection, {
   type UpsertDishRecipePayload,
 } from "@/components/kitchen/KitchenRecipeSection";
 import { BackofficeLayout } from "@/components/layout/BackofficeLayout";

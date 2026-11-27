@@ -547,7 +547,7 @@ function OrdersPage(): React.JSX.Element {
         open={serviceCallOpen}
         onOpenChange={setServiceCallOpen}
         tableNumber={activeTable?.tableNumber ?? "---"}
-        onSubmit={async (req) => {
+        onSubmit={async (req: string) => {
           if (!activeTable) {
             return;
           }

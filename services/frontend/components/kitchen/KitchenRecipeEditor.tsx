@@ -31,7 +31,7 @@ import type {
   MenuItem,
 } from "@/src/types/restaurant";
 
-import { UpsertDishRecipePayload } from "./KitchenRecipeSection";
+import type { UpsertDishRecipePayload } from "./KitchenRecipeSection";
 
 const STANDARD_CATEGORIES: readonly string[] = [
   "Nước lẩu",

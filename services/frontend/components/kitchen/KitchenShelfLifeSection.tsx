@@ -441,7 +441,7 @@ export function KitchenShelfLifeSection({
                 currentPage={safePage}
                 onPageChange={setPage}
                 onToggleSelect={toggleSelect}
-                onOpenDetail={setDetailTarget}
+                onOpenDetail={(id) => setDetailTarget({ kind: mode, id })}
                 detailTarget={detailTarget}
                 setDetailTarget={setDetailTarget}
               />

@@ -55,6 +55,25 @@ interface ShelfLifeRulesTabProps {
   readonly branchIngredients: readonly Ingredient[];
   /** Standardized prep batch templates. */
   readonly prepTemplates: readonly PrepTemplate[];
+  /** Admin updates standard post-open hours and optional primary expiry date. */
+  readonly onUpdatePostOpenHours: (
+    ingId: string,
+    hours: number,
+    primaryExpiryDate?: string,
+  ) => void;
+  /** Admin creates or updates a standardized prep batch template. */
+  readonly onUpsertPrepTemplate: (payload: {
+    /** Existing template ID when editing. */
+    readonly id?: string;
+    /** Standardized prep batch name. */
+    readonly name: string;
+    /** Source ingredient identifier. */
+    readonly sourceIngredientId: string;
+    /** Output batch unit. */
+    readonly unit: string;
+    /** Standard post-prep shelf-life hours. */
+    readonly prepShelfLifeHours: number;
+  }) => void;
   /** Admin opens rule editor for an ingredient. */
   readonly onOpenRuleModal: (ing: Ingredient) => void;
   /** Admin opens prep template editor. */
@@ -69,9 +88,13 @@ function ShelfLifeRulesTab({
   isAdmin,
   branchIngredients,
   prepTemplates,
+  onUpdatePostOpenHours,
+  onUpsertPrepTemplate,
   onOpenRuleModal,
   onOpenPrepModal,
 }: ShelfLifeRulesTabProps): React.JSX.Element {
+  void onUpdatePostOpenHours;
+  void onUpsertPrepTemplate;
   return (
     <Card>
       <CardHeader>

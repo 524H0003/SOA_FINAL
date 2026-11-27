@@ -1,7 +1,9 @@
 import { ClipboardCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
+  CenteredCell,
   CenteredFormDialog,
   CompactNumberField,
   DatePickerField,
@@ -13,6 +15,12 @@ import {
   Stack,
   StockVarianceBadge,
   SurfaceBox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/layout/LayoutPrimitives";
 import { type Ingredient, type PurchaseOrder } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";

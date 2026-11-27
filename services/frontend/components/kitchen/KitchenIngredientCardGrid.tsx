@@ -240,7 +240,7 @@ function KitchenIngredientCardGrid({
     ? prepTemplates.filter(
         (t) =>
           t.name.toLowerCase().includes(cleanQuery) ||
-          t.sourceIngredientName.toLowerCase().includes(cleanQuery),
+          (t.sourceIngredientName?.toLowerCase().includes(cleanQuery) ?? false),
       )
     : [];
 

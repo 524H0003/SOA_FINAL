@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
-import KitchenRecipeCardGrid from "./KitchenRecipeCardGrid";
+import { KitchenRecipeCardGrid } from "./KitchenRecipeCardGrid";
 import { Button } from "@/components/ui/button";
 import { InlineRow, Stack } from "@/components/layout/LayoutPrimitives";
 import type {

@@ -62,10 +62,12 @@ export interface StackProps {
   readonly children: React.ReactNode;
   /** Spacing scale between children. */
   readonly gap?: "xs" | "sm" | "md" | "lg";
+  /** Additional CSS classes. */
+  readonly className?: string;
 }
 
 /** Arranges children vertically with consistent Tailwind spacing. */
-export function Stack({ children, gap = "md" }: StackProps): React.JSX.Element {
+export function Stack({ children, gap = "md", className }: StackProps): React.JSX.Element {
   let cls = "flex flex-col gap-4";
   if (gap === "xs") {
     cls = "flex flex-col gap-1.5";
@@ -73,6 +75,9 @@ export function Stack({ children, gap = "md" }: StackProps): React.JSX.Element {
     cls = "flex flex-col gap-2.5";
   } else if (gap === "lg") {
     cls = "flex flex-col gap-6";
+  }
+  if (className) {
+    cls = `${cls} ${className}`;
   }
   return <div className={cls}>{children}</div>;
 }

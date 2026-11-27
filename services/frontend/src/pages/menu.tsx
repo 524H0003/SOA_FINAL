@@ -546,7 +546,7 @@ function MenuPage(): React.JSX.Element {
             open={serviceCallOpen}
             onOpenChange={setServiceCallOpen}
             tableNumber={activeTable.tableNumber}
-            onSubmit={async (req) => {
+            onSubmit={async (req: string) => {
               const res = await restaurantService.createServiceCall(
                 activeTable.branchId,
                 activeTable.tableNumber,

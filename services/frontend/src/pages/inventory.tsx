@@ -33,9 +33,9 @@ import {
   InventoryIngredientCreateView,
 } from "@/components/inventory/InventoryCatalogDialogs";
 import {
-  InventoryPoCreateView,
   InventoryPoDialogs,
 } from "@/components/inventory/InventoryPoDialogs";
+import { InventoryPoCreateView } from "@/components/inventory/InventoryPoCreateView";
 import { InventoryProcurementSection } from "@/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/components/inventory/InventoryStockSection";
 import { InventoryWasteSection } from "@/components/inventory/InventoryWasteSection";
