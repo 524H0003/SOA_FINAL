@@ -13,11 +13,11 @@ import type { CreateVoucherPayload } from "./types";
 import { convertApiVoucherToFrontend } from "./utils";
 
 export class PromotionService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -31,7 +31,7 @@ export class PromotionService {
 
   /** Creates or updates a promotional voucher campaign. */
   public async upsertVoucher(payload: CreateVoucherPayload): Promise<OperationResult<Voucher>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().upsertVoucher(payload);
     }
 
@@ -87,7 +87,7 @@ export class PromotionService {
 
   /** Deletes an unused voucher. */
   public async deleteVoucher(code: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().deleteVoucher(code);
     }
 
@@ -104,7 +104,7 @@ export class PromotionService {
 
   /** Toggles voucher activation switch. */
   public async toggleVoucher(code: string): Promise<void> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       this.getMockService().toggleVoucher(code);
       return;
     }

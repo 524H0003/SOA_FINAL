@@ -1,16 +1,23 @@
 import { useState } from "react";
+import { UtensilsCrossed } from "lucide-react";
 
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
-  EmptyState,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
+import {
   GridLayout,
   type KdsStationCount,
   KdsTicketCard,
   KdsToolbar,
   PageContainer,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import {
@@ -76,9 +83,7 @@ function KitchenPage(): React.JSX.Element {
       ? ["HOT_POT", "COLD_PREP"]
       : ["BAR"];
   const effectiveStation: StationFilter =
-    allowedStations.length === 1
-      ? (allowedStations[0] ?? "BAR")
-      : station;
+    allowedStations.length === 1 ? (allowedStations[0] ?? "BAR") : station;
 
   const branchOrders = state.orders
     .filter((ord) => ord.branchId === state.activeBranchId)
@@ -179,17 +184,22 @@ function KitchenPage(): React.JSX.Element {
           />
 
           {visibleOrders.length === 0 ? (
-            <EmptyState
-              title={
-                viewMode === "ACTIVE"
-                  ? "Hiện không có phiếu đang chờ chế biến"
-                  : "Không có món đang chờ mang ra bàn"
-              }
-              description={
-                "Các đơn mới từ bàn ăn sẽ tự động hiển thị tại đây theo " +
-                "đúng thứ tự thời gian."
-              }
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <UtensilsCrossed />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {viewMode === "ACTIVE"
+                    ? "Hiện không có phiếu đang chờ chế biến"
+                    : "Không có món đang chờ mang ra bàn"}
+                </EmptyTitle>
+                <EmptyDescription>
+                  Các đơn mới từ bàn ăn sẽ tự động hiển thị tại đây theo đúng
+                  thứ tự thời gian.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <GridLayout cols={3}>
               {visibleOrders.map((ord) => {

@@ -9,7 +9,7 @@ import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
-import { UserProfileMenu } from "@/src/components/layout/UserProfileMenu";
+import { UserProfileMenu } from "@/components/layout/UserProfileMenu";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { formatVnd } from "@/src/utils/formatters";
 

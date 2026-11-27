@@ -14,11 +14,11 @@ import type {
 import type { UpsertMenuItemPayload } from "./types";
 
 export class MenuService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -27,7 +27,7 @@ export class MenuService {
 
   /** Toggles menu item availability. */
   public async toggleMenuItemAvailability(menuId: string): Promise<void> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       this.getMockService().toggleMenuItemAvailability(menuId);
       return;
     }
@@ -54,7 +54,7 @@ export class MenuService {
   public async upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().upsertMenuItem(payload);
     }
 
@@ -108,7 +108,7 @@ export class MenuService {
     recipeSteps?: readonly string[],
     modifiers?: readonly ItemModifier[],
   ): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().updateMenuBom(menuId, bom, recipeSteps, modifiers);
     }
 
@@ -117,7 +117,13 @@ export class MenuService {
       const listResult = await inventoryApi.listRecipes({ menu_item_id: menuId });
       if (listResult.ok) {
         for (const recipe of listResult.data.items) {
-          await inventoryApi.deleteRecipe(recipe.id);
+          const deleteResult = await inventoryApi.deleteRecipe(recipe.id);
+          if (!deleteResult.ok) {
+            return {
+              ok: false,
+              message: deleteResult.error?.message || "Failed to delete recipe",
+            };
+          }
         }
       }
       
@@ -130,7 +136,10 @@ export class MenuService {
           unit: item.unit,
         });
         if (!createResult.ok) {
-          console.error("Failed to create recipe:", createResult.error?.message);
+          return {
+            ok: false,
+            message: createResult.error?.message || "Failed to create recipe",
+          };
         }
       }
       

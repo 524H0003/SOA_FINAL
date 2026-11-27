@@ -21,8 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { UserPermissionPanel } from "@/src/components/admin/UserPermissionPanel";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { UserPermissionPanel } from "@/components/admin/UserPermissionPanel";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   CenteredFormDialog,
   FormFieldError,
@@ -33,8 +33,8 @@ import {
   PageContainer,
   SearchField,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import {

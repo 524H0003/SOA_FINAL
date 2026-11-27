@@ -1,6 +1,13 @@
 import { Pencil, Plus, TicketPercent, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,12 +36,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   CenteredCell,
   CenteredFormDialog,
   DatePickerField,
-  EmptyState,
   FormFieldError,
   FormTwoColGrid,
   FullWidthSelectBox,
@@ -47,8 +53,8 @@ import {
   ScrollRow,
   SearchField,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import { PERMISSIONS, type Voucher } from "@/src/types/restaurant";
@@ -320,14 +326,13 @@ function PromotionsPage(): React.JSX.Element {
                   </CardHeader>
                   <CardContent>
                     {filteredVouchers.length === 0 ? (
-                      <EmptyState
-                        icon={<TicketPercent />}
-                        title="Không tìm thấy chiến dịch phù hợp"
-                        description={
-                          "Thử xóa từ khóa tìm kiếm hoặc bấm Tạo chiến dịch " +
-                          "để phát hành mã mới."
-                        }
-                      />
+                      <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                        <EmptyHeader>
+                          <EmptyMedia variant="icon"><TicketPercent /></EmptyMedia>
+                          <EmptyTitle>Không tìm thấy chiến dịch phù hợp</EmptyTitle>
+                          <EmptyDescription>Thử xóa từ khóa tìm kiếm hoặc bấm Tạo chiến dịch để phát hành mã mới.</EmptyDescription>
+                        </EmptyHeader>
+                      </Empty>
                     ) : (
                       <LargeTableBox>
                         <Table>

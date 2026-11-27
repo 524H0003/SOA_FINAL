@@ -38,7 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CustomerLayout } from "@/src/components/layout/CustomerLayout";
+import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import {
   DineInStepsStrip,
   GridLayout,
@@ -55,8 +55,8 @@ import {
   type UpcomingEventItem,
   UpcomingEventsShowcase,
   VoucherPromoCard,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import {

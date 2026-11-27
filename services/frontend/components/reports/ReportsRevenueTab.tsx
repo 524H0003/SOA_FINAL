@@ -19,7 +19,7 @@ import {
   KpiTile,
   MutedText,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import { formatVnd } from "@/src/utils/formatters";
 
 /** Period filter options for F&B revenue report. */

@@ -11,11 +11,11 @@ import type {
 } from "@/src/types/restaurant";
 
 export class BranchService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -28,7 +28,7 @@ export class BranchService {
     address: string,
     phone: string,
   ): Promise<OperationResult<Branch>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().addBranch(name, address, phone);
     }
 
@@ -55,7 +55,7 @@ export class BranchService {
 
   /** Toggles branch active status. */
   public async toggleBranchActive(branchId: string): Promise<OperationResult<Branch>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().toggleBranchActive(branchId);
     }
 
@@ -89,7 +89,7 @@ export class BranchService {
 
   /** Deletes a newly created branch that has zero operational transactions. */
   public async deleteBranch(branchId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().deleteBranch(branchId);
     }
 

@@ -11,6 +11,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,16 +29,15 @@ import { Input } from "@/components/ui/input";
 import {
   formatDateTimeVn,
   formatDateVn,
-} from "@/src/components/inventory/inventoryHelpers";
+} from "@/components/inventory/inventoryHelpers";
 import {
   CenteredFormDialog,
-  EmptyState,
   InlineRow,
   MutedText,
   PaginationBar,
   Stack,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import type {
   Ingredient,
@@ -401,26 +407,29 @@ export function KitchenShelfLifeSection({
           <CardContent className="min-h-[440px] flex flex-col justify-between">
             {!hasQuery ? (
               <div className="flex-1 flex items-center justify-center">
-                <EmptyState
-                  icon={<Search />}
-                  title={
-                    mode === "RAW"
-                      ? "Nhập tên nguyên vật liệu rồi bấm Tìm kiếm"
-                      : "Nhập tên bán thành phẩm rồi bấm Tìm kiếm"
-                  }
-                  description={
-                    "Các mặt hàng liên quan sẽ hiển thị tại đây để xem Date " +
-                    "hoặc tick chọn in tem."
-                  }
-                />
+                <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon"><Search /></EmptyMedia>
+                    <EmptyTitle>
+                      {mode === "RAW"
+                        ? "Nhập tên nguyên vật liệu rồi bấm Tìm kiếm"
+                        : "Nhập tên bán thành phẩm rồi bấm Tìm kiếm"}
+                    </EmptyTitle>
+                    <EmptyDescription>
+                      Các mặt hàng liên quan sẽ hiển thị tại đây để xem Date hoặc tick chọn in tem.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               </div>
             ) : totalItems === 0 ? (
               <div className="flex-1 flex items-center justify-center">
-                <EmptyState
-                  icon={<Clock />}
-                  title="Không tìm thấy sản phẩm phù hợp"
-                  description="Thử từ khóa khác hoặc chuyển sang nhóm còn lại."
-                />
+                <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon"><Clock /></EmptyMedia>
+                    <EmptyTitle>Không tìm thấy sản phẩm phù hợp</EmptyTitle>
+                    <EmptyDescription>Thử từ khóa khác hoặc chuyển sang nhóm còn lại.</EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               </div>
             ) : (
               <div className="flex-1 flex flex-col justify-between gap-4">

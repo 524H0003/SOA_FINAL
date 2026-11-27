@@ -1,6 +1,15 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { UtensilsCrossed } from "lucide-react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyContent,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,10 +28,9 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { CustomerLayout } from "@/src/components/layout/CustomerLayout";
+import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import {
   CheckoutPaymentSection,
-  EmptyState,
   InlineRow,
   MetricValue,
   MutedText,
@@ -39,18 +47,16 @@ import {
   UnifiedCheckoutExperienceCard,
   VoucherInputRow,
   VoucherTicketCard,
-} from "@/src/components/layout/LayoutPrimitives";
-import type { ConsolidatedBillItem } from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import type { ConsolidatedBillItem } from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
-import {
-  formatTimeShort,
-  formatVnd,
-} from "@/src/utils/formatters";
+import { formatTimeShort, formatVnd } from "@/src/utils/formatters";
 
 /**
  * Customer order tracking and checkout screen:
+ *
  * - Live kitchen ticket progression per round.
  * - Consolidated table session bill with session-level vouchers.
  * - Full-page checkout screen with 1-5 star restaurant rating & tip selector.
@@ -58,12 +64,8 @@ import {
  */
 function OrdersPage(): React.JSX.Element {
   const navigate = useNavigate();
-  const {
-    state,
-    activeQrToken,
-    clearActiveQrToken,
-    refreshState,
-  } = useRestaurant();
+  const { state, activeQrToken, clearActiveQrToken, refreshState } =
+    useRestaurant();
 
   const [isCheckoutView, setIsCheckoutView] = useState<boolean>(false);
   const [sessionVoucherCode, setSessionVoucherCode] = useState<string | null>(
@@ -257,18 +259,23 @@ function OrdersPage(): React.JSX.Element {
     return (
       <CustomerLayout mode="standard" isSeated={false}>
         <PageContainer size="spacious">
-          <EmptyState
-            title="Chưa kết nối bàn ăn"
-            description={
-              "Vui lòng quét mã QR tại bàn do nhân viên cung cấp " +
-              "để xem đơn hàng và thanh toán."
-            }
-            action={
+          <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <UtensilsCrossed />
+              </EmptyMedia>
+              <EmptyTitle>Chưa kết nối bàn ăn</EmptyTitle>
+              <EmptyDescription>
+                Vui lòng quét mã QR tại bàn do nhân viên cung cấp để xem đơn
+                hàng và thanh toán.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
               <Button size="lg" onClick={() => navigate("/menu")}>
                 Xem thực đơn tham khảo
               </Button>
-            }
-          />
+            </EmptyContent>
+          </Empty>
         </PageContainer>
       </CustomerLayout>
     );
@@ -293,14 +300,10 @@ function OrdersPage(): React.JSX.Element {
                 sessionId={activeSessionId ?? "---"}
                 subtotalText={formatVnd(sessionSubtotal)}
                 discountText={
-                  sessionDiscount > 0
-                    ? formatVnd(sessionDiscount)
-                    : undefined
+                  sessionDiscount > 0 ? formatVnd(sessionDiscount) : undefined
                 }
                 voucherCode={sessionVoucherCode}
-                tipText={
-                  selectedTip > 0 ? formatVnd(selectedTip) : undefined
-                }
+                tipText={selectedTip > 0 ? formatVnd(selectedTip) : undefined}
                 totalAmountText={formatVnd(totalWithTip)}
                 qrPayload={qrPayload}
                 isPaid={isSessionPaid}
@@ -345,15 +348,20 @@ function OrdersPage(): React.JSX.Element {
     >
       <PageContainer size="spacious">
         {sessionOrders.length === 0 ? (
-          <EmptyState
-            title="Bàn chưa có đơn gọi món nào"
-            description="Hãy mở thực đơn Lẩu À la carte để chọn món cho bàn."
-            action={
-              <Button onClick={() => navigate("/menu")}>
-                Vào Thực đơn
-              </Button>
-            }
-          />
+          <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <UtensilsCrossed />
+              </EmptyMedia>
+              <EmptyTitle>Bàn chưa có đơn gọi món nào</EmptyTitle>
+              <EmptyDescription>
+                Hãy mở thực đơn Lẩu À la carte để chọn món cho bàn.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button onClick={() => navigate("/menu")}>Vào Thực đơn</Button>
+            </EmptyContent>
+          </Empty>
         ) : (
           <Stack gap="lg">
             <SessionBillCard
@@ -362,9 +370,7 @@ function OrdersPage(): React.JSX.Element {
               items={consolidatedItems}
               subtotalText={formatVnd(sessionSubtotal)}
               discountText={
-                sessionDiscount > 0
-                  ? formatVnd(sessionDiscount)
-                  : undefined
+                sessionDiscount > 0 ? formatVnd(sessionDiscount) : undefined
               }
               voucherCode={sessionVoucherCode}
               totalText={formatVnd(sessionTotal)}
@@ -401,15 +407,11 @@ function OrdersPage(): React.JSX.Element {
                                   {line.quantity}x {line.name} (
                                   {line.modifierName})
                                   {line.note && line.note.length > 0 ? (
-                                    <PreparationNoteText
-                                      note={line.note}
-                                    />
+                                    <PreparationNoteText note={line.note} />
                                   ) : null}
                                 </span>
                                 <MetricValue>
-                                  {formatVnd(
-                                    line.unitPrice * line.quantity,
-                                  )}
+                                  {formatVnd(line.unitPrice * line.quantity)}
                                 </MetricValue>
                               </InlineRow>
                             ))}
@@ -486,9 +488,7 @@ function OrdersPage(): React.JSX.Element {
                       key={v.code}
                       code={v.code}
                       campaignName={v.campaignName}
-                      conditionText={
-                        `Áp dụng cho đơn từ ${formatVnd(v.minOrderAmount)}`
-                      }
+                      conditionText={`Áp dụng cho đơn từ ${formatVnd(v.minOrderAmount)}`}
                       discountText={discountDisplay}
                       isEligible={isEligible}
                       isSelected={sessionVoucherCode === v.code}
@@ -512,9 +512,7 @@ function OrdersPage(): React.JSX.Element {
           </Stack>
 
           <DialogFooter>
-            <Button
-              onClick={() => setVoucherModalOpen(false)}
-            >
+            <Button onClick={() => setVoucherModalOpen(false)}>
               Xác nhận dùng ưu đãi
             </Button>
           </DialogFooter>

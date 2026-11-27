@@ -1,6 +1,13 @@
 import { Star } from "lucide-react";
 import { useState } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,14 +18,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { TabsContent } from "@/components/ui/tabs";
-import { formatDateTimeVn } from "@/src/components/inventory/inventoryHelpers";
+import { formatDateTimeVn } from "@/components/inventory/inventoryHelpers";
 import {
-  EmptyState,
   InlineRow,
   MutedText,
   PaginationBar,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import type { CustomerReview } from "@/src/types/restaurant";
 
 /** Props for Customer Feedback & Rating report tab. */
@@ -101,11 +107,13 @@ export function ReportsFeedbackTab({
 
         <CardContent>
           {paged.length === 0 ? (
-            <EmptyState
-              icon={<Star />}
-              title="Chưa có đánh giá nào ở mức sao này"
-              description="Chọn Tất cả hoặc mức sao khác để xem phản hồi."
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><Star /></EmptyMedia>
+                <EmptyTitle>Chưa có đánh giá nào ở mức sao này</EmptyTitle>
+                <EmptyDescription>Chọn Tất cả hoặc mức sao khác để xem phản hồi.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <Stack gap="lg">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

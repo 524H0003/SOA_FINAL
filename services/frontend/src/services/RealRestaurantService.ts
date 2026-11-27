@@ -93,28 +93,28 @@ export class RealRestaurantService {
 
   /** Initializes the service and checks API availability. */
   constructor() {
-    this.tableService = new TableService(this.useMockFallback, () =>
+    this.tableService = new TableService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.orderService = new OrderService(this.useMockFallback, () =>
+    this.orderService = new OrderService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.menuService = new MenuService(this.useMockFallback, () =>
+    this.menuService = new MenuService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.inventoryService = new InventoryService(this.useMockFallback, () =>
+    this.inventoryService = new InventoryService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.promotionService = new PromotionService(this.useMockFallback, () =>
+    this.promotionService = new PromotionService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.userService = new UserService(this.useMockFallback, () =>
+    this.userService = new UserService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.shelfLifeService = new ShelfLifeService(this.useMockFallback, () =>
+    this.shelfLifeService = new ShelfLifeService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
-    this.branchService = new BranchService(this.useMockFallback, () =>
+    this.branchService = new BranchService(() => this.useMockFallback, () =>
       this.getMockService(),
     );
     this.calculationService = new CalculationService();
@@ -170,7 +170,8 @@ export class RealRestaurantService {
       return this.getMockService().setActiveBranch(branchId);
     }
     localStorage.setItem("activeBranchId", branchId);
-    return this.getMockService().setActiveBranch(branchId);
+    // shortcut: real mode has no server state endpoint yet, returns local state.
+    return this.getState();
   }
 
   // Table & Session Management

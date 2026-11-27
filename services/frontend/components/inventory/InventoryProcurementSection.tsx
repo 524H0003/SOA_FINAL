@@ -4,6 +4,13 @@ import {
   ShoppingCart,
 } from "lucide-react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +33,6 @@ import {
 import { TabsContent } from "@/components/ui/tabs";
 import {
   CenteredCell,
-  EmptyState,
   InlineRow,
   LargeTableBox,
   MetricValue,
@@ -34,7 +40,7 @@ import {
   PoStatusBadge,
   RefCodeText,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 
 
 import {
@@ -95,14 +101,13 @@ export function InventoryProcurementSection({
                     </CardHeader>
                     <CardContent>
                       {branchPurchaseOrders.length === 0 ? (
-                        <EmptyState
-                          icon={<ShoppingCart />}
-                          title="Chưa có phiếu đặt hàng nào tại chi nhánh này"
-                          description={
-                            "Nhấn Tạo phiếu đặt hàng để đặt nguyên liệu " +
-                            "từ nhà cung cấp đã ký kết."
-                          }
-                        />
+                        <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                          <EmptyHeader>
+                            <EmptyMedia variant="icon"><ShoppingCart /></EmptyMedia>
+                            <EmptyTitle>Chưa có phiếu đặt hàng nào tại chi nhánh này</EmptyTitle>
+                            <EmptyDescription>Nhấn Tạo phiếu đặt hàng để đặt nguyên liệu từ nhà cung cấp đã ký kết.</EmptyDescription>
+                          </EmptyHeader>
+                        </Empty>
                       ) : (
                         <LargeTableBox>
                           <Table>

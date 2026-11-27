@@ -11,12 +11,20 @@ import type {
 } from "@/src/types/restaurant";
 import type { PlaceOrderParams } from "./types";
 
+/** Returns a visible failure for capabilities the backend does not expose. */
+function unsupported(capability: string): OperationResult<never> {
+  return {
+    ok: false,
+    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
+  };
+}
+
 export class OrderService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -25,7 +33,7 @@ export class OrderService {
 
   /** Places a new order round, checks BOM stock, holds stock & voucher. */
   public async placeOrder(params: PlaceOrderParams): Promise<OperationResult<OrderRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().placeOrder(params);
     }
 
@@ -79,7 +87,7 @@ export class OrderService {
 
   /** Cancels an unpaid pending order and releases inventory hold & voucher hold. */
   public async cancelOrder(orderId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().cancelOrder(orderId);
     }
 
@@ -96,7 +104,7 @@ export class OrderService {
 
   /** Advances a kitchen order along Kanban workflow and confirms BOM pick. */
   public async advanceKitchenOrder(orderId: string): Promise<OperationResult<OrderRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().advanceKitchenOrder(orderId);
     }
 
@@ -137,12 +145,11 @@ export class OrderService {
     orderId: string,
     lineIndex: number,
   ): Promise<OperationResult<OrderRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().toggleOrderLineReady(orderId, lineIndex);
     }
 
-    // No API endpoint for individual line ready status - fall back to mock
-    return this.getMockService().toggleOrderLineReady(orderId, lineIndex);
+    return unsupported("đánh dấu món đã sẵn sàng");
   }
 
   /** Pays one single unpaid order. */
@@ -150,7 +157,7 @@ export class OrderService {
     orderId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
   ): Promise<OperationResult<OrderRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().paySingleOrder(orderId, method);
     }
 
@@ -175,12 +182,11 @@ export class OrderService {
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
   ): Promise<OperationResult<OrderRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().paySessionOrders(sessionId, method, voucherCode);
     }
 
-    // No API endpoint for session-based payment - fall back to mock
-    return this.getMockService().paySessionOrders(sessionId, method, voucherCode);
+    return unsupported("thanh toán theo phiếu bàn");
   }
 
   /** Completes end-of-meal settlement: pays all unpaid rounds, completes KDS tickets, frees table. */
@@ -189,12 +195,11 @@ export class OrderService {
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
   ): Promise<OperationResult<OrderRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().settleAndCloseSession(sessionId, method, voucherCode);
     }
 
-    // No API endpoint for session settlement - fall back to mock
-    return this.getMockService().settleAndCloseSession(sessionId, method, voucherCode);
+    return unsupported("thanh toán và kết thúc phiếu bàn");
   }
 
   /** Creates a table service call notification. */
@@ -203,22 +208,22 @@ export class OrderService {
     tableNumber: string,
     requestType: string,
   ): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().createServiceCall(branchId, tableNumber, requestType);
     }
 
-    // No API endpoint for service calls - fall back to mock
-    return this.getMockService().createServiceCall(branchId, tableNumber, requestType);
+    return unsupported("tạo yêu cầu phục vụ tại bàn");
   }
 
   /** Marks a customer table service call as resolved. */
   public async resolveServiceCall(callId: string): Promise<void> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       this.getMockService().resolveServiceCall(callId);
       return;
     }
 
-    // No API endpoint for service calls - fall back to mock
-    this.getMockService().resolveServiceCall(callId);
+    throw new Error(
+      "Chức năng xử lý yêu cầu phục vụ chưa được triển khai trên máy chủ.",
+    );
   }
 }

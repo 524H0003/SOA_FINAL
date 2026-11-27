@@ -1,5 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { render } from "@/components/layout/test-utils";
 
 import DocumentationPage from "@/src/pages/docs";
 import HomePage from "@/src/pages/index";
@@ -11,14 +13,16 @@ type SwaggerMockProps = {
 };
 
 vi.mock("swagger-ui-react", () => ({
-  default: ({ url }: SwaggerMockProps) => <div data-testid="swagger">{url}</div>,
+  default: ({ url }: SwaggerMockProps) => (
+    <div data-testid="swagger">{url}</div>
+  ),
 }));
 
 describe("pages", () => {
   it("renders the home page", () => {
     render(<HomePage />);
     expect(
-      screen.getByRole("heading", { name: "SOA Final Frontend" }),
+      screen.getByRole("heading", { name: "Đại tiệc Nhúng Lẩu Thượng Hạng" }),
     ).toBeInTheDocument();
   });
 

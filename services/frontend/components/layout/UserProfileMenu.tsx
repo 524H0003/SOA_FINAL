@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
-import { toast } from "@/src/components/layout/PillToaster";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { getRoleLabel } from "@/src/utils/formatters";
 

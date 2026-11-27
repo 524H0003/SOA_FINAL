@@ -33,7 +33,7 @@ import {
   Stack,
   StockVarianceBadge,
   StocktakeGroupRow,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 
 
 

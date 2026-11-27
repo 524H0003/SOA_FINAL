@@ -46,7 +46,7 @@ import {
   ScrollRow,
   Stack,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import type {
   Ingredient,
   LabelTemplateConfig,

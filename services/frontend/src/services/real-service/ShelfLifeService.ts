@@ -14,12 +14,20 @@ import type {
   WasteDisposalRecord,
 } from "@/src/types/restaurant";
 
+/** Returns a visible failure for capabilities the backend does not expose. */
+function unsupported(capability: string): OperationResult<never> {
+  return {
+    ok: false,
+    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
+  };
+}
+
 export class ShelfLifeService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -32,24 +40,22 @@ export class ShelfLifeService {
     openedShelfLifeHours: number,
     primaryExpiryDate?: string,
   ): Promise<OperationResult<Ingredient>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().updateIngredientShelfLifeRule(ingredientId, openedShelfLifeHours, primaryExpiryDate);
     }
 
-    // No API endpoint for updateIngredient with openedShelfLifeHours - fall back to mock
-    return this.getMockService().updateIngredientShelfLifeRule(ingredientId, openedShelfLifeHours, primaryExpiryDate);
+    return unsupported("cập nhật quy định hạn sử dụng nguyên liệu");
   }
 
   /** Admin/HTTT updates the thermal shelf-life label layout configuration. */
   public async updateLabelTemplateConfig(
     config: LabelTemplateConfig,
   ): Promise<OperationResult<LabelTemplateConfig>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().updateLabelTemplateConfig(config);
     }
 
-    // No API endpoint for updateLabelTemplateConfig - fall back to mock
-    return this.getMockService().updateLabelTemplateConfig(config);
+    return unsupported("cập nhật cấu hình mẫu nhãn hạn sử dụng");
   }
 
   /** Admin/HTTT creates or updates a standardized semi-finished prep template. */
@@ -60,12 +66,11 @@ export class ShelfLifeService {
     readonly unit: string;
     readonly prepShelfLifeHours: number;
   }): Promise<OperationResult<PrepTemplate>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().upsertPrepTemplate(payload);
     }
 
-    // No API endpoint for createPrepTemplate/updatePrepTemplate - fall back to mock
-    return this.getMockService().upsertPrepTemplate(payload);
+    return unsupported("lưu mẫu chế biến sơ chế");
   }
 
   /** Kitchen opens a raw ingredient package and prints a secondary shelf-life label. */
@@ -75,12 +80,11 @@ export class ShelfLifeService {
     deductStockQty: number,
     staffName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().openIngredientPackage(ingredientId, batchQtyLabel, deductStockQty, staffName);
     }
 
-    // No API endpoint for openIngredientPackage - fall back to mock
-    return this.getMockService().openIngredientPackage(ingredientId, batchQtyLabel, deductStockQty, staffName);
+    return unsupported("mở gói nguyên liệu và in nhãn hạn sử dụng");
   }
 
   /** Kitchen records a semi-finished prep batch. */
@@ -90,12 +94,11 @@ export class ShelfLifeService {
     deductStockQty: number,
     staffName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().createPrepBatchLabel(templateId, batchQtyLabel, deductStockQty, staffName);
     }
 
-    // No API endpoint for createPrepBatch - fall back to mock
-    return this.getMockService().createPrepBatchLabel(templateId, batchQtyLabel, deductStockQty, staffName);
+    return unsupported("ghi nhận lô sơ chế và in nhãn");
   }
 
   /** Kitchen isolates expired/damaged batch and reports it for Manager approval. */
@@ -103,12 +106,11 @@ export class ShelfLifeService {
     labelId: string,
     disposalNote: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().reportLabelForDisposal(labelId, disposalNote);
     }
 
-    // No API endpoint for reportLabelForDisposal - fall back to mock
-    return this.getMockService().reportLabelForDisposal(labelId, disposalNote);
+    return unsupported("báo cáo lô hết hạn cần hủy");
   }
 
   /** Manager or Admin disposes an expired/damaged shelf-life batch. */
@@ -116,12 +118,11 @@ export class ShelfLifeService {
     labelId: string,
     managerName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().approveLabelDisposal(labelId, managerName);
     }
 
-    // No API endpoint for approveLabelDisposal - fall back to mock
-    return this.getMockService().approveLabelDisposal(labelId, managerName);
+    return unsupported("phê duyệt hủy lô hết hạn");
   }
 
   /** Records physical stock waste/spoilage. */
@@ -133,12 +134,11 @@ export class ShelfLifeService {
     readonly reasonDetail: string;
     readonly staffName: string;
   }): Promise<OperationResult<WasteDisposalRecord>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().recordWasteDisposal(payload);
     }
 
-    // No API endpoint for recordWasteDisposal - fall back to mock
-    return this.getMockService().recordWasteDisposal(payload);
+    return unsupported("ghi nhận hao hụt nguyên liệu");
   }
 
   /** Submits a customer dining rating and comment. */
@@ -149,12 +149,11 @@ export class ShelfLifeService {
     readonly topic: string;
     readonly comment: string;
   }): Promise<OperationResult<CustomerReview>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().submitCustomerReview(payload);
     }
 
-    // No API endpoint for submitCustomerReview - fall back to mock
-    return this.getMockService().submitCustomerReview(payload);
+    return unsupported("gửi đánh giá của khách hàng");
   }
 
   /** Admin/HTTT cancels an erroneously printed active shelf-life label. */
@@ -162,11 +161,10 @@ export class ShelfLifeService {
     labelId: string,
     adminName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().cancelShelfLifeLabelByAdmin(labelId, adminName);
     }
 
-    // No API endpoint for cancelShelfLifeLabel - fall back to mock
-    return this.getMockService().cancelShelfLifeLabelByAdmin(labelId, adminName);
+    return unsupported("hủy nhãn hạn sử dụng đã in");
   }
 }
