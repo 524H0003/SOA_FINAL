@@ -8,7 +8,7 @@
 
 Phạm vi: UC-013–UC-018 (đơn, báo giá, tiến độ KDS). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). ACT/BR theo tài liệu tổng quan.
 
-Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inventory sở hữu tồn/hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện/lượt ưu đãi. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện; HTTP qua Client kế thừa BaseClient.
+Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inventory sở hữu tồn/hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện/lượt ưu đãi. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện; HTTP qua Client kế thừa BaseClient. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Bếp/KDS (ACT-06).**
 
 ## UC-013: Chuẩn bị đơn
 

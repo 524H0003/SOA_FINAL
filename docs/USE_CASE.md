@@ -30,7 +30,7 @@
 
 ### Mục đích
 
-Tài liệu này là tổng quan và chỉ mục chung của **41 Use Case** hệ thống (`UC-002`–`UC-042`). Các Use Case thuộc sáu miền nghiệp vụ: User, Restaurant, Order, Inventory, Payment và Promotion. Email là service hỗ trợ gửi thông báo onboarding, không có Use Case nghiệp vụ riêng. Độc giả gồm chuyên viên phân tích, kiến trúc sư, lập trình viên, kỹ sư kiểm thử và người phê duyệt nghiệp vụ.
+Tài liệu này là tổng quan và chỉ mục chung của **42 Use Case** hệ thống (`UC-001`–`UC-042`). Các Use Case thuộc sáu miền nghiệp vụ: User, Restaurant, Order, Inventory, Payment và Promotion. Email là service hỗ trợ gửi thông báo onboarding, không có Use Case nghiệp vụ riêng. Độc giả gồm chuyên viên phân tích, kiến trúc sư, lập trình viên, kỹ sư kiểm thử và người phê duyệt nghiệp vụ.
 
 Hành vi và luồng trong tài liệu mô tả mục tiêu thiết kế đã đồng bộ với giao diện Frontend hiện tại. Giả định và chính sách đã chốt được ghi trực tiếp trong trường quy tắc nghiệp vụ và luồng.
 
@@ -38,9 +38,9 @@ Hành vi và luồng trong tài liệu mô tả mục tiêu thiết kế đã đ
 
 Luồng chính gồm: chọn món → chuẩn bị đơn → kiểm tra giá, món và phiên bàn → giữ nguyên liệu và voucher nếu có → xác nhận báo giá → khóa thanh toán và bảo vệ hold → thu tiền → xác minh kết quả → tiêu thụ tồn hoặc lượt ưu đãi → xác nhận đơn → bếp KDS hoàn tất món → đóng phiên và gửi phản hồi khách hàng.
 
-Phạm vi gồm tài khoản nhân sự, quyền, chi nhánh, thực đơn, bàn, phản hồi khách hàng, đơn, công việc bếp KDS, kho mặc định, nguyên liệu, bảng giá NVL, kiểm soát hạn sử dụng / in tem Date, xuất hủy kho, thanh toán, ưu đãi và báo cáo Doanh thu & Ma trận Cost. Order sở hữu đơn và báo giá. Payment sở hữu giao dịch tiền, không sở hữu nội dung đơn. Email sở hữu dữ liệu email đã gửi.
+Phạm vi gồm **tài khoản khách hàng (tự đăng ký, tự sửa hồ sơ)**, tài khoản nhân sự, quyền, chi nhánh, thực đơn, bàn, phản hồi khách hàng, đơn, công việc bếp KDS, kho mặc định, nguyên liệu, bảng giá NVL, kiểm soát hạn sử dụng / in tem Date, xuất hủy kho, thanh toán, ưu đãi và báo cáo Doanh thu & Ma trận Cost. Order sở hữu đơn và báo giá. Payment sở hữu giao dịch tiền, không sở hữu nội dung đơn. Email sở hữu dữ liệu email đã gửi.
 
-Kế toán, hóa đơn thuế, giao nhận bên thứ ba, đặt bàn theo lịch, mua hàng, tự đăng ký tài khoản khách và phê duyệt nhà cung cấp nằm ngoài đặc tả chi tiết.
+Kế toán, hóa đơn thuế, giao nhận bên thứ ba, đặt bàn theo lịch, mua hàng và phê duyệt nhà cung cấp nằm ngoài đặc tả chi tiết.
 
 ### Thuật ngữ và viết tắt
 
@@ -56,7 +56,7 @@ Kế toán, hóa đơn thuế, giao nhận bên thứ ba, đặt bàn theo lịc
 | BOM / RBAC | Định mức nguyên liệu món ăn / phân quyền theo vai trò Bitmask 8-bit. |
 | Include / Extend / Generalization | Hành vi bắt buộc dùng lại / mở rộng có điều kiện / chuyên biệt hóa. |
 
-Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (`UC-007`, `UC-010`–`UC-018`, `UC-029`–`UC-033`, `UC-042`); quản trị chi nhánh, thực đơn và bảng giá/kho (`UC-008`–`UC-009`, `UC-019`–`UC-028`, `UC-038`–`UC-040`); vận hành ưu đãi và báo cáo (`UC-034`–`UC-037`, `UC-041`); kiểm soát truy cập nhân sự (`UC-002`–`UC-006`).
+Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (`UC-006`–`UC-007`, `UC-010`–`UC-018`, `UC-029`–`UC-033`, `UC-042`); quản trị chi nhánh, thực đơn và bảng giá/kho (`UC-008`–`UC-009`, `UC-019`–`UC-028`, `UC-038`–`UC-040`); vận hành ưu đãi và báo cáo (`UC-034`–`UC-037`, `UC-041`); kiểm soát truy cập nhân sự (`UC-001`–`UC-005`).
 
 ### Tài liệu tham chiếu
 
@@ -80,9 +80,9 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (`UC-00
 Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm rubric cao nhất trong thời gian có hạn.
 
 **Core MVP** (ưu tiên cao, demo được trong runbook):
-- `UC-002`–`UC-004`: Đăng nhập, đăng xuất, xem hồ sơ cá nhân
-- `UC-005`/`UC-006`: Quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm, email onboarding), phân quyền Bitmask
-- `UC-007`: Xem thực đơn
+- `UC-001`–`UC-003`: Đăng nhập, đăng xuất, quản lý hồ sơ cá nhân (khách hàng tự sửa)
+- `UC-004`/`UC-005`: Quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm, email onboarding), phân quyền Bitmask
+- `UC-006`: **Đăng ký tài khoản khách hàng**
 - `UC-011`/`UC-012`: Mở/đóng phiên phục vụ bàn
 - `UC-013`/`UC-014`: Chuẩn bị đơn, chốt báo giá
 - `UC-017`/`UC-018`: Theo dõi đơn, xử lý bếp trên KDS
@@ -99,13 +99,13 @@ Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm 
 - `UC-038`–`UC-042`: Quản lý bảng giá NVL, kiểm soát Date & in tem Date, xuất hủy kho, báo cáo Doanh thu & Ma trận Cost theo ngày, gửi & xem phản hồi khách hàng
 - `FR-044`/`BR-021`: Cấu hình và định tuyến nhiều cổng thanh toán; sepay.vn vẫn là cổng demo mặc định.
 
-Hệ thống sử dụng dải ID **`UC-002`–`UC-042`** (41 Use Case). Khách hàng gọi món trực tiếp bằng phiên bàn/QR tại bàn, không có tính năng tự đăng ký tài khoản.
+Hệ thống sử dụng dải ID **`UC-001`–`UC-042`** (42 Use Case). Khách hàng có thể tự đăng ký tài khoản (`UC-006`), tự sửa hồ sơ (`UC-003`), và gọi món qua QR/phiên bàn.
 
 ### Tổng quan hệ thống
 
 | Miền | Trách nhiệm thiết kế | Dữ liệu sở hữu |
 | --- | --- | --- |
-| User | Danh tính, phiên, xem hồ sơ, quản trị tài khoản nhân sự và quyền. | Tài khoản, thông tin xác thực, phiên, quyền. |
+| User | Danh tính, phiên, **quản lý hồ sơ (khách hàng tự sửa)**, quản trị tài khoản nhân sự và quyền. | Tài khoản, thông tin xác thực, phiên, quyền. |
 | Restaurant | Chi nhánh, thực đơn, giá, trạng thái bán, phục vụ bàn và phản hồi khách hàng. | Chi nhánh, món/danh mục, bàn, phiên phục vụ, phản hồi khách hàng. |
 | Order | Chuẩn bị đơn, chốt/sửa/hủy đơn, quote và tiến độ chế biến KDS. | Đơn, dòng món, quote có phiên bản, tiến độ phục vụ. |
 | Inventory | Nguyên liệu, bảng giá NVL, kho mặc định, BOM, nhập/xuất/xuất hủy, tem Date, kiểm kê và giữ tồn. | Danh mục, lịch sử giá NVL, lô/nguồn, tồn, ledger, quy chuẩn & tem Date, xuất hủy, định mức và hold. |
@@ -132,16 +132,16 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 
 | Chủ đề | Quyết định chốt | Nguồn chốt |
 | --- | --- | --- |
-| Định danh | Sử dụng 41 Use Case (`UC-002`–`UC-042`), `ACT-01`–`ACT-15`, `FR-002`–`FR-049`; không áp dụng tự đăng ký tài khoản. | Tài liệu này, TEST_PLAN.md |
-| Quyền khách hàng | Khách hàng gọi món qua QR / phiên bàn không cần tạo tài khoản; gửi đánh giá trực tiếp sau khi dùng bữa (`UC-042`). | BR-002, INTEGRATION_SECURITY.md |
-| Hồ sơ cá nhân | `UC-004` chỉ xem hồ sơ tài khoản đang đăng nhập qua Avatar (`GET /api/v1/users/me`); không sửa thông tin cá nhân trên màn hình hồ sơ. | FR-004, UC-004 |
+| Định danh | Sử dụng 42 Use Case (`UC-001`–`UC-042`), `ACT-01`–`ACT-15`, `FR-002`–`FR-049`; **hỗ trợ tự đăng ký tài khoản khách hàng**. | Tài liệu này, TEST_PLAN.md |
+| Quyền khách hàng | Khách hàng **có thể tự đăng ký tài khoản (UC-006)**, tự sửa hồ sơ (UC-003), gọi món qua QR / phiên bàn; gửi đánh giá trực tiếp sau khi dùng bữa (`UC-042`). | BR-002, INTEGRATION_SECURITY.md |
+| Hồ sơ cá nhân | `UC-003` cho phép **khách hàng xem và sửa hồ sơ** (họ tên, SĐT, ngày sinh) qua Avatar (`GET/PUT /api/v1/users/me`); nhân sự chỉ xem, không sửa. | FR-004, UC-003 |
 | Actor vận hành | `UC-008`/`UC-009`/`UC-038`/`UC-039` do `ACT-05` (Quản trị HTTT) chủ trì; `ACT-03` (Quản lý) bật/tắt trạng thái bán, vận hành kho, xuất hủy (`UC-040`), xem báo cáo (`UC-041`) và phản hồi (`UC-042`); `ACT-06` là Bếp (KDS). | Bảng UC phần 4 |
 | REST và sự kiện | Endpoint dùng `/api/v1/...`; tên sự kiện bỏ hậu tố Event. | INTEGRATION_SECURITY.md |
 | Thanh toán | sepay.vn là cổng demo/mặc định; nhiều cổng là khả năng mở rộng qua `FR-044`/`BR-021`. | FR-031, FR-044, BR-021 |
 
 | Mã tác nhân | Tên tác nhân | Mô tả | Loại | Trách nhiệm |
 | --- | --- | --- | --- | --- |
-| ACT-01 | Khách hàng | Người xem thực đơn, gọi món qua QR tại bàn, thanh toán và gửi đánh giá. | Tác nhân chính | Xem món, đặt/xác nhận đơn, chọn phương thức thanh toán, gửi phản hồi. |
+| ACT-01 | Khách hàng | Người **tự đăng ký tài khoản**, tự sửa hồ sơ, xem thực đơn, gọi món qua QR tại bàn, thanh toán và gửi đánh giá. | Tác nhân chính | **Đăng ký tài khoản (UC-006), sửa hồ sơ (UC-003),** xem món, đặt/xác nhận đơn, chọn phương thức thanh toán, gửi phản hồi. |
 | ACT-02 | Nhân viên phục vụ | Nhân viên phục vụ kiêm thu ngân tại điểm bán (POS). | Tác nhân chính | Quản lý bàn, mở/đóng phiên bàn, hỗ trợ đơn, xác nhận thu tiền mặt. |
 | ACT-03 | Quản lý | Người quản lý vận hành chi nhánh và kho hàng. | Tác nhân chính | Quản lý kho, nguyên liệu, BOM, nhập/xuất, kiểm kê, xuất hủy, bật/tắt trạng thái bán món, xem báo cáo & phản hồi. |
 | ACT-04 | Nhân viên marketing | Người vận hành chương trình khuyến mãi. | Tác nhân chính | Thiết lập chiến dịch, mã giảm giá và theo dõi báo cáo sử dụng ưu đãi. |
@@ -161,11 +161,12 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 
 | Mã UC | Tên Use Case | Mô-đun | Tác nhân chính | Mô tả | Ưu tiên |
 | --- | --- | --- | --- | --- | --- |
-| UC-002 | Đăng nhập hệ thống | User | ACT-02–ACT-06 | Xác thực và bắt đầu phiên có thời hạn cho nhân sự. | Cao |
-| UC-003 | Đăng xuất phiên | User | ACT-02–ACT-06 | Kết thúc và thu hồi hiệu lực phiên. | Cao |
-| UC-004 | Xem hồ sơ cá nhân | User | ACT-02–ACT-06 | Xem thông tin tài khoản, vai trò và chi nhánh hiện tại qua Avatar. | Trung bình |
-| UC-005 | Quản trị tài khoản người dùng | User | ACT-05 | Tạo (gửi email onboarding), điều chỉnh, khóa hoặc xóa mềm tài khoản nhân sự. | Cao |
-| UC-006 | Phân quyền người dùng | User | ACT-05 | Cấp hoặc thu hồi vai trò công việc theo Bitmask 8-bit. | Cao |
+| UC-001 | Đăng nhập hệ thống | User | ACT-01–ACT-06 | Xác thực và bắt đầu phiên có thời hạn cho khách hàng và nhân sự. | Cao |
+| UC-002 | Đăng xuất phiên | User | ACT-01–ACT-06 | Kết thúc và thu hồi hiệu lực phiên. | Cao |
+| UC-003 | Quản lý hồ sơ cá nhân | User | ACT-01–ACT-06 | Xem và sửa (khách hàng) / chỉ xem (nhân sự) thông tin tài khoản qua Avatar. | Trung bình |
+| UC-004 | Quản trị tài khoản nhân sự | User | ACT-05 | Tạo (gửi email onboarding), điều chỉnh, khóa hoặc xóa mềm tài khoản nhân sự. | Cao |
+| UC-005 | Phân quyền người dùng | User | ACT-05 | Cấp hoặc thu hồi vai trò công việc theo Bitmask 8-bit. | Cao |
+| UC-006 | Đăng ký tài khoản khách hàng | User | ACT-01 | Khách hàng tự đăng ký tài khoản, nhận email chào mừng. | Cao |
 | UC-007 | Xem thực đơn | Restaurant | ACT-01, ACT-02 | Xem chi nhánh, món, giá và trạng thái bán. Không cần đăng nhập. | Cao |
 | UC-008 | Quản lý chi nhánh | Restaurant | ACT-05 | Khai báo hoặc cập nhật chi nhánh phục vụ. | Trung bình |
 | UC-009 | Quản lý thực đơn | Restaurant | ACT-05 | Quản lý món, danh mục, giá; Quản lý chỉ bật/tắt trạng thái bán. | Cao |
@@ -209,7 +210,7 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 
 | Service | Mã UC | Đặc tả chi tiết |
 | --- | --- | --- |
-| User | UC-002–UC-006 | [User Service](usecase/user-service.md) |
+| User | UC-001–UC-006 | [User Service](usecase/user-service.md) |
 | Restaurant | UC-007–UC-012, UC-042 | [Restaurant Service](usecase/restaurant-service.md) |
 | Order | UC-013–UC-018 | [Order Service](usecase/order-service.md) |
 | Inventory | UC-019–UC-028, UC-038–UC-040 | [Inventory Service](usecase/inventory-service.md) |
@@ -240,14 +241,15 @@ Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. `Thiết k�
 
 | Mã yêu cầu | Mô tả yêu cầu | Mã UC | Trạng thái bao phủ |
 | --- | --- | --- | --- |
-| FR-002 | Đăng nhập bằng email hoặc điện thoại. Cấp phiên được bảo vệ. Xử lý xác thực thất bại. | UC-002 | Thiết kế |
-| FR-003 | Kết thúc hoặc thu hồi phiên. Phiên hết hạn sau 5 phút không hoạt động. Refresh có hiệu lực 60 ngày. | UC-003 | Thiết kế |
-| FR-004 | Xem thông tin hồ sơ tài khoản cá nhân đang đăng nhập (chỉ đọc). | UC-004 | Thiết kế |
-| FR-005 | Quản trị tạo (kèm gửi email onboarding), điều chỉnh, khóa và xóa mềm tài khoản nhân sự theo quyền. | UC-005 | Thiết kế |
-| FR-006 | Gán hoặc thu hồi vai trò công việc theo RBAC Bitmask 8-bit. Ngăn tự nâng quyền trái thẩm quyền. | UC-006 | Thiết kế |
-| FR-007 | Liệt kê và xem chi tiết chi nhánh hoặc món được công bố. | UC-007 | Thiết kế |
-| FR-008 | Quản trị HTTT tạo, xem và cập nhật chi nhánh. | UC-008 | Thiết kế |
-| FR-009 | Quản trị HTTT quản lý món, danh mục, giá; Quản lý bật/tắt trạng thái bán. | UC-009 | Thiết kế |
+| FR-002 | Đăng nhập bằng email hoặc điện thoại. Cấp phiên được bảo vệ. Xử lý xác thực thất bại. | UC-001 | Thiết kế |
+| FR-003 | Kết thúc hoặc thu hồi phiên. Phiên hết hạn sau 5 phút không hoạt động. Refresh có hiệu lực 60 ngày. | UC-002 | Thiết kế |
+| FR-004 | Xem và sửa (khách hàng) / chỉ xem (nhân sự) thông tin hồ sơ tài khoản cá nhân đang đăng nhập. | UC-003 | Thiết kế |
+| FR-005 | Quản trị tạo (kèm gửi email onboarding), điều chỉnh, khóa và xóa mềm tài khoản nhân sự theo quyền. | UC-004 | Thiết kế |
+| FR-006 | Gán hoặc thu hồi vai trò công việc theo RBAC Bitmask 8-bit. Ngăn tự nâng quyền trái thẩm quyền. | UC-005 | Thiết kế |
+| FR-007 | Khách hàng tự đăng ký tài khoản, nhận email chào mừng. | UC-006 | Thiết kế |
+| FR-008 | Liệt kê và xem chi tiết chi nhánh hoặc món được công bố. | UC-007 | Thiết kế |
+| FR-009 | Quản trị HTTT tạo, xem và cập nhật chi nhánh. | UC-008 | Thiết kế |
+| FR-010 | Quản trị HTTT quản lý món, danh mục, giá; Quản lý bật/tắt trạng thái bán. | UC-009 | Thiết kế |
 | FR-010 | Cấu hình và theo dõi bàn. Bàn có định danh và mã QR đặt món. | UC-010 | Thiết kế |
 | FR-011 | Mở phiên bàn không xung đột. Cho phép gộp hoặc chuyển bàn trong phiên. | UC-011 | Thiết kế |
 | FR-012 | Đóng phiên khi đã thanh toán và bếp xong. Cho phép gộp hoặc chuyển bàn. | UC-012 | Thiết kế |
@@ -277,7 +279,7 @@ Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. `Thiết k�
 | FR-036 | Kiểm tra điều kiện ưu đãi. Tính giảm giá và xác nhận báo giá. | UC-035 | Thiết kế |
 | FR-037 | Giữ, bảo vệ, tiêu thụ hoặc giải phóng lượt. Ngăn vượt hạn mức. | UC-036 | Thiết kế |
 | FR-038 | Báo cáo lượt dùng theo trạng thái và kỳ. Nêu giới hạn và độ trễ. | UC-037 | Thiết kế |
-| FR-039 | Kiểm tra phân quyền, sở hữu và phạm vi cho mọi thao tác nghiệp vụ. | UC-004, UC-005, UC-006, UC-014, UC-025, UC-031, UC-033, UC-034, UC-035 | Thiết kế |
+| FR-039 | Kiểm tra phân quyền, sở hữu và phạm vi cho mọi thao tác nghiệp vụ. | UC-003, UC-004, UC-005, UC-014, UC-025, UC-031, UC-033, UC-034, UC-035 | Thiết kế |
 | FR-040 | Chỉ xác nhận đơn sau khi thanh toán thành công và Inventory xác nhận giữ tồn; physical stock chốt cuối ngày. | UC-017, UC-024, UC-028, UC-032 | Thiết kế |
 | FR-041 | Mỗi service sở hữu DB. Giao tiếp qua REST, gRPC hoặc sự kiện. HTTP dùng Client kế thừa BaseClient. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-036, UC-037 | Thiết kế |
 | FR-042 | Dùng dedup, outbox và retry. Không hết hạn hold khi tiền chưa rõ. Giữ `PAYMENT_PENDING` khi kết quả trễ. | UC-027, UC-028, UC-029, UC-030, UC-032, UC-036 | Thiết kế |
@@ -322,7 +324,7 @@ Có **48 FR** thiết kế hoạt động liên tục từ `FR-002` đến `FR-0
 | Kiểm tra | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
 | Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/quote/KDS, Payment quản lý tiền, Email gửi onboarding nhân sự qua broker. | Phần 2 |
-| Định danh | 15 ACT, **41 UC (`UC-002`–`UC-042`)**, 48 FR hoạt động (`FR-002`–`FR-049`) và 21 BR. | Phần 3–4, 7–8 |
+| Định danh | 15 ACT, **42 UC (`UC-001`–`UC-042`)**, 48 FR hoạt động (`FR-002`–`FR-049`) và 21 BR. | Phần 3–4, 7–8 |
 | Choreography | Tuân thủ State Machine và hợp đồng sự kiện qua Message Broker. | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
 | An toàn | Xóa mềm, bảo vệ hold, chặn tự xóa / xóa HTTT cuối cùng, cookie HttpOnly/Secure/SameSite và RBAC Bitmask 8-bit. | BR-003, BR-004, BR-008, BR-017 |
 | Hiệu năng | SLA phản hồi p95 < 500ms, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |

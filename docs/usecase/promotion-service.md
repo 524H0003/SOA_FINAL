@@ -8,7 +8,7 @@
 
 Phạm vi: UC-034–UC-037, UC-041 thuộc Promotion & Analytics. Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT và BR.
 
-Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn theo thứ tự ưu tiên, VNĐ không làm tròn, timezone `Asia/Ho_Chi_Minh`.
+Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn theo thứ tự ưu tiên, VNĐ không làm tròn, timezone `Asia/Ho_Chi_Minh`. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Nhân viên marketing (ACT-04), Quản lý (ACT-03), Quản trị HTTT (ACT-05).**
 
 ## UC-034: Quản lý chiến dịch và voucher
 

@@ -8,7 +8,7 @@
 
 Phạm vi: UC-029–UC-033 thuộc Payment Service. Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT và BR.
 
-UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. **sepay.vn là cổng demo/mặc định; hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.**
+UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. **sepay.vn là cổng demo/mặc định; hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.** **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02).**
 
 ## UC-029: Thanh toán đơn hàng
 

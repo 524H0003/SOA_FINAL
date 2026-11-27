@@ -1,21 +1,21 @@
 # Mô tả Use Case
 
-Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng cho **41 Use Case (`UC-002`–`UC-042`)** dùng mẫu 14 trường (`Trường thông tin | Nội dung chi tiết`).
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng cho **42 Use Case (`UC-001`–`UC-042`)** dùng mẫu 14 trường (`Trường thông tin | Nội dung chi tiết`).
 
 Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, trạng thái, tác nhân, mục tiêu, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại [USE_CASE.md](../USE_CASE.md), không lặp lại trong bảng Use Case.
 
 ## Phạm vi Core MVP và Extended
 
-Phân loại dưới đây là ưu tiên triển khai/demo, đồng bộ hoàn toàn với giao diện Frontend hiện tại (`UC-002`–`UC-042`, không dùng tính năng tự đăng ký).
+Phân loại dưới đây là ưu tiên triển khai/demo, đồng bộ hoàn toàn với giao diện Frontend hiện tại.
 
-- **Core MVP**: `UC-002`–`UC-006` (đăng nhập, đăng xuất, xem hồ sơ, quản trị tài khoản nhân sự + xóa mềm + email onboarding, phân quyền), `UC-007`, `UC-011`/`UC-012`, `UC-013`/`UC-014`, `UC-017`/`UC-018` (KDS), `UC-024`, `UC-027`–`UC-032`, `UC-035`/`UC-036`.
-- **Extended / Vận hành mở rộng**: `UC-008`–`UC-010`, `UC-015`/`UC-016`, `UC-019`–`UC-023`, `UC-025`/`UC-026`, `UC-033`, `UC-034`/`UC-037`, `UC-038`–`UC-042` (Bảng giá NVL, Kiểm soát Date & in tem Date, Xuất hủy kho, Báo cáo Doanh thu & Ma trận Cost theo ngày, Phản hồi khách hàng), `FR-044`/`BR-021`.
+- **Core MVP**: `UC-001`–`UC-006` (đăng nhập, đăng xuất, quản lý hồ sơ, quản trị tài khoản nhân sự + xóa mềm + email onboarding, phân quyền, **đăng ký khách hàng**), `UC-011`/`UC-012`, `UC-013`/`UC-014`, `UC-017`/`UC-018` (KDS), `UC-024`, `UC-027`–`UC-032`, `UC-035`/`UC-036`.
+- **Extended / Vận hành mở rộng**: `UC-007`–`UC-010`, `UC-015`/`UC-016`, `UC-019`–`UC-023`, `UC-025`/`UC-026`, `UC-033`, `UC-034`/`UC-037`, `UC-038`–`UC-042` (Bảng giá NVL, Kiểm soát Date & in tem Date, Xuất hủy kho, Báo cáo Doanh thu & Ma trận Cost theo ngày, Phản hồi khách hàng), `FR-044`/`BR-021`.
 
 ## Các service
 
 | Service | Tệp | Mã UC | Mô tả ngắn |
 | --- | --- | --- | --- |
-| User | [user-service.md](user-service.md) | UC-002–UC-006 | Đăng nhập, đăng xuất, xem hồ sơ cá nhân, quản trị tài khoản nhân sự và phân quyền. |
+| User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng nhập, đăng xuất, quản lý hồ sơ cá nhân (khách hàng tự sửa), quản trị tài khoản nhân sự, phân quyền, **đăng ký khách hàng**. |
 | Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012, UC-042 | Xem thực đơn, quản lý chi nhánh, thực đơn, bàn, phiên phục vụ và phản hồi khách hàng. |
 | Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị đơn, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý đơn trên KDS. |
 | Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028, UC-038–UC-040 | Nguyên liệu, kho mặc định, bảng giá NVL, kiểm soát Date/tem Date, BOM, nhập/xuất/xuất hủy, kiểm kê và giữ tồn. |

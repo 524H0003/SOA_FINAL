@@ -6,7 +6,7 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. Order sở hữu đơn/quote. **Vai trò: Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị HTTT, Bếp (KDS). Cho phép gộp/chuyển bàn.**
+Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. Order sở hữu đơn/quote. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Quản lý (ACT-03), Nhân viên marketing (ACT-04), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06). Cho phép gộp/chuyển bàn.**
 
 ## UC-007: Xem thực đơn
 

@@ -8,7 +8,7 @@
 
 Phạm vi: UC-019–UC-028, UC-038–UC-040 (nguyên liệu, kho mặc định chi nhánh, bảng giá NVL, kiểm soát Date & tem Date, BOM, nhập/xuất/xuất hủy, kiểm kê, giữ tồn). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). ACT/BR theo tài liệu tổng quan.
 
-Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Date, xuất hủy, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Order sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện.
+Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Date, xuất hủy, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Order sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện. **Vai trò: Quản lý (ACT-03), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06).**
 
 **Cơ chế tồn kho hai luồng:**
 - **Trực tiếp (Tự động):** Nguyên liệu có định lượng BOM (thịt, rau, trứng...). Checkout: trừ Reserved (Available); PaymentSucceeded: chuyển chờ đối soát. Cuối ngày: **Quản lý xác nhận** trừ Physical Stock.
