@@ -45,7 +45,7 @@ import {
   Stack,
   StockVarianceBadge,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/MockRestaurantService";
 import {
   type Ingredient,

@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/card";
 import {
   DashboardAnalyticsSection,
-} from "@/src/components/dashboard/DashboardAnalyticsSection";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+} from "@/components/dashboard/DashboardAnalyticsSection";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   GridLayout,
   InlineRow,
@@ -22,7 +22,7 @@ import {
   PageContainer,
   Stack,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import {
   computeAvailableStock,

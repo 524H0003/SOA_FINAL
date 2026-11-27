@@ -9,6 +9,7 @@ import {
   Plus,
   QrCode,
   Trash2,
+  UtensilsCrossed,
   XCircle,
 } from "lucide-react";
 import { useState } from "react";
@@ -32,10 +33,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   CenteredFormDialog,
-  EmptyState,
   FormFieldError,
   FullWidthSelectBox,
   GridLayout,
@@ -49,8 +49,15 @@ import {
   TableFloorFilterBar,
   TableSessionDetailBox,
   TableStatusBadge,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import {
@@ -402,10 +409,13 @@ function TablesPage(): React.JSX.Element {
           />
 
           {visibleTables.length === 0 ? (
-            <EmptyState
-              title="Không có bàn ăn nào trong khu vực này"
-              description="Thử chọn 'Tất cả khu vực' để xem toàn bộ sơ đồ bàn."
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                <EmptyTitle>Không có bàn ăn nào trong khu vực này</EmptyTitle>
+                <EmptyDescription>Thử chọn 'Tất cả khu vực' để xem toàn bộ sơ đồ bàn.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <GridLayout cols={3}>
               {visibleTables.map((tbl) => {

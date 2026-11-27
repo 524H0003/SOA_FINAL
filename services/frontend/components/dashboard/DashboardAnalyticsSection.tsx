@@ -15,7 +15,7 @@ import {
   MutedText,
   Stack,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import { formatVnd } from "@/src/utils/formatters";
 
 /** Period filter for revenue bar chart. */

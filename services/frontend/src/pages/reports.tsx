@@ -1,12 +1,12 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   LargeTabsBox,
   PageContainer,
   ScrollRow,
-} from "@/src/components/layout/LayoutPrimitives";
-import { ReportsFeedbackTab } from "@/src/components/reports/ReportsFeedbackTab";
-import { ReportsRevenueTab } from "@/src/components/reports/ReportsRevenueTab";
+} from "@/components/layout/LayoutPrimitives";
+import { ReportsFeedbackTab } from "@/components/reports/ReportsFeedbackTab";
+import { ReportsRevenueTab } from "@/components/reports/ReportsRevenueTab";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
 

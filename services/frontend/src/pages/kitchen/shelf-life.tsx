@@ -1,8 +1,8 @@
 import {
   KitchenShelfLifeSection,
-} from "@/src/components/kitchen/KitchenShelfLifeSection";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
-import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/kitchen/KitchenShelfLifeSection";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
+import { PageContainer } from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
 

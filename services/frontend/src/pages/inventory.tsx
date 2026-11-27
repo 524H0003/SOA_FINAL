@@ -13,15 +13,15 @@ import { Button } from "@/components/ui/button";
 
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   InlineRow,
   LargeTabsBox,
   PageContainer,
   ScrollRow,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import {
   type CreatePurchaseOrderLineInput,
@@ -37,27 +37,27 @@ import {
 
 import {
   InventoryBomStocktakeSection,
-} from "@/src/components/inventory/InventoryBomStocktakeSection";
+} from "@/components/inventory/InventoryBomStocktakeSection";
 import {
   InventoryCatalogDialogs,
   InventoryIngredientCreateView,
-} from "@/src/components/inventory/InventoryCatalogDialogs";
+} from "@/components/inventory/InventoryCatalogDialogs";
 import {
   InventoryPoCreateView,
   InventoryPoDialogs,
-} from "@/src/components/inventory/InventoryPoDialogs";
+} from "@/components/inventory/InventoryPoDialogs";
 import {
   InventoryProcurementSection,
-} from "@/src/components/inventory/InventoryProcurementSection";
-import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
+} from "@/components/inventory/InventoryProcurementSection";
+import { InventoryStockSection } from "@/components/inventory/InventoryStockSection";
 import {
   InventoryWasteSection,
-} from "@/src/components/inventory/InventoryWasteSection";
+} from "@/components/inventory/InventoryWasteSection";
 import {
   type PoDraftLine,
   getTodayYmd,
   groupIngredientsByCategory,
-} from "@/src/components/inventory/inventoryHelpers";
+} from "@/components/inventory/inventoryHelpers";
 
 /**
  * Inventory, Procurement (PO & Suppliers), Warehouse, BOM Recipe, and

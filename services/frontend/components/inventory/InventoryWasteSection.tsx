@@ -1,6 +1,13 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,7 +38,6 @@ import { TabsContent } from "@/components/ui/tabs";
 import {
   CenteredCell,
   CenteredFormDialog,
-  EmptyState,
   FormFieldError,
   FullWidthSelectBox,
   InlineRow,
@@ -39,7 +45,7 @@ import {
   MetricValue,
   PaginationBar,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import type { Ingredient, WasteDisposalRecord } from "@/src/types/restaurant";
 
 import { formatDateTimeVn } from "./inventoryHelpers";
@@ -173,14 +179,15 @@ export function InventoryWasteSection({
           <CardContent>
             <Stack gap="md">
               {wasteRecords.length === 0 ? (
-                <EmptyState
-                  icon={<Trash2 />}
-                  title="Chưa có phiếu xuất hủy nào"
-                  description={
-                    "Khi phát sinh hàng hỏng, rơi vỡ hoặc quá hạn cần tiêu hủy, " +
-                    "Quản lý lập phiếu tại đây để trừ tồn kho chính xác."
-                  }
-                />
+                <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon"><Trash2 /></EmptyMedia>
+                    <EmptyTitle>Chưa có phiếu xuất hủy nào</EmptyTitle>
+                    <EmptyDescription>
+                      Khi phát sinh hàng hỏng, rơi vỡ hoặc quá hạn cần tiêu hủy, Quản lý lập phiếu tại đây để trừ tồn kho chính xác.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               ) : (
                 <LargeTableBox>
                   <Table>

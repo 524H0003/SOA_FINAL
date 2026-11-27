@@ -10,6 +10,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +31,6 @@ import {
 } from "@/components/ui/select";
 import {
   DishImagePickerBox,
-  EmptyState,
   FormFieldError,
   FormTwoColGrid,
   FullWidthSelectBox,
@@ -35,7 +41,7 @@ import {
   PaginationBar,
   Stack,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import type {
   BomItem,
   Ingredient,
@@ -842,11 +848,13 @@ export function KitchenRecipeSection({
       <CardContent className="min-h-[520px] flex flex-col justify-between gap-6">
         {pagedDishes.length === 0 ? (
           <div className="flex-1 flex items-center justify-center">
-            <EmptyState
-              icon={<BookOpen />}
-              title="Không tìm thấy công thức món phù hợp"
-              description="Thử chọn trạm khác hoặc đổi từ khóa tìm kiếm."
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><BookOpen /></EmptyMedia>
+                <EmptyTitle>Không tìm thấy công thức món phù hợp</EmptyTitle>
+                <EmptyDescription>Thử chọn trạm khác hoặc đổi từ khóa tìm kiếm.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           </div>
         ) : (
           <div className="flex-1 flex flex-col justify-between gap-6">

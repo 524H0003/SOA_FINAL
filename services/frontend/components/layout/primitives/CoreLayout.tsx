@@ -1,9 +1,8 @@
-﻿import {
+import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Search,
-  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
@@ -363,58 +362,7 @@ export function KpiTile({
   );
 }
 
-/** Centered empty-state card with responsive max-width and prominent callout. */
-export function EmptyState({
-  title,
-  description,
-  action,
-  icon,
-}: {
-  /** Empty-state headline. */
-  readonly title: string;
-  /** Helpful guidance copy. */
-  readonly description: string;
-  /** Optional call-to-action button. */
-  readonly action?: React.ReactNode;
-  /** Optional visual icon override. */
-  readonly icon?: React.ReactNode;
-}): React.JSX.Element {
-  const iconBoxCls =
-    "flex size-14 items-center justify-center " +
-    "rounded-2xl bg-primary/10 text-primary";
-  const titleCls =
-    "text-xl font-bold tracking-tight text-foreground sm:text-2xl";
-  const descCls =
-    "max-w-md text-sm text-muted-foreground sm:text-base leading-relaxed";
-
-  return (
-    <div className="mx-auto w-full max-w-xl py-6 sm:py-10">
-      <Card className="border border-border/80 shadow-xs">
-        <CardContent>
-          <div className="flex flex-col items-center gap-4 py-8 px-4 text-center sm:px-6">
-            <div className={iconBoxCls}>
-              {icon ?? <UtensilsCrossed className="size-7" />}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <h2 className={titleCls}>{title}</h2>
-              <p className={descCls}>{description}</p>
-            </div>
-            {action ? (
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                {action}
-              </div>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-/**
- * Spacious centered modal container for backoffice create/edit forms, replacing
- * narrow right-edge slide-over sheets.
- */
+/** Modal with centered heading and scrollable form body. */
 export function CenteredFormDialog({
   open,
   onOpenChange,

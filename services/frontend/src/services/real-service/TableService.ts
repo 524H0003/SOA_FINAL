@@ -16,12 +16,20 @@ import {
   convertApiTableSessionToFrontend,
 } from "./utils";
 
+/** Returns a visible failure for capabilities the backend does not expose. */
+function unsupported(capability: string): OperationResult<never> {
+  return {
+    ok: false,
+    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
+  };
+}
+
 export class TableService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -35,7 +43,7 @@ export class TableService {
       return null;
     }
 
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().resolveSessionByQrToken(token);
     }
 
@@ -43,7 +51,7 @@ export class TableService {
       // Try to find session by session_code (QR token)
       const result = await restaurantApi.listTableSessions({ status: "active" });
       if (!result.ok) {
-        return this.getMockService().resolveSessionByQrToken(token);
+        return null;
       }
       const session = result.data.items.find((s) => s.session_code === clean);
       if (!session) {
@@ -52,20 +60,20 @@ export class TableService {
       // Get table info
       const tableResult = await restaurantApi.getTable(session.table_id);
       if (!tableResult.ok) {
-        return this.getMockService().resolveSessionByQrToken(token);
+        return null;
       }
       return {
         table: convertApiTableToFrontend(tableResult.data, ""),
         session: convertApiTableSessionToFrontend(session),
       };
-    } catch (error) {
-      return this.getMockService().resolveSessionByQrToken(token);
+    } catch {
+      return null;
     }
   }
 
   /** Opens a new dining session on an available or reserved table. */
   public async openTableSession(tableId: string): Promise<OperationResult<TableSession>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().openTableSession(tableId);
     }
 
@@ -83,7 +91,7 @@ export class TableService {
 
   /** Closes an active table session after verifying no unpaid/active orders. */
   public async closeTableSession(tableId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().closeTableSession(tableId);
     }
 
@@ -110,7 +118,7 @@ export class TableService {
 
   /** Cancels a pre-booked table reservation. */
   public async cancelTableReservation(tableId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().cancelTableReservation(tableId);
     }
 
@@ -142,7 +150,7 @@ export class TableService {
     areaName: string,
     capacity: number,
   ): Promise<OperationResult<DiningTable>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().addDiningTable(branchId, tableNumber, areaName, capacity);
     }
 
@@ -173,7 +181,7 @@ export class TableService {
       readonly capacity: number;
     },
   ): Promise<OperationResult<DiningTable>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().updateDiningTable(tableId, payload);
     }
 
@@ -194,7 +202,7 @@ export class TableService {
 
   /** Deletes an unused available table. */
   public async deleteDiningTable(tableId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().deleteDiningTable(tableId);
     }
 
@@ -215,10 +223,10 @@ export class TableService {
     oldAreaName: string,
     newAreaName: string,
   ): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().renameTableArea(branchId, oldAreaName, newAreaName);
     }
 
-    return this.getMockService().renameTableArea(branchId, oldAreaName, newAreaName);
+    return unsupported("đổi tên khu vực bàn");
   }
 }

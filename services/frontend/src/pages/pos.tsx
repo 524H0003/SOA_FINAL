@@ -2,11 +2,19 @@ import {
   Banknote,
   DoorClosed,
   QrCode,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,10 +35,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   type ConsolidatedBillItem,
-  EmptyState,
   GridLayout,
   InlineRow,
   LargeTouchStepper,
@@ -58,8 +65,8 @@ import {
   Stack,
   VoucherInputRow,
   VoucherQuickPickBar,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import {
@@ -585,10 +592,13 @@ function PosPage(): React.JSX.Element {
           ) : null}
 
           {!activeTable ? (
-            <EmptyState
-              title="Hiện chưa có bàn nào đang mở phiên"
-              description="Vào mục Bàn ăn & Mã QR để mở phiên bàn khi khách vào quán."
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                <EmptyTitle>Hiện chưa có bàn nào đang mở phiên</EmptyTitle>
+                <EmptyDescription>Vào mục Bàn ăn & Mã QR để mở phiên bàn khi khách vào quán.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <SplitPane>
               <SplitPaneMain>
@@ -614,12 +624,13 @@ function PosPage(): React.JSX.Element {
                       />
 
                       {filteredDishes.length === 0 ? (
-                        <EmptyState
-                          title="Không tìm thấy món phù hợp"
-                          description={
-                            "Thử xóa từ khóa hoặc chuyển sang danh mục Tất cả."
-                          }
-                        />
+                        <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                          <EmptyHeader>
+                            <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                            <EmptyTitle>Không tìm thấy món phù hợp</EmptyTitle>
+                            <EmptyDescription>Thử xóa từ khóa hoặc chuyển sang danh mục Tất cả.</EmptyDescription>
+                          </EmptyHeader>
+                        </Empty>
                       ) : (
                         <GridLayout cols={2}>
                           {filteredDishes.map((dish) => {

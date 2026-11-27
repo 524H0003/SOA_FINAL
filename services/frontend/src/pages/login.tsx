@@ -20,8 +20,8 @@ import {
   AuthScreenShell,
   InlineRow,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS, type UserRole } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";

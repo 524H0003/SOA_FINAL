@@ -4,6 +4,13 @@ import {
 } from "lucide-react";
 import { Fragment } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,14 +33,13 @@ import {
 import { TabsContent } from "@/components/ui/tabs";
 import {
   CenteredCell,
-  EmptyState,
   InlineRow,
   LargeTableBox,
   MetricValue,
   SearchField,
   Stack,
   StocktakeGroupRow,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import {
   computeAvailableStock,
 } from "@/src/services/MockRestaurantService";
@@ -106,14 +112,13 @@ export function InventoryStockSection({
                   </CardHeader>
                   <CardContent>
                     {stockGroups.length === 0 ? (
-                      <EmptyState
-                        icon={<ShoppingCart />}
-                        title="Không tìm thấy nguyên liệu phù hợp"
-                        description={
-                          "Thử xóa từ khóa tìm kiếm hoặc bấm Thêm nguyên liệu " +
-                          "để bổ sung mặt hàng mới."
-                        }
-                      />
+                      <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                        <EmptyHeader>
+                          <EmptyMedia variant="icon"><ShoppingCart /></EmptyMedia>
+                          <EmptyTitle>Không tìm thấy nguyên liệu phù hợp</EmptyTitle>
+                          <EmptyDescription>Thử xóa từ khóa tìm kiếm hoặc bấm Thêm nguyên liệu để bổ sung mặt hàng mới.</EmptyDescription>
+                        </EmptyHeader>
+                      </Empty>
                     ) : (
                       <LargeTableBox>
                         <Table>

@@ -4,6 +4,13 @@ import {
   Save,
 } from "lucide-react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,7 +41,6 @@ import {
   CenteredCell,
   CenteredFormDialog,
   DatePickerField,
-  EmptyState,
   FormFieldError,
   FormTwoColGrid,
   FullWidthSelectBox,
@@ -43,7 +49,7 @@ import {
   MetricValue,
   RefCodeText,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 
 
 import {
@@ -592,14 +598,13 @@ export function InventoryCatalogDialogs(
         }
       >
         {branchStocktakeHistory.length === 0 ? (
-          <EmptyState
-            icon={<CheckSquare />}
-            title="Chưa có biên bản kiểm kê nào tại chi nhánh này"
-            description={
-              "Nhấn Chốt kiểm kê cuối ngày sau khi đóng hết bàn " +
-              "để lưu báo cáo."
-            }
-          />
+          <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon"><CheckSquare /></EmptyMedia>
+              <EmptyTitle>Chưa có biên bản kiểm kê nào tại chi nhánh này</EmptyTitle>
+              <EmptyDescription>Nhấn Chốt kiểm kê cuối ngày sau khi đóng hết bàn để lưu báo cáo.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <LargeTableBox>
             <Table>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { UtensilsCrossed } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,13 +21,12 @@ import {
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { CustomerLayout } from "@/src/components/layout/CustomerLayout";
+import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import {
   AddMoreDishesButton,
   CartItemCard,
   DishVisualBanner,
   EmptyCartView,
-  EmptyState,
   FullPageCartBody,
   FullPageCartFooter,
   FullPageCartHeader,
@@ -43,8 +43,16 @@ import {
   ServiceRequestDialog,
   SpaciousCustomDialogContent,
   Stack,
-} from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/layout/LayoutPrimitives";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyContent,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import type { MenuItem } from "@/src/types/restaurant";
@@ -286,13 +294,20 @@ function MenuPage(): React.JSX.Element {
       <PageContainer>
         <Stack gap="lg">
           {tamperBlocked ? (
-            <EmptyState
-              title="Liên kết QR không hợp lệ hoặc đã hết hạn"
-              description={
-                "Mã QR tại bàn không hợp lệ hoặc phiên phục vụ đã kết thúc. " +
-                "Vui lòng quét lại mã QR chính thức do nhân viên cung cấp."
-              }
-              action={
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <UtensilsCrossed />
+                </EmptyMedia>
+                <EmptyTitle>
+                  Liên kết QR không hợp lệ hoặc đã hết hạn
+                </EmptyTitle>
+                <EmptyDescription>
+                  Mã QR tại bàn không hợp lệ hoặc phiên phục vụ đã kết thúc. Vui
+                  lòng quét lại mã QR chính thức do nhân viên cung cấp.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
                 <Button
                   size="lg"
                   onClick={() => {
@@ -302,8 +317,8 @@ function MenuPage(): React.JSX.Element {
                 >
                   Về Trang chủ
                 </Button>
-              }
-            />
+              </EmptyContent>
+            </Empty>
           ) : (
             <>
               {!isSeatedSession ? <ReadOnlyPreviewBanner /> : null}
@@ -317,10 +332,17 @@ function MenuPage(): React.JSX.Element {
               />
 
               {visibleItems.length === 0 ? (
-                <EmptyState
-                  title="Không tìm thấy món phù hợp"
-                  description="Thử xóa từ khóa hoặc chuyển sang danh mục Tất cả."
-                />
+                <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <UtensilsCrossed />
+                    </EmptyMedia>
+                    <EmptyTitle>Không tìm thấy món phù hợp</EmptyTitle>
+                    <EmptyDescription>
+                      Thử xóa từ khóa hoặc chuyển sang danh mục Tất cả.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               ) : (
                 <GridLayout cols={3}>
                   {visibleItems.map((dish) => (

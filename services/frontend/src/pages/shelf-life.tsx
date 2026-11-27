@@ -1,9 +1,9 @@
 import {
   InventoryShelfLifeSection,
-} from "@/src/components/inventory/InventoryShelfLifeSection";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
-import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
-import { toast } from "@/src/components/layout/PillToaster";
+} from "@/components/inventory/InventoryShelfLifeSection";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
+import { PageContainer } from "@/components/layout/LayoutPrimitives";
+import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";

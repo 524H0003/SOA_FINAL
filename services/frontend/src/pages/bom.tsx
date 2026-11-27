@@ -1,6 +1,6 @@
-import { BomCatalogView } from "@/src/components/bom/BomCatalogView";
-import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
-import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
+import { BomCatalogView } from "@/components/bom/BomCatalogView";
+import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
+import { PageContainer } from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";

@@ -24,12 +24,20 @@ import {
   convertApiWarehouseToFrontend,
 } from "./utils";
 
+/** Returns a visible failure for capabilities the backend does not expose. */
+function unsupported(capability: string): OperationResult<never> {
+  return {
+    ok: false,
+    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
+  };
+}
+
 export class InventoryService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -41,7 +49,7 @@ export class InventoryService {
     ingredientId: string,
     addedQuantity: number,
   ): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().receiveStockBatch(ingredientId, addedQuantity);
     }
 
@@ -82,7 +90,7 @@ export class InventoryService {
   public async addIngredient(
     payload: AddIngredientPayload,
   ): Promise<OperationResult<Ingredient>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().addIngredient(payload);
     }
 
@@ -112,7 +120,7 @@ export class InventoryService {
     name: string,
     storageType: string,
   ): Promise<OperationResult<Warehouse>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().addWarehouse(branchId, name, storageType);
     }
 
@@ -134,24 +142,22 @@ export class InventoryService {
 
   /** Registers a new signed supplier. */
   public async addSupplier(payload: AddSupplierPayload): Promise<OperationResult<Supplier>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().addSupplier(payload);
     }
 
-    // No API endpoint for createSupplier - fall back to mock
-    return this.getMockService().addSupplier(payload);
+    return unsupported("thêm nhà cung cấp");
   }
 
   /** Creates a new supplier purchase order. */
   public async createPurchaseOrder(
     payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().createPurchaseOrder(payload);
     }
 
-    // No API endpoint for createPurchaseOrder - fall back to mock
-    return this.getMockService().createPurchaseOrder(payload);
+    return unsupported("tạo đơn đặt hàng nhà cung cấp");
   }
 
   /** Records actual hand-counted delivery quantities on a PENDING purchase order. */
@@ -160,22 +166,20 @@ export class InventoryService {
     receivedMap: ReadonlyMap<string, number>,
     expiryDatesMap?: ReadonlyMap<string, string>,
   ): Promise<OperationResult<PurchaseOrder>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().receivePurchaseOrder(poId, receivedMap, expiryDatesMap);
     }
 
-    // No API endpoint for receivePurchaseOrder - fall back to mock
-    return this.getMockService().receivePurchaseOrder(poId, receivedMap, expiryDatesMap);
+    return unsupported("nhập hàng đơn đặt hàng");
   }
 
   /** Cancels an active PENDING supplier purchase order. */
   public async cancelPurchaseOrder(poId: string): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().cancelPurchaseOrder(poId);
     }
 
-    // No API endpoint for cancelPurchaseOrder - fall back to mock
-    return this.getMockService().cancelPurchaseOrder(poId);
+    return unsupported("hủy đơn đặt hàng nhà cung cấp");
   }
 
   /** Finalizes end-of-day stocktake. */
@@ -184,7 +188,7 @@ export class InventoryService {
     branchId?: string,
     closedBy?: string,
   ): Promise<OperationResult<StocktakeRecord | null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().finalizeEndOfDayStocktake(countedMap, branchId, closedBy);
     }
 

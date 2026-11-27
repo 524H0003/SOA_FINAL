@@ -3,6 +3,7 @@
  * Methods for managing user accounts and RBAC.
  */
 
+import { adminApi } from "../api/auth";
 import { MockRestaurantService } from "../MockRestaurantService";
 import type {
   AccountStatus,
@@ -12,12 +13,20 @@ import type {
 } from "@/src/types/restaurant";
 import type { CreateUserPayload } from "./types";
 
+/** Returns a visible failure for capabilities the backend does not expose. */
+function unsupported(capability: string): OperationResult<never> {
+  return {
+    ok: false,
+    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
+  };
+}
+
 export class UserService {
-  private useMockFallback: boolean;
+  private useMockFallback: () => boolean;
   private getMockService: () => MockRestaurantService;
 
   constructor(
-    useMockFallback: boolean,
+    useMockFallback: () => boolean,
     getMockService: () => MockRestaurantService,
   ) {
     this.useMockFallback = useMockFallback;
@@ -28,12 +37,11 @@ export class UserService {
   public async createUserAccount(
     payload: CreateUserPayload,
   ): Promise<OperationResult<UserAccount>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().createUserAccount(payload);
     }
 
-    // No adminCreateUser API - fall back to mock
-    return this.getMockService().createUserAccount(payload);
+    return unsupported("tạo tài khoản người dùng");
   }
 
   /** Updates a user's bitmask permissions and active/locked status. */
@@ -43,12 +51,11 @@ export class UserService {
     bitmask: number,
     status: AccountStatus,
   ): Promise<OperationResult<null>> {
-    if (this.useMockFallback) {
+    if (this.useMockFallback()) {
       return this.getMockService().updateUserRbac(userId, role, bitmask, status);
     }
 
     try {
-      const { adminApi } = await import("../api/auth");
       const result = await adminApi.updateUser(userId, {
         role: role,
         permissions: bitmask,

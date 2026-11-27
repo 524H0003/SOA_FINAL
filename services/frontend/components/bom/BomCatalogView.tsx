@@ -3,10 +3,18 @@ import {
   Plus,
   Search,
   Trash2,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { useState } from "react";
 
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -31,7 +39,6 @@ import {
   CenteredCell,
   CenteredFormDialog,
   DishThumbnailCell,
-  EmptyState,
   FormFieldError,
   FormTwoColGrid,
   FullWidthSelectBox,
@@ -41,7 +48,7 @@ import {
   PaginationBar,
   Stack,
   SurfaceBox,
-} from "@/src/components/layout/LayoutPrimitives";
+} from "@/components/layout/LayoutPrimitives";
 import type {
   BomItem,
   Ingredient,
@@ -237,10 +244,13 @@ export function BomCatalogView({
 
         <CardContent className="min-h-[480px] flex flex-col justify-between gap-4">
           {paged.length === 0 ? (
-            <EmptyState
-              title="Không tìm thấy món ăn phù hợp"
-              description="Thử chọn trạm khác hoặc đổi từ khóa tìm kiếm."
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                <EmptyTitle>Không tìm thấy món ăn phù hợp</EmptyTitle>
+                <EmptyDescription>Thử chọn trạm khác hoặc đổi từ khóa tìm kiếm.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <LargeTableBox>
               <Table>
@@ -323,10 +333,13 @@ export function BomCatalogView({
       >
         <Stack gap="sm">
           {!activeDish || activeDish.bom.length === 0 ? (
-            <EmptyState
-              title="Chưa có nguyên liệu định mức"
-              description="Bấm Thêm nguyên liệu để thiết lập công thức trừ kho."
-            />
+            <Empty className="mx-auto w-full max-w-xl py-6 sm:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon"><UtensilsCrossed /></EmptyMedia>
+                <EmptyTitle>Chưa có nguyên liệu định mức</EmptyTitle>
+                <EmptyDescription>Bấm Thêm nguyên liệu để thiết lập công thức trừ kho.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             activeDish.bom.map((b) => (
               <SurfaceBox key={b.ingredientId}>

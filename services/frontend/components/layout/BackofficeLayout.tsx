@@ -51,7 +51,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { UserProfileMenu } from "@/src/components/layout/UserProfileMenu";
+import { UserProfileMenu } from "@/components/layout/UserProfileMenu";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { getRoleLabel, hasBitPermission } from "@/src/utils/formatters";
