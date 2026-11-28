@@ -1,3 +1,5 @@
+name: soa-final
+
 services:
   # ===========================================
   # MESSAGE BROKER & OBSERVABILITY
