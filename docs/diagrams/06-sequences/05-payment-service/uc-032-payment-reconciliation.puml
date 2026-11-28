@@ -2,12 +2,12 @@
 
 title UC-032: Xác nhận kết quả thanh toán - nhánh đối soát kết quả trễ/mâu thuẫn
 
-actor "Quản lý / Quản trị HTTT" as Accountant
+actor "Quản lý / Quản trị HTTT (ACT-03)" as Accountant
 participant "API Gateway" as Gateway
-participant "Payment Service" as PaymentService
+participant "Payment Service (SYS-05)" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
-participant "Payment Gateway" as PaymentGateway
+participant "Cổng thanh toán (SYS-07)" as PaymentGateway
 participant "Scheduler" as Scheduler
 
 group Đối soát thủ công

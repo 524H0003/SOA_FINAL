@@ -2,11 +2,11 @@
 
 title UC-041: Xem Báo cáo Doanh thu & Ma trận Cost - Sequence Diagram
 
-actor "Quản lý / HTTT" as User
+actor "Quản lý / HTTT (ACT-03)" as User
 participant "API Gateway" as Gateway
-participant "Report / Analytics" as ReportService
-participant "Order Service" as OrderService
-participant "Inventory Service" as InventoryService
+participant "Report / Analytics (SYS-08)" as ReportService
+participant "Order Service (SYS-03)" as OrderService
+participant "Inventory Service (SYS-04)" as InventoryService
 
 User -> Gateway: GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}
 Gateway -> ReportService: buildCogsMatrix(branchId, from, to, category, q)

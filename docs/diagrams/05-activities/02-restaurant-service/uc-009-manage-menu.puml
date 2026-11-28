@@ -1,11 +1,11 @@
 @startuml uc_009_manage_menu
 title Activity - UC-009: Quản lý thực đơn và trạng thái bán
 
-|Quản lý|
+|Quản lý (ACT-03)|
 start
 :Gửi yêu cầu quản lý thực đơn kèm phiên;
 
-|Restaurant Service|
+|Restaurant Service (SYS-02)|
 :Xác thực phiên và quyền RESTAURANT_MAN;
 if (Có quyền?) then (Có)
   :Xử lý theo hành động;
@@ -25,12 +25,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý|
+  |Quản lý (ACT-03)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý|
+|Quản lý (ACT-03)|
 :Nhận kết quả;
 stop
 @enduml

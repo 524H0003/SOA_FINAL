@@ -1,21 +1,21 @@
 @startuml uc_017_track_order
 title Activity - UC-017: Theo dõi đơn hàng
 
-|Khách hàng / Thu ngân|
+|Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start
 :Yêu cầu tra cứu trạng thái đơn (order_id hoặc mã tra cứu);
 
-|Order Service|
+|Order Service (SYS-03)|
 :Xác thực quyền truy cập đơn;
 :Đọc trạng thái đơn từ database riêng;
 :Trả trạng thái đơn, timeline, quote, payment, hold;
 
-|Khách hàng / Thu ngân|
+|Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 :Nhận thông tin trạng thái;
 if (Cần chi tiết thanh toán?) then (Có)
-  :Yêu cầu Payment Service tra cứu giao dịch (UC-033);
+  :Yêu cầu Payment Service (SYS-05) tra cứu giao dịch (UC-033);
 else (Cần chi tiết kho?)
-  :Yêu cầu Inventory Service tra cứu hold/xuất (UC-026);
+  :Yêu cầu Inventory Service (SYS-04) tra cứu hold/xuất (UC-026);
 endif
 stop
 @enduml

@@ -1,11 +1,11 @@
 @startuml uc_012_close_table_session
 title Activity - UC-012: Đóng phiên phục vụ bàn
 
-|Thu ngân|
+|Thu ngân (ACT-02)|
 start
 :Yêu cầu đóng phiên phục vụ bàn;
 
-|Restaurant Service|
+|Restaurant Service (SYS-02)|
 :Xác thực phiên và quyền;
 :Kiểm tra phiên bàn tồn tại và đang mở;
 if (Phiên hợp lệ?) then (Có)
@@ -16,18 +16,18 @@ if (Phiên hợp lệ?) then (Có)
     :Trả kết quả đóng phiên;
   else (Có đơn chưa thanh toán)
     :Trả lỗi: còn đơn chưa thanh toán, yêu cầu xử lý trước;
-    |Thu ngân|
+    |Thu ngân (ACT-02)|
     :Nhận lỗi, xử lý đơn chưa thanh toán;
     stop
   endif
 else (Không)
   :Trả lỗi (phiên không tồn tại, đã đóng);
-  |Thu ngân|
+  |Thu ngân (ACT-02)|
   :Nhận lỗi;
   stop
 endif
 
-|Thu ngân|
+|Thu ngân (ACT-02)|
 :Nhận xác nhận phiên đã đóng;
 stop
 @enduml

@@ -2,12 +2,12 @@
 
 title UC-030: Thanh toán trực tuyến - Sequence Diagram
 
-actor "Khách hàng" as Customer
-participant "Payment Gateway" as PaymentGateway
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as Customer
+participant "Cổng thanh toán (SYS-07)" as PaymentGateway
 participant "API Gateway" as Gateway
-participant "Payment Service" as PaymentService
+participant "Payment Service (SYS-05)" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
-participant "Message Broker" as Broker
+participant "Message Broker (SYS-08)" as Broker
 
 group Khởi tạo giao dịch trực tuyến
   Customer -> Gateway: POST /api/v1/payments/online

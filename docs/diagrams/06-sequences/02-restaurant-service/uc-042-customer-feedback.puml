@@ -2,10 +2,10 @@
 
 title UC-042: Gửi & Xem phản hồi khách hàng - Sequence Diagram
 
-actor "Khách hàng" as Customer
-actor "Quản lý / HTTT" as Manager
+actor "Khách hàng (ACT-01)" as Customer
+actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as Manager
 participant "API Gateway" as Gateway
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Review Repository" as ReviewRepo
 
 group Khách hàng gửi đánh giá tại bàn

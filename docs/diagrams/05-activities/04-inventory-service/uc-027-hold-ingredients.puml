@@ -1,11 +1,11 @@
 @startuml uc_027_hold_ingredients
 title Activity - UC-027: Giữ nguyên liệu cho checkout
 
-|Order Service|
+|Order Service (SYS-03)|
 start
 :Gọi Inventory API giữ nguyên liệu (orderId, lines, idempotency_key);
 
-|Inventory Service|
+|Inventory Service (SYS-04)|
 :Kiểm tra idempotency_key đã xử lý?;
 if (Đã xử lý?) then (Có)
   :Trả kết quả hold đã lưu (reservationId, expires_at);
@@ -26,7 +26,7 @@ end fork
   endif
 endif
 
-|Order Service|
+|Order Service (SYS-03)|
 :Nhận reservationId, lưu vào đơn;
 :Tiếp tục checkout (UC-014);
 stop

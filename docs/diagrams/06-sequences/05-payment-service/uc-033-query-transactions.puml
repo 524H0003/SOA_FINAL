@@ -2,9 +2,9 @@
 
 title UC-033: Tra cứu giao dịch và biên nhận - Sequence Diagram
 
-actor "Khách hàng / Quản lý" as Requester
+actor "Khách hàng (ACT-01) / Quản lý (ACT-03)" as Requester
 participant "API Gateway" as Gateway
-participant "Payment Service" as PaymentService
+participant "Payment Service (SYS-05)" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
 participant "Receipt Repository" as ReceiptRepo

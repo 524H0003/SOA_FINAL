@@ -2,11 +2,11 @@
 
 title UC-031: Ghi nhận thanh toán tiền mặt - Sequence Diagram
 
-actor "Nhân viên phục vụ" as Cashier
+actor "Nhân viên phục vụ (ACT-02)" as Cashier
 participant "API Gateway" as Gateway
-participant "Payment Service" as PaymentService
+participant "Payment Service (SYS-05)" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
-participant "Message Broker" as Broker
+participant "Message Broker (SYS-08)" as Broker
 
 Cashier -> Gateway: POST /api/v1/payments/cash
 Gateway -> PaymentService: confirmCashPayment(attemptId, cmd)

@@ -1,11 +1,11 @@
 @startuml uc_021_set_recipe
 title Activity - UC-021: Thiết lập định mức món
 
-|Quản lý|
+|Quản lý (ACT-03)|
 start
 :Gửi yêu cầu thiết lập định mức món kèm phiên;
 
-|Inventory Service|
+|Inventory Service (SYS-04)|
 :Xác thực phiên và quyền;
 if (Có quyền?) then (Có)
   :Xử lý theo hành động;
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý|
+  |Quản lý (ACT-03)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý|
+|Quản lý (ACT-03)|
 :Nhận kết quả;
 stop
 @enduml

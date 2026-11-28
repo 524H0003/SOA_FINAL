@@ -6,7 +6,7 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. Order sở hữu đơn/quote. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Quản lý (ACT-03), Nhân viên marketing (ACT-04), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06). Cho phép gộp/chuyển bàn.**
+Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. Order sở hữu đơn/quote. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Quản lý (ACT-03), Nhân viên marketing (ACT-04), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08). Cho phép gộp/chuyển bàn.**
 
 ## UC-007: Xem thực đơn
 
@@ -17,7 +17,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-02 (Restaurant Service) |
 | Brief Description | Người dùng xem danh sách/chi tiết nhà hàng, món ăn công bố (tên, giá, trạng thái bán); lọc theo chi nhánh, danh mục; không cần đăng nhập. |
 | Trigger | Người dùng muốn chọn chi nhánh phục vụ hoặc món ăn. |
 | Preconditions | Có dữ liệu công bố; thực đơn công khai không cần đăng nhập. |
@@ -40,7 +40,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-02 (Restaurant Service) |
 | Brief Description | Quản trị HTTT tạo, tra cứu, cập nhật chi nhánh (tên, địa chỉ, liên hệ, trạng thái phục vụ); xét ảnh hưởng phiên/đơn liên quan. |
 | Trigger | Cần khai báo hoặc điều chỉnh điểm phục vụ chi nhánh. |
 | Preconditions | Quản trị HTTT có quyền cấu hình chi nhánh. |
@@ -63,7 +63,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-02 (Restaurant Service) |
 | Brief Description | Quản trị HTTT thêm/sửa/lưu trữ món, danh mục, giá; Quản lý (`ACT-03`) chỉ được phép bật/tắt trạng thái bán món (`AVAILABLE` ↔ `UNAVAILABLE`); thay đổi có phiên bản, không sửa báo giá đã khóa. |
 | Trigger | Cần công bố, chỉnh sửa thực đơn hoặc bật/tắt trạng thái bán. |
 | Preconditions | Có quyền quản lý thực đơn (`ACT-05`) hoặc quyền bật/tắt trạng thái bán (`ACT-03`); danh mục hợp lệ khi tạo món. |
@@ -86,7 +86,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-05 (Quản trị HTTT) |
+| Secondary Actors | ACT-05 (Quản trị HTTT), SYS-02 (Restaurant Service) |
 | Brief Description | Nhân viên phục vụ xem tình trạng bàn/phiên, khai báo/chỉnh bàn trong chi nhánh cho phép, không mất liên kết phục vụ. Cho phép gộp/chuyển bàn trong phiên. |
 | Trigger | Nhân viên phục vụ mở sơ đồ/danh sách bàn hoặc cấu hình bàn. |
 | Preconditions | Nhân viên phục vụ có quyền trong chi nhánh được chọn. |
@@ -109,7 +109,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-09 (Order Service) |
+| Secondary Actors | SYS-03 (Order Service) |
 | Brief Description | Nhân viên phục vụ bắt đầu lượt phục vụ tại bàn bằng phiên gắn bàn/chi nhánh, kiểm tra xung đột. Tối đa một phiên/bàn. Cho phép gộp/chuyển bàn trong phiên. |
 | Trigger | Nhận khách tại bàn. |
 | Preconditions | Bàn thuộc chi nhánh đang phục vụ; Nhân viên phục vụ có quyền. |
@@ -132,7 +132,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-09 (Order Service), ACT-11 (Payment Service) |
+| Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service) |
 | Brief Description | Nhân viên phục vụ kết thúc lượt phục vụ khi điều kiện đóng được xác nhận. Yêu cầu tất toán, không còn đơn đang xử lý. |
 | Trigger | Nhân viên phục vụ kết thúc lượt khách. |
 | Preconditions | Phiên tồn tại; người thao tác có quyền. |
@@ -155,7 +155,7 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-01 (Khách hàng), ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-02 (Restaurant Service) |
 | Brief Description | Cho phép khách hàng gửi đánh giá sao và nhận xét cho chi nhánh/đơn sau khi dùng bữa; Quản lý và Quản trị HTTT xem tổng hợp phản hồi trên màn hình Báo cáo. |
 | Trigger | Khách hàng mở biểu mẫu đánh giá hoặc Quản lý/HTTT mở mục Phản hồi trong Báo cáo. |
 | Preconditions | Với luồng gửi: chi nhánh hợp lệ, số sao 1–5; với luồng xem: có quyền Quản lý hoặc Quản trị HTTT. |

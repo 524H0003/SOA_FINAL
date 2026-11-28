@@ -2,11 +2,11 @@
 
 title UC-028: Chốt hoặc giải phóng giữ nguyên liệu - Sequence Diagram
 
-actor "Order Service" as OrderService
+actor "Order Service (SYS-03)" as OrderService
 participant "API Gateway" as Gateway
-participant "Inventory Service" as InventoryService
-participant "Payment Service" as PaymentService
-participant "Message Broker" as Broker
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Payment Service (SYS-05)" as PaymentService
+participant "Message Broker (SYS-08)" as Broker
 participant "Hold Repository" as HoldRepo
 participant "Outbox Repository" as OutboxRepo
 participant "Scheduler" as Scheduler

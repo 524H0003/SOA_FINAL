@@ -1,11 +1,11 @@
 @startuml uc_008_manage_branches
 title Activity - UC-008: Quản lý chi nhánh
 
-|Quản lý|
+|Quản lý (ACT-03)|
 start
 :Gửi yêu cầu quản lý chi nhánh kèm phiên;
 
-|Restaurant Service|
+|Restaurant Service (SYS-02)|
 :Xác thực phiên và quyền RESTAURANT_MAN;
 if (Có quyền?) then (Có)
   :Xử lý theo hành động;
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý|
+  |Quản lý (ACT-03)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý|
+|Quản lý (ACT-03)|
 :Nhận kết quả;
 stop
 @enduml

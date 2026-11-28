@@ -1,11 +1,11 @@
 @startuml uc_022_receive_stock
 title Activity - UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
-|Quản lý|
+|Quản lý (ACT-03)|
 start
 :Tạo phiếu nhập (nhà cung cấp, kho, ngày, người nhận);
 
-|Inventory Service|
+|Inventory Service (SYS-04)|
 :Xác thực phiên và quyền INVENTORY_STAFF;
 :Kiểm tra kho, nhà cung cấp hợp lệ;
 if (Hợp lệ?) then (Có)
@@ -22,12 +22,12 @@ end fork
   :Trả phiếu nhập đã xác nhận;
 else (Không)
   :Trả lỗi;
-  |Quản lý|
+  |Quản lý (ACT-03)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý|
+|Quản lý (ACT-03)|
 :Nhận phiếu nhập đã xác nhận;
 stop
 @enduml

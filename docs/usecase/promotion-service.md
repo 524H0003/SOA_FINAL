@@ -8,7 +8,7 @@
 
 Phạm vi: UC-034–UC-037, UC-041 thuộc Promotion & Analytics. Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT và BR.
 
-Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn theo thứ tự ưu tiên, VNĐ không làm tròn, timezone `Asia/Ho_Chi_Minh`. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Nhân viên marketing (ACT-04), Quản lý (ACT-03), Quản trị HTTT (ACT-05).**
+Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, cộng dồn theo thứ tự ưu tiên, VNĐ không làm tròn, timezone `Asia/Ho_Chi_Minh`. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Nhân viên marketing (ACT-04), Quản lý (ACT-03), Quản trị HTTT (ACT-05). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08).**
 
 ## UC-034: Quản lý chiến dịch và voucher
 
@@ -42,7 +42,7 @@ Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, c�
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-09 (Order Service), ACT-12 (Promotion Service) |
+| Secondary Actors | SYS-03 (Order Service), SYS-06 (Promotion Service) |
 | Brief Description | Cho phép khách hàng / nhân viên phục vụ áp mã khuyến mãi đủ điều kiện vào quote chưa khóa và giữ lượt voucher trước thanh toán. |
 | Trigger | Người dùng nhập/chọn mã ưu đãi trước khi chốt quote. |
 | Preconditions | Có đơn/snapshot hiện hành, chưa khóa thu. |
@@ -64,8 +64,8 @@ Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, c�
 | Use Case Name | Giữ và chốt lượt voucher |
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
-| Primary Actor | ACT-09 (Order Service) hoặc ACT-11 (Payment Service) |
-| Secondary Actors | ACT-14 (Message Broker) |
+| Primary Actor | SYS-03 (Order Service) hoặc SYS-05 (Payment Service) |
+| Secondary Actors | SYS-08 (Message Broker) |
 | Brief Description | Bảo đảm lượt voucher cho checkout: giữ có kiểm soát cạnh tranh, bảo vệ sang `PAYMENT_PENDING` trước thu tiền, tiêu thụ hoặc giải phóng qua sự kiện tin cậy. |
 | Trigger | Áp mã, chuẩn bị thanh toán, nhận kết quả cuối/hết hạn đủ điều kiện. |
 | Preconditions | Cấu hình hợp lệ, định danh quote và request key ổn định. |
@@ -88,7 +88,7 @@ Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, c�
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Thấp |
 | Primary Actor | ACT-04 (Nhân viên marketing), ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
-| Secondary Actors | ACT-09 (Order Service), ACT-11 (Payment Service) |
+| Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service) |
 | Brief Description | Theo dõi và đối chiếu tình hình sử dụng ưu đãi theo chiến dịch, kỳ, phạm vi; phân biệt rõ lượt đang giữ, lượt đã dùng và lượt giải phóng. |
 | Trigger | Người phụ trách mở báo cáo hiệu quả chiến dịch ưu đãi. |
 | Preconditions | Có quyền xem báo cáo; kỳ/timezone thống nhất (`Asia/Ho_Chi_Minh`). |
@@ -111,7 +111,7 @@ Loại ưu đãi: giảm % hoặc số tiền cố định trên tạm tính, c�
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
-| Secondary Actors | ACT-09 (Order Service), ACT-10 (Inventory Service), ACT-11 (Payment Service) |
+| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-05 (Payment Service) |
 | Brief Description | Tổng hợp chỉ đọc theo ngày/chi nhánh: tổng doanh thu đã thanh toán, chi phí giảm giá voucher, giá vốn nguyên liệu theo định mức BOM (`unit_cost`) và lợi nhuận gộp (Ma trận Cost). |
 | Trigger | Quản lý hoặc Quản trị HTTT mở màn hình Báo cáo & Thống kê → Báo cáo Doanh thu & Ma trận Cost. |
 | Preconditions | Có quyền Quản lý hoặc Quản trị HTTT; tham số khoảng ngày hợp lệ. |

@@ -1,13 +1,13 @@
 @startuml checkout_payment_sequence
 title Quy trình Chốt đơn & Thanh toán (UC-014, UC-029, UC-030, UC-031, UC-032)
 
-actor "Khách hàng / Nhân viên phục vụ" as User
-participant "Order Service" as Order
-participant "Inventory Service" as Inventory
-participant "Promotion Service" as Promotion
-participant "Payment Service" as Payment
-participant "Cổng thanh toán (sepay.vn)" as Gateway
-participant "Message Broker" as Broker
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
+participant "Order Service (SYS-03)" as Order
+participant "Inventory Service (SYS-04)" as Inventory
+participant "Promotion Service (SYS-06)" as Promotion
+participant "Payment Service (SYS-05)" as Payment
+participant "Cổng thanh toán (SYS-07)" as Gateway
+participant "Message Broker (SYS-08)" as Broker
 
 == UC-014: Chốt báo giá ==
 User -> Order: Yêu cầu chốt đơn (món, bàn, mã ưu đãi)
