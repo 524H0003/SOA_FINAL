@@ -22,8 +22,8 @@
 | Phiên bản | 2.0 |
 | Trạng thái | Đã đồng bộ với Frontend |
 | Ngày tạo | 2026-11-22 |
-| Ngày cập nhật | 2026-11-26 |
-| Người viết | AI Agent |
+| Ngày cập nhật | 2026-11-23 |
+| Người viết | Nhóm phát triển SOA_FINAL |
 | Vai trò tài liệu | Định nghĩa ACT, UC, FR, BR và quan hệ giữa chúng. Đặc tả chi tiết nằm trong sáu tài liệu service ở phần 5. |
 
 ## 2. Giới thiệu

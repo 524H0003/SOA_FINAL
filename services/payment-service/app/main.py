@@ -8,7 +8,7 @@ from sqlalchemy import Engine
 
 from app.core.config import settings
 from app.core.database import engine
-from app.routers import payment
+from app.routers import payment, sepay_router
 
 
 def get_engine() -> Engine:
@@ -19,6 +19,7 @@ def get_engine() -> Engine:
 # Collect all routers
 routers = [
     create_router(payment.PaymentController),
+    create_router(sepay_router.SepayController),
 ]
 
 # Create app using shared factory

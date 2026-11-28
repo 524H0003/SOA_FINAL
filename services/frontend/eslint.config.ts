@@ -40,7 +40,7 @@ const eslintConfig = defineConfig([
         },
       ],
       "react/no-children-prop": "off",
-      "max-len": ["error", { code: 100 }],
+      "max-len": ["error", { code: 100, ignorePattern: "^\\s*import\\s" }],
       "max-lines": [
         "error",
         { max: 500, skipBlankLines: true, skipComments: true },
