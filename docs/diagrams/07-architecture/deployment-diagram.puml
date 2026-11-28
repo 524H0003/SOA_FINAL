@@ -20,7 +20,6 @@ node "Application Services" {
   [Inventory Service] as Inventory
   [Payment Service] as Payment
   [Promotion Service] as Promotion
-  [Email Service] as Email
 }
 
 node "Databases" {
@@ -30,7 +29,6 @@ node "Databases" {
   database "Inventory DB" as InventoryDB
   database "Payment DB" as PaymentDB
   database "Promotion DB" as PromotionDB
-  database "Email DB" as EmailDB
 }
 
 node "Infrastructure" {
@@ -42,7 +40,6 @@ node "Infrastructure" {
 node "External Services" {
   [sepay.vn (default)] as Sepay
   [Other providers (extended)] as OtherProviders
-  [Gmail SMTP] as GmailSMTP
 }
 
 Internet --> Tunnel : HTTPS
@@ -62,18 +59,15 @@ Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
-Email --> EmailDB : SQL
 
 Payment --> Sepay : HTTPS + webhook (default)
 Payment --> OtherProviders : HTTPS + webhook (extended)
-Email --> GmailSMTP : SMTP / TLS
 
 UserAuth --> Broker : Onboarding events (UC-005)
 Order --> Broker : Order events
 Inventory --> Broker : Stock events
 Payment --> Broker : Payment events
 Promotion --> Broker : Voucher events
-Broker --> Email : Email events
 
 Prometheus --> UserAuth : scrape /metrics
 Prometheus --> Restaurant : scrape /metrics
@@ -81,7 +75,6 @@ Prometheus --> Order : scrape /metrics
 Prometheus --> Inventory : scrape /metrics
 Prometheus --> Payment : scrape /metrics
 Prometheus --> Promotion : scrape /metrics
-Prometheus --> Email : scrape /metrics
 Prometheus --> Broker : scrape /metrics
 Grafana --> Prometheus : PromQL
 

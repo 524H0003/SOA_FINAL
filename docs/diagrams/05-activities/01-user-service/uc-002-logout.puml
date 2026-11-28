@@ -1,5 +1,5 @@
-@startuml uc_003_logout
-title Activity - UC-003: Đăng xuất phiên
+@startuml uc_002_logout
+title Activity - UC-002: Đăng xuất phiên
 
 |Khách hàng / Nhân viên|
 start

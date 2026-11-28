@@ -7,7 +7,6 @@ participant "API Gateway" as Gateway
 participant "Order Service" as OrderService
 participant "Order Session Repository" as OrderRepo
 participant "Restaurant Service" as RestaurantService
-participant "Email Service" as EmailService
 
 group Thêm món vào đơn
   User -> Gateway: POST /api/v1/orders/items

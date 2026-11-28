@@ -8,7 +8,6 @@ participant "Payment Service" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
 participant "Payment Gateway" as PaymentGateway
-participant "Email Service" as EmailService
 participant "Scheduler" as Scheduler
 
 group Đối soát thủ công
@@ -26,8 +25,6 @@ group Đối soát thủ công
     PaymentService -> PaymentService: matchTransactions(attempts, gatewayTransactions)
     alt Mismatches found
       PaymentService -> PaymentService: recordDiscrepancies(mismatches)
-      PaymentService -> EmailService: sendTemplatedEmail(RECONCILIATION_DISCREPANCY, mismatches)
-      EmailService --> PaymentService: queued
     end
   end
 
@@ -49,8 +46,6 @@ group Đối soát tự động (Scheduler)
     PaymentService -> PaymentService: matchTransactions(recentAttempts, gatewayTransactions)
     alt Mismatches found
       PaymentService -> PaymentService: recordDiscrepancies(mismatches)
-      PaymentService -> EmailService: sendTemplatedEmail(RECONCILIATION_DISCREPANCY, mismatches)
-      EmailService --> PaymentService: queued
     end
   end
 

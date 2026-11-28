@@ -1,5 +1,5 @@
-@startuml uc_004_profile
-title Activity - UC-004: Xem thông tin tài khoản
+@startuml uc_003_profile
+title Activity - UC-003: Xem thông tin tài khoản
 
 |Người dùng (Nhân sự)|
 start

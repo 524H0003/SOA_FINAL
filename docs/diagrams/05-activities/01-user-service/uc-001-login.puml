@@ -1,5 +1,5 @@
-@startuml uc_002_login
-title Activity - UC-002: Đăng nhập hệ thống
+@startuml uc_001_login
+title Activity - UC-001: Đăng nhập hệ thống
 
 |Khách hàng / Nhân viên|
 start

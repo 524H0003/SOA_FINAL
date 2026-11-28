@@ -1,13 +1,12 @@
-@startuml uc-005-admin-users
+@startuml uc-004-admin-users
 
-title UC-005: Quản trị tài khoản người dùng - Sequence Diagram
+title UC-004: Quản trị tài khoản nhân sự - Sequence Diagram
 
 actor "Quản trị HTTT" as Admin
 participant "API Gateway" as Gateway
 participant "User Auth Service" as AuthService
 participant "User Repository" as UserRepo
 participant "User Role Lookup" as RoleLookup
-participant "Email Service" as EmailService
 
 group Tạo tài khoản nhân viên
   Admin -> Gateway: POST /api/v1/admin/users
@@ -22,8 +21,6 @@ group Tạo tài khoản nhân viên
     AuthService -> AuthService: generateTempPasswordAndHash()
     AuthService -> UserRepo: save(new User)
     UserRepo --> AuthService: userId
-    AuthService -> EmailService: sendTemplatedEmail(ADMIN_CREATED_ACCOUNT, userId)
-    EmailService --> AuthService: queued (SMTP Gmail)
     AuthService --> Gateway: 201 Created
     Gateway --> Admin: 201 Created
   else Trùng email hoặc vai trò không hợp lệ

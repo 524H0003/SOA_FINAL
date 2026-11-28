@@ -20,10 +20,6 @@ package "Core Services" {
   [Promotion Service] as Promotion
 }
 
-package "Support Services" {
-  [Email Service] as Email
-}
-
 package "Data Layer" {
   database "User Auth DB" as UserAuthDB
   database "Restaurant DB" as RestaurantDB
@@ -31,7 +27,6 @@ package "Data Layer" {
   database "Inventory DB" as InventoryDB
   database "Payment DB" as PaymentDB
   database "Promotion DB" as PromotionDB
-  database "Email DB" as EmailDB
 }
 
 package "Infrastructure" {
@@ -43,7 +38,6 @@ package "Infrastructure" {
 package "External Systems" {
   [sepay.vn (default)] as Sepay
   [Other Payment Providers] as OtherProviders
-  [Gmail SMTP] as GmailSMTP
 }
 
 WebApp --> Tunnel : HTTPS
@@ -62,7 +56,6 @@ Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
-Email --> EmailDB : SQL
 
 Order --> UserAuth : Validate session / permission
 Order --> Restaurant : Validate menu / price / session
@@ -74,14 +67,12 @@ Payment --> Sepay : Create / query payment
 Payment --> OtherProviders : Create / query payment
 Sepay --> Payment : Signed webhook
 OtherProviders --> Payment : Signed webhook
-Email --> GmailSMTP : SMTP / TLS
 
 UserAuth --> Broker : User onboarding events (UC-005)
 Payment --> Broker : Payment result events
 Inventory --> Broker : Stock events
 Promotion --> Broker : Voucher events
 Order --> Broker : Order events
-Broker --> Email : Email events
 
 Prometheus --> UserAuth : scrape /metrics
 Prometheus --> Restaurant : scrape /metrics
@@ -89,7 +80,6 @@ Prometheus --> Order : scrape /metrics
 Prometheus --> Inventory : scrape /metrics
 Prometheus --> Payment : scrape /metrics
 Prometheus --> Promotion : scrape /metrics
-Prometheus --> Email : scrape /metrics
 Prometheus --> Broker : scrape /metrics
 Grafana --> Prometheus : PromQL
 

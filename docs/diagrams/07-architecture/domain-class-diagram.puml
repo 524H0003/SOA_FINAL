@@ -368,29 +368,4 @@ package "Promotion Service" {
   Campaign "1" -- "*" VoucherUsage
 }
 
-package "Email Service" {
-  class EmailQueue {
-    +id: UUID
-    +to_email: String
-    +subject: String
-    +body_text: String
-    +body_html: String
-    +status: String
-    +retry_count: Integer
-    +created_at: DateTime
-    +sent_at: DateTime
-  }
-
-  class EmailTemplate {
-    +id: UUID
-    +name: String
-    +subject_template: String
-    +body_text_template: String
-    +body_html_template: String
-    +variables: JSON
-  }
-
-  EmailTemplate "0..1" -- "*" EmailQueue : renders
-}
-
 @enduml

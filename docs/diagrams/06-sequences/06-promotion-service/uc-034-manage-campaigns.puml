@@ -7,7 +7,6 @@ participant "API Gateway" as Gateway
 participant "Promotion Service" as PromotionService
 participant "Campaign Repository" as CampaignRepo
 participant "VoucherHold Repository" as VoucherHoldRepo
-participant "Email Service" as EmailService
 
 group Tạo chiến dịch
   MarketingManager -> Gateway: POST /api/v1/campaigns
@@ -91,8 +90,6 @@ group Kết thúc chiến dịch
     VoucherHoldRepo --> PromotionService: unusedVouchers
     PromotionService -> VoucherHoldRepo: markExpired(unusedVouchers)
     PromotionService -> CampaignRepo: updateStatus(campaignId, ENDED)
-    PromotionService -> EmailService: sendTemplatedEmail(CAMPAIGN_ENDED, campaignId)
-    EmailService --> PromotionService: queued
     PromotionService --> Gateway: 200 OK
     Gateway --> MarketingManager: 200 OK
   end

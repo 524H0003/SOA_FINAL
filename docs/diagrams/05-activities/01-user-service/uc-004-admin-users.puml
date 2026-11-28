@@ -1,5 +1,5 @@
-@startuml uc_005_admin_users
-title Activity - UC-005: Quản trị tài khoản người dùng
+@startuml uc_004_admin_users
+title Activity - UC-004: Quản trị tài khoản nhân sự
 
 |Quản trị HTTT|
 start

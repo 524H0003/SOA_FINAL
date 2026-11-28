@@ -1,13 +1,12 @@
-@startuml uc-002-login
+@startuml uc-001-login
 
-title UC-002: Đăng nhập hệ thống - Sequence Diagram
+title UC-001: Đăng nhập hệ thống - Sequence Diagram
 
 actor "Người dùng" as User
 participant "API Gateway" as Gateway
 participant "User Auth Service" as AuthService
 participant "User Repository" as UserRepo
 participant "Session Repository" as SessionRepo
-participant "Email Service" as EmailService
 
 User -> Gateway: POST /api/v1/auth/login
 Gateway -> AuthService: authenticate(cmd)
@@ -32,9 +31,6 @@ else User found
 
       AuthService -> UserRepo: findRolesByUserId(userId)
       UserRepo --> AuthService: roles
-
-      AuthService -> EmailService: sendTemplatedEmail(LOGIN_ALERT, userId)
-      EmailService --> AuthService: queued
 
       AuthService --> Gateway: 200 OK
       Gateway --> User: 200 OK
