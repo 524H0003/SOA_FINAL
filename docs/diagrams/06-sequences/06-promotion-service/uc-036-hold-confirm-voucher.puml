@@ -2,13 +2,13 @@
 
 title UC-036: Giữ và chốt lượt voucher - Sequence Diagram
 
-actor "Order Service" as OrderService
+actor "Order Service (SYS-03)" as OrderService
 participant "API Gateway" as Gateway
-participant "Promotion Service" as PromotionService
+participant "Promotion Service (SYS-06)" as PromotionService
 participant "Voucher Repository" as VoucherRepo
 participant "VoucherHold Repository" as HoldRepo
 participant "VoucherUsage Repository" as UsageRepo
-participant "Message Broker" as Broker
+participant "Message Broker (SYS-08)" as Broker
 participant "Outbox Repository" as OutboxRepo
 
 group Giữ voucher cho checkout

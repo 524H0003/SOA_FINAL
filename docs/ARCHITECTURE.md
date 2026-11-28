@@ -2,7 +2,7 @@
 
 ## 1. Mục đích và phạm vi
 
-Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng lẩu theo hướng service (`SOA_FINAL`). Đây là baseline thiết kế đã đồng bộ hoàn toàn với giao diện Frontend hiện tại (`UC-002`–`UC-042`).
+Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng lẩu theo hướng service (`SOA_FINAL`). Đây là baseline thiết kế đã đồng bộ hoàn toàn với giao diện Frontend hiện tại (`UC-001`–`UC-042`).
 
 Hệ thống gồm sáu service nghiệp vụ.
 
@@ -19,7 +19,7 @@ Hệ thống gồm sáu service nghiệp vụ.
 
 | Service | Vai trò | Dữ liệu sở hữu | UC liên quan |
 | --- | --- | --- | --- |
-| User Auth | Danh tính, phiên, xem hồ sơ cá nhân, quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm) và phân quyền RBAC Bitmask 8-bit. | Tài khoản nhân sự (`branch_id`), thông tin xác thực, phiên, ánh xạ vai trò `user_role` và lịch sử phân quyền. | UC-002–UC-006 |
+| User Auth | Danh tính, phiên, xem hồ sơ cá nhân, quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm) và phân quyền RBAC Bitmask 8-bit. | Tài khoản nhân sự (`branch_id`), thông tin xác thực, phiên, ánh xạ vai trò `user_role` và lịch sử phân quyền. | UC-001–UC-006 |
 | Restaurant | Chi nhánh, thực đơn, giá, trạng thái bán, bàn, phiên phục vụ và phản hồi khách hàng. | Chi nhánh, danh mục, món, bàn, phiên phục vụ, `CustomerFeedback`. | UC-007–UC-012, UC-042 |
 | Order | Chủ đơn và báo giá; chuẩn bị, chốt, sửa, hủy, theo dõi đơn và điều phối bếp KDS. | Đơn, dòng món (`OrderItem.status`), quote có phiên bản, tiến độ phục vụ KDS. | UC-013–UC-018 |
 | Inventory | Chủ nguyên liệu, kho mặc định chi nhánh, bảng giá NVL, kiểm soát Date & in tem Date, xuất hủy kho, BOM, tồn và giữ chỗ. | Nguyên liệu, lịch sử giá `IngredientPriceHistory`, kho mặc định (`is_default`), tồn (`primary_expiry_date`), ledger, quy chuẩn & tem Date (`ShelfLifeRule`, `ShelfLifeLabel`), `WasteDisposal`, BOM, hold. | UC-019–UC-028, UC-038–UC-040 |
@@ -62,7 +62,7 @@ Trình tự khóa đã chốt:
 
 1. Order chốt snapshot món, giá, phiên bản quote và bàn/chi nhánh (`UC-014`).
 2. Inventory giữ nguyên liệu theo BOM (`UC-027`); Promotion giữ lượt voucher nếu có (`UC-036`).
-3. Payment khóa attempt từ quote đã khóa, bảo vệ hold, chọn phương thức thu (trực tuyến `UC-030` hoặc tiền mặt `UC-031`) và resolve cấu hình cổng active theo `FR-044`/`BR-021`.
+3. Payment khóa attempt từ quote đã khóa, bảo vệ hold, chọn phương thức thu (trực tuyến `UC-030` hoặc tiền mặt `UC-031`) và resolve cấu hình cổng active theo `FR-045`/`BR-021`.
 4. Cổng thanh toán hoặc Nhân viên phục vụ gửi bằng chứng về (`PaymentEvidenceReceived`), `UC-032` xác minh kết quả cuối; khi thành công, Inventory chuyển reserved sang consumed, Promotion chốt lượt, Order chỉ chuyển `CONFIRMED` sau khi nhận xác nhận consume.
 5. Khi thất bại cuối cùng hoặc hủy hợp lệ (`UC-016`), hold chưa consume được release có định danh.
 6. Khi tiền chưa rõ, giữ `PAYMENT_PENDING`, tiếp tục bảo vệ hold và chuyển `RECONCILING` để đối soát. Không tự expire hay release hold dù quá TTL gốc.

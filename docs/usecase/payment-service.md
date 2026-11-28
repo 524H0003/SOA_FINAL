@@ -8,7 +8,7 @@
 
 Phạm vi: UC-029–UC-033 thuộc Payment Service. Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT và BR.
 
-UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. **sepay.vn là cổng demo/mặc định; hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.** **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02).**
+UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. **sepay.vn là cổng demo/mặc định; hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.** **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08).**
 
 ## UC-029: Thanh toán đơn hàng
 
@@ -19,7 +19,7 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-09 (Order Service), ACT-10 (Inventory Service), ACT-12 (Promotion Service) |
+| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
 | Brief Description | Cho phép khách hàng hoặc nhân viên phục vụ thanh toán đơn theo báo giá đã khóa, sau khi xác minh/bảo vệ hold nguyên liệu và lượt voucher; tạo payment attempt không trùng. |
 | Trigger | Khách hàng / Nhân viên phục vụ chọn thanh toán đơn. |
 | Preconditions | Có đơn thuộc phạm vi; chưa thanh toán thành công; lấy quote hiện hành từ Order. |
@@ -42,7 +42,7 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-13 (Cổng thanh toán), ACT-09 (Order Service) |
+| Secondary Actors | SYS-07 (Cổng thanh toán), SYS-03 (Order Service) |
 | Brief Description | Cho phép trả tiền qua cổng thanh toán trực tuyến (`sepay.vn` mặc định), lưu bằng chứng kết quả thô (`PaymentEvidenceReceived`) để xác nhận tại UC-032. |
 | Trigger | Chọn phương thức trực tuyến trong UC-029. |
 | Preconditions | Đáp ứng UC-029: quote khóa, hold bảo vệ, attempt có định danh. |
@@ -65,7 +65,7 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-09 (Order Service) |
+| Secondary Actors | SYS-03 (Order Service) |
 | Brief Description | Cho phép Nhân viên phục vụ có thẩm quyền xác nhận nhận đủ tiền mặt tại quầy theo báo giá khóa, ghi nhận bằng chứng và phát sự kiện tới UC-032. |
 | Trigger | Nhân viên phục vụ chọn thu tiền mặt trong UC-029. |
 | Preconditions | Quote khóa UC-029; attempt ở trạng thái `PENDING_CASH`; Nhân viên phục vụ có quyền; khách đã giao đủ tiền. |
@@ -87,8 +87,8 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | Use Case Name | Xác nhận kết quả thanh toán |
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
-| Primary Actor | ACT-13 (Cổng thanh toán) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-14 (Message Broker), ACT-09 (Order Service), ACT-10 (Inventory Service), ACT-12 (Promotion Service) |
+| Primary Actor | SYS-07 (Cổng thanh toán) hoặc ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-08 (Message Broker), SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
 | Brief Description | Xác minh bằng chứng thu tiền, chốt trạng thái `SUCCEEDED`/`FAILED` không trùng và phát sự kiện tin cậy cho Order/Inventory/Promotion; hỗ trợ đối soát thủ công/định kỳ khi kết quả trễ. |
 | Trigger | Nhận `PaymentEvidenceReceived`, callback cổng hoặc tác vụ đối soát. |
 | Preconditions | Có attempt ở trạng thái hợp lệ và bằng chứng xác minh. |
@@ -113,7 +113,7 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-09 (Order Service) |
+| Secondary Actors | SYS-03 (Order Service) |
 | Brief Description | Cho phép khách hàng / nhân viên phục vụ tra cứu lịch sử lần thử thanh toán trong phạm vi quyền và xuất biên nhận cho giao dịch `SUCCEEDED`. |
 | Trigger | Người dùng tra cứu tình trạng tiền hoặc đề nghị xem biên nhận. |
 | Preconditions | Có quyền đọc giao dịch thuộc phiên/chi nhánh phục vụ. |

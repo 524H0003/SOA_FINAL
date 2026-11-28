@@ -2,14 +2,14 @@
 
 title UC-015: Chỉnh sửa đơn chưa khóa - Sequence Diagram
 
-actor "Khách hàng / Nhân viên phục vụ" as User
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
 participant "API Gateway" as Gateway
-participant "Order Service" as OrderService
+participant "Order Service (SYS-03)" as OrderService
 participant "Order Repository" as OrderRepo
 participant "Quote Repository" as QuoteRepo
-participant "Restaurant Service" as RestaurantService
-participant "Inventory Service" as InventoryService
-participant "Promotion Service" as PromotionService
+participant "Restaurant Service (SYS-02)" as RestaurantService
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Promotion Service (SYS-06)" as PromotionService
 
 User -> Gateway: PATCH /api/v1/orders/{orderId}
 Gateway -> OrderService: updateOrder(orderId, cmd)

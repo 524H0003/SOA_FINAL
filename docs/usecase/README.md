@@ -9,7 +9,7 @@ Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trườn
 Phân loại dưới đây là ưu tiên triển khai/demo, đồng bộ hoàn toàn với giao diện Frontend hiện tại.
 
 - **Core MVP**: `UC-001`–`UC-006` (đăng nhập, đăng xuất, quản lý hồ sơ, quản trị tài khoản nhân sự + xóa mềm, phân quyền, **đăng ký khách hàng**), `UC-011`/`UC-012`, `UC-013`/`UC-014`, `UC-017`/`UC-018` (KDS), `UC-024`, `UC-027`–`UC-032`, `UC-035`/`UC-036`.
-- **Extended / Vận hành mở rộng**: `UC-007`–`UC-010`, `UC-015`/`UC-016`, `UC-019`–`UC-023`, `UC-025`/`UC-026`, `UC-033`, `UC-034`/`UC-037`, `UC-038`–`UC-042` (Bảng giá NVL, Kiểm soát Date & in tem Date, Xuất hủy kho, Báo cáo Doanh thu & Ma trận Cost theo ngày, Phản hồi khách hàng), `FR-044`/`BR-021`.
+- **Extended / Vận hành mở rộng**: `UC-007`–`UC-010`, `UC-015`/`UC-016`, `UC-019`–`UC-023`, `UC-025`/`UC-026`, `UC-033`, `UC-034`/`UC-037`, `UC-038`–`UC-042` (Bảng giá NVL, Kiểm soát Date & in tem Date, Xuất hủy kho, Báo cáo Doanh thu & Ma trận Cost theo ngày, Phản hồi khách hàng), `FR-045`/`BR-021`.
 
 ## Các service
 

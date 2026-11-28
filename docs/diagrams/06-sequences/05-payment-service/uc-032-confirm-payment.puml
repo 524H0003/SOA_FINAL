@@ -2,15 +2,15 @@
 
 title UC-032: Xác nhận kết quả thanh toán - Sequence Diagram
 
-actor "Payment Gateway / Thu ngân" as Source
+actor "Cổng thanh toán (SYS-07) / Thu ngân (ACT-02)" as Source
 participant "API Gateway" as Gateway
-participant "Payment Service" as PaymentService
+participant "Payment Service (SYS-05)" as PaymentService
 participant "PaymentAttempt Repository" as AttemptRepo
 participant "PaymentResult Repository" as ResultRepo
-participant "Message Broker" as Broker
-participant "Order Service" as OrderService
-participant "Inventory Service" as InventoryService
-participant "Promotion Service" as PromotionService
+participant "Message Broker (SYS-08)" as Broker
+participant "Order Service (SYS-03)" as OrderService
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Promotion Service (SYS-06)" as PromotionService
 
 Source -> Gateway: POST /api/v1/payments/results
 Gateway -> PaymentService: confirmPayment(cmd)

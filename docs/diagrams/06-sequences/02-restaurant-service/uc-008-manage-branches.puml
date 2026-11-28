@@ -2,12 +2,12 @@
 
 title UC-008: Quản lý chi nhánh - Sequence Diagram
 
-actor "Quản trị HTTT" as Admin
+actor "Quản trị HTTT (ACT-05)" as Admin
 participant "API Gateway" as Gateway
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
 participant "Branch Repository" as BranchRepo
-participant "Order Service" as OrderService
+participant "Order Service (SYS-03)" as OrderService
 
 group Tạo chi nhánh
   Admin -> Gateway: POST /api/v1/admin/branches

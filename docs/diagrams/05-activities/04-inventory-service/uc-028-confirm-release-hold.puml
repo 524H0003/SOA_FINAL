@@ -1,7 +1,7 @@
 @startuml uc_028_confirm_release_hold
 title Activity - UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
-|Order Service|
+|Order Service (SYS-03)|
 start
 fork
   :Trước thanh toán: Gọi API xác nhận hold (orderId, reservationId);
@@ -9,7 +9,7 @@ fork again
   :Hủy checkout / sửa đơn: Gọi API release hold (orderId, reservationId, reason);
 end fork
 
-|Inventory Service|
+|Inventory Service (SYS-04)|
 :Xác thực orderId, reservationId;
 if (Yêu cầu xác nhận?) then (Có)
   :Kiểm tra hold tồn tại, status=HELD, chưa hết hạn;
@@ -40,7 +40,7 @@ else (Yêu cầu release)
   endif
 endif
 
-|Order Service|
+|Order Service (SYS-03)|
 :Nhận kết quả;
 if (Xác nhận thành công?) then (Có)
   :Tiếp tục tạo thanh toán (UC-029);

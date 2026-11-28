@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi
 
-Tài liệu định nghĩa hợp đồng REST, hợp đồng sự kiện và chính sách bảo mật ở mức thiết kế, đồng bộ hoàn toàn với 41 Use Case (`UC-002`–`UC-042`) và Frontend hiện tại.
+Tài liệu định nghĩa hợp đồng REST, hợp đồng sự kiện và chính sách bảo mật ở mức thiết kế, đồng bộ hoàn toàn với 42 Use Case (`UC-001`–`UC-042`) và Frontend hiện tại.
 
 ## 2. REST API catalog
 
@@ -16,14 +16,15 @@ Quy ước chung:
 
 | Service | Endpoint | UC | Mục đích |
 | --- | --- | --- | --- |
-| User Auth | `POST /api/v1/auth/login` | UC-002 | Đăng nhập nhân sự và cấp phiên cookie. |
-| User Auth | `POST /api/v1/auth/logout` | UC-003 | Thu hồi phiên hiện tại. |
-| User Auth | `GET /api/v1/users/me` | UC-004 | Xem hồ sơ tài khoản đang đăng nhập (chỉ đọc). |
-| User Auth | `GET /api/v1/admin/permissions/catalog` | UC-006 | Danh mục quyền cho gán vai trò. |
-| User Auth | `POST /api/v1/admin/users` | UC-005 | Quản trị tạo tài khoản nhân sự (gửi email onboarding). |
-| User Auth | `PATCH /api/v1/admin/users/{userId}` | UC-005 | Quản trị sửa tài khoản nhân sự. |
-| User Auth | `DELETE /api/v1/admin/users/{userId}` | UC-005 | Quản trị xóa mềm tài khoản nhân sự. |
-| User Auth | `POST /api/v1/admin/users/{userId}/role` | UC-006 | Gán hoặc thu hồi vai trò theo RBAC Bitmask 8-bit. |
+| User Auth | `POST /api/v1/auth/login` | UC-001 | Đăng nhập nhân sự và cấp phiên cookie. |
+| User Auth | `POST /api/v1/auth/logout` | UC-002 | Thu hồi phiên hiện tại. |
+| User Auth | `GET /api/v1/users/me` | UC-003 | Xem hồ sơ tài khoản đang đăng nhập (chỉ đọc). |
+| User Auth | `PUT /api/v1/users/me` | UC-003 | Cập nhật hồ sơ cá nhân (khách hàng: họ tên, SĐT, ngày sinh). |
+| User Auth | `GET /api/v1/admin/permissions/catalog` | UC-005 | Danh mục quyền cho gán vai trò. |
+| User Auth | `POST /api/v1/admin/users` | UC-004 | Quản trị tạo tài khoản nhân sự. |
+| User Auth | `PATCH /api/v1/admin/users/{userId}` | UC-004 | Quản trị sửa tài khoản nhân sự. |
+| User Auth | `DELETE /api/v1/admin/users/{userId}` | UC-004 | Quản trị xóa mềm tài khoản nhân sự. |
+| User Auth | `POST /api/v1/admin/users/{userId}/role` | UC-005 | Gán hoặc thu hồi vai trò theo RBAC Bitmask 8-bit. |
 | Restaurant | `GET /api/v1/restaurants` | UC-007 | Xem danh sách nhà hàng. |
 | Restaurant | `GET /api/v1/restaurants/{restaurantId}` | UC-007 | Xem chi tiết nhà hàng. |
 | Restaurant | `GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}` | UC-007 | Xem thực đơn theo chi nhánh. |
@@ -82,7 +83,7 @@ Quy ước chung:
 | Inventory | `PUT /api/v1/shelf-life/rules` | UC-039 | HTTT cấu hình quy chuẩn Date (`ShelfLifeRule`). |
 | Inventory | `POST /api/v1/shelf-life/rules` | UC-039 | HTTT tạo quy chuẩn Date (`ShelfLifeRule`). |
 | Inventory | `POST /api/v1/shelf-life/labels` | UC-039 | Bếp KDS in tem Date NVL/BTP (`ShelfLifeLabel`). |
-| Inventory | `GET /api/v1/shelf-life/items?mode=NVL|BTP` | UC-039 | Tra cứu mặt hàng cần in tem. |
+| Inventory | `GET /api/v1/shelf-life/items?mode=NVL&#124;BTP` | UC-039 | Tra cứu mặt hàng cần in tem. |
 | Inventory | `POST /api/v1/waste-disposals` | UC-040 | Quản lý lập phiếu xuất hủy / hao hụt kho. |
 | Payment | `POST /api/v1/payments/attempts` | UC-029 | Tạo lần thử thu; body gồm `payment_method` và `provider` tùy chọn. |
 | Payment | `POST /api/v1/payments/online` | UC-030 | Thanh toán trực tuyến; trả `provider` và `gateway_config_id`. |
@@ -178,6 +179,12 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` (RBAC Bi
 | `MARKETING` | Nhân viên marketing (`ACT-04`) | Chiến dịch, voucher, báo cáo sử dụng ưu đãi (`UC-034`, `UC-037`). |
 | `KITCHEN_KDS` | Bếp (KDS) (`ACT-06`) | Xử lý đơn trên KDS (`UC-018`), lấy nguyên liệu (`UC-023`), tra cứu & in tem Date (`UC-039`). |
 | `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | Quản trị tài khoản nhân sự & phân quyền (`UC-005`, `UC-006`), quản lý chi nhánh (`UC-008`), thực đơn (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn Date (`UC-039`), xem tồn kho/ưu đãi/báo cáo/phản hồi. |
+| `SERVICE_ORDER` | SYS-03 (Order Service) | Yêu cầu giữ chỗ, cung cấp bản chụp, đồng bộ trạng thái đơn & KDS (`UC-027`, `UC-028`, `UC-036`). |
+| `SERVICE_INVENTORY` | SYS-04 (Inventory Service) | Giữ, giải phóng hoặc tiêu thụ nguyên liệu, lưu giá NVL, in tem Date và xuất hủy kho. |
+| `SERVICE_PAYMENT` | SYS-05 (Payment Service) | Khởi tạo thu, xác minh kết quả, phát sự kiện (`UC-028`, `UC-032`, `UC-036`). |
+| `SERVICE_PROMOTION` | SYS-06 (Promotion Service) | Tính giảm giá, giữ và chốt lượt ưu đãi, tổng hợp báo cáo. |
+| `SERVICE_GATEWAY` | SYS-07 (Cổng thanh toán) | Trả kết quả xác minh theo cấu hình riêng. Hỗ trợ đối soát (`UC-032`). |
+| `SERVICE_BROKER` | SYS-08 (Message Broker) | Chuyển và phát lại sự kiện. Không bảo đảm exactly-once nếu thiếu dedup. |
 
 ### 4.1. UC/Endpoint → Permission
 
@@ -191,9 +198,9 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` (RBAC Bi
 | UC-013–UC-017 | Phiên bàn QR hoặc `ORDER_CREATE` | Khách gọi món theo phiên bàn; Nhân viên phục vụ hỗ trợ theo chi nhánh. |
 | UC-018 | `ORDER_PROCESS` (`ACT-06`) | Bếp KDS tại chi nhánh tương ứng. |
 | UC-019–UC-026 | `INVENTORY_MAN` | Kho mặc định chi nhánh được phép. |
-| UC-027, UC-028 | Service-to-service | Order Service / Payment Service gọi giữ và chốt hold. |
+| UC-027, UC-028 | Service-to-service | SYS-03 (Order Service) / SYS-05 (Payment Service) gọi giữ và chốt hold. |
 | UC-029, UC-030, UC-033 | Phiên bàn / Ownership | Khách hàng hoặc Nhân viên phục vụ theo phạm vi đơn. |
-| UC-031, UC-032 | `PAYMENT_MAN` | Nhân viên phục vụ hoặc webhook cổng thanh toán hợp lệ. |
+| UC-031, UC-032 | `PAYMENT_MAN` | Nhân viên phục vụ hoặc webhook cổng thanh toán hợp lệ (SYS-07). |
 | UC-034, UC-037 | `PROMO_MANAGE` | Marketing, Quản lý hoặc Quản trị HTTT. |
 | UC-035, UC-036 | Phiên checkout hợp lệ | Áp mã và giữ lượt voucher theo quote. |
 | UC-038 | `INVENTORY_PRICE_WRITE` (`ACT-05`) / đọc (`ACT-03`) | Quản trị HTTT sửa giá NVL; Quản lý xem bảng giá. |

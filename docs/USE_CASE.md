@@ -97,7 +97,7 @@ Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm 
 - `UC-033`: Tra cứu giao dịch và biên nhận
 - `UC-034`/`UC-037`: Quản lý chiến dịch, báo cáo sử dụng ưu đãi
 - `UC-038`–`UC-042`: Quản lý bảng giá NVL, kiểm soát Date & in tem Date, xuất hủy kho, báo cáo Doanh thu & Ma trận Cost theo ngày, gửi & xem phản hồi khách hàng
-- `FR-044`/`BR-021`: Cấu hình và định tuyến nhiều cổng thanh toán; sepay.vn vẫn là cổng demo mặc định.
+- `FR-045`/`BR-021`: Cấu hình và định tuyến nhiều cổng thanh toán; sepay.vn vẫn là cổng demo mặc định.
 
 Hệ thống sử dụng dải ID **`UC-001`–`UC-042`** (42 Use Case). Khách hàng có thể tự đăng ký tài khoản (`UC-006`), tự sửa hồ sơ (`UC-003`), và gọi món qua QR/phiên bàn.
 
@@ -131,12 +131,12 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 
 | Chủ đề | Quyết định chốt | Nguồn chốt |
 | --- | --- | --- |
-| Định danh | Sử dụng 42 Use Case (`UC-001`–`UC-042`), `ACT-01`–`ACT-15`, `FR-002`–`FR-049`; **hỗ trợ tự đăng ký tài khoản khách hàng**. | Tài liệu này, TEST_PLAN.md |
+| Định danh | Sử dụng 42 Use Case (`UC-001`–`UC-042`), `ACT-01`–`ACT-06` (tác nhân người), `SYS-01`–`SYS-08` (tác nhân hệ thống), `FR-002`–`FR-050`; **hỗ trợ tự đăng ký tài khoản khách hàng**. | Tài liệu này, TEST_PLAN.md |
 | Quyền khách hàng | Khách hàng **có thể tự đăng ký tài khoản (UC-006)**, tự sửa hồ sơ (UC-003), gọi món qua QR / phiên bàn; gửi đánh giá trực tiếp sau khi dùng bữa (`UC-042`). | BR-002, INTEGRATION_SECURITY.md |
 | Hồ sơ cá nhân | `UC-003` cho phép **khách hàng xem và sửa hồ sơ** (họ tên, SĐT, ngày sinh) qua Avatar (`GET/PUT /api/v1/users/me`); nhân sự chỉ xem, không sửa. | FR-004, UC-003 |
 | Actor vận hành | `UC-008`/`UC-009`/`UC-038`/`UC-039` do `ACT-05` (Quản trị HTTT) chủ trì; `ACT-03` (Quản lý) bật/tắt trạng thái bán, vận hành kho, xuất hủy (`UC-040`), xem báo cáo (`UC-041`) và phản hồi (`UC-042`); `ACT-06` là Bếp (KDS). | Bảng UC phần 4 |
 | REST và sự kiện | Endpoint dùng `/api/v1/...`; tên sự kiện bỏ hậu tố Event. | INTEGRATION_SECURITY.md |
-| Thanh toán | sepay.vn là cổng demo/mặc định; nhiều cổng là khả năng mở rộng qua `FR-044`/`BR-021`. | FR-031, FR-044, BR-021 |
+| Thanh toán | sepay.vn là cổng demo/mặc định; nhiều cổng là khả năng mở rộng qua `FR-045`/`BR-021`. | FR-031, FR-045, BR-021 |
 
 | Mã tác nhân | Tên tác nhân | Mô tả | Loại | Trách nhiệm |
 | --- | --- | --- | --- | --- |
@@ -146,14 +146,14 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | ACT-04 | Nhân viên marketing | Người vận hành chương trình khuyến mãi. | Tác nhân chính | Thiết lập chiến dịch, mã giảm giá và theo dõi báo cáo sử dụng ưu đãi. |
 | ACT-05 | Quản trị HTTT | Quản trị hệ thống thông tin và cấu hình tổng thể. | Tác nhân chính | Quản trị tài khoản nhân sự, phân quyền RBAC, quản lý chi nhánh, thực đơn, bảng giá NVL, cấu hình quy chuẩn Date, xem báo cáo & phản hồi. |
 | ACT-06 | Bếp (KDS) | Bộ phận bếp vận hành màn hình KDS. | Tác nhân chính | Nhận đơn đã xác nhận, tick xong từng món hoặc xong toàn đơn (`SERVED` → `COMPLETED`), in tem Date NVL/BTP, xác nhận lấy nguyên liệu. |
-| ACT-07 | User Service | Bên cung cấp danh tính cho service nghiệp vụ. | Hệ thống hỗ trợ | Xác thực phiên, cung cấp quyền đáng tin cậy. |
-| ACT-08 | Restaurant Service | Bên cung cấp chi nhánh/bàn/món/giá/phản hồi. | Hệ thống hỗ trợ | Xác thực dữ liệu phục vụ checkout và lưu phản hồi khách hàng. |
-| ACT-09 | Order Service | Chủ đơn và báo giá. | Hệ thống hỗ trợ | Yêu cầu giữ chỗ, cung cấp bản chụp, đồng bộ trạng thái đơn & KDS. |
-| ACT-10 | Inventory Service | Chủ tồn, bảng giá NVL, Date và reservation. | Hệ thống hỗ trợ | Giữ, giải phóng hoặc tiêu thụ nguyên liệu, lưu giá NVL, in tem Date và xuất hủy kho. |
-| ACT-11 | Payment Service | Chủ giao dịch tiền. | Hệ thống hỗ trợ | Khởi tạo thu, xác minh kết quả, phát sự kiện. |
-| ACT-12 | Promotion Service | Chủ điều kiện và lượt ưu đãi. | Hệ thống hỗ trợ | Tính giảm giá, giữ và chốt lượt ưu đãi, tổng hợp báo cáo. |
-| ACT-13 | Cổng/hệ thống thanh toán ngoài | Nhóm cổng thanh toán bên thứ ba; sepay.vn là cổng demo mặc định. | Hệ thống hỗ trợ | Trả kết quả xác minh theo cấu hình riêng. Hỗ trợ đối soát. |
-| ACT-14 | Message Broker | Hạ tầng chuyển sự kiện (RabbitMQ). | Hệ thống hỗ trợ | Chuyển và phát lại sự kiện. Không bảo đảm exactly-once nếu thiếu dedup. |
+| SYS-01 | User Service | Bên cung cấp danh tính cho service nghiệp vụ. | Hệ thống hỗ trợ | Xác thực phiên, cung cấp quyền đáng tin cậy. |
+| SYS-02 | Restaurant Service | Bên cung cấp chi nhánh/bàn/món/giá/phản hồi. | Hệ thống hỗ trợ | Xác thực dữ liệu phục vụ checkout và lưu phản hồi khách hàng. |
+| SYS-03 | Order Service | Chủ đơn và báo giá. | Hệ thống hỗ trợ | Yêu cầu giữ chỗ, cung cấp bản chụp, đồng bộ trạng thái đơn & KDS. |
+| SYS-04 | Inventory Service | Chủ tồn, bảng giá NVL, Date và reservation. | Hệ thống hỗ trợ | Giữ, giải phóng hoặc tiêu thụ nguyên liệu, lưu giá NVL, in tem Date và xuất hủy kho. |
+| SYS-05 | Payment Service | Chủ giao dịch tiền. | Hệ thống hỗ trợ | Khởi tạo thu, xác minh kết quả, phát sự kiện. |
+| SYS-06 | Promotion Service | Chủ điều kiện và lượt ưu đãi. | Hệ thống hỗ trợ | Tính giảm giá, giữ và chốt lượt ưu đãi, tổng hợp báo cáo. |
+| SYS-07 | Cổng/hệ thống thanh toán ngoài | Nhóm cổng thanh toán bên thứ ba; sepay.vn là cổng demo mặc định. | Hệ thống hỗ trợ | Trả kết quả xác minh theo cấu hình riêng. Hỗ trợ đối soát. |
+| SYS-08 | Message Broker | Hạ tầng chuyển sự kiện (RabbitMQ). | Hệ thống hỗ trợ | Chuyển và phát lại sự kiện. Không bảo đảm exactly-once nếu thiếu dedup. |
 
 ## 4. Tổng quan Use Case
 
@@ -185,16 +185,16 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | UC-024 | Kiểm kê tồn kho | Inventory | ACT-03 | Ghi số đếm, sai lệch và chốt sổ cuối ngày. | Trung bình |
 | UC-025 | Điều chỉnh sai lệch tồn | Inventory | ACT-03 | Điều chỉnh được duyệt. Bảo vệ hold và lịch sử. | Cao |
 | UC-026 | Tra cứu tồn kho | Inventory | ACT-03, ACT-05 | Xem tồn vật lý, tồn giữ và tồn khả dụng theo kho chi nhánh. | Cao |
-| UC-027 | Giữ nguyên liệu cho checkout | Inventory | ACT-09 | Giữ nguyên tử theo BOM và có thời hạn. | Cao |
-| UC-028 | Chốt hoặc giải phóng giữ nguyên liệu | Inventory | ACT-09 hoặc ACT-11 | Bảo vệ trạng thái chờ. Tiêu thụ hoặc giải phóng đúng điều kiện. | Cao |
+| UC-027 | Giữ nguyên liệu cho checkout | Inventory | SYS-03 | Giữ nguyên tử theo BOM và có thời hạn. | Cao |
+| UC-028 | Chốt hoặc giải phóng giữ nguyên liệu | Inventory | SYS-03 hoặc SYS-05 | Bảo vệ trạng thái chờ. Tiêu thụ hoặc giải phóng đúng điều kiện. | Cao |
 | UC-029 | Thanh toán đơn hàng | Payment | ACT-01 hoặc ACT-02 | Khóa báo giá, bảo vệ hold và tạo lần thử thu. | Cao |
 | UC-030 | Thanh toán trực tuyến | Payment | ACT-01 hoặc ACT-02 | Thu qua cổng và theo dõi kết quả đáng tin cậy. | Cao |
 | UC-031 | Ghi nhận thanh toán tiền mặt | Payment | ACT-02 | Nhân viên phục vụ xác nhận tiền mặt thực nhận. | Cao |
-| UC-032 | Xác nhận kết quả thanh toán | Payment | ACT-13 hoặc ACT-02 | Xác minh, lưu kết quả và phát sự kiện. | Cao |
+| UC-032 | Xác nhận kết quả thanh toán | Payment | SYS-07 hoặc ACT-02 | Xác minh, lưu kết quả và phát sự kiện. | Cao |
 | UC-033 | Tra cứu giao dịch và biên nhận | Payment | ACT-01 hoặc ACT-02 | Xem các lần thử thu và biên nhận đủ điều kiện. | Trung bình |
 | UC-034 | Quản lý chiến dịch và voucher | Promotion | ACT-04, ACT-03, ACT-05 | Cấu hình ưu đãi. Bảo toàn cam kết và lịch sử. | Trung bình |
 | UC-035 | Áp dụng mã khuyến mãi | Promotion | ACT-01 hoặc ACT-02 | Kiểm tra điều kiện và xác nhận báo giá giảm giá. | Cao |
-| UC-036 | Giữ và chốt lượt voucher | Promotion | ACT-09 hoặc ACT-11 | Giữ, bảo vệ, tiêu thụ hoặc giải phóng lượt không trùng. | Cao |
+| UC-036 | Giữ và chốt lượt voucher | Promotion | SYS-03 hoặc SYS-05 | Giữ, bảo vệ, tiêu thụ hoặc giải phóng lượt không trùng. | Cao |
 | UC-037 | Xem báo cáo sử dụng ưu đãi | Promotion | ACT-04, ACT-03, ACT-05 | Phân biệt lượt giữ, lượt dùng và lượt giải phóng theo kỳ. | Thấp |
 | UC-038 | Quản lý Bảng giá NVL | Inventory | ACT-05, ACT-03 | Quản trị HTTT điều chỉnh đơn giá NVL và lưu lịch sử giá; Quản lý xem kiểm soát. | Trung bình |
 | UC-039 | Kiểm soát Date & In tem Date | Inventory | ACT-05, ACT-06 | HTTT cấu hình quy chuẩn Date NVL/BTP; Bếp (KDS) tra cứu và in tem Date. | Trung bình |
@@ -322,7 +322,7 @@ Có **49 FR** thiết kế hoạt động liên tục từ `FR-002` đến `FR-0
 | Kiểm tra | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
 | Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/quote/KDS, Payment quản lý tiền. | Phần 2 |
-| Định danh | 14 ACT, **42 UC (`UC-001`–`UC-042`)**, 49 FR hoạt động (`FR-002`–`FR-050`) và 21 BR. | Phần 3–4, 7–8 |
+| Định danh | 6 ACT (`ACT-01`–`ACT-06`), 8 SYS (`SYS-01`–`SYS-08`), **42 UC (`UC-001`–`UC-042`)**, 49 FR hoạt động (`FR-002`–`FR-050`) và 21 BR. | Phần 3–4, 7–8 |
 | Choreography | Tuân thủ State Machine và hợp đồng sự kiện qua Message Broker. | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
 | An toàn | Xóa mềm, bảo vệ hold, chặn tự xóa / xóa HTTT cuối cùng, cookie HttpOnly/Secure/SameSite và RBAC Bitmask 8-bit. | BR-003, BR-004, BR-008, BR-017 |
 | Hiệu năng | SLA phản hồi p95 < 500ms, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |

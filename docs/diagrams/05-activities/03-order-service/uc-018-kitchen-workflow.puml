@@ -1,26 +1,26 @@
 @startuml uc_018_kitchen_workflow
 title Activity - UC-018: Xử lý bếp (KDS)
 
-|Bếp / KDS|
+|Bếp / KDS (ACT-06)|
 start
 :Mở màn hình KDS (/kitchen) theo chi nhánh;
 
-|Order Service|
+|Order Service (SYS-03)|
 :Tải danh sách phiếu bếp (Đang cần làm / Chờ mang ra bàn);
 :Lọc món theo trạm bếp (Tất cả / Bếp Nóng / Bếp Lạnh / Quầy Bar);
 
-|Bếp / KDS|
+|Bếp / KDS (ACT-06)|
 if (Thao tác trên phiếu bếp?) then (Tích xong 1 món)
   :Bấm ô dấu tích xanh lá bên phải dòng món;
-  |Order Service|
+  |Order Service (SYS-03)|
   :Đánh dấu món đã sẵn sàng (isReady = true);
 elseif (Xong tất cả món)
   :Bấm nút "Xong tất cả món" trên phiếu;
-  |Order Service|
+  |Order Service (SYS-03)|
   :Chuyển đơn sang trạng thái SERVED (Chờ mang ra bàn);
 else (Đã mang lên bàn)
   :Chuyển sang tab "Chờ mang ra bàn" và bấm "Đã mang lên bàn";
-  |Order Service|
+  |Order Service (SYS-03)|
   :Hoàn tất phục vụ đơn (COMPLETED);
 endif
 stop

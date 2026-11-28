@@ -1,19 +1,19 @@
 @startuml uc_024_stocktake
 title Activity - UC-024: Kiểm kê tồn kho
 
-|Quản lý|
+|Quản lý (ACT-03)|
 start
 :Tạo phiên kiểm kê (kho, khu vực, người kiểm, loại: đầy đủ/chu kỳ);
 
-|Inventory Service|
+|Inventory Service (SYS-04)|
 :Xác thực phiên và quyền;
 :Khóa khu vực kiểm kê (không cho nhập/xuất trong lúc kiểm);
 :Trả danh sách nguyên liệu kỳ vọng theo hệ thống;
 
-|Quản lý|
+|Quản lý (ACT-03)|
 :Đếm thực tế, nhập số lượng thực đếm theo lô/vị trí;
 
-|Inventory Service|
+|Inventory Service (SYS-04)|
 :Nhận số lượng thực đếm;
 :Trong giao dịch database riêng;
   :So sánh kỳ vọng vs thực tế, tính chênh lệch;
@@ -22,7 +22,7 @@ start
   :Kiểm tra ngưỡng tồn, ghi outbox LowStockDetected nếu cần;
   :Trả kết quả kiểm kê và chênh lệch;
 
-|Quản lý|
+|Quản lý (ACT-03)|
 :Xem biên bản;
 if (Có chênh lệch?) then (Có)
   :Phân loại nguyên liệu theo BOM;

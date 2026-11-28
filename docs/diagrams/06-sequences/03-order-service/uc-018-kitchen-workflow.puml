@@ -2,9 +2,9 @@
 
 title UC-018: Xử lý bếp (KDS) - Sequence Diagram
 
-actor "Bếp / KDS" as KitchenStaff
+actor "Bếp / KDS (ACT-06)" as KitchenStaff
 participant "API Gateway" as Gateway
-participant "Order Service" as OrderService
+participant "Order Service (SYS-03)" as OrderService
 participant "Order Repository" as OrderRepo
 
 group Xem phiếu bếp theo trạm

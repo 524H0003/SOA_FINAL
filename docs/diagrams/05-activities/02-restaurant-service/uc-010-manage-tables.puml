@@ -1,11 +1,11 @@
 @startuml uc_010_manage_tables
 title Activity - UC-010: Quản lý bàn
 
-|Quản lý / Thu ngân|
+|Quản lý (ACT-03) / Thu ngân (ACT-02)|
 start
 :Gửi yêu cầu quản lý bàn kèm phiên;
 
-|Restaurant Service|
+|Restaurant Service (SYS-02)|
 :Xác thực phiên và quyền;
 if (Có quyền?) then (Có)
   :Xử lý theo hành động;
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý / Thu ngân|
+  |Quản lý (ACT-03) / Thu ngân (ACT-02)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý / Thu ngân|
+|Quản lý (ACT-03) / Thu ngân (ACT-02)|
 :Nhận kết quả;
 stop
 @enduml

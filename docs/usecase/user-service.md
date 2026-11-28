@@ -10,7 +10,7 @@ Phạm vi: UC-001–UC-006. Hệ thống hỗ trợ **hai loại tài khoản**:
 - **Khách hàng (Customer)**: Tự đăng ký qua UC-006, tự sửa hồ sơ qua UC-003.
 - **Nhân sự nhà hàng (Staff)**: Toàn bộ tài khoản do Quản trị HTTT cấp qua UC-004 (không tự đăng ký).
 
-Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Quản lý (ACT-03), Nhân viên marketing (ACT-04), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06).**
+Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Quản lý (ACT-03), Nhân viên marketing (ACT-04), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08).**
 
 ## UC-001: Đăng nhập hệ thống
 
@@ -21,7 +21,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v2.1 — Cập nhật hỗ trợ khách hàng tự đăng ký |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị HTTT, Bếp (KDS)) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Người dùng (khách hàng hoặc nhân sự) xác thực bằng email/SĐT và mật khẩu để bắt đầu phiên có thời hạn, nhận hồ sơ, chi nhánh (nếu là nhân sự) và quyền Bitmask RBAC. |
 | Trigger | Người dùng yêu cầu đăng nhập vào cổng điều hành hoặc cổng khách hàng. |
 | Preconditions | Tài khoản đã tồn tại (khách hàng: tự đăng ký qua UC-006; nhân sự: do Quản trị HTTT cấp qua UC-004) và đang ở trạng thái ACTIVE. |
@@ -44,7 +44,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v2.1 — Cập nhật hỗ trợ khách hàng |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị HTTT, Bếp (KDS)) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Người dùng kết thúc phiên làm việc hiện tại; hệ thống thu hồi xác thực phiên và xóa cookie phiên trên trình duyệt. |
 | Trigger | Người dùng chọn đăng xuất từ menu Avatar. |
 | Preconditions | Có phiên hoặc dấu vết phiên cần kết thúc. |
@@ -67,7 +67,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v2.1 — Cập nhật hỗ trợ khách hàng tự sửa hồ sơ |
 | Priority | Trung bình |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị HTTT, Bếp (KDS)) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Người dùng đang đăng nhập xem và cập nhật thông tin tài khoản của chính mình. Khách hàng được sửa hồ sơ (họ tên, SĐT, ngày sinh); nhân sự chỉ được xem (không tự sửa). |
 | Trigger | Người dùng mở menu Avatar trên thanh điều hướng. |
 | Preconditions | Có phiên hợp lệ và tài khoản còn tồn tại. |
@@ -90,7 +90,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v2.1 — Phân biệt khách hàng vs nhân sự |
 | Priority | Cao |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Quản trị HTTT tạo tài khoản **nhân sự nhà hàng** mới, cập nhật thông tin, khóa/mở khóa hoặc xóa mềm tài khoản nhân sự; bảo vệ chống tự xóa hoặc xóa Quản trị HTTT cuối cùng. **Không quản trị tài khoản khách hàng** (khách hàng tự đăng ký qua UC-006). |
 | Trigger | Quản trị HTTT thao tác trên màn hình Quản lý nhân sự. |
 | Preconditions | Quản trị HTTT đã xác thực, có quyền quản trị tài khoản (Bitmask 8-bit). |
@@ -113,7 +113,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Quản trị HTTT gán/thu hồi vai trò công việc (theo RBAC Bitmask 8-bit) cho tài khoản nhân sự trong phạm vi cho phép; thay đổi truy vết và có hiệu lực lên phiên. |
 | Trigger | Cần gán hoặc thu hồi vai trò công việc cho nhân sự. |
 | Preconditions | Quản trị HTTT được phép phân quyền; tài khoản đích và vai trò tồn tại. |
@@ -136,7 +136,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v1.0 — Mới |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Khách hàng tự đăng ký tài khoản qua cổng công khai; hệ thống tạo tài khoản với vai trò CUSTOMER (bitmask mặc định) và chuyển hướng đến đăng nhập. |
 | Trigger | Khách hàng truy cập trang đăng ký và điền thông tin. |
 | Preconditions | Email/SĐT chưa được đăng ký trong hệ thống. |

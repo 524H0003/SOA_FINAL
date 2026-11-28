@@ -2,9 +2,9 @@
 
 title UC-006: Đăng ký tài khoản khách hàng - Sequence Diagram
 
-actor "Khách hàng" as Customer
+actor "Khách hàng (ACT-01)" as Customer
 participant "API Gateway" as Gateway
-participant "User Auth Service" as AuthService
+participant "User Service (SYS-01)" as AuthService
 participant "User Repository" as UserRepo
 participant "User Role Lookup" as RoleLookup
 

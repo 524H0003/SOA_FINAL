@@ -2,9 +2,9 @@
 
 title UC-027: Giữ nguyên liệu cho checkout - Sequence Diagram
 
-actor "Order Service" as OrderService
+actor "Order Service (SYS-03)" as OrderService
 participant "API Gateway" as Gateway
-participant "Inventory Service" as InventoryService
+participant "Inventory Service (SYS-04)" as InventoryService
 participant "Recipe Repository" as RecipeRepo
 participant "Stock Repository" as StockRepo
 participant "Hold Repository" as HoldRepo

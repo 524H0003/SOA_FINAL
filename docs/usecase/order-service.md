@@ -8,7 +8,7 @@
 
 Phạm vi: UC-013–UC-018 (đơn, báo giá, tiến độ KDS). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). ACT/BR theo tài liệu tổng quan.
 
-Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inventory sở hữu tồn/hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện/lượt ưu đãi. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện; HTTP qua Client kế thừa BaseClient. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Bếp/KDS (ACT-06).**
+Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inventory sở hữu tồn/hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện/lượt ưu đãi. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện; HTTP qua Client kế thừa BaseClient. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Bếp/KDS (ACT-06). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08).**
 
 ## UC-013: Chuẩn bị đơn
 
@@ -19,7 +19,7 @@ Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inven
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-08 (Restaurant Service) |
+| Secondary Actors | SYS-02 (Restaurant Service) |
 | Brief Description | Người dùng thêm, thay số lượng, bỏ món trong đơn thuộc quyền; Order lưu dòng món, tổng tạm tính từ giá hợp lệ, tách biệt báo giá checkout. |
 | Trigger | Người dùng chọn món để đặt. |
 | Preconditions | Có món; người dùng được phép sửa đơn/phiên bàn. |
@@ -42,7 +42,7 @@ Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inven
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-08 (Restaurant Service), ACT-10 (Inventory Service), ACT-12 (Promotion Service) |
+| Secondary Actors | SYS-02 (Restaurant Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
 | Brief Description | Order xác thực món, giá, phiên bàn với Restaurant, giữ nguyên liệu qua Inventory, áp dụng voucher qua Promotion, lập quote phiên bản để xác nhận trước thanh toán. |
 | Trigger | Người dùng chọn checkout. |
 | Preconditions | Đơn có ≥1 dòng hợp lệ, thuộc quyền thao tác; định mức có sẵn cho món cần nguyên liệu. |
@@ -65,7 +65,7 @@ Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inven
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-08 (Restaurant Service), ACT-10 (Inventory Service), ACT-12 (Promotion Service) |
+| Secondary Actors | SYS-02 (Restaurant Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
 | Brief Description | Người dùng sửa món/số lượng sau chốt đơn nhưng trước khóa thanh toán; Order báo giá lại, phối hợp thay thế hold để quote cũ không dùng trả tiền. |
 | Trigger | Người dùng muốn thay món/số lượng sau chốt nhưng chưa thanh toán. |
 | Preconditions | Có quyền với đơn; đơn chưa khóa, chưa có thanh toán chưa rõ kết quả. |
@@ -88,7 +88,7 @@ Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inven
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-10 (Inventory Service), ACT-12 (Promotion Service), ACT-11 (Payment Service) |
+| Secondary Actors | SYS-04 (Inventory Service), SYS-06 (Promotion Service), SYS-05 (Payment Service) |
 | Brief Description | Hủy đơn chưa trả tiền sau kiểm tra quyền và payment đáng tin cậy, vô hiệu quote, giải phóng hold chưa tiêu thụ bằng yêu cầu có định danh. |
 | Trigger | Người dùng yêu cầu bỏ đơn. |
 | Preconditions | Đơn thuộc quyền thao tác, chưa thanh toán thành công; không có kết quả thanh toán chưa giải quyết. |
@@ -111,7 +111,7 @@ Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inven
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | ACT-11 (Payment Service), ACT-10 (Inventory Service), ACT-14 (Message Broker) |
+| Secondary Actors | SYS-05 (Payment Service), SYS-04 (Inventory Service), SYS-08 (Message Broker) |
 | Brief Description | Người dùng xem danh sách, chi tiết, dòng món của đơn trong phạm vi quyền. Order đồng bộ payment/stock bằng sự kiện qua Message Broker, thể hiện tiến độ phục vụ, chỉ xác nhận đơn khi đủ payment success và stock consumed. |
 | Trigger | Người dùng mở lịch sử/chi tiết đơn. |
 | Preconditions | Có phiên/quyền xem đơn; đơn tồn tại khi xem chi tiết. |
@@ -134,7 +134,7 @@ Order sở hữu đơn/quote; Restaurant sở hữu món/giá/phiên bàn; Inven
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-06 (Bếp / KDS) |
-| Secondary Actors | ACT-02 (Nhân viên phục vụ), ACT-10 (Inventory Service) |
+| Secondary Actors | ACT-02 (Nhân viên phục vụ), SYS-04 (Inventory Service) |
 | Brief Description | Bếp (KDS) tiếp nhận đơn đã xác nhận (`CONFIRMED`), tick hoàn thành từng dòng món hoặc bấm `Xong tất cả món` để chuyển đơn sang `SERVED` (thông báo cho Nhân viên phục vụ) và `COMPLETED`. |
 | Trigger | Có đơn mới đã xác nhận trên màn hình KDS hoặc Bếp cập nhật tiến độ món. |
 | Preconditions | Tài khoản Bếp (KDS) có quyền `ORDER_PROCESS`; đơn đã ở trạng thái `CONFIRMED`. |

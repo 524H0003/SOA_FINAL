@@ -2,9 +2,9 @@
 
 title UC-007: Xem nhà hàng và thực đơn - Sequence Diagram
 
-actor "Khách hàng / Nhân viên" as User
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
 participant "API Gateway" as Gateway
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
 participant "Branch Repository" as BranchRepo
 participant "Category Repository" as CategoryRepo

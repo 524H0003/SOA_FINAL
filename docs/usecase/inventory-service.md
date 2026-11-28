@@ -8,7 +8,7 @@
 
 Phạm vi: UC-019–UC-028, UC-038–UC-040 (nguyên liệu, kho mặc định chi nhánh, bảng giá NVL, kiểm soát Date & tem Date, BOM, nhập/xuất/xuất hủy, kiểm kê, giữ tồn). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). ACT/BR theo tài liệu tổng quan.
 
-Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Date, xuất hủy, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Order sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện. **Vai trò: Quản lý (ACT-03), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06).**
+Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Date, xuất hủy, định mức, ledger và hold; Restaurant sở hữu món/chi nhánh, Order sở hữu đơn/quote, Payment sở hữu kết quả thanh toán. Mỗi service chỉ truy cập DB mình, trao đổi REST/gRPC/sự kiện. **Vai trò: Quản lý (ACT-03), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08).**
 
 **Cơ chế tồn kho hai luồng:**
 - **Trực tiếp (Tự động):** Nguyên liệu có định lượng BOM (thịt, rau, trứng...). Checkout: trừ Reserved (Available); PaymentSucceeded: chuyển chờ đối soát. Cuối ngày: **Quản lý xác nhận** trừ Physical Stock.
@@ -46,7 +46,7 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
-| Secondary Actors | ACT-08 (Restaurant Service) |
+| Secondary Actors | SYS-02 (Restaurant Service) |
 | Brief Description | Vận hành theo mô hình **1 chi nhánh = 1 kho mặc định** (`GET /api/v1/warehouses/default?branch_id={branchId}`); cho phép khai báo/cập nhật kho mặc định mà không tự động tạo chuyển kho ngầm. |
 | Trigger | Cần thiết lập hoặc truy xuất kho mặc định của chi nhánh. |
 | Preconditions | Có quyền quản lý kho; chi nhánh đã được xác định. |
@@ -69,7 +69,7 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-03 (Quản lý) |
-| Secondary Actors | ACT-08 (Restaurant Service), ACT-06 (Bếp / KDS) |
+| Secondary Actors | SYS-02 (Restaurant Service), ACT-06 (Bếp / KDS) |
 | Brief Description | Thiết lập quan hệ món–nguyên liệu, lượng trên mỗi phần theo BOM có phiên bản; dùng để tính reservation, không làm thay đổi snapshot hold đang có. |
 | Trigger | Cần thiết lập hoặc cập nhật công thức nguyên liệu cho món ăn. |
 | Preconditions | Món và nguyên liệu đã tồn tại; người dùng có quyền thao tác. |
@@ -115,7 +115,7 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
 | Primary Actor | ACT-03 (Quản lý); ACT-06 (Bếp / KDS) lấy theo phân quyền |
-| Secondary Actors | ACT-09 (Order Service) |
+| Secondary Actors | SYS-03 (Order Service) |
 | Brief Description | Ghi phiếu xuất có kiểm soát hoặc xác nhận lấy vật lý cho đơn; đối chiếu available, hold, ledger để không trừ kho lần hai sau khi đã consume. |
 | Trigger | Cần xuất hợp lệ hoặc Bếp xác nhận lấy nguyên liệu cho đơn. |
 | Preconditions | Có quyền, kho/nguyên liệu tồn tại; biết lượng đã trừ/giữ cho đơn. |
@@ -206,8 +206,8 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Use Case Name | Giữ nguyên liệu cho checkout |
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
-| Primary Actor | ACT-09 (Order Service) |
-| Secondary Actors | ACT-10 (Inventory Service) |
+| Primary Actor | SYS-03 (Order Service) |
+| Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Inventory Service nhận yêu cầu giữ từ Order Service, tính nhu cầu theo BOM, tạo reservation nguyên tử idempotent có thời hạn; chỉ giảm available, chưa giảm physical stock. |
 | Trigger | Order Service yêu cầu bảo đảm nguyên liệu cho quote. |
 | Preconditions | Client service được xác thực; món/định mức/kho mặc định chi nhánh xác định. |
@@ -229,8 +229,8 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Use Case Name | Chốt hoặc giải phóng giữ nguyên liệu |
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Cao |
-| Primary Actor | ACT-09 (Order Service) hoặc ACT-11 (Payment Service) tùy trigger |
-| Secondary Actors | ACT-14 (Message Broker) |
+| Primary Actor | SYS-03 (Order Service) hoặc SYS-05 (Payment Service) tùy trigger |
+| Secondary Actors | SYS-08 (Message Broker) |
 | Brief Description | Xác nhận hold sang `PAYMENT_PENDING` trước thu tiền; chuyển lượng giữ sang chờ đối soát cuối ngày sau `PaymentSucceeded` hoặc release khi thất bại/hủy/hết hạn. |
 | Trigger | Bắt đầu thanh toán, nhận kết quả cuối cùng, hold hết hạn hợp lệ. |
 | Preconditions | Yêu cầu/sự kiện đáng tin cậy; có hold liên kết order/quote. |
@@ -253,7 +253,7 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-05 (Quản trị HTTT), ACT-03 (Quản lý) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Cho phép Quản trị HTTT điều chỉnh đơn giá nguyên vật liệu (`unit_cost`) và tự động ghi lịch sử biến động giá; Quản lý xem bảng giá để kiểm soát giá vốn. |
 | Trigger | Quản trị HTTT hoặc Quản lý mở mục Bảng giá NVL trong phân hệ Kho & BOM. |
 | Preconditions | Tài khoản đăng nhập có quyền xem hoặc cập nhật bảng giá NVL (`BR-004`). |
@@ -276,7 +276,7 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-05 (Quản trị HTTT), ACT-06 (Bếp / KDS) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Quản trị HTTT cấu hình quy chuẩn thời hạn sử dụng (`ShelfLifeRule`) cho nguyên vật liệu và bán thành phẩm; Bếp (KDS) tra cứu quy chuẩn và in tem Date (`ShelfLifeLabel`) khi sơ chế/bảo quản. |
 | Trigger | Quản trị HTTT cấu hình quy chuẩn Date hoặc Bếp (KDS) bấm in tem Date trên giao diện KDS. |
 | Preconditions | Nguyên liệu tồn tại; người dùng có quyền cấu hình (`ACT-05`) hoặc in tem (`ACT-06`). |
@@ -299,7 +299,7 @@ Inventory sở hữu nguyên liệu, lịch sử giá, kho, quy chuẩn & tem Da
 | Version / Status | v2.0 — Đã đồng bộ với Frontend |
 | Priority | Trung bình |
 | Primary Actor | ACT-03 (Quản lý) |
-| Secondary Actors | Không có |
+| Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Quản lý lập phiếu xuất hủy nguyên vật liệu hỏng, hết hạn hoặc hao hụt thực tế; hệ thống kiểm tra tồn kho, trừ thẳng `quantity_on_hand` và ghi đồng thời `StockLedger` + `WasteDisposal`. |
 | Trigger | Quản lý phát hiện NVL hết hạn/hỏng hoặc hao hụt cần lập phiếu xuất hủy. |
 | Preconditions | Kho mặc định và nguyên liệu tồn tại; Quản lý có quyền thao tác kho. |

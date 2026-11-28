@@ -1,15 +1,15 @@
 @startuml uc042_customer_feedback
 title Activity - UC-042: Gửi & Xem phản hồi khách hàng
 
-|Khách hàng|
+|Khách hàng (ACT-01)|
 start
 :Quét QR tại bàn và hoàn tất dùng bữa;
 :Chọn số sao (1-5) và nhập nhận xét gửi đánh giá;
 
-|Restaurant Service|
+|Restaurant Service (SYS-02)|
 :Lưu đánh giá gắn với chi nhánh và số bàn;
 
-|Quản lý / HTTT|
+|Quản lý / HTTT (ACT-03)|
 :Mở trang Báo cáo -> Tab Phản hồi khách hàng;
 :Lọc đánh giá theo mức sao (Tất cả / 5 sao ... 1 sao);
 :Xem danh sách nhận xét và điểm trung bình chi nhánh;

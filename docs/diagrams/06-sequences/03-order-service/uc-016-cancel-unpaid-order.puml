@@ -2,14 +2,14 @@
 
 title UC-016: Hủy đơn chưa thanh toán - Sequence Diagram
 
-actor "Khách hàng / Nhân viên phục vụ" as User
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
 participant "API Gateway" as Gateway
-participant "Order Service" as OrderService
+participant "Order Service (SYS-03)" as OrderService
 participant "Order Repository" as OrderRepo
 participant "Quote Repository" as QuoteRepo
-participant "Payment Service" as PaymentService
-participant "Inventory Service" as InventoryService
-participant "Promotion Service" as PromotionService
+participant "Payment Service (SYS-05)" as PaymentService
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Promotion Service (SYS-06)" as PromotionService
 
 User -> Gateway: POST /api/v1/orders/{orderId}/cancel
 Gateway -> OrderService: cancelOrder(orderId)

@@ -2,9 +2,9 @@
 
 title UC-010: Quản lý bàn - Sequence Diagram
 
-actor "Nhân viên / Quản trị" as Staff
+actor "Nhân viên phục vụ (ACT-02) / Quản trị HTTT (ACT-05)" as Staff
 participant "API Gateway" as Gateway
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Branch Repository" as BranchRepo
 participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo

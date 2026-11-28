@@ -2,11 +2,11 @@
 
 title UC-013: Chuẩn bị đơn hàng - Sequence Diagram
 
-actor "Khách hàng / Nhân viên phục vụ" as User
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
 participant "API Gateway" as Gateway
-participant "Order Service" as OrderService
+participant "Order Service (SYS-03)" as OrderService
 participant "Order Session Repository" as OrderRepo
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 
 group Thêm món vào đơn
   User -> Gateway: POST /api/v1/orders/items

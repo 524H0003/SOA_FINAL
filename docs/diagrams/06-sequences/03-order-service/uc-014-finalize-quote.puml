@@ -2,12 +2,12 @@
 
 title UC-014: Chốt đơn và báo giá - Sequence Diagram
 
-actor "Khách hàng / Nhân viên phục vụ" as User
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
 participant "API Gateway" as Gateway
-participant "Order Service" as OrderService
-participant "Restaurant Service" as RestaurantService
-participant "Inventory Service" as InventoryService
-participant "Promotion Service" as PromotionService
+participant "Order Service (SYS-03)" as OrderService
+participant "Restaurant Service (SYS-02)" as RestaurantService
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Promotion Service (SYS-06)" as PromotionService
 
 User -> Gateway: Yêu cầu chốt đơn từ giỏ hàng hiện tại
 Gateway -> OrderService: Chốt đơn và báo giá

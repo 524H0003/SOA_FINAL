@@ -2,9 +2,9 @@
 
 title UC-004: Quản trị tài khoản nhân sự - Sequence Diagram
 
-actor "Quản trị HTTT" as Admin
+actor "Quản trị HTTT (ACT-05)" as Admin
 participant "API Gateway" as Gateway
-participant "User Auth Service" as AuthService
+participant "User Service (SYS-01)" as AuthService
 participant "User Repository" as UserRepo
 participant "User Role Lookup" as RoleLookup
 

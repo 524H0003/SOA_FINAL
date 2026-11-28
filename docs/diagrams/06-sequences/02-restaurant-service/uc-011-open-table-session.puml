@@ -2,12 +2,12 @@
 
 title UC-011: Mở phiên phục vụ bàn - Sequence Diagram
 
-actor "Nhân viên" as Staff
+actor "Nhân viên phục vụ (ACT-02)" as Staff
 participant "API Gateway" as Gateway
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
-participant "Order Service" as OrderService
+participant "Order Service (SYS-03)" as OrderService
 
 Staff -> Gateway: POST /api/v1/table-sessions/open
 Gateway -> RestaurantService: openTableSession(tableId, branchId, staffId)

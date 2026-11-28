@@ -2,9 +2,9 @@
 
 title UC-001: Đăng nhập hệ thống - Sequence Diagram
 
-actor "Người dùng" as User
+actor "Người dùng (ACT-01/ACT-02)" as User
 participant "API Gateway" as Gateway
-participant "User Auth Service" as AuthService
+participant "User Service (SYS-01)" as AuthService
 participant "User Repository" as UserRepo
 participant "Session Repository" as SessionRepo
 

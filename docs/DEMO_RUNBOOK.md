@@ -2,7 +2,7 @@
 
 ## 1. Mục đích
 
-Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana theo bộ 41 Use Case (`UC-002`–`UC-042`) đã đồng bộ với giao diện Frontend. Không dùng dữ liệu thật của khách hàng.
+Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana theo bộ 42 Use Case (`UC-001`–`UC-042`) đã đồng bộ với giao diện Frontend. Không dùng dữ liệu thật của khách hàng.
 
 ## 2. Chuẩn bị
 
@@ -38,7 +38,7 @@ Mật khẩu demo do người trình bày đặt trong môi trường demo; khô
 
 | Bước | Thao tác | Quan sát |
 | --- | --- | --- |
-| 1 | Nhân viên phục vụ `demo.staff` đăng nhập (`UC-002`) và mở phiên bàn (`UC-011`) | Phiên cookie được cấp; bàn có 1 phiên hoạt động và tạo QR đặt món cho bàn. |
+| 1 | Nhân viên phục vụ `demo.staff` đăng nhập (`UC-001`) và mở phiên bàn (`UC-011`) | Phiên cookie được cấp; bàn có 1 phiên hoạt động và tạo QR đặt món cho bàn. |
 | 2 | Khách quét mã QR tại bàn xem thực đơn (`UC-007`) | Món, giá và trạng thái bán tải trực tiếp từ Restaurant Service (không cần đăng nhập). |
 | 3 | Khách / Nhân viên phục vụ thêm món vào đơn (`UC-013`) | Tổng tạm tính theo giá Restaurant. |
 | 4 | Áp voucher hợp lệ (`UC-035`) | Giảm giá xuất hiện trong báo giá; lượt voucher được giữ (`HELD`). |
@@ -108,7 +108,7 @@ Mở dashboard theo [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) và tr�
 
 | Câu hỏi | Ý trả lời ngắn |
 | --- | --- |
-| Vì sao không có chức năng khách hàng tự đăng ký? | Khách dùng bữa gọi món trực tiếp bằng mã QR phiên bàn do Nhân viên phục vụ mở (`UC-011`); tài khoản nhân sự nội bộ do Quản trị HTTT cấp qua `UC-005`. |
+| Vì sao không có chức năng khách hàng tự đăng ký? | Khách hàng **có thể tự đăng ký tài khoản (`UC-006`)**; khách dùng bữa cũng có thể gọi món trực tiếp bằng mã QR phiên bàn do Nhân viên phục vụ mở (`UC-011`); tài khoản nhân sự nội bộ do Quản trị HTTT cấp qua `UC-004`. |
 | Vì sao tách Order và Payment? | Order sở hữu nội dung/quote; Payment sở hữu tiền. Tránh xung đột giá và thu tiền. |
 | Vì sao không trừ tồn vật lý ngay? | Nghiệp vụ chỉ chốt physical khi Quản lý đối soát cuối ngày (`UC-024`) hoặc lập phiếu xuất hủy (`UC-040`). |
 | Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận chờ đối soát cuối ngày. |

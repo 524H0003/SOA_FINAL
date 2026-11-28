@@ -2,13 +2,13 @@
 
 title UC-029: Thanh toán đơn hàng - Sequence Diagram
 
-actor "Khách hàng" as Customer
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as Customer
 participant "API Gateway" as Gateway
-participant "Order Service" as OrderService
-participant "Payment Service" as PaymentService
-participant "Inventory Service" as InventoryService
-participant "Promotion Service" as PromotionService
-participant "Payment Gateway" as PaymentGateway
+participant "Order Service (SYS-03)" as OrderService
+participant "Payment Service (SYS-05)" as PaymentService
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Promotion Service (SYS-06)" as PromotionService
+participant "Cổng thanh toán (SYS-07)" as PaymentGateway
 
 group Kiểm tra điều kiện thanh toán
   Customer -> Gateway: Yêu cầu thanh toán đơn đã chốt

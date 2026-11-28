@@ -2,12 +2,12 @@
 
 title UC-012: Đóng phiên phục vụ bàn - Sequence Diagram
 
-actor "Nhân viên" as Staff
+actor "Nhân viên phục vụ (ACT-02)" as Staff
 participant "API Gateway" as Gateway
-participant "Restaurant Service" as RestaurantService
+participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "TableSession Repository" as SessionRepo
-participant "Order Service" as OrderService
-participant "Payment Service" as PaymentService
+participant "Order Service (SYS-03)" as OrderService
+participant "Payment Service (SYS-05)" as PaymentService
 
 Staff -> Gateway: POST /api/v1/table-sessions/close
 Gateway -> RestaurantService: closeTableSession(sessionId)
