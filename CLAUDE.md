@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ## Project Overview
 
-This is a Restaurant Management system built as a Microservices architecture (SOA) using FastAPI. The system consists of 7 independent microservices, each with its own database and responsibilities.
+This is a Restaurant Management system built as a Microservices architecture (SOA) using FastAPI. The system consists of 6 independent microservices, each with its own database and responsibilities.
 
 ### Microservices
 
@@ -14,7 +14,6 @@ This is a Restaurant Management system built as a Microservices architecture (SO
 4. **inventory-service** (Port: 8004) - Manages inventory, recipes, suppliers, and stock levels
 5. **payment-service** (Port: 8005) - Handles payments, invoices, and payment methods
 6. **promotion-service** (Port: 8006) - Manages promotions, vouchers, and discount rules
-7. **email-service** (Port: 8007) - Sends email notifications and reports
 
 ## Architecture Overview
 
@@ -101,7 +100,6 @@ After running the services:
 - Inventory: http://localhost:8004/docs
 - Payment: http://localhost:8005/docs
 - Promotion: http://localhost:8006/docs
-- Email: http://localhost:8007/docs
 
 ### Run Tests for a Service
 
@@ -252,7 +250,6 @@ All configuration is managed through environment variables:
 - Database connections
 - Service URLs
 - Redis cache configuration
-- Email service settings
 
 ## Bitmask RBAC Authorization
 

@@ -8,8 +8,8 @@ Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng l�
 
 ### 2.1. Điều kiện trước demo
 
-- Topology baseline trong [Triển khai và giám sát](DEPLOYMENT_MONITORING.md) đã được dựng: Unified Web App (SPA), bảy service, bảy database, broker, Prometheus, Grafana, Nginx và public tunnel.
-- `/health` của bảy service phản hồi qua mạng nội bộ và qua URL công khai.
+- Topology baseline trong [Triển khai và giám sát](DEPLOYMENT_MONITORING.md) đã được dựng: Unified Web App (SPA), sáu service, sáu database, broker, Prometheus, Grafana, Nginx và public tunnel.
+- `/health` của sáu service phản hồi qua mạng nội bộ và qua URL công khai.
 - Prometheus thấy tất cả target `UP`; Grafana đã chọn datasource Prometheus.
 - Dữ liệu mẫu được seed theo từng service bằng CLI/helper riêng của service đó.
 
@@ -81,7 +81,7 @@ Mật khẩu demo do người trình bày đặt trong môi trường demo; khô
 
 1. Dùng `demo.staff` gọi endpoint quản trị `UC-005` / `UC-006` hoặc dùng `demo.manager` gọi endpoint tạo/sửa chi nhánh (`UC-008`) / sửa bảng giá NVL (`UC-038`).
 2. Quan sát: hệ thống từ chối `403 Forbidden` theo `BR-004`.
-3. Dùng `demo.it` (`IT_ADMIN`) tạo nhân sự mới (`UC-005`, sinh sự kiện onboarding email `UserCreated`), thử tự xóa chính mình (bị chặn `409`) và gán vai trò tại `UC-006`.
+3. Dùng `demo.it` (`IT_ADMIN`) tạo nhân sự mới (`UC-004`), thử tự xóa chính mình (bị chặn `409`) và gán vai trò tại `UC-005`.
 
 ## 5. Hướng dẫn xem Grafana
 
@@ -94,7 +94,7 @@ Mở dashboard theo [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) và tr�
 5. **Hold aging** — hold được bảo vệ trong `PAYMENT_PENDING` không bị expire.
 6. **Outbox/DLQ** — retry có kiểm soát và sự kiện DLQ.
 7. **Inventory reconciliation** — `stock_consumed_total` trong ngày và `stock_reconciled_total` cuối ngày.
-8. **Email delivery** — email onboarding nhân sự (`UC-005`) được xếp hàng và gửi qua Gmail SMTP.
+
 
 ## 6. Kiểm tra truy cập công khai
 
@@ -114,7 +114,7 @@ Mở dashboard theo [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) và tr�
 | Khi nào đơn được `CONFIRMED`? | Khi payment thành công đáng tin cậy và Inventory xác nhận chờ đối soát cuối ngày. |
 | Xử lý kết quả thanh toán trễ? | Giữ `PAYMENT_PENDING`, bảo vệ hold, phát đối soát; không suy diễn thất bại. |
 | Có hoàn tiền không? | Không. Sai lệch đi qua đối soát theo phạm vi đã chốt. |
-| Email Service dùng làm gì? | Gửi email onboarding tài khoản nhân sự (`UC-005`) qua RabbitMQ và Gmail SMTP; là service hỗ trợ, không có UC nghiệp vụ riêng. |
+
 
 ## 8. Liên kết
 

@@ -123,49 +123,54 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.USER_READ,
     code: "USER_READ",
-    label: "Xem người dùng",
-    description: "Xem thông tin hồ sơ và danh sách tài khoản",
+    label: "Hồ sơ cá nhân",
+    description: "Xem thông tin tài khoản và ca trực đang đăng nhập",
   },
   {
     bit: PERMISSIONS.USER_WRITE,
     code: "USER_WRITE",
-    label: "Quản trị tài khoản & Quyền",
-    description: "Tạo, khóa tài khoản và phân quyền hệ thống",
+    label: "Quản trị nhân sự & Phân quyền",
+    description:
+      "Tạo, khóa/xóa tài khoản nhân viên, cấp quyền sử dụng và xem báo cáo",
   },
   {
     bit: PERMISSIONS.MENU_MANAGE,
     code: "MENU_MANAGE",
-    label: "Quản lý chi nhánh & Thực đơn",
-    description: "Cấu hình chi nhánh, món lẩu và trạng thái bán",
+    label: "Chi nhánh & Thực đơn",
+    description: "Quản lý chi nhánh, món ăn và bật/tắt trạng thái phục vụ",
   },
   {
     bit: PERMISSIONS.ORDER_CREATE,
     code: "ORDER_CREATE",
-    label: "Tạo đơn gọi món",
-    description: "Khách đặt tại bàn hoặc nhân viên phục vụ tạo đơn POS",
+    label: "Đặt món tại bàn",
+    description: "Khách quét mã QR gọi món và gửi yêu cầu phục vụ",
   },
   {
     bit: PERMISSIONS.ORDER_PROCESS,
     code: "ORDER_PROCESS",
-    label: "Xử lý đơn bếp & Bàn",
-    description: "Điều phối đơn bếp, mở và đóng phiên phục vụ bàn",
+    label: "Màn hình Bếp & In tem",
+    description:
+      "Nhận và trả món tại Bếp, xem công thức món và in tem hạn sử dụng",
   },
   {
     bit: PERMISSIONS.INVENTORY_MAN,
     code: "INVENTORY_MAN",
-    label: "Quản lý kho & Định mức BOM",
-    description: "Nhập kho, thiết lập BOM và chốt kiểm kê cuối ngày",
+    label: "Quản lý Kho & Báo cáo",
+    description:
+      "Nhập kho, thiết lập định mức nguyên liệu, kiểm soát hạn dùng, kiểm kê và báo cáo",
   },
   {
     bit: PERMISSIONS.PAYMENT_MAN,
     code: "PAYMENT_MAN",
-    label: "Thu tiền & Hóa đơn",
-    description: "Xác nhận thanh toán tiền mặt, trực tuyến và in biên nhận",
+    label: "Phục vụ bàn, Thu ngân & Quầy Bar",
+    description:
+      "Mở/đóng bàn, lên đơn tại quầy, theo dõi pha chế và thanh toán",
   },
   {
     bit: PERMISSIONS.PROMO_MANAGE,
     code: "PROMO_MANAGE",
-    label: "Quản lý khuyến mãi",
-    description: "Tạo chiến dịch, mã giảm giá và xem báo cáo lượt dùng",
+    label: "Khuyến mãi & Sự kiện",
+    description:
+      "Tạo mã giảm giá, chương trình ưu đãi và quản lý banner trang chủ Khách",
   },
 ];

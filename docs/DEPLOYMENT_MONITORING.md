@@ -12,8 +12,7 @@ Tài liệu mô tả topology triển khai baseline, cách công khai hệ thố
 | Public access | ngrok | Công khai HTTPS mà không mở cổng inbound trực tiếp tới máy chủ. |
 | Edge | Nginx reverse proxy | TLS termination, phục vụ Static SPA, route REST API theo service, giới hạn request, header bảo mật. |
 | Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý toàn bộ nghiệp vụ nhà hàng (`UC-002`–`UC-042`). |
-| Support service | Email Service | Tiêu thụ sự kiện từ broker (`user.events`) để gửi email onboarding nhân sự (`UC-005`). |
-| Data | Mỗi service một database | Database per Service theo BR-018 (7 database riêng biệt). |
+| Data | Mỗi service một database | Database per Service theo BR-018 (6 database riêng biệt). |
 | Infrastructure | RabbitMQ, Prometheus, Grafana | Chuyển sự kiện, thu thập và hiển thị metrics. |
 | External Services | sepay.vn (default), Other Payment Providers, Gmail SMTP | Cổng thanh toán trực tuyến và máy chủ gửi mail SMTP/TLS. |
 
@@ -40,7 +39,6 @@ Nhóm biến môi trường baseline, quản lý qua `pydantic_settings.BaseSett
 | Broker | `RABBITMQ_URL`, `EXCHANGE_NAME`, `DLQ_NAME` | Kết nối và hợp đồng sự kiện. |
 | Auth | `SESSION_SECRET`, `SESSION_TTL`, `REFRESH_TTL` | Bảo vệ và quản lý vòng đời phiên cookie. |
 | Payment | `PAYMENT_GATEWAY_CONFIG`, `SEPAY_CONFIG` | Danh sách cấu hình provider active; `SEPAY_CONFIG` là cổng demo mặc định. |
-| Email | `GMAIL_SMTP_HOST`, `GMAIL_SMTP_PORT`, `GMAIL_SMTP_USER` | Cấu hình Gmail SMTP/TLS cho email onboarding nhân sự (`UC-005`). |
 | Observability | `METRICS_ENABLED`, `LOG_LEVEL` | Bật `/metrics` và mức log. |
 | Public access | `PUBLIC_BASE_URL`, `TUNNEL_TOKEN` | URL công khai và token tunnel. |
 
@@ -50,7 +48,7 @@ Giá trị production không được lưu trong repository. Dùng secret store 
 
 | Volume | Nội dung | Ghi chú |
 | --- | --- | --- |
-| `user_auth_db_data` … `email_db_data` | Dữ liệu bảy database | Tách riêng theo service. |
+| `user_auth_db_data` … `promotion_db_data` | Dữ liệu sáu database | Tách riêng theo service. |
 | `prometheus_data` | Time-series metrics | Cấu hình retention theo dung lượng được duyệt. |
 | `grafana_data` | Dashboard, datasource và alert rule | Sao lưu cùng cấu hình quan sát. |
 | `broker_data` | Queue và trạng thái broker | Cần cho phát lại có kiểm soát. |
@@ -79,7 +77,6 @@ Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheu
 | `inventory-service` | service nội bộ | 15s | 5s |
 | `payment-service` | service nội bộ | 15s | 5s |
 | `promotion-service` | service nội bộ | 15s | 5s |
-| `email-service` | service nội bộ | 15s | 5s |
 | `rabbitmq` | broker nội bộ | 15s | 5s |
 
 ### 4.2. Metric catalog
@@ -103,8 +100,6 @@ Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheu
 | Inventory | `stock_reconciled_total` | Số lần chốt sổ vật lý. |
 | Promotion | `voucher_holds_active` | Số lượt voucher đang giữ. |
 | Promotion | `voucher_consumed_total` | Số lượt voucher đã chốt. |
-| Email | `email_queue_depth` | Số email onboarding chờ gửi. |
-| Email | `email_delivery_failures_total` | Số lần gửi thất bại. |
 
 ### 4.3. Dashboard Grafana
 
@@ -119,7 +114,6 @@ Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheu
 | Hold aging | Hold nào bị bảo vệ quá lâu do tiền chưa rõ. |
 | Outbox/DLQ | Sự kiện nào chưa publish hoặc cần đối soát. |
 | Inventory reconciliation | Số lần chốt sổ và chênh lệch theo kỳ. |
-| Email delivery | Độ sâu queue và tỷ lệ gửi email onboarding qua Gmail SMTP. |
 | Public access | Tỷ lệ lỗi đi qua tunnel/Nginx và độ trễ edge. |
 
 ### 4.4. Ngưỡng cảnh báo baseline
@@ -132,14 +126,13 @@ Mỗi service và broker expose `/metrics` ở dạng Prometheus text. Prometheu
 | Reconciliation spike | `payment_reconciliation_required_total` tăng bất thường | Mở ca đối soát; không tự release hold. |
 | Outbox backlog | `outbox_pending_total` không giảm trong 5 phút | Kiểm tra broker và retry policy. |
 | DLQ message | `dlq_messages_total` tăng | Đối soát sự kiện theo `event_id`. |
-| Email backlog | `email_queue_depth` tăng 15 phút | Kiểm tra Gmail SMTP. |
 | Public endpoint down | `/health` qua tunnel thất bại 2 lần liên tiếp | Kiểm tra tunnel và Nginx. |
 
 ## 5. Kiểm tra triển khai
 
-1. `docker compose config` hợp lệ với đầy đủ bảy service, bảy database, broker, Prometheus và Grafana.
+1. `docker compose config` hợp lệ với đầy đủ sáu service, sáu database, broker, Prometheus và Grafana.
 2. Mỗi database đạt `healthy` trước khi service tương ứng khởi động.
-3. `/health` của bảy service phản hồi qua mạng nội bộ và qua URL công khai.
+3. `/health` của sáu service phản hồi qua mạng nội bộ và qua URL công khai.
 4. Prometheus thấy đầy đủ target `UP`.
 5. Grafana hiển thị đủ panel trong mục 4.3 và truy vết được một request bằng `X-Request-ID`.
 6. Một luồng demo tạo được `orders_confirmed_total`, `stock_consumed_total` và `payments_succeeded_total`.

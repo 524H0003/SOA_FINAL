@@ -4,7 +4,7 @@
 
 Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng lẩu theo hướng service (`SOA_FINAL`). Đây là baseline thiết kế đã đồng bộ hoàn toàn với giao diện Frontend hiện tại (`UC-002`–`UC-042`).
 
-Hệ thống gồm bảy service: sáu service nghiệp vụ và một service hỗ trợ. Email Service không có Use Case nghiệp vụ riêng; Email chỉ tiêu thụ sự kiện từ Message Broker để gửi email onboarding cho tài khoản nhân sự mới do Quản trị HTTT tạo tại `UC-005` (sẵn sàng tích hợp Gmail SMTP).
+Hệ thống gồm sáu service nghiệp vụ.
 
 ## 2. Nguyên tắc kiến trúc
 
@@ -25,7 +25,6 @@ Hệ thống gồm bảy service: sáu service nghiệp vụ và một service h
 | Inventory | Chủ nguyên liệu, kho mặc định chi nhánh, bảng giá NVL, kiểm soát Date & in tem Date, xuất hủy kho, BOM, tồn và giữ chỗ. | Nguyên liệu, lịch sử giá `IngredientPriceHistory`, kho mặc định (`is_default`), tồn (`primary_expiry_date`), ledger, quy chuẩn & tem Date (`ShelfLifeRule`, `ShelfLifeLabel`), `WasteDisposal`, BOM, hold. | UC-019–UC-028, UC-038–UC-040 |
 | Payment | Chủ giao dịch tiền; tạo lần thử thu (trực tuyến / tiền mặt), xác minh kết quả và lưu chứng cứ. | `PaymentGatewayConfig`, `PaymentAttempt`, `PaymentResult`, biên nhận, outbox sự kiện tiền. | UC-029–UC-033 |
 | Promotion | Chủ điều kiện ưu đãi, lượt voucher và tổng hợp báo cáo ưu đãi / Ma trận Doanh thu & Cost theo ngày. | Chiến dịch, voucher, hold voucher, lịch sử sử dụng. | UC-034–UC-037, UC-041 |
-| Email | Service hỗ trợ gửi email onboarding nhân sự và thông báo hệ thống qua Message Broker. | `EmailQueue`, `EmailTemplate`, `email_delivery_log`. | Hỗ trợ UC-005 |
 
 Order không sở hữu giá món; Restaurant là nguồn tin cậy. Payment không sở hữu nội dung đơn; Order là nguồn tin cậy của snapshot và quote. Inventory là nguồn tin cậy của tồn, giá vốn NVL, hạn sử dụng và hold. Promotion là nguồn tin cậy của điều kiện và lượt ưu đãi.
 
@@ -48,7 +47,6 @@ HTTP liên service đi qua lớp Client kế thừa `BaseClient`. Client đóng 
 
 Broker chuyển các sự kiện nghiệp vụ có `event_id`, phiên bản, thời điểm và `correlation_id`. Các luồng chính:
 
-- `UserCreated` do User Auth phát khi Quản trị HTTT tạo tài khoản nhân sự (`UC-005`), để Email Service gửi email onboarding qua Gmail SMTP.
 - `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` do Payment phát.
 - `StockConsumed`, `StockHoldReleased`, `StockReconciled` do Inventory phát.
 - `VoucherConsumed`, `VoucherHoldReleased` do Promotion phát.
@@ -99,14 +97,13 @@ Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và ph�
 | Quyết định | Lý do |
 | --- | --- |
 | Tách Order và Payment | Order quản lý nội dung đơn; Payment quản lý tiền. Tránh một service vừa sửa giá vừa xác nhận thu. |
-| Email là support service | Email phục vụ gửi thông báo onboarding nhân sự (`UC-005`) qua Gmail SMTP khi tích hợp broker. |
 | 1 chi nhánh = 1 kho mặc định | Đơn giản hóa vận hành kiểm soát tồn kho, ngày hết hạn và giá vốn theo chi nhánh (`UC-020`). |
 | Reserve trước, consume sau | Ngăn bán vượt tồn mà không trừ vật lý sớm. |
 | `PAYMENT_PENDING` được bảo vệ | Kết quả tiền chưa rõ không được suy diễn là thất bại. |
 | Outbox + dedup | Giảm tác động kép khi retry và phát lại sự kiện. |
 | Chốt sổ cuối ngày & Xuất hủy riêng | Phản ánh đúng kiểm kê cuối ngày (`UC-024`) và xuất hủy NVL hỏng (`UC-040`). |
 | Không hoàn tiền | Phù hợp phạm vi đã chốt; mọi sai lệch đi qua đối soát. |
-| RabbitMQ, ngrok, sepay.vn, Gmail SMTP | Baseline hạ tầng cho broker, truy cập công khai, thanh toán trực tuyến và email hệ thống. |
+| RabbitMQ, ngrok, sepay.vn | Baseline hạ tầng cho broker, truy cập công khai và thanh toán trực tuyến. |
 
 ## 9. Truy vết
 

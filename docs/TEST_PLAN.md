@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch kiểm thử bảo đảm toàn bộ **41 Use Case (`UC-002`–`UC-042`)** và **48 yêu cầu chức năng (`FR-002`–`FR-049`)** có ca kiểm thử tương ứng ở mức API/chức năng và tích hợp. Đây là thiết kế kiểm thử đã đồng bộ với bộ sơ đồ và giao diện Frontend.
+Kế hoạch kiểm thử bảo đảm toàn bộ **41 Use Case (`UC-002`–`UC-042`)** và **49 yêu cầu chức năng (`FR-002`–`FR-050`)** có ca kiểm thử tương ứng ở mức API/chức năng và tích hợp. Đây là thiết kế kiểm thử đã đồng bộ với bộ sơ đồ và giao diện Frontend.
 
 Nguyên tắc thiết kế kiểm thử:
 
@@ -14,7 +14,7 @@ Nguyên tắc thiết kế kiểm thử:
 
 | FR/UC | Ca kiểm thử | Loại | Kỳ vọng chính |
 | --- | --- | --- | --- |
-| FR-005 / UC-005 | TC-001 tạo nhân sự hợp lệ | API | Quản trị HTTT tạo tài khoản nhân sự gắn chi nhánh, băm mật khẩu, phát `UserCreated` gửi email onboarding. |
+| FR-005 / UC-004 | TC-001 tạo nhân sự hợp lệ | API | Quản trị HTTT tạo tài khoản nhân sự gắn chi nhánh, băm mật khẩu. |
 | FR-005 / BR-001 | TC-002 trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
 | FR-002 / UC-002 | TC-003 đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite có danh tính, vai trò và chi nhánh. |
 | FR-002 / BR-002 | TC-004 đăng nhập sai | API | Không trả hash/token; thông báo lỗi an toàn. |
@@ -66,7 +66,7 @@ Bảng dưới đây định nghĩa 45 ca kiểm thử được tham chiếu tro
 
 | Mã TC | Tên ca kiểm thử | Loại | Mô tả ngắn |
 | --- | --- | --- | --- |
-| TC-001 | Tạo nhân sự hợp lệ | API | Quản trị HTTT tạo tài khoản nhân sự gắn chi nhánh, băm mật khẩu, phát `UserCreated` gửi email onboarding. |
+| TC-001 | Tạo nhân sự hợp lệ | API | Quản trị HTTT tạo tài khoản nhân sự gắn chi nhánh, băm mật khẩu. |
 | TC-002 | Trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
 | TC-003 | Đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite có danh tính, vai trò và chi nhánh. |
 | TC-004 | Đăng nhập sai | API | Không trả hash/token; thông báo lỗi an toàn. |
@@ -126,7 +126,7 @@ Bảng dưới đây định nghĩa 45 ca kiểm thử được tham chiếu tro
 
 - Mỗi service với database riêng trong môi trường cô lập.
 - PostgreSQL cho hành vi ràng buộc, transaction và lock.
-- Broker thật/giả kiểm tra phát lại và DLQ (`user.events` → Email Service onboarding `UC-005`).
+- Broker thật/giả kiểm tra phát lại và DLQ.
 - Luồng liên service trọng yếu: `UC-014`, `UC-029`–`UC-032`, `UC-024`/`UC-028`.
 
 ### 3.3. API/functional test
@@ -143,7 +143,6 @@ Bảng dưới đây định nghĩa 45 ca kiểm thử được tham chiếu tro
 | 50–100 người dùng đồng thời trên Docker Compose local | Theo NFR-001 | `http_request_duration_seconds` p95 < 500ms. |
 | Checkout cao điểm | Không vượt tồn | `stock_holds_active`, `dedup_duplicates_total`. |
 | Payment retry | Không thu trùng | `payments_succeeded_total`, `outbox_pending_total`. |
-| Email backlog | Không mất email | `email_queue_depth`, `email_delivery_failures_total`. |
 | Public access | Ổn định qua tunnel | Error rate qua Nginx/tunnel. |
 
 ## 4. Tiêu chí dừng và báo cáo
