@@ -1,45 +1,40 @@
-"""Campaign module."""
-
-from __future__ import annotations
+"""Campaign SQLAlchemy ORM model matching promotion-service-erd.puml."""
 
 from datetime import datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, DateTime, Enum, Integer, Numeric, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.campaign_status import CampaignStatus
 from app.models.discount_type import DiscountType
 
-if TYPE_CHECKING:
-    from app.models.voucher import Voucher
 
-
-class Campaign(Base, BaseEntity):
-    """Campaign entity for managing promotional campaigns."""
+class Campaign(BaseEntity, Base):
+    """Promotion campaign and voucher rule configuration (UC-034)."""
 
     __tablename__ = "campaigns"
 
-    code: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    discount_type: Mapped[DiscountType] = mapped_column(SQLEnum(DiscountType), nullable=False)
-    discount_value: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    min_order_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
-    max_discount_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
-    usage_limit: Mapped[int | None] = mapped_column(nullable=True)
-    used_count: Mapped[int] = mapped_column(default=0, nullable=False)
-    priority: Mapped[int] = mapped_column(default=0, nullable=False)
-    status: Mapped[CampaignStatus] = mapped_column(
-        SQLEnum(CampaignStatus), default=CampaignStatus.DRAFT, nullable=False
+    code: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    branch_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    discount_type: Mapped[DiscountType] = mapped_column(
+        Enum(DiscountType, native_enum=False, length=20),
+        nullable=False,
     )
-    valid_from: Mapped[datetime] = mapped_column(nullable=False)
-    valid_until: Mapped[datetime] = mapped_column(nullable=False)
-
-    vouchers: Mapped[list[Voucher]] = relationship(
-        back_populates="campaign", cascade="all, delete-orphan"
+    discount_value: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    max_discount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    min_order_amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False,
+        default=Decimal("0.00"),
     )
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    usage_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    priority: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)

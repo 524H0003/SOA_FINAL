@@ -1,4 +1,4 @@
-"""ApplyPromoRequest definition."""
+"""ApplyPromoRequest schema for UC-035 promo validation and optional hold."""
 
 from decimal import Decimal
 
@@ -6,9 +6,12 @@ from pydantic import BaseModel, Field
 
 
 class ApplyPromoRequest(BaseModel):
-    """Request to apply a promotion code."""
+    """Request to evaluate or reserve a promo code against a checkout subtotal."""
 
-    code: str = Field(..., min_length=1, max_length=50, examples=["SUMMER20"])
-    order_amount: Decimal = Field(..., examples=[200000])
-    checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    quote_version: int = Field(..., examples=[1])
+    voucher_code: str = Field(..., min_length=2, max_length=50)
+    order_subtotal: Decimal = Field(..., ge=Decimal("0"))
+    branch_id: str | None = None
+    order_id: str | None = None
+    quote_version: int = Field(default=1, ge=1)
+    user_id: str | None = None
+    reserve: bool = False

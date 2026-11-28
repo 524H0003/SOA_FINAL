@@ -1,11 +1,10 @@
-"""VoucherHoldReleaseRequest definition."""
+"""VoucherHoldReleaseRequest schema for UC-036 hold release."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class VoucherHoldReleaseRequest(BaseModel):
-    """Request to release a voucher hold."""
+    """Optional order/reason metadata when releasing an unconsumed voucher hold."""
 
-    hold_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    reason: str | None = Field(None, examples=["Payment failed"])
+    order_id: str | None = None
+    reason: str | None = None

@@ -1,83 +1,76 @@
-"""CLI helper for Payment Service - seed data generation."""
+"""Idempotent CLI helper for Payment Service database initialization and gateway seeding."""
 
 import argparse
-import sys
-from datetime import UTC, datetime
-from decimal import Decimal
-from uuid import uuid4
 
-from mimesis import Finance, Generic
-from mimesis.locales import Locale
-from sqlalchemy.orm import Session
-
-from app.core.database import Base, SessionLocal, engine
-from app.models.payment import Payment
+from app.core import database as db_module
+from app.core.database import init_database
+from app.models.payment_gateway_config import PaymentGatewayConfig
 from app.models.payment_method import PaymentMethod
-from app.models.payment_status import PaymentStatus
-
-# Initialize mimesis providers
-generic = Generic(Locale.EN)
-finance = Finance(Locale.EN)
 
 
-def init_db() -> None:
-    """Initialize database tables."""
-    Base.metadata.create_all(bind=engine)
-
-
-def seed_payments(db: Session, count: int = 20) -> list[Payment]:
-    """Seed payments with realistic data."""
-    payments: list[Payment] = []
-    for _ in range(count):
-        payment = Payment(
-            id=str(uuid4()),
-            order_id=str(uuid4()),
-            amount=Decimal(str(generic.numeric.decimal_number(start=50000, end=500000))),
-            status=generic.choice(list(PaymentStatus)),
-            method=generic.choice(list(PaymentMethod)),
-            transaction_id=(
-                finance.cryptocurrency_symbol() if generic.random.random() > 0.3 else None
-            ),
-            paid_at=datetime.now(UTC) if generic.random.random() > 0.5 else None,
-        )
-        db.add(payment)
-        payments.append(payment)
-    db.commit()
-    for p in payments:
-        db.refresh(p)
-    return payments
-
-
-def seed_all(payment_count: int = 20) -> None:
-    """Seed all data."""
-    db = SessionLocal()
+def seed_default_gateways() -> bool:
+    """Idempotently seed default sepay.vn and counter cash gateway configs."""
+    init_database()
+    db = db_module.SessionLocal()
     try:
-        seed_payments(db, payment_count)
+        existing = (
+            db.query(PaymentGatewayConfig).filter(PaymentGatewayConfig.provider == "sepay").first()
+        )
+        if existing is not None:
+            return False
+        db.add_all(
+            [
+                PaymentGatewayConfig(
+                    provider="sepay",
+                    payment_method=PaymentMethod.ONLINE_SEPAY,
+                    auth_scheme="APIKEY",
+                    supported_currency="VND",
+                    webhook_secret_ref="SEPAY_WEBHOOK_API_KEY",  # noqa: S106 - env var name
+                    priority=1,
+                    active=True,
+                    is_deleted=False,
+                ),
+                PaymentGatewayConfig(
+                    provider="sepay",
+                    payment_method=PaymentMethod.BANK_TRANSFER,
+                    auth_scheme="APIKEY",
+                    supported_currency="VND",
+                    webhook_secret_ref="SEPAY_WEBHOOK_API_KEY",  # noqa: S106 - env var name
+                    priority=2,
+                    active=True,
+                    is_deleted=False,
+                ),
+                PaymentGatewayConfig(
+                    provider="cash",
+                    payment_method=PaymentMethod.CASH,
+                    auth_scheme="STAFF_AUTH",
+                    supported_currency="VND",
+                    webhook_secret_ref=None,
+                    priority=10,
+                    active=True,
+                    is_deleted=False,
+                ),
+            ]
+        )
+        db.commit()
+        return True
     finally:
         db.close()
 
 
-def main() -> None:
-    """Main CLI entry point."""
-    parser = argparse.ArgumentParser(description="Payment Service CLI Helper")
-    subparsers = parser.add_subparsers(dest="command", help="Available commands")
-
-    # init-db command
-    subparsers.add_parser("init-db", help="Initialize database tables")
-
-    # seed command
-    seed_parser = subparsers.add_parser("seed", help="Seed database with test data")
-    seed_parser.add_argument("--payments", type=int, default=20, help="Number of payments to seed")
-
-    args = parser.parse_args()
-
-    if args.command == "init-db":
-        init_db()
-    elif args.command == "seed":
-        seed_all(args.payments)
-    else:
-        parser.print_help()
-        sys.exit(1)
+def main(argv: list[str] | None = None) -> None:
+    """CLI entry point for Payment Service maintenance tasks."""
+    parser = argparse.ArgumentParser(description="Payment Service CLI helper")
+    parser.add_argument(
+        "--seed-demo",
+        action="store_true",
+        help="Idempotently seed default SePay and cash payment gateway configs",
+    )
+    args = parser.parse_args(argv)
+    if args.seed_demo:
+        seed_default_gateways()
+        return
+    parser.error("Provide --seed-demo")
 
 
 if __name__ == "__main__":

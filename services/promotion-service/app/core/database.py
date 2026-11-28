@@ -1,34 +1,41 @@
-"""Database setup and session management."""
+"""Database setup, dynamic session dependency, and 5-table model registration."""
+
+from collections.abc import Generator
 
 from shared.database import (
     create_engine_from_settings,
-    create_get_db,
     create_session_factory,
     init_db,
 )
 from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.core.config import settings
 
 
 class Base(DeclarativeBase):
-    """Declarative model registry for this service."""
-
-    pass
+    """Service-owned SQLAlchemy declarative base for Promotion Service."""
 
 
-# Create engine from settings
 engine: Engine = create_engine_from_settings(settings)
-
-# Create session factory
 SessionLocal = create_session_factory(engine)
 
-# FastAPI dependency
-get_db = create_get_db(SessionLocal)
 
-
-# Initialize database tables
 def init_database() -> None:
-    """Initialize database tables."""
+    """Register all 5 Promotion Service ERD models and create tables."""
+    from app.models.campaign import Campaign  # noqa: F401, PLC0415
+    from app.models.event_outbox import EventOutbox  # noqa: F401, PLC0415
+    from app.models.processed_event import ProcessedEvent  # noqa: F401, PLC0415
+    from app.models.voucher_hold import VoucherHold  # noqa: F401, PLC0415
+    from app.models.voucher_usage import VoucherUsage  # noqa: F401, PLC0415
+
     init_db(Base.metadata, engine)
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a SQLAlchemy Session dynamically using the current SessionLocal."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

@@ -1,11 +1,10 @@
-"""Voucher hold router using fastapi-controllers."""
+"""VoucherHoldController implementing UC-036 atomic voucher hold endpoints."""
 
-from fastapi import Depends, HTTPException, Query, status
+from fastapi import Depends, Header, Query, Response, status
 from fastapi_controllers import get, post, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.models.voucher_hold_status import VoucherHoldStatus
 from app.schemas.voucher_hold.voucher_hold_consume_request import VoucherHoldConsumeRequest
 from app.schemas.voucher_hold.voucher_hold_create_request import VoucherHoldCreateRequest
 from app.schemas.voucher_hold.voucher_hold_release_request import VoucherHoldReleaseRequest
@@ -13,87 +12,83 @@ from app.schemas.voucher_hold.voucher_hold_response import VoucherHoldResponse
 from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
 
 
-@router(prefix="/api/v1/voucher-holds", tags=["Voucher Holds"])
+@router(prefix="/api/v1/voucher-holds")
 class VoucherHoldController:
-    """Controller for voucher hold endpoints."""
+    """Service-to-service checkout voucher hold lifecycle endpoints (UC-036)."""
 
     def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize controller with database session."""
+        """Initialize VoucherHoldController with VoucherHoldService."""
         self.service = VoucherHoldService(db)
 
-    @post("", response_model=VoucherHoldResponse, status_code=status.HTTP_201_CREATED)
-    def create_hold(self, request: VoucherHoldCreateRequest) -> VoucherHoldResponse:
-        """Create a new voucher hold."""
-        try:
-            hold = self.service.create_hold(request)
-            return VoucherHoldResponse.model_validate(hold)
-        except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e)) from e
-
-    @get("", response_model=list[VoucherHoldResponse])
-    def list_holds(
+    @post(
+        "",
+        response_model=VoucherHoldResponse,
+        status_code=status.HTTP_201_CREATED,
+        summary="Reserve Voucher Hold Atomically (UC-036)",
+    )
+    async def create_hold(
         self,
-        voucher_id: str | None = Query(None),
+        body: VoucherHoldCreateRequest,
+        response: Response,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> VoucherHoldResponse:
+        """Create an atomic idempotent voucher reservation for an order quote."""
+        hold, created = self.service.create_hold(body, idempotency_key=idempotency_key)
+        if not created:
+            response.status_code = status.HTTP_200_OK
+        return hold
+
+    @get("", response_model=list[VoucherHoldResponse], summary="List Voucher Holds")
+    async def list_holds(
+        self,
         order_id: str | None = Query(None),
-        status: VoucherHoldStatus | None = Query(None),
-        skip: int = 0,
-        limit: int = 100,
+        campaign_id: str | None = Query(None),
     ) -> list[VoucherHoldResponse]:
-        """List voucher holds with optional filters."""
-        holds = self.service.list_holds(voucher_id, order_id, status, skip, limit)
-        return [VoucherHoldResponse.model_validate(h) for h in holds]
+        """List non-deleted voucher holds filtered by order or campaign."""
+        return self.service.list_holds(order_id=order_id, campaign_id=campaign_id)
 
-    @get("/{hold_id}", response_model=VoucherHoldResponse)
-    def get_hold(self, hold_id: str) -> VoucherHoldResponse:
-        """Get voucher hold by ID."""
-        hold = self.service.get_hold(hold_id)
-        if not hold:
-            raise HTTPException(status_code=404, detail="Voucher hold not found")
-        return VoucherHoldResponse.model_validate(hold)
+    @get("/{hold_id}", response_model=VoucherHoldResponse, summary="Get Voucher Hold")
+    async def get_hold(self, hold_id: str) -> VoucherHoldResponse:
+        """Retrieve a single voucher hold by ID."""
+        return self.service.get_hold(hold_id)
 
-    @get("/checkout/{checkout_id}", response_model=VoucherHoldResponse)
-    def get_hold_by_checkout(self, checkout_id: str) -> VoucherHoldResponse:
-        """Get voucher hold by checkout ID."""
-        hold = self.service.get_hold_by_checkout(checkout_id)
-        if not hold:
-            raise HTTPException(status_code=404, detail="Voucher hold not found")
-        return VoucherHoldResponse.model_validate(hold)
+    @post(
+        "/{hold_id}/protect",
+        response_model=VoucherHoldResponse,
+        summary="Protect Voucher Hold as PAYMENT_PENDING (UC-036)",
+    )
+    async def protect_hold(self, hold_id: str) -> VoucherHoldResponse:
+        """Protect a HELD voucher reservation during active payment processing."""
+        return self.service.protect_hold(hold_id)
 
-    @post("/{hold_id}/confirm", response_model=VoucherHoldResponse)
-    def confirm_hold(self, hold_id: str, checkout_id: str) -> VoucherHoldResponse:
-        """Confirm a voucher hold (transition to PAYMENT_PENDING)."""
-        hold = self.service.confirm_hold(hold_id, checkout_id)
-        if not hold:
-            raise HTTPException(
-                status_code=404,
-                detail="Voucher hold not found or invalid checkout",
-            )
-        return VoucherHoldResponse.model_validate(hold)
+    @post(
+        "/{hold_id}/consume",
+        response_model=VoucherHoldResponse,
+        summary="Consume Voucher Hold (UC-036)",
+    )
+    async def consume_hold(
+        self,
+        hold_id: str,
+        body: VoucherHoldConsumeRequest | None = None,
+    ) -> VoucherHoldResponse:
+        """Finalize a voucher hold as CONSUMED and log VoucherUsage + outbox."""
+        return self.service.consume_hold(
+            hold_id,
+            customer_id=body.customer_id if body is not None else None,
+        )
 
-    @post("/consume", response_model=VoucherHoldResponse)
-    def consume_hold(self, request: VoucherHoldConsumeRequest) -> VoucherHoldResponse:
-        """Consume a voucher hold (mark as used)."""
-        hold = self.service.consume_hold(request)
-        if not hold:
-            raise HTTPException(
-                status_code=404,
-                detail="Voucher hold not found or invalid checkout",
-            )
-        return VoucherHoldResponse.model_validate(hold)
-
-    @post("/release", response_model=VoucherHoldResponse)
-    def release_hold(self, request: VoucherHoldReleaseRequest) -> VoucherHoldResponse:
-        """Release a voucher hold."""
-        hold = self.service.release_hold(request)
-        if not hold:
-            raise HTTPException(
-                status_code=404,
-                detail="Voucher hold not found or invalid checkout",
-            )
-        return VoucherHoldResponse.model_validate(hold)
-
-    @post("/expire", response_model=dict[str, int])
-    def expire_holds(self) -> dict[str, int]:
-        """Expire holds that have passed their expiration time."""
-        count = self.service.expire_holds()
-        return {"expired_count": count}
+    @post(
+        "/{hold_id}/release",
+        response_model=VoucherHoldResponse,
+        summary="Release Unconsumed Voucher Hold (UC-036)",
+    )
+    async def release_hold(
+        self,
+        hold_id: str,
+        body: VoucherHoldReleaseRequest | None = None,
+    ) -> VoucherHoldResponse:
+        """Release an unconsumed voucher hold back to campaign quota."""
+        return self.service.release_hold(
+            hold_id,
+            reason=body.reason if body is not None else None,
+        )

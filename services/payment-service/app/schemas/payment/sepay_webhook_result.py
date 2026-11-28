@@ -1,12 +1,14 @@
-"""SePay webhook processing result schema."""
+"""SePay webhook reconciliation result schema for UC-030 and UC-032."""
 
 from pydantic import BaseModel
 
 
 class SepayWebhookResult(BaseModel):
-    """Result returned to SePay webhook caller."""
+    """Response returned to sepay.vn webhook callback."""
 
     success: bool
-    payment_id: str | None = None
+    attempt_id: str | None = None
     status: str
     message: str
+    session_closed: bool | None = None
+    warning: str | None = None

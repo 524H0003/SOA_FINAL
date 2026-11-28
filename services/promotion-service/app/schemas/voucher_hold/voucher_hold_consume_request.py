@@ -1,10 +1,10 @@
-"""VoucherHoldConsumeRequest definition."""
+"""VoucherHoldConsumeRequest schema for UC-036 hold consumption."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class VoucherHoldConsumeRequest(BaseModel):
-    """Request to consume a voucher hold."""
+    """Optional audit metadata when consuming a voucher hold."""
 
-    hold_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    checkout_id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
+    order_id: str | None = None
+    customer_id: str | None = None

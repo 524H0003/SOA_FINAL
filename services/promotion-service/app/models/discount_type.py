@@ -1,12 +1,10 @@
-"""DiscountType definition."""
+"""DiscountType enumeration for Promotion campaigns and vouchers."""
 
-from __future__ import annotations
-
-import enum
+from enum import StrEnum
 
 
-class DiscountType(enum.StrEnum):
-    """Discount type enumeration."""
+class DiscountType(StrEnum):
+    """Supported promotion discount calculation modes."""
 
-    PERCENTAGE = "percentage"
-    FIXED_AMOUNT = "fixed_amount"
+    PERCENT = "PERCENT"
+    FIXED_AMOUNT = "FIXED_AMOUNT"

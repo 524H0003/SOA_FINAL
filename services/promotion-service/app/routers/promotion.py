@@ -1,76 +1,70 @@
-"""Promotion router using fastapi-controllers - for applying promos and reporting."""
+"""PromotionController implementing UC-035 promo apply and UC-037 usage report."""
 
-from fastapi import Depends, HTTPException
-from fastapi_controllers import post, router
+from datetime import UTC, date, datetime, timedelta
+
+from fastapi import Depends, Header, Query, Request
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import PROMO_MANAGE
 from sqlalchemy.orm import Session
 
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.promotion.apply_promo_request import ApplyPromoRequest
 from app.schemas.promotion.apply_promo_response import ApplyPromoResponse
-from app.schemas.promotion.promotion_usage_report_request import PromotionUsageReportRequest
 from app.schemas.promotion.promotion_usage_report_response import PromotionUsageReportResponse
-from app.schemas.voucher_hold.voucher_hold_consume_request import VoucherHoldConsumeRequest
-from app.schemas.voucher_hold.voucher_hold_release_request import VoucherHoldReleaseRequest
-from app.services.promotion.promotion_service import PromotionService
+from app.services.report.report_service import ReportService
+from app.services.voucher_hold.discount_calculator import DiscountCalculator
+from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
 
 
-@router(prefix="/api/v1/promotions", tags=["Promotions"])
+@router(prefix="/api/v1/promotions")
 class PromotionController:
-    """Controller for promotion application and reporting endpoints."""
+    """Promo evaluation (UC-035) and promotion usage reporting (UC-037)."""
 
-    def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize controller with database session."""
-        self.service = PromotionService(db)
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+    ) -> None:
+        """Initialize PromotionController."""
+        self.hold_service = VoucherHoldService(db)
+        self.report_service = ReportService(db)
+        self.auth = AuthGuard(auth_client)
 
-    @post("/apply", response_model=ApplyPromoResponse)
-    def apply_promo(self, request: ApplyPromoRequest) -> ApplyPromoResponse:
-        """Apply a promotion code to an order."""
-        return self.service.apply_promo(request)
+    @post("/apply", response_model=ApplyPromoResponse, summary="Apply Promo Code (UC-035)")
+    async def apply_promo(
+        self,
+        body: ApplyPromoRequest,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> ApplyPromoResponse:
+        """Validate voucher eligibility, calculate discount, and optionally reserve a hold."""
+        return self.hold_service.apply_promo(body, idempotency_key=idempotency_key)
 
-    @post("/holds/{hold_id}/confirm", response_model=dict[str, str | bool])
-    def confirm_hold(self, hold_id: str, checkout_id: str) -> dict[str, str | bool]:
-        """Confirm a voucher hold before payment."""
-        success = self.service.confirm_voucher_hold(hold_id, checkout_id)
-        if not success:
-            raise HTTPException(
-                status_code=404,
-                detail="Voucher hold not found or invalid checkout",
-            )
-        return {"success": True, "message": "Hold confirmed"}
-
-    @post("/holds/consume", response_model=dict[str, str | bool])
-    def consume_hold(self, request: VoucherHoldConsumeRequest) -> dict[str, str | bool]:
-        """Consume a voucher hold after successful payment."""
-        success = self.service.consume_voucher_hold(request.hold_id, request.checkout_id)
-        if not success:
-            raise HTTPException(
-                status_code=404,
-                detail="Voucher hold not found or invalid checkout",
-            )
-        return {"success": True, "message": "Hold consumed"}
-
-    @post("/holds/release", response_model=dict[str, str | bool])
-    def release_hold(self, request: VoucherHoldReleaseRequest) -> dict[str, str | bool]:
-        """Release a voucher hold after failed payment or cancellation."""
-        success = self.service.release_voucher_hold(
-            request.hold_id, request.checkout_id, request.reason
+    @get(
+        "/usage-report",
+        response_model=PromotionUsageReportResponse,
+        summary="Promotion Usage Report (UC-037)",
+    )
+    async def usage_report(
+        self,
+        request: Request,
+        from_date: date | None = Query(default=None, alias="from"),
+        to_date: date | None = Query(default=None, alias="to"),
+        campaign_id: str | None = Query(default=None),
+        branch_id: str | None = Query(default=None),
+    ) -> PromotionUsageReportResponse:
+        """Return HELD, CONSUMED, RELEASED counts and discount totals (PROMO_MANAGE)."""
+        claims = await self.auth.require_permission(request, PROMO_MANAGE)
+        effective_branch = branch_id or claims.branch_id
+        if effective_branch is not None:
+            self.auth.enforce_branch_scope(claims, effective_branch)
+        today_vn = DiscountCalculator.to_vn_date(datetime.now(UTC))
+        start = from_date or (today_vn - timedelta(days=30))
+        end = to_date or today_vn
+        return self.report_service.usage_report(
+            from_date=start,
+            to_date=end,
+            campaign_id=campaign_id,
+            branch_id=effective_branch,
         )
-        if not success:
-            raise HTTPException(
-                status_code=404,
-                detail="Voucher hold not found or invalid checkout",
-            )
-        return {"success": True, "message": "Hold released"}
-
-    @post("/report", response_model=list[PromotionUsageReportResponse])
-    def get_usage_report(
-        self, request: PromotionUsageReportRequest
-    ) -> list[PromotionUsageReportResponse]:
-        """Get promotion usage report."""
-        return self.service.get_promotion_usage_report(request)
-
-    @post("/expire-holds", response_model=dict[str, int])
-    def expire_holds(self) -> dict[str, int]:
-        """Expire old holds."""
-        count = self.service.expire_holds()
-        return {"expired_count": count}

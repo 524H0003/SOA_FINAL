@@ -1,4 +1,4 @@
-"""SePay incoming webhook payload schema."""
+"""SePay incoming webhook payload schema for UC-030."""
 
 from decimal import Decimal
 
@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 
 class SepayWebhookPayload(BaseModel):
-    """Webhook JSON body sent by SePay on bank transfer events."""
+    """Webhook JSON body sent by sepay.vn on bank transfer events."""
 
     id: int
     gateway: str

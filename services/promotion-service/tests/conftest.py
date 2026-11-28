@@ -1,36 +1,37 @@
-"""Promotion service fixtures; only this service knows its models and startup hooks."""
+"""Pytest fixtures for Promotion & Reporting Facade Service."""
 
-from __future__ import annotations
-
+import asyncio
 import sys
-from datetime import UTC, datetime, timedelta
+from collections.abc import Generator
 
+import httpx
 import pytest
-from sqlalchemy.orm import Session
+from shared.clients.user_auth_client import UserAuthClient
 from test_utils.fixtures import apply_test_fixtures
 
+from app.clients.inventory_client import InventoryClient, get_inventory_client
+from app.clients.order_client import OrderClient, get_order_client
+from app.clients.payment_client import PaymentClient, get_payment_client
 from app.core import database as db_module
+from app.core.auth_guard import get_user_auth_client
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.main import app
 from app.models.campaign import Campaign
-from app.models.campaign_status import CampaignStatus
-from app.models.promotion import Promotion
-from app.models.voucher import Voucher
+from app.models.event_outbox import EventOutbox
+from app.models.processed_event import ProcessedEvent
 from app.models.voucher_hold import VoucherHold
-from app.schemas.campaign.campaign_schemas import CampaignCreateRequest
-from app.schemas.voucher.voucher_create_request import VoucherCreateRequest
-from app.services.campaign.campaign_service import CampaignService
-from app.services.voucher.voucher_service import VoucherService
+from app.models.voucher_usage import VoucherUsage
+from tests.mock_peer_state import MockPeerState
 
 models = [
     Campaign,
-    Voucher,
     VoucherHold,
-    Promotion,
+    VoucherUsage,
+    EventOutbox,
+    ProcessedEvent,
 ]
 
-# Apply shared fixtures to this module
 apply_test_fixtures(
     app=app,
     get_db=get_db,
@@ -42,48 +43,53 @@ apply_test_fixtures(
 )
 
 
-@pytest.fixture
-def sample_campaign(db_session: Session) -> Campaign:
-    """Create a sample campaign for testing."""
-    now = datetime.now(UTC)
-    campaign = CampaignService(db_session).create_campaign(
-        CampaignCreateRequest(
-            code="TEST2024",
-            name="Test Campaign 2024",
-            description="Test campaign for unit tests",
-            discount_type="percentage",
-            discount_value=20,
-            min_order_amount=100000,
-            max_discount_amount=50000,
-            usage_limit=1000,
-            priority=10,
-            valid_from=now - timedelta(days=1),
-            valid_until=now + timedelta(days=30),
-        )
+@pytest.fixture(autouse=True)
+def peer_state() -> Generator[MockPeerState, None, None]:
+    """Override Auth, Order, Inventory, and Payment BaseClients with in-memory transports."""
+    state = MockPeerState()
+    state.seed_defaults()
+    auth_http = httpx.AsyncClient(
+        base_url="http://auth.test",
+        transport=httpx.MockTransport(state.auth_handler),
     )
-    # Activate the campaign for testing
-    campaign.status = CampaignStatus.ACTIVE
-    db_session.commit()
-    db_session.refresh(campaign)
-    return campaign
-
-
-@pytest.fixture
-def sample_voucher(db_session: Session, sample_campaign: Campaign) -> Voucher:
-    """Create a sample voucher for testing."""
-    now = datetime.now(UTC)
-    return VoucherService(db_session).create_voucher(
-        VoucherCreateRequest(
-            campaign_id=sample_campaign.id,
-            code="VOUCHER001",
-            name="Test Voucher 1",
-            description="Test voucher for unit tests",
-            discount_type="percentage",
-            discount_value=20,
-            min_order_amount=100000,
-            max_discount_amount=50000,
-            usage_limit=100,
-            valid_from=now - timedelta(days=1),
-            valid_until=now + timedelta(days=30),
-        )
+    order_http = httpx.AsyncClient(
+        base_url="http://order.test",
+        transport=httpx.MockTransport(state.order_handler),
     )
+    inv_http = httpx.AsyncClient(
+        base_url="http://inventory.test",
+        transport=httpx.MockTransport(state.inventory_handler),
+    )
+    pay_http = httpx.AsyncClient(
+        base_url="http://payment.test",
+        transport=httpx.MockTransport(state.payment_handler),
+    )
+
+    app.dependency_overrides[get_user_auth_client] = lambda: UserAuthClient(
+        base_url="http://auth.test",
+        client=auth_http,
+    )
+    app.dependency_overrides[get_order_client] = lambda: OrderClient(
+        base_url="http://order.test",
+        client=order_http,
+    )
+    app.dependency_overrides[get_inventory_client] = lambda: InventoryClient(
+        base_url="http://inventory.test",
+        client=inv_http,
+    )
+    app.dependency_overrides[get_payment_client] = lambda: PaymentClient(
+        base_url="http://payment.test",
+        client=pay_http,
+    )
+    try:
+        yield state
+    finally:
+        for dep in (
+            get_user_auth_client,
+            get_order_client,
+            get_inventory_client,
+            get_payment_client,
+        ):
+            app.dependency_overrides.pop(dep, None)
+        for http_client in (auth_http, order_http, inv_http, pay_http):
+            asyncio.run(http_client.aclose())

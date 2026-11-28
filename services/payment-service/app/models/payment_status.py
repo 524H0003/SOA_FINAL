@@ -1,12 +1,16 @@
-"""Payment status enumeration."""
+"""PaymentStatus enumeration matching payment-attempt-state.puml."""
 
-import enum
+from enum import StrEnum
 
 
-class PaymentStatus(enum.StrEnum):
-    """Payment status enumeration."""
+class PaymentStatus(StrEnum):
+    """Lifecycle states of a payment attempt and session settlement."""
 
-    PENDING = "pending"
-    COMPLETED = "completed"
-    FAILED = "failed"
-    REFUNDED = "refunded"
+    CREATED = "CREATED"
+    PENDING = "PENDING"
+    PENDING_CASH = "PENDING_CASH"
+    PAYMENT_PENDING = "PAYMENT_PENDING"
+    RECONCILING = "RECONCILING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"

@@ -1,15 +1,17 @@
-"""ApplyPromoResponse definition."""
+"""ApplyPromoResponse schema for UC-035 promo code evaluation."""
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class ApplyPromoResponse(BaseModel):
-    """Response for applying a promotion code."""
+    """Evaluation result showing eligibility, discount, final subtotal, and optional hold_id."""
 
-    success: bool = Field(..., examples=[True])
-    discount_amount: Decimal = Field(..., examples=[40000])
-    voucher_id: str | None = Field(None, examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    hold_id: str | None = Field(None, examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    message: str | None = Field(None, examples=["Promotion applied successfully"])
+    eligible: bool
+    voucher_code: str
+    campaign_id: str | None = None
+    discount_amount: Decimal = Decimal("0.00")
+    final_amount: Decimal
+    hold_id: str | None = None
+    reason: str | None = None

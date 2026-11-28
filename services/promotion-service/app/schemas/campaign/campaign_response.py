@@ -1,32 +1,32 @@
-"""CampaignResponse definition."""
+"""CampaignResponse schema for UC-034 campaign and voucher endpoints."""
 
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
-from app.models.campaign_status import CampaignStatus
 from app.models.discount_type import DiscountType
 
 
 class CampaignResponse(BaseModel):
-    """Campaign response schema."""
+    """Serialized promotion campaign / voucher configuration."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    code: str = Field(..., examples=["SUMMER2024"])
-    name: str = Field(..., examples=["Summer Campaign 2024"])
-    description: str | None = Field(None, examples=["20% off all summer items"])
-    discount_type: DiscountType = Field(..., examples=[DiscountType.PERCENTAGE])
-    discount_value: Decimal = Field(..., examples=[20])
-    min_order_amount: Decimal | None = Field(None, examples=[100000])
-    max_discount_amount: Decimal | None = Field(None, examples=[50000])
-    usage_limit: int | None = Field(None, examples=[1000])
-    used_count: int = Field(..., examples=[0])
-    priority: int = Field(..., examples=[10])
-    status: CampaignStatus = Field(..., examples=[CampaignStatus.ACTIVE])
-    valid_from: datetime = Field(..., examples=["2024-06-01T00:00:00Z"])
-    valid_until: datetime = Field(..., examples=["2024-08-31T23:59:59Z"])
-    created_at: datetime = Field(..., examples=["2024-05-01T00:00:00Z"])
-    updated_at: datetime = Field(..., examples=["2024-05-01T00:00:00Z"])
+    id: str
+    code: str
+    name: str
+    branch_id: str | None = None
+    discount_type: DiscountType
+    discount_value: Decimal
+    max_discount: Decimal | None = None
+    min_order_amount: Decimal
+    starts_at: datetime
+    ends_at: datetime
+    usage_limit: int | None = None
+    priority: int
+    is_public: bool
+    is_active: bool
+    version: int
+    created_at: datetime
+    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

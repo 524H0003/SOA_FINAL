@@ -1,15 +1,13 @@
-"""VoucherHoldStatus definition."""
+"""VoucherHoldStatus enumeration matching voucher-hold-state.puml."""
 
-from __future__ import annotations
-
-import enum
+from enum import StrEnum
 
 
-class VoucherHoldStatus(enum.StrEnum):
-    """Voucher hold status enumeration."""
+class VoucherHoldStatus(StrEnum):
+    """Lifecycle states of an atomic voucher hold reservation."""
 
-    ACTIVE = "active"
-    PAYMENT_PENDING = "payment_pending"
-    CONSUMED = "consumed"
-    RELEASED = "released"
-    EXPIRED = "expired"
+    HELD = "HELD"
+    PAYMENT_PENDING = "PAYMENT_PENDING"
+    CONSUMED = "CONSUMED"
+    RELEASED = "RELEASED"
+    RECONCILING = "RECONCILING"

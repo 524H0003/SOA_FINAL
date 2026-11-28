@@ -1,12 +1,12 @@
-"""Payment method enumeration."""
+"""PaymentMethod enumeration for Payment Service (UC-029..UC-031, UC-045)."""
 
-import enum
+from enum import StrEnum
 
 
-class PaymentMethod(enum.StrEnum):
-    """Payment method enumeration."""
+class PaymentMethod(StrEnum):
+    """Supported payment collection methods."""
 
-    CASH = "cash"
-    CARD = "card"
-    BANK_TRANSFER = "bank_transfer"
-    E_WALLET = "e_wallet"
+    BANK_TRANSFER = "BANK_TRANSFER"
+    ONLINE_SEPAY = "ONLINE_SEPAY"
+    CASH = "CASH"
+    E_WALLET = "E_WALLET"

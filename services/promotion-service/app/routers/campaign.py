@@ -1,106 +1,129 @@
-"""Campaign router using fastapi-controllers."""
+"""CampaignController implementing UC-034 campaign management endpoints."""
 
-from fastapi import Depends, HTTPException, Query, status
-from fastapi_controllers import delete, get, post, put, router
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import PROMO_MANAGE, has_permission
 from sqlalchemy.orm import Session
 
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
-from app.models.campaign_status import CampaignStatus
+from app.schemas.campaign.campaign_create_request import CampaignCreateRequest
 from app.schemas.campaign.campaign_response import CampaignResponse
-from app.schemas.campaign.campaign_schemas import CampaignCreateRequest
 from app.schemas.campaign.campaign_update_request import CampaignUpdateRequest
 from app.services.campaign.campaign_service import CampaignService
 
 
-@router(prefix="/api/v1/campaigns", tags=["Campaigns"])
+@router(prefix="/api/v1/campaigns")
 class CampaignController:
-    """Controller for campaign endpoints."""
+    """CRUD and end-campaign endpoints for promotion campaigns (UC-034)."""
 
-    def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize controller with database session."""
-        self.service = CampaignService(db)
-
-    @post("", response_model=CampaignResponse, status_code=status.HTTP_201_CREATED)
-    def create_campaign(self, request: CampaignCreateRequest) -> CampaignResponse:
-        """Create a new campaign."""
-        campaign = self.service.create_campaign(request)
-        return CampaignResponse.model_validate(campaign)
-
-    @get("", response_model=list[CampaignResponse])
-    def list_campaigns(
+    def __init__(
         self,
-        skip: int = 0,
-        limit: int = 100,
-        status: CampaignStatus | None = Query(None),
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+    ) -> None:
+        """Initialize CampaignController with DB session and AuthGuard."""
+        self.service = CampaignService(db)
+        self.auth = AuthGuard(auth_client)
+
+    @get("", response_model=list[CampaignResponse], summary="List Campaigns (UC-034)")
+    async def list_campaigns(
+        self,
+        request: Request,
+        branch_id: str | None = Query(None),
+        active_only: bool = Query(False),
     ) -> list[CampaignResponse]:
-        """List all campaigns."""
-        campaigns = self.service.list_campaigns(skip, limit, status)
-        return [CampaignResponse.model_validate(c) for c in campaigns]
+        """List campaigns; unauthenticated or non-promo callers see active public vouchers only."""
+        claims = await self.auth.get_optional_claims(request)
+        if claims is not None and has_permission(claims.permissions_bitmask, PROMO_MANAGE):
+            effective_branch = branch_id or claims.branch_id
+            if effective_branch is not None:
+                self.auth.enforce_branch_scope(claims, effective_branch)
+            items = self.service.list_campaigns(
+                branch_id=effective_branch,
+                active_only=active_only,
+            )
+            return [CampaignResponse.model_validate(c) for c in items]
+        items = self.service.list_campaigns(
+            branch_id=branch_id,
+            public_only=True,
+            active_only=True,
+        )
+        return [CampaignResponse.model_validate(c) for c in items]
 
-    @get("/active", response_model=list[CampaignResponse])
-    def list_active_campaigns(self, skip: int = 0, limit: int = 100) -> list[CampaignResponse]:
-        """List active and valid campaigns."""
-        campaigns = self.service.list_active_campaigns(skip, limit)
-        return [CampaignResponse.model_validate(c) for c in campaigns]
-
-    @get("/{campaign_id}", response_model=CampaignResponse)
-    def get_campaign(self, campaign_id: str) -> CampaignResponse:
-        """Get campaign by ID."""
-        campaign = self.service.get_campaign(campaign_id)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
+    @get("/{campaign_id}", response_model=CampaignResponse, summary="Get Campaign (UC-034)")
+    async def get_campaign(self, campaign_id: str, request: Request) -> CampaignResponse:
+        """Retrieve a single campaign by ID."""
+        await self.auth.require_permission(request, PROMO_MANAGE)
+        campaign = self.service.get_by_id(campaign_id)
+        if campaign is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "CAMPAIGN_NOT_FOUND", "message": "Campaign not found"},
+            )
         return CampaignResponse.model_validate(campaign)
 
-    @get("/code/{code}", response_model=CampaignResponse)
-    def get_campaign_by_code(self, code: str) -> CampaignResponse:
-        """Get campaign by code."""
-        campaign = self.service.get_campaign_by_code(code)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
-        return CampaignResponse.model_validate(campaign)
+    @post(
+        "",
+        response_model=CampaignResponse,
+        status_code=status.HTTP_201_CREATED,
+        summary="Create Campaign (UC-034)",
+    )
+    async def create_campaign(
+        self,
+        body: CampaignCreateRequest,
+        request: Request,
+    ) -> CampaignResponse:
+        """Create a new promotion campaign/voucher (PROMO_MANAGE)."""
+        claims = await self.auth.require_permission(request, PROMO_MANAGE)
+        self.auth.enforce_branch_scope(claims, body.branch_id)
+        return CampaignResponse.model_validate(self.service.create(body))
 
-    @put("/{campaign_id}", response_model=CampaignResponse)
-    def update_campaign(self, campaign_id: str, request: CampaignUpdateRequest) -> CampaignResponse:
-        """Update campaign."""
-        campaign = self.service.update_campaign(campaign_id, request)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
-        return CampaignResponse.model_validate(campaign)
+    @patch("/{campaign_id}", response_model=CampaignResponse, summary="Update Campaign (UC-034)")
+    async def update_campaign(
+        self,
+        campaign_id: str,
+        body: CampaignUpdateRequest,
+        request: Request,
+    ) -> CampaignResponse:
+        """Update campaign rules while protecting committed holds & usage history."""
+        claims = await self.auth.require_permission(request, PROMO_MANAGE)
+        existing = self.service.get_by_id(campaign_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "CAMPAIGN_NOT_FOUND", "message": "Campaign not found"},
+            )
+        self.auth.enforce_branch_scope(claims, existing.branch_id)
+        return CampaignResponse.model_validate(self.service.update(campaign_id, body))
 
-    @post("/{campaign_id}/activate", response_model=CampaignResponse)
-    def activate_campaign(self, campaign_id: str) -> CampaignResponse:
-        """Activate a campaign."""
-        campaign = self.service.activate_campaign(campaign_id)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
-        return CampaignResponse.model_validate(campaign)
+    @post("/{campaign_id}/end", response_model=CampaignResponse, summary="End Campaign (UC-034)")
+    async def end_campaign(self, campaign_id: str, request: Request) -> CampaignResponse:
+        """End a campaign immediately while preserving existing holds and usages."""
+        claims = await self.auth.require_permission(request, PROMO_MANAGE)
+        existing = self.service.get_by_id(campaign_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "CAMPAIGN_NOT_FOUND", "message": "Campaign not found"},
+            )
+        self.auth.enforce_branch_scope(claims, existing.branch_id)
+        return CampaignResponse.model_validate(self.service.end_campaign(campaign_id))
 
-    @post("/{campaign_id}/pause", response_model=CampaignResponse)
-    def pause_campaign(self, campaign_id: str) -> CampaignResponse:
-        """Pause a campaign."""
-        campaign = self.service.pause_campaign(campaign_id)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
-        return CampaignResponse.model_validate(campaign)
-
-    @post("/{campaign_id}/end", response_model=CampaignResponse)
-    def end_campaign(self, campaign_id: str) -> CampaignResponse:
-        """End a campaign."""
-        campaign = self.service.end_campaign(campaign_id)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
-        return CampaignResponse.model_validate(campaign)
-
-    @post("/{campaign_id}/archive", response_model=CampaignResponse)
-    def archive_campaign(self, campaign_id: str) -> CampaignResponse:
-        """Archive a campaign (soft delete)."""
-        campaign = self.service.archive_campaign(campaign_id)
-        if not campaign:
-            raise HTTPException(status_code=404, detail="Campaign not found")
-        return CampaignResponse.model_validate(campaign)
-
-    @delete("/{campaign_id}", status_code=status.HTTP_204_NO_CONTENT)
-    def delete_campaign(self, campaign_id: str) -> None:
-        """Delete campaign (hard delete - use with caution)."""
-        if not self.service.delete_campaign(campaign_id):
-            raise HTTPException(status_code=404, detail="Campaign not found")
+    @delete(
+        "/{campaign_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        summary="Soft Delete Campaign (UC-034)",
+    )
+    async def delete_campaign(self, campaign_id: str, request: Request) -> None:
+        """Soft-delete a campaign preserving audit history (BR-017)."""
+        claims = await self.auth.require_permission(request, PROMO_MANAGE)
+        existing = self.service.get_by_id(campaign_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "CAMPAIGN_NOT_FOUND", "message": "Campaign not found"},
+            )
+        self.auth.enforce_branch_scope(claims, existing.branch_id)
+        self.service.soft_delete(campaign_id)
