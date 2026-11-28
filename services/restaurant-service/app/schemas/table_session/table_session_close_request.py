@@ -1,11 +1,11 @@
-"""TableSessionCloseRequest definition."""
+"""TableSessionCloseRequest schema for POST /api/v1/table-sessions/close (UC-012)."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TableSessionCloseRequest(BaseModel):
-    """Request to close a table session."""
+    """Payload to close an open dining session after verifying settlement."""
 
-    closed_by: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    session_id: str = Field(..., min_length=1, max_length=36)
+
+    model_config = ConfigDict(extra="forbid")

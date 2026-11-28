@@ -1,17 +1,13 @@
-"""TableSessionOpenRequest definition."""
+"""TableSessionOpenRequest schema for POST /api/v1/table-sessions/open (UC-011)."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TableSessionOpenRequest(BaseModel):
-    """Request to open a table session."""
+    """Payload to open a dining session (opened_by is derived from authenticated session)."""
 
-    table_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    branch_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    opened_by: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    table_id: str = Field(..., min_length=1, max_length=36)
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    idempotent: bool = Field(default=False)
+
+    model_config = ConfigDict(extra="forbid")

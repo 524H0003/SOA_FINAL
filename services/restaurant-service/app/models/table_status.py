@@ -1,12 +1,14 @@
-"""TableStatus definition."""
+"""TableStatus enumeration matching UC-010/UC-011/UC-012."""
+
+from __future__ import annotations
 
 import enum
 
 
 class TableStatus(enum.StrEnum):
-    """Table status."""
+    """Operational state of a dining table."""
 
-    AVAILABLE = "available"
-    OCCUPIED = "occupied"
-    RESERVED = "reserved"
-    MAINTENANCE = "maintenance"
+    AVAILABLE = "AVAILABLE"
+    OCCUPIED = "OCCUPIED"
+    RESERVED = "RESERVED"
+    OUT_OF_SERVICE = "OUT_OF_SERVICE"

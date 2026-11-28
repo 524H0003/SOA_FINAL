@@ -1,12 +1,14 @@
-"""MenuItemState definition."""
+"""MenuItemState enumeration matching menu-item-state.puml."""
+
+from __future__ import annotations
 
 import enum
 
 
 class MenuItemState(enum.StrEnum):
-    """Menu item state."""
+    """Menu item lifecycle states."""
 
-    DRAFT = "draft"
-    PUBLISHED = "published"
-    UNAVAILABLE = "unavailable"
-    ARCHIVED = "archived"
+    DRAFT = "DRAFT"
+    AVAILABLE = "AVAILABLE"
+    UNAVAILABLE = "UNAVAILABLE"
+    ARCHIVED = "ARCHIVED"

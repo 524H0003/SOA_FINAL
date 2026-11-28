@@ -1,20 +1,29 @@
-"""MenuItemCreateRequest definition."""
+"""MenuItemCreateRequest schema for UC-009."""
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.kitchen_station import KitchenStation
+from app.models.menu_item_badge import MenuItemBadge
+from app.models.menu_item_state import MenuItemState
+from app.schemas.menu_item.menu_item_modifier_input import MenuItemModifierInput
 
 
 class MenuItemCreateRequest(BaseModel):
-    """Request to create a new menu item."""
+    """Payload for IT_ADMIN creating a dish with price, station, badge, SOP, and modifiers."""
 
-    name: str = Field(..., min_length=1, max_length=100, json_schema_extra={"example": "Pho Bo"})
-    description: str | None = Field(
-        None, json_schema_extra={"example": "Vietnamese beef noodle soup"}
-    )
-    sell_price: Decimal = Field(..., json_schema_extra={"example": 85000})
-    cost_price: Decimal = Field(..., json_schema_extra={"example": 45000})
-    category_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    preparation_time: int = Field(15, json_schema_extra={"example": 20})
+    category_id: str = Field(..., min_length=1, max_length=36)
+    name: str = Field(..., min_length=1, max_length=255)
+    description: str | None = Field(default=None)
+    station: KitchenStation = Field(default=KitchenStation.HOT_POT)
+    price: Decimal = Field(..., ge=Decimal("0"))
+    prep_time_minutes: int = Field(default=15, ge=0)
+    image_url: str | None = Field(default=None)
+    badge: MenuItemBadge | None = Field(default=None)
+    recipe_steps: list[str] = Field(default_factory=list)
+    state: MenuItemState = Field(default=MenuItemState.AVAILABLE)
+    is_available: bool = Field(default=True)
+    modifiers: list[MenuItemModifierInput] = Field(default_factory=list)
+
+    model_config = ConfigDict(extra="forbid")

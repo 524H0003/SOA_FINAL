@@ -1,15 +1,17 @@
-"""TableUpdateRequest definition."""
+"""TableUpdateRequest schema for UC-010."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.table_status import TableStatus
 
 
 class TableUpdateRequest(BaseModel):
-    """Request to update a table."""
+    """Partial update payload for PATCH /api/v1/tables/{tableId}."""
 
-    number: str | None = Field(
-        None, min_length=1, max_length=20, json_schema_extra={"example": "T01"}
-    )
-    capacity: int | None = Field(None, ge=1, json_schema_extra={"example": 4})
-    status: TableStatus | None = Field(None, json_schema_extra={"example": TableStatus.AVAILABLE})
+    table_number: str | None = Field(default=None, min_length=1, max_length=20)
+    area_name: str | None = Field(default=None, min_length=1, max_length=100)
+    capacity: int | None = Field(default=None, ge=1, le=50)
+    status: TableStatus | None = Field(default=None)
+    regenerate_qr: bool = Field(default=False)
+
+    model_config = ConfigDict(extra="forbid")

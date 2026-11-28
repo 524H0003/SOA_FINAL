@@ -1,16 +1,14 @@
-"""BranchUpdateRequest definition."""
+"""BranchUpdateRequest schema for UC-008."""
 
-from pydantic import BaseModel, Field
-
-from app.models.branch_status import BranchStatus
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class BranchUpdateRequest(BaseModel):
-    """Request to update a branch."""
+    """Partial update payload for PATCH /api/v1/branches/{branchId}."""
 
-    name: str | None = Field(
-        None, min_length=1, max_length=100, json_schema_extra={"example": "Branch 1"}
-    )
-    address: str | None = Field(None, json_schema_extra={"example": "123 Main Street"})
-    phone: str | None = Field(None, json_schema_extra={"example": "0901234567"})
-    status: BranchStatus | None = Field(None, json_schema_extra={"example": BranchStatus.OPEN})
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    address: str | None = Field(default=None)
+    phone: str | None = Field(default=None, max_length=20)
+    is_serving: bool | None = Field(default=None)
+
+    model_config = ConfigDict(extra="forbid")

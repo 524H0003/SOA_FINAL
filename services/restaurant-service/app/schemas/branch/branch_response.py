@@ -1,23 +1,19 @@
-"""BranchResponse definition."""
+"""BranchResponse schema."""
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from app.models.branch_status import BranchStatus
+from pydantic import BaseModel, ConfigDict
 
 
 class BranchResponse(BaseModel):
-    """Branch response schema."""
+    """Serialized restaurant branch."""
 
-    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
-    name: str = Field(..., json_schema_extra={"example": "Branch 1"})
-    address: str | None = Field(None, json_schema_extra={"example": "123 Main Street"})
-    phone: str | None = Field(None, json_schema_extra={"example": "0901234567"})
-    status: BranchStatus = Field(..., json_schema_extra={"example": BranchStatus.OPEN})
-    restaurant_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str
+    restaurant_id: str
+    name: str
+    address: str | None = None
+    phone: str | None = None
+    is_serving: bool
     created_at: datetime
     updated_at: datetime
 

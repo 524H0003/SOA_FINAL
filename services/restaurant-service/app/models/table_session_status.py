@@ -1,10 +1,12 @@
-"""TableSessionStatus definition."""
+"""TableSessionStatus enumeration."""
+
+from __future__ import annotations
 
 import enum
 
 
 class TableSessionStatus(enum.StrEnum):
-    """Table session status."""
+    """Lifecycle status of a dining table session."""
 
-    OPEN = "open"
-    CLOSED = "closed"
+    OPEN = "OPEN"
+    CLOSED = "CLOSED"

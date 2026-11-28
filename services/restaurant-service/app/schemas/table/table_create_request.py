@@ -1,13 +1,17 @@
-"""TableCreateRequest definition."""
+"""TableCreateRequest schema for UC-010."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.table_status import TableStatus
 
 
 class TableCreateRequest(BaseModel):
-    """Request to create a new table."""
+    """Payload to declare a dining table under a branch and area."""
 
-    number: str = Field(..., min_length=1, max_length=20, json_schema_extra={"example": "T01"})
-    capacity: int = Field(4, ge=1, json_schema_extra={"example": 4})
-    branch_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    table_number: str = Field(..., min_length=1, max_length=20)
+    area_name: str = Field(default="Main Hall", min_length=1, max_length=100)
+    capacity: int = Field(default=4, ge=1, le=50)
+    status: TableStatus = Field(default=TableStatus.AVAILABLE)
+
+    model_config = ConfigDict(extra="forbid")

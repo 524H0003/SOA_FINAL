@@ -1,22 +1,24 @@
-"""TableResponse definition."""
+"""TableResponse schema including active session metadata."""
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from app.models.table_status import TableStatus
 
 
 class TableResponse(BaseModel):
-    """Table response schema."""
+    """Serialized dining table with QR token and optional active session ID."""
 
-    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
-    number: str = Field(..., json_schema_extra={"example": "T01"})
-    capacity: int = Field(..., json_schema_extra={"example": 4})
-    status: TableStatus = Field(..., json_schema_extra={"example": TableStatus.AVAILABLE})
-    branch_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str
+    branch_id: str
+    table_number: str
+    area_name: str
+    qr_token: str
+    capacity: int
+    status: TableStatus
+    active_session_id: str | None = None
+    active_session_qr_token: str | None = None
     created_at: datetime
     updated_at: datetime
 

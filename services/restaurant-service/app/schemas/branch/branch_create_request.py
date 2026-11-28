@@ -1,14 +1,15 @@
-"""BranchCreateRequest definition."""
+"""BranchCreateRequest schema for UC-008."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class BranchCreateRequest(BaseModel):
-    """Request to create a new branch."""
+    """Payload to create a branch under an existing restaurant."""
 
-    name: str = Field(..., min_length=1, max_length=100, json_schema_extra={"example": "Branch 1"})
-    address: str | None = Field(None, json_schema_extra={"example": "123 Main Street"})
-    phone: str | None = Field(None, json_schema_extra={"example": "0901234567"})
-    restaurant_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    restaurant_id: str = Field(..., min_length=1, max_length=36)
+    name: str = Field(..., min_length=1, max_length=255)
+    address: str | None = Field(default=None)
+    phone: str | None = Field(default=None, max_length=20)
+    is_serving: bool = Field(default=True)
+
+    model_config = ConfigDict(extra="forbid")

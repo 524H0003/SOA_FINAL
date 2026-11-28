@@ -1,27 +1,29 @@
-"""MenuItemUpdateRequest definition."""
+"""MenuItemUpdateRequest schema for UC-009 (IT_ADMIN full edit; MANAGER availability toggle)."""
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from app.models.kitchen_station import KitchenStation
+from app.models.menu_item_badge import MenuItemBadge
 from app.models.menu_item_state import MenuItemState
+from app.schemas.menu_item.menu_item_modifier_input import MenuItemModifierInput
 
 
 class MenuItemUpdateRequest(BaseModel):
-    """Request to update a menu item."""
+    """Partial update payload for PATCH /api/v1/menu-items/{itemId}."""
 
-    name: str | None = Field(
-        None, min_length=1, max_length=100, json_schema_extra={"example": "Pho Bo"}
-    )
-    description: str | None = Field(
-        None, json_schema_extra={"example": "Vietnamese beef noodle soup"}
-    )
-    sell_price: Decimal | None = Field(None, json_schema_extra={"example": 85000})
-    cost_price: Decimal | None = Field(None, json_schema_extra={"example": 45000})
-    category_id: str | None = Field(
-        None, json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    preparation_time: int | None = Field(None, json_schema_extra={"example": 20})
-    state: MenuItemState | None = Field(
-        None, json_schema_extra={"example": MenuItemState.PUBLISHED}
-    )
+    category_id: str | None = Field(default=None, min_length=1, max_length=36)
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = Field(default=None)
+    station: KitchenStation | None = Field(default=None)
+    price: Decimal | None = Field(default=None, ge=Decimal("0"))
+    prep_time_minutes: int | None = Field(default=None, ge=0)
+    image_url: str | None = Field(default=None)
+    badge: MenuItemBadge | None = Field(default=None)
+    recipe_steps: list[str] | None = Field(default=None)
+    state: MenuItemState | None = Field(default=None)
+    is_available: bool | None = Field(default=None)
+    modifiers: list[MenuItemModifierInput] | None = Field(default=None)
+
+    model_config = ConfigDict(extra="forbid")

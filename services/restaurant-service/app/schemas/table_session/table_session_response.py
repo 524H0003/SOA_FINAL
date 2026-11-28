@@ -1,29 +1,24 @@
-"""TableSessionResponse definition."""
+"""TableSessionResponse schema."""
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from app.models.table_session_status import TableSessionStatus
 
 
 class TableSessionResponse(BaseModel):
-    """Table session response schema."""
+    """Serialized dining table session with anti-IDOR qr_token and round counter."""
 
-    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
-    table_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    branch_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    opened_by: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
-    status: TableSessionStatus = Field(..., json_schema_extra={"example": TableSessionStatus.OPEN})
+    id: str
+    table_id: str
+    branch_id: str
+    qr_token: str
+    round_count: int
+    opened_by: str
     opened_at: datetime
     closed_at: datetime | None = None
-    closed_by: str | None = None
+    status: TableSessionStatus
     created_at: datetime
     updated_at: datetime
 

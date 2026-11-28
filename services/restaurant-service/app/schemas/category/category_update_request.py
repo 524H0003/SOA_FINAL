@@ -1,14 +1,13 @@
-"""CategoryUpdateRequest definition."""
+"""CategoryUpdateRequest schema."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CategoryUpdateRequest(BaseModel):
-    """Request to update a category."""
+    """Partial update payload for PATCH /api/v1/categories/{categoryId}."""
 
-    name: str | None = Field(
-        None, min_length=1, max_length=100, json_schema_extra={"example": "Appetizers"}
-    )
-    description: str | None = Field(
-        None, json_schema_extra={"example": "Starters and small plates"}
-    )
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    display_order: int | None = Field(default=None, ge=0)
+    is_active: bool | None = Field(default=None)
+
+    model_config = ConfigDict(extra="forbid")

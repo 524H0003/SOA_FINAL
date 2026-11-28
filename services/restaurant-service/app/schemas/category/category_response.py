@@ -1,21 +1,18 @@
-"""CategoryResponse definition."""
+"""CategoryResponse schema."""
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class CategoryResponse(BaseModel):
-    """Category response schema."""
+    """Serialized menu category."""
 
-    id: str = Field(..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"})
-    name: str = Field(..., json_schema_extra={"example": "Appetizers"})
-    description: str | None = Field(
-        None, json_schema_extra={"example": "Starters and small plates"}
-    )
-    restaurant_id: str = Field(
-        ..., json_schema_extra={"example": "e5f6a7b8-c9d0-1234-efab-567890123456"}
-    )
+    id: str
+    restaurant_id: str
+    name: str
+    display_order: int
+    is_active: bool
     created_at: datetime
     updated_at: datetime
 

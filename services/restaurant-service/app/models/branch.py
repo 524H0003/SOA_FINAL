@@ -1,23 +1,38 @@
-"""Branch module."""
+"""Branch entity matching restaurant-service-erd.puml."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Boolean, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.branch_status import BranchStatus
+
+if TYPE_CHECKING:
+    from app.models.restaurant import Restaurant
+    from app.models.table import Table
+    from app.models.tax_config import TaxConfig
 
 
 class Branch(Base, BaseEntity):
-    """Branch entity."""
+    """Physical restaurant branch with serving toggle and FK to restaurants."""
 
     __tablename__ = "branches"
 
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    restaurant_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("restaurants.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
     address: Mapped[str | None] = mapped_column(Text, nullable=True)
     phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
-    status: Mapped[BranchStatus] = mapped_column(
-        SQLEnum(BranchStatus), nullable=False, default=BranchStatus.OPEN
-    )
-    restaurant_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    is_serving: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+
+    restaurant: Mapped[Restaurant] = relationship(back_populates="branches")
+    tables: Mapped[list[Table]] = relationship(back_populates="branch")
+    tax_configs: Mapped[list[TaxConfig]] = relationship(back_populates="branch")
