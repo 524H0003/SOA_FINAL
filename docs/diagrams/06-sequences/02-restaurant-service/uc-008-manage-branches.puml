@@ -10,7 +10,7 @@ participant "Branch Repository" as BranchRepo
 participant "Order Service (SYS-03)" as OrderService
 
 group Tạo chi nhánh
-  Admin -> Gateway: POST /api/v1/admin/branches
+  Admin -> Gateway: POST /api/v1/branches
   Gateway -> RestaurantService: createBranch(restaurantId, cmd)
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findById(restaurantId)
@@ -27,7 +27,7 @@ group Tạo chi nhánh
 end
 
 group Cập nhật chi nhánh
-  Admin -> Gateway: PATCH /api/v1/admin/branches/{branchId}
+  Admin -> Gateway: PATCH /api/v1/branches/{branchId}
   Gateway -> RestaurantService: updateBranch(branchId, cmd)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)

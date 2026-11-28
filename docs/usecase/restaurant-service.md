@@ -6,25 +6,25 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT/BR. Order sở hữu đơn/quote. **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02), Quản lý (ACT-03), Nhân viên marketing (ACT-04), Quản trị HTTT (ACT-05), Bếp/KDS (ACT-06). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08). Cho phép gộp/chuyển bàn.**
+Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR. Order sở hữu đơn/quote; Restaurant sở hữu chi nhánh, thực đơn/SOP, bàn/khu vực bàn, phiên bàn, yêu cầu phục vụ tại bàn và đánh giá khách hàng.
 
 ## UC-007: Xem thực đơn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
 | Use Case ID | UC-007 |
-| Use Case Name | Xem nhà hàng và thực đơn |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Use Case Name | Xem thực đơn |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
 | Secondary Actors | SYS-02 (Restaurant Service) |
-| Brief Description | Người dùng xem danh sách/chi tiết nhà hàng, món ăn công bố (tên, giá, trạng thái bán); lọc theo chi nhánh, danh mục; không cần đăng nhập. |
-| Trigger | Người dùng muốn chọn chi nhánh phục vụ hoặc món ăn. |
-| Preconditions | Có dữ liệu công bố; thực đơn công khai không cần đăng nhập. |
-| Postconditions (Success) | Xem được dữ liệu công bố; không tự tạo đơn hay giữ tồn trước khi checkout. |
-| Basic Flow | 1. Người dùng yêu cầu danh sách chi nhánh hoặc thực đơn.<br>2. Hệ thống trả món, giá, trạng thái bán trong phạm vi chi nhánh.<br>3. Người dùng chọn chi nhánh/món để xem chi tiết.<br>4. Hệ thống trả chi tiết món. |
-| Alternative Flows | 2a — Chưa có món trong phạm vi: trả danh sách rỗng, không coi là lỗi. |
-| Exception Flows | 4a — Định danh chi nhánh/món không tồn tại: thông báo không tìm thấy; người dùng chọn lại. |
+| Brief Description | Người dùng xem danh sách chi nhánh, danh mục và món công bố (tên, mô tả, ảnh `image_url`, nhãn nổi bật `badge`, phân khu bếp `station`, modifiers, giá và trạng thái bán) mà không cần đăng nhập. |
+| Trigger | Người dùng mở thực đơn công khai hoặc quét mã QR tại bàn. |
+| Preconditions | Dữ liệu nhà hàng, chi nhánh và thực đơn công bố đang hoạt động. |
+| Postconditions (Success) | Hiển thị đúng danh mục, món, giá, modifiers và trạng thái bán theo chi nhánh; thao tác đọc không tạo đơn hay giữ tồn. |
+| Basic Flow | 1. Người dùng yêu cầu danh sách chi nhánh và thực đơn theo `branch_id`.<br>2. Hệ thống truy vấn danh mục, món công bố (gồm `price`, `is_available`, `station`, `badge`, `image_url`, `modifiers`) và trả kết quả.<br>3. Người dùng chọn một món để xem chi tiết tùy chọn phần ăn/độ cay.<br>4. Hệ thống trả chi tiết món và danh sách `menu_item_modifiers`. |
+| Alternative Flows | 2a — Chi nhánh chưa có món công bố: hệ thống trả danh sách rỗng, không báo lỗi. |
+| Exception Flows | 4a — Định danh chi nhánh hoặc món không tồn tại: hệ thống trả `404 Not Found`. |
 | Business Rules (BR) | BR-005 |
 
 ![UC-007 Hoạt động](../public/05-activities/02-restaurant-service/uc-007-view-menu.png)
@@ -37,18 +37,18 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | --- | --- |
 | Use Case ID | UC-008 |
 | Use Case Name | Quản lý chi nhánh |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
 | Secondary Actors | SYS-02 (Restaurant Service) |
-| Brief Description | Quản trị HTTT tạo, tra cứu, cập nhật chi nhánh (tên, địa chỉ, liên hệ, trạng thái phục vụ); xét ảnh hưởng phiên/đơn liên quan. |
-| Trigger | Cần khai báo hoặc điều chỉnh điểm phục vụ chi nhánh. |
-| Preconditions | Quản trị HTTT có quyền cấu hình chi nhánh. |
-| Postconditions (Success) | Dữ liệu chi nhánh hợp lệ được lưu; không tự thay đổi tồn kho/đơn service khác. |
-| Basic Flow | 1. Quản trị HTTT nhập tên, địa chỉ, liên hệ chi nhánh mới.<br>2. Hệ thống kiểm tra quyền, hợp lệ dữ liệu.<br>3. Hệ thống lưu chi nhánh, trả mã định danh. |
-| Alternative Flows | 1a — Sửa thông tin/đổi trạng thái phục vụ: chọn chi nhánh có sẵn; kiểm tra quyền, dữ liệu, ảnh hưởng phiên/đơn trước khi lưu. |
-| Exception Flows | 2a — Tên rỗng/quá dài hoặc không có quyền: không lưu, nêu lý do phù hợp. |
-| Business Rules (BR) | BR-004, BR-005, BR-018 |
+| Brief Description | Quản trị HTTT tạo, tra cứu, cập nhật thông tin và bật/tắt trạng thái phục vụ của chi nhánh; hệ thống kiểm tra ảnh hưởng đến phiên/đơn trước khi ngừng hoạt động chi nhánh. |
+| Trigger | Quản trị HTTT khai báo hoặc điều chỉnh điểm phục vụ chi nhánh. |
+| Preconditions | Quản trị HTTT đã đăng nhập và có quyền `MENU_MANAGE`. |
+| Postconditions (Success) | Thông tin chi nhánh hợp lệ được lưu kèm dấu vết audit; không tự thay đổi dữ liệu tồn kho hay đơn tại service khác. |
+| Basic Flow | 1. Quản trị HTTT nhập tên, địa chỉ, số điện thoại liên hệ và trạng thái phục vụ chi nhánh.<br>2. Hệ thống kiểm tra quyền `MENU_MANAGE` và tính hợp lệ dữ liệu.<br>3. Hệ thống lưu chi nhánh và trả mã định danh cùng thông tin cập nhật. |
+| Alternative Flows | 1a — Sửa thông tin hoặc bật/tắt trạng thái chi nhánh (`PATCH /api/v1/branches/{branchId}`): hệ thống kiểm tra phiên bàn đang mở trước khi tạm ngưng chi nhánh. |
+| Exception Flows | 2a — Thiếu quyền `MENU_MANAGE`, tên rỗng hoặc chi nhánh còn phiên đang mở khi tắt phục vụ: trả `403`/`400`/`409`. |
+| Business Rules (BR) | BR-004, BR-005, BR-017, BR-018 |
 
 ![UC-008 Hoạt động](../public/05-activities/02-restaurant-service/uc-008-manage-branches.png)
 
@@ -59,41 +59,41 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
 | Use Case ID | UC-009 |
-| Use Case Name | Quản lý thực đơn và trạng thái bán |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Use Case Name | Quản lý thực đơn |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | SYS-02 (Restaurant Service) |
-| Brief Description | Quản trị HTTT thêm/sửa/lưu trữ món, danh mục, giá; Quản lý (`ACT-03`) chỉ được phép bật/tắt trạng thái bán món (`AVAILABLE` ↔ `UNAVAILABLE`); thay đổi có phiên bản, không sửa báo giá đã khóa. |
-| Trigger | Cần công bố, chỉnh sửa thực đơn hoặc bật/tắt trạng thái bán. |
-| Preconditions | Có quyền quản lý thực đơn (`ACT-05`) hoặc quyền bật/tắt trạng thái bán (`ACT-03`); danh mục hợp lệ khi tạo món. |
-| Postconditions (Success) | Thực đơn hoặc trạng thái bán mới được lưu; báo giá đã khóa không bị thay đổi. |
-| Basic Flow | 1. Quản trị HTTT chọn danh mục, nhập tên, giá, thời gian chuẩn bị, mô tả món.<br>2. Hệ thống kiểm tra quyền, danh mục, giá, thời gian chế biến.<br>3. Hệ thống lưu món, công bố thực đơn cập nhật.<br>4. Quản trị HTTT kiểm tra dữ liệu món sau lưu. |
-| Alternative Flows | 1a — Sửa giá/danh mục/lưu trữ: Quản trị HTTT cập nhật phiên bản mới; không sửa báo giá đã khóa.<br>1b — Bật/tắt trạng thái bán (`AVAILABLE` / `UNAVAILABLE`): Quản lý (`ACT-03`) hoặc Quản trị HTTT chuyển trạng thái bán nhanh trên bảng vận hành. |
-| Exception Flows | 2a — Danh mục không tồn tại, giá trái quy tắc hoặc Quản lý tự tạo/sửa giá món: từ chối lưu. |
-| Business Rules (BR) | BR-004, BR-005, BR-007 |
+| Secondary Actors | ACT-03 (Quản lý), SYS-02 (Restaurant Service) |
+| Brief Description | Quản trị HTTT thêm/sửa/xóa mềm món ăn, danh mục, giá, modifiers, ảnh `image_url`, nhãn nổi bật (`HOT`/`NEW`/`BEST_SELLER`), phân khu bếp (`HOT_POT`/`COLD_PREP`/`BAR`) và các bước chế biến SOP (`recipe_steps`); Quản lý chỉ được bật/tắt trạng thái bán (`AVAILABLE` ↔ `UNAVAILABLE`). |
+| Trigger | Quản trị HTTT cập nhật danh mục/món/SOP hoặc Quản lý bật/tắt trạng thái bán món. |
+| Preconditions | Tài khoản có quyền `MENU_MANAGE` (`ACT-05`) hoặc quyền bật/tắt trạng thái bán chi nhánh (`ACT-03`); danh mục hợp lệ khi tạo món. |
+| Postconditions (Success) | Món, phiên bản giá, modifiers và SOP được lưu; các báo giá đã khóa không bị sửa ngược. |
+| Basic Flow | 1. Quản trị HTTT chọn danh mục, nhập tên, mô tả, giá, phân khu bếp (`station`), nhãn nổi bật (`badge`), `image_url`, modifiers và các bước SOP (`recipe_steps`).<br>2. Hệ thống kiểm tra quyền `MENU_MANAGE`, danh mục tồn tại và giá không âm.<br>3. Hệ thống lưu món với phiên bản mới và công bố trên thực đơn.<br>4. Quản trị HTTT đối chiếu lại thông tin món sau lưu. |
+| Alternative Flows | 1a — Sửa món, giá, SOP hoặc xóa mềm (`PATCH`/`DELETE /api/v1/menu-items/{itemId}`): tăng `version`, bảo toàn snapshot báo giá đã khóa.<br>1b — Bật/tắt trạng thái bán nhanh: Quản lý (`ACT-03`) hoặc Quản trị HTTT chuyển đổi `is_available` cho chi nhánh tương ứng. |
+| Exception Flows | 2a — Danh mục không tồn tại, giá âm, phân khu không hợp lệ hoặc Quản lý cố sửa giá/SOP: trả `400`/`403`/`404`. |
+| Business Rules (BR) | BR-004, BR-005, BR-007, BR-017 |
 
 ![UC-009 Hoạt động](../public/05-activities/02-restaurant-service/uc-009-manage-menu.png)
 
 ![UC-009 Trình tự](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
 
-## UC-010: Quản lý bàn
+## UC-010: Quản lý bàn và khu vực bàn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
 | Use Case ID | UC-010 |
-| Use Case Name | Quản lý bàn |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Use Case Name | Quản lý bàn và khu vực bàn |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
 | Secondary Actors | ACT-05 (Quản trị HTTT), SYS-02 (Restaurant Service) |
-| Brief Description | Nhân viên phục vụ xem tình trạng bàn/phiên, khai báo/chỉnh bàn trong chi nhánh cho phép, không mất liên kết phục vụ. Cho phép gộp/chuyển bàn trong phiên. |
-| Trigger | Nhân viên phục vụ mở sơ đồ/danh sách bàn hoặc cấu hình bàn. |
-| Preconditions | Nhân viên phục vụ có quyền trong chi nhánh được chọn. |
-| Postconditions (Success) | Xem đúng trạng thái hoặc lưu cấu hình bàn; không tự mở/đóng phiên. |
-| Basic Flow | 1. Nhân viên phục vụ chọn chi nhánh, yêu cầu danh sách bàn.<br>2. Hệ thống trả thông tin bàn, mã QR và phiên đang phục vụ (nếu có).<br>3. Nhân viên phục vụ khai báo/chỉnh bàn trong phạm vi quyền.<br>4. Hệ thống kiểm tra hợp lệ, lưu cấu hình. |
-| Alternative Flows | 2a — Chỉ xem tình trạng: kết thúc sau khi trả danh sách, không thay đổi dữ liệu. |
-| Exception Flows | 4a — Thay đổi làm mất liên kết phiên mở: từ chối; không xóa âm thầm phiên/đơn. |
+| Brief Description | Xem sơ đồ bàn theo khu vực (`area_name`), khai báo/sửa bàn kèm sức chứa và mã QR, đổi tên đồng loạt khu vực bàn trong chi nhánh, quản lý đặt bàn trước (`RESERVED`) và hỗ trợ gộp/chuyển bàn. |
+| Trigger | Nhân viên phục vụ hoặc Quản trị HTTT thao tác trên sơ đồ bàn và khu vực bàn. |
+| Preconditions | Tài khoản có quyền `ORDER_CREATE` hoặc `MENU_MANAGE` trong phạm vi chi nhánh được chọn. |
+| Postconditions (Success) | Cấu hình bàn, khu vực bàn và trạng thái đặt trước được cập nhật nhất quán mà không làm mất liên kết phiên mở. |
+| Basic Flow | 1. Nhân viên phục vụ chọn chi nhánh và yêu cầu danh sách bàn (`GET /api/v1/branches/{branchId}/tables`).<br>2. Hệ thống trả thông tin bàn, khu vực (`area_name`), sức chứa, mã QR, trạng thái (`AVAILABLE`/`OCCUPIED`/`RESERVED`/`OUT_OF_SERVICE`) và phiên đang mở.<br>3. Người thao tác tạo mới hoặc cập nhật thông tin bàn (`POST/PATCH /api/v1/tables`).<br>4. Hệ thống kiểm tra trùng số bàn trong chi nhánh, hợp lệ sức chứa và lưu cấu hình. |
+| Alternative Flows | 2a — Chỉ xem sơ đồ bàn: kết thúc sau bước 2, không thay đổi dữ liệu.<br>3a — Đổi tên khu vực bàn (`PATCH /api/v1/branches/{branchId}/table-areas`): hệ thống cập nhật đồng loạt `area_name` cho các bàn thuộc khu vực cũ trong chi nhánh.<br>3b — Hủy đặt bàn trước: chuyển bàn từ `RESERVED` về `AVAILABLE` khi không có phiên mở. |
+| Exception Flows | 4a — Trùng số bàn hoặc xóa/tắt bàn đang có phiên mở: hệ thống từ chối `409 Conflict`, giữ nguyên liên kết phiên/đơn. |
 | Business Rules (BR) | BR-004, BR-006 |
 
 ![UC-010 Hoạt động](../public/05-activities/02-restaurant-service/uc-010-manage-tables.png)
@@ -106,18 +106,18 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | --- | --- |
 | Use Case ID | UC-011 |
 | Use Case Name | Mở phiên phục vụ bàn |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
 | Secondary Actors | SYS-03 (Order Service) |
-| Brief Description | Nhân viên phục vụ bắt đầu lượt phục vụ tại bàn bằng phiên gắn bàn/chi nhánh, kiểm tra xung đột. Tối đa một phiên/bàn. Cho phép gộp/chuyển bàn trong phiên. |
-| Trigger | Nhận khách tại bàn. |
-| Preconditions | Bàn thuộc chi nhánh đang phục vụ; Nhân viên phục vụ có quyền. |
-| Postconditions (Success) | Có phiên mở liên kết bàn/chi nhánh, dùng cho đơn tại Order; không tự tạo thanh toán. |
-| Basic Flow | 1. Nhân viên phục vụ chọn bàn, yêu cầu mở phiên.<br>2. Hệ thống kiểm tra chi nhánh, bàn, xung đột phiên.<br>3. Hệ thống tạo phiên mở, trả mã phiên. |
-| Alternative Flows | 2a — Bàn đã có phiên phù hợp: cho xem hoặc tiếp tục phiên hiện tại nếu có quyền, không tạo trùng. |
-| Exception Flows | 2a — Chi nhánh đóng hoặc mở đồng thời gây xung đột: từ chối thao tác xung đột, trả trạng thái hiện tại. |
-| Business Rules (BR) | BR-006 |
+| Brief Description | Nhân viên phục vụ mở phiên phục vụ tại bàn, cấp `qr_token` ẩn danh chống IDOR, khởi tạo bộ đếm đợt gọi món (`round_count = 0`) và bảo đảm tối đa một phiên hoạt động cho mỗi bàn. |
+| Trigger | Nhận khách vào bàn cần phục vụ. |
+| Preconditions | Bàn thuộc chi nhánh đang hoạt động và không ở trạng thái `OUT_OF_SERVICE`; Nhân viên phục vụ có quyền `ORDER_CREATE`. |
+| Postconditions (Success) | Bàn chuyển `OCCUPIED`, có 1 phiên mở kèm `qr_token` hợp lệ để gọi món tại Order; chưa tự tạo đơn hay thanh toán. |
+| Basic Flow | 1. Nhân viên phục vụ chọn bàn và gửi yêu cầu mở phiên (`POST /api/v1/table-sessions/open`).<br>2. Hệ thống kiểm tra quyền, trạng thái chi nhánh và xung đột phiên mở trên bàn.<br>3. Hệ thống tạo phiên mới, sinh `qr_token` duy nhất, đặt `round_count = 0` và chuyển bàn sang `OCCUPIED`.<br>4. Hệ thống trả mã phiên và mã QR đặt món cho bàn. |
+| Alternative Flows | 2a — Bàn đang ở trạng thái `RESERVED`: hệ thống chuyển trực tiếp sang `OCCUPIED` và mở phiên.<br>2b — Bàn đã có phiên mở hợp lệ thuộc quyền: trả thông tin phiên hiện hành, không tạo phiên trùng. |
+| Exception Flows | 2c — Chi nhánh đóng, bàn đang `OUT_OF_SERVICE` hoặc xung đột đồng thời: từ chối `409 Conflict`, trả trạng thái hiện tại. |
+| Business Rules (BR) | BR-004, BR-006 |
 
 ![UC-011 Hoạt động](../public/05-activities/02-restaurant-service/uc-011-open-table-session.png)
 
@@ -129,42 +129,65 @@ Phạm vi: UC-007–UC-012, UC-042. Mỗi UC dùng bảng 14 trường (`Trườ
 | --- | --- |
 | Use Case ID | UC-012 |
 | Use Case Name | Đóng phiên phục vụ bàn |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
 | Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service) |
-| Brief Description | Nhân viên phục vụ kết thúc lượt phục vụ khi điều kiện đóng được xác nhận. Yêu cầu tất toán, không còn đơn đang xử lý. |
-| Trigger | Nhân viên phục vụ kết thúc lượt khách. |
-| Preconditions | Phiên tồn tại; người thao tác có quyền. |
-| Postconditions (Success) | Phiên đóng khi điều kiện được xác nhận; lịch sử đơn/thanh toán giữ nguyên. |
-| Basic Flow | 1. Nhân viên phục vụ yêu cầu đóng phiên.<br>2. Hệ thống lấy tình trạng đơn/công nợ qua giao diện Order, Payment để kiểm tra điều kiện đóng.<br>3. Hệ thống đóng phiên, cập nhật tình trạng bàn, trả kết quả. |
-| Alternative Flows | Không có. |
-| Exception Flows | 2a — Chưa tất toán hoặc chưa xong bếp: chưa đóng phiên, chỉ rõ đơn/khoản cần xử lý. |
-| Business Rules (BR) | BR-006, BR-018 |
+| Brief Description | Nhân viên phục vụ đóng phiên bàn khi toàn bộ đơn của phiên đã tất toán và bếp hoàn tất phục vụ (hoặc được kích hoạt mở rộng từ `UC-045` sau tất toán gộp). |
+| Trigger | Nhân viên phục vụ kết thúc lượt khách hoặc hệ thống nhận yêu cầu tất toán kèm đóng phiên từ `UC-045`. |
+| Preconditions | Phiên đang mở và tồn tại; người thao tác có quyền `ORDER_CREATE` hoặc `PAYMENT_MAN`. |
+| Postconditions (Success) | Phiên chuyển trạng thái đóng, bàn trở về `AVAILABLE`, thu hồi hiệu lực `qr_token`; lịch sử đơn và thanh toán giữ nguyên. |
+| Basic Flow | 1. Nhân viên phục vụ gửi yêu cầu đóng phiên (`POST /api/v1/table-sessions/close`).<br>2. Hệ thống truy vấn Order Service và Payment Service để xác minh không còn đơn chưa hoàn tất hoặc công nợ chưa thanh toán.<br>3. Hệ thống cập nhật thời điểm đóng phiên, vô hiệu `qr_token` và chuyển trạng thái bàn về `AVAILABLE`.<br>4. Hệ thống trả kết quả đóng phiên. |
+| Alternative Flows | 1a — Phiên chưa có đơn nào được đặt: cho phép đóng phiên ngay và trả bàn về `AVAILABLE`. |
+| Exception Flows | 2a — Còn đơn chưa thanh toán, đang `PAYMENT_PENDING` hoặc bếp chưa hoàn tất: từ chối `409 Conflict`, nêu rõ các đơn cần xử lý. |
+| Business Rules (BR) | BR-006, BR-018, BR-023 |
 
 ![UC-012 Hoạt động](../public/05-activities/02-restaurant-service/uc-012-close-table-session.png)
 
 ![UC-012 Trình tự](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)
 
-## UC-042: Gửi và xem phản hồi khách hàng
+## UC-042: Gửi và xem đánh giá khách hàng
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
 | Use Case ID | UC-042 |
-| Use Case Name | Gửi và xem phản hồi khách hàng |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Use Case Name | Gửi và xem đánh giá khách hàng |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
 | Primary Actor | ACT-01 (Khách hàng), ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
 | Secondary Actors | SYS-02 (Restaurant Service) |
-| Brief Description | Cho phép khách hàng gửi đánh giá sao và nhận xét cho chi nhánh/đơn sau khi dùng bữa; Quản lý và Quản trị HTTT xem tổng hợp phản hồi trên màn hình Báo cáo. |
-| Trigger | Khách hàng mở biểu mẫu đánh giá hoặc Quản lý/HTTT mở mục Phản hồi trong Báo cáo. |
-| Preconditions | Với luồng gửi: chi nhánh hợp lệ, số sao 1–5; với luồng xem: có quyền Quản lý hoặc Quản trị HTTT. |
-| Postconditions (Success) | Phản hồi được lưu gắn với chi nhánh; màn hình Báo cáo hiển thị danh sách và điểm đánh giá trung bình chính xác. |
-| Basic Flow | 1. Khách hàng chọn số sao (1–5), nhập nhận xét và gửi phản hồi cho chi nhánh.<br>2. Restaurant Service kiểm tra dữ liệu hợp lệ (rating 1–5) và lưu vào bảng `customer_feedbacks`.<br>3. Quản lý / Quản trị HTTT chọn xem phản hồi theo chi nhánh trên màn hình Báo cáo.<br>4. Hệ thống kiểm tra quyền và trả danh sách phản hồi kèm thống kê điểm trung bình. |
-| Alternative Flows | 1a — Khách hàng chỉ chấm sao không nhập bình luận: hệ thống vẫn chấp nhận lưu nếu rating hợp lệ. |
-| Exception Flows | 2a — Số sao ngoài khoảng 1–5 hoặc thiếu chi nhánh: trả lỗi `400 Bad Request`.<br>3a — Vai trò không có quyền xem báo cáo phản hồi: trả `403 Forbidden`. |
-| Business Rules (BR) | BR-004, BR-005 |
+| Brief Description | Khách hàng gửi đánh giá 1–5 sao theo chủ đề (`Món ăn`, `Phục vụ`, `Không gian`) gắn chi nhánh và số bàn tại `/api/v1/reviews`; Quản lý và Quản trị HTTT lọc và xem thống kê đánh giá theo chi nhánh. |
+| Trigger | Khách hàng gửi biểu mẫu đánh giá sau khi dùng bữa hoặc Quản lý/HTTT mở mục Đánh giá khách hàng trong Báo cáo. |
+| Preconditions | Luồng gửi: chi nhánh hợp lệ và số sao nguyên từ 1 đến 5; luồng xem: tài khoản có quyền `REPORT_VIEW`. |
+| Postconditions (Success) | Đánh giá lưu vào `customer_reviews` gắn `branch_id`, `table_number`, `topic` và `rating`; thống kê điểm trung bình được cập nhật chính xác. |
+| Basic Flow | 1. Khách hàng chọn số sao (1–5), chọn chủ đề (`topic`), nhập nhận xét và gửi đánh giá (`POST /api/v1/reviews`).<br>2. Hệ thống kiểm tra chi nhánh tồn tại, `rating` thuộc đoạn `[1, 5]` và lưu bản ghi `customer_reviews`.<br>3. Quản lý hoặc Quản trị HTTT yêu cầu xem danh sách đánh giá theo chi nhánh và bộ lọc mức sao (`GET /api/v1/reviews?branch_id={branchId}&rating={star}`).<br>4. Hệ thống kiểm tra quyền `REPORT_VIEW` và trả danh sách đánh giá kèm điểm trung bình. |
+| Alternative Flows | 1a — Khách hàng chỉ chấm sao và chọn chủ đề, để trống nhận xét: hệ thống chấp nhận lưu khi `rating` hợp lệ. |
+| Exception Flows | 2a — Số sao ngoài khoảng 1–5 hoặc thiếu chi nhánh hợp lệ: trả `400 Bad Request`.<br>4a — Tài khoản thiếu quyền `REPORT_VIEW`: trả `403 Forbidden`. |
+| Business Rules (BR) | BR-004, BR-005, BR-017 |
 
 ![UC-042 Hoạt động](../public/05-activities/02-restaurant-service/uc-042-customer-feedback.png)
 
 ![UC-042 Trình tự](../public/06-sequences/02-restaurant-service/uc-042-customer-feedback.png)
+
+## UC-044: Tạo và xử lý yêu cầu phục vụ tại bàn
+
+| Trường thông tin | Nội dung chi tiết |
+| --- | --- |
+| Use Case ID | UC-044 |
+| Use Case Name | Tạo và xử lý yêu cầu phục vụ tại bàn |
+| Version / Status | v3.0 — Đã chốt |
+| Priority | Trung bình |
+| Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-02 (Restaurant Service) |
+| Brief Description | Khách hàng đang ngồi bàn gửi yêu cầu hỗ trợ nhanh từ phiên QR (ví dụ châm nước lẩu, thêm chén đũa, gọi thanh toán); Nhân viên phục vụ xem hàng đợi yêu cầu theo chi nhánh và xác nhận đã xử lý. |
+| Trigger | Khách hàng bấm gọi phục vụ tại màn hình bàn QR hoặc Nhân viên phục vụ xử lý thông báo gọi bàn. |
+| Preconditions | Luồng tạo: phiên bàn QR đang mở và hợp lệ; luồng xử lý: Nhân viên phục vụ có quyền `ORDER_CREATE` thuộc đúng chi nhánh. |
+| Postconditions (Success) | Yêu cầu lưu vào `service_calls` gắn `branch_id` và `table_number`; khi xử lý xong, `resolved` chuyển `true` kèm dấu vết thời gian và người xử lý. |
+| Basic Flow | 1. Khách hàng chọn loại yêu cầu phục vụ (`request_type`) và gửi yêu cầu theo `qr_token` (`POST /api/v1/service-calls`).<br>2. Hệ thống xác minh phiên bàn QR đang mở, lưu bản ghi `service_calls` (`resolved = false`) và trả xác nhận.<br>3. Nhân viên phục vụ truy vấn danh sách yêu cầu chưa xử lý của chi nhánh (`GET /api/v1/service-calls?branch_id={branchId}&resolved=false`).<br>4. Sau khi phục vụ tại bàn, Nhân viên phục vụ đánh dấu hoàn tất (`PATCH /api/v1/service-calls/{callId}/resolve`).<br>5. Hệ thống kiểm tra quyền `ORDER_CREATE`, cập nhật `resolved = true`, ghi `resolved_by` và `resolved_at`. |
+| Alternative Flows | 4a — Yêu cầu đã được đánh dấu `resolved = true` trước đó: trả trạng thái hiện tại (idempotent). |
+| Exception Flows | 2a — Phiên bàn QR không tồn tại, đã đóng hoặc loại yêu cầu rỗng: trả `400`/`404`.<br>5a — Nhân viên thiếu quyền `ORDER_CREATE` hoặc khác chi nhánh: trả `403 Forbidden`. |
+| Business Rules (BR) | BR-004, BR-005, BR-006 |
+
+![UC-044 Hoạt động](../public/05-activities/02-restaurant-service/uc-044-table-service-call.png)
+
+![UC-044 Trình tự](../public/06-sequences/02-restaurant-service/uc-044-table-service-call.png)

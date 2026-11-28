@@ -9,6 +9,7 @@ entity "campaigns" as campaigns {
   --
   code : VARCHAR(50) <<UK>>
   name : VARCHAR(255)
+  branch_id : UUID
   discount_type : VARCHAR(20)
   discount_value : DECIMAL(12,2)
   max_discount : DECIMAL(12,2)
@@ -17,6 +18,7 @@ entity "campaigns" as campaigns {
   ends_at : TIMESTAMP
   usage_limit : INTEGER
   priority : INTEGER
+  is_public : BOOLEAN
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   version : INTEGER

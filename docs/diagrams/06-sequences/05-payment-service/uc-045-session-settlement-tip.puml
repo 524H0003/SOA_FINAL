@@ -1,0 +1,31 @@
+@startuml uc-045-session-settlement-tip
+
+title UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip - Sequence Diagram
+
+actor "Khách hàng / Phục vụ" as Actor
+participant "API Gateway" as Gateway
+participant "Payment Service" as PaymentService
+participant "Order Service" as OrderService
+participant "Restaurant Service" as RestaurantService
+participant "Message Broker" as Broker
+
+Actor -> Gateway: POST /api/v1/payments/session-settlement
+Gateway -> PaymentService: settleSession(cmd)
+activate PaymentService
+
+PaymentService -> OrderService: GET /api/v1/orders?session_id={sessionId}&status=UNPAID
+OrderService --> PaymentService: unpaidOrders
+
+PaymentService -> PaymentService: createSettlementAndTipRecord(unpaidOrders, tipAmount)
+PaymentService -> Broker: publish(PaymentSucceeded)
+
+opt close_session = true
+  PaymentService -> RestaurantService: POST /api/v1/table-sessions/close
+  RestaurantService --> PaymentService: 200 OK
+end
+
+PaymentService --> Gateway: 201 Created
+deactivate PaymentService
+Gateway --> Actor: 201 Created
+
+@enduml

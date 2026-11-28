@@ -8,8 +8,11 @@ entity "ingredients" as ingredients {
   * id : UUID <<PK>>
   --
   name : VARCHAR(255) <<UK>>
+  category : VARCHAR(100)
   unit : VARCHAR(20)
   unit_cost : DECIMAL(12,4)
+  min_threshold : DECIMAL(12,4)
+  opened_shelf_life_hours : INTEGER
   supplier_ref : VARCHAR(255)
   is_active : BOOLEAN
   is_deleted : BOOLEAN
@@ -22,6 +25,7 @@ entity "warehouses" as warehouses {
   --
   branch_id : UUID
   name : VARCHAR(255)
+  storage_type : VARCHAR(50)
   location : TEXT
   is_default : BOOLEAN
   is_active : BOOLEAN
@@ -40,6 +44,47 @@ entity "stock" as stock {
   primary_expiry_date : DATE
   is_deleted : BOOLEAN
   updated_at : TIMESTAMP
+}
+
+entity "suppliers" as suppliers {
+  * id : UUID <<PK>>
+  --
+  name : VARCHAR(255)
+  phone : VARCHAR(20)
+  category : VARCHAR(100)
+  contract_code : VARCHAR(64) <<UK>>
+  is_active : BOOLEAN
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "purchase_orders" as purchase_orders {
+  * id : UUID <<PK>>
+  --
+  branch_id : UUID
+  warehouse_id : UUID <<FK>>
+  supplier_id : UUID <<FK>>
+  order_date : DATE
+  expected_date : DATE
+  received_at : TIMESTAMP
+  status : VARCHAR(20)
+  order_note : TEXT
+  idempotency_key : VARCHAR(255) <<UK>>
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "purchase_order_lines" as purchase_order_lines {
+  * id : UUID <<PK>>
+  --
+  purchase_order_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
+  unit : VARCHAR(20)
+  ordered_qty : DECIMAL(12,4)
+  received_qty : DECIMAL(12,4)
+  unit_cost : DECIMAL(12,4)
 }
 
 entity "recipes" as recipes {
@@ -69,7 +114,7 @@ entity "stock_ledger" as stock_ledger {
   stock_id : UUID <<FK>>
   warehouse_id : UUID <<FK>>
   ingredient_id : UUID <<FK>>
-  change_type : VARCHAR(20)
+  change_type : VARCHAR(30)
   quantity_change : DECIMAL(12,4)
   reference_type : VARCHAR(50)
   reference_id : UUID
@@ -99,6 +144,7 @@ entity "stock_receipts" as stock_receipts {
   * id : UUID <<PK>>
   --
   document_no : VARCHAR(50) <<UK>>
+  purchase_order_id : UUID <<FK>>
   supplier_ref : VARCHAR(255)
   warehouse_id : UUID <<FK>>
   received_by : UUID
@@ -124,6 +170,9 @@ entity "stocktakes" as stocktakes {
   warehouse_id : UUID <<FK>>
   counted_by : UUID
   counted_at : TIMESTAMP
+  total_items : INTEGER
+  discrepancy_count : INTEGER
+  summary : TEXT
   status : VARCHAR(20)
   is_deleted : BOOLEAN
   closed_at : TIMESTAMP
@@ -163,14 +212,46 @@ entity "shelf_life_rules" as shelf_life_rules {
   is_deleted : BOOLEAN
 }
 
+entity "prep_templates" as prep_templates {
+  * id : UUID <<PK>>
+  --
+  name : VARCHAR(255)
+  source_ingredient_id : UUID <<FK>>
+  unit : VARCHAR(20)
+  prep_shelf_life_hours : INTEGER
+  is_active : BOOLEAN
+  is_deleted : BOOLEAN
+}
+
+entity "label_template_configs" as label_template_configs {
+  * id : UUID <<PK>>
+  --
+  header_title : VARCHAR(255)
+  show_type_badge : BOOLEAN
+  show_started_at : BOOLEAN
+  show_created_by : BOOLEAN
+  storage_note : TEXT
+  updated_at : TIMESTAMP
+}
+
 entity "shelf_life_labels" as shelf_life_labels {
   * id : UUID <<PK>>
   --
   rule_id : UUID <<FK>>
+  prep_template_id : UUID <<FK>>
   branch_id : UUID
+  label_type : VARCHAR(20)
+  batch_qty_label : VARCHAR(50)
+  deduct_stock_qty : DECIMAL(12,4)
+  status : VARCHAR(20)
   printed_by : UUID
   prepared_at : TIMESTAMP
-  expires_at : TIMESTAMP
+  effective_expiry_at : TIMESTAMP
+  disposal_note : TEXT
+  reported_at : TIMESTAMP
+  disposed_by : UUID
+  disposed_at : TIMESTAMP
+  is_deleted : BOOLEAN
 }
 
 entity "waste_disposals" as waste_disposals {
@@ -180,7 +261,8 @@ entity "waste_disposals" as waste_disposals {
   ingredient_id : UUID <<FK>>
   ledger_id : UUID <<FK, UK>>
   quantity : DECIMAL(12,4)
-  reason : TEXT
+  reason_category : VARCHAR(100)
+  reason_detail : TEXT
   disposed_by : UUID
   created_at : TIMESTAMP
 }
@@ -206,6 +288,11 @@ entity "processed_events" as processed_events {
 
 ingredients ||--o{ stock : "stocked in"
 warehouses ||--o{ stock : "holds"
+suppliers ||--o{ purchase_orders : "supplies"
+warehouses ||--o{ purchase_orders : "orders into"
+purchase_orders ||--o{ purchase_order_lines : "contains"
+ingredients ||--o{ purchase_order_lines : "ordered in"
+purchase_orders |o--o{ stock_receipts : "fulfilled by"
 recipes ||--o{ recipe_items : "contains"
 recipe_items }o--|| ingredients : "uses"
 stock ||--o{ stock_ledger : "audit trail"
@@ -218,7 +305,9 @@ stocktakes ||--o{ stock_adjustments : "produces"
 ingredients ||--o{ stock_adjustments : "adjusted in"
 ingredients ||--o{ ingredient_price_histories : "price history"
 ingredients ||--o| shelf_life_rules : "has rule"
+ingredients ||--o{ prep_templates : "source for"
 shelf_life_rules ||--o{ shelf_life_labels : "prints"
+prep_templates |o--o{ shelf_life_labels : "batches"
 warehouses ||--o{ waste_disposals : "disposes"
 ingredients ||--o{ waste_disposals : "wasted in"
 waste_disposals ||--|| stock_ledger : "records"

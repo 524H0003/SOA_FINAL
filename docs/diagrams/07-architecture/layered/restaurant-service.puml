@@ -14,15 +14,19 @@ package "Restaurant Service" {
       +getBranches(restaurantId)
       +createMenuItem(CreateMenuItemRequest)
       +updateMenuItem(id, UpdateMenuItemRequest)
-      +getMenu(restaurantId)
+      +getMenu(restaurantId, branchId)
       +getMenuItem(id)
       +createTable(CreateTableRequest)
       +updateTable(id, UpdateTableRequest)
+      +renameTableArea(branchId, RenameAreaRequest)
       +getTables(branchId)
       +openTableSession(OpenSessionRequest)
       +closeTableSession(sessionId)
-      +submitFeedback(SubmitFeedbackRequest)
-      +listFeedbacks(branchId)
+      +submitReview(SubmitReviewRequest)
+      +listReviews(branchId, rating)
+      +createServiceCall(CreateServiceCallRequest)
+      +listServiceCalls(branchId, resolved)
+      +resolveServiceCall(callId)
     }
   }
 
@@ -53,15 +57,22 @@ package "Restaurant Service" {
     class TableService {
       +createTable(cmd)
       +updateTable(id, cmd)
+      +renameArea(branchId, oldName, newName)
       +getTable(id)
       +listTables(branchId)
       +openSession(tableId, userId)
       +closeSession(sessionId)
     }
 
-    class FeedbackService {
-      +submitFeedback(cmd)
-      +listFeedbacks(branchId)
+    class ReviewService {
+      +submitReview(cmd)
+      +listReviews(branchId, rating)
+    }
+
+    class ServiceCallService {
+      +createServiceCall(cmd)
+      +listServiceCalls(branchId, resolved)
+      +resolveServiceCall(callId, actorId)
     }
   }
 
@@ -97,8 +108,11 @@ package "Restaurant Service" {
       +categoryId: UUID
       +name: String
       +description: String
+      +station: String
       +price: Money
-      +prepTimeMinutes: Integer
+      +badge: String
+      +imageUrl: String
+      +recipeSteps: List<String>
       +isAvailable: Boolean
       +version: Integer
       +updatePrice(newPrice)
@@ -109,6 +123,8 @@ package "Restaurant Service" {
       +id: UUID
       +branchId: UUID
       +tableNumber: String
+      +areaName: String
+      +qrToken: String
       +capacity: Integer
       +status: TableStatus
     }
@@ -117,6 +133,8 @@ package "Restaurant Service" {
       +id: UUID
       +tableId: UUID
       +branchId: UUID
+      +qrToken: String
+      +roundCount: Integer
       +openedBy: UUID
       +openedAt: DateTime
       +closedAt: DateTime
@@ -124,11 +142,23 @@ package "Restaurant Service" {
       +close()
     }
 
-    entity CustomerFeedback {
+    entity ServiceCall {
       +id: UUID
       +branchId: UUID
+      +sessionId: UUID
+      +tableNumber: String
+      +requestType: String
+      +resolved: Boolean
+      +resolve(actorId)
+    }
+
+    entity CustomerReview {
+      +id: UUID
+      +branchId: UUID
+      +tableNumber: String
       +orderId: UUID
       +rating: Integer
+      +topic: String
       +comment: String
       +createdAt: DateTime
     }
@@ -170,9 +200,13 @@ package "Restaurant Service" {
       +findById()
       +findActiveByTableId()
     }
-    interface CustomerFeedbackRepository {
+    interface ServiceCallRepository {
       +save()
-      +findByBranchId()
+      +findByBranchAndResolved()
+    }
+    interface CustomerReviewRepository {
+      +save()
+      +findByBranchAndRating()
     }
   }
 

@@ -1,46 +1,29 @@
 @startuml uc-030-online-payment
 
-title UC-030: Thanh toán trực tuyến - Sequence Diagram
+title UC-030: Thanh toán trực tuyến (sepay.vn) - Sequence Diagram
 
-actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as Customer
-participant "Cổng thanh toán (SYS-07)" as PaymentGateway
+actor "Khách hàng / Phục vụ" as Customer
 participant "API Gateway" as Gateway
-participant "Payment Service (SYS-05)" as PaymentService
-participant "PaymentAttempt Repository" as AttemptRepo
-participant "Message Broker (SYS-08)" as Broker
+participant "Payment Service" as PaymentService
+participant "sepay.vn Gateway" as Sepay
+participant "Message Broker" as Broker
 
-group Khởi tạo giao dịch trực tuyến
-  Customer -> Gateway: POST /api/v1/payments/online
-  Gateway -> PaymentService: startOnlinePayment(attemptId, provider)
-  activate PaymentService
-  PaymentService -> AttemptRepo: findById(attemptId)
-  AttemptRepo --> PaymentService: attempt
-  PaymentService -> PaymentService: resolveGatewayConfig(method, provider, priority)
-  alt Attempt không ở trạng thái PENDING
-    PaymentService --> Gateway: 409 Conflict
-    Gateway --> Customer: 409 Conflict
-  else Hợp lệ
-    PaymentService -> PaymentGateway: createPayment(attemptId, amount, currency, returnUrl, config)
-    PaymentGateway --> PaymentService: {paymentUrl, gatewayRef, expiresAt}
-    PaymentService -> AttemptRepo: updateGatewayRef(attemptId, gatewayRef, expiresAt, provider, gateway_config_id)
-    PaymentService --> Gateway: 200 OK
-    Gateway --> Customer: 200 OK
-  end
-  deactivate PaymentService
-end
+Customer -> Gateway: POST /api/v1/payments/online
+Gateway -> PaymentService: initiateOnlinePayment(cmd)
+activate PaymentService
+PaymentService -> Sepay: createVietQrPayment(amount, referenceCode)
+Sepay --> PaymentService: qrUrl
+PaymentService --> Gateway: 201 Created
+deactivate PaymentService
+Gateway --> Customer: 201 Created
 
-group Khách hàng thanh toán tại cổng và quay lại
-  Customer -> PaymentGateway: Xác nhận thanh toán tại sepay.vn
-  PaymentGateway -> Gateway: POST /api/v1/payments/results?{gateway_params}
-  Gateway -> PaymentService: receiveGatewayResult(gatewayParams)
-  activate PaymentService
-  PaymentService -> PaymentService: verifySignature(provider, gatewayParams)
-  PaymentService -> AttemptRepo: findByGatewayRef(gatewayRef)
-  PaymentService -> PaymentService: recordRawResult(attemptId, provider, gateway_config_id, gatewayParams)
-  PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, provider, gateway_config_id)
-  PaymentService --> Gateway: 200 OK
-  Gateway --> PaymentGateway: 200 OK
-  deactivate PaymentService
-end
+Sepay -> Gateway: POST /api/v1/payments/webhooks/sepay
+Gateway -> PaymentService: handleSepayWebhook(payload)
+activate PaymentService
+PaymentService -> PaymentService: verifyApikeyFailClosedAndAccount(payload)
+PaymentService -> Broker: publish(PaymentEvidenceReceived)
+PaymentService --> Gateway: 200 OK
+deactivate PaymentService
+Gateway --> Sepay: 200 OK
 
 @enduml

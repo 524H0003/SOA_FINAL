@@ -44,8 +44,12 @@ entity "menu_items" as menu_items {
   category_id : UUID <<FK>>
   name : VARCHAR(255)
   description : TEXT
+  station : VARCHAR(20)
   price : DECIMAL(12,2)
   prep_time_minutes : INTEGER
+  image_url : TEXT
+  badge : VARCHAR(20)
+  recipe_steps : JSON
   is_available : BOOLEAN
   version : INTEGER
   is_deleted : BOOLEAN
@@ -68,6 +72,7 @@ entity "menu_item_modifiers" as menu_item_modifiers {
   --
   menu_item_id : UUID <<FK>>
   name : VARCHAR(100)
+  quantity_factor : DECIMAL(6,2)
   price_delta : DECIMAL(12,2)
   is_active : BOOLEAN
   is_deleted : BOOLEAN
@@ -89,6 +94,7 @@ entity "tables" as tables {
   --
   branch_id : UUID <<FK>>
   table_number : VARCHAR(20)
+  area_name : VARCHAR(100)
   qr_token : VARCHAR(255) <<UK>>
   capacity : INTEGER
   status : VARCHAR(20)
@@ -102,6 +108,8 @@ entity "table_sessions" as table_sessions {
   --
   table_id : UUID <<FK>>
   branch_id : UUID <<FK>>
+  qr_token : VARCHAR(255) <<UK>>
+  round_count : INTEGER
   opened_by : UUID
   opened_at : TIMESTAMP
   closed_at : TIMESTAMP
@@ -109,12 +117,27 @@ entity "table_sessions" as table_sessions {
   is_deleted : BOOLEAN
 }
 
-entity "customer_feedbacks" as customer_feedbacks {
+entity "service_calls" as service_calls {
   * id : UUID <<PK>>
   --
   branch_id : UUID <<FK>>
+  session_id : UUID <<FK>>
+  table_number : VARCHAR(20)
+  request_type : VARCHAR(100)
+  resolved : BOOLEAN
+  resolved_by : UUID
+  resolved_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "customer_reviews" as customer_reviews {
+  * id : UUID <<PK>>
+  --
+  branch_id : UUID <<FK>>
+  table_number : VARCHAR(20)
   order_id : UUID
   rating : INTEGER
+  topic : VARCHAR(50)
   comment : TEXT
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
@@ -146,8 +169,10 @@ menu_items ||--o{ menu_item_modifiers : "has modifiers"
 branches ||--o{ tax_configs : "configures"
 branches ||--o{ tables : "has"
 branches ||--o{ table_sessions : "hosts"
-branches ||--o{ customer_feedbacks : "receives"
+branches ||--o{ service_calls : "handles"
+branches ||--o{ customer_reviews : "receives"
 tables ||--o{ table_sessions : "has sessions"
+table_sessions ||--o{ service_calls : "raises"
 tables ||--o{ table_operations : "source table"
 tables |o--o{ table_operations : "target table"
 table_sessions |o--o{ table_operations : "logs"

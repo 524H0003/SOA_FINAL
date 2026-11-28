@@ -60,10 +60,9 @@ Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 
-Payment --> Sepay : HTTPS + webhook (default)
-Payment --> OtherProviders : HTTPS + webhook (extended)
+Payment --> Sepay : HTTPS + Apikey webhook (default)
+Payment --> OtherProviders : HTTPS + HMAC webhook (extended)
 
-UserAuth --> Broker : Onboarding events (UC-005)
 Order --> Broker : Order events
 Inventory --> Broker : Stock events
 Payment --> Broker : Payment events

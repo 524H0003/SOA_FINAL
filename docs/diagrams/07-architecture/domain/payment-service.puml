@@ -9,21 +9,39 @@ package "Payment Service" {
     +id: UUID
     +provider: String
     +payment_method: String
+    +auth_scheme: String
     +supported_currency: String
     +webhook_secret_ref: String
     +priority: Integer
     +active: Boolean
   }
 
+  class SessionSettlement {
+    +id: UUID
+    +session_id: UUID
+    +branch_id: UUID
+    +order_ids: JSON
+    +food_total: Decimal
+    +tip_amount: Decimal
+    +payable_total: Decimal
+    +close_session: Boolean
+    +idempotency_key: String
+    +status: String
+    +created_at: DateTime
+    +completed_at: DateTime
+  }
+
   class PaymentAttempt {
     +id: UUID
     +order_id: UUID
+    +settlement_id: UUID
     +quote_version: Integer
     +amount: Decimal
     +currency: String
     +method: String
     +gateway_config_id: UUID
     +provider: String
+    +reference_code: String
     +idempotency_key: String
     +status: String
     +gateway_ref: String
@@ -40,8 +58,21 @@ package "Payment Service" {
     +verified_by: String
   }
 
+  class TipRecord {
+    +id: UUID
+    +settlement_id: UUID
+    +attempt_id: UUID
+    +branch_id: UUID
+    +amount: Decimal
+    +currency: String
+    +recorded_at: DateTime
+  }
+
   PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
+  SessionSettlement "0..1" -- "1..*" PaymentAttempt : settles
   PaymentAttempt "1" -- "0..1" PaymentResult
+  PaymentAttempt "1" -- "0..1" TipRecord
+  SessionSettlement "0..1" -- "0..1" TipRecord
 }
 
 @enduml

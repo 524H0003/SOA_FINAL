@@ -1,19 +1,31 @@
-@startuml uc039_shelf_life_and_labels
-title Activity - UC-039: Kiểm soát Date & In tem Date (NVL / BTP)
+@startuml uc039_shelf_life_labels
+title Activity - UC-039: Kiểm soát HSD, mẫu sơ chế BTP và in tem Date
 
-|Quản trị HTTT (ACT-03)|
+|Quản trị HTTT|
 start
-:Mở Kiểm soát Date (/shelf-life);
-:Chọn tab Nguyên vật liệu (NVL) hoặc Bán thành phẩm (BTP);
-:Cập nhật chuẩn giờ sau khui / sau sơ chế & HSD gốc NCC;
+:Cấu hình quy chuẩn Date NVL, mẫu BTP sơ chế và mẫu tem nhiệt;
 
-|Inventory Service (SYS-04)|
-:Lưu quy chuẩn hạn sử dụng theo NVL / BTP;
+|Inventory Service|
+:Kiểm tra quyền SHELF_LIFE_CONFIG và lưu cấu hình;
 
-|Bếp / KDS (ACT-06)|
-:Mở In tem Date (/kitchen/shelf-life);
-:Chọn chế độ NVL hoặc BTP và tick các mục cần in;
-:Bấm "In tem" và điều chỉnh số lượng tem;
-:In tem nhiệt (Tên, Loại, Giờ Mở/Làm, HSD, Bảo quản);
+|Bếp / KDS|
+:Tra cứu NVL/BTP cần dán nhãn;
+:Tạo tem Date cho gói vừa mở hoặc mẻ sơ chế;
+
+|Inventory Service|
+:Tính effective_expiry_at = min(primary_expiry_date, started_at + shelf_life_hours);
+:Lưu ShelfLifeLabel trạng thái ACTIVE và trả dữ liệu in nhiệt;
+
+|Bếp / KDS|
+if (Lô hết hạn cần hủy?) then (Có)
+  :Gửi báo hủy tem (PENDING_DISPOSAL);
+  |Quản lý|
+  :Kiểm tra và duyệt hủy lô hết hạn;
+  |Inventory Service|
+  :Kiểm tra quyền INVENTORY_MAN và available;
+  :Trừ quantity_on_hand, ghi stock_ledger và chuyển DISPOSED;
+else (Không)
+  :Tiếp tục theo dõi hạn sử dụng;
+endif
 stop
 @enduml

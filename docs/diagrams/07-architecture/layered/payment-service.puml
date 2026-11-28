@@ -9,10 +9,13 @@ package "Payment Service" {
     interface PaymentController {
       +initiatePayment(InitiatePaymentRequest)
       +processOnlinePayment(ProcessOnlineRequest)
+      +handleSepayWebhook(SepayWebhookPayload)
       +processCashPayment(ProcessCashRequest)
       +confirmPayment(ConfirmPaymentRequest)
-      +getPaymentAttempt(attemptId)
-      +getPaymentHistory(orderId)
+      +settleSession(SessionSettlementRequest)
+      +getTipLedger(branchId, from, to)
+      +getPaymentHistory(filters)
+      +getReceipt(attemptId)
       +reconcilePayments(filters)
     }
   }
@@ -23,7 +26,9 @@ package "Payment Service" {
       +processOnlinePayment(cmd)
       +processCashPayment(cmd)
       +confirmPayment(cmd)
-      +handleGatewayCallback(callback)
+      +handleSepayWebhook(payload, apiKey)
+      +settleSession(cmd)
+      +listTips(branchId, from, to)
       +reconcilePayment(attemptId)
     }
   }
@@ -33,28 +38,40 @@ package "Payment Service" {
       +id: UUID
       +provider: String
       +paymentMethod: PaymentMethod
+      +authScheme: String
       +supportedCurrency: String
       +webhookSecretRef: String
       +priority: Integer
       +active: Boolean
     }
 
+    entity SessionSettlement {
+      +id: UUID
+      +sessionId: UUID
+      +branchId: UUID
+      +foodTotal: Money
+      +tipAmount: Money
+      +payableTotal: Money
+      +closeSession: Boolean
+      +status: PaymentStatus
+    }
+
     entity PaymentAttempt {
       +id: UUID
       +orderId: UUID
+      +settlementId: UUID
       +quoteVersion: Integer
       +amount: Money
       +method: PaymentMethod
       +gatewayConfigId: UUID
       +provider: String
+      +referenceCode: String
       +idempotencyKey: String
       +status: PaymentStatus
       +gatewayRef: String
       +markPending()
-      +markProcessing()
       +markSucceeded(paidAt)
       +markFailed()
-      +markCancelled()
     }
 
     entity PaymentResult {
@@ -64,6 +81,15 @@ package "Payment Service" {
       +gatewayResponse: JSON
       +paidAt: DateTime
       +verifiedBy: String
+    }
+
+    entity TipRecord {
+      +id: UUID
+      +settlementId: UUID
+      +attemptId: UUID
+      +branchId: UUID
+      +amount: Money
+      +recordedAt: DateTime
     }
 
     class Money {
@@ -77,9 +103,14 @@ package "Payment Service" {
       +findActiveByMethodAndProvider()
       +findDefault()
     }
+    interface SessionSettlementRepository {
+      +save()
+      +findByIdempotencyKey()
+    }
     interface PaymentAttemptRepository {
       +save()
-      +findById()
+      +findByIdForUpdate()
+      +findByReferenceCodeForUpdate()
       +findByIdempotencyKey()
       +findByOrderId()
     }
@@ -87,22 +118,24 @@ package "Payment Service" {
       +save()
       +findByAttemptId()
     }
+    interface TipRecordRepository {
+      +save()
+      +findByBranchAndDateRange()
+    }
     class GatewayClient {
-      +charge(provider, config)
-      +query(provider, config)
-      +verifyWebhook(provider, signature)
+      +createVietQr(config, amount, ref)
+      +verifyApikeyFailClosed(header, key)
+      +verifyHmacSignature(provider, payload)
     }
     class OrderClient {
-      +confirmOrder()
       +getQuote()
+      +getUnpaidSessionOrders()
     }
-    class InventoryClient {
-      +consumeHolds()
-      +releaseHolds()
+    class RestaurantClient {
+      +closeTableSession()
     }
-    class PromotionClient {
-      +consumeVouchers()
-      +releaseVouchers()
+    class EventOutboxPublisher {
+      +enqueue(event)
     }
   }
 

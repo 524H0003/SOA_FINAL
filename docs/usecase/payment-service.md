@@ -6,9 +6,9 @@
 
 ![Vòng đời lần thử thanh toán](../public/07-architecture/state-machines/payment-attempt-state.png)
 
-Phạm vi: UC-029–UC-033 thuộc Payment Service. Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT và BR.
+Phạm vi: `UC-029`–`UC-033`, `UC-045` thuộc Payment Service. Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
 
-UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán. Trước thu tiền phải xác minh và bảo vệ giữ nguyên liệu cùng lượt voucher nếu có. Khi tiền chưa rõ, giữ pending và không giải phóng cam kết; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. **sepay.vn là cổng demo/mặc định; hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền.** **Vai trò: Khách hàng (ACT-01), Nhân viên phục vụ (ACT-02). Hệ thống hỗ trợ: User Service (SYS-01), Restaurant Service (SYS-02), Order Service (SYS-03), Inventory Service (SYS-04), Payment Service (SYS-05), Promotion Service (SYS-06), Cổng thanh toán (SYS-07), Message Broker (SYS-08).**
+`UC-014` chốt snapshot báo giá; `UC-029` hoặc `UC-045` khóa báo giá phục vụ thanh toán. Trước khi thu tiền phải xác minh và bảo vệ hold nguyên liệu cùng lượt voucher (khi có). Khi tiền chưa rõ, giữ `PAYMENT_PENDING` và không giải phóng hold; thất bại cuối cùng hợp lệ mới giải phóng hold chưa tiêu thụ, thành công thì tiêu thụ. `sepay.vn` là cổng demo mặc định (xác thực webhook bằng `Authorization: Apikey <key>` fail-closed); hệ thống chỉ nhận tiền, không hỗ trợ hoàn tiền. Tiền tip tách biệt khỏi doanh thu món ăn để hạch toán vào Quỹ Tip Pool (`BR-023`).
 
 ## UC-029: Thanh toán đơn hàng
 
@@ -16,17 +16,17 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | --- | --- |
 | Use Case ID | UC-029 |
 | Use Case Name | Thanh toán đơn hàng |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
-| Brief Description | Cho phép khách hàng hoặc nhân viên phục vụ thanh toán đơn theo báo giá đã khóa, sau khi xác minh/bảo vệ hold nguyên liệu và lượt voucher; tạo payment attempt không trùng. |
-| Trigger | Khách hàng / Nhân viên phục vụ chọn thanh toán đơn. |
-| Preconditions | Có đơn thuộc phạm vi; chưa thanh toán thành công; lấy quote hiện hành từ Order. |
-| Postconditions (Success) | Tạo 1 payment attempt liên kết quote khóa, hold được bảo vệ sang `PAYMENT_PENDING`. |
-| Basic Flow | 1. Khách / Nhân viên phục vụ chọn đơn và phương thức thanh toán.<br>2. Payment/Order kiểm tra quyền, trạng thái; lấy snapshot giá, phiên bản từ Order.<br>3. Khách / Nhân viên phục vụ xác nhận ưu đãi tùy chọn trước khóa báo giá.<br>4. Order chốt quote, bảo vệ hold nguyên liệu/voucher trước thu tiền.<br>5. Payment ghi attempt với idempotency key, `gateway_config_id`, `provider`.<br>6. Thực hiện UC-030 (trực tuyến) hoặc UC-031 (tiền mặt tại quầy). |
-| Alternative Flows | 3a — Không dùng ưu đãi: tiếp tục quote không giảm giá.<br>5b — Retry cùng idempotency key: trả attempt cũ, không tạo yêu cầu thu trùng. |
-| Exception Flows | 2a–4 — Quote đổi/hold hết hạn/không đủ nguyên liệu: không thu tiền, yêu cầu checkout lại.<br>5b–6 — Đã gửi thu chưa rõ kết quả: giữ `PAYMENT_PENDING`, bảo vệ hold để đối soát. |
+| Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-05 (Payment Service), SYS-06 (Promotion Service) |
+| Brief Description | Cho phép khách hàng hoặc nhân viên phục vụ thanh toán một đơn theo báo giá đã khóa sau khi xác minh và bảo vệ hold nguyên liệu cùng lượt voucher; tạo payment attempt có `idempotency_key` chống trùng. |
+| Trigger | Khách hàng hoặc Nhân viên phục vụ chọn thanh toán đơn. |
+| Preconditions | Đơn thuộc phạm vi quyền, chưa thanh toán thành công và có quote hiện hành từ Order Service. |
+| Postconditions (Success) | Tạo 1 payment attempt liên kết quote khóa và cấu hình cổng; hold nguyên liệu/voucher được bảo vệ sang `PAYMENT_PENDING`. |
+| Basic Flow | 1. Khách hàng hoặc Nhân viên phục vụ chọn đơn và phương thức thanh toán (`POST /api/v1/payments/attempts`).<br>2. Payment kiểm tra quyền, gọi Order lấy snapshot giá và `quote_version` hiện hành.<br>3. Người dùng xác nhận mã ưu đãi tùy chọn trước khi khóa báo giá.<br>4. Order khóa quote, bảo vệ hold nguyên liệu và voucher sang `PAYMENT_PENDING`.<br>5. Payment ghi `payment_attempts` kèm `idempotency_key`, `gateway_config_id` và `provider`.<br>6. Thực hiện `UC-030` (trực tuyến) hoặc `UC-031` (tiền mặt tại quầy). |
+| Alternative Flows | 3a — Không áp mã ưu đãi: tiếp tục với quote không giảm giá.<br>5a — Retry cùng `Idempotency-Key`: trả attempt đã tạo, không phát sinh yêu cầu thu trùng. |
+| Exception Flows | 2a — Quote thay đổi, hold hết hạn hoặc thiếu nguyên liệu: từ chối `409 Conflict`, yêu cầu checkout lại.<br>6a — Đã gửi thu nhưng chưa rõ kết quả: giữ `PAYMENT_PENDING`, bảo vệ hold để đối soát. |
 | Business Rules (BR) | BR-007, BR-008, BR-009, BR-010, BR-018, BR-021 |
 
 ![UC-029 Hoạt động](../public/05-activities/05-payment-service/uc-029-pay-order.png)
@@ -39,17 +39,17 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | --- | --- |
 | Use Case ID | UC-030 |
 | Use Case Name | Thanh toán trực tuyến |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | SYS-07 (Cổng thanh toán), SYS-03 (Order Service) |
-| Brief Description | Cho phép trả tiền qua cổng thanh toán trực tuyến (`sepay.vn` mặc định), lưu bằng chứng kết quả thô (`PaymentEvidenceReceived`) để xác nhận tại UC-032. |
-| Trigger | Chọn phương thức trực tuyến trong UC-029. |
-| Preconditions | Đáp ứng UC-029: quote khóa, hold bảo vệ, attempt có định danh. |
-| Postconditions (Success) | Có tham chiếu cổng, bằng chứng webhook/callback được tiếp nhận để UC-032 xử lý. |
-| Basic Flow | 1. Payment tạo yêu cầu qua cổng thanh toán theo `PaymentGatewayConfig`.<br>2. Cổng cấp đường dẫn / mã QR thanh toán.<br>3. Khách / Nhân viên phục vụ xác nhận thanh toán qua sepay.vn.<br>4. Cổng gọi callback về Payment; Payment xác thực chữ ký, lưu bằng chứng thô và phát `PaymentEvidenceReceived` để UC-032 xác nhận. |
-| Alternative Flows | 3b — Người dùng rời trang sau khi trả: hệ thống vẫn tiếp nhận webhook hoặc truy vấn đối soát. |
-| Exception Flows | 1a–4 — Timeout chưa rõ kết quả: chuyển `RECONCILING` / `PAYMENT_PENDING`, giữ nguyên hold. |
+| Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service), SYS-07 (Cổng thanh toán ngoài) |
+| Brief Description | Khởi tạo thanh toán trực tuyến qua cổng cấu hình (`sepay.vn` mặc định sinh mã VietQR và mã tham chiếu giao dịch), tiếp nhận webhook xác thực `Authorization: Apikey <key>` (fail-closed) hoặc HMAC theo provider và lưu bằng chứng `PaymentEvidenceReceived` chuyển cho `UC-032`. |
+| Trigger | Chọn phương thức thanh toán trực tuyến trong `UC-029` hoặc `UC-045`. |
+| Preconditions | Đáp ứng `UC-029`/`UC-045`: quote đã khóa, hold được bảo vệ, cấu hình cổng đang active và đã cấu hình khóa xác thực webhook. |
+| Postconditions (Success) | Sinh mã tham chiếu + đường dẫn/VietQR thanh toán; webhook hợp lệ được xác thực, ghi bằng chứng thô và chuyển sang `UC-032`. |
+| Basic Flow | 1. Payment chọn cấu hình cổng active (`PaymentGatewayConfig`) và tạo yêu cầu thanh toán (`POST /api/v1/payments/online`).<br>2. Hệ thống sinh mã tham chiếu thanh toán và URL/mã VietQR (`sepay.vn`) với số tiền lấy từ quote đã khóa phía server.<br>3. Khách hàng thực hiện chuyển khoản quét VietQR.<br>4. Cổng thanh toán gọi webhook (`POST /api/v1/payments/webhooks/sepay`); Payment xác thực fail-closed header `Authorization: Apikey <key>` (hoặc HMAC với provider tương ứng), đối chiếu `accountNumber`, lưu bằng chứng thô và phát `PaymentEvidenceReceived` chuyển cho `UC-032`. |
+| Alternative Flows | 3a — Khách rời màn hình sau khi chuyển khoản: hệ thống tiếp tục nhận webhook hoặc đối soát trạng thái mà không mất giao dịch. |
+| Exception Flows | 4a — Thiếu/sai `Apikey`, khóa chưa cấu hình hoặc sai `accountNumber`: trả `401`/`400`, không xác nhận thanh toán.<br>4b — Timeout hoặc kết quả trễ: chuyển `RECONCILING` / `PAYMENT_PENDING`, giữ nguyên bảo vệ hold. |
 | Business Rules (BR) | BR-009, BR-010, BR-018, BR-021 |
 
 ![UC-030 Hoạt động](../public/05-activities/05-payment-service/uc-030-online-payment.png)
@@ -62,17 +62,17 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | --- | --- |
 | Use Case ID | UC-031 |
 | Use Case Name | Ghi nhận thanh toán tiền mặt |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | SYS-03 (Order Service) |
-| Brief Description | Cho phép Nhân viên phục vụ có thẩm quyền xác nhận nhận đủ tiền mặt tại quầy theo báo giá khóa, ghi nhận bằng chứng và phát sự kiện tới UC-032. |
-| Trigger | Nhân viên phục vụ chọn thu tiền mặt trong UC-029. |
-| Preconditions | Quote khóa UC-029; attempt ở trạng thái `PENDING_CASH`; Nhân viên phục vụ có quyền; khách đã giao đủ tiền. |
-| Postconditions (Success) | Ghi nhận bằng chứng thu tiền mặt có audit, phát `PaymentEvidenceReceived` tới UC-032. |
-| Basic Flow | 1. Nhân viên phục vụ kiểm tra đơn, số phải trả và tiền thực nhận.<br>2. Payment kiểm tra quyền, trạng thái `PENDING_CASH` và đối chiếu số tiền nhận.<br>3. Nhân viên phục vụ xác nhận thu tiền.<br>4. Payment lưu bằng chứng tiền mặt, phát `PaymentEvidenceReceived` tới UC-032 để chốt thành công. |
-| Alternative Flows | 1a — Khách đổi sang chuyển khoản trước khi xác nhận: quay lại UC-029 khi chưa phát sinh bằng chứng thu. |
-| Exception Flows | 2a — Tiền nhận không khớp/không đủ quyền: trả `400`/`403`, giữ nguyên trạng thái. |
+| Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service) |
+| Brief Description | Nhân viên phục vụ có quyền `PAYMENT_MAN` xác nhận đã nhận đủ tiền mặt tại quầy theo báo giá khóa, ghi nhận bằng chứng có audit và chuyển tới `UC-032` để chốt kết quả. |
+| Trigger | Nhân viên phục vụ chọn thu tiền mặt trong `UC-029` hoặc `UC-045`. |
+| Preconditions | Quote đã khóa; attempt ở trạng thái `PENDING_CASH`; tài khoản có quyền `PAYMENT_MAN`; khách đã giao đủ tiền. |
+| Postconditions (Success) | Lưu bằng chứng thu tiền mặt kèm audit người xác nhận và phát `PaymentEvidenceReceived` tới `UC-032`. |
+| Basic Flow | 1. Nhân viên phục vụ kiểm tra đơn, tổng phải thu và tiền mặt thực nhận.<br>2. Payment kiểm tra quyền `PAYMENT_MAN`, trạng thái `PENDING_CASH` và đối chiếu số tiền nhận đủ.<br>3. Nhân viên phục vụ xác nhận thu tiền (`POST /api/v1/payments/cash`).<br>4. Payment lưu bằng chứng tiền mặt kèm audit và kích hoạt `UC-032` chốt giao dịch thành công. |
+| Alternative Flows | 1a — Khách đổi sang chuyển khoản trực tuyến trước khi xác nhận thu tiền mặt: chuyển sang `UC-030` khi chưa phát sinh bằng chứng thu. |
+| Exception Flows | 2a — Số tiền thực nhận thiếu, thiếu quyền `PAYMENT_MAN` hoặc attempt đã được xác nhận trước đó: trả `400`/`403`/`409`. |
 | Business Rules (BR) | BR-004, BR-010, BR-011, BR-018 |
 
 ![UC-031 Hoạt động](../public/05-activities/05-payment-service/uc-031-cash-payment.png)
@@ -85,17 +85,17 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | --- | --- |
 | Use Case ID | UC-032 |
 | Use Case Name | Xác nhận kết quả thanh toán |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | SYS-07 (Cổng thanh toán) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | SYS-08 (Message Broker), SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
-| Brief Description | Xác minh bằng chứng thu tiền, chốt trạng thái `SUCCEEDED`/`FAILED` không trùng và phát sự kiện tin cậy cho Order/Inventory/Promotion; hỗ trợ đối soát thủ công/định kỳ khi kết quả trễ. |
-| Trigger | Nhận `PaymentEvidenceReceived`, callback cổng hoặc tác vụ đối soát. |
-| Preconditions | Có attempt ở trạng thái hợp lệ và bằng chứng xác minh. |
-| Postconditions (Success) | Kết quả hợp lệ lưu kèm outbox trong cùng giao dịch Payment; Order/Inventory/Promotion xử lý độc lập qua sự kiện. |
-| Basic Flow | 1. Payment tiếp nhận bằng chứng từ cổng thanh toán hoặc Nhân viên phục vụ.<br>2. Payment xác minh chữ ký/quyền/số tiền/tiền tệ.<br>3. Payment dedup, cập nhật trạng thái `SUCCEEDED` hoặc `FAILED`, lưu `PaymentResult` và `event_outbox`.<br>4. Broker phát `PaymentSucceeded` / `PaymentFailed` có `event_id`.<br>5. Inventory & Promotion tiêu thụ hoặc giải phóng hold; Order xác nhận đơn khi đủ `PaymentSucceeded` + `StockConsumed`. |
-| Alternative Flows | 1a — Kết quả trễ hoặc chưa rõ: chuyển `RECONCILING` / `PAYMENT_PENDING`, truy vấn lại cổng để đối soát kết quả cuối. |
-| Exception Flows | 2a — Sai chữ ký/amount: từ chối xác nhận cuối, ghi audit để đối soát. |
+| Primary Actor | SYS-07 (Cổng thanh toán ngoài), ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-05 (Payment Service), SYS-06 (Promotion Service), SYS-08 (Message Broker) |
+| Brief Description | Xác minh bằng chứng thu tiền, chốt trạng thái cuối `SUCCEEDED` hoặc `FAILED` không trùng lặp (có khóa dòng dữ liệu), ghi `payment_results`, `receipts` và `event_outbox` trong cùng giao dịch để Order/Inventory/Promotion xử lý bất đồng bộ; hỗ trợ đối soát giao dịch kết quả trễ. |
+| Trigger | Nhận `PaymentEvidenceReceived`, callback cổng thanh toán hoặc tác vụ đối soát thủ công/định kỳ. |
+| Preconditions | Attempt tồn tại ở trạng thái hợp lệ và có bằng chứng cần xác minh. |
+| Postconditions (Success) | Kết quả xác minh lưu kèm `paid_at` ổn định (UTC) và `event_outbox` trong cùng giao dịch; Order, Inventory và Promotion phản ứng độc lập qua RabbitMQ. |
+| Basic Flow | 1. Payment tiếp nhận bằng chứng từ webhook cổng thanh toán hoặc xác nhận tiền mặt (`POST /api/v1/payments/results`).<br>2. Payment khóa dòng attempt (`SELECT ... FOR UPDATE`), xác minh nguồn/khóa xác thực, số tiền và tiền tệ.<br>3. Payment chống trùng theo `transaction_id`, cập nhật trạng thái `SUCCEEDED` hoặc `FAILED`, ghi `payment_results`, phát hành `receipts` (khi `SUCCEEDED`) và ghi `event_outbox` trong cùng giao dịch.<br>4. Outbox relay phát `PaymentSucceeded` hoặc `PaymentFailed` kèm `event_id` lên RabbitMQ.<br>5. Inventory và Promotion tiêu thụ hoặc giải phóng hold; Order xác nhận đơn `CONFIRMED` khi nhận đủ `PaymentSucceeded` và `StockConsumed`. |
+| Alternative Flows | 1a — Kết quả trễ hoặc chưa rõ: chuyển `RECONCILING` / `PAYMENT_PENDING`, ghi lịch sử đối soát (`GET /api/v1/payments/reconciliation-history`) và tiếp tục bảo vệ hold.<br>3a — Webhook lặp cùng `transaction_id`: trả `already_processed` (idempotent), không ghi lặp hay phát sự kiện lặp. |
+| Exception Flows | 2a — Sai khóa xác thực/chữ ký hoặc số tiền chuyển nhỏ hơn số tiền cần thu: từ chối xác nhận `SUCCEEDED`, ghi audit phục vụ đối soát. |
 | Business Rules (BR) | BR-009, BR-010, BR-011, BR-018, BR-021 |
 
 ![UC-032 Hoạt động](../public/05-activities/05-payment-service/uc-032-confirm-payment.png)
@@ -110,19 +110,42 @@ UC-014 chốt snapshot báo giá; UC-029 khóa báo giá phục vụ thanh toán
 | --- | --- |
 | Use Case ID | UC-033 |
 | Use Case Name | Tra cứu giao dịch và biên nhận |
-| Version / Status | v2.0 — Đã đồng bộ với Frontend |
+| Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-01 (Khách hàng) hoặc ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | SYS-03 (Order Service) |
-| Brief Description | Cho phép khách hàng / nhân viên phục vụ tra cứu lịch sử lần thử thanh toán trong phạm vi quyền và xuất biên nhận cho giao dịch `SUCCEEDED`. |
-| Trigger | Người dùng tra cứu tình trạng tiền hoặc đề nghị xem biên nhận. |
-| Preconditions | Có quyền đọc giao dịch thuộc phiên/chi nhánh phục vụ. |
-| Postconditions (Success) | Trả dữ liệu giao dịch và biên nhận hợp lệ; thao tác đọc không sửa giao dịch. |
-| Basic Flow | 1. Khách / Nhân viên phục vụ gửi mã đơn, mã giao dịch hoặc bộ lọc.<br>2. Payment kiểm tra quyền, tìm attempt phù hợp.<br>3. Payment trả số tiền, phương thức, trạng thái, thời điểm.<br>4. Payment cấp biên nhận nghiệp vụ cho giao dịch đã `SUCCEEDED`. |
-| Alternative Flows | 3a — Giao dịch đang chờ (`PAYMENT_PENDING`/`RECONCILING`): hiển thị trạng thái chờ, chưa cấp biên nhận đã thu. |
-| Exception Flows | 2a — Ngoài phạm vi quyền hoặc không tìm thấy: trả `403`/`404`. |
-| Business Rules (BR) | BR-004, BR-018, BR-021 |
+| Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service) |
+| Brief Description | Cho phép khách hàng hoặc nhân viên phục vụ tra cứu lịch sử giao dịch thanh toán theo phạm vi quyền và xem biên nhận cho các giao dịch đã `SUCCEEDED`. |
+| Trigger | Người dùng tra cứu tình trạng thanh toán hoặc xem biên nhận giao dịch. |
+| Preconditions | Có phiên bàn QR thuộc sở hữu hoặc tài khoản có quyền đọc giao dịch của chi nhánh. |
+| Postconditions (Success) | Trả danh sách giao dịch, mã tham chiếu, tiền tip (khi có) và biên nhận hợp lệ; thao tác đọc không sửa giao dịch. |
+| Basic Flow | 1. Người dùng gửi tiêu chí tra cứu theo mã đơn, khoảng ngày hoặc trạng thái (`GET /api/v1/payments/transactions`).<br>2. Payment kiểm tra quyền và lọc các attempt thuộc phạm vi hợp lệ.<br>3. Payment trả số tiền, tiền tip, phương thức, trạng thái và thời điểm thanh toán.<br>4. Người dùng yêu cầu xem biên nhận chi tiết (`GET /api/v1/payments/transactions/{attemptId}/receipt`) cho giao dịch `SUCCEEDED`. |
+| Alternative Flows | 3a — Giao dịch đang `PENDING_CASH`, `PAYMENT_PENDING` hoặc `RECONCILING`: hiển thị trạng thái chờ, chưa cấp biên nhận đã thu. |
+| Exception Flows | 2a — Ngoài phạm vi quyền hoặc mã giao dịch không tồn tại: trả `403`/`404`. |
+| Business Rules (BR) | BR-004, BR-017, BR-018, BR-021 |
 
 ![UC-033 Hoạt động](../public/05-activities/05-payment-service/uc-033-query-transactions.png)
 
 ![UC-033 Trình tự](../public/06-sequences/05-payment-service/uc-033-query-transactions.png)
+
+## UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip
+
+| Trường thông tin | Nội dung chi tiết |
+| --- | --- |
+| Use Case ID | UC-045 |
+| Use Case Name | Thanh toán gộp phiên bàn và ghi nhận tiền tip |
+| Version / Status | v3.0 — Đã chốt |
+| Priority | Cao |
+| Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
+| Secondary Actors | SYS-02 (Restaurant Service), SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-05 (Payment Service), SYS-06 (Promotion Service) |
+| Brief Description | Cho phép thanh toán gộp toàn bộ các đợt đơn chưa thanh toán của cùng một phiên bàn trong một giao dịch duy nhất, tùy chọn ghi nhận tiền tip (`tip_amount >= 0`) hạch toán tách biệt vào Quỹ Tip Pool và tùy chọn tự động đóng phiên bàn (`UC-012`) ngay khi tất toán thành công. |
+| Trigger | Khách hàng bấm thanh toán toàn bộ bàn (kèm tùy chọn tiền tip) hoặc Nhân viên phục vụ chọn tất toán / tất toán & đóng bàn trên POS. |
+| Preconditions | Phiên bàn đang mở và có ít nhất 1 đơn chưa thanh toán; người thao tác có phiên QR hợp lệ (`ACT-01`) hoặc quyền `PAYMENT_MAN` (`ACT-02`). |
+| Postconditions (Success) | Tạo 1 bản ghi `session_settlements` và attempt gộp theo `idempotency_key`; khi `SUCCEEDED`, toàn bộ đơn trong phiên được xác nhận thanh toán, `tip_amount` (khi `> 0`) ghi tách vào `tip_records`, và phiên bàn được đóng (khi chọn `close_session = true` và bếp hoàn tất). |
+| Basic Flow | 1. Người dùng gửi yêu cầu tất toán phiên bàn gồm `session_id`, `payment_method`, `tip_amount` (`>= 0`), `close_session` (`true`/`false`) và `Idempotency-Key` (`POST /api/v1/payments/session-settlement`).<br>2. Payment kiểm tra quyền, gọi Order lấy toàn bộ đơn chưa thanh toán cùng `quote_version` của phiên và tính `food_total` (tách riêng với `tip_amount`).<br>3. Payment bảo vệ hold nguyên liệu/voucher của tất cả đơn liên quan, ghi `session_settlements` và tạo attempt gộp với `payable_total = food_total + tip_amount`.<br>4. Thực hiện thu tiền trực tuyến (`UC-030`) hoặc tiền mặt (`UC-031`) và xác nhận kết quả (`UC-032`).<br>5. Khi `SUCCEEDED`, Payment ghi nhận `tip_records` (nếu `tip_amount > 0`) để phục vụ tra cứu Quỹ Tip Pool (`GET /api/v1/payments/tips`) và gọi `UC-012` đóng phiên bàn khi `close_session = true` và điều kiện bếp đạt chuẩn. |
+| Alternative Flows | 1a — `tip_amount = 0`: thực hiện tất toán bình thường, không tạo bản ghi `tip_records`.<br>1b — Retry cùng `Idempotency-Key`: trả `session_settlement` hiện có, không tạo giao dịch thu lặp.<br>5a — `close_session = false`: giữ phiên bàn mở để khách tiếp tục dùng bữa hoặc gọi thêm đợt mới. |
+| Exception Flows | 2a — Phiên không có đơn chưa thanh toán, có đơn đang `PAYMENT_PENDING` hoặc `tip_amount < 0`: từ chối `400`/`409`.<br>5b — `close_session = true` nhưng bếp chưa hoàn tất món: thanh toán vẫn thành công, trả cảnh báo giữ phiên mở chờ hoàn tất bếp trước khi đóng bàn. |
+| Business Rules (BR) | BR-004, BR-006, BR-007, BR-009, BR-010, BR-011, BR-021, BR-023 |
+
+![UC-045 Hoạt động](../public/05-activities/05-payment-service/uc-045-session-settlement-tip.png)
+
+![UC-045 Trình tự](../public/06-sequences/05-payment-service/uc-045-session-settlement-tip.png)

@@ -13,12 +13,13 @@ package "Inventory Service" {
       +getIngredient(id)
       +listIngredients()
       +createWarehouse(CreateWarehouseRequest)
-      +updateWarehouse(id, UpdateWarehouseRequest)
-      +getWarehouse(id)
       +getDefaultWarehouse(branchId)
-      +listWarehouses(branchId)
+      +createSupplier(CreateSupplierRequest)
+      +listSuppliers()
+      +createPurchaseOrder(CreatePoRequest)
+      +receivePurchaseOrder(poId, ReceivePoRequest)
+      +cancelPurchaseOrder(poId)
       +createRecipe(CreateRecipeRequest)
-      +updateRecipe(id, UpdateRecipeRequest)
       +getRecipe(menuItemId)
       +receiveStock(ReceiveStockRequest)
       +issueStock(IssueStockRequest)
@@ -27,9 +28,14 @@ package "Inventory Service" {
       +holdIngredients(HoldIngredientsRequest)
       +releaseHold(holdId)
       +confirmConsume(holdId)
-      +getStock(warehouseId, ingredientId)
+      +getStock(branchId, lowStockOnly)
       +configureShelfLifeRule(ShelfLifeRuleRequest)
+      +savePrepTemplate(PrepTemplateRequest)
+      +saveLabelConfig(LabelConfigRequest)
       +printShelfLifeLabel(PrintLabelRequest)
+      +reportLabelDisposal(labelId)
+      +approveLabelDisposal(labelId)
+      +cancelShelfLifeLabel(labelId)
       +disposeStock(WasteDisposalRequest)
     }
   }
@@ -39,23 +45,25 @@ package "Inventory Service" {
       +createIngredient(cmd)
       +updateIngredient(id, cmd)
       +updateIngredientPrice(id, cmd)
-      +getIngredient(id)
       +listIngredients()
-      +deactivateIngredient(id)
     }
 
     class WarehouseService {
       +createWarehouse(cmd)
-      +updateWarehouse(id, cmd)
-      +getWarehouse(id)
       +getDefaultWarehouse(branchId)
       +listWarehouses(branchId)
     }
 
+    class ProcurementService {
+      +createSupplier(cmd)
+      +listSuppliers()
+      +createPurchaseOrder(cmd)
+      +receivePurchaseOrder(poId, cmd)
+      +cancelPurchaseOrder(poId)
+    }
+
     class RecipeService {
       +createRecipe(cmd)
-      +updateRecipe(id, cmd)
-      +getRecipe(menuItemId)
       +getActiveRecipe(menuItemId)
     }
 
@@ -64,8 +72,7 @@ package "Inventory Service" {
       +issueStock(cmd)
       +adjustStock(cmd)
       +stocktake(cmd)
-      +getStock(warehouseId, ingredientId)
-      +getAvailableQuantity(warehouseId, ingredientId)
+      +getStock(branchId, lowStockOnly)
     }
 
     class HoldService {
@@ -73,13 +80,16 @@ package "Inventory Service" {
       +releaseHold(holdId)
       +confirmConsume(holdId)
       +expireHolds()
-      +getHold(holdId)
     }
 
     class ShelfLifeService {
       +configureRule(cmd)
+      +savePrepTemplate(cmd)
+      +saveLabelConfig(cmd)
       +printLabel(cmd)
-      +listRules()
+      +reportDisposal(labelId, cmd)
+      +approveDisposal(labelId, actorId)
+      +cancelLabel(labelId, actorId)
     }
 
     class WasteDisposalService {
@@ -92,9 +102,11 @@ package "Inventory Service" {
     entity Ingredient {
       +id: UUID
       +name: String
+      +category: String
       +unit: String
       +unitCost: Money
-      +supplierRef: String
+      +minThreshold: Decimal
+      +openedShelfLifeHours: Integer
       +isActive: Boolean
     }
 
@@ -102,9 +114,25 @@ package "Inventory Service" {
       +id: UUID
       +branchId: UUID
       +name: String
-      +location: String
       +isDefault: Boolean
       +isActive: Boolean
+    }
+
+    entity Supplier {
+      +id: UUID
+      +name: String
+      +phone: String
+      +contractCode: String
+      +isActive: Boolean
+    }
+
+    entity PurchaseOrder {
+      +id: UUID
+      +branchId: UUID
+      +supplierId: UUID
+      +status: PoStatus
+      +receive(lines)
+      +cancel()
     }
 
     entity Stock {
@@ -115,29 +143,14 @@ package "Inventory Service" {
       +reservedQuantity: Decimal
       +primaryExpiryDate: Date
       +availableQuantity(): Decimal
-      +reserve(quantity)
-      +release(quantity)
-      +consume(quantity)
-      +adjust(newQuantity)
+      +isLowStock(minThreshold): Boolean
     }
 
     entity Recipe {
       +id: UUID
       +menuItemId: UUID
       +version: Integer
-      +effectiveFrom: DateTime
-      +effectiveTo: DateTime
-      +isActive: Boolean
-      +items: List<RecipeItem>
       +calculateRequirements(quantity)
-    }
-
-    entity RecipeItem {
-      +id: UUID
-      +recipeId: UUID
-      +ingredientId: UUID
-      +quantityPerUnit: Decimal
-      +unit: String
     }
 
     entity StockLedger {
@@ -146,8 +159,6 @@ package "Inventory Service" {
       +ingredientId: UUID
       +changeType: ChangeType
       +quantityChange: Decimal
-      +referenceType: String
-      +referenceId: UUID
     }
 
     entity StockHold {
@@ -155,14 +166,9 @@ package "Inventory Service" {
       +warehouseId: UUID
       +ingredientId: UUID
       +quantity: Decimal
-      +holdType: HoldType
-      +referenceType: String
-      +referenceId: UUID
       +status: HoldStatus
-      +expiresAt: DateTime
       +consume()
       +release()
-      +isExpired(): Boolean
     }
 
     entity IngredientPriceHistory {
@@ -171,25 +177,33 @@ package "Inventory Service" {
       +oldUnitCost: Money
       +newUnitCost: Money
       +updatedBy: UUID
-      +effectiveAt: DateTime
     }
 
     entity ShelfLifeRule {
       +id: UUID
       +ingredientId: UUID
-      +itemType: String
       +shelfLifeHours: Integer
-      +storageCondition: String
-      +isActive: Boolean
+    }
+
+    entity PrepTemplate {
+      +id: UUID
+      +sourceIngredientId: UUID
+      +prepShelfLifeHours: Integer
+    }
+
+    entity LabelTemplateConfig {
+      +id: UUID
+      +headerTitle: String
+      +storageNote: String
     }
 
     entity ShelfLifeLabel {
       +id: UUID
-      +ruleId: UUID
-      +branchId: UUID
-      +printedBy: UUID
-      +preparedAt: DateTime
-      +expiresAt: DateTime
+      +labelType: String
+      +status: LabelStatus
+      +effectiveExpiryAt: DateTime
+      +reportDisposal()
+      +approveDisposal()
     }
 
     entity WasteDisposal {
@@ -197,9 +211,8 @@ package "Inventory Service" {
       +warehouseId: UUID
       +ingredientId: UUID
       +quantity: Decimal
-      +reason: String
-      +disposedBy: UUID
-      +createdAt: DateTime
+      +reasonCategory: String
+      +reasonDetail: String
     }
   }
 
@@ -207,50 +220,51 @@ package "Inventory Service" {
     interface IngredientRepository {
       +save()
       +findById()
-      +findByName()
       +findAll()
     }
     interface WarehouseRepository {
       +save()
-      +findById()
+      +findDefaultByBranchId()
+    }
+    interface SupplierRepository {
+      +save()
+      +findAll()
+    }
+    interface PurchaseOrderRepository {
+      +save()
+      +findByIdForUpdate()
       +findByBranchId()
     }
     interface StockRepository {
       +save()
-      +findById()
-      +findByWarehouseAndIngredient()
+      +findByWarehouseAndIngredientForUpdate()
     }
     interface RecipeRepository {
       +save()
-      +findById()
-      +findByMenuItemId()
       +findActiveByMenuItemId()
     }
     interface StockLedgerRepository {
       +save()
-      +findByReference()
     }
     interface StockHoldRepository {
       +save()
       +findById()
-      +findByReference()
-      +findExpired()
     }
     interface IngredientPriceHistoryRepository {
       +save()
-      +findByIngredientId()
     }
     interface ShelfLifeRepository {
       +saveRule()
-      +findRuleByIngredientId()
+      +savePrepTemplate()
+      +saveLabelConfig()
       +saveLabel()
     }
     interface WasteDisposalRepository {
       +save()
-      +findByWarehouseId()
     }
     class RestaurantClient {
       +getMenuItem()
+      +getBranch()
     }
   }
 

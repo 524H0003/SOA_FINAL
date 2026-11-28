@@ -1,23 +1,30 @@
 @startuml uc-041-revenue-cost-matrix
 
-title UC-041: Xem Báo cáo Doanh thu & Ma trận Cost - Sequence Diagram
+title UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip - Sequence Diagram
 
-actor "Quản lý / HTTT (ACT-03)" as User
+actor "Quản lý / HTTT" as Manager
 participant "API Gateway" as Gateway
-participant "Report / Analytics (SYS-08)" as ReportService
-participant "Order Service (SYS-03)" as OrderService
-participant "Inventory Service (SYS-04)" as InventoryService
+participant "Promotion Service" as PromotionService
+participant "Order Service" as OrderService
+participant "Inventory Service" as InventoryService
+participant "Payment Service" as PaymentService
 
-User -> Gateway: GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}
-Gateway -> ReportService: buildCogsMatrix(branchId, from, to, category, q)
-activate ReportService
-ReportService -> OrderService: getPaidOrdersByDateRange(branchId, from, to)
-OrderService --> ReportService: orders
-ReportService -> InventoryService: getBomAndIngredientCosts(branchId)
-InventoryService --> ReportService: bomAndCosts
-ReportService -> ReportService: computeDailyRevenueCostAndPct()
-ReportService --> Gateway: 200 OK
-deactivate ReportService
-Gateway --> User: 200 OK
+Manager -> Gateway: GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={from}&to={to}
+Gateway -> PromotionService: getRevenueCostMatrix(branchId, from, to)
+activate PromotionService
+
+PromotionService -> OrderService: GET /api/v1/orders?status=COMPLETED
+OrderService --> PromotionService: completedOrders
+
+PromotionService -> InventoryService: GET /api/v1/ingredients/prices?branch_id={branchId}
+InventoryService --> PromotionService: ingredientPrices
+
+PromotionService -> PaymentService: GET /api/v1/payments/tips?branch_id={branchId}&from={from}&to={to}
+PaymentService --> PromotionService: tipLedger
+
+PromotionService -> PromotionService: aggregateMatrixAndTipPool()
+PromotionService --> Gateway: 200 OK
+deactivate PromotionService
+Gateway --> Manager: 200 OK
 
 @enduml

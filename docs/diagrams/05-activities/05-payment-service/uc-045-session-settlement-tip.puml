@@ -1,0 +1,34 @@
+@startuml uc045_session_settlement_tip
+title Activity - UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip
+
+|Khách hàng / Nhân viên phục vụ|
+start
+:Chọn tất toán toàn bộ đơn của phiên bàn;
+:Nhập tiền tip tùy chọn (>= 0) và chọn đóng bàn nếu cần;
+
+|Payment Service|
+:Kiểm tra quyền, Idempotency-Key và truy vấn các đơn chưa thanh toán của phiên từ Order Service;
+if (Có đơn hợp lệ để tất toán?) then (Không)
+  :Trả lỗi 400 hoặc 409;
+  stop
+else (Có)
+  :Tính food_total tách biệt với tip_amount;
+  :Bảo vệ hold nguyên liệu và voucher cho các đơn trong phiên;
+  :Tạo session_settlements và payment_attempts với tổng food_total + tip_amount;
+endif
+
+:Thực hiện thu trực tuyến sepay.vn hoặc thu tiền mặt và xác minh kết quả;
+if (Thanh toán thành công?) then (Không)
+  :Giữ PAYMENT_PENDING hoặc giải phóng hold nếu thất bại cuối;
+  stop
+else (Có)
+  :Ghi nhận tip_records tách khỏi doanh thu nếu tip_amount > 0;
+  :Ghi event_outbox PaymentSucceeded cho các đơn trong phiên;
+  if (Yêu cầu close_session và bếp đã hoàn tất?) then (Có)
+    :Gọi Restaurant Service đóng phiên bàn UC-012;
+  else (Không)
+    :Giữ phiên bàn mở và trả thông báo trạng thái;
+  endif
+endif
+stop
+@enduml

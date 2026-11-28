@@ -10,16 +10,16 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 
 | Service | Port | Database | Mô tả |
 | :--- | :---: | :--- | :--- |
-| **user-auth-service** | 8001 | user_auth_db | Xác thực JWT, quản lý User/Role (Bitmask RBAC) |
-| **restaurant-service** | 8002 | restaurant_db | Nhà hàng, bàn ăn, Menu, Danh mục, Món ăn, Modifiers |
-| **order-service** | 8003 | order_db | Đơn hàng, chi tiết món, trạng thái, ingredient picks |
-| **inventory-service** | 8004 | inventory_db | Nguyên liệu, Recipes (BOM), Nhà cung cấp, Batches, Tồn kho |
-| **payment-service** | 8005 | payment_db | Hóa đơn, Phương thức thanh toán, Giao dịch |
-| **promotion-service** | 8006 | promotion_db | Khuyến mãi, Voucher, Điều kiện áp dụng, Lịch sử sử dụng |
+| **user-auth-service** | 8001 | user_auth_db | Xác thực cookie JWT, quản lý User/Role (RBAC Bitmask 16-bit) |
+| **restaurant-service** | 8002 | restaurant_db | Nhà hàng, chi nhánh, bàn/khu vực, phiên QR, thực đơn/SOP, yêu cầu bàn, đánh giá |
+| **order-service** | 8003 | order_db | Đơn hàng theo đợt, chi tiết món, quote, trạng thái và tiến độ bếp KDS |
+| **inventory-service** | 8004 | inventory_db | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
+| **payment-service** | 8005 | payment_db | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
+| **promotion-service** | 8006 | promotion_db | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
 
 **Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
 
-Bảng cổng 8001–8006 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế cần đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
+Bảng cổng 8001–8006 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
 
 ### Sơ đồ kiến trúc và thiết kế
 
@@ -36,7 +36,11 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Payment Domain](docs/public/07-architecture/domain/payment-service.png)
 ![Promotion Domain](docs/public/07-architecture/domain/promotion-service.png)
 
-![State Machine Diagram](docs/public/07-architecture/state-machine-diagram.png)
+#### State Machine Diagrams
+
+![Order State](docs/public/07-architecture/state-machines/order-state.png)
+![Payment Attempt State](docs/public/07-architecture/state-machines/payment-attempt-state.png)
+![Inventory Hold State](docs/public/07-architecture/state-machines/inventory-hold-state.png)
 
 #### Layered Class Diagram (theo service)
 
@@ -123,7 +127,7 @@ SOA_FINAL/
 ### Chạy với Docker Compose (Khuyến nghị)
 
 ```bash
-# Build và khởi động topology đề xuất (7 service + database tương ứng; đối chiếu Compose thực tế)
+# Build và khởi động topology đề xuất (6 service + database tương ứng; đối chiếu Compose thực tế)
 docker compose -f services/docker-compose.yml up --build -d
 
 # Xem logs
@@ -146,19 +150,23 @@ Sau khi khởi động, truy cập tài liệu API tại:
 
 ---
 
-## 🔐 Bitmask RBAC - Phân quyền
+## 🔐 Bitmask RBAC 16-bit - Phân quyền
 
-Mỗi permission là một lũy thừa của 2 (bit):
+Mỗi permission là một lũy thừa của 2 (bits 0–15; bits 12–15 dự phòng):
 
 ```python
-USER_READ = 1 << 0  # 1
-USER_WRITE = 1 << 1  # 2
-MENU_MANAGE = 1 << 2  # 4
-ORDER_CREATE = 1 << 3  # 8
-ORDER_PROCESS = 1 << 4  # 16
-INVENTORY_MAN = 1 << 5  # 32
-PAYMENT_MAN = 1 << 6  # 64
-PROMO_MANAGE = 1 << 7  # 128
+USER_READ = 1 << 0              # 1
+USER_WRITE = 1 << 1             # 2
+MENU_MANAGE = 1 << 2            # 4
+ORDER_CREATE = 1 << 3           # 8
+ORDER_PROCESS = 1 << 4          # 16
+INVENTORY_MAN = 1 << 5          # 32
+PAYMENT_MAN = 1 << 6            # 64
+PROMO_MANAGE = 1 << 7           # 128
+INVENTORY_PRICE_WRITE = 1 << 8  # 256
+SHELF_LIFE_CONFIG = 1 << 9      # 512
+REPORT_VIEW = 1 << 10           # 1024
+SUPPLIER_MANAGE = 1 << 11       # 2048
 ```
 
 **Kiểm tra quyền**: `(user_bitmask & required_bit) == required_bit`

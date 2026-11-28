@@ -20,7 +20,7 @@ end
 
 group Sửa hồ sơ (PUT) — Chỉ Khách hàng
   alt Là Khách hàng
-    User -> Gateway: PUT /api/v1/users/me (họ tên, SĐT, ngày sinh)
+    User -> Gateway: PUT /api/v1/users/me
     Gateway -> AuthService: updateProfile(userId, cmd)
     activate AuthService
     AuthService -> UserRepo: findById(userId)

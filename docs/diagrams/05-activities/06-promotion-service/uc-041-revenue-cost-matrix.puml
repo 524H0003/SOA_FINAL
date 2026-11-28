@@ -1,21 +1,24 @@
 @startuml uc041_revenue_cost_matrix
-title Activity - UC-041: Xem Báo cáo Doanh thu & Ma trận Cost theo ngày
+title Activity - UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip
 
 |Quản lý / HTTT|
 start
-:Mở trang Báo cáo -> Tab Doanh thu & Ma trận Cost;
-:Chọn khoảng Từ ngày - Đến ngày, Nhóm món hoặc Tìm kiếm;
+:Chọn chi nhánh và khoảng ngày báo cáo;
 
-|Analytics / Report|
-:Lấy đơn hàng đã thanh toán theo chi nhánh & khoảng ngày;
-:Tính Cost 1 phần từ BOM và Bảng giá NVL;
-:Tổng hợp Doanh thu, Tổng Cost, % Cost trung bình;
-:Dựng bảng ma trận 2 chiều (Cụm món cố định | Cụm ngày cuộn ngang);
+|Promotion Service|
+:Kiểm tra quyền REPORT_VIEW và khoảng ngày hợp lệ;
+if (Hợp lệ?) then (Không)
+  :Trả lỗi 400 hoặc 403;
+  stop
+else (Có)
+  :Truy vấn chỉ đọc đơn hoàn tất từ Order Service;
+  :Truy vấn chỉ đọc BOM và đơn giá NVL từ Inventory Service;
+  :Truy vấn chỉ đọc giao dịch SUCCEEDED và Quỹ Tip Pool từ Payment Service;
+  :Tổng hợp giảm giá voucher nội bộ;
+  :Tính doanh thu thuần, giá vốn BOM, % Cost, lợi nhuận gộp và tổng Tip Pool theo ngày;
+endif
 
 |Quản lý / HTTT|
-:Cuộn dọc xem món và kéo ngang đối chiếu từng ngày;
-if (Cần lưu trữ / đối soát Excel?) then (Có)
-  :Bấm "Xuất Excel (CSV)" tải file UTF-8 BOM;
-endif
+:Xem bảng ma trận và biểu đồ báo cáo theo ngày;
 stop
 @enduml

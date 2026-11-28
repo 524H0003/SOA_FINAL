@@ -143,8 +143,10 @@ package "Restaurant Service" {
       +getTables(branchId)
       +openTableSession(OpenSessionRequest)
       +closeTableSession(sessionId)
-      +submitFeedback(SubmitFeedbackRequest)
-      +listFeedbacks(branchId)
+      +submitReview(SubmitReviewRequest)
+      +listReviews(branchId, rating)
+      +createServiceCall(CreateServiceCallRequest)
+      +resolveServiceCall(callId)
     }
   }
 
@@ -181,9 +183,14 @@ package "Restaurant Service" {
       +closeSession(sessionId)
     }
 
-    class FeedbackService {
-      +submitFeedback(cmd)
-      +listFeedbacks(branchId)
+    class ReviewService {
+      +submitReview(cmd)
+      +listReviews(branchId, rating)
+    }
+
+    class ServiceCallService {
+      +createServiceCall(cmd)
+      +resolveServiceCall(callId, actorId)
     }
   }
 
@@ -246,11 +253,23 @@ package "Restaurant Service" {
       +close()
     }
 
-    entity CustomerFeedback {
+    entity ServiceCall {
       +id: UUID
       +branchId: UUID
+      +sessionId: UUID
+      +tableNumber: String
+      +requestType: String
+      +resolved: Boolean
+      +resolve(actorId)
+    }
+
+    entity CustomerReview {
+      +id: UUID
+      +branchId: UUID
+      +tableNumber: String
       +orderId: UUID
       +rating: Integer
+      +topic: String
       +comment: String
       +createdAt: DateTime
     }
@@ -292,9 +311,13 @@ package "Restaurant Service" {
       +findById()
       +findActiveByTableId()
     }
-    interface CustomerFeedbackRepository {
+    interface ServiceCallRepository {
       +save()
-      +findByBranchId()
+      +findByBranchAndResolved()
+    }
+    interface CustomerReviewRepository {
+      +save()
+      +findByBranchAndRating()
     }
   }
 

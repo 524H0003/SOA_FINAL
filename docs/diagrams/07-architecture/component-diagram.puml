@@ -57,22 +57,25 @@ Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 
-Order --> UserAuth : Validate session / permission
+Order --> UserAuth : Validate session / RBAC 16-bit
 Order --> Restaurant : Validate menu / price / session
 Order --> Inventory : Hold / release ingredients
 Order --> Promotion : Apply / reserve vouchers
-Order --> Payment : Initiate payment
+Payment --> Order : Lock quote / fetch session orders
+Payment --> Restaurant : Close session on settlement
+Promotion --> Order : Read completed orders (UC-041)
+Promotion --> Inventory : Read BOM & unit cost (UC-041)
+Promotion --> Payment : Read payments & tip ledger (UC-041)
 
-Payment --> Sepay : Create / query payment
+Payment --> Sepay : Create VietQR / query status
 Payment --> OtherProviders : Create / query payment
-Sepay --> Payment : Signed webhook
-OtherProviders --> Payment : Signed webhook
+Sepay --> Payment : Apikey webhook (fail-closed)
+OtherProviders --> Payment : HMAC signed webhook
 
-UserAuth --> Broker : User onboarding events (UC-005)
 Payment --> Broker : Payment result events
 Inventory --> Broker : Stock events
 Promotion --> Broker : Voucher events
-Order --> Broker : Order events
+Order --> Broker : Order & KDS events
 
 Prometheus --> UserAuth : scrape /metrics
 Prometheus --> Restaurant : scrape /metrics

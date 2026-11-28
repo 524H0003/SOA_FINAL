@@ -10,7 +10,7 @@ participant "MenuItem Repository" as MenuItemRepo
 participant "Order Service (SYS-03)" as OrderService
 
 group Tạo món ăn
-  Admin -> Gateway: POST /api/v1/admin/menu-items
+  Admin -> Gateway: POST /api/v1/menu-items
   Gateway -> RestaurantService: createMenuItem(categoryId, cmd)
   activate RestaurantService
   RestaurantService -> CategoryRepo: findById(categoryId)
@@ -27,7 +27,7 @@ group Tạo món ăn
 end
 
 group Cập nhật món ăn
-  Admin -> Gateway: PATCH /api/v1/admin/menu-items/{itemId}
+  Admin -> Gateway: PATCH /api/v1/menu-items/{itemId}
   Gateway -> RestaurantService: updateMenuItem(itemId, cmd)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)

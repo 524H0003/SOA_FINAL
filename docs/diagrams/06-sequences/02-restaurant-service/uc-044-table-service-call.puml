@@ -1,0 +1,45 @@
+@startuml uc-044-table-service-call
+
+title UC-044: Tạo và xử lý yêu cầu phục vụ tại bàn - Sequence Diagram
+
+actor "Khách hàng" as Customer
+actor "Nhân viên phục vụ" as Staff
+participant "API Gateway" as Gateway
+participant "Restaurant Service" as RestaurantService
+participant "Table Session Repository" as SessionRepo
+participant "Service Call Repository" as CallRepo
+
+group Khách hàng gửi yêu cầu phục vụ tại bàn
+  Customer -> Gateway: POST /api/v1/service-calls
+  Gateway -> RestaurantService: createServiceCall(cmd)
+  activate RestaurantService
+  RestaurantService -> SessionRepo: findOpenByQrToken(qrToken)
+  SessionRepo --> RestaurantService: tableSession
+  RestaurantService -> CallRepo: save(serviceCall)
+  CallRepo --> RestaurantService: callId
+  RestaurantService --> Gateway: 201 Created
+  deactivate RestaurantService
+  Gateway --> Customer: 201 Created
+end
+
+group Nhân viên phục vụ xem và xử lý yêu cầu
+  Staff -> Gateway: GET /api/v1/service-calls?branch_id={branchId}&resolved=false
+  Gateway -> RestaurantService: listServiceCalls(branchId, false)
+  activate RestaurantService
+  RestaurantService -> CallRepo: findByBranchAndResolved(branchId, false)
+  CallRepo --> RestaurantService: calls
+  RestaurantService --> Gateway: 200 OK
+  deactivate RestaurantService
+  Gateway --> Staff: 200 OK
+
+  Staff -> Gateway: PATCH /api/v1/service-calls/{callId}/resolve
+  Gateway -> RestaurantService: resolveServiceCall(callId, actorId)
+  activate RestaurantService
+  RestaurantService -> CallRepo: markResolved(callId, actorId)
+  CallRepo --> RestaurantService: updatedCall
+  RestaurantService --> Gateway: 200 OK
+  deactivate RestaurantService
+  Gateway --> Staff: 200 OK
+end
+
+@enduml

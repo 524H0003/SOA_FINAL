@@ -98,11 +98,23 @@ package "Restaurant Service" {
     +status: String
   }
 
-  class CustomerFeedback {
+  class ServiceCall {
     +id: UUID
     +branch_id: UUID
+    +session_id: UUID
+    +table_number: String
+    +request_type: String
+    +resolved: Boolean
+    +created_at: DateTime
+  }
+
+  class CustomerReview {
+    +id: UUID
+    +branch_id: UUID
+    +table_number: String
     +order_id: UUID
     +rating: Integer
+    +topic: String
     +comment: String
     +created_at: DateTime
   }
@@ -112,7 +124,9 @@ package "Restaurant Service" {
   Category "1" -- "*" MenuItem
   Branch "1" -- "*" Table
   Table "1" -- "0..1" TableSession
-  Branch "1" -- "*" CustomerFeedback
+  Branch "1" -- "*" ServiceCall
+  TableSession "1" -- "*" ServiceCall
+  Branch "1" -- "*" CustomerReview
 }
 
 package "Order Service" {

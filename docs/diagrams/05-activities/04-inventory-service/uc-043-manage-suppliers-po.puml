@@ -1,0 +1,41 @@
+@startuml uc043_manage_suppliers_po
+title Activity - UC-043: Quản lý nhà cung cấp và đơn đặt hàng nhập kho (PO)
+
+|Quản lý / HTTT|
+start
+:Khai báo hoặc chọn nhà cung cấp ký hợp đồng;
+:Lập đơn đặt hàng PO kèm dòng NVL và đơn giá thỏa thuận;
+
+|Inventory Service|
+:Kiểm tra quyền SUPPLIER_MANAGE và NCC đang hoạt động;
+if (Dữ liệu PO hợp lệ?) then (Không)
+  :Trả lỗi 400 hoặc 403;
+  stop
+else (Có)
+  :Lưu đơn đặt hàng PO trạng thái PENDING;
+endif
+
+|Quản lý / HTTT|
+if (Hành động tiếp theo?) then (Hủy PO)
+  :Gửi yêu cầu hủy PO đang chờ;
+  |Inventory Service|
+  :Chuyển trạng thái PO sang CANCELLED;
+  stop
+else (Nhận hàng tại kho)
+  :Kiểm đếm số lượng thực nhận và nhập HSD lô hàng;
+  |Inventory Service|
+  :Khóa dòng PO chống nhận lặp theo Idempotency-Key;
+  if (PO đang ở PENDING?) then (Không)
+    :Trả lỗi 409 Conflict;
+    stop
+  else (Có)
+    :Ghi phiếu nhập stock_receipts và stock_ledger;
+    :Cộng tồn vật lý quantity_on_hand và cập nhật primary_expiry_date;
+    :Chuyển trạng thái PO sang RECEIVED;
+  endif
+endif
+
+|Quản lý / HTTT|
+:Nhận kết quả cập nhật PO và tồn kho mới;
+stop
+@enduml

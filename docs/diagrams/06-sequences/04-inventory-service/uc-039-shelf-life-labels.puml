@@ -1,33 +1,66 @@
 @startuml uc-039-shelf-life-labels
 
-title UC-039: Kiểm soát Date & In tem Date - Sequence Diagram
+title UC-039: Kiểm soát HSD, mẫu sơ chế BTP và in tem Date - Sequence Diagram
 
-actor "Quản trị HTTT" as Admin
+actor "Quản trị HTTT" as ITAdmin
 actor "Bếp / KDS" as Kitchen
+actor "Quản lý" as Manager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "ShelfLife Repository" as ShelfRepo
 
-group Cấu hình quy chuẩn giờ & HSD gốc (NVL / BTP)
-  Admin -> Gateway: PUT /api/v1/shelf-life/rules
-  Gateway -> InventoryService: updateShelfLifeRule(cmd)
+group Cấu hình quy chuẩn Date, BTP và mẫu tem nhiệt
+  ITAdmin -> Gateway: PUT /api/v1/shelf-life/rules
+  Gateway -> InventoryService: saveShelfLifeRule(cmd)
   activate InventoryService
-  InventoryService -> ShelfRepo: saveRule(cmd)
-  ShelfRepo --> InventoryService: saved
+  InventoryService -> ShelfRepo: saveRule(rule)
   InventoryService --> Gateway: 200 OK
   deactivate InventoryService
-  Gateway --> Admin: 200 OK
+  Gateway --> ITAdmin: 200 OK
+
+  ITAdmin -> Gateway: PUT /api/v1/shelf-life/prep-templates
+  Gateway -> InventoryService: savePrepTemplate(cmd)
+  activate InventoryService
+  InventoryService -> ShelfRepo: savePrepTemplate(template)
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> ITAdmin: 200 OK
+
+  ITAdmin -> Gateway: PUT /api/v1/shelf-life/label-config
+  Gateway -> InventoryService: saveLabelConfig(cmd)
+  activate InventoryService
+  InventoryService -> ShelfRepo: saveLabelConfig(config)
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> ITAdmin: 200 OK
 end
 
-group In tem Date nhiệt tại bếp
-  Kitchen -> Gateway: GET /api/v1/shelf-life/items?mode=NVL|BTP
-  Gateway -> InventoryService: getPrintableItems(branchId, mode)
+group Bếp in tem và báo hủy lô hết hạn
+  Kitchen -> Gateway: POST /api/v1/shelf-life/labels
+  Gateway -> InventoryService: createShelfLifeLabel(cmd)
   activate InventoryService
-  InventoryService -> ShelfRepo: findByBranchAndMode(branchId, mode)
-  ShelfRepo --> InventoryService: items
+  InventoryService -> ShelfRepo: saveLabel(label)
+  InventoryService --> Gateway: 201 Created
+  deactivate InventoryService
+  Gateway --> Kitchen: 201 Created
+
+  Kitchen -> Gateway: POST /api/v1/shelf-life/labels/{labelId}/report-disposal
+  Gateway -> InventoryService: reportDisposal(labelId, cmd)
+  activate InventoryService
+  InventoryService -> ShelfRepo: markPendingDisposal(labelId)
   InventoryService --> Gateway: 200 OK
   deactivate InventoryService
   Gateway --> Kitchen: 200 OK
+end
+
+group Quản lý duyệt hủy trừ tồn kho
+  Manager -> Gateway: POST /api/v1/shelf-life/labels/{labelId}/approve-disposal
+  Gateway -> InventoryService: approveDisposal(labelId, actorId)
+  activate InventoryService
+  InventoryService -> ShelfRepo: approveDisposalAndDeductStock(labelId)
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> Manager: 200 OK
 end
 
 @enduml

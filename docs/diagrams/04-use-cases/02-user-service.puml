@@ -1,40 +1,42 @@
 @startuml user_service_use_cases
-title Use Case - User Service (UC-002–UC-006)
+title Use Case - User Service (UC-001–UC-006)
 
 actor "Khách hàng (ACT-01)" as Customer
-actor "Thu ngân (ACT-02)" as Staff
+actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
-actor "Quản trị IT (ACT-05)" as ITAdmin
-actor "Quản lý đơn hàng (ACT-06)" as KitchenManager
+actor "Quản trị HTTT (ACT-05)" as ITAdmin
+actor "Bếp / KDS (ACT-06)" as KitchenManager
 
 rectangle "User Service" {
-  usecase "UC-002: Đăng nhập hệ thống" as UC002
-  usecase "UC-003: Đăng xuất phiên" as UC003
-  usecase "UC-004: Xem hồ sơ cá nhân" as UC004
-  usecase "UC-005: Quản trị tài khoản người dùng" as UC005
-  usecase "UC-006: Phân quyền người dùng" as UC006
+  usecase "UC-001: Đăng nhập hệ thống" as UC001
+  usecase "UC-002: Đăng xuất phiên" as UC002
+  usecase "UC-003: Quản lý hồ sơ cá nhân" as UC003
+  usecase "UC-004: Quản trị tài khoản nhân sự" as UC004
+  usecase "UC-005: Phân quyền người dùng" as UC005
+  usecase "UC-006: Đăng ký tài khoản khách hàng" as UC006
 }
 
+Customer --> UC001
 Customer --> UC002
 Customer --> UC003
-Customer --> UC004
+Customer --> UC006
+Staff --> UC001
 Staff --> UC002
 Staff --> UC003
-Staff --> UC004
+Manager --> UC001
 Manager --> UC002
 Manager --> UC003
-Manager --> UC004
+Marketing --> UC001
 Marketing --> UC002
 Marketing --> UC003
-Marketing --> UC004
+ITAdmin --> UC001
 ITAdmin --> UC002
 ITAdmin --> UC003
 ITAdmin --> UC004
 ITAdmin --> UC005
-ITAdmin --> UC006
+KitchenManager --> UC001
 KitchenManager --> UC002
 KitchenManager --> UC003
-KitchenManager --> UC004
 
 @enduml
