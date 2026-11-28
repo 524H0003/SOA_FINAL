@@ -88,6 +88,10 @@ export interface OrderRecord {
   readonly ingredientsPicked: boolean;
   /** ISO timestamp when order was placed. */
   readonly createdAt: string;
+  /** Optional staff service tip amount recorded upon settlement in VND. */
+  readonly tipAmount?: number;
+  /** Optional ISO timestamp when this order was settled. */
+  readonly paidAt?: string;
   /** Reference receipt id when paid, otherwise null. */
   readonly receiptId: string | null;
 }

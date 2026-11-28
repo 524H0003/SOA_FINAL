@@ -141,6 +141,7 @@ export function useOrdersController() {
       activeSessionId,
       "PAID_ONLINE",
       sessionVoucherCode,
+      selectedTip,
     );
     refreshState();
     if (!res.ok) {

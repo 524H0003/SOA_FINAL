@@ -31,9 +31,12 @@ export function paySingleOrder(ctx: ServiceContext,     orderId: string,
 }
 
 /** Pays all unpaid orders belonging to the same dining table session. */
-export function paySessionOrders(ctx: ServiceContext,     sessionId: string,
+export function paySessionOrders(
+  ctx: ServiceContext,
+  sessionId: string,
   method: "PAID_ONLINE" | "PAID_CASH",
   voucherCode: string | null = null,
+  tipAmount = 0,
 ): OperationResult<OrderRecord> {
   const state = ctx.getState();
   const unpaid = state.orders.filter(
@@ -48,7 +51,7 @@ export function paySessionOrders(ctx: ServiceContext,     sessionId: string,
       message: "Phiên bàn này không có đơn nào đang chờ thanh toán.",
     };
   }
-  return applyPaymentBatch(ctx, state, unpaid, method, voucherCode);
+  return applyPaymentBatch(ctx, state, unpaid, method, voucherCode, tipAmount);
 }
 
 /**
@@ -155,13 +158,17 @@ export function resolveServiceCall(ctx: ServiceContext, callId: string): void {
 /** Toggles menu item availability on/off immediately. */
 
 /** Marks orders as paid, applies session voucher, and updates BOM/voucher counts. */
-export function applyPaymentBatch(ctx: ServiceContext,     state: RestaurantState,
+export function applyPaymentBatch(
+  ctx: ServiceContext,
+  state: RestaurantState,
   targets: readonly OrderRecord[],
   method: "PAID_ONLINE" | "PAID_CASH",
   sessionVoucherCode: string | null = null,
+  tipAmount = 0,
 ): OperationResult<OrderRecord> {
   const rawUnpaidTotal = targets.reduce((acc, o) => acc + o.finalTotal, 0);
-  const sessionEval = evaluateVoucher(ctx, 
+  const sessionEval = evaluateVoucher(
+    ctx,
     state.vouchers,
     sessionVoucherCode,
     rawUnpaidTotal,
@@ -174,13 +181,15 @@ export function applyPaymentBatch(ctx: ServiceContext,     state: RestaurantStat
   const appliedSessionCode = sessionEval.appliedCode;
   let remainingDiscount = sessionEval.discountAmount;
   const receiptId = `RCP-${Math.floor(1000 + Math.random() * 9000)}`;
+  const nowIso = new Date().toISOString();
   const allLines: OrderLine[] = [];
   const updatedById = new Map<string, OrderRecord>();
   const heldReleaseMap = new Map<string, number>();
   const consumedAddMap = new Map<string, number>();
   let totalPaid = 0;
 
-  for (const ord of targets) {
+  for (let idx = 0; idx < targets.length; idx += 1) {
+    const ord = targets[idx];
     const extraDiscount = Math.min(ord.finalTotal, remainingDiscount);
     remainingDiscount -= extraDiscount;
 
@@ -209,6 +218,8 @@ export function applyPaymentBatch(ctx: ServiceContext,     state: RestaurantStat
       finalTotal: updatedFinal,
       voucherCode: nextVoucherCode,
       paymentStatus: method,
+      tipAmount: idx === 0 && tipAmount > 0 ? tipAmount : ord.tipAmount,
+      paidAt: nowIso,
       receiptId,
     });
   }

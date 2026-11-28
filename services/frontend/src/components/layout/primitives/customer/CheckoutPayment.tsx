@@ -1,8 +1,8 @@
 import {
+  ArrowLeft,
   CheckCircle2,
   Loader2,
   RefreshCw,
-  Ticket,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -72,10 +72,6 @@ export function TipSelectorGroup({
 /** Left column payment section with VietQR, tip, and in-place green checkmark. */
 export function CheckoutPaymentSection({
   tableNumber,
-  subtotalText,
-  discountText,
-  voucherCode,
-  tipText,
   totalAmountText,
   qrImageUrl,
   isLoadingQr,
@@ -83,7 +79,6 @@ export function CheckoutPaymentSection({
   isPaid,
   paymentMethod,
   tipSelector,
-  onSelectVoucher,
   onRetryQr,
   onMethodChange,
   onRequestCash,
@@ -116,8 +111,6 @@ export function CheckoutPaymentSection({
   readonly paymentMethod: "QR" | "CASH";
   /** Embedded tip selection component. */
   readonly tipSelector?: React.ReactNode;
-  /** Open voucher selection modal handler. */
-  readonly onSelectVoucher?: () => void;
   /** Retry generating VietQR image URL. */
   readonly onRetryQr?: () => void;
   /** Method selection handler. */
@@ -132,40 +125,15 @@ export function CheckoutPaymentSection({
   const priceSummaryBlock = (
     <div
       className={
-        "flex flex-col gap-1.5 pt-2 border-t border-border/60 " +
-        "text-xs sm:text-sm"
+        "flex items-center justify-between pt-3 border-t border-border/60"
       }
     >
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span>Tạm tính món ăn</span>
-        <span>{subtotalText}</span>
-      </div>
-      {discountText && voucherCode ? (
-        <div className="flex items-center justify-between text-primary font-medium">
-          <span>Ưu đãi voucher ({voucherCode})</span>
-          <span>-{discountText}</span>
-        </div>
-      ) : null}
-      {tipText ? (
-        <div
-          className={
-            "flex items-center justify-between text-amber-600 " +
-            "dark:text-amber-400 font-medium"
-          }
-        >
-          <span>Tiền tip nhân viên phục vụ</span>
-          <span>+{tipText}</span>
-        </div>
-      ) : null}
-
-      <div className="flex items-center justify-between pt-2 border-t border-border/60">
-        <span className="text-sm sm:text-base font-bold text-foreground">
-          Tổng thanh toán
-        </span>
-        <span className="text-xl sm:text-2xl font-extrabold text-primary">
-          {totalAmountText}
-        </span>
-      </div>
+      <span className="text-sm sm:text-base font-bold text-foreground">
+        Tổng thanh toán
+      </span>
+      <span className="text-xl sm:text-2xl font-extrabold text-primary">
+        {totalAmountText}
+      </span>
     </div>
   );
 
@@ -303,30 +271,6 @@ export function CheckoutPaymentSection({
               </div>
             )}
 
-            {onSelectVoucher ? (
-              <button
-                type="button"
-                onClick={onSelectVoucher}
-                className={
-                  "w-full flex items-center justify-between px-3.5 py-2.5 " +
-                  "rounded-xl border border-border/80 bg-card " +
-                  "hover:bg-muted/50 transition-colors text-xs sm:text-sm"
-                }
-              >
-                <span
-                  className={
-                    "flex items-center gap-2 font-semibold text-foreground"
-                  }
-                >
-                  <Ticket className="size-4 text-primary" />
-                  <span>Mã ưu đãi / Khuyến mãi</span>
-                </span>
-                <span className="font-semibold text-primary">
-                  {voucherCode ? `${voucherCode} · Đổi →` : "Chọn mã →"}
-                </span>
-              </button>
-            ) : null}
-
             {tipSelector}
 
             {priceSummaryBlock}
@@ -343,7 +287,8 @@ export function CheckoutPaymentSection({
               </Button>
             ) : null}
 
-            <Button variant="ghost" size="sm" onClick={onBack}>
+            <Button variant="outline" size="lg" onClick={onBack}>
+              <ArrowLeft className="size-4" />
               Quay lại xem đơn món
             </Button>
           </>

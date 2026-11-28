@@ -183,7 +183,6 @@ export function OrdersMainView({
                   isConfirmingSePay={isConfirmingSePay}
                   isPaid={isSessionPaid}
                   paymentMethod={paymentMethod}
-                  onSelectVoucher={() => setVoucherModalOpen(true)}
                   onRetryQr={handleRetryQr}
                   tipSelector={
                     <TipSelectorGroup
@@ -250,6 +249,7 @@ export function OrdersMainView({
               voucherCode={sessionVoucherCode}
               totalText={formatVnd(sessionTotal)}
               isPaid={isSessionPaid}
+              onSelectVoucher={() => setVoucherModalOpen(true)}
               onCheckout={() => setIsCheckoutView(true)}
             />
           </Stack>
