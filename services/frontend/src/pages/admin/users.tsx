@@ -40,6 +40,7 @@ import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
   type AccountStatus,
   PERMISSIONS,
+  ROLE_DEFAULT_BITMASKS,
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
@@ -150,22 +151,23 @@ function AdminUsersPage(): React.JSX.Element {
 
     const defaultBit =
       newRole === "ADMIN"
-        ? 255
+        ? ROLE_DEFAULT_BITMASKS.ADMIN
         : newRole === "CASHIER"
-          ? 89
+          ? ROLE_DEFAULT_BITMASKS.CASHIER
           : newRole === "KITCHEN"
-            ? 17
+            ? ROLE_DEFAULT_BITMASKS.KITCHEN
             : newRole === "MANAGER"
-              ? 125
+              ? ROLE_DEFAULT_BITMASKS.MANAGER
               : newRole === "MARKETING"
-                ? 129
-                : 9;
+                ? ROLE_DEFAULT_BITMASKS.MARKETING
+                : ROLE_DEFAULT_BITMASKS.CUSTOMER;
     const res = await restaurantService.createUserAccount({
       fullName: newName,
       email: cleanEmail,
       phone: newPhone,
       role: newRole,
       bitmask: defaultBit,
+      branchId: state.activeBranchId || null,
     });
     if (!res.ok) {
       setUserErrors(new Map([["email", res.message]]));

@@ -1,110 +1,65 @@
 /**
- * Real Restaurant Service - Branch Management. Methods for managing restaurant
- * branches.
+ * Real Restaurant Service - Branch Operations backed by Phase 2
+ * `restaurant-service` `/api/v1/branches` endpoints.
  */
 
-import { restaurantApi } from "../api";
-import type { Branch, OperationResult } from "@/src/types/restaurant";
+import { restaurantApi } from "../api/restaurant";
+import type { Branch, OperationResult } from "./types";
+import { convertApiBranch } from "./utils";
 
+/** Branch management service calling Restaurant Service APIs. */
 export class BranchService {
-  /** Adds a new restaurant branch along with default cold & dry warehouses. */
+  /** Adds a new restaurant branch. */
   public async addBranch(
     name: string,
     address: string,
     phone: string,
   ): Promise<OperationResult<Branch>> {
-    try {
-      const result = await restaurantApi.createBranch({
-        restaurant_id: "default", // TODO: get from context
-        name: name.trim(),
-        address: address.trim(),
-        phone: phone.trim(),
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to add branch",
-        };
-      }
-      // Convert API Branch to frontend Branch type
-      const frontendBranch: Branch = {
-        ...result.data,
-        isActive: result.data.is_active,
-      };
-      return {
-        ok: true,
-        message: `Đã thêm chi nhánh ${frontendBranch.name}.`,
-        data: frontendBranch,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi thêm chi nhánh: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await restaurantApi.createBranch({ name, address, phone });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: `Đã thêm chi nhánh ${res.data.name}.`,
+      data: convertApiBranch(res.data),
+    };
   }
 
-  /** Toggles branch active status. */
+  /** Toggles branch active operational status. */
   public async toggleBranchActive(
     branchId: string,
   ): Promise<OperationResult<Branch>> {
-    try {
-      // First get current branch to know its current status
-      const getResult = await restaurantApi.getBranch(branchId);
-      if (!getResult.ok) {
-        return {
-          ok: false,
-          message: getResult.error?.message || "Branch not found",
-        };
-      }
-      const currentBranch = getResult.data;
-      const newStatus = !currentBranch.is_active;
-
-      const result = await restaurantApi.updateBranch(branchId, {
-        is_active: newStatus,
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to toggle branch",
-        };
-      }
-      // Convert API Branch to frontend Branch type
-      const frontendBranch: Branch = {
-        ...result.data,
-        isActive: result.data.is_active,
-      };
-      return {
-        ok: true,
-        message: frontendBranch.isActive
-          ? `Đã kích hoạt lại "${frontendBranch.name}".`
-          : `Đã ngưng hoạt động "${frontendBranch.name}".`,
-        data: frontendBranch,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi chuyển trạng thái chi nhánh: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const listRes = await restaurantApi.listBranches();
+    if (!listRes.ok) {
+      return { ok: false, message: listRes.error.message };
     }
+    const existing = listRes.data.find((b) => b.id === branchId);
+    if (!existing) {
+      return { ok: false, message: "Không tìm thấy chi nhánh cần cập nhật." };
+    }
+    const updateRes = await restaurantApi.updateBranch(branchId, {
+      is_active: !existing.is_active,
+    });
+    if (!updateRes.ok) {
+      return { ok: false, message: updateRes.error.message };
+    }
+    const updated = convertApiBranch(updateRes.data);
+    return {
+      ok: true,
+      message: updated.isActive
+        ? `Đã mở lại chi nhánh ${updated.name}.`
+        : `Đã tạm ngưng chi nhánh ${updated.name}.`,
+      data: updated,
+    };
   }
 
-  /** Deletes a newly created branch that has zero operational transactions. */
+  /** Soft-deletes a restaurant branch. */
   public async deleteBranch(branchId: string): Promise<OperationResult<null>> {
-    try {
-      const result = await restaurantApi.deleteBranch(branchId);
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to delete branch",
-        };
-      }
-      return { ok: true, message: `Đã xóa chi nhánh.` };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi xóa chi nhánh: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await restaurantApi.deleteBranch(branchId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return { ok: true, message: "Đã xóa chi nhánh thành công.", data: null };
   }
 }

@@ -13,6 +13,7 @@ import type {
 import type { VoucherEvalResult } from "./types";
 import { formatVnd } from "@/src/utils/formatters";
 
+/** Pure calculation helper for vouchers, BOM mapping, and expiry bounds. */
 export class CalculationService {
   /** Evaluates voucher eligibility. */
   public evaluateVoucher(

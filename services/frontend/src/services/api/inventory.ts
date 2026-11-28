@@ -1,673 +1,234 @@
 /**
- * Inventory API module. Provides typed methods for inventory, ingredients,
- * warehouses, recipes, and stock operations.
+ * Inventory catalog, stock, BOM recipes, and stocktake API module aligned with
+ * Phase 3 `inventory-service` endpoints (all prefixed with `/api/v1/`).
  */
 
 import { apiClient, type ApiResult } from "./client";
 
-/** Warehouse types */
-/** Warehouse entity from the API. */
-export interface Warehouse {
+/** Warehouse returned by /api/v1/warehouses. */
+export interface ApiWarehouse {
+  /** Warehouse UUID. */
   readonly id: string;
+  /** Branch UUID. */
   readonly branch_id: string;
+  /** Warehouse name. */
   readonly name: string;
-  readonly address: string;
-  readonly is_active: boolean;
-  readonly created_at: string;
-  readonly updated_at: string;
+  /** Storage type e.g. COLD / DRY. */
+  readonly storage_type?: string | null;
 }
 
-/** Request payload for creating a warehouse. */
-export interface CreateWarehouseRequest {
-  readonly branch_id: string;
-  readonly name: string;
-  readonly address: string;
-}
-
-/** Request payload for updating a warehouse. */
-export interface UpdateWarehouseRequest {
-  readonly name?: string;
-  readonly address?: string;
-  readonly is_active?: boolean;
-}
-
-/** Ingredient types */
-/** Ingredient entity from the API. */
-export interface Ingredient {
+/** Ingredient returned by /api/v1/ingredients. */
+export interface ApiIngredient {
+  /** Ingredient UUID. */
   readonly id: string;
-  readonly warehouse_id: string;
+  /** Ingredient name. */
   readonly name: string;
+  /** Category label. */
+  readonly category?: string | null;
+  /** Measurement unit. */
   readonly unit: string;
-  readonly category: string;
-  readonly min_stock_level: number;
-  readonly max_stock_level: number;
-  readonly cost_per_unit: number;
-  readonly is_active: boolean;
-  readonly created_at: string;
-  readonly updated_at: string;
+  /** Unit cost in VND. */
+  readonly unit_cost: number | string;
+  /** Minimum stock alert threshold. */
+  readonly min_stock_level?: number | string;
+  /** Post-open shelf life hours. */
+  readonly opened_shelf_life_hours?: number | null;
+  /** Primary expiry date YYYY-MM-DD. */
+  readonly primary_expiry_date?: string | null;
 }
 
-/** Request payload for creating an ingredient. */
-export interface CreateIngredientRequest {
-  readonly warehouse_id: string;
-  readonly name: string;
-  readonly unit: string;
-  readonly category: string;
-  readonly min_stock_level: number;
-  readonly max_stock_level: number;
-  readonly cost_per_unit: number;
-}
-
-/** Request payload for updating an ingredient. */
-export interface UpdateIngredientRequest {
-  readonly warehouse_id?: string;
-  readonly name?: string;
-  readonly unit?: string;
-  readonly category?: string;
-  readonly min_stock_level?: number;
-  readonly max_stock_level?: number;
-  readonly cost_per_unit?: number;
-  readonly is_active?: boolean;
-}
-
-/** Inventory types */
-/** Inventory entity from the API. */
-export interface Inventory {
-  readonly id: string;
+/** Stock balance row returned by /api/v1/stock. */
+export interface ApiStockBalance {
+  /** Ingredient UUID. */
   readonly ingredient_id: string;
+  /** Warehouse UUID. */
   readonly warehouse_id: string;
-  readonly quantity: number;
-  readonly reserved_quantity: number;
-  readonly available_quantity: number;
-  readonly last_stocktake_at: string | null;
-  readonly created_at: string;
-  readonly updated_at: string;
+  /** Physical quantity on hand. */
+  readonly physical_qty: number | string;
+  /** Active reserved quantity. */
+  readonly reserved_qty: number | string;
+  /** Available sellable quantity. */
+  readonly available_qty: number | string;
 }
 
-/** Request payload for creating an inventory record. */
-export interface CreateInventoryRequest {
-  readonly ingredient_id: string;
-  readonly warehouse_id: string;
-  readonly quantity: number;
-}
-
-/** Request payload for updating an inventory record. */
-export interface UpdateInventoryRequest {
-  readonly quantity?: number;
-  readonly reserved_quantity?: number;
-}
-
-/** Recipe entity from the API. */
-export interface Recipe {
+/** Active recipe BOM returned by /api/v1/recipes. */
+export interface ApiRecipe {
+  /** Recipe UUID. */
   readonly id: string;
+  /** Menu item UUID. */
   readonly menu_item_id: string;
-  readonly ingredient_id: string;
-  readonly quantity: number;
-  readonly unit: string;
-  readonly created_at: string;
-  readonly updated_at: string;
+  /** BOM version number. */
+  readonly version: number;
+  /** Active flag. */
+  readonly is_active: boolean;
+  /** BOM ingredient lines. */
+  readonly items: readonly {
+    readonly id: string;
+    readonly ingredient_id: string;
+    readonly quantity_per_unit: number | string;
+    readonly unit: string;
+  }[];
 }
 
-/** Request payload for creating a recipe. */
-export interface CreateRecipeRequest {
-  readonly menu_item_id: string;
-  readonly ingredient_id: string;
-  readonly quantity: number;
-  readonly unit: string;
-}
-
-/** Request payload for updating a recipe. */
-export interface UpdateRecipeRequest {
-  readonly quantity?: number;
-  readonly unit?: string;
-}
-
-/** Stock receipt entity from the API. */
-export interface StockReceipt {
+/** Stocktake audit record returned by /api/v1/stocktakes. */
+export interface ApiStocktake {
+  /** Stocktake UUID. */
   readonly id: string;
+  /** Warehouse UUID. */
   readonly warehouse_id: string;
-  readonly supplier_name: string;
-  readonly receipt_date: string;
-  readonly total_amount: number;
-  readonly status: "pending" | "completed" | "cancelled";
-  readonly notes: string | null;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-/** Request payload for creating a stock receipt. */
-export interface CreateStockReceiptRequest {
-  readonly warehouse_id: string;
-  readonly supplier_name: string;
-  readonly receipt_date: string;
-  readonly total_amount: number;
-  readonly notes?: string;
-}
-
-/** Request payload for updating a stock receipt. */
-export interface UpdateStockReceiptRequest {
-  readonly status?: "pending" | "completed" | "cancelled";
-  readonly notes?: string;
-}
-
-/** Stock Issue types */
-/** Stock issue entity from the API. */
-export interface StockIssue {
-  readonly id: string;
-  readonly warehouse_id: string;
-  readonly issue_date: string;
-  readonly total_amount: number;
-  readonly status: "pending" | "completed" | "cancelled";
-  readonly notes: string | null;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-/** Request payload for creating a stock issue. */
-export interface CreateStockIssueRequest {
-  readonly warehouse_id: string;
-  readonly issue_date: string;
-  readonly total_amount: number;
-  readonly notes?: string;
-}
-
-/** Request payload for updating a stock issue. */
-export interface UpdateStockIssueRequest {
-  readonly status?: "pending" | "completed" | "cancelled";
-  readonly notes?: string;
-}
-
-/** Stocktake types */
-/** Stocktake entity from the API. */
-export interface Stocktake {
-  readonly id: string;
-  readonly warehouse_id: string;
-  readonly stocktake_date: string;
-  readonly status: "pending" | "in_progress" | "completed" | "cancelled";
-  readonly notes: string | null;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-/** Request payload for creating a stocktake. */
-export interface CreateStocktakeRequest {
-  readonly warehouse_id: string;
-  readonly stocktake_date: string;
-  readonly notes?: string;
-}
-
-/** Request payload for updating a stocktake. */
-export interface UpdateStocktakeRequest {
-  readonly status?: "pending" | "in_progress" | "completed" | "cancelled";
-  readonly notes?: string;
-}
-
-/** Stock Adjustment types */
-export interface StockAdjustment {
-  readonly id: string;
-  readonly warehouse_id: string;
-  readonly ingredient_id: string;
-  readonly adjustment_type: "increase" | "decrease";
-  readonly quantity: number;
-  readonly reason: string;
+  /** Status e.g. OPEN, FINALIZED. */
+  readonly status: string;
+  /** Creation timestamp. */
   readonly created_at: string;
 }
 
-export interface CreateStockAdjustmentRequest {
-  readonly warehouse_id: string;
-  readonly ingredient_id: string;
-  readonly adjustment_type: "increase" | "decrease";
-  readonly quantity: number;
-  readonly reason: string;
-}
-
-/** Inventory Ledger types */
-export interface InventoryLedgerEntry {
-  readonly id: string;
-  readonly ingredient_id: string;
-  readonly warehouse_id: string;
-  readonly transaction_type:
-    "receipt" | "issue" | "adjustment" | "stocktake" | "transfer";
-  readonly quantity: number;
-  readonly unit_cost: number;
-  readonly reference_id: string | null;
-  readonly reference_type: string | null;
-  readonly created_at: string;
-}
-
-/** Hold types */
-export interface Hold {
-  readonly id: string;
-  readonly ingredient_id: string;
-  readonly warehouse_id: string;
-  readonly quantity: number;
-  readonly reference_id: string;
-  readonly reference_type: string;
-  readonly expires_at: string;
-  readonly created_at: string;
-}
-
-export interface CreateHoldRequest {
-  readonly ingredient_id: string;
-  readonly warehouse_id: string;
-  readonly quantity: number;
-  readonly reference_id: string;
-  readonly reference_type: string;
-  readonly expires_at: string;
-}
-
-export interface UpdateHoldRequest {
-  readonly quantity?: number;
-  readonly expires_at?: string;
-}
-
-/** Inventory API */
+/** Inventory core catalog, stock, BOM, and stocktake API adapter. */
 export const inventoryApi = {
-  // Warehouses
+  /** Lists warehouses for a branch. */
   async listWarehouses(params?: {
-    branch_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Warehouse[]; total: number }>> {
-    return apiClient.get<{ items: Warehouse[]; total: number }>("/warehouses", {
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiWarehouse[]>> {
+    return apiClient.get<readonly ApiWarehouse[]>("/api/v1/warehouses", {
       params,
       errorPrefix: "Failed to list warehouses",
     });
   },
 
-  async getWarehouse(id: string): Promise<ApiResult<Warehouse>> {
-    return apiClient.get<Warehouse>(`/warehouses/${id}`, {
-      errorPrefix: "Failed to get warehouse",
-    });
-  },
-
-  async createWarehouse(
-    data: CreateWarehouseRequest,
-  ): Promise<ApiResult<Warehouse>> {
-    return apiClient.post<Warehouse>("/warehouses", data, {
+  /** Creates a warehouse. */
+  async createWarehouse(data: {
+    readonly branch_id: string;
+    readonly name: string;
+    readonly storage_type: string;
+  }): Promise<ApiResult<ApiWarehouse>> {
+    return apiClient.post<ApiWarehouse>("/api/v1/warehouses", data, {
       errorPrefix: "Failed to create warehouse",
     });
   },
 
-  async updateWarehouse(
-    id: string,
-    data: UpdateWarehouseRequest,
-  ): Promise<ApiResult<Warehouse>> {
-    return apiClient.put<Warehouse>(`/warehouses/${id}`, data, {
-      errorPrefix: "Failed to update warehouse",
+  /** Lists catalog ingredients. */
+  async listIngredients(): Promise<ApiResult<readonly ApiIngredient[]>> {
+    return apiClient.get<readonly ApiIngredient[]>("/api/v1/ingredients", {
+      errorPrefix: "Failed to list ingredients",
     });
   },
 
-  async deleteWarehouse(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/warehouses/${id}`, {
-      errorPrefix: "Failed to delete warehouse",
-    });
-  },
-
-  // Ingredients
-  async listIngredients(params?: {
-    warehouse_id?: string;
-    category?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Ingredient[]; total: number }>> {
-    return apiClient.get<{ items: Ingredient[]; total: number }>(
-      "/ingredients",
-      {
-        params,
-        errorPrefix: "Failed to list ingredients",
-      },
-    );
-  },
-
-  async getIngredient(id: string): Promise<ApiResult<Ingredient>> {
-    return apiClient.get<Ingredient>(`/ingredients/${id}`, {
+  /** Fetches a single ingredient by UUID. */
+  async getIngredient(id: string): Promise<ApiResult<ApiIngredient>> {
+    return apiClient.get<ApiIngredient>(`/api/v1/ingredients/${id}`, {
       errorPrefix: "Failed to get ingredient",
     });
   },
 
-  async createIngredient(
-    data: CreateIngredientRequest,
-  ): Promise<ApiResult<Ingredient>> {
-    return apiClient.post<Ingredient>("/ingredients", data, {
+  /** Creates an ingredient with optional opening stock (UC-019). */
+  async createIngredient(data: {
+    readonly branch_id: string;
+    readonly warehouse_id?: string;
+    readonly name: string;
+    readonly category: string;
+    readonly unit: string;
+    readonly min_stock_level: number;
+    readonly opening_quantity?: number;
+    readonly primary_expiry_date?: string;
+  }): Promise<ApiResult<ApiIngredient>> {
+    return apiClient.post<ApiIngredient>("/api/v1/ingredients", data, {
       errorPrefix: "Failed to create ingredient",
     });
   },
 
-  async updateIngredient(
+  /** Updates ingredient unit cost with history (UC-038). */
+  async updateIngredientPrice(
     id: string,
-    data: UpdateIngredientRequest,
-  ): Promise<ApiResult<Ingredient>> {
-    return apiClient.put<Ingredient>(`/ingredients/${id}`, data, {
-      errorPrefix: "Failed to update ingredient",
-    });
+    unitCost: number,
+  ): Promise<ApiResult<ApiIngredient>> {
+    return apiClient.patch<ApiIngredient>(
+      `/api/v1/ingredients/${id}/price`,
+      { unit_cost: unitCost },
+      { errorPrefix: "Failed to update ingredient price" },
+    );
   },
 
-  async deleteIngredient(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/ingredients/${id}`, {
-      errorPrefix: "Failed to delete ingredient",
-    });
-  },
-
-  // Inventory
-  async listInventory(params?: {
-    warehouse_id?: string;
-    ingredient_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Inventory[]; total: number }>> {
-    return apiClient.get<{ items: Inventory[]; total: number }>("/inventory", {
+  /** Lists live warehouse stock balances (UC-020). */
+  async listStock(params?: {
+    readonly warehouse_id?: string;
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiStockBalance[]>> {
+    return apiClient.get<readonly ApiStockBalance[]>("/api/v1/stock", {
       params,
-      errorPrefix: "Failed to list inventory",
+      errorPrefix: "Failed to list stock",
     });
   },
 
-  async getInventory(id: string): Promise<ApiResult<Inventory>> {
-    return apiClient.get<Inventory>(`/inventory/${id}`, {
-      errorPrefix: "Failed to get inventory",
-    });
+  /** Posts a direct stock receipt batch (UC-022). */
+  async createStockReceipt(data: {
+    readonly warehouse_id: string;
+    readonly notes?: string;
+    readonly items: readonly {
+      readonly ingredient_id: string;
+      readonly quantity: number;
+      readonly unit_cost?: number;
+    }[];
+  }): Promise<ApiResult<{ readonly id: string }>> {
+    return apiClient.post<{ readonly id: string }>(
+      "/api/v1/stock-receipts",
+      data,
+      { errorPrefix: "Failed to post stock receipt" },
+    );
   },
 
-  async createInventory(
-    data: CreateInventoryRequest,
-  ): Promise<ApiResult<Inventory>> {
-    return apiClient.post<Inventory>("/inventory", data, {
-      errorPrefix: "Failed to create inventory",
-    });
-  },
-
-  async updateInventory(
-    id: string,
-    data: UpdateInventoryRequest,
-  ): Promise<ApiResult<Inventory>> {
-    return apiClient.put<Inventory>(`/inventory/${id}`, data, {
-      errorPrefix: "Failed to update inventory",
-    });
-  },
-
-  async deleteInventory(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/inventory/${id}`, {
-      errorPrefix: "Failed to delete inventory",
-    });
-  },
-
-  // Recipes
+  /** Lists active dish BOM recipes (UC-021). */
   async listRecipes(params?: {
-    menu_item_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Recipe[]; total: number }>> {
-    return apiClient.get<{ items: Recipe[]; total: number }>("/recipes", {
+    readonly menu_item_id?: string;
+  }): Promise<ApiResult<readonly ApiRecipe[]>> {
+    return apiClient.get<readonly ApiRecipe[]>("/api/v1/recipes", {
       params,
       errorPrefix: "Failed to list recipes",
     });
   },
 
-  async getRecipe(id: string): Promise<ApiResult<Recipe>> {
-    return apiClient.get<Recipe>(`/recipes/${id}`, {
-      errorPrefix: "Failed to get recipe",
+  /** Publishes a new active BOM version for a menu item (UC-021). */
+  async createRecipe(data: {
+    readonly menu_item_id: string;
+    readonly items: readonly {
+      readonly ingredient_id: string;
+      readonly quantity_per_unit: number;
+      readonly unit: string;
+    }[];
+  }): Promise<ApiResult<ApiRecipe>> {
+    return apiClient.post<ApiRecipe>("/api/v1/recipes", data, {
+      errorPrefix: "Failed to save BOM recipe",
     });
   },
 
-  async createRecipe(data: CreateRecipeRequest): Promise<ApiResult<Recipe>> {
-    return apiClient.post<Recipe>("/recipes", data, {
-      errorPrefix: "Failed to create recipe",
-    });
-  },
-
-  async updateRecipe(
-    id: string,
-    data: UpdateRecipeRequest,
-  ): Promise<ApiResult<Recipe>> {
-    return apiClient.put<Recipe>(`/recipes/${id}`, data, {
-      errorPrefix: "Failed to update recipe",
-    });
-  },
-
-  async deleteRecipe(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/recipes/${id}`, {
-      errorPrefix: "Failed to delete recipe",
-    });
-  },
-
-  // Stock Receipts
-  async listStockReceipts(params?: {
-    warehouse_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: StockReceipt[]; total: number }>> {
-    return apiClient.get<{ items: StockReceipt[]; total: number }>(
-      "/stock-receipts",
-      {
-        params,
-        errorPrefix: "Failed to list stock receipts",
-      },
-    );
-  },
-
-  async getStockReceipt(id: string): Promise<ApiResult<StockReceipt>> {
-    return apiClient.get<StockReceipt>(`/stock-receipts/${id}`, {
-      errorPrefix: "Failed to get stock receipt",
-    });
-  },
-
-  async createStockReceipt(
-    data: CreateStockReceiptRequest,
-  ): Promise<ApiResult<StockReceipt>> {
-    return apiClient.post<StockReceipt>("/stock-receipts", data, {
-      errorPrefix: "Failed to create stock receipt",
-    });
-  },
-
-  async updateStockReceipt(
-    id: string,
-    data: UpdateStockReceiptRequest,
-  ): Promise<ApiResult<StockReceipt>> {
-    return apiClient.put<StockReceipt>(`/stock-receipts/${id}`, data, {
-      errorPrefix: "Failed to update stock receipt",
-    });
-  },
-
-  async deleteStockReceipt(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stock-receipts/${id}`, {
-      errorPrefix: "Failed to delete stock receipt",
-    });
-  },
-
-  // Stock Issues
-  async listStockIssues(params?: {
-    warehouse_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: StockIssue[]; total: number }>> {
-    return apiClient.get<{ items: StockIssue[]; total: number }>(
-      "/stock-issues",
-      {
-        params,
-        errorPrefix: "Failed to list stock issues",
-      },
-    );
-  },
-
-  async getStockIssue(id: string): Promise<ApiResult<StockIssue>> {
-    return apiClient.get<StockIssue>(`/stock-issues/${id}`, {
-      errorPrefix: "Failed to get stock issue",
-    });
-  },
-
-  async createStockIssue(
-    data: CreateStockIssueRequest,
-  ): Promise<ApiResult<StockIssue>> {
-    return apiClient.post<StockIssue>("/stock-issues", data, {
-      errorPrefix: "Failed to create stock issue",
-    });
-  },
-
-  async updateStockIssue(
-    id: string,
-    data: UpdateStockIssueRequest,
-  ): Promise<ApiResult<StockIssue>> {
-    return apiClient.put<StockIssue>(`/stock-issues/${id}`, data, {
-      errorPrefix: "Failed to update stock issue",
-    });
-  },
-
-  async deleteStockIssue(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stock-issues/${id}`, {
-      errorPrefix: "Failed to delete stock issue",
-    });
-  },
-
-  // Stocktakes
+  /** Lists stocktake sessions (UC-025). */
   async listStocktakes(params?: {
-    warehouse_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Stocktake[]; total: number }>> {
-    return apiClient.get<{ items: Stocktake[]; total: number }>("/stocktakes", {
+    readonly warehouse_id?: string;
+  }): Promise<ApiResult<readonly ApiStocktake[]>> {
+    return apiClient.get<readonly ApiStocktake[]>("/api/v1/stocktakes", {
       params,
       errorPrefix: "Failed to list stocktakes",
     });
   },
 
-  async getStocktake(id: string): Promise<ApiResult<Stocktake>> {
-    return apiClient.get<Stocktake>(`/stocktakes/${id}`, {
-      errorPrefix: "Failed to get stocktake",
-    });
-  },
-
-  async createStocktake(
-    data: CreateStocktakeRequest,
-  ): Promise<ApiResult<Stocktake>> {
-    return apiClient.post<Stocktake>("/stocktakes", data, {
+  /** Creates a stocktake count session (UC-025). */
+  async createStocktake(data: {
+    readonly warehouse_id: string;
+    readonly notes?: string;
+    readonly items: readonly {
+      readonly ingredient_id: string;
+      readonly actual_quantity: number;
+    }[];
+  }): Promise<ApiResult<ApiStocktake>> {
+    return apiClient.post<ApiStocktake>("/api/v1/stocktakes", data, {
       errorPrefix: "Failed to create stocktake",
     });
   },
 
-  async updateStocktake(
-    id: string,
-    data: UpdateStocktakeRequest,
-  ): Promise<ApiResult<Stocktake>> {
-    return apiClient.put<Stocktake>(`/stocktakes/${id}`, data, {
-      errorPrefix: "Failed to update stocktake",
-    });
-  },
-
-  async deleteStocktake(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stocktakes/${id}`, {
-      errorPrefix: "Failed to delete stocktake",
-    });
-  },
-
-  // Stock Adjustments
-  async listStockAdjustments(params?: {
-    warehouse_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: StockAdjustment[]; total: number }>> {
-    return apiClient.get<{ items: StockAdjustment[]; total: number }>(
-      "/stock-adjustments",
-      {
-        params,
-        errorPrefix: "Failed to list stock adjustments",
-      },
+  /** Finalizes a stocktake session (UC-025). */
+  async finalizeStocktake(id: string): Promise<ApiResult<ApiStocktake>> {
+    return apiClient.post<ApiStocktake>(
+      `/api/v1/stocktakes/${id}/finalize`,
+      {},
+      { errorPrefix: "Failed to finalize stocktake" },
     );
-  },
-
-  async getStockAdjustment(id: string): Promise<ApiResult<StockAdjustment>> {
-    return apiClient.get<StockAdjustment>(`/stock-adjustments/${id}`, {
-      errorPrefix: "Failed to get stock adjustment",
-    });
-  },
-
-  async createStockAdjustment(
-    data: CreateStockAdjustmentRequest,
-  ): Promise<ApiResult<StockAdjustment>> {
-    return apiClient.post<StockAdjustment>("/stock-adjustments", data, {
-      errorPrefix: "Failed to create stock adjustment",
-    });
-  },
-
-  async updateStockAdjustment(
-    id: string,
-    data: Partial<StockAdjustment>,
-  ): Promise<ApiResult<StockAdjustment>> {
-    return apiClient.put<StockAdjustment>(`/stock-adjustments/${id}`, data, {
-      errorPrefix: "Failed to update stock adjustment",
-    });
-  },
-
-  async deleteStockAdjustment(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stock-adjustments/${id}`, {
-      errorPrefix: "Failed to delete stock adjustment",
-    });
-  },
-
-  // Inventory Ledger
-  async listInventoryLedger(params?: {
-    ingredient_id?: string;
-    warehouse_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: InventoryLedgerEntry[]; total: number }>> {
-    return apiClient.get<{ items: InventoryLedgerEntry[]; total: number }>(
-      "/inventory-ledger",
-      {
-        params,
-        errorPrefix: "Failed to list inventory ledger",
-      },
-    );
-  },
-
-  async getInventoryLedgerEntry(
-    id: string,
-  ): Promise<ApiResult<InventoryLedgerEntry>> {
-    return apiClient.get<InventoryLedgerEntry>(`/inventory-ledger/${id}`, {
-      errorPrefix: "Failed to get inventory ledger entry",
-    });
-  },
-
-  // Holds
-  async listHolds(params?: {
-    ingredient_id?: string;
-    warehouse_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Hold[]; total: number }>> {
-    return apiClient.get<{ items: Hold[]; total: number }>("/holds", {
-      params,
-      errorPrefix: "Failed to list holds",
-    });
-  },
-
-  async getHold(id: string): Promise<ApiResult<Hold>> {
-    return apiClient.get<Hold>(`/holds/${id}`, {
-      errorPrefix: "Failed to get hold",
-    });
-  },
-
-  async createHold(data: CreateHoldRequest): Promise<ApiResult<Hold>> {
-    return apiClient.post<Hold>("/holds", data, {
-      errorPrefix: "Failed to create hold",
-    });
-  },
-
-  async updateHold(
-    id: string,
-    data: UpdateHoldRequest,
-  ): Promise<ApiResult<Hold>> {
-    return apiClient.put<Hold>(`/holds/${id}`, data, {
-      errorPrefix: "Failed to update hold",
-    });
-  },
-
-  /** Deletes a hold record. */
-  async deleteHold(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/holds/${id}`, {
-      errorPrefix: "Failed to delete hold",
-    });
   },
 };

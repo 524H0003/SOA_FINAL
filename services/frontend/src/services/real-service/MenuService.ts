@@ -1,146 +1,82 @@
 /**
- * Real Restaurant Service - Menu & Category Management. Methods for managing
- * menu items, categories, and BOM.
+ * Real Restaurant Service - Menu & BOM Operations backed by Phase 2
+ * `restaurant-service` and Phase 3 `inventory-service` recipes.
  */
 
-import { restaurantApi, inventoryApi } from "../api";
+import { inventoryApi } from "../api/inventory";
+import { restaurantApi } from "../api/restaurant";
 import type {
   BomItem,
   ItemModifier,
   MenuItem,
   OperationResult,
-} from "@/src/types/restaurant";
-import type { UpsertMenuItemPayload } from "./types";
+  UpsertMenuItemPayload,
+} from "./types";
+import { convertApiMenuItem } from "./utils";
 
+/** Menu catalog and dish BOM recipe service. */
 export class MenuService {
-  /** Toggles menu item availability. */
+  /** Toggles a menu item's availability flag. */
   public async toggleMenuItemAvailability(menuId: string): Promise<void> {
-    try {
-      const result = await restaurantApi.getMenuItem(menuId);
-      if (!result.ok) {
-        console.error("Failed to get menu item:", result.error?.message);
-        return;
-      }
-      const currentItem = result.data;
-      const updateResult = await restaurantApi.updateMenuItem(menuId, {
-        is_available: !currentItem.is_available,
-      });
-      if (!updateResult.ok) {
-        console.error(
-          "Failed to toggle menu item:",
-          updateResult.error?.message,
-        );
-      }
-    } catch (error) {
-      console.error("Error toggling menu item:", error);
+    const current = await restaurantApi.getMenuItem(menuId);
+    if (!current.ok) {
+      return;
     }
+    await restaurantApi.updateMenuItem(menuId, {
+      is_available: !current.data.is_available,
+    });
   }
 
-  /** Creates or updates a hotpot menu dish. */
+  /** Creates a new menu item or updates an existing one. */
   public async upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
-    try {
-      let result;
-      if (payload.id) {
-        result = await restaurantApi.updateMenuItem(payload.id, {
-          category_id: payload.category,
-          name: payload.name.trim(),
-          description: payload.description.trim(),
-          price: payload.price,
-          image_url: payload.imageUrl || "",
-          preparation_time: 15, // default
-        });
-      } else {
-        result = await restaurantApi.createMenuItem({
-          category_id: payload.category,
-          name: payload.name.trim(),
-          description: payload.description.trim(),
-          price: payload.price,
-          image_url: payload.imageUrl || "",
-          preparation_time: 15, // default
-        });
-      }
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to upsert menu item",
-        };
-      }
-      // Convert API MenuItem to frontend MenuItem type
-      const frontendMenuItem: MenuItem = {
-        id: result.data.id,
-        category: result.data.category_id,
-        name: result.data.name,
-        description: result.data.description,
-        price: result.data.price,
-        imageUrl: result.data.image_url,
-        station: "HOT_POT", // default
-        isAvailable: result.data.is_available,
-        modifiers: [],
-        bom: [],
-      };
-      return {
-        ok: true,
-        message: payload.id
-          ? `Đã cập nhật món "${frontendMenuItem.name}".`
-          : `Đã thêm món "${frontendMenuItem.name}".`,
-        data: frontendMenuItem,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi upsert món: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const req = {
+      name: payload.name.trim(),
+      description: payload.description.trim(),
+      price: payload.price,
+      station: payload.station,
+      image_url: payload.imageUrl?.trim() || undefined,
+    };
+    const res = payload.id
+      ? await restaurantApi.updateMenuItem(payload.id, req)
+      : await restaurantApi.createMenuItem(req);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: payload.id
+        ? `Đã cập nhật món ${res.data.name}.`
+        : `Đã thêm món ${res.data.name} vào thực đơn.`,
+      data: convertApiMenuItem(res.data),
+    };
   }
 
-  /** Updates BOM ingredients, optional SOP steps & portion modifiers for a dish. */
+  /** Publishes a new active BOM recipe version for a dish (UC-021). */
   public async updateMenuBom(
     menuId: string,
     bom: readonly BomItem[],
     _recipeSteps?: readonly string[],
     _modifiers?: readonly ItemModifier[],
   ): Promise<OperationResult<null>> {
-    try {
-      // Delete existing recipes for this menu item
-      const listResult = await inventoryApi.listRecipes({
-        menu_item_id: menuId,
-      });
-      if (listResult.ok) {
-        for (const recipe of listResult.data.items) {
-          const deleteResult = await inventoryApi.deleteRecipe(recipe.id);
-          if (!deleteResult.ok) {
-            return {
-              ok: false,
-              message: deleteResult.error?.message || "Failed to delete recipe",
-            };
-          }
-        }
-      }
-
-      // Create new recipes from BOM
-      for (const item of bom) {
-        const createResult = await inventoryApi.createRecipe({
-          menu_item_id: menuId,
-          ingredient_id: item.ingredientId,
-          quantity: item.baseQuantity,
-          unit: item.unit,
-        });
-        if (!createResult.ok) {
-          return {
-            ok: false,
-            message: createResult.error?.message || "Failed to create recipe",
-          };
-        }
-      }
-
-      return { ok: true, message: "Đã cập nhật công thức món ăn." };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi cập nhật BOM: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    void _recipeSteps;
+    void _modifiers;
+    const res = await inventoryApi.createRecipe({
+      menu_item_id: menuId,
+      items: bom.map((line) => ({
+        ingredient_id: line.ingredientId,
+        quantity_per_unit: line.baseQuantity,
+        unit: line.unit,
+      })),
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: `Đã lưu định mức BOM phiên bản v${res.data.version}.`,
+      data: null,
+    };
   }
 }

@@ -19,15 +19,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { OrdersVoucherDialog } from "@/components/customer/OrdersVoucherDialog";
 import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import {
   CheckoutPaymentSection,
@@ -39,19 +32,19 @@ import {
   RestaurantRatingSection,
   ServiceRequestDialog,
   SessionBillCard,
-  SpaciousVoucherDialogContent,
   Stack,
   StepTracker,
   SurfaceBox,
   TipSelectorGroup,
   UnifiedCheckoutExperienceCard,
-  VoucherInputRow,
-  VoucherTicketCard,
 } from "@/components/layout/LayoutPrimitives";
 import type { ConsolidatedBillItem } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import {
+  restaurantService,
+  type ResolvedQrSession,
+} from "@/src/services/RealRestaurantService";
 import { formatTimeShort, formatVnd } from "@/src/utils/formatters";
 
 /**
@@ -79,16 +72,11 @@ function OrdersPage(): React.JSX.Element {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedTip, setSelectedTip] = useState<number>(0);
   const [paymentMethod, setPaymentMethod] = useState<"QR" | "CASH">("QR");
+  const [serverQrUrl, setServerQrUrl] = useState<string | null>(null);
   const [serviceCallOpen, setServiceCallOpen] = useState<boolean>(false);
 
   const [resolvedSession, setResolvedSession] =
-    useState<
-      typeof restaurantService.resolveSessionByQrToken extends (
-        ...args: any[]
-      ) => Promise<infer R>
-        ? R
-        : never | null
-    >(null);
+    useState<ResolvedQrSession | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -160,8 +148,9 @@ function OrdersPage(): React.JSX.Element {
   const totalWithTip = sessionTotal + selectedTip;
 
   const qrPayload =
+    serverQrUrl ??
     `SEPAY://VIETINBANK/102874639201/${totalWithTip}/` +
-    `BAN${activeTable?.tableNumber ?? "01"}`;
+      `BAN${activeTable?.tableNumber ?? "01"}`;
 
   const isSessionPaid =
     activeOrders.length > 0 &&
@@ -215,9 +204,13 @@ function OrdersPage(): React.JSX.Element {
       activeSessionId,
       "PAID_ONLINE",
       sessionVoucherCode,
+      selectedTip,
     );
     refreshState();
     if (res.ok) {
+      if (res.data?.qrUrl) {
+        setServerQrUrl(res.data.qrUrl);
+      }
       toast.success(
         `Thanh toán ${formatVnd(totalWithTip)} thành công qua SePay VietQR!`,
       );
@@ -472,76 +465,17 @@ function OrdersPage(): React.JSX.Element {
         )}
       </PageContainer>
 
-      <Dialog
+      <OrdersVoucherDialog
         open={voucherModalOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            setVoucherModalOpen(false);
-          }
-        }}
-      >
-        <SpaciousVoucherDialogContent>
-          <DialogHeader>
-            <DialogTitle>Mã ưu đãi & Khuyến mãi cho bàn</DialogTitle>
-            <DialogDescription>
-              Chọn hoặc nhập mã ưu đãi hợp lệ để áp dụng giảm giá cho toàn tiệc.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Stack gap="md">
-            <VoucherInputRow
-              value={voucherInput}
-              onChange={setVoucherInput}
-              onApply={() => {
-                handleApplyVoucher(voucherInput);
-                setVoucherModalOpen(false);
-              }}
-            />
-
-            <Stack gap="xs">
-              <Label>Danh sách ưu đãi khả dụng</Label>
-              <Stack gap="xs">
-                {activeVouchers.map((v) => {
-                  const isEligible = sessionSubtotal >= v.minOrderAmount;
-                  const discountDisplay =
-                    v.discountType === "PERCENT"
-                      ? `Giảm ${v.discountValue}%`
-                      : `Giảm ${formatVnd(v.discountValue)}`;
-                  return (
-                    <VoucherTicketCard
-                      key={v.code}
-                      code={v.code}
-                      campaignName={v.campaignName}
-                      conditionText={`Áp dụng cho đơn từ ${formatVnd(v.minOrderAmount)}`}
-                      discountText={discountDisplay}
-                      isEligible={isEligible}
-                      isSelected={sessionVoucherCode === v.code}
-                      missingAmountText={
-                        !isEligible
-                          ? formatVnd(v.minOrderAmount - sessionSubtotal)
-                          : undefined
-                      }
-                      onApply={() => {
-                        if (sessionVoucherCode === v.code) {
-                          setSessionVoucherCode(null);
-                        } else {
-                          handleApplyVoucher(v.code);
-                        }
-                      }}
-                    />
-                  );
-                })}
-              </Stack>
-            </Stack>
-          </Stack>
-
-          <DialogFooter>
-            <Button onClick={() => setVoucherModalOpen(false)}>
-              Xác nhận dùng ưu đãi
-            </Button>
-          </DialogFooter>
-        </SpaciousVoucherDialogContent>
-      </Dialog>
+        onOpenChange={setVoucherModalOpen}
+        voucherInput={voucherInput}
+        onVoucherInputChange={setVoucherInput}
+        selectedCode={sessionVoucherCode}
+        activeVouchers={activeVouchers}
+        sessionSubtotal={sessionSubtotal}
+        onApplyCode={(code) => void handleApplyVoucher(code)}
+        onClearCode={() => setSessionVoucherCode(null)}
+      />
 
       <ServiceRequestDialog
         open={serviceCallOpen}

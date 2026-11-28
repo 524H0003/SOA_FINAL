@@ -1,21 +1,24 @@
 import { Eye, EyeOff } from "lucide-react";
 
-/** Read-only preview banner with edit toggle for menu preview mode. */
-export function ReadOnlyPreviewBanner({
-  isReadOnly,
-  onToggleEdit,
-  title = "Xem trước thực đơn",
-  description = "Đang ở chế độ xem trước. Nhấn chỉnh sửa để thay đổi món ăn.",
-}: {
-  /** Current read-only state. */
-  readonly isReadOnly: boolean;
-  /** Toggle edit mode callback. */
-  readonly onToggleEdit: () => void;
+/** Props accepted by ReadOnlyPreviewBanner. */
+export interface ReadOnlyPreviewBannerProps {
+  /** Current read-only state (defaults to true for customer preview mode). */
+  readonly isReadOnly?: boolean;
+  /** Optional toggle edit mode callback for staff preview surfaces. */
+  readonly onToggleEdit?: () => void;
   /** Optional banner title. */
   readonly title?: string;
   /** Optional banner description. */
   readonly description?: string;
-}): React.JSX.Element {
+}
+
+/** Read-only preview banner for menu browsing or staff edit-mode toggle. */
+export function ReadOnlyPreviewBanner({
+  isReadOnly = true,
+  onToggleEdit,
+  title = "Chế độ xem trước thực đơn",
+  description = "Hãy quét mã QR trên bàn do nhân viên mở để bắt đầu gọi món trực tiếp.",
+}: ReadOnlyPreviewBannerProps = {}): React.JSX.Element {
   return (
     <div
       className={
@@ -47,27 +50,29 @@ export function ReadOnlyPreviewBanner({
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onToggleEdit}
-        className={
-          "border-primary flex h-10 items-center gap-2 rounded-xl border px-4 " +
-          "bg-primary text-primary-foreground text-sm font-semibold " +
-          "hover:bg-primary/90 transition-all"
-        }
-      >
-        {isReadOnly ? (
-          <>
-            <Eye className="size-4" aria-hidden="true" />
-            Bật chỉnh sửa
-          </>
-        ) : (
-          <>
-            <EyeOff className="size-4" aria-hidden="true" />
-            Tắt chỉnh sửa
-          </>
-        )}
-      </button>
+      {onToggleEdit ? (
+        <button
+          type="button"
+          onClick={onToggleEdit}
+          className={
+            "border-primary flex h-10 items-center gap-2 rounded-xl border px-4 " +
+            "bg-primary text-primary-foreground text-sm font-semibold " +
+            "hover:bg-primary/90 transition-all"
+          }
+        >
+          {isReadOnly ? (
+            <>
+              <Eye className="size-4" aria-hidden="true" />
+              Bật chỉnh sửa
+            </>
+          ) : (
+            <>
+              <EyeOff className="size-4" aria-hidden="true" />
+              Tắt chỉnh sửa
+            </>
+          )}
+        </button>
+      ) : null}
     </div>
   );
 }

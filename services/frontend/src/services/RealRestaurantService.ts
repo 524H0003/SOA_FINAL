@@ -1,34 +1,7 @@
 /**
- * Real Restaurant Service. Replaces MockRestaurantService with backend API
- * calls. Maintains the same interface for seamless migration.
- *
- * This file is now a thin orchestrator that delegates to specialized services.
+ * Real Restaurant Service orchestrator delegating to domain service adapters
+ * and live backend state synchronization across all 6 microservices.
  */
-
-import type { RestaurantState } from "@/src/types/restaurant";
-
-import { TableService } from "./real-service/TableService";
-import { OrderService } from "./real-service/OrderService";
-import { MenuService } from "./real-service/MenuService";
-import { InventoryService } from "./real-service/InventoryService";
-import { PromotionService } from "./real-service/PromotionService";
-import { UserService } from "./real-service/UserService";
-import { ShelfLifeService } from "./real-service/ShelfLifeService";
-import { BranchService } from "./real-service/BranchService";
-import { CalculationService } from "./real-service/CalculationService";
-
-import type {
-  PlaceOrderParams,
-  UpsertMenuItemPayload,
-  AddIngredientPayload,
-  AddSupplierPayload,
-  CreatePurchaseOrderPayload,
-  CreatePurchaseOrderLineInput,
-  CreateVoucherPayload,
-  CreateUserPayload,
-  VoucherEvalResult,
-  ResolvedQrSession,
-} from "./real-service/types";
 
 import type {
   AccountStatus,
@@ -45,6 +18,7 @@ import type {
   OrderRecord,
   PrepTemplate,
   PurchaseOrder,
+  RestaurantState,
   ShelfLifeLabel,
   StocktakeRecord,
   Supplier,
@@ -55,146 +29,165 @@ import type {
   Warehouse,
   WasteDisposalRecord,
 } from "@/src/types/restaurant";
+import { backendRoleToFrontend } from "@/src/utils/formatters";
+import { authApi } from "./api/auth";
+import { BranchService } from "./real-service/BranchService";
+import { CalculationService } from "./real-service/CalculationService";
+import { InventoryService } from "./real-service/InventoryService";
+import { MenuService } from "./real-service/MenuService";
+import { OrderService } from "./real-service/OrderService";
+import { PromotionService } from "./real-service/PromotionService";
+import { ShelfLifeService } from "./real-service/ShelfLifeService";
+import { StateLoaderService } from "./real-service/StateLoaderService";
+import { TableService } from "./real-service/TableService";
+import { UserService } from "./real-service/UserService";
+import type {
+  AddIngredientPayload,
+  AddSupplierPayload,
+  ApiDailyMatrixRow,
+  ApiRevenueCostMatrix,
+  ApiTipPool,
+  CreatePurchaseOrderLineInput,
+  CreatePurchaseOrderPayload,
+  CreateUserPayload,
+  CreateVoucherPayload,
+  PlaceOrderParams,
+  ResolvedQrSession,
+  UpsertMenuItemPayload,
+  VoucherEvalResult,
+} from "./real-service/types";
+import { convertApiUserToAccount } from "./real-service/utils";
 
 /** Re-export types for backward compatibility. */
 export type {
-  PlaceOrderParams,
-  UpsertMenuItemPayload,
   AddIngredientPayload,
   AddSupplierPayload,
-  CreatePurchaseOrderPayload,
+  ApiDailyMatrixRow,
+  ApiRevenueCostMatrix,
+  ApiTipPool,
   CreatePurchaseOrderLineInput,
-  CreateVoucherPayload,
+  CreatePurchaseOrderPayload,
   CreateUserPayload,
-  VoucherEvalResult,
+  CreateVoucherPayload,
+  PlaceOrderParams,
   ResolvedQrSession,
+  UpsertMenuItemPayload,
+  VoucherEvalResult,
 };
 
 /** Re-export computeAvailableStock for backward compatibility. */
 export { computeAvailableStock } from "./real-service/utils";
 
-/** Real service implementation using backend APIs. */
+/** Real service facade coordinating all backend microservice adapters. */
 export class RealRestaurantService {
-  private tableService: TableService;
-  private orderService: OrderService;
-  private menuService: MenuService;
-  private inventoryService: InventoryService;
-  private promotionService: PromotionService;
-  private userService: UserService;
-  private shelfLifeService: ShelfLifeService;
-  private branchService: BranchService;
-  private calculationService: CalculationService;
+  private readonly stateLoader = new StateLoaderService();
+  private readonly tableService = new TableService();
+  private readonly orderService = new OrderService();
+  private readonly menuService = new MenuService();
+  private readonly inventoryService = new InventoryService();
+  private readonly promotionService = new PromotionService();
+  private readonly userService = new UserService();
+  private readonly shelfLifeService = new ShelfLifeService();
+  private readonly branchService = new BranchService();
+  private readonly calculationService = new CalculationService();
 
-  constructor() {
-    this.tableService = new TableService();
-    this.orderService = new OrderService();
-    this.menuService = new MenuService();
-    this.inventoryService = new InventoryService();
-    this.promotionService = new PromotionService();
-    this.userService = new UserService();
-    this.shelfLifeService = new ShelfLifeService();
-    this.branchService = new BranchService();
-    this.calculationService = new CalculationService();
-  }
-
-  /** Reads current state from localStorage for activeBranchId. */
+  /** Returns the latest cached live backend RestaurantState snapshot. */
   public getState(): RestaurantState {
-    // Real mode: state is managed server-side; return empty local state
-    return {
-      branches: [],
-      tables: [],
-      menuItems: [],
-      ingredients: [],
-      warehouses: [],
-      suppliers: [],
-      purchaseOrders: [],
-      orders: [],
-      sessions: [],
-      vouchers: [],
-      prepTemplates: [],
-      shelfLifeLabels: [],
-      labelTemplateConfig: undefined,
-      stocktakeHistory: [],
-      wasteRecords: [],
-      users: [],
-      serviceCalls: [],
-      reviews: [],
-      activities: [],
-      orderSequence: 0,
-      activeBranchId: localStorage.getItem("activeBranchId") || "",
-    };
+    return this.stateLoader.getCachedState();
   }
 
-  /** Persists state - no-op in real mode. */
+  /** Synchronizes state from all 6 backend microservices into cache. */
+  public async syncState(branchId?: string): Promise<RestaurantState> {
+    return this.stateLoader.syncFromBackend(branchId);
+  }
+
+  /** No-op persistence hook retained for compatibility. */
   public saveState(): void {
-    // No-op in real mode
+    // State is persisted server-side in PostgreSQL microservices.
   }
 
-  /** Restores all demo data - clears localStorage in real mode. */
+  /** Clears cached state and activeBranchId preference. */
   public resetDemoData(): RestaurantState {
-    localStorage.removeItem("activeBranchId");
+    return this.stateLoader.resetState();
+  }
+
+  /** Switches active branch id and updates cached snapshot. */
+  public setActiveBranch(branchId: string): RestaurantState {
+    return this.stateLoader.setActiveBranch(branchId);
+  }
+
+  /** Authenticates user via HttpOnly cookie POST /api/v1/auth/login. */
+  public async login(
+    email: string,
+    password: string,
+  ): Promise<OperationResult<UserAccount>> {
+    const res = await authApi.login({ email: email.trim(), password });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    const account = convertApiUserToAccount(res.data.user);
     return {
-      branches: [],
-      tables: [],
-      menuItems: [],
-      ingredients: [],
-      warehouses: [],
-      suppliers: [],
-      purchaseOrders: [],
-      orders: [],
-      sessions: [],
-      vouchers: [],
-      prepTemplates: [],
-      shelfLifeLabels: [],
-      labelTemplateConfig: undefined,
-      stocktakeHistory: [],
-      wasteRecords: [],
-      users: [],
-      serviceCalls: [],
-      reviews: [],
-      activities: [],
-      orderSequence: 0,
-      activeBranchId: "",
+      ok: true,
+      message: `Đăng nhập thành công (${account.fullName}).`,
+      data: account,
     };
   }
 
-  /** Sets the active restaurant branch id. */
-  public setActiveBranch(branchId: string): RestaurantState {
-    localStorage.setItem("activeBranchId", branchId);
-    return this.getState();
+  /** Verifies active HttpOnly cookie session via GET /api/v1/auth/verify. */
+  public async verifyCurrentSession(): Promise<UserAccount | null> {
+    const verifyRes = await authApi.verifySession();
+    if (!verifyRes.ok) {
+      return null;
+    }
+    const meRes = await authApi.getMe();
+    if (meRes.ok) {
+      return convertApiUserToAccount(meRes.data);
+    }
+    return {
+      id: verifyRes.data.sub,
+      email: verifyRes.data.email,
+      phone: "",
+      fullName: verifyRes.data.email.split("@")[0] ?? "Nhân viên",
+      role: backendRoleToFrontend(verifyRes.data.role_name),
+      bitmask: verifyRes.data.permissions_bitmask,
+      status: "ACTIVE",
+      branchId: verifyRes.data.branch_id,
+    };
   }
 
-  // Table & Session Management
-  /** Resolves a QR token to a table session. */
-  public async resolveSessionByQrToken(
+  /** Logs out current user and clears HttpOnly auth cookies server-side. */
+  public async logout(): Promise<void> {
+    await authApi.logout();
+  }
+
+  /** Resolves a QR token to an active dining table and session. */
+  public resolveSessionByQrToken(
     token: string,
   ): Promise<ResolvedQrSession | null> {
     return this.tableService.resolveSessionByQrToken(token);
   }
 
   /** Opens a new table session for the given table. */
-  public async openTableSession(
+  public openTableSession(
     tableId: string,
   ): Promise<OperationResult<TableSession>> {
     return this.tableService.openTableSession(tableId);
   }
 
   /** Closes an active table session. */
-  public async closeTableSession(
-    tableId: string,
-  ): Promise<OperationResult<null>> {
+  public closeTableSession(tableId: string): Promise<OperationResult<null>> {
     return this.tableService.closeTableSession(tableId);
   }
 
   /** Cancels a table reservation. */
-  public async cancelTableReservation(
+  public cancelTableReservation(
     tableId: string,
   ): Promise<OperationResult<null>> {
     return this.tableService.cancelTableReservation(tableId);
   }
 
   /** Adds a new dining table to a branch. */
-  public async addDiningTable(
+  public addDiningTable(
     branchId: string,
     tableNumber: string,
     areaName: string,
@@ -209,7 +202,7 @@ export class RealRestaurantService {
   }
 
   /** Updates an existing dining table. */
-  public async updateDiningTable(
+  public updateDiningTable(
     tableId: string,
     payload: {
       readonly tableNumber: string;
@@ -221,116 +214,103 @@ export class RealRestaurantService {
   }
 
   /** Deletes a dining table. */
-  public async deleteDiningTable(
-    tableId: string,
-  ): Promise<OperationResult<null>> {
+  public deleteDiningTable(tableId: string): Promise<OperationResult<null>> {
     return this.tableService.deleteDiningTable(tableId);
   }
 
   /** Renames a table area within a branch. */
-  public async renameTableArea(
+  public renameTableArea(
     branchId: string,
     oldAreaName: string,
     newAreaName: string,
   ): Promise<OperationResult<null>> {
-    return this.tableService.renameTableArea(
-      branchId,
-      oldAreaName,
-      newAreaName,
-    );
+    return this.tableService.renameTableArea(branchId, oldAreaName, newAreaName);
   }
 
-  // Order & Payment Management
-  /** Places a new order with the given parameters. */
-  public async placeOrder(
+  /** Places a new order round with quote locking and optional VietQR attempt. */
+  public placeOrder(
     params: PlaceOrderParams,
   ): Promise<OperationResult<OrderRecord>> {
     return this.orderService.placeOrder(params);
   }
 
-  /** Cancels an existing order. */
-  public async cancelOrder(orderId: string): Promise<OperationResult<null>> {
+  /** Cancels an unpaid order and releases holds. */
+  public cancelOrder(orderId: string): Promise<OperationResult<null>> {
     return this.orderService.cancelOrder(orderId);
   }
 
-  /** Advances a kitchen order to the next stage. */
-  public async advanceKitchenOrder(
+  /** Advances a kitchen KDS order to SERVED or COMPLETED. */
+  public advanceKitchenOrder(
     orderId: string,
   ): Promise<OperationResult<OrderRecord>> {
     return this.orderService.advanceKitchenOrder(orderId);
   }
 
-  /** Toggles ready state of an order line. */
-  public async toggleOrderLineReady(
+  /** Toggles individual dish ready state on KDS. */
+  public toggleOrderLineReady(
     orderId: string,
     lineIndex: number,
   ): Promise<OperationResult<OrderRecord>> {
     return this.orderService.toggleOrderLineReady(orderId, lineIndex);
   }
 
-  /** Pays for a single order. */
-  public async paySingleOrder(
+  /** Pays for a single order via SePay VietQR or cash with optional tip. */
+  public paySingleOrder(
     orderId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
+    tipAmount: number = 0,
   ): Promise<OperationResult<OrderRecord>> {
-    return this.orderService.paySingleOrder(orderId, method);
+    return this.orderService.paySingleOrder(orderId, method, tipAmount);
   }
 
-  /** Pays for all orders in a session. */
-  public async paySessionOrders(
+  /** Pays consolidated unpaid orders in a session with optional tip (UC-045). */
+  public paySessionOrders(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
+    tipAmount: number = 0,
   ): Promise<OperationResult<OrderRecord>> {
-    return this.orderService.paySessionOrders(sessionId, method, voucherCode);
+    return this.orderService.paySessionOrders(sessionId, method, voucherCode, tipAmount);
   }
 
-  /** Settles and closes a session. */
-  public async settleAndCloseSession(
+  /** Settles all session orders and requests table auto-close (UC-045). */
+  public settleAndCloseSession(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
+    tipAmount: number = 0,
   ): Promise<OperationResult<OrderRecord>> {
-    return this.orderService.settleAndCloseSession(
-      sessionId,
-      method,
-      voucherCode,
-    );
+    return this.orderService.settleAndCloseSession(sessionId, method, voucherCode, tipAmount);
   }
 
-  /** Creates a service call for a table. */
-  public async createServiceCall(
+  /** Creates a customer table service call (UC-044). */
+  public createServiceCall(
     branchId: string,
     tableNumber: string,
     requestType: string,
   ): Promise<OperationResult<null>> {
-    return this.orderService.createServiceCall(
-      branchId,
-      tableNumber,
-      requestType,
-    );
+    return this.orderService.createServiceCall(branchId, tableNumber, requestType);
   }
 
-  /** Resolves a service call. */
-  public async resolveServiceCall(callId: string): Promise<void> {
+  /** Resolves a customer service call (UC-044). */
+  public resolveServiceCall(callId: string): Promise<void> {
     return this.orderService.resolveServiceCall(callId);
   }
 
-  // Menu & Category Management
   /** Toggles menu item availability. */
-  public async toggleMenuItemAvailability(menuId: string): Promise<void> {
+  public toggleMenuItemAvailability(menuId: string): Promise<void> {
     return this.menuService.toggleMenuItemAvailability(menuId);
   }
 
   /** Creates or updates a menu item. */
-  public async upsertMenuItem(
+  public upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
     return this.menuService.upsertMenuItem(payload);
   }
 
-  /** Updates menu BOM, recipe steps, and modifiers. */
-  public async updateMenuBom(
+  /** Updates menu BOM recipe version. */
+  public updateMenuBom(
     menuId: string,
     bom: readonly BomItem[],
     recipeSteps?: readonly string[],
@@ -339,24 +319,31 @@ export class RealRestaurantService {
     return this.menuService.updateMenuBom(menuId, bom, recipeSteps, modifiers);
   }
 
-  // Inventory Management
-  /** Receives a stock batch for an ingredient. */
-  public async receiveStockBatch(
+  /** Receives a stock receipt batch for an ingredient. */
+  public receiveStockBatch(
     ingredientId: string,
     addedQuantity: number,
   ): Promise<OperationResult<null>> {
     return this.inventoryService.receiveStockBatch(ingredientId, addedQuantity);
   }
 
-  /** Adds a new ingredient. */
-  public async addIngredient(
+  /** Adds a new inventory ingredient. */
+  public addIngredient(
     payload: AddIngredientPayload,
   ): Promise<OperationResult<Ingredient>> {
     return this.inventoryService.addIngredient(payload);
   }
 
+  /** Updates ingredient unit cost with history (UC-038). */
+  public updateIngredientPrice(
+    ingredientId: string,
+    unitCost: number,
+  ): Promise<OperationResult<Ingredient>> {
+    return this.inventoryService.updateIngredientPrice(ingredientId, unitCost);
+  }
+
   /** Adds a new warehouse to a branch. */
-  public async addWarehouse(
+  public addWarehouse(
     branchId: string,
     name: string,
     storageType: string,
@@ -364,88 +351,94 @@ export class RealRestaurantService {
     return this.inventoryService.addWarehouse(branchId, name, storageType);
   }
 
-  /** Adds a new supplier. */
-  public async addSupplier(
+  /** Adds a new signed supplier (UC-043). */
+  public addSupplier(
     payload: AddSupplierPayload,
   ): Promise<OperationResult<Supplier>> {
     return this.inventoryService.addSupplier(payload);
   }
 
-  /** Creates a purchase order. */
-  public async createPurchaseOrder(
+  /** Creates a supplier purchase order (UC-043). */
+  public createPurchaseOrder(
     payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
     return this.inventoryService.createPurchaseOrder(payload);
   }
 
-  /** Receives a purchase order. */
-  public async receivePurchaseOrder(
+  /** Receives actual hand-counted PO quantities (UC-043). */
+  public receivePurchaseOrder(
     poId: string,
     receivedMap: ReadonlyMap<string, number>,
     expiryDatesMap?: ReadonlyMap<string, string>,
   ): Promise<OperationResult<PurchaseOrder>> {
-    return this.inventoryService.receivePurchaseOrder(
-      poId,
-      receivedMap,
-      expiryDatesMap,
-    );
+    return this.inventoryService.receivePurchaseOrder(poId, receivedMap, expiryDatesMap);
   }
 
-  /** Cancels a purchase order. */
-  public async cancelPurchaseOrder(
-    poId: string,
-  ): Promise<OperationResult<null>> {
+  /** Cancels a pending purchase order (UC-043). */
+  public cancelPurchaseOrder(poId: string): Promise<OperationResult<null>> {
     return this.inventoryService.cancelPurchaseOrder(poId);
   }
 
-  /** Finalizes end-of-day stocktake. */
-  public async finalizeEndOfDayStocktake(
+  /** Finalizes end-of-day stocktake (UC-025). */
+  public finalizeEndOfDayStocktake(
     countedMap: Map<string, number>,
     branchId?: string,
     closedBy?: string,
   ): Promise<OperationResult<StocktakeRecord | null>> {
-    return this.inventoryService.finalizeEndOfDayStocktake(
-      countedMap,
-      branchId,
-      closedBy,
-    );
+    return this.inventoryService.finalizeEndOfDayStocktake(countedMap, branchId, closedBy);
   }
 
-  // Promotion & Voucher Management
-  /** Creates a voucher. */
-  public async createVoucher(
+  /** Creates a promotional voucher campaign (UC-034). */
+  public createVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
     return this.promotionService.createVoucher(payload);
   }
 
-  /** Updates or creates a voucher. */
-  public async upsertVoucher(
+  /** Updates or creates a voucher campaign (UC-034). */
+  public upsertVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
     return this.promotionService.upsertVoucher(payload);
   }
 
-  /** Deletes a voucher. */
-  public async deleteVoucher(code: string): Promise<OperationResult<null>> {
+  /** Deletes a promotional voucher campaign. */
+  public deleteVoucher(code: string): Promise<OperationResult<null>> {
     return this.promotionService.deleteVoucher(code);
   }
 
-  /** Toggles voucher active status. */
-  public async toggleVoucher(code: string): Promise<void> {
+  /** Toggles voucher campaign active status. */
+  public toggleVoucher(code: string): Promise<void> {
     return this.promotionService.toggleVoucher(code);
   }
 
-  // User Management
-  /** Creates a user account. */
-  public async createUserAccount(
+  /** Fetches the live UC-041 Revenue, BOM Cost Matrix, and Tip Pool report. */
+  public getRevenueCostMatrix(
+    branchId: string,
+    from: string,
+    to: string,
+  ): Promise<OperationResult<ApiRevenueCostMatrix>> {
+    return this.promotionService.getRevenueCostMatrix(branchId, from, to);
+  }
+
+  /** Fetches the separated Tip Pool ledger (BR-023). */
+  public getTipPool(
+    branchId?: string,
+    from?: string,
+    to?: string,
+  ): Promise<OperationResult<ApiTipPool>> {
+    return this.promotionService.getTipPool(branchId, from, to);
+  }
+
+  /** Creates a staff account with 16-bit RBAC bitmask. */
+  public createUserAccount(
     payload: CreateUserPayload,
   ): Promise<OperationResult<UserAccount>> {
     return this.userService.createUserAccount(payload);
   }
 
-  /** Updates user RBAC settings. */
-  public async updateUserRbac(
+  /** Updates staff RBAC role, 16-bit bitmask, and active status. */
+  public updateUserRbac(
     userId: string,
     role: UserRole,
     bitmask: number,
@@ -454,9 +447,8 @@ export class RealRestaurantService {
     return this.userService.updateUserRbac(userId, role, bitmask, status);
   }
 
-  // Shelf Life & Waste Management
-  /** Updates ingredient shelf life rule. */
-  public async updateIngredientShelfLifeRule(
+  /** Updates ingredient shelf life rule (UC-039). */
+  public updateIngredientShelfLifeRule(
     ingredientId: string,
     openedShelfLifeHours: number,
     primaryExpiryDate?: string,
@@ -468,15 +460,15 @@ export class RealRestaurantService {
     );
   }
 
-  /** Updates label template configuration. */
-  public async updateLabelTemplateConfig(
+  /** Updates thermal label template configuration (UC-039). */
+  public updateLabelTemplateConfig(
     config: LabelTemplateConfig,
   ): Promise<OperationResult<LabelTemplateConfig>> {
     return this.shelfLifeService.updateLabelTemplateConfig(config);
   }
 
-  /** Creates or updates a prep template. */
-  public async upsertPrepTemplate(payload: {
+  /** Creates or updates a prep batch template (UC-039). */
+  public upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
     readonly sourceIngredientId: string;
@@ -486,8 +478,8 @@ export class RealRestaurantService {
     return this.shelfLifeService.upsertPrepTemplate(payload);
   }
 
-  /** Opens an ingredient package and creates a label. */
-  public async openIngredientPackage(
+  /** Opens an ingredient package and prints a label (UC-039). */
+  public openIngredientPackage(
     ingredientId: string,
     batchQtyLabel: string,
     deductStockQty: number,
@@ -501,8 +493,8 @@ export class RealRestaurantService {
     );
   }
 
-  /** Creates a prep batch label. */
-  public async createPrepBatchLabel(
+  /** Creates a prep batch label (UC-039). */
+  public createPrepBatchLabel(
     templateId: string,
     batchQtyLabel: string,
     deductStockQty: number,
@@ -516,24 +508,24 @@ export class RealRestaurantService {
     );
   }
 
-  /** Reports a label for disposal. */
-  public async reportLabelForDisposal(
+  /** Reports a shelf-life label for disposal (UC-039). */
+  public reportLabelForDisposal(
     labelId: string,
     disposalNote: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
     return this.shelfLifeService.reportLabelForDisposal(labelId, disposalNote);
   }
 
-  /** Approves a label disposal. */
-  public async approveLabelDisposal(
+  /** Approves disposal of a shelf-life label (UC-039/UC-040). */
+  public approveLabelDisposal(
     labelId: string,
     managerName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
     return this.shelfLifeService.approveLabelDisposal(labelId, managerName);
   }
 
-  /** Records a waste disposal. */
-  public async recordWasteDisposal(payload: {
+  /** Records physical stock waste/spoilage disposal (UC-040). */
+  public recordWasteDisposal(payload: {
     readonly branchId: string;
     readonly ingredientId: string;
     readonly quantity: number;
@@ -544,8 +536,8 @@ export class RealRestaurantService {
     return this.shelfLifeService.recordWasteDisposal(payload);
   }
 
-  /** Submits a customer review. */
-  public async submitCustomerReview(payload: {
+  /** Submits a customer dining review (UC-042). */
+  public submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
     readonly rating: number;
@@ -555,20 +547,16 @@ export class RealRestaurantService {
     return this.shelfLifeService.submitCustomerReview(payload);
   }
 
-  /** Cancels a shelf life label by admin. */
-  public async cancelShelfLifeLabelByAdmin(
+  /** Cancels an erroneously printed label by Admin (UC-039). */
+  public cancelShelfLifeLabelByAdmin(
     labelId: string,
     adminName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return this.shelfLifeService.cancelShelfLifeLabelByAdmin(
-      labelId,
-      adminName,
-    );
+    return this.shelfLifeService.cancelShelfLifeLabelByAdmin(labelId, adminName);
   }
 
-  // Branch Management
-  /** Adds a new branch. */
-  public async addBranch(
+  /** Adds a new restaurant branch. */
+  public addBranch(
     name: string,
     address: string,
     phone: string,
@@ -577,34 +565,26 @@ export class RealRestaurantService {
   }
 
   /** Toggles branch active status. */
-  public async toggleBranchActive(
-    branchId: string,
-  ): Promise<OperationResult<Branch>> {
+  public toggleBranchActive(branchId: string): Promise<OperationResult<Branch>> {
     return this.branchService.toggleBranchActive(branchId);
   }
 
-  /** Deletes a branch. */
-  public async deleteBranch(branchId: string): Promise<OperationResult<null>> {
+  /** Soft-deletes a branch. */
+  public deleteBranch(branchId: string): Promise<OperationResult<null>> {
     return this.branchService.deleteBranch(branchId);
   }
 
-  // Calculation Utilities
-  /** Evaluates a voucher against the given subtotal. */
+  /** Evaluates voucher eligibility locally against cached campaigns. */
   public evaluateVoucher(
     vouchers: readonly Voucher[],
     code: string | null,
     subtotal: number,
     branchId?: string,
   ): VoucherEvalResult {
-    return this.calculationService.evaluateVoucher(
-      vouchers,
-      code,
-      subtotal,
-      branchId,
-    );
+    return this.calculationService.evaluateVoucher(vouchers, code, subtotal, branchId);
   }
 
-  /** Computes BOM map from order lines and menu items. */
+  /** Computes aggregate BOM map across order lines. */
   public computeBomMap(
     lines: readonly OrderLine[],
     menuItems: readonly MenuItem[],
@@ -612,7 +592,7 @@ export class RealRestaurantService {
     return this.calculationService.computeBomMap(lines, menuItems);
   }
 
-  /** Resolves branch-specific BOM map with ingredients and warehouses. */
+  /** Resolves branch-scoped BOM map across warehouses. */
   public resolveBranchBomMap(
     lines: readonly OrderLine[],
     menuItems: readonly MenuItem[],

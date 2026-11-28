@@ -1,382 +1,189 @@
 /**
- * Promotion API module. Provides typed methods for promotion, campaign,
- * voucher, and voucher hold operations.
+ * Promotion & Reporting Facade API module aligned with Phase 5
+ * `promotion-service` (`UC-034`..`UC-037`, `UC-041`).
  */
 
 import { apiClient, type ApiResult } from "./client";
 
-/** Promotion types */
-export interface Promotion {
+/** Campaign / voucher configuration returned by /api/v1/campaigns & /vouchers. */
+export interface ApiCampaign {
+  /** Campaign UUID. */
   readonly id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly discount_type: "percentage" | "fixed_amount";
-  readonly discount_value: number;
-  readonly min_order_amount: number;
-  readonly max_discount_amount: number | null;
-  readonly start_date: string;
-  readonly end_date: string;
-  readonly is_active: boolean;
-  readonly usage_limit: number;
-  readonly used_count: number;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-export interface CreatePromotionRequest {
-  readonly name: string;
-  readonly description: string;
-  readonly discount_type: "percentage" | "fixed_amount";
-  readonly discount_value: number;
-  readonly min_order_amount: number;
-  readonly max_discount_amount?: number;
-  readonly start_date: string;
-  readonly end_date: string;
-  readonly usage_limit: number;
-}
-
-export interface UpdatePromotionRequest {
-  readonly name?: string;
-  readonly description?: string;
-  readonly discount_type?: "percentage" | "fixed_amount";
-  readonly discount_value?: number;
-  readonly min_order_amount?: number;
-  readonly max_discount_amount?: number | null;
-  readonly start_date?: string;
-  readonly end_date?: string;
-  readonly is_active?: boolean;
-  readonly usage_limit?: number;
-}
-
-export interface ApplyPromotionRequest {
-  readonly order_id: string;
-  readonly promotion_code: string;
-}
-
-export interface ConfirmVoucherHoldRequest {
-  readonly hold_id: string;
-}
-
-export interface ConsumeVoucherHoldRequest {
-  readonly order_id: string;
-  readonly voucher_code: string;
-}
-
-export interface ReleaseVoucherHoldRequest {
-  readonly hold_id: string;
-}
-
-export interface PromotionReportRequest {
-  readonly start_date: string;
-  readonly end_date: string;
-  readonly promotion_id?: string;
-}
-
-/** Campaign types */
-export interface Campaign {
-  readonly id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly start_date: string;
-  readonly end_date: string;
-  readonly is_active: boolean;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-export interface CreateCampaignRequest {
-  readonly name: string;
-  readonly description: string;
-  readonly start_date: string;
-  readonly end_date: string;
-}
-
-export interface UpdateCampaignRequest {
-  readonly name?: string;
-  readonly description?: string;
-  readonly start_date?: string;
-  readonly end_date?: string;
-  readonly is_active?: boolean;
-}
-
-/** Voucher types */
-export interface Voucher {
-  readonly id: string;
-  readonly campaign_id: string;
+  /** Uppercase voucher code. */
   readonly code: string;
-  readonly discount_type: "percentage" | "fixed_amount";
-  readonly discount_value: number;
-  readonly min_order_amount: number;
-  readonly max_discount_amount: number | null;
-  readonly usage_limit: number;
-  readonly used_count: number;
-  readonly start_date: string;
-  readonly end_date: string;
+  /** Campaign display name. */
+  readonly name: string;
+  /** Optional branch UUID scope. */
+  readonly branch_id?: string | null;
+  /** Discount mode PERCENT | FIXED_AMOUNT. */
+  readonly discount_type: string;
+  /** Numeric discount value. */
+  readonly discount_value: number | string;
+  /** Optional VND discount cap. */
+  readonly max_discount?: number | string | null;
+  /** Minimum order amount. */
+  readonly min_order_amount: number | string;
+  /** Validity start ISO timestamp. */
+  readonly starts_at: string;
+  /** Validity end ISO timestamp. */
+  readonly ends_at: string;
+  /** Optional usage cap. */
+  readonly usage_limit?: number | null;
+  /** Public quick-pick visibility flag. */
+  readonly is_public: boolean;
+  /** Active flag. */
   readonly is_active: boolean;
-  readonly created_at: string;
-  readonly updated_at: string;
 }
 
-export interface CreateVoucherRequest {
-  readonly campaign_id: string;
-  readonly code: string;
-  readonly discount_type: "percentage" | "fixed_amount";
-  readonly discount_value: number;
-  readonly min_order_amount: number;
-  readonly max_discount_amount?: number;
-  readonly usage_limit: number;
-  readonly start_date: string;
-  readonly end_date: string;
+/** Daily row returned by UC-041 GET /api/v1/reports/revenue-cost-matrix. */
+export interface ApiDailyMatrixRow {
+  /** Calendar date YYYY-MM-DD in Asia/Ho_Chi_Minh. */
+  readonly report_date: string;
+  /** Completed paid order count. */
+  readonly order_count: number;
+  /** Gross food revenue before voucher discount. */
+  readonly food_revenue: number | string;
+  /** Voucher discount cost. */
+  readonly voucher_discount_cost: number | string;
+  /** Net revenue excluding tips. */
+  readonly net_revenue: number | string;
+  /** Total BOM ingredient cost. */
+  readonly bom_ingredient_cost: number | string;
+  /** BOM cost percentage over net revenue. */
+  readonly cost_ratio_pct: number | string;
+  /** Gross profit (net_revenue - bom_ingredient_cost). */
+  readonly gross_profit: number | string;
+  /** Separated Tip Pool sum (BR-023). */
+  readonly tip_pool_total: number | string;
 }
 
-export interface UpdateVoucherRequest {
-  readonly code?: string;
-  readonly discount_type?: "percentage" | "fixed_amount";
-  readonly discount_value?: number;
-  readonly min_order_amount?: number;
-  readonly max_discount_amount?: number | null;
-  readonly usage_limit?: number;
-  readonly start_date?: string;
-  readonly end_date?: string;
-  readonly is_active?: boolean;
+/** Full UC-041 Revenue, BOM Cost Matrix, and separated Tip Pool payload. */
+export interface ApiRevenueCostMatrix {
+  /** Branch UUID. */
+  readonly branch_id: string;
+  /** Start date YYYY-MM-DD. */
+  readonly from_date: string;
+  /** End date YYYY-MM-DD. */
+  readonly to_date: string;
+  /** Total completed orders in period. */
+  readonly total_orders: number;
+  /** Total food revenue. */
+  readonly total_food_revenue: number | string;
+  /** Total voucher discount cost. */
+  readonly total_voucher_discount_cost: number | string;
+  /** Total net revenue. */
+  readonly total_net_revenue: number | string;
+  /** Total BOM ingredient cost. */
+  readonly total_bom_ingredient_cost: number | string;
+  /** Average BOM cost percentage. */
+  readonly average_cost_ratio_pct: number | string;
+  /** Total gross profit. */
+  readonly total_gross_profit: number | string;
+  /** Total separated Tip Pool (BR-023). */
+  readonly total_tip_pool: number | string;
+  /** Per-day breakdown rows. */
+  readonly daily_rows: readonly ApiDailyMatrixRow[];
 }
 
-/** Voucher Hold types */
-export interface VoucherHold {
-  readonly id: string;
-  readonly voucher_id: string;
-  readonly order_id: string | null;
-  readonly status:
-    "pending" | "confirmed" | "consumed" | "released" | "expired";
-  readonly expires_at: string;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-export interface CreateVoucherHoldRequest {
-  readonly voucher_id: string;
-  readonly order_id?: string;
-  readonly expires_at: string;
-}
-
-export interface UpdateVoucherHoldRequest {
-  readonly status?:
-    "pending" | "confirmed" | "consumed" | "released" | "expired";
-  readonly order_id?: string;
-  readonly expires_at?: string;
-}
-
-/** Promotion API */
+/** Promotion & Reporting Facade HTTP API adapter. */
 export const promotionApi = {
-  // Promotions
-  async applyPromotion(
-    data: ApplyPromotionRequest,
-  ): Promise<ApiResult<{ discount_amount: number; promotion: Promotion }>> {
-    return apiClient.post<{ discount_amount: number; promotion: Promotion }>(
-      "/api/v1/promotions/apply",
-      data,
-      {
-        errorPrefix: "Failed to apply promotion",
-      },
-    );
-  },
-
-  async confirmVoucherHold(
-    data: ConfirmVoucherHoldRequest,
-  ): Promise<ApiResult<VoucherHold>> {
-    return apiClient.post<VoucherHold>(
-      "/api/v1/promotions/holds/confirm",
-      data,
-      {
-        errorPrefix: "Failed to confirm voucher hold",
-      },
-    );
-  },
-
-  async consumeVoucherHold(
-    data: ConsumeVoucherHoldRequest,
-  ): Promise<ApiResult<VoucherHold>> {
-    return apiClient.post<VoucherHold>(
-      "/api/v1/promotions/holds/consume",
-      data,
-      {
-        errorPrefix: "Failed to consume voucher hold",
-      },
-    );
-  },
-
-  async releaseVoucherHold(
-    data: ReleaseVoucherHoldRequest,
-  ): Promise<ApiResult<void>> {
-    return apiClient.post<void>("/api/v1/promotions/holds/release", data, {
-      errorPrefix: "Failed to release voucher hold",
-    });
-  },
-
-  async getPromotionReport(data: PromotionReportRequest): Promise<
-    ApiResult<{
-      total_discount: number;
-      total_orders: number;
-      promotions: Array<{
-        promotion_id: string;
-        name: string;
-        discount_amount: number;
-        order_count: number;
-      }>;
-    }>
-  > {
-    return apiClient.post<{
-      total_discount: number;
-      total_orders: number;
-      promotions: Array<{
-        promotion_id: string;
-        name: string;
-        discount_amount: number;
-        order_count: number;
-      }>;
-    }>("/api/v1/promotions/report", data, {
-      errorPrefix: "Failed to get promotion report",
-    });
-  },
-
-  async expireHolds(): Promise<ApiResult<{ expired_count: number }>> {
-    return apiClient.post<{ expired_count: number }>(
-      "/api/v1/promotions/expire-holds",
-      undefined,
-      {
-        errorPrefix: "Failed to expire holds",
-      },
-    );
-  },
-
-  // Campaigns
+  /** Lists campaigns or public vouchers (UC-034). */
   async listCampaigns(params?: {
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Campaign[]; total: number }>> {
-    return apiClient.get<{ items: Campaign[]; total: number }>(
-      "/api/v1/campaigns",
-      {
-        params,
-        errorPrefix: "Failed to list campaigns",
-      },
-    );
-  },
-
-  async getCampaign(id: string): Promise<ApiResult<Campaign>> {
-    return apiClient.get<Campaign>(`/api/v1/campaigns/${id}`, {
-      errorPrefix: "Failed to get campaign",
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiCampaign[]>> {
+    return apiClient.get<readonly ApiCampaign[]>("/api/v1/campaigns", {
+      params,
+      errorPrefix: "Failed to list campaigns",
     });
   },
 
-  async createCampaign(
-    data: CreateCampaignRequest,
-  ): Promise<ApiResult<Campaign>> {
-    return apiClient.post<Campaign>("/api/v1/campaigns", data, {
+  /** Creates a campaign / voucher rule (UC-034). */
+  async createCampaign(data: {
+    readonly code: string;
+    readonly name: string;
+    readonly branch_id?: string | null;
+    readonly discount_type: "PERCENT" | "FIXED_AMOUNT";
+    readonly discount_value: number;
+    readonly max_discount?: number | null;
+    readonly min_order_amount: number;
+    readonly starts_at: string;
+    readonly ends_at: string;
+    readonly usage_limit?: number | null;
+    readonly is_public?: boolean;
+  }): Promise<ApiResult<ApiCampaign>> {
+    return apiClient.post<ApiCampaign>("/api/v1/campaigns", data, {
       errorPrefix: "Failed to create campaign",
     });
   },
 
+  /** Updates a campaign / voucher rule (UC-034). */
   async updateCampaign(
     id: string,
-    data: UpdateCampaignRequest,
-  ): Promise<ApiResult<Campaign>> {
-    return apiClient.put<Campaign>(`/api/v1/campaigns/${id}`, data, {
+    data: {
+      readonly name?: string;
+      readonly discount_type?: "PERCENT" | "FIXED_AMOUNT";
+      readonly discount_value?: number;
+      readonly max_discount?: number | null;
+      readonly min_order_amount?: number;
+      readonly starts_at?: string;
+      readonly ends_at?: string;
+      readonly usage_limit?: number | null;
+      readonly is_public?: boolean;
+      readonly is_active?: boolean;
+    },
+  ): Promise<ApiResult<ApiCampaign>> {
+    return apiClient.patch<ApiCampaign>(`/api/v1/campaigns/${id}`, data, {
       errorPrefix: "Failed to update campaign",
     });
   },
 
+  /** Ends a campaign immediately while preserving hold/usage history (UC-034). */
+  async endCampaign(id: string): Promise<ApiResult<ApiCampaign>> {
+    return apiClient.post<ApiCampaign>(
+      `/api/v1/campaigns/${id}/end`,
+      {},
+      { errorPrefix: "Failed to end campaign" },
+    );
+  },
+
+  /** Soft-deletes a campaign (UC-034). */
   async deleteCampaign(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/campaigns/${id}`, {
+    return apiClient.delete(`/api/v1/campaigns/${id}`, {
       errorPrefix: "Failed to delete campaign",
     });
   },
 
-  // Vouchers
-  async listVouchers(params?: {
-    campaign_id?: string;
-    is_active?: boolean;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Voucher[]; total: number }>> {
-    return apiClient.get<{ items: Voucher[]; total: number }>(
-      "/api/v1/vouchers",
-      {
-        params,
-        errorPrefix: "Failed to list vouchers",
-      },
+  /** Evaluates a voucher code against an order subtotal (UC-035). */
+  async applyPromotion(data: {
+    readonly voucher_code: string;
+    readonly order_subtotal: number;
+    readonly branch_id?: string;
+    readonly order_id?: string;
+    readonly reserve?: boolean;
+  }): Promise<
+    ApiResult<{
+      readonly eligible: boolean;
+      readonly voucher_code: string;
+      readonly discount_amount: number | string;
+      readonly final_amount: number | string;
+      readonly hold_id?: string | null;
+      readonly reason?: string | null;
+    }>
+  > {
+    return apiClient.post("/api/v1/promotions/apply", data, {
+      errorPrefix: "Failed to evaluate voucher",
+    });
+  },
+
+  /** Fetches the UC-041 daily Revenue, BOM Cost Matrix, and Tip Pool report. */
+  async getRevenueCostMatrix(params: {
+    readonly branch_id: string;
+    readonly from: string;
+    readonly to: string;
+  }): Promise<ApiResult<ApiRevenueCostMatrix>> {
+    return apiClient.get<ApiRevenueCostMatrix>(
+      "/api/v1/reports/revenue-cost-matrix",
+      { params, errorPrefix: "Failed to load revenue-cost matrix" },
     );
-  },
-
-  async getVoucher(id: string): Promise<ApiResult<Voucher>> {
-    return apiClient.get<Voucher>(`/api/v1/vouchers/${id}`, {
-      errorPrefix: "Failed to get voucher",
-    });
-  },
-
-  async createVoucher(data: CreateVoucherRequest): Promise<ApiResult<Voucher>> {
-    return apiClient.post<Voucher>("/api/v1/vouchers", data, {
-      errorPrefix: "Failed to create voucher",
-    });
-  },
-
-  async updateVoucher(
-    id: string,
-    data: UpdateVoucherRequest,
-  ): Promise<ApiResult<Voucher>> {
-    return apiClient.put<Voucher>(`/api/v1/vouchers/${id}`, data, {
-      errorPrefix: "Failed to update voucher",
-    });
-  },
-
-  async deleteVoucher(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/vouchers/${id}`, {
-      errorPrefix: "Failed to delete voucher",
-    });
-  },
-
-  // Voucher Holds
-  async listVoucherHolds(params?: {
-    voucher_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: VoucherHold[]; total: number }>> {
-    return apiClient.get<{ items: VoucherHold[]; total: number }>(
-      "/api/v1/voucher-holds",
-      {
-        params,
-        errorPrefix: "Failed to list voucher holds",
-      },
-    );
-  },
-
-  async getVoucherHold(id: string): Promise<ApiResult<VoucherHold>> {
-    return apiClient.get<VoucherHold>(`/api/v1/voucher-holds/${id}`, {
-      errorPrefix: "Failed to get voucher hold",
-    });
-  },
-
-  async createVoucherHold(
-    data: CreateVoucherHoldRequest,
-  ): Promise<ApiResult<VoucherHold>> {
-    return apiClient.post<VoucherHold>("/api/v1/voucher-holds", data, {
-      errorPrefix: "Failed to create voucher hold",
-    });
-  },
-
-  async updateVoucherHold(
-    id: string,
-    data: UpdateVoucherHoldRequest,
-  ): Promise<ApiResult<VoucherHold>> {
-    return apiClient.put<VoucherHold>(`/api/v1/voucher-holds/${id}`, data, {
-      errorPrefix: "Failed to update voucher hold",
-    });
-  },
-
-  async deleteVoucherHold(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/voucher-holds/${id}`, {
-      errorPrefix: "Failed to delete voucher hold",
-    });
   },
 };

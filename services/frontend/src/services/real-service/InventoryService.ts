@@ -1,222 +1,254 @@
 /**
- * Real Restaurant Service - Inventory Management. Methods for managing
- * ingredients, warehouses, suppliers, purchase orders, and stocktakes.
+ * Real Restaurant Service - Inventory, Procurement, Pricing & Stocktake
+ * Operations backed by Phase 3 `inventory-service`.
  */
 
-import { inventoryApi } from "../api";
+import { inventoryApi } from "../api/inventory";
+import { inventoryOpsApi } from "../api/inventoryOps";
 import type {
+  AddIngredientPayload,
+  AddSupplierPayload,
+  CreatePurchaseOrderPayload,
   Ingredient,
   OperationResult,
   PurchaseOrder,
   StocktakeRecord,
   Supplier,
   Warehouse,
-} from "@/src/types/restaurant";
-import type {
-  AddIngredientPayload,
-  AddSupplierPayload,
-  CreatePurchaseOrderPayload,
 } from "./types";
 import {
-  convertApiIngredientToFrontend,
-  convertApiStocktakeToFrontend,
-  convertApiWarehouseToFrontend,
+  convertApiIngredient,
+  convertApiPurchaseOrder,
+  convertApiStocktake,
+  convertApiSupplier,
+  convertApiWarehouse,
 } from "./utils";
 
-/** Returns a visible failure for capabilities the backend does not expose. */
-function unsupported(capability: string): OperationResult<never> {
-  return {
-    ok: false,
-    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
-  };
-}
-
+/** Inventory stock, warehouse, pricing, supplier, PO, and stocktake service. */
 export class InventoryService {
-  /** Adds a new inventory ingredient or warehouse batch intake. */
+  /** Posts a direct stock receipt batch for an ingredient (UC-022). */
   public async receiveStockBatch(
     ingredientId: string,
     addedQuantity: number,
   ): Promise<OperationResult<null>> {
-    try {
-      // Get ingredient to find warehouse
-      const ingredientResult = await inventoryApi.getIngredient(ingredientId);
-      if (!ingredientResult.ok) {
-        return {
-          ok: false,
-          message: ingredientResult.error?.message || "Ingredient not found",
-        };
-      }
-      const ingredient = ingredientResult.data;
-
-      // Create stock receipt
-      const result = await inventoryApi.createStockReceipt({
-        warehouse_id: ingredient.warehouse_id,
-        supplier_name: "Nhập kho trực tiếp",
-        receipt_date: new Date().toISOString().slice(0, 10),
-        total_amount: 0,
-        notes: `Nhập ${addedQuantity} ${ingredient.unit} cho ${ingredient.name}`,
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to create stock receipt",
-        };
-      }
-
-      // Update inventory quantity
-      const inventoryResult = await inventoryApi.listInventory({
-        ingredient_id: ingredientId,
-        warehouse_id: ingredient.warehouse_id,
-      });
-      if (inventoryResult.ok && inventoryResult.data.items.length > 0) {
-        const inv = inventoryResult.data.items[0];
-        await inventoryApi.updateInventory(inv.id, {
-          quantity: inv.quantity + addedQuantity,
-        });
-      }
-
-      return {
-        ok: true,
-        message: `Đã nhập ${addedQuantity} ${ingredient.unit} ${ingredient.name}.`,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi nhập kho: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const stockRes = await inventoryApi.listStock();
+    let warehouseId = stockRes.ok
+      ? stockRes.data.find((s) => s.ingredient_id === ingredientId)?.warehouse_id
+      : undefined;
+    if (!warehouseId) {
+      const whRes = await inventoryApi.listWarehouses();
+      warehouseId = whRes.ok ? whRes.data[0]?.id : undefined;
     }
+    if (!warehouseId) {
+      return { ok: false, message: "Chưa có kho nào khả dụng để nhập hàng." };
+    }
+    const res = await inventoryApi.createStockReceipt({
+      warehouse_id: warehouseId,
+      notes: "Nhập bổ sung trực tiếp tại kho",
+      items: [{ ingredient_id: ingredientId, quantity: addedQuantity }],
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã nhập kho thêm ${addedQuantity} đơn vị thành công.`,
+      data: null,
+    };
   }
 
-  /** Adds a brand new inventory ingredient. */
+  /** Creates a new catalog ingredient with optional opening stock (UC-019). */
   public async addIngredient(
     payload: AddIngredientPayload,
   ): Promise<OperationResult<Ingredient>> {
-    try {
-      const result = await inventoryApi.createIngredient({
-        warehouse_id: payload.warehouseId,
-        name: payload.name.trim(),
-        category: payload.category?.trim() || "Khác",
-        unit: payload.unit.trim() || "KG",
-        min_stock_level: Math.max(0, payload.minThreshold),
-        max_stock_level: Math.max(0, payload.minThreshold) * 10,
-        cost_per_unit: 0,
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to add ingredient",
-        };
-      }
-      const frontendIngredient = convertApiIngredientToFrontend(result.data);
-      return {
-        ok: true,
-        message: `Đã thêm nguyên liệu "${payload.name}".`,
-        data: frontendIngredient,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi thêm nguyên liệu: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const whRes = await inventoryApi.listWarehouses();
+    const matchedWh = whRes.ok
+      ? whRes.data.find((w) => w.id === payload.warehouseId)
+      : undefined;
+    const branchId =
+      matchedWh?.branch_id ??
+      (typeof window !== "undefined"
+        ? window.localStorage.getItem("activeBranchId") ?? ""
+        : "");
+
+    const res = await inventoryApi.createIngredient({
+      branch_id: branchId,
+      warehouse_id: payload.warehouseId,
+      name: payload.name.trim(),
+      category: payload.category?.trim() || "Tổng hợp",
+      unit: payload.unit.trim(),
+      min_stock_level: payload.minThreshold,
+      opening_quantity: payload.physical,
+      primary_expiry_date: payload.primaryExpiryDate,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: `Đã thêm nguyên liệu ${res.data.name}.`,
+      data: convertApiIngredient(res.data, {
+        ingredient_id: res.data.id,
+        warehouse_id: payload.warehouseId,
+        physical_qty: payload.physical,
+        reserved_qty: 0,
+        available_qty: payload.physical,
+      }),
+    };
   }
 
-  /** Adds a storage warehouse. */
+  /** Updates ingredient unit cost with price history (UC-038). */
+  public async updateIngredientPrice(
+    ingredientId: string,
+    unitCost: number,
+  ): Promise<OperationResult<Ingredient>> {
+    const res = await inventoryApi.updateIngredientPrice(ingredientId, unitCost);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã cập nhật đơn giá vốn mới cho ${res.data.name}.`,
+      data: convertApiIngredient(res.data),
+    };
+  }
+
+  /** Adds a new warehouse location to a branch. */
   public async addWarehouse(
     branchId: string,
     name: string,
     storageType: string,
   ): Promise<OperationResult<Warehouse>> {
-    try {
-      const result = await inventoryApi.createWarehouse({
-        branch_id: branchId,
-        name: name.trim(),
-        address: storageType.trim() || "Kho tổng hợp",
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to add warehouse",
-        };
-      }
-      const frontendWarehouse = convertApiWarehouseToFrontend(result.data);
-      return {
-        ok: true,
-        message: `Đã thêm kho "${result.data.name}".`,
-        data: frontendWarehouse,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi thêm kho: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await inventoryApi.createWarehouse({
+      branch_id: branchId,
+      name: name.trim(),
+      storage_type: storageType.trim() || "Kho lạnh",
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: `Đã tạo kho ${res.data.name}.`,
+      data: convertApiWarehouse(res.data),
+    };
   }
 
-  /** Registers a new signed supplier. */
+  /** Registers a new signed food & beverage supplier (UC-043). */
   public async addSupplier(
-    _payload: AddSupplierPayload,
+    payload: AddSupplierPayload,
   ): Promise<OperationResult<Supplier>> {
-    return unsupported("thêm nhà cung cấp");
+    const res = await inventoryOpsApi.createSupplier({
+      name: payload.name.trim(),
+      phone: payload.phone.trim(),
+      category: payload.category.trim(),
+      contract_code: payload.contractCode.trim(),
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã thêm nhà cung cấp ${res.data.name}.`,
+      data: convertApiSupplier(res.data),
+    };
   }
 
-  /** Creates a new supplier purchase order. */
+  /** Creates a supplier purchase order (UC-043). */
   public async createPurchaseOrder(
-    _payload: CreatePurchaseOrderPayload,
+    payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
-    return unsupported("tạo đơn đặt hàng nhà cung cấp");
+    const res = await inventoryOpsApi.createPurchaseOrder({
+      branch_id: payload.branchId,
+      supplier_id: payload.supplierId,
+      expected_date: payload.expectedDate,
+      note: payload.note,
+      items: payload.lines.map((line) => ({
+        ingredient_id: line.ingredientId,
+        ordered_quantity: line.orderedQty,
+        unit_cost: line.unitCost,
+      })),
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã tạo đơn đặt hàng nhà cung cấp (PO).",
+      data: convertApiPurchaseOrder(res.data),
+    };
   }
 
-  /**
-   * Records actual hand-counted delivery quantities on a PENDING purchase
-   * order.
-   */
+  /** Posts hand-counted purchase order goods into warehouse stock (UC-043). */
   public async receivePurchaseOrder(
-    _poId: string,
-    _receivedMap: ReadonlyMap<string, number>,
-    _expiryDatesMap?: ReadonlyMap<string, string>,
+    poId: string,
+    receivedMap: ReadonlyMap<string, number>,
+    expiryDatesMap?: ReadonlyMap<string, string>,
   ): Promise<OperationResult<PurchaseOrder>> {
-    return unsupported("nhập hàng đơn đặt hàng");
+    const items = Array.from(receivedMap.entries()).map(([id, qty]) => ({
+      ingredient_id: id,
+      received_quantity: qty,
+      expiry_date: expiryDatesMap?.get(id),
+    }));
+    const res = await inventoryOpsApi.receivePurchaseOrder(poId, items);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã xác nhận kiểm đếm và nhập kho đơn PO.",
+      data: convertApiPurchaseOrder(res.data),
+    };
   }
 
-  /** Cancels an active PENDING supplier purchase order. */
+  /** Cancels a pending purchase order (UC-043). */
   public async cancelPurchaseOrder(
-    _poId: string,
+    poId: string,
   ): Promise<OperationResult<null>> {
-    return unsupported("hủy đơn đặt hàng nhà cung cấp");
+    const res = await inventoryOpsApi.cancelPurchaseOrder(poId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "Đã hủy đơn đặt hàng (PO).", data: null };
   }
 
-  /** Finalizes end-of-day stocktake. */
+  /** Creates and finalizes an end-of-day stocktake session (UC-025). */
   public async finalizeEndOfDayStocktake(
-    _countedMap: Map<string, number>,
+    countedMap: Map<string, number>,
     branchId?: string,
     closedBy?: string,
   ): Promise<OperationResult<StocktakeRecord | null>> {
-    try {
-      const activeBranchId =
-        branchId || localStorage.getItem("activeBranchId") || "";
-      const result = await inventoryApi.createStocktake({
-        warehouse_id: activeBranchId, // API expects warehouse_id
-        stocktake_date: new Date().toISOString().slice(0, 10),
-        notes: closedBy?.trim() || "Quản lý chi nhánh",
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to finalize stocktake",
-        };
-      }
-      const frontendStocktake = convertApiStocktakeToFrontend(result.data);
-      return {
-        ok: true,
-        message: `Đã chốt & lưu báo cáo kiểm kê ${result.data.id}!`,
-        data: frontendStocktake,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi chốt kiểm kê: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const whRes = await inventoryApi.listWarehouses(
+      branchId ? { branch_id: branchId } : undefined,
+    );
+    const warehouse = whRes.ok ? whRes.data[0] : undefined;
+    if (!warehouse) {
+      return { ok: false, message: "Không tìm thấy kho để chốt kiểm kê." };
     }
+    const items = Array.from(countedMap.entries()).map(([id, qty]) => ({
+      ingredient_id: id,
+      actual_quantity: qty,
+    }));
+    const createRes = await inventoryApi.createStocktake({
+      warehouse_id: warehouse.id,
+      notes: closedBy ? `Kiểm kê chốt ca bởi ${closedBy}` : "Kiểm kê cuối ngày",
+      items,
+    });
+    if (!createRes.ok) {
+      return { ok: false, message: createRes.error.message };
+    }
+    const finalRes = await inventoryApi.finalizeStocktake(createRes.data.id);
+    if (!finalRes.ok) {
+      return { ok: false, message: finalRes.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã chốt kiểm kê cuối ngày (${items.length} nguyên liệu).`,
+      data: {
+        ...convertApiStocktake(finalRes.data, branchId ?? warehouse.branch_id),
+        closedBy: closedBy ?? "Quản lý chi nhánh",
+        totalItems: items.length,
+      },
+    };
   }
 }

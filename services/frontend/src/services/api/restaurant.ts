@@ -1,433 +1,355 @@
 /**
- * Restaurant API module. Provides typed methods for restaurant, branch, table,
- * and session operations.
+ * Restaurant Service API module aligned with Phase 2 endpoints: branches,
+ * categories, menu items, modifiers, tables, table sessions, service calls,
+ * customer reviews, and tax configs.
  */
 
 import { apiClient, type ApiResult } from "./client";
 
-/** Restaurant types */
-export interface Restaurant {
+/** Restaurant branch returned by GET /api/v1/branches. */
+export interface ApiBranch {
+  /** Branch UUID. */
   readonly id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly address: string;
-  readonly phone: string;
-  readonly email: string;
-  readonly is_active: boolean;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-export interface CreateRestaurantRequest {
-  readonly name: string;
-  readonly description: string;
-  readonly address: string;
-  readonly phone: string;
-  readonly email: string;
-}
-
-export interface UpdateRestaurantRequest {
-  readonly name?: string;
-  readonly description?: string;
-  readonly address?: string;
-  readonly phone?: string;
-  readonly email?: string;
-  readonly is_active?: boolean;
-}
-
-/** Branch types */
-export interface Branch {
-  readonly id: string;
+  /** Parent restaurant UUID. */
   readonly restaurant_id: string;
+  /** Branch display name. */
   readonly name: string;
+  /** Street address. */
   readonly address: string;
-  readonly phone: string;
-  readonly is_active: boolean;
-  readonly created_at: string;
-  readonly updated_at: string;
-}
-
-export interface CreateBranchRequest {
-  readonly restaurant_id: string;
-  readonly name: string;
-  readonly address: string;
-  readonly phone: string;
-}
-
-export interface UpdateBranchRequest {
-  readonly name?: string;
-  readonly address?: string;
-  readonly phone?: string;
-  readonly is_active?: boolean;
-}
-
-/** Category types */
-export interface Category {
-  readonly id: string;
-  readonly restaurant_id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly display_order: number;
+  /** Contact phone number. */
+  readonly phone?: string | null;
+  /** Active operational status. */
   readonly is_active: boolean;
 }
 
-export interface CreateCategoryRequest {
-  readonly restaurant_id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly display_order: number;
-}
-
-export interface UpdateCategoryRequest {
-  readonly name?: string;
-  readonly description?: string;
-  readonly display_order?: number;
-  readonly is_active?: boolean;
-}
-
-/** Menu Item types */
-export interface MenuItem {
+/** Dish modifier option returned with menu items. */
+export interface ApiMenuItemModifier {
+  /** Modifier UUID. */
   readonly id: string;
-  readonly category_id: string;
+  /** Display name e.g. Large Pot. */
   readonly name: string;
-  readonly description: string;
-  readonly price: number;
-  readonly image_url: string;
+  /** BOM multiplier. */
+  readonly quantity_factor: number | string;
+  /** Extra VND price delta. */
+  readonly price_delta: number | string;
+  /** Active status. */
+  readonly is_active: boolean;
+}
+
+/** Menu item returned by GET /api/v1/menu-items. */
+export interface ApiMenuItem {
+  /** Menu item UUID. */
+  readonly id: string;
+  /** Category UUID. */
+  readonly category_id?: string | null;
+  /** Category display name. */
+  readonly category_name?: string | null;
+  /** Kitchen station e.g. HOT_POT, COLD_PREP, BAR. */
+  readonly station: string;
+  /** Dish display name. */
+  readonly name: string;
+  /** Description. */
+  readonly description?: string | null;
+  /** Base price in VND. */
+  readonly price: number | string;
+  /** Image URL. */
+  readonly image_url?: string | null;
+  /** Availability boolean. */
   readonly is_available: boolean;
-  readonly preparation_time: number;
-  readonly created_at: string;
-  readonly updated_at: string;
+  /** State string e.g. AVAILABLE / UNAVAILABLE. */
+  readonly state?: string;
+  /** Dish modifiers. */
+  readonly modifiers?: readonly ApiMenuItemModifier[];
 }
 
-export interface CreateMenuItemRequest {
-  readonly category_id: string;
-  readonly name: string;
-  readonly description: string;
-  readonly price: number;
-  readonly image_url: string;
-  readonly preparation_time: number;
-}
-
-export interface UpdateMenuItemRequest {
-  readonly category_id?: string;
-  readonly name?: string;
-  readonly description?: string;
-  readonly price?: number;
-  readonly image_url?: string;
-  readonly is_available?: boolean;
-  readonly preparation_time?: number;
-}
-
-/** Table types */
-export interface Table {
+/** Dining table returned by GET /api/v1/tables. */
+export interface ApiTable {
+  /** Table UUID. */
   readonly id: string;
+  /** Branch UUID. */
   readonly branch_id: string;
+  /** Table display number e.g. B01. */
   readonly table_number: string;
+  /** Seating zone e.g. Tầng 1. */
+  readonly area_name?: string | null;
+  /** Seating capacity. */
   readonly capacity: number;
-  readonly status: "available" | "occupied" | "reserved" | "maintenance";
-  readonly position_x: number;
-  readonly position_y: number;
-  readonly created_at: string;
-  readonly updated_at: string;
+  /** Status string e.g. AVAILABLE, OCCUPIED. */
+  readonly status: string;
 }
 
-export interface CreateTableRequest {
-  readonly branch_id: string;
-  readonly table_number: string;
-  readonly capacity: number;
-  readonly position_x: number;
-  readonly position_y: number;
-}
-
-export interface UpdateTableRequest {
-  readonly table_number?: string;
-  readonly capacity?: number;
-  readonly status?: "available" | "occupied" | "reserved" | "maintenance";
-  readonly position_x?: number;
-  readonly position_y?: number;
-}
-
-/** Table Session types */
-export interface TableSession {
+/** Active or closed table session returned by /api/v1/table-sessions. */
+export interface ApiTableSession {
+  /** Session UUID. */
   readonly id: string;
+  /** Branch UUID. */
+  readonly branch_id: string;
+  /** Table UUID. */
   readonly table_id: string;
-  readonly branch_id: string;
-  readonly session_code: string;
-  readonly status: "active" | "closed" | "expired";
+  /** Anti-IDOR opaque QR token. */
+  readonly qr_token: string;
+  /** Session status OPEN / CLOSED. */
+  readonly status: string;
+  /** Opening timestamp. */
   readonly opened_at: string;
-  readonly closed_at: string | null;
-  readonly customer_count: number;
+  /** Closing timestamp or null. */
+  readonly closed_at?: string | null;
 }
 
-export interface CreateTableSessionRequest {
-  readonly table_id: string;
-  readonly customer_count: number;
+/** Customer service call returned by /api/v1/service-calls. */
+export interface ApiServiceCall {
+  /** Service call UUID. */
+  readonly id: string;
+  /** Branch UUID. */
+  readonly branch_id: string;
+  /** Table UUID. */
+  readonly table_id?: string | null;
+  /** Table display number. */
+  readonly table_number?: string | null;
+  /** Request description. */
+  readonly request_type: string;
+  /** Status OPEN / RESOLVED. */
+  readonly status: string;
+  /** Creation timestamp. */
+  readonly created_at: string;
 }
 
-export interface UpdateTableSessionRequest {
-  readonly status?: "active" | "closed" | "expired";
-  readonly customer_count?: number;
+/** Customer review returned by /api/v1/reviews. */
+export interface ApiCustomerReview {
+  /** Review UUID. */
+  readonly id: string;
+  /** Branch UUID. */
+  readonly branch_id: string;
+  /** Table number. */
+  readonly table_number?: string | null;
+  /** Star rating 1..5. */
+  readonly rating: number;
+  /** Topic tag. */
+  readonly topic?: string | null;
+  /** Comment text. */
+  readonly comment?: string | null;
+  /** Creation timestamp. */
+  readonly created_at: string;
 }
 
-/** Restaurant API */
+/** Restaurant Service HTTP API adapter. */
 export const restaurantApi = {
-  // Restaurants
-  async listRestaurants(params?: {
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Restaurant[]; total: number }>> {
-    return apiClient.get<{ items: Restaurant[]; total: number }>(
-      "/api/v1/restaurants",
-      {
-        params,
-        errorPrefix: "Failed to list restaurants",
-      },
-    );
-  },
-
-  async getRestaurant(id: string): Promise<ApiResult<Restaurant>> {
-    return apiClient.get<Restaurant>(`/api/v1/restaurants/${id}`, {
-      errorPrefix: "Failed to get restaurant",
+  /** Lists active and managed branches. */
+  async listBranches(): Promise<ApiResult<readonly ApiBranch[]>> {
+    return apiClient.get<readonly ApiBranch[]>("/api/v1/branches", {
+      errorPrefix: "Failed to list branches",
     });
   },
 
-  async createRestaurant(
-    data: CreateRestaurantRequest,
-  ): Promise<ApiResult<Restaurant>> {
-    return apiClient.post<Restaurant>("/api/v1/restaurants", data, {
-      errorPrefix: "Failed to create restaurant",
-    });
-  },
-
-  async updateRestaurant(
-    id: string,
-    data: UpdateRestaurantRequest,
-  ): Promise<ApiResult<Restaurant>> {
-    return apiClient.put<Restaurant>(`/api/v1/restaurants/${id}`, data, {
-      errorPrefix: "Failed to update restaurant",
-    });
-  },
-
-  async deleteRestaurant(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/restaurants/${id}`, {
-      errorPrefix: "Failed to delete restaurant",
-    });
-  },
-
-  // Branches
-  async listBranches(params?: {
-    restaurant_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Branch[]; total: number }>> {
-    return apiClient.get<{ items: Branch[]; total: number }>(
-      "/api/v1/branches",
-      {
-        params,
-        errorPrefix: "Failed to list branches",
-      },
-    );
-  },
-
-  async getBranch(id: string): Promise<ApiResult<Branch>> {
-    return apiClient.get<Branch>(`/api/v1/branches/${id}`, {
-      errorPrefix: "Failed to get branch",
-    });
-  },
-
-  async createBranch(data: CreateBranchRequest): Promise<ApiResult<Branch>> {
-    return apiClient.post<Branch>("/api/v1/branches", data, {
+  /** Creates a new branch. */
+  async createBranch(data: {
+    readonly name: string;
+    readonly address: string;
+    readonly phone?: string;
+  }): Promise<ApiResult<ApiBranch>> {
+    return apiClient.post<ApiBranch>("/api/v1/branches", data, {
       errorPrefix: "Failed to create branch",
     });
   },
 
+  /** Updates branch fields or active flag. */
   async updateBranch(
     id: string,
-    data: UpdateBranchRequest,
-  ): Promise<ApiResult<Branch>> {
-    return apiClient.put<Branch>(`/api/v1/branches/${id}`, data, {
+    data: { readonly is_active?: boolean; readonly name?: string },
+  ): Promise<ApiResult<ApiBranch>> {
+    return apiClient.patch<ApiBranch>(`/api/v1/branches/${id}`, data, {
       errorPrefix: "Failed to update branch",
     });
   },
 
+  /** Soft-deletes a branch. */
   async deleteBranch(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/branches/${id}`, {
+    return apiClient.delete(`/api/v1/branches/${id}`, {
       errorPrefix: "Failed to delete branch",
     });
   },
 
-  // Categories
-  async listCategories(params?: {
-    restaurant_id?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Category[]; total: number }>> {
-    return apiClient.get<{ items: Category[]; total: number }>(
-      "/api/v1/categories",
-      {
-        params,
-        errorPrefix: "Failed to list categories",
-      },
-    );
-  },
-
-  async getCategory(id: string): Promise<ApiResult<Category>> {
-    return apiClient.get<Category>(`/api/v1/categories/${id}`, {
-      errorPrefix: "Failed to get category",
-    });
-  },
-
-  async createCategory(
-    data: CreateCategoryRequest,
-  ): Promise<ApiResult<Category>> {
-    return apiClient.post<Category>("/api/v1/categories", data, {
-      errorPrefix: "Failed to create category",
-    });
-  },
-
-  async updateCategory(
-    id: string,
-    data: UpdateCategoryRequest,
-  ): Promise<ApiResult<Category>> {
-    return apiClient.put<Category>(`/api/v1/categories/${id}`, data, {
-      errorPrefix: "Failed to update category",
-    });
-  },
-
-  async deleteCategory(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/categories/${id}`, {
-      errorPrefix: "Failed to delete category",
-    });
-  },
-
-  // Menu Items
+  /** Lists menu items for a branch or chain-wide. */
   async listMenuItems(params?: {
-    category_id?: string;
-    is_available?: boolean;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: MenuItem[]; total: number }>> {
-    return apiClient.get<{ items: MenuItem[]; total: number }>(
-      "/api/v1/menu-items",
-      {
-        params,
-        errorPrefix: "Failed to list menu items",
-      },
-    );
+    readonly branch_id?: string;
+    readonly q?: string;
+  }): Promise<ApiResult<readonly ApiMenuItem[]>> {
+    return apiClient.get<readonly ApiMenuItem[]>("/api/v1/menu-items", {
+      params,
+      errorPrefix: "Failed to list menu items",
+    });
   },
 
-  async getMenuItem(id: string): Promise<ApiResult<MenuItem>> {
-    return apiClient.get<MenuItem>(`/api/v1/menu-items/${id}`, {
+  /** Fetches a single menu item with modifiers. */
+  async getMenuItem(id: string): Promise<ApiResult<ApiMenuItem>> {
+    return apiClient.get<ApiMenuItem>(`/api/v1/menu-items/${id}`, {
       errorPrefix: "Failed to get menu item",
     });
   },
 
-  async createMenuItem(
-    data: CreateMenuItemRequest,
-  ): Promise<ApiResult<MenuItem>> {
-    return apiClient.post<MenuItem>("/api/v1/menu-items", data, {
+  /** Creates a menu item. */
+  async createMenuItem(data: {
+    readonly name: string;
+    readonly description?: string;
+    readonly price: number;
+    readonly station: string;
+    readonly image_url?: string;
+  }): Promise<ApiResult<ApiMenuItem>> {
+    return apiClient.post<ApiMenuItem>("/api/v1/menu-items", data, {
       errorPrefix: "Failed to create menu item",
     });
   },
 
+  /** Updates a menu item or toggles availability. */
   async updateMenuItem(
     id: string,
-    data: UpdateMenuItemRequest,
-  ): Promise<ApiResult<MenuItem>> {
-    return apiClient.put<MenuItem>(`/api/v1/menu-items/${id}`, data, {
+    data: {
+      readonly name?: string;
+      readonly description?: string;
+      readonly price?: number;
+      readonly station?: string;
+      readonly image_url?: string;
+      readonly is_available?: boolean;
+    },
+  ): Promise<ApiResult<ApiMenuItem>> {
+    return apiClient.patch<ApiMenuItem>(`/api/v1/menu-items/${id}`, data, {
       errorPrefix: "Failed to update menu item",
     });
   },
 
-  async deleteMenuItem(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/menu-items/${id}`, {
-      errorPrefix: "Failed to delete menu item",
-    });
-  },
-
-  // Tables
+  /** Lists tables filtered by branch. */
   async listTables(params?: {
-    branch_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Table[]; total: number }>> {
-    return apiClient.get<{ items: Table[]; total: number }>("/api/v1/tables", {
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiTable[]>> {
+    return apiClient.get<readonly ApiTable[]>("/api/v1/tables", {
       params,
       errorPrefix: "Failed to list tables",
     });
   },
 
-  async getTable(id: string): Promise<ApiResult<Table>> {
-    return apiClient.get<Table>(`/api/v1/tables/${id}`, {
+  /** Fetches a single table by UUID. */
+  async getTable(id: string): Promise<ApiResult<ApiTable>> {
+    return apiClient.get<ApiTable>(`/api/v1/tables/${id}`, {
       errorPrefix: "Failed to get table",
     });
   },
 
-  async createTable(data: CreateTableRequest): Promise<ApiResult<Table>> {
-    return apiClient.post<Table>("/api/v1/tables", data, {
+  /** Creates a dining table. */
+  async createTable(data: {
+    readonly branch_id: string;
+    readonly table_number: string;
+    readonly area_name?: string;
+    readonly capacity: number;
+  }): Promise<ApiResult<ApiTable>> {
+    return apiClient.post<ApiTable>("/api/v1/tables", data, {
       errorPrefix: "Failed to create table",
     });
   },
 
+  /** Updates table metadata or status. */
   async updateTable(
     id: string,
-    data: UpdateTableRequest,
-  ): Promise<ApiResult<Table>> {
-    return apiClient.put<Table>(`/api/v1/tables/${id}`, data, {
+    data: {
+      readonly table_number?: string;
+      readonly area_name?: string;
+      readonly capacity?: number;
+      readonly status?: string;
+    },
+  ): Promise<ApiResult<ApiTable>> {
+    return apiClient.patch<ApiTable>(`/api/v1/tables/${id}`, data, {
       errorPrefix: "Failed to update table",
     });
   },
 
+  /** Soft-deletes a dining table. */
   async deleteTable(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/tables/${id}`, {
+    return apiClient.delete(`/api/v1/tables/${id}`, {
       errorPrefix: "Failed to delete table",
     });
   },
 
-  // Table Sessions
+  /** Lists table sessions or resolves a public QR token. */
   async listTableSessions(params?: {
-    branch_id?: string;
-    table_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: TableSession[]; total: number }>> {
-    return apiClient.get<{ items: TableSession[]; total: number }>(
-      "/api/v1/table-sessions",
-      {
-        params,
-        errorPrefix: "Failed to list table sessions",
-      },
+    readonly branch_id?: string;
+    readonly table_id?: string;
+    readonly status?: string;
+    readonly qr_token?: string;
+  }): Promise<ApiResult<readonly ApiTableSession[]>> {
+    return apiClient.get<readonly ApiTableSession[]>("/api/v1/table-sessions", {
+      params,
+      errorPrefix: "Failed to list table sessions",
+    });
+  },
+
+  /** Opens a table session and returns its anti-IDOR QR token (UC-011). */
+  async openTableSession(data: {
+    readonly table_id: string;
+    readonly branch_id: string;
+  }): Promise<ApiResult<ApiTableSession>> {
+    return apiClient.post<ApiTableSession>("/api/v1/table-sessions/open", data, {
+      errorPrefix: "Failed to open table session",
+    });
+  },
+
+  /** Closes a settled table session (UC-012). */
+  async closeTableSession(sessionId: string): Promise<ApiResult<ApiTableSession>> {
+    return apiClient.post<ApiTableSession>(
+      "/api/v1/table-sessions/close",
+      { session_id: sessionId },
+      { errorPrefix: "Failed to close table session" },
     );
   },
 
-  async getTableSession(id: string): Promise<ApiResult<TableSession>> {
-    return apiClient.get<TableSession>(`/api/v1/table-sessions/${id}`, {
-      errorPrefix: "Failed to get table session",
+  /** Lists table service calls for a branch (UC-044). */
+  async listServiceCalls(params?: {
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiServiceCall[]>> {
+    return apiClient.get<readonly ApiServiceCall[]>("/api/v1/service-calls", {
+      params,
+      errorPrefix: "Failed to list service calls",
     });
   },
 
-  async createTableSession(
-    data: CreateTableSessionRequest,
-  ): Promise<ApiResult<TableSession>> {
-    return apiClient.post<TableSession>("/api/v1/table-sessions", data, {
-      errorPrefix: "Failed to create table session",
+  /** Creates a customer table service call (UC-044). */
+  async createServiceCall(data: {
+    readonly branch_id: string;
+    readonly table_number: string;
+    readonly request_type: string;
+  }): Promise<ApiResult<ApiServiceCall>> {
+    return apiClient.post<ApiServiceCall>("/api/v1/service-calls", data, {
+      errorPrefix: "Failed to create service call",
     });
   },
 
-  async updateTableSession(
-    id: string,
-    data: UpdateTableSessionRequest,
-  ): Promise<ApiResult<TableSession>> {
-    return apiClient.put<TableSession>(`/api/v1/table-sessions/${id}`, data, {
-      errorPrefix: "Failed to update table session",
+  /** Marks a service call resolved (UC-044). */
+  async resolveServiceCall(callId: string): Promise<ApiResult<ApiServiceCall>> {
+    return apiClient.patch<ApiServiceCall>(
+      `/api/v1/service-calls/${callId}/resolve`,
+      {},
+      { errorPrefix: "Failed to resolve service call" },
+    );
+  },
+
+  /** Lists customer reviews for a branch (UC-042). */
+  async listReviews(params?: {
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiCustomerReview[]>> {
+    return apiClient.get<readonly ApiCustomerReview[]>("/api/v1/reviews", {
+      params,
+      errorPrefix: "Failed to list reviews",
     });
   },
 
-  async deleteTableSession(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/table-sessions/${id}`, {
-      errorPrefix: "Failed to delete table session",
+  /** Submits a customer dining review (UC-042). */
+  async createReview(data: {
+    readonly branch_id: string;
+    readonly table_number?: string;
+    readonly rating: number;
+    readonly topic?: string;
+    readonly comment?: string;
+  }): Promise<ApiResult<ApiCustomerReview>> {
+    return apiClient.post<ApiCustomerReview>("/api/v1/reviews", data, {
+      errorPrefix: "Failed to submit review",
     });
   },
 };

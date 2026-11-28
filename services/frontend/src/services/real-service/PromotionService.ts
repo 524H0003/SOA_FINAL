@@ -1,130 +1,169 @@
 /**
- * Real Restaurant Service - Promotion & Voucher Management. Methods for
- * managing promotional vouchers.
+ * Real Restaurant Service - Promotion, Voucher & Revenue-Cost Matrix Reporting
+ * Operations backed by Phase 5 `promotion-service` (`UC-034`..`UC-041`).
  */
 
-import { promotionApi } from "../api";
-import type { OperationResult, Voucher } from "@/src/types/restaurant";
-import type { CreateVoucherPayload } from "./types";
-import { convertApiVoucherToFrontend } from "./utils";
+import { paymentApi } from "../api/payment";
+import { promotionApi } from "../api/promotion";
+import type {
+  ApiRevenueCostMatrix,
+  ApiTipPool,
+  CreateVoucherPayload,
+  OperationResult,
+  Voucher,
+} from "./types";
+import { convertApiCampaignToVoucher } from "./utils";
 
+/** Converts a YYYY-MM-DD date string to an ISO UTC timestamp. */
+function toIsoDate(ymd: string | undefined, endOfDay: boolean): string {
+  const clean = ymd?.trim() || new Date().toISOString().slice(0, 10);
+  if (clean.includes("T")) {
+    return clean;
+  }
+  return endOfDay ? `${clean}T23:59:59Z` : `${clean}T00:00:00Z`;
+}
+
+/** Promotion campaign management and UC-041 Revenue/BOM Cost Matrix service. */
 export class PromotionService {
-  /** Creates a new promotional voucher campaign. */
+  /** Creates a new marketing campaign / voucher rule (UC-034). */
   public async createVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
-    return this.upsertVoucher(payload);
+    const res = await promotionApi.createCampaign({
+      code: payload.code.trim().toUpperCase(),
+      name: payload.campaignName.trim(),
+      branch_id: payload.branchId ?? null,
+      discount_type:
+        payload.discountType === "PERCENT" ? "PERCENT" : "FIXED_AMOUNT",
+      discount_value: payload.discountValue,
+      max_discount: payload.maxDiscountAmount ?? null,
+      min_order_amount: payload.minOrderAmount,
+      starts_at: toIsoDate(payload.validFrom, false),
+      ends_at: toIsoDate(payload.validUntil, true),
+      usage_limit: payload.usageLimit,
+      is_public: payload.isPublic ?? true,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã tạo mã khuyến mãi ${res.data.code}.`,
+      data: convertApiCampaignToVoucher(res.data),
+    };
   }
 
-  /** Creates or updates a promotional voucher campaign. */
+  /** Creates or updates a marketing voucher by originalCode or code (UC-034). */
   public async upsertVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
-    try {
-      const code = payload.code.trim().toUpperCase();
-      const cleanMaxCap =
-        payload.discountType === "PERCENT" &&
-        payload.maxDiscountAmount !== undefined &&
-        payload.maxDiscountAmount !== null &&
-        payload.maxDiscountAmount > 0
-          ? Math.round(payload.maxDiscountAmount)
-          : undefined;
-
-      let result: any;
-      if (payload.originalCode) {
-        const orig = payload.originalCode.trim().toUpperCase();
-        result = await promotionApi.updateVoucher(orig, {
-          code,
-          discount_type:
-            payload.discountType === "PERCENT" ? "percentage" : "fixed_amount",
-          discount_value: payload.discountValue,
-          max_discount_amount: cleanMaxCap,
-          min_order_amount: Math.max(0, payload.minOrderAmount),
-          usage_limit: Math.max(1, payload.usageLimit),
-          start_date:
-            payload.validFrom?.trim() || new Date().toISOString().slice(0, 10),
-          end_date: payload.validUntil.trim() || "2026-12-31",
-        });
-      } else {
-        result = await promotionApi.createVoucher({
-          code,
-          campaign_id: payload.campaignName.trim() || "Chiến dịch ưu đãi",
-          discount_type:
-            payload.discountType === "PERCENT" ? "percentage" : "fixed_amount",
-          discount_value: payload.discountValue,
-          max_discount_amount: cleanMaxCap,
-          min_order_amount: Math.max(0, payload.minOrderAmount),
-          usage_limit: Math.max(1, payload.usageLimit),
-          start_date:
-            payload.validFrom?.trim() || new Date().toISOString().slice(0, 10),
-          end_date: payload.validUntil.trim() || "2026-12-31",
-        });
-      }
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to save voucher",
-        };
-      }
-      const frontendVoucher = convertApiVoucherToFrontend(result.data);
-      return {
-        ok: true,
-        message: payload.originalCode
-          ? `Đã cập nhật chiến dịch ${code}.`
-          : `Đã phát hành mã ưu đãi ${code}.`,
-        data: frontendVoucher,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi lưu voucher: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    if (!payload.originalCode) {
+      return this.createVoucher(payload);
     }
+    const listRes = await promotionApi.listCampaigns();
+    const existing = listRes.ok
+      ? listRes.data.find(
+          (c) =>
+            c.code === payload.originalCode?.toUpperCase() ||
+            c.id === payload.originalCode,
+        )
+      : undefined;
+    if (!existing) {
+      return this.createVoucher(payload);
+    }
+    const res = await promotionApi.updateCampaign(existing.id, {
+      name: payload.campaignName.trim(),
+      discount_type:
+        payload.discountType === "PERCENT" ? "PERCENT" : "FIXED_AMOUNT",
+      discount_value: payload.discountValue,
+      max_discount: payload.maxDiscountAmount ?? null,
+      min_order_amount: payload.minOrderAmount,
+      starts_at: toIsoDate(payload.validFrom, false),
+      ends_at: toIsoDate(payload.validUntil, true),
+      usage_limit: payload.usageLimit,
+      is_public: payload.isPublic ?? true,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã cập nhật mã khuyến mãi ${res.data.code}.`,
+      data: convertApiCampaignToVoucher(res.data),
+    };
   }
 
-  /** Deletes an unused voucher. */
+  /** Soft-deletes a campaign / voucher by code or id (UC-034). */
   public async deleteVoucher(code: string): Promise<OperationResult<null>> {
-    try {
-      const result = await promotionApi.deleteVoucher(
-        code.trim().toUpperCase(),
-      );
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to delete voucher",
-        };
-      }
-      return { ok: true, message: `Đã xóa mã ưu đãi ${code}.` };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi xóa voucher: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const listRes = await promotionApi.listCampaigns();
+    const match = listRes.ok
+      ? listRes.data.find(
+          (c) => c.code === code.toUpperCase() || c.id === code,
+        )
+      : undefined;
+    if (!match) {
+      return { ok: false, message: `Không tìm thấy mã khuyến mãi ${code}.` };
+    }
+    const res = await promotionApi.deleteCampaign(match.id);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã xóa mã khuyến mãi ${match.code}.`,
+      data: null,
+    };
+  }
+
+  /** Toggles a campaign active state (ends immediately when active). */
+  public async toggleVoucher(code: string): Promise<void> {
+    const listRes = await promotionApi.listCampaigns();
+    const match = listRes.ok
+      ? listRes.data.find(
+          (c) => c.code === code.toUpperCase() || c.id === code,
+        )
+      : undefined;
+    if (!match) {
+      return;
+    }
+    if (match.is_active) {
+      await promotionApi.endCampaign(match.id);
+    } else {
+      await promotionApi.updateCampaign(match.id, { is_active: true });
     }
   }
 
-  /** Toggles voucher activation switch. */
-  public async toggleVoucher(code: string): Promise<void> {
-    try {
-      // First get the voucher to find its current state
-      const result = await promotionApi.getVoucher(code.trim().toUpperCase());
-      if (!result.ok) {
-        console.error("Failed to get voucher:", result.error?.message);
-        return;
-      }
-      const currentVoucher = result.data;
-      // Toggle the is_active status
-      const updateResult = await promotionApi.updateVoucher(
-        code.trim().toUpperCase(),
-        {
-          is_active: !currentVoucher.is_active,
-        },
-      );
-      if (!updateResult.ok) {
-        console.error("Failed to toggle voucher:", updateResult.error?.message);
-      }
-    } catch (error) {
-      console.error("Error toggling voucher:", error);
+  /** Fetches the live UC-041 Revenue, BOM Cost Matrix, and Tip Pool report. */
+  public async getRevenueCostMatrix(
+    branchId: string,
+    from: string,
+    to: string,
+  ): Promise<OperationResult<ApiRevenueCostMatrix>> {
+    const res = await promotionApi.getRevenueCostMatrix({
+      branch_id: branchId,
+      from,
+      to,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return { ok: true, message: "Đã tải báo cáo tài chính.", data: res.data };
+  }
+
+  /** Fetches the separated Tip Pool ledger from payment-service (BR-023). */
+  public async getTipPool(
+    branchId?: string,
+    from?: string,
+    to?: string,
+  ): Promise<OperationResult<ApiTipPool>> {
+    const res = await paymentApi.listTips({
+      branch_id: branchId,
+      from,
+      to,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "Đã tải sổ quỹ tiền Tip.", data: res.data };
   }
 }

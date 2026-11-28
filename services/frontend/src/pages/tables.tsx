@@ -1,54 +1,15 @@
-import {
-  Copy,
-  CreditCard,
-  DoorClosed,
-  DoorOpen,
-  ExternalLink,
-  Layers,
-  Pencil,
-  Plus,
-  QrCode,
-  Trash2,
-  UtensilsCrossed,
-  XCircle,
-} from "lucide-react";
+import { Layers, Plus, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
-  CenteredFormDialog,
-  FormFieldError,
-  FullWidthSelectBox,
   GridLayout,
   InlineRow,
-  MutedText,
   PageContainer,
-  QrDisplayModal,
   Stack,
-  SurfaceBox,
-  TableCardBox,
   TableFloorFilterBar,
-  TableSessionDetailBox,
-  TableStatusBadge,
 } from "@/components/layout/LayoutPrimitives";
 import {
   Empty,
@@ -58,18 +19,12 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { toast } from "@/components/layout/PillToaster";
+import { TableFloorCard } from "@/components/tables/TableFloorCard";
+import { TableManagementDialogs } from "@/components/tables/TableManagementDialogs";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
-import {
-  type DiningTable,
-  PERMISSIONS,
-  type TableStatus,
-} from "@/src/types/restaurant";
-import {
-  formatVnd,
-  getElapsedMinutes,
-  hasBitPermission,
-} from "@/src/utils/formatters";
+import { type DiningTable, PERMISSIONS } from "@/src/types/restaurant";
+import { getElapsedMinutes, hasBitPermission } from "@/src/utils/formatters";
 
 /** Formats elapsed table seating duration into natural Vietnamese text. */
 function formatElapsedDining(openedAt: string): string {
@@ -81,20 +36,6 @@ function formatElapsedDining(openedAt: string): string {
     return `Ngồi ${mins} phút`;
   }
   return `Ngồi ${Math.floor(mins / 60)}g ${mins % 60}p`;
-}
-
-/** Returns operational subtitle matching each floor table status. */
-function getFloorStatusHint(status: TableStatus): string {
-  switch (status) {
-    case "OCCUPIED":
-      return "Khách đang dùng bữa";
-    case "RESERVED":
-      return "Khách đã đặt bàn trước";
-    case "OUT_OF_SERVICE":
-      return "Đang tạm ngưng bảo trì";
-    case "AVAILABLE":
-      return "Sẵn sàng đón khách";
-  }
 }
 
 /**
@@ -448,174 +389,27 @@ function TablesPage(): React.JSX.Element {
                 const elapsedLabel = activeSess
                   ? formatElapsedDining(activeSess.openedAt)
                   : undefined;
-                const paymentLabel =
-                  sessOrders.length > 0 ? "Đang dùng bữa" : "Chưa gọi món";
 
                 return (
-                  <TableCardBox
+                  <TableFloorCard
                     key={tbl.id}
-                    isOccupied={!isAdmin && tbl.status === "OCCUPIED"}
-                  >
-                    <CardHeader>
-                      <InlineRow justify="between">
-                        <CardTitle>
-                          Bàn {tbl.tableNumber} · {tbl.areaName}
-                        </CardTitle>
-                        {isAdmin ? (
-                          <Badge variant="outline">{tbl.areaName}</Badge>
-                        ) : (
-                          <TableStatusBadge status={tbl.status} />
-                        )}
-                      </InlineRow>
-                      <CardDescription>
-                        {isAdmin
-                          ? `Sức chứa tiêu chuẩn: ${tbl.capacity} khách`
-                          : `Sức chứa: ${tbl.capacity} khách · ` +
-                            getFloorStatusHint(tbl.status)}
-                      </CardDescription>
-                    </CardHeader>
-
-                    <CardContent>
-                      {isAdmin ? (
-                        <SurfaceBox>
-                          <Stack gap="xs">
-                            <InlineRow justify="between">
-                              <MutedText>Mã định danh bàn</MutedText>
-                              <strong>{tbl.id}</strong>
-                            </InlineRow>
-                            <InlineRow justify="between">
-                              <MutedText>Khu vực bố trí</MutedText>
-                              <span>{tbl.areaName}</span>
-                            </InlineRow>
-                          </Stack>
-                        </SurfaceBox>
-                      ) : (
-                        <TableSessionDetailBox
-                          status={tbl.status}
-                          elapsedLabel={elapsedLabel}
-                          paymentLabel={paymentLabel}
-                          isPaidComplete={false}
-                          roundCount={sessOrders.length}
-                          subtotalVnd={formatVnd(sessTotal)}
-                        />
-                      )}
-                    </CardContent>
-
-                    <CardFooter>
-                      <InlineRow justify="between">
-                        {isAdmin ? (
-                          <>
-                            <InlineRow gap="xs">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openTableDialog(tbl)}
-                              >
-                                <Pencil />
-                                Sửa bàn
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setQrTable(tbl)}
-                              >
-                                <QrCode />
-                                QR bàn
-                              </Button>
-                            </InlineRow>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={tbl.status !== "AVAILABLE"}
-                              onClick={() => handleDeleteTable(tbl)}
-                            >
-                              <Trash2 />
-                              Xóa
-                            </Button>
-                          </>
-                        ) : tbl.status === "OCCUPIED" ? (
-                          unpaidCount > 0 ? (
-                            <>
-                              <Button
-                                size="sm"
-                                onClick={() => navigate(`/pos?table=${tbl.id}`)}
-                              >
-                                <CreditCard />
-                                Vào POS thu tiền
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setQrTable(tbl)}
-                              >
-                                <QrCode />
-                                QR bàn
-                              </Button>
-                            </>
-                          ) : (
-                            <>
-                              <Button
-                                size="sm"
-                                disabled={hasCooking}
-                                onClick={() => handleCloseSession(tbl.id)}
-                              >
-                                <DoorClosed />
-                                {hasCooking ? "Bếp đang làm" : "Trả bàn trống"}
-                              </Button>
-                              <InlineRow gap="xs">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    navigate(`/pos?table=${tbl.id}`)
-                                  }
-                                >
-                                  <CreditCard />
-                                  POS
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setQrTable(tbl)}
-                                >
-                                  <QrCode />
-                                  QR bàn
-                                </Button>
-                              </InlineRow>
-                            </>
-                          )
-                        ) : tbl.status === "RESERVED" ? (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => handleOpenSession(tbl.id)}
-                            >
-                              <DoorOpen />
-                              Khách đã đến
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleCancelReservation(tbl.id)}
-                            >
-                              <XCircle />
-                              Hủy giữ chỗ
-                            </Button>
-                          </>
-                        ) : tbl.status === "AVAILABLE" ? (
-                          <Button
-                            size="sm"
-                            onClick={() => handleOpenSession(tbl.id)}
-                          >
-                            <DoorOpen />
-                            Mở bàn đón khách
-                          </Button>
-                        ) : (
-                          <MutedText>Bàn đang tạm ngưng phục vụ</MutedText>
-                        )}
-                      </InlineRow>
-                    </CardFooter>
-                  </TableCardBox>
+                    table={tbl}
+                    isAdmin={isAdmin}
+                    elapsedLabel={elapsedLabel}
+                    roundCount={sessOrders.length}
+                    sessionTotal={sessTotal}
+                    unpaidCount={unpaidCount}
+                    hasCooking={hasCooking}
+                    onEditTable={openTableDialog}
+                    onOpenQr={setQrTable}
+                    onDeleteTable={(t) => void handleDeleteTable(t)}
+                    onGoToPos={(id) => navigate(`/pos?table=${id}`)}
+                    onOpenSession={(id) => void handleOpenSession(id)}
+                    onCloseSession={(id) => void handleCloseSession(id)}
+                    onCancelReservation={(id) =>
+                      void handleCancelReservation(id)
+                    }
+                  />
                 );
               })}
             </GridLayout>
@@ -623,228 +417,64 @@ function TablesPage(): React.JSX.Element {
         </Stack>
       </PageContainer>
 
-      <QrDisplayModal
-        open={qrTable !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setQrTable(null);
-          }
+      <TableManagementDialogs
+        branchName={branch?.name ?? ""}
+        qrTable={qrTable}
+        getQrUrlForTable={getQrUrlForTable}
+        onCloseQr={() => setQrTable(null)}
+        onPreviewCustomerQr={handlePreviewCustomerQr}
+        onCopyQrLink={handleCopyQrLink}
+        canManageTables={canManageTables}
+        addSheetOpen={addSheetOpen}
+        onAddSheetOpenChange={setAddSheetOpen}
+        editingTableId={editingTableId}
+        newCode={newCode}
+        newArea={newArea}
+        newCap={newCap}
+        areaSelectOptions={areaSelectOptions}
+        tableErrors={tableErrors}
+        onNewCodeChange={(val) => {
+          setNewCode(val);
+          setTableErrors((prev) => {
+            const next = new Map(prev);
+            next.delete("code");
+            return next;
+          });
         }}
-        branchName={branch?.name ?? qrTable?.branchId ?? ""}
-        tableNumber={qrTable?.tableNumber ?? ""}
-        qrValue={
-          qrTable && getQrUrlForTable(qrTable)
-            ? `${window.location.origin}${getQrUrlForTable(qrTable)}`
-            : ""
-        }
-        guideText="Quét mã để xem thực đơn & gọi món"
-        actions={
-          qrTable ? (
-            <>
-              <Button
-                variant="outline"
-                disabled={getQrUrlForTable(qrTable) === null}
-                onClick={() => handlePreviewCustomerQr(qrTable)}
-              >
-                <ExternalLink />
-                Xem thử
-              </Button>
-              <Button
-                disabled={getQrUrlForTable(qrTable) === null}
-                onClick={() => handleCopyQrLink(qrTable)}
-              >
-                <Copy />
-                Sao chép link
-              </Button>
-            </>
-          ) : null
-        }
+        onNewAreaChange={(val) => {
+          setNewArea(val);
+          setTableErrors((prev) => {
+            const next = new Map(prev);
+            next.delete("area");
+            return next;
+          });
+        }}
+        onNewCapChange={(val) => {
+          setNewCap(val);
+          setTableErrors((prev) => {
+            const next = new Map(prev);
+            next.delete("cap");
+            return next;
+          });
+        }}
+        onSaveTable={() => void handleSaveTable()}
+        areaModalOpen={areaModalOpen}
+        onAreaModalOpenChange={setAreaModalOpen}
+        areas={areas}
+        branchTables={branchTables}
+        newAreaInput={newAreaInput}
+        onNewAreaInputChange={setNewAreaInput}
+        onAddArea={handleAddArea}
+        editingAreaTarget={editingAreaTarget}
+        renameAreaInput={renameAreaInput}
+        onRenameAreaInputChange={setRenameAreaInput}
+        onStartRenameArea={(areaName) => {
+          setEditingAreaTarget(areaName);
+          setRenameAreaInput(areaName);
+        }}
+        onSaveRenameArea={(areaName) => void handleRenameAreaSave(areaName)}
+        onDeleteArea={handleDeleteArea}
       />
-
-      {canManageTables ? (
-        <>
-          <CenteredFormDialog
-            open={addSheetOpen}
-            onOpenChange={setAddSheetOpen}
-            title={
-              editingTableId ? "Chỉnh sửa thông tin bàn" : "Thêm bàn ăn mới"
-            }
-            description="Khai báo hoặc cập nhật sơ đồ bàn chi nhánh hiện tại."
-            footer={
-              <Button onClick={handleSaveTable}>
-                {editingTableId ? "Lưu thay đổi" : "Lưu bàn mới"}
-              </Button>
-            }
-          >
-            <Stack gap="md">
-              <Stack gap="xs">
-                <Label htmlFor="tbl-code">Mã bàn</Label>
-                <Input
-                  id="tbl-code"
-                  aria-invalid={Boolean(tableErrors.get("code"))}
-                  placeholder="Nhập mã bàn..."
-                  value={newCode}
-                  onChange={(e) => {
-                    setNewCode(e.target.value);
-                    setTableErrors((prev) => {
-                      const next = new Map(prev);
-                      next.delete("code");
-                      return next;
-                    });
-                  }}
-                />
-                <FormFieldError message={tableErrors.get("code")} />
-              </Stack>
-
-              <Stack gap="xs">
-                <Label htmlFor="tbl-area">Khu vực</Label>
-                <FullWidthSelectBox>
-                  <Select
-                    value={newArea}
-                    onValueChange={(v) => {
-                      if (v) {
-                        setNewArea(v);
-                        setTableErrors((prev) => {
-                          const next = new Map(prev);
-                          next.delete("area");
-                          return next;
-                        });
-                      }
-                    }}
-                  >
-                    <SelectTrigger
-                      id="tbl-area"
-                      aria-invalid={Boolean(tableErrors.get("area"))}
-                    >
-                      <SelectValue>
-                        {newArea || "Chọn khu vực bố trí bàn..."}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {areaSelectOptions.map((area) => (
-                        <SelectItem key={area} value={area}>
-                          {area}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FullWidthSelectBox>
-                <FormFieldError message={tableErrors.get("area")} />
-              </Stack>
-
-              <Stack gap="xs">
-                <Label htmlFor="tbl-cap">Sức chứa (số khách)</Label>
-                <Input
-                  id="tbl-cap"
-                  type="number"
-                  min="1"
-                  aria-invalid={Boolean(tableErrors.get("cap"))}
-                  placeholder="Nhập số khách..."
-                  value={newCap}
-                  onChange={(e) => {
-                    setNewCap(e.target.value);
-                    setTableErrors((prev) => {
-                      const next = new Map(prev);
-                      next.delete("cap");
-                      return next;
-                    });
-                  }}
-                />
-                <FormFieldError message={tableErrors.get("cap")} />
-              </Stack>
-            </Stack>
-          </CenteredFormDialog>
-
-          <CenteredFormDialog
-            open={areaModalOpen}
-            onOpenChange={setAreaModalOpen}
-            size="lg"
-            title="Quản lý khu vực bàn"
-            description="Thiết lập danh sách tầng / phòng VIP theo mặt bằng nhà hàng."
-            footer={
-              <Button onClick={() => setAreaModalOpen(false)}>Xong</Button>
-            }
-          >
-            <Stack gap="md">
-              <div className="flex items-center gap-2">
-                <Input
-                  value={newAreaInput}
-                  onChange={(e) => setNewAreaInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddArea();
-                    }
-                  }}
-                  placeholder="Nhập tên khu vực mới (VD: Sân thượng)..."
-                  className="min-w-0 flex-1"
-                />
-                <Button className="shrink-0" onClick={handleAddArea}>
-                  <Plus />
-                  Thêm
-                </Button>
-              </div>
-
-              <Stack gap="xs">
-                {areas.map((areaName) => {
-                  const tableCount = branchTables.filter(
-                    (t) => t.areaName === areaName,
-                  ).length;
-                  const isEditingThis = editingAreaTarget === areaName;
-                  return (
-                    <SurfaceBox key={areaName}>
-                      {isEditingThis ? (
-                        <div className="flex items-center gap-2">
-                          <Input
-                            value={renameAreaInput}
-                            onChange={(e) => setRenameAreaInput(e.target.value)}
-                            className="min-w-0 flex-1"
-                          />
-                          <Button
-                            size="sm"
-                            className="shrink-0"
-                            onClick={() => handleRenameAreaSave(areaName)}
-                          >
-                            Lưu
-                          </Button>
-                        </div>
-                      ) : (
-                        <InlineRow justify="between">
-                          <InlineRow gap="xs">
-                            <strong>{areaName}</strong>
-                            <Badge variant="outline">{tableCount} bàn</Badge>
-                          </InlineRow>
-                          <InlineRow gap="xs">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setEditingAreaTarget(areaName);
-                                setRenameAreaInput(areaName);
-                              }}
-                            >
-                              <Pencil />
-                              Đổi tên
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={tableCount > 0}
-                              onClick={() => handleDeleteArea(areaName)}
-                            >
-                              <Trash2 />
-                            </Button>
-                          </InlineRow>
-                        </InlineRow>
-                      )}
-                    </SurfaceBox>
-                  );
-                })}
-              </Stack>
-            </Stack>
-          </CenteredFormDialog>
-        </>
-      ) : null}
     </BackofficeLayout>
   );
 }

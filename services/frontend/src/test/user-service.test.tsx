@@ -1,23 +1,77 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adminApi } from "@/src/services/api";
 import { UserService } from "@/src/services/real-service/UserService";
+import { ROLE_DEFAULT_BITMASKS } from "@/src/types/restaurant";
 
-describe("UserService", () => {
+describe("UserService (16-bit RBAC)", () => {
   let userService: UserService;
 
   beforeEach(() => {
     userService = new UserService();
   });
 
-  it("returns failure for user creation (not implemented)", async () => {
-    const result = await userService.createUserAccount({
-      fullName: "New User",
-      email: "new@example.com",
-      phone: "0123456789",
-      role: "CASHIER",
-      bitmask: 1,
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("maps CASHIER to canonical backend WAITER_CASHIER with 16-bit bitmask", async () => {
+    const spy = vi.spyOn(adminApi, "createUser").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "usr-1",
+        email: "new@hotpot.vn",
+        full_name: "New Cashier",
+        phone: "0901234567",
+        role_name: "WAITER_CASHIER",
+        permissions_bitmask: ROLE_DEFAULT_BITMASKS.CASHIER,
+        is_active: true,
+      },
     });
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+    const result = await userService.createUserAccount({
+      fullName: "New Cashier",
+      email: "new@hotpot.vn",
+      phone: "0901234567",
+      role: "CASHIER",
+      bitmask: ROLE_DEFAULT_BITMASKS.CASHIER,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.data?.role).toBe("CASHIER");
+    expect(result.data?.bitmask).toBe(73);
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        role_name: "WAITER_CASHIER",
+        permissions_bitmask: 73,
+      }),
+    );
+  });
+
+  it("updates staff 16-bit bitmask and lock status via adminApi", async () => {
+    const spy = vi.spyOn(adminApi, "updateUser").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "usr-2",
+        email: "admin@hotpot.vn",
+        full_name: "IT Admin",
+        role_name: "IT_ADMIN",
+        permissions_bitmask: ROLE_DEFAULT_BITMASKS.ADMIN,
+        is_active: false,
+      },
+    });
+
+    const result = await userService.updateUserRbac(
+      "usr-2",
+      "ADMIN",
+      ROLE_DEFAULT_BITMASKS.ADMIN,
+      "LOCKED",
+    );
+
+    expect(result.ok).toBe(true);
+    expect(spy).toHaveBeenCalledWith("usr-2", {
+      role_name: "IT_ADMIN",
+      permissions_bitmask: 4007,
+      is_active: false,
+    });
   });
 });

@@ -36,14 +36,20 @@ function ReportsPage(): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Báo cáo"
-      anyOfMask={PERMISSIONS.INVENTORY_MAN | PERMISSIONS.USER_WRITE}
+      anyOfMask={
+        PERMISSIONS.REPORT_VIEW |
+        PERMISSIONS.INVENTORY_MAN |
+        PERMISSIONS.USER_WRITE
+      }
     >
       <PageContainer>
         <LargeTabsBox>
           <Tabs defaultValue="revenue">
             <ScrollRow>
               <TabsList>
-                <TabsTrigger value="revenue">Báo cáo Doanh thu</TabsTrigger>
+                <TabsTrigger value="revenue">
+                  Ma trận Doanh thu & BOM
+                </TabsTrigger>
                 <TabsTrigger value="feedback">
                   Phản hồi khách hàng
                   {branchReviews.length > 0 ? ` (${branchReviews.length})` : ""}
@@ -52,6 +58,7 @@ function ReportsPage(): React.JSX.Element {
             </ScrollRow>
 
             <ReportsRevenueTab
+              branchId={state.activeBranchId}
               shiftRevenue={shiftRevenue}
               paidOrdersCount={branchPaidOrders.length}
             />

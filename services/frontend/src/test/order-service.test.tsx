@@ -1,5 +1,38 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { orderApi, paymentApi, restaurantApi } from "@/src/services/api";
 import { OrderService } from "@/src/services/real-service/OrderService";
+
+const SAMPLE_API_ORDER = {
+  id: "ord-1",
+  branch_id: "br-1",
+  table_id: "tbl-1",
+  session_id: "sess-1",
+  round_number: 1,
+  status: "CONFIRMED",
+  subtotal_amount: 200000,
+  discount_amount: 20000,
+  tax_amount: 14400,
+  total_amount: 194400,
+  quote_version: 1,
+  payment_succeeded: false,
+  stock_consumed: false,
+  items: [
+    {
+      id: "line-1",
+      order_id: "ord-1",
+      menu_item_id: "menu-1",
+      menu_item_name: "Lẩu Thái",
+      station: "HOT_POT",
+      modifier_name: "Tiêu chuẩn",
+      quantity_factor: 1,
+      quantity: 1,
+      unit_price: 200000,
+      item_note: "",
+      is_ready: false,
+    },
+  ],
+  created_at: "2026-11-28T10:00:00Z",
+};
 
 describe("OrderService", () => {
   let orderService: OrderService;
@@ -8,47 +41,176 @@ describe("OrderService", () => {
     orderService = new OrderService();
   });
 
-  it("returns failure for line ready (not implemented)", async () => {
-    const result = await orderService.toggleOrderLineReady("order-123", 0);
-
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("returns failure for session payment (not implemented)", async () => {
+  it("toggles individual KDS dish line ready state via orderApi", async () => {
+    vi.spyOn(orderApi, "getOrder").mockResolvedValue({
+      ok: true,
+      data: SAMPLE_API_ORDER,
+    });
+    const markSpy = vi.spyOn(orderApi, "markLineReady").mockResolvedValue({
+      ok: true,
+      data: {
+        ...SAMPLE_API_ORDER,
+        items: [{ ...SAMPLE_API_ORDER.items[0], is_ready: true }],
+      },
+    });
+
+    const result = await orderService.toggleOrderLineReady("ord-1", 0);
+
+    expect(result.ok).toBe(true);
+    expect(markSpy).toHaveBeenCalledWith("ord-1", 0, true);
+  });
+
+  it("pays table session via UC-045 session settlement with tip_amount", async () => {
+    const settleSpy = vi
+      .spyOn(paymentApi, "createSessionSettlement")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "stl-1",
+          session_id: "sess-1",
+          branch_id: "br-1",
+          order_ids: ["ord-1"],
+          food_total: 194400,
+          tip_amount: 20000,
+          payable_total: 214400,
+          close_session: false,
+          status: "PENDING",
+          attempt: {
+            id: "att-1",
+            order_id: "ord-1",
+            branch_id: "br-1",
+            session_id: "sess-1",
+            amount: 214400,
+            tip_amount: 20000,
+            method: "ONLINE_SEPAY",
+            provider: "sepay",
+            reference_code: "LALC1234",
+            status: "PENDING",
+            qr_url: "https://qr.sepay.vn/img?acc=123&amount=214400",
+            created_at: "2026-11-28T10:05:00Z",
+          },
+        },
+      });
+    vi.spyOn(orderApi, "getOrder").mockResolvedValue({
+      ok: true,
+      data: SAMPLE_API_ORDER,
+    });
+
     const result = await orderService.paySessionOrders(
-      "session-1",
-      "PAID_CASH",
+      "sess-1",
+      "PAID_ONLINE",
+      null,
+      20000,
     );
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+    expect(result.ok).toBe(true);
+    expect(result.data?.tipAmount).toBe(20000);
+    expect(result.data?.qrUrl).toContain("qr.sepay.vn");
+    expect(settleSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        session_id: "sess-1",
+        method: "ONLINE_SEPAY",
+        tip_amount: 20000,
+        close_session: false,
+      }),
+      expect.any(String),
+    );
   });
 
-  it("returns failure for session settlement (not implemented)", async () => {
+  it("settles cash session and confirms counter cash payment (UC-045)", async () => {
+    vi.spyOn(paymentApi, "createSessionSettlement").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "stl-2",
+        session_id: "sess-1",
+        branch_id: "br-1",
+        order_ids: ["ord-1"],
+        food_total: 194400,
+        tip_amount: 0,
+        payable_total: 194400,
+        close_session: true,
+        status: "PENDING_CASH",
+        attempt: {
+          id: "att-2",
+          order_id: "ord-1",
+          branch_id: "br-1",
+          session_id: "sess-1",
+          amount: 194400,
+          tip_amount: 0,
+          method: "CASH",
+          provider: "cash",
+          reference_code: "CASH123",
+          status: "PENDING_CASH",
+          created_at: "2026-11-28T10:06:00Z",
+        },
+      },
+    });
+    const cashSpy = vi.spyOn(paymentApi, "confirmCashPayment").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "res-1",
+        attempt_id: "att-2",
+        status: "SUCCEEDED",
+        receipt_no: "RCP-001",
+        session_closed: true,
+      },
+    });
+    vi.spyOn(orderApi, "getOrder").mockResolvedValue({
+      ok: true,
+      data: { ...SAMPLE_API_ORDER, payment_succeeded: true },
+    });
+
     const result = await orderService.settleAndCloseSession(
-      "session-1",
+      "sess-1",
       "PAID_CASH",
     );
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+    expect(result.ok).toBe(true);
+    expect(result.data?.receiptId).toBe("RCP-001");
+    expect(cashSpy).toHaveBeenCalledWith({
+      attempt_id: "att-2",
+      cash_received: 194400,
+    });
   });
 
-  it("returns failure for service calls (not implemented)", async () => {
-    const result = await orderService.createServiceCall(
-      "branch-1",
-      "T1",
-      "water",
-    );
+  it("creates and resolves customer table service calls (UC-044)", async () => {
+    vi.spyOn(restaurantApi, "createServiceCall").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "call-1",
+        branch_id: "br-1",
+        table_number: "B01",
+        request_type: "Châm nước lẩu",
+        status: "OPEN",
+        created_at: "2026-11-28T10:10:00Z",
+      },
+    });
+    const resolveSpy = vi
+      .spyOn(restaurantApi, "resolveServiceCall")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "call-1",
+          branch_id: "br-1",
+          table_number: "B01",
+          request_type: "Châm nước lẩu",
+          status: "RESOLVED",
+          created_at: "2026-11-28T10:10:00Z",
+        },
+      });
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
-  });
-
-  it("throws for resolving a service call (not implemented)", async () => {
-    await expect(orderService.resolveServiceCall("call-123")).rejects.toThrow(
-      "chưa được triển khai",
+    const created = await orderService.createServiceCall(
+      "br-1",
+      "B01",
+      "Châm nước lẩu",
     );
+    expect(created.ok).toBe(true);
+
+    await orderService.resolveServiceCall("call-1");
+    expect(resolveSpy).toHaveBeenCalledWith("call-1");
   });
 });

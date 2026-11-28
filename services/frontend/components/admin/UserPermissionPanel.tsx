@@ -41,7 +41,7 @@ export interface UserPermissionPanelProps {
   readonly draftStatus: AccountStatus;
   /** Updates draft account status. */
   readonly onDraftStatusChange: (status: AccountStatus) => void;
-  /** Draft 8-bit permission bitmask. */
+  /** Draft 16-bit permission bitmask. */
   readonly draftMask: number;
   /** Toggles one permission bit in draftMask. */
   readonly onToggleBit: (bit: number) => void;

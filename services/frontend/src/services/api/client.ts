@@ -1,203 +1,249 @@
 /**
- * Base API Client with interceptors, authentication, and WebSocket support.
- * Uses fetch API with typed responses.
+ * Base HTTP API Client using Fetch API with HttpOnly cookie authentication
+ * (`credentials: "include"`), QR session token header support, idempotency
+ * keys, and automatic cookie refresh on 401 responses.
  */
 
-// Token storage keys
-const ACCESS_TOKEN_KEY = "soa_access_token";
-const REFRESH_TOKEN_KEY = "soa_refresh_token";
-const TOKEN_EXPIRY_KEY = "soa_token_expiry";
+const QR_TOKEN_STORAGE_KEY = "soa_hotpot_qr_token_v1";
 
-/** Generic API error response */
+/** Structured API error returned when a backend call fails. */
 export interface ApiError {
+  /** HTTP status code (0 for network errors). */
   readonly status: number;
+  /** Human-readable error summary extracted from backend detail envelope. */
   readonly message: string;
+  /** Optional raw error object returned by the service. */
   readonly details?: Record<string, unknown>;
 }
 
-/** Result wrapper for API calls */
+/** Discriminated result wrapper for every typed API request. */
 export type ApiResult<T> =
   | { readonly ok: true; readonly data: T }
   | { readonly ok: false; readonly error: ApiError };
 
-/** Request options extending fetch RequestInit */
+/** Request options extending Fetch RequestInit with query and header helpers. */
 export interface RequestOptions extends RequestInit {
-  /** Query parameters to append to URL */
+  /** Optional URL query parameters (null and undefined entries are skipped). */
   readonly params?: Record<
     string,
     string | number | boolean | undefined | null
   >;
-  /** Skip auth header for this request */
-  readonly skipAuth?: boolean;
-  /** Custom error message prefix */
+  /** Skip automatic 401 refresh retry for auth login/logout endpoints. */
+  readonly skipAuthRefresh?: boolean;
+  /** Optional explicit QR token overriding stored X-Session-Token. */
+  readonly qrToken?: string;
+  /** Optional Idempotency-Key header for safe retries on checkout/payment. */
+  readonly idempotencyKey?: string;
+  /** Prefix prepended to fallback HTTP error messages. */
   readonly errorPrefix?: string;
 }
 
-/** WebSocket message types */
-export type WebSocketMessageType =
-  | "order_status"
-  | "table_session"
-  | "inventory_alert"
-  | "service_call"
-  | "kitchen_update";
-
-/** WebSocket message structure */
-export interface WebSocketMessage<T = unknown> {
-  readonly type: WebSocketMessageType;
-  readonly payload: T;
-  readonly timestamp: string;
+/** Type guard verifying an unknown value is a non-null plain record. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** WebSocket event handlers */
-export interface WebSocketHandlers {
-  readonly onOrderStatusChange?: (data: unknown) => void;
-  readonly onTableSessionChange?: (data: unknown) => void;
-  readonly onInventoryAlert?: (data: unknown) => void;
-  readonly onServiceCall?: (data: unknown) => void;
-  readonly onKitchenUpdate?: (data: unknown) => void;
-  readonly onOpen?: () => void;
-  readonly onClose?: () => void;
-  readonly onError?: (error: Event) => void;
-}
-
-/** Builds URL with query parameters */
+/** Builds an absolute or same-origin URL with appended query parameters. */
 function buildUrl(
   baseUrl: string,
   path: string,
-  params?: Record<string, unknown>,
+  params?: Record<string, string | number | boolean | undefined | null>,
 ): string {
-  const url = new URL(path, baseUrl);
+  const origin =
+    baseUrl.trim().length > 0
+      ? baseUrl
+      : typeof window !== "undefined" && window.location?.origin
+        ? window.location.origin
+        : "http://localhost";
+  const url = new URL(path, origin);
   if (params) {
-    Object.entries(params).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null) {
         url.searchParams.append(key, String(value));
       }
-    });
+    }
   }
-  return url.toString();
+  return baseUrl.trim().length > 0
+    ? url.toString()
+    : `${url.pathname}${url.search}`;
 }
 
-/** Gets stored access token */
-function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+/** Reads active diner QR token from browser storage when available. */
+function readStoredQrToken(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const token = window.localStorage.getItem(QR_TOKEN_STORAGE_KEY)?.trim();
+  return token && token.length > 0 ? token : null;
 }
 
-/** Gets stored refresh token */
-function getRefreshToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(REFRESH_TOKEN_KEY);
+/** Extracts a concise error message from FastAPI or shared error envelopes. */
+function extractErrorMessage(
+  payload: unknown,
+  fallback: string,
+): { readonly message: string; readonly details?: Record<string, unknown> } {
+  if (!isRecord(payload)) {
+    return { message: fallback };
+  }
+  const detail = payload.detail;
+  if (typeof detail === "string" && detail.trim().length > 0) {
+    return { message: detail, details: payload };
+  }
+  if (isRecord(detail) && typeof detail.message === "string") {
+    return { message: detail.message, details: payload };
+  }
+  const errObj = payload.error;
+  if (isRecord(errObj) && typeof errObj.message === "string") {
+    return { message: errObj.message, details: payload };
+  }
+  if (typeof payload.message === "string" && payload.message.trim().length > 0) {
+    return { message: payload.message, details: payload };
+  }
+  return { message: fallback, details: payload };
 }
 
-/** Stores tokens */
-function setTokens(
-  accessToken: string,
-  refreshToken: string,
-  expiresIn: number,
-): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-  window.localStorage.setItem(
-    TOKEN_EXPIRY_KEY,
-    String(Date.now() + expiresIn * 1000),
-  );
+/** Reads parsed JSON payload from a Fetch Response. */
+async function readJsonBody<T>(response: Response): Promise<T> {
+  return response.json();
 }
 
-/** Clears stored tokens */
-function clearTokens(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
-  window.localStorage.removeItem(TOKEN_EXPIRY_KEY);
-}
-
-/** Checks if token is expired or about to expire (within 30 seconds) */
-function isTokenExpired(): boolean {
-  if (typeof window === "undefined") return true;
-  const expiry = window.localStorage.getItem(TOKEN_EXPIRY_KEY);
-  if (!expiry) return true;
-  return Date.now() >= Number(expiry) - 30_000;
-}
-
-/** Base API Client Class */
+/**
+ * Shared HTTP API client targeting Nginx reverse-proxied microservices using
+ * HttpOnly session cookies and optional X-Session-Token QR headers.
+ */
 export class ApiClient {
   private readonly baseUrl: string;
-  private refreshPromise: Promise<string> | null = null;
+  private refreshPromise: Promise<boolean> | null = null;
 
+  /** Creates a new ApiClient instance bound to an optional base URL. */
   constructor(baseUrl: string = "") {
     this.baseUrl = baseUrl;
   }
 
-  /** Core request method with interceptors */
+  /** Builds request headers including JSON, QR session, and Idempotency-Key. */
+  private buildHeaders(options: RequestOptions): Headers {
+    const headers = new Headers(options.headers);
+    if (options.body !== undefined && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    const qrToken = options.qrToken ?? readStoredQrToken();
+    if (qrToken && !headers.has("X-Session-Token")) {
+      headers.set("X-Session-Token", qrToken);
+    }
+    if (options.idempotencyKey && !headers.has("Idempotency-Key")) {
+      headers.set("Idempotency-Key", options.idempotencyKey);
+    }
+    return headers;
+  }
+
+  /** Attempts cookie-based session refresh via POST /api/v1/auth/refresh. */
+  private async refreshSessionCookie(): Promise<boolean> {
+    if (this.refreshPromise !== null) {
+      return this.refreshPromise;
+    }
+    const refreshUrl = buildUrl(this.baseUrl, "/api/v1/auth/refresh");
+    this.refreshPromise = (async () => {
+      try {
+        const res = await fetch(refreshUrl, {
+          method: "POST",
+          credentials: "include",
+        });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        this.refreshPromise = null;
+      }
+    })();
+    return this.refreshPromise;
+  }
+
+  /** Executes fetch with cookie credentials and single 401 refresh retry. */
+  private async executeFetch(
+    path: string,
+    options: RequestOptions,
+  ): Promise<Response> {
+    const {
+      params,
+      skipAuthRefresh = false,
+      errorPrefix: _prefix,
+      qrToken: _qr,
+      idempotencyKey: _idem,
+      ...fetchInit
+    } = options;
+    void _prefix;
+    void _qr;
+    void _idem;
+
+    const url = buildUrl(this.baseUrl, path, params);
+    const headers = this.buildHeaders(options);
+    const response = await fetch(url, {
+      ...fetchInit,
+      headers,
+      credentials: "include",
+    });
+
+    if (
+      response.status === 401 &&
+      !skipAuthRefresh &&
+      !path.includes("/api/v1/auth/")
+    ) {
+      const refreshed = await this.refreshSessionCookie();
+      if (refreshed) {
+        return fetch(url, {
+          ...fetchInit,
+          headers,
+          credentials: "include",
+        });
+      }
+    }
+    return response;
+  }
+
+  /** Parses error payload from an unsuccessful Fetch Response. */
+  private async parseError(
+    response: Response,
+    errorPrefix: string,
+  ): Promise<ApiError> {
+    const fallback = `${errorPrefix}: HTTP ${response.status}`;
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+      try {
+        const raw: unknown = await response.json();
+        const extracted = extractErrorMessage(raw, fallback);
+        return {
+          status: response.status,
+          message: extracted.message,
+          details: extracted.details,
+        };
+      } catch {
+        return { status: response.status, message: fallback };
+      }
+    }
+    try {
+      const text = await response.text();
+      return {
+        status: response.status,
+        message: text.trim().length > 0 ? text : fallback,
+      };
+    } catch {
+      return { status: response.status, message: fallback };
+    }
+  }
+
+  /** Sends a JSON-returning request and returns a typed ApiResult<T>. */
   async request<T>(
     path: string,
     options: RequestOptions = {},
   ): Promise<ApiResult<T>> {
-    const {
-      params,
-      skipAuth = false,
-      errorPrefix = "API Error",
-      ...fetchOptions
-    } = options;
-
-    const url = buildUrl(this.baseUrl, path, params);
-
-    // Prepare headers
-    const headers: HeadersInit = {
-      "Content-Type": "application/json",
-      ...fetchOptions.headers,
-    };
-
-    // Add auth header if not skipped
-    if (!skipAuth) {
-      const token = getAccessToken();
-      if (token) {
-        (headers as Record<string, string>)["Authorization"] =
-          `Bearer ${token}`;
-      }
-    }
-
+    const errorPrefix = options.errorPrefix ?? "API Error";
     try {
-      const response = await fetch(url, {
-        ...fetchOptions,
-        headers,
-        credentials: "include", // Include cookies for session-based auth
-      });
-
-      // Handle 401 - try token refresh
-      if (
-        response.status === 401 &&
-        !skipAuth &&
-        !url.includes("/auth/refresh")
-      ) {
-        const newToken = await this.refreshAccessToken();
-        if (newToken) {
-          // Retry original request with new token
-          (headers as Record<string, string>)["Authorization"] =
-            `Bearer ${newToken}`;
-          const retryResponse = await fetch(url, {
-            ...fetchOptions,
-            headers,
-            credentials: "include",
-          });
-          return this.handleResponse<T>(retryResponse, errorPrefix);
-        }
-        // Refresh failed - clear tokens and redirect to login
-        clearTokens();
-        if (typeof window !== "undefined") {
-          window.location.href = "/login";
-        }
-        return {
-          ok: false,
-          error: {
-            status: 401,
-            message: "Session expired. Please log in again.",
-          },
-        };
+      const response = await this.executeFetch(path, options);
+      if (!response.ok) {
+        return { ok: false, error: await this.parseError(response, errorPrefix) };
       }
-
-      return this.handleResponse<T>(response, errorPrefix);
+      const data = await readJsonBody<T>(response);
+      return { ok: true, data };
     } catch (error) {
       return {
         ok: false,
@@ -209,118 +255,35 @@ export class ApiClient {
     }
   }
 
-  /** Handles response parsing and error formatting */
-  private async handleResponse<T>(
-    response: Response,
-    errorPrefix: string,
-  ): Promise<ApiResult<T>> {
-    const contentType = response.headers.get("content-type");
-    const isJson = contentType?.includes("application/json");
-
-    if (!response.ok) {
-      let message = `${errorPrefix}: HTTP ${response.status}`;
-      let details: Record<string, unknown> | undefined;
-
-      if (isJson) {
-        try {
-          const errorData = await response.json();
-          message = errorData.detail || errorData.message || message;
-          details = errorData;
-        } catch {
-          // Ignore JSON parse errors
-        }
-      } else {
-        try {
-          message = await response.text();
-        } catch {
-          // Ignore text parse errors
-        }
+  /** Sends a request expecting an empty 204/200 response body. */
+  async requestVoid(
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<ApiResult<void>> {
+    const errorPrefix = options.errorPrefix ?? "API Error";
+    try {
+      const response = await this.executeFetch(path, options);
+      if (!response.ok) {
+        return { ok: false, error: await this.parseError(response, errorPrefix) };
       }
-
+      return { ok: true, data: undefined };
+    } catch (error) {
       return {
         ok: false,
-        error: { status: response.status, message, details },
+        error: {
+          status: 0,
+          message: `${errorPrefix}: ${error instanceof Error ? error.message : "Network error"}`,
+        },
       };
     }
-
-    // Handle empty responses (204 No Content)
-    if (response.status === 204) {
-      return { ok: true, data: undefined as T };
-    }
-
-    if (isJson) {
-      try {
-        const data = await response.json();
-        return { ok: true, data };
-      } catch (error) {
-        return {
-          ok: false,
-          error: {
-            status: 500,
-            message: `${errorPrefix}: Failed to parse JSON response`,
-          },
-        };
-      }
-    }
-
-    // Handle non-JSON responses
-    try {
-      const text = await response.text();
-      return { ok: true, data: text as T };
-    } catch {
-      return { ok: true, data: undefined as T };
-    }
   }
 
-  /**
-   * Refreshes access token using refresh token Returns the new access token on
-   * success, null on failure
-   */
-  private async refreshAccessToken(): Promise<string | null> {
-    // Prevent multiple simultaneous refresh attempts
-    if (this.refreshPromise) {
-      return this.refreshPromise;
-    }
-
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-      return null;
-    }
-
-    this.refreshPromise = (async () => {
-      try {
-        const response = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refresh_token: refreshToken }),
-          credentials: "include",
-        });
-
-        if (!response.ok) {
-          return null;
-        }
-
-        const data = await response.json();
-        if (data.access_token && data.refresh_token && data.expires_in) {
-          setTokens(data.access_token, data.refresh_token, data.expires_in);
-          return data.access_token;
-        }
-        return null;
-      } catch {
-        return null;
-      } finally {
-        this.refreshPromise = null;
-      }
-    })();
-
-    return this.refreshPromise;
-  }
-
-  // Convenience methods
+  /** Issues a GET request returning typed JSON. */
   async get<T>(path: string, options?: RequestOptions): Promise<ApiResult<T>> {
     return this.request<T>(path, { ...options, method: "GET" });
   }
 
+  /** Issues a POST request with an optional JSON body. */
   async post<T>(
     path: string,
     body?: unknown,
@@ -329,22 +292,24 @@ export class ApiClient {
     return this.request<T>(path, {
       ...options,
       method: "POST",
-      body: body ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   }
 
-  async put<T>(
+  /** Issues a POST request expecting no response payload. */
+  async postVoid(
     path: string,
     body?: unknown,
     options?: RequestOptions,
-  ): Promise<ApiResult<T>> {
-    return this.request<T>(path, {
+  ): Promise<ApiResult<void>> {
+    return this.requestVoid(path, {
       ...options,
-      method: "PUT",
-      body: body ? JSON.stringify(body) : undefined,
+      method: "POST",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   }
 
+  /** Issues a PATCH request with a JSON body. */
   async patch<T>(
     path: string,
     body?: unknown,
@@ -353,127 +318,31 @@ export class ApiClient {
     return this.request<T>(path, {
       ...options,
       method: "PATCH",
-      body: body ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   }
 
-  async delete<T>(
+  /** Issues a PUT request with a JSON body. */
+  async put<T>(
     path: string,
+    body?: unknown,
     options?: RequestOptions,
   ): Promise<ApiResult<T>> {
-    return this.request<T>(path, { ...options, method: "DELETE" });
+    return this.request<T>(path, {
+      ...options,
+      method: "PUT",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
   }
 
-  /** Creates a WebSocket connection to the backend */
-  createWebSocket(path: string, handlers: WebSocketHandlers): WebSocket | null {
-    if (typeof window === "undefined") return null;
-
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}${path}`;
-
-    try {
-      const ws = new WebSocket(wsUrl);
-
-      ws.onopen = () => {
-        handlers.onOpen?.();
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const message: WebSocketMessage = JSON.parse(event.data);
-          this.handleWebSocketMessage(message, handlers);
-        } catch {
-          // Ignore malformed messages
-        }
-      };
-
-      ws.onclose = () => {
-        handlers.onClose?.();
-      };
-
-      ws.onerror = (error) => {
-        handlers.onError?.(error);
-      };
-
-      return ws;
-    } catch {
-      return null;
-    }
-  }
-
-  /** Routes WebSocket messages to appropriate handlers */
-  private handleWebSocketMessage(
-    message: WebSocketMessage,
-    handlers: WebSocketHandlers,
-  ): void {
-    switch (message.type) {
-      case "order_status":
-        handlers.onOrderStatusChange?.(message.payload);
-        break;
-      case "table_session":
-        handlers.onTableSessionChange?.(message.payload);
-        break;
-      case "inventory_alert":
-        handlers.onInventoryAlert?.(message.payload);
-        break;
-      case "service_call":
-        handlers.onServiceCall?.(message.payload);
-        break;
-      case "kitchen_update":
-        handlers.onKitchenUpdate?.(message.payload);
-        break;
-    }
-  }
-
-  /** Static method to set tokens (for login) */
-  static setTokens(
-    accessToken: string,
-    refreshToken: string,
-    expiresIn: number,
-  ): void {
-    setTokens(accessToken, refreshToken, expiresIn);
-  }
-
-  /** Static method to clear tokens (for logout) */
-  static clearTokens(): void {
-    clearTokens();
-  }
-
-  /** Static method to check if authenticated */
-  static isAuthenticated(): boolean {
-    const token = getAccessToken();
-    return !!token && !isTokenExpired();
-  }
-
-  /** Static method to get current access token */
-  static getAccessToken(): string | null {
-    return getAccessToken();
-  }
-
-  /** Instance method to set tokens (delegates to static) */
-  setTokens(
-    accessToken: string,
-    refreshToken: string,
-    expiresIn: number,
-  ): void {
-    ApiClient.setTokens(accessToken, refreshToken, expiresIn);
-  }
-
-  /** Instance method to clear tokens (delegates to static) */
-  clearTokens(): void {
-    ApiClient.clearTokens();
-  }
-
-  /** Instance method to check if authenticated (delegates to static) */
-  isAuthenticated(): boolean {
-    return ApiClient.isAuthenticated();
-  }
-
-  /** Instance method to get current access token (delegates to static) */
-  getAccessToken(): string | null {
-    return ApiClient.getAccessToken();
+  /** Issues a DELETE request expecting no response payload. */
+  async delete(
+    path: string,
+    options?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    return this.requestVoid(path, { ...options, method: "DELETE" });
   }
 }
 
-// Export singleton instance
+/** Singleton API client instance used by all service modules. */
 export const apiClient = new ApiClient();

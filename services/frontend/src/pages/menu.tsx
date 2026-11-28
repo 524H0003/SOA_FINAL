@@ -19,18 +19,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { MenuCartOverlay } from "@/components/customer/MenuCartOverlay";
 import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import {
-  AddMoreDishesButton,
-  CartItemCard,
   DishVisualBanner,
-  EmptyCartView,
-  FullPageCartBody,
-  FullPageCartFooter,
-  FullPageCartHeader,
-  FullPageCartView,
   GridLayout,
   InlineRow,
   LargeTouchStepper,
@@ -54,7 +47,10 @@ import {
 } from "@/components/ui/empty";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import {
+  restaurantService,
+  type ResolvedQrSession,
+} from "@/src/services/RealRestaurantService";
 import type { MenuItem } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
@@ -175,13 +171,7 @@ function MenuPage(): React.JSX.Element {
 
   const effectiveToken = qrTokenParam ?? activeQrToken;
   const [resolvedSession, setResolvedSession] =
-    useState<
-      typeof restaurantService.resolveSessionByQrToken extends (
-        ...args: any[]
-      ) => Promise<infer R>
-        ? R
-        : never | null
-    >(null);
+    useState<ResolvedQrSession | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -483,64 +473,18 @@ function MenuPage(): React.JSX.Element {
             </SpaciousCustomDialogContent>
           </Dialog>
 
-          <FullPageCartView open={cartOpen}>
-            <FullPageCartHeader
-              tableNumber={activeTable.tableNumber}
-              itemCount={cart.length}
-              onClose={() => setCartOpen(false)}
-              onClearCart={clearCart}
-            />
-
-            <FullPageCartBody>
-              {cart.length === 0 ? (
-                <EmptyCartView onExploreMenu={() => setCartOpen(false)} />
-              ) : (
-                <>
-                  <Stack gap="sm">
-                    {cart.map((item) => (
-                      <CartItemCard
-                        key={item.lineKey}
-                        name={item.name}
-                        modifierName={item.modifierName}
-                        note={item.note}
-                        unitPriceText={formatVnd(item.unitPrice)}
-                        totalPriceText={formatVnd(
-                          item.unitPrice * item.quantity,
-                        )}
-                        quantity={item.quantity}
-                        imageUrl={
-                          item.imageUrl ??
-                          state.menuItems.find((d) => d.id === item.menuItemId)
-                            ?.imageUrl
-                        }
-                        onDecrease={() => updateCartQty(item.lineKey, -1)}
-                        onIncrease={() => updateCartQty(item.lineKey, 1)}
-                        onRemove={() => removeFromCart(item.lineKey)}
-                      />
-                    ))}
-                  </Stack>
-
-                  <AddMoreDishesButton onClick={() => setCartOpen(false)} />
-
-                  <Separator />
-
-                  <Stack gap="xs">
-                    <InlineRow justify="between">
-                      <span>Tạm tính lượt gửi bếp này</span>
-                      <MetricValue>{formatVnd(subtotal)}</MetricValue>
-                    </InlineRow>
-                  </Stack>
-                </>
-              )}
-            </FullPageCartBody>
-
-            {cart.length > 0 ? (
-              <FullPageCartFooter
-                primaryText={`Gửi đơn xuống bếp · ${formatVnd(subtotal)}`}
-                onClick={handleSubmitOrder}
-              />
-            ) : null}
-          </FullPageCartView>
+          <MenuCartOverlay
+            open={cartOpen}
+            tableNumber={activeTable.tableNumber}
+            cart={cart}
+            menuItems={state.menuItems}
+            subtotal={subtotal}
+            onClose={() => setCartOpen(false)}
+            onClearCart={clearCart}
+            onUpdateQty={updateCartQty}
+            onRemoveItem={removeFromCart}
+            onSubmitOrder={() => void handleSubmitOrder()}
+          />
 
           <ServiceRequestDialog
             open={serviceCallOpen}

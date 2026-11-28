@@ -141,6 +141,90 @@
   }
 }
 
+.responsive-table-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.responsive-table-wrap:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.responsive-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.responsive-data-table caption {
+  caption-side: top;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+}
+
+.responsive-data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: right;
+  padding: 0.65rem 0.85rem;
+  white-space: nowrap;
+}
+
+.responsive-data-table thead th:first-child,
+.responsive-data-table tbody th[scope="row"] {
+  text-align: left;
+}
+
+.responsive-data-table tbody th[scope="row"],
+.responsive-data-table tbody td {
+  padding: 0.65rem 0.85rem;
+  border-top: 1px solid var(--border);
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+@container (width < 600px) {
+  .responsive-data-table thead {
+    display: none;
+  }
+
+  .responsive-data-table tbody tr {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .responsive-data-table tbody th[scope="row"],
+  .responsive-data-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.15rem 0;
+    border-top: none;
+    text-align: right;
+  }
+
+  .responsive-data-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--muted-foreground);
+    text-align: left;
+    margin-right: 0.75rem;
+  }
+}
+
 @media print {
   @page {
     size: auto;

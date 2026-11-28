@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { inventoryApi, inventoryOpsApi } from "@/src/services/api";
 import { InventoryService } from "@/src/services/real-service/InventoryService";
 
 describe("InventoryService", () => {
@@ -8,46 +9,102 @@ describe("InventoryService", () => {
     inventoryService = new InventoryService();
   });
 
-  it("returns failure for supplier creation (not implemented)", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("creates a signed supplier via UC-043 inventoryOpsApi", async () => {
+    vi.spyOn(inventoryOpsApi, "createSupplier").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "sup-1",
+        name: "Supplier A",
+        phone: "0123456789",
+        category: "Thịt bò",
+        contract_code: "HD-001",
+        is_active: true,
+      },
+    });
+
     const result = await inventoryService.addSupplier({
       name: "Supplier A",
       phone: "0123456789",
-      category: "food",
-      contractCode: "CNTRACT-1",
+      category: "Thịt bò",
+      contractCode: "HD-001",
     });
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+    expect(result.ok).toBe(true);
+    expect(result.data?.id).toBe("sup-1");
   });
 
-  it("returns failure for purchase order creation (not implemented)", async () => {
-    const result = await inventoryService.createPurchaseOrder({
-      branchId: "branch-1",
-      supplierId: "supplier-1",
-      orderDate: "2024-01-01",
-      expectedDate: "2024-01-05",
-      note: "",
-      lines: [],
+  it("creates, receives, and cancels purchase orders (UC-043)", async () => {
+    vi.spyOn(inventoryOpsApi, "createPurchaseOrder").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "po-1",
+        branch_id: "br-1",
+        supplier_id: "sup-1",
+        status: "PENDING",
+        expected_date: "2026-12-01",
+        created_at: "2026-11-28T10:00:00Z",
+      },
+    });
+    vi.spyOn(inventoryOpsApi, "receivePurchaseOrder").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "po-1",
+        branch_id: "br-1",
+        supplier_id: "sup-1",
+        status: "RECEIVED",
+        created_at: "2026-11-28T10:00:00Z",
+      },
+    });
+    vi.spyOn(inventoryOpsApi, "cancelPurchaseOrder").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "po-1",
+        branch_id: "br-1",
+        supplier_id: "sup-1",
+        status: "CANCELLED",
+        created_at: "2026-11-28T10:00:00Z",
+      },
     });
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
-  });
+    const created = await inventoryService.createPurchaseOrder({
+      branchId: "br-1",
+      supplierId: "sup-1",
+      orderDate: "2026-11-28",
+      expectedDate: "2026-12-01",
+      note: "Giao sáng",
+      lines: [{ ingredientId: "ing-1", orderedQty: 10, unitCost: 150000 }],
+    });
+    expect(created.ok).toBe(true);
 
-  it("returns failure for purchase order receipt (not implemented)", async () => {
-    const result = await inventoryService.receivePurchaseOrder(
+    const received = await inventoryService.receivePurchaseOrder(
       "po-1",
-      new Map<string, number>(),
+      new Map([["ing-1", 10]]),
+      new Map([["ing-1", "2026-12-10"]]),
     );
+    expect(received.ok).toBe(true);
+    expect(received.data?.status).toBe("RECEIVED");
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+    const cancelled = await inventoryService.cancelPurchaseOrder("po-1");
+    expect(cancelled.ok).toBe(true);
   });
 
-  it("returns failure for PO cancellation (not implemented)", async () => {
-    const result = await inventoryService.cancelPurchaseOrder("po-1");
+  it("updates ingredient unit cost via UC-038 endpoint", async () => {
+    vi.spyOn(inventoryApi, "updateIngredientPrice").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "ing-1",
+        name: "Bò Mỹ",
+        unit: "kg",
+        unit_cost: 320000,
+      },
+    });
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain("chưa được triển khai");
+    const res = await inventoryService.updateIngredientPrice("ing-1", 320000);
+    expect(res.ok).toBe(true);
+    expect(res.data?.unitCost).toBe(320000);
   });
 });

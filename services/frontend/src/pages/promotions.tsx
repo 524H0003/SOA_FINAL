@@ -17,15 +17,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -39,11 +30,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   CenteredCell,
-  CenteredFormDialog,
-  DatePickerField,
-  FormFieldError,
-  FormTwoColGrid,
-  FullWidthSelectBox,
   InlineRow,
   LargeTableBox,
   LargeTabsBox,
@@ -55,6 +41,8 @@ import {
   Stack,
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
+import { PromotionAnalyticsTab } from "@/components/promotions/PromotionAnalyticsTab";
+import { PromotionVoucherDialog } from "@/components/promotions/PromotionVoucherDialog";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import { PERMISSIONS, type Voucher } from "@/src/types/restaurant";
@@ -70,31 +58,6 @@ function formatDateVn(ymd: string): string {
   const month = parts.at(1) ?? "";
   const day = parts.at(2) ?? "";
   return `${day}/${month}/${year}`;
-}
-
-/** Resolves human-friendly Vietnamese lifecycle status for a voucher. */
-function getVoucherHealthLabel(
-  voucher: Voucher,
-  todayYmd: string,
-): {
-  /** Short Vietnamese status label. */
-  readonly label: string;
-  /** Visual badge variant. */
-  readonly variant: "default" | "secondary" | "destructive" | "outline";
-} {
-  if (!voucher.isActive) {
-    return { label: "Đang tắt", variant: "outline" };
-  }
-  if (voucher.validFrom && todayYmd < voucher.validFrom) {
-    return { label: "Chờ mở", variant: "secondary" };
-  }
-  if (todayYmd > voucher.validUntil) {
-    return { label: "Hết hạn", variant: "destructive" };
-  }
-  if (voucher.heldCount + voucher.consumedCount >= voucher.usageLimit) {
-    return { label: "Hết lượt", variant: "destructive" };
-  }
-  return { label: "Đang chạy", variant: "default" };
 }
 
 /**
@@ -477,363 +440,47 @@ function PromotionsPage(): React.JSX.Element {
                 </Card>
               </TabsContent>
 
-              <TabsContent value="analytics">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Báo cáo Hiệu quả Chiến dịch</CardTitle>
-                    <CardDescription>
-                      Theo dõi tỷ lệ sử dụng, lượt còn lại và ngân sách thực tế
-                      đã giảm trên hóa đơn khách hàng.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <LargeTableBox>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Mã Voucher</TableHead>
-                            <TableHead>Tên chiến dịch</TableHead>
-                            <TableHead>
-                              <CenteredCell>Đã dùng / Phát hành</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Còn lại</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Tổng tiền đã giảm</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Trạng thái</CenteredCell>
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {state.vouchers.map((v) => {
-                            const remaining = Math.max(
-                              0,
-                              v.usageLimit - v.heldCount - v.consumedCount,
-                            );
-                            const discountTotal =
-                              discountSumByCode.get(v.code) ?? 0;
-                            const health = getVoucherHealthLabel(v, todayYmd);
-                            return (
-                              <TableRow key={v.code}>
-                                <TableCell>
-                                  <Badge variant="outline">{v.code}</Badge>
-                                </TableCell>
-                                <TableCell>
-                                  <strong>{v.campaignName}</strong>
-                                </TableCell>
-                                <TableCell>
-                                  <CenteredCell>
-                                    <MetricValue>
-                                      {v.consumedCount} / {v.usageLimit} lượt
-                                    </MetricValue>
-                                  </CenteredCell>
-                                </TableCell>
-                                <TableCell>
-                                  <CenteredCell>
-                                    <Badge variant="secondary">
-                                      {remaining} lượt
-                                    </Badge>
-                                  </CenteredCell>
-                                </TableCell>
-                                <TableCell>
-                                  <CenteredCell>
-                                    <MetricValue>
-                                      {formatVnd(discountTotal)}
-                                    </MetricValue>
-                                  </CenteredCell>
-                                </TableCell>
-                                <TableCell>
-                                  <CenteredCell>
-                                    <Badge variant={health.variant}>
-                                      {health.label}
-                                    </Badge>
-                                  </CenteredCell>
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                    </LargeTableBox>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+              <PromotionAnalyticsTab
+                vouchers={state.vouchers}
+                discountSumByCode={discountSumByCode}
+                todayYmd={todayYmd}
+              />
             </Tabs>
           </LargeTabsBox>
         </Stack>
       </PageContainer>
 
-      <CenteredFormDialog
+      <PromotionVoucherDialog
         open={modalOpen}
         onOpenChange={setModalOpen}
-        size="lg"
-        title={
-          editingCode
-            ? `Chỉnh sửa chiến dịch ${editingCode}`
-            : "Tạo chiến dịch khuyến mãi mới"
-        }
-        description={
-          "Cấu hình đầy đủ phạm vi chi nhánh, trần giảm tối đa và thời gian " +
-          "hiệu lực."
-        }
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
-              Hủy
-            </Button>
-            <Button onClick={handleSaveVoucher}>
-              {editingCode ? "Lưu cập nhật" : "Phát hành mã ưu đãi"}
-            </Button>
-          </>
-        }
-      >
-        <Stack gap="md">
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="v-code">Mã ưu đãi</Label>
-              <Input
-                id="v-code"
-                aria-invalid={Boolean(fieldErrors.get("code"))}
-                placeholder="Nhập mã ưu đãi..."
-                value={code}
-                onChange={(e) => {
-                  setCode(e.target.value);
-                  clearFieldError("code");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("code")} />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="v-name">Tên chiến dịch</Label>
-              <Input
-                id="v-name"
-                aria-invalid={Boolean(fieldErrors.get("campaignName"))}
-                placeholder="Nhập tên chiến dịch..."
-                value={campaignName}
-                onChange={(e) => {
-                  setCampaignName(e.target.value);
-                  clearFieldError("campaignName");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("campaignName")} />
-            </Stack>
-          </FormTwoColGrid>
-
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label>Phạm vi áp dụng</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={branchScope}
-                  onValueChange={(val) => {
-                    if (val !== null) {
-                      setBranchScope(val);
-                    }
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue>
-                      {branchScope === "ALL"
-                        ? "Toàn chuỗi nhà hàng"
-                        : (state.branches.find((b) => b.id === branchScope)
-                            ?.name ?? branchScope)}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">Toàn chuỗi nhà hàng</SelectItem>
-                    {state.branches.map((br) => (
-                      <SelectItem key={br.id} value={br.id}>
-                        {br.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-            </Stack>
-
-            <Stack gap="xs">
-              <Label>Kiểu phân phối</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={visibilityMode}
-                  onValueChange={(val) =>
-                    setVisibilityMode(val === "PRIVATE" ? "PRIVATE" : "PUBLIC")
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue>
-                      {visibilityMode === "PUBLIC"
-                        ? "Công khai (Hiện chọn nhanh)"
-                        : "Mã độc quyền (Chỉ nhập tay)"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="PUBLIC">
-                      Công khai (Hiện chọn nhanh)
-                    </SelectItem>
-                    <SelectItem value="PRIVATE">
-                      Mã độc quyền (Chỉ nhập tay)
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-            </Stack>
-          </FormTwoColGrid>
-
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label>Kiểu giảm giá</Label>
-              <FullWidthSelectBox>
-                <Select
-                  value={discountType}
-                  onValueChange={(val) =>
-                    setDiscountType(val === "FIXED" ? "FIXED" : "PERCENT")
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue>
-                      {discountType === "PERCENT"
-                        ? "Theo phần trăm (%)"
-                        : "Số tiền cố định (VND)"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="PERCENT">Theo phần trăm (%)</SelectItem>
-                    <SelectItem value="FIXED">Số tiền cố định (VND)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FullWidthSelectBox>
-            </Stack>
-
-            <Stack gap="xs">
-              <Label htmlFor="v-val">
-                Giá trị giảm ({discountType === "PERCENT" ? "%" : "VND"})
-              </Label>
-              <Input
-                id="v-val"
-                type="number"
-                min="1"
-                aria-invalid={Boolean(fieldErrors.get("discountValue"))}
-                placeholder="Nhập mức giảm..."
-                value={discountValue}
-                onChange={(e) => {
-                  setDiscountValue(e.target.value);
-                  clearFieldError("discountValue");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("discountValue")} />
-            </Stack>
-          </FormTwoColGrid>
-
-          <FormTwoColGrid>
-            {discountType === "PERCENT" ? (
-              <Stack gap="xs">
-                <Label htmlFor="v-cap">Giảm tối đa (VND)</Label>
-                <Input
-                  id="v-cap"
-                  type="number"
-                  min="1000"
-                  step="1000"
-                  aria-invalid={Boolean(fieldErrors.get("maxDiscount"))}
-                  placeholder="Nhập mức trần (nếu có)..."
-                  value={maxDiscount}
-                  onChange={(e) => {
-                    setMaxDiscount(e.target.value);
-                    clearFieldError("maxDiscount");
-                  }}
-                />
-                <FormFieldError message={fieldErrors.get("maxDiscount")} />
-              </Stack>
-            ) : (
-              <Stack gap="xs">
-                <Label htmlFor="v-lim">Giới hạn lượt sử dụng</Label>
-                <Input
-                  id="v-lim"
-                  type="number"
-                  min="1"
-                  aria-invalid={Boolean(fieldErrors.get("usageLimit"))}
-                  placeholder="Nhập số lượt tối đa..."
-                  value={usageLimit}
-                  onChange={(e) => {
-                    setUsageLimit(e.target.value);
-                    clearFieldError("usageLimit");
-                  }}
-                />
-                <FormFieldError message={fieldErrors.get("usageLimit")} />
-              </Stack>
-            )}
-
-            <Stack gap="xs">
-              <Label htmlFor="v-min">Đơn tối thiểu (VND)</Label>
-              <Input
-                id="v-min"
-                type="number"
-                min="0"
-                step="1000"
-                aria-invalid={Boolean(fieldErrors.get("minOrder"))}
-                placeholder="Nhập giá trị đơn tối thiểu..."
-                value={minOrder}
-                onChange={(e) => {
-                  setMinOrder(e.target.value);
-                  clearFieldError("minOrder");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("minOrder")} />
-            </Stack>
-          </FormTwoColGrid>
-
-          {discountType === "PERCENT" ? (
-            <Stack gap="xs">
-              <Label htmlFor="v-lim-pct">Giới hạn lượt sử dụng</Label>
-              <Input
-                id="v-lim-pct"
-                type="number"
-                min="1"
-                aria-invalid={Boolean(fieldErrors.get("usageLimit"))}
-                placeholder="Nhập số lượt tối đa..."
-                value={usageLimit}
-                onChange={(e) => {
-                  setUsageLimit(e.target.value);
-                  clearFieldError("usageLimit");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("usageLimit")} />
-            </Stack>
-          ) : null}
-
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="v-from">Hiệu lực từ ngày</Label>
-              <DatePickerField
-                id="v-from"
-                value={validFrom}
-                invalid={Boolean(fieldErrors.get("validFrom"))}
-                onChange={(next) => {
-                  setValidFrom(next);
-                  clearFieldError("validFrom");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("validFrom")} />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="v-date">Hiệu lực đến ngày</Label>
-              <DatePickerField
-                id="v-date"
-                value={validUntil}
-                invalid={Boolean(fieldErrors.get("validUntil"))}
-                onChange={(next) => {
-                  setValidUntil(next);
-                  clearFieldError("validUntil");
-                }}
-              />
-              <FormFieldError message={fieldErrors.get("validUntil")} />
-            </Stack>
-          </FormTwoColGrid>
-        </Stack>
-      </CenteredFormDialog>
+        editingCode={editingCode}
+        branches={state.branches}
+        code={code}
+        campaignName={campaignName}
+        branchScope={branchScope}
+        visibilityMode={visibilityMode}
+        discountType={discountType}
+        discountValue={discountValue}
+        maxDiscount={maxDiscount}
+        minOrder={minOrder}
+        usageLimit={usageLimit}
+        validFrom={validFrom}
+        validUntil={validUntil}
+        fieldErrors={fieldErrors}
+        onClearFieldError={clearFieldError}
+        onCodeChange={setCode}
+        onCampaignNameChange={setCampaignName}
+        onBranchScopeChange={setBranchScope}
+        onVisibilityModeChange={setVisibilityMode}
+        onDiscountTypeChange={setDiscountType}
+        onDiscountValueChange={setDiscountValue}
+        onMaxDiscountChange={setMaxDiscount}
+        onMinOrderChange={setMinOrder}
+        onUsageLimitChange={setUsageLimit}
+        onValidFromChange={setValidFrom}
+        onValidUntilChange={setValidUntil}
+        onSave={() => void handleSaveVoucher()}
+      />
     </BackofficeLayout>
   );
 }

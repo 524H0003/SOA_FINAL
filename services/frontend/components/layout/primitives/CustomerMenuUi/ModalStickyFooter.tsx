@@ -1,16 +1,25 @@
-/** Full-height sticky bottom action bar with live price display. */
-export function ModalStickyFooter({
-  primaryText,
-  onPrimaryClick,
-  disabled,
-}: {
+/** Props accepted by ModalStickyFooter. */
+export interface ModalStickyFooterProps {
   /** Button title with computed total. */
   readonly primaryText: string;
   /** Primary submission handler. */
   readonly onPrimaryClick: () => void;
+  /** Optional secondary cancel button handler. */
+  readonly onCancelClick?: () => void;
+  /** Optional cancel button label. */
+  readonly cancelText?: string;
   /** Optional disabled flag. */
   readonly disabled?: boolean;
-}): React.JSX.Element {
+}
+
+/** Full-height sticky bottom action bar with optional cancel and live total. */
+export function ModalStickyFooter({
+  primaryText,
+  onPrimaryClick,
+  onCancelClick,
+  cancelText = "Hủy",
+  disabled,
+}: ModalStickyFooterProps): React.JSX.Element {
   return (
     <div
       className={
@@ -18,6 +27,18 @@ export function ModalStickyFooter({
         "flex items-center justify-end gap-3 backdrop-blur-md"
       }
     >
+      {onCancelClick ? (
+        <button
+          type="button"
+          onClick={onCancelClick}
+          className={
+            "border-border text-foreground hover:bg-muted h-12 rounded-2xl " +
+            "border px-5 text-sm font-semibold transition-all sm:text-base"
+          }
+        >
+          {cancelText}
+        </button>
+      ) : null}
       <button
         type="button"
         disabled={disabled}

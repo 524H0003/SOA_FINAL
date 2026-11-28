@@ -22,27 +22,35 @@ export type AccountStatus = "ACTIVE" | "LOCKED";
 /** UI theme mode supported by Tailwind CSS variables. */
 export type ThemeMode = "light" | "dark";
 
-/** Permission bitmask definitions aligned with backend RBAC specification. */
+/** Permission bitmask definitions aligned with backend 16-bit RBAC specification. */
 export interface PermissionBits {
-  /** Bit 1: Read user profiles. */
+  /** Bit 0 (1): Read personal profile. */
   readonly USER_READ: number;
-  /** Bit 2: Create, update, lock user accounts and assign permissions. */
+  /** Bit 1 (2): Create, update, lock user accounts and assign permissions. */
   readonly USER_WRITE: number;
-  /** Bit 4: Manage branches, categories, dishes, and availability. */
+  /** Bit 2 (4): Manage branches, categories, dishes, and availability. */
   readonly MENU_MANAGE: number;
-  /** Bit 8: Create customer or cashier orders. */
+  /** Bit 3 (8): Create customer or cashier orders and manage tables. */
   readonly ORDER_CREATE: number;
-  /** Bit 16: Process orders in kitchen and manage table sessions. */
+  /** Bit 4 (16): Process orders in kitchen KDS and print shelf-life labels. */
   readonly ORDER_PROCESS: number;
-  /** Bit 32: Manage warehouses, ingredients, BOM, and stocktake. */
+  /** Bit 5 (32): Manage warehouses, ingredients, BOM, stocktake, and waste. */
   readonly INVENTORY_MAN: number;
-  /** Bit 64: Collect payments and confirm cash receipts. */
+  /** Bit 6 (64): Collect payments, session settlement, and cash receipts. */
   readonly PAYMENT_MAN: number;
-  /** Bit 128: Manage marketing campaigns and vouchers. */
+  /** Bit 7 (128): Manage marketing campaigns and vouchers. */
   readonly PROMO_MANAGE: number;
+  /** Bit 8 (256): Update ingredient unit cost with price history (UC-038). */
+  readonly INVENTORY_PRICE_WRITE: number;
+  /** Bit 9 (512): Configure shelf-life rules, templates, and label layout (UC-039). */
+  readonly SHELF_LIFE_CONFIG: number;
+  /** Bit 10 (1024): View Revenue/BOM Cost Matrix, Tip Pool, and reviews (UC-041). */
+  readonly REPORT_VIEW: number;
+  /** Bit 11 (2048): Manage food suppliers and purchase orders (UC-043). */
+  readonly SUPPLIER_MANAGE: number;
 }
 
-/** Canonical 8-bit RBAC permission bit flags. */
+/** Canonical 16-bit RBAC permission bit flags (bits 0..11 active). */
 export const PERMISSIONS: PermissionBits = {
   USER_READ: 1,
   USER_WRITE: 2,
@@ -52,6 +60,20 @@ export const PERMISSIONS: PermissionBits = {
   INVENTORY_MAN: 32,
   PAYMENT_MAN: 64,
   PROMO_MANAGE: 128,
+  INVENTORY_PRICE_WRITE: 256,
+  SHELF_LIFE_CONFIG: 512,
+  REPORT_VIEW: 1024,
+  SUPPLIER_MANAGE: 2048,
+};
+
+/** Default 16-bit RBAC bitmask presets aligned with backend ROLE_BITMASKS. */
+export const ROLE_DEFAULT_BITMASKS: Record<UserRole, number> = {
+  CUSTOMER: 1,
+  CASHIER: 73,
+  KITCHEN: 17,
+  MARKETING: 129,
+  MANAGER: 3305,
+  ADMIN: 4007,
 };
 
 /** Minimal entity with only an identifier. */
@@ -202,6 +224,8 @@ export interface Ingredient extends EntityWithId {
   readonly primaryExpiryDate?: string;
   /** Standard shelf-life hours after opening package (configured by Admin). */
   readonly openedShelfLifeHours?: number;
+  /** Current unit purchase cost in VND for BOM Cost Matrix (UC-038). */
+  readonly unitCost?: number;
 }
 
 /** Cart draft item before placing an order round. */
@@ -280,10 +304,18 @@ export interface OrderRecord extends TimestampedBranchEntity {
   readonly ingredientsPicked: boolean;
   /** Reference receipt id when paid, otherwise null. */
   readonly receiptId: string | null;
+  /** Optional separated staff tip amount (BR-023 / UC-045). */
+  readonly tipAmount?: number;
+  /** Optional server-generated SePay VietQR URL for online payment. */
+  readonly qrUrl?: string | null;
+  /** Optional SePay / cash payment reconciliation reference code. */
+  readonly paymentReference?: string | null;
 }
 
 /** Promotion campaign and voucher code configuration. */
 export interface Voucher {
+  /** Optional backend campaign UUID for PATCH/DELETE calls. */
+  readonly id?: string;
   /** Uppercase voucher code e.g. LAU10. */
   readonly code: string;
   /** Campaign title. */
@@ -316,7 +348,7 @@ export interface Voucher {
   readonly isActive: boolean;
 }
 
-/** System user account with 8-bit RBAC permission mask. */
+/** System user account with 16-bit RBAC permission mask. */
 export interface UserAccount extends EntityWithId {
   /** Login email address. */
   readonly email: string;
@@ -326,10 +358,12 @@ export interface UserAccount extends EntityWithId {
   readonly fullName: string;
   /** Assigned business role. */
   readonly role: UserRole;
-  /** Combined 8-bit permission mask. */
+  /** Combined 16-bit permission mask. */
   readonly bitmask: number;
   /** Account active or locked state. */
   readonly status: AccountStatus;
+  /** Assigned branch UUID or null for chain-wide roles. */
+  readonly branchId?: string | null;
 }
 
 /** Table service call raised from QR customer screen. */

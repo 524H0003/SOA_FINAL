@@ -1,8 +1,11 @@
 /**
- * Real Restaurant Service - Shelf Life & Waste Management. Methods for managing
- * shelf-life labels, prep templates, and waste disposal.
+ * Real Restaurant Service - Shelf-Life Labeling (UC-039), Waste Disposal
+ * (UC-040), and Customer Reviews (UC-042).
  */
 
+import { inventoryApi } from "../api/inventory";
+import { inventoryOpsApi } from "../api/inventoryOps";
+import { restaurantApi } from "../api/restaurant";
 import type {
   CustomerReview,
   Ingredient,
@@ -11,85 +14,172 @@ import type {
   PrepTemplate,
   ShelfLifeLabel,
   WasteDisposalRecord,
-} from "@/src/types/restaurant";
+} from "./types";
+import {
+  convertApiIngredient,
+  convertApiPrepTemplate,
+  convertApiReview,
+  convertApiShelfLifeLabel,
+  convertApiWasteDisposal,
+} from "./utils";
 
-/** Returns a visible failure for capabilities the backend does not expose. */
-function unsupported(capability: string): OperationResult<never> {
-  return {
-    ok: false,
-    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
-  };
-}
-
+/** Food-safety shelf-life labeling, waste disposal, and dining review service. */
 export class ShelfLifeService {
-  /** Admin/HTTT updates standard post-open hours & optional primary expiry date. */
+  /** Updates ingredient secondary shelf-life hours and primary expiry (UC-039). */
   public async updateIngredientShelfLifeRule(
-    _ingredientId: string,
-    _openedShelfLifeHours: number,
-    _primaryExpiryDate?: string,
+    ingredientId: string,
+    openedShelfLifeHours: number,
+    primaryExpiryDate?: string,
   ): Promise<OperationResult<Ingredient>> {
-    return unsupported("cập nhật quy định hạn sử dụng nguyên liệu");
+    const res = await inventoryOpsApi.updateShelfLifeRule(ingredientId, {
+      opened_shelf_life_hours: openedShelfLifeHours,
+      primary_expiry_date: primaryExpiryDate,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    const ingRes = await inventoryApi.getIngredient(ingredientId);
+    if (!ingRes.ok) {
+      return {
+        ok: true,
+        message: "Đã cập nhật quy chuẩn hạn sử dụng nguyên liệu.",
+      };
+    }
+    return {
+      ok: true,
+      message: `Đã cập nhật quy chuẩn hạn dùng cho ${ingRes.data.name}.`,
+      data: convertApiIngredient(ingRes.data),
+    };
   }
 
-  /** Admin/HTTT updates the thermal shelf-life label layout configuration. */
+  /** Saves thermal sticker print layout configuration (UC-039). */
   public async updateLabelTemplateConfig(
-    _config: LabelTemplateConfig,
+    config: LabelTemplateConfig,
   ): Promise<OperationResult<LabelTemplateConfig>> {
-    return unsupported("cập nhật cấu hình mẫu nhãn hạn sử dụng");
+    const res = await inventoryOpsApi.updateLabelTemplateConfig({
+      header_title: config.headerTitle,
+      show_type_badge: config.showTypeBadge,
+      show_started_at: config.showStartedAt,
+      show_created_by: config.showCreatedBy,
+      storage_note: config.storageNote,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã lưu cấu hình mẫu tem nhiệt thành công.",
+      data: config,
+    };
   }
 
-  /** Admin/HTTT creates or updates a standardized semi-finished prep template. */
-  public async upsertPrepTemplate(_payload: {
+  /** Creates or updates a semi-finished prep batch template (UC-039). */
+  public async upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
     readonly sourceIngredientId: string;
     readonly unit: string;
     readonly prepShelfLifeHours: number;
   }): Promise<OperationResult<PrepTemplate>> {
-    return unsupported("lưu mẫu chế biến sơ chế");
+    const res = await inventoryOpsApi.createPrepTemplate({
+      name: payload.name.trim(),
+      source_ingredient_id: payload.sourceIngredientId,
+      unit: payload.unit.trim(),
+      prep_shelf_life_hours: payload.prepShelfLifeHours,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã lưu mẫu sơ chế ${res.data.name}.`,
+      data: convertApiPrepTemplate(res.data),
+    };
   }
 
-  /**
-   * Kitchen opens a raw ingredient package and prints a secondary shelf-life
-   * label.
-   */
+  /** Opens a raw package and prints a secondary shelf-life label (UC-039). */
   public async openIngredientPackage(
-    _ingredientId: string,
-    _batchQtyLabel: string,
-    _deductStockQty: number,
-    _staffName: string,
+    ingredientId: string,
+    batchQtyLabel: string,
+    deductStockQty: number,
+    staffName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return unsupported("mở gói nguyên liệu và in nhãn hạn sử dụng");
+    const res = await inventoryOpsApi.openPackageLabel({
+      ingredient_id: ingredientId,
+      batch_qty_label: batchQtyLabel,
+      deduct_stock_qty: deductStockQty,
+      staff_name: staffName,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã tạo tem khui gói cho ${res.data.item_name}.`,
+      data: convertApiShelfLifeLabel(res.data),
+    };
   }
 
-  /** Kitchen records a semi-finished prep batch. */
+  /** Records a semi-finished prep batch and prints a label (UC-039). */
   public async createPrepBatchLabel(
-    _templateId: string,
-    _batchQtyLabel: string,
-    _deductStockQty: number,
-    _staffName: string,
+    templateId: string,
+    batchQtyLabel: string,
+    deductStockQty: number,
+    staffName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return unsupported("ghi nhận lô sơ chế và in nhãn");
+    const res = await inventoryOpsApi.createPrepBatchLabel({
+      template_id: templateId,
+      batch_qty_label: batchQtyLabel,
+      deduct_stock_qty: deductStockQty,
+      staff_name: staffName,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã tạo tem lô sơ chế ${res.data.item_name}.`,
+      data: convertApiShelfLifeLabel(res.data),
+    };
   }
 
-  /** Kitchen isolates expired/damaged batch and reports it for Manager approval. */
+  /** Reports an expired label for manager disposal approval (UC-039). */
   public async reportLabelForDisposal(
-    _labelId: string,
-    _disposalNote: string,
+    labelId: string,
+    disposalNote: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return unsupported("báo cáo lô hết hạn cần hủy");
+    const res = await inventoryOpsApi.reportLabelForDisposal(
+      labelId,
+      disposalNote,
+    );
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã gửi yêu cầu duyệt hủy lô quá hạn tới Quản lý.",
+      data: convertApiShelfLifeLabel(res.data),
+    };
   }
 
-  /** Manager or Admin disposes an expired/damaged shelf-life batch. */
+  /** Approves disposal of a reported shelf-life batch (UC-039/UC-040). */
   public async approveLabelDisposal(
-    _labelId: string,
-    _managerName: string,
+    labelId: string,
+    managerName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return unsupported("phê duyệt hủy lô hết hạn");
+    const res = await inventoryOpsApi.approveLabelDisposal(labelId, managerName);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã duyệt hủy và khấu trừ tồn kho thành công.",
+      data: convertApiShelfLifeLabel(res.data),
+    };
   }
 
-  /** Records physical stock waste/spoilage. */
-  public async recordWasteDisposal(_payload: {
+  /** Records physical stock waste/spoilage disposal (UC-040). */
+  public async recordWasteDisposal(payload: {
     readonly branchId: string;
     readonly ingredientId: string;
     readonly quantity: number;
@@ -97,25 +187,62 @@ export class ShelfLifeService {
     readonly reasonDetail: string;
     readonly staffName: string;
   }): Promise<OperationResult<WasteDisposalRecord>> {
-    return unsupported("ghi nhận hao hụt nguyên liệu");
+    const res = await inventoryOpsApi.recordWasteDisposal({
+      branch_id: payload.branchId,
+      ingredient_id: payload.ingredientId,
+      quantity: payload.quantity,
+      reason_category: payload.reasonCategory,
+      reason_detail: payload.reasonDetail,
+      staff_name: payload.staffName,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã ghi nhận phiếu hủy nguyên liệu và trừ tồn kho.",
+      data: convertApiWasteDisposal(res.data),
+    };
   }
 
-  /** Submits a customer dining rating and comment. */
-  public async submitCustomerReview(_payload: {
+  /** Submits a customer dining review (UC-042). */
+  public async submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
     readonly rating: number;
     readonly topic: string;
     readonly comment: string;
   }): Promise<OperationResult<CustomerReview>> {
-    return unsupported("gửi đánh giá của khách hàng");
+    const res = await restaurantApi.createReview({
+      branch_id: payload.branchId,
+      table_number: payload.tableNumber,
+      rating: payload.rating,
+      topic: payload.topic,
+      comment: payload.comment,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Cảm ơn bạn đã gửi đánh giá trải nghiệm dùng bữa!",
+      data: convertApiReview(res.data),
+    };
   }
 
-  /** Admin/HTTT cancels an erroneously printed active shelf-life label. */
+  /** Cancels an erroneously printed label by Admin (UC-039). */
   public async cancelShelfLifeLabelByAdmin(
-    _labelId: string,
-    _adminName: string,
+    labelId: string,
+    adminName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return unsupported("hủy nhãn hạn sử dụng đã in");
+    const res = await inventoryOpsApi.cancelLabel(labelId, adminName);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã hủy tem in sai thành công.",
+      data: convertApiShelfLifeLabel(res.data),
+    };
   }
 }

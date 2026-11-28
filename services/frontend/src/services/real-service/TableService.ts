@@ -1,30 +1,20 @@
 /**
- * Real Restaurant Service - Table & Session Management. Methods for managing
- * dining tables and sessions.
+ * Real Restaurant Service - Table & Session Operations backed by Phase 2
+ * `restaurant-service` `/api/v1/tables` and `/api/v1/table-sessions`.
  */
 
-import { restaurantApi } from "../api";
+import { restaurantApi } from "../api/restaurant";
 import type {
   DiningTable,
   OperationResult,
+  ResolvedQrSession,
   TableSession,
-} from "@/src/types/restaurant";
-import type { ResolvedQrSession } from "./types";
-import {
-  convertApiTableToFrontend,
-  convertApiTableSessionToFrontend,
-} from "./utils";
+} from "./types";
+import { convertApiTable, convertApiTableSession } from "./utils";
 
-/** Returns a visible failure for capabilities the backend does not expose. */
-function unsupported(capability: string): OperationResult<never> {
-  return {
-    ok: false,
-    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
-  };
-}
-
+/** Dining table floor map and anti-IDOR QR table session service. */
 export class TableService {
-  /** Resolves an active occupied dining table strictly from an opaque QR token. */
+  /** Resolves a public opaque QR token to its active table and session. */
   public async resolveSessionByQrToken(
     token: string,
   ): Promise<ResolvedQrSession | null> {
@@ -32,175 +22,108 @@ export class TableService {
     if (clean.length === 0) {
       return null;
     }
-
-    try {
-      // Try to find session by session_code (QR token)
-      const result = await restaurantApi.listTableSessions({
-        status: "active",
-      });
-      if (!result.ok) {
-        return null;
-      }
-      const session = result.data.items.find((s) => s.session_code === clean);
-      if (!session) {
-        return null;
-      }
-      // Get table info
-      const tableResult = await restaurantApi.getTable(session.table_id);
-      if (!tableResult.ok) {
-        return null;
-      }
-      return {
-        table: convertApiTableToFrontend(tableResult.data, ""),
-        session: convertApiTableSessionToFrontend(session),
-      };
-    } catch {
+    const sessionsRes = await restaurantApi.listTableSessions({
+      qr_token: clean,
+      status: "OPEN",
+    });
+    if (!sessionsRes.ok || sessionsRes.data.length === 0) {
       return null;
     }
+    const apiSession = sessionsRes.data[0];
+    if (!apiSession) {
+      return null;
+    }
+    const tableRes = await restaurantApi.getTable(apiSession.table_id);
+    if (!tableRes.ok) {
+      return null;
+    }
+    return {
+      table: convertApiTable(tableRes.data, apiSession.id),
+      session: convertApiTableSession(apiSession),
+    };
   }
 
-  /** Opens a new dining session on an available or reserved table. */
+  /** Opens a new dining session for a table and issues an anti-IDOR QR token. */
   public async openTableSession(
     tableId: string,
   ): Promise<OperationResult<TableSession>> {
-    try {
-      const result = await restaurantApi.createTableSession({
-        table_id: tableId,
-        customer_count: 1,
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to open table session",
-        };
-      }
-      const frontendSession = convertApiTableSessionToFrontend(result.data);
-      return {
-        ok: true,
-        message: "Đã mở bàn sẵn sàng nhận khách.",
-        data: frontendSession,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi mở bàn: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const tableRes = await restaurantApi.getTable(tableId);
+    if (!tableRes.ok) {
+      return { ok: false, message: tableRes.error.message };
     }
+    const res = await restaurantApi.openTableSession({
+      table_id: tableId,
+      branch_id: tableRes.data.branch_id,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã mở phiên bàn ${tableRes.data.table_number}.`,
+      data: convertApiTableSession(res.data),
+    };
   }
 
-  /** Closes an active table session after verifying no unpaid/active orders. */
+  /** Closes the currently active dining session on a table. */
   public async closeTableSession(
     tableId: string,
   ): Promise<OperationResult<null>> {
-    try {
-      // Find active session for this table
-      const result = await restaurantApi.listTableSessions({
-        table_id: tableId,
-        status: "active",
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to find active session",
-        };
-      }
-      const session = result.data.items[0];
-      if (!session) {
-        return { ok: false, message: "No active session found for this table" };
-      }
-      // Close the session
-      const updateResult = await restaurantApi.updateTableSession(session.id, {
-        status: "closed",
-      });
-      if (!updateResult.ok) {
-        return {
-          ok: false,
-          message: updateResult.error?.message || "Failed to close session",
-        };
-      }
-      return { ok: true, message: "Đã đóng bàn thành công." };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi đóng bàn: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const openSessions = await restaurantApi.listTableSessions({
+      table_id: tableId,
+      status: "OPEN",
+    });
+    if (!openSessions.ok) {
+      return { ok: false, message: openSessions.error.message };
     }
+    const active = openSessions.data[0];
+    if (!active) {
+      return { ok: false, message: "Bàn này hiện không có phiên đang mở." };
+    }
+    const res = await restaurantApi.closeTableSession(active.id);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "Đã đóng phiên bàn thành công.", data: null };
   }
 
-  /** Cancels a pre-booked table reservation. */
+  /** Releases a reserved dining table back to AVAILABLE state. */
   public async cancelTableReservation(
     tableId: string,
   ): Promise<OperationResult<null>> {
-    try {
-      // Find reserved session for this table
-      const result = await restaurantApi.listTableSessions({
-        table_id: tableId,
-        status: "active",
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to find session",
-        };
-      }
-      const session = result.data.items[0];
-      if (!session) {
-        return { ok: false, message: "No active session found for this table" };
-      }
-      // Delete the session (cancel reservation)
-      const deleteResult = await restaurantApi.deleteTableSession(session.id);
-      if (!deleteResult.ok) {
-        return {
-          ok: false,
-          message:
-            deleteResult.error?.message || "Failed to cancel reservation",
-        };
-      }
-      return { ok: true, message: "Đã hủy đặt bàn thành công." };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi hủy đặt bàn: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await restaurantApi.updateTable(tableId, {
+      status: "AVAILABLE",
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return { ok: true, message: "Đã hủy đặt trước bàn thành công.", data: null };
   }
 
-  /** Adds a new dining table to the selected branch. */
+  /** Adds a new dining table to a branch floor map. */
   public async addDiningTable(
     branchId: string,
     tableNumber: string,
     areaName: string,
     capacity: number,
   ): Promise<OperationResult<DiningTable>> {
-    try {
-      const result = await restaurantApi.createTable({
-        branch_id: branchId,
-        table_number: tableNumber.trim().toUpperCase(),
-        capacity: capacity > 0 ? capacity : 4,
-        position_x: 0,
-        position_y: 0,
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to add table",
-        };
-      }
-      const frontendTable = convertApiTableToFrontend(result.data, areaName);
-      return {
-        ok: true,
-        message: `Đã thêm bàn ${tableNumber}.`,
-        data: frontendTable,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi thêm bàn: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await restaurantApi.createTable({
+      branch_id: branchId,
+      table_number: tableNumber.trim(),
+      area_name: areaName.trim() || "Tầng 1",
+      capacity,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: `Đã tạo bàn ${res.data.table_number}.`,
+      data: convertApiTable(res.data, null, areaName),
+    };
   }
 
-  /** Updates table number, seating zone, and capacity. */
+  /** Updates table metadata (number, area name, seating capacity). */
   public async updateDiningTable(
     tableId: string,
     payload: {
@@ -209,61 +132,58 @@ export class TableService {
       readonly capacity: number;
     },
   ): Promise<OperationResult<DiningTable>> {
-    try {
-      const result = await restaurantApi.updateTable(tableId, {
-        table_number: payload.tableNumber.trim().toUpperCase(),
-        capacity: payload.capacity > 0 ? Math.round(payload.capacity) : 4,
-      });
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to update table",
-        };
-      }
-      const frontendTable = convertApiTableToFrontend(
-        result.data,
-        payload.areaName,
-      );
-      return {
-        ok: true,
-        message: `Đã cập nhật bàn ${payload.tableNumber}.`,
-        data: frontendTable,
-      };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi cập nhật bàn: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await restaurantApi.updateTable(tableId, {
+      table_number: payload.tableNumber.trim(),
+      area_name: payload.areaName.trim(),
+      capacity: payload.capacity,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return {
+      ok: true,
+      message: `Đã cập nhật bàn ${res.data.table_number}.`,
+      data: convertApiTable(res.data, null, payload.areaName),
+    };
   }
 
-  /** Deletes an unused available table. */
+  /** Soft-deletes a dining table. */
   public async deleteDiningTable(
     tableId: string,
   ): Promise<OperationResult<null>> {
-    try {
-      const result = await restaurantApi.deleteTable(tableId);
-      if (!result.ok) {
-        return {
-          ok: false,
-          message: result.error?.message || "Failed to delete table",
-        };
-      }
-      return { ok: true, message: "Đã xóa bàn." };
-    } catch (error) {
-      return {
-        ok: false,
-        message: `Lỗi xóa bàn: ${error instanceof Error ? error.message : "Unknown error"}`,
-      };
+    const res = await restaurantApi.deleteTable(tableId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
     }
+    return { ok: true, message: "Đã xóa bàn khỏi sơ đồ.", data: null };
   }
 
-  /** Batch-renames a dining area across all tables belonging to a branch. */
+  /** Renames a seating zone across all tables in a branch. */
   public async renameTableArea(
-    _branchId: string,
-    _oldAreaName: string,
-    _newAreaName: string,
+    branchId: string,
+    oldAreaName: string,
+    newAreaName: string,
   ): Promise<OperationResult<null>> {
-    return unsupported("đổi tên khu vực bàn");
+    const trimmedNew = newAreaName.trim();
+    if (trimmedNew.length === 0) {
+      return { ok: false, message: "Tên khu vực mới không được để trống." };
+    }
+    const listRes = await restaurantApi.listTables({ branch_id: branchId });
+    if (!listRes.ok) {
+      return { ok: false, message: listRes.error.message };
+    }
+    const targets = listRes.data.filter(
+      (t) => (t.area_name?.trim() || "Tầng 1") === oldAreaName.trim(),
+    );
+    await Promise.all(
+      targets.map((t) =>
+        restaurantApi.updateTable(t.id, { area_name: trimmedNew }),
+      ),
+    );
+    return {
+      ok: true,
+      message: `Đã đổi tên khu vực sang ${trimmedNew} (${targets.length} bàn).`,
+      data: null,
+    };
   }
 }

@@ -1,7 +1,4 @@
 import {
-  Check,
-  ChevronDown,
-  ChevronUp,
   Clock,
   Layers,
   PackageOpen,
@@ -18,21 +15,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  formatDateTimeVn,
-  formatDateVn,
-} from "@/components/inventory/inventoryHelpers";
-import {
-  CenteredFormDialog,
-  InlineRow,
-  MutedText,
-  Stack,
-  SurfaceBox,
-} from "@/components/layout/LayoutPrimitives";
+import { InlineRow, Stack } from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import type {
   Ingredient,
@@ -40,6 +26,11 @@ import type {
   PrepTemplate,
 } from "@/src/types/restaurant";
 import { KitchenIngredientCardGrid } from "./KitchenIngredientCardGrid";
+import {
+  ShelfLifeDetailDialog,
+  ShelfLifePrintPreviewDialog,
+  type PreviewLabelDraft,
+} from "./ShelfLifeDialogs";
 
 /** Props for Kitchen Shelf-Life thermal printing workstation. */
 export interface KitchenShelfLifeSectionProps {
@@ -49,22 +40,6 @@ export interface KitchenShelfLifeSectionProps {
   readonly prepTemplates: readonly PrepTemplate[];
   /** Thermal label layout & content settings governed by Admin/HTTT. */
   readonly labelTemplateConfig?: LabelTemplateConfig;
-}
-
-/** Thermal sticker draft shown in print preview before persisting to stock log. */
-interface PreviewLabelDraft {
-  /** Source ingredient or prep template identifier. */
-  readonly id: string;
-  /** Label type to stamp. */
-  readonly kind: "RAW" | "PREP";
-  /** Display name printed on thermal sticker. */
-  readonly itemName: string;
-  /** Unit printed and deducted when disposed. */
-  readonly unit: string;
-  /** Estimated opening / prep timestamp. */
-  readonly startedAt: string;
-  /** Estimated bounded expiry timestamp. */
-  readonly effectiveExpiryAt: string;
 }
 
 const DEFAULT_LABEL_CONFIG: LabelTemplateConfig = {
@@ -450,247 +425,26 @@ export function KitchenShelfLifeSection({
         </Card>
       </Stack>
 
-      <CenteredFormDialog
-        open={detailTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDetailTarget(null);
-          }
-        }}
-        title={detailIng?.name ?? detailPrep?.name ?? "Thông tin Date"}
-        description={
-          detailIng
-            ? "Thông số hạn sử dụng chuẩn của nguyên vật liệu."
-            : "Thông số hạn sử dụng chuẩn của bán thành phẩm."
-        }
-        footer={
-          detailTarget ? (
-            <Button
-              variant={
-                selectedIds.has(detailTarget.id) ? "secondary" : "default"
-              }
-              onClick={() => {
-                toggleSelect(detailTarget.id);
-                setDetailTarget(null);
-              }}
-            >
-              <Check />
-              {selectedIds.has(detailTarget.id)
-                ? "Bỏ khỏi danh sách in"
-                : "Thêm vào in tem"}
-            </Button>
-          ) : null
-        }
-      >
-        <Stack gap="sm">
-          {detailIng ? (
-            <>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Phân loại</MutedText>
-                  <Badge variant="outline">Nguyên vật liệu</Badge>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>HSD gốc (Nhà cung cấp)</MutedText>
-                  <strong>
-                    {detailIng.primaryExpiryDate
-                      ? formatDateVn(detailIng.primaryExpiryDate)
-                      : "Chưa cập nhật"}
-                  </strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Chuẩn dùng sau khi khui bao bì</MutedText>
-                  <strong>{detailIng.openedShelfLifeHours ?? 48} giờ</strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Hạn sử dụng nếu khui ngay lúc này</MutedText>
-                  <strong>{formatDateTimeVn(detailPreviewExpiryIso)}</strong>
-                </InlineRow>
-              </SurfaceBox>
-            </>
-          ) : detailPrep ? (
-            <>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Phân loại</MutedText>
-                  <Badge variant="outline">Bán thành phẩm</Badge>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Nguyên liệu gốc cấu thành</MutedText>
-                  <strong>{detailPrep.sourceIngredientName}</strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>HSD gốc của NVL cấu thành</MutedText>
-                  <strong>
-                    {detailSourceIng?.primaryExpiryDate
-                      ? formatDateVn(detailSourceIng.primaryExpiryDate)
-                      : "Chưa cập nhật"}
-                  </strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Chuẩn dùng sau sơ chế</MutedText>
-                  <strong>{detailPrep.prepShelfLifeHours} giờ</strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>Hạn sử dụng nếu làm ngay lúc này</MutedText>
-                  <strong>{formatDateTimeVn(detailPreviewExpiryIso)}</strong>
-                </InlineRow>
-              </SurfaceBox>
-            </>
-          ) : null}
-        </Stack>
-      </CenteredFormDialog>
+      <ShelfLifeDetailDialog
+        detailTarget={detailTarget}
+        detailIng={detailIng}
+        detailPrep={detailPrep}
+        detailSourceIng={detailSourceIng}
+        detailPreviewExpiryIso={detailPreviewExpiryIso}
+        selectedIds={selectedIds}
+        onClose={() => setDetailTarget(null)}
+        onToggleSelect={toggleSelect}
+      />
 
-      <CenteredFormDialog
-        open={previewDrafts.length > 0}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPreviewDrafts([]);
-          }
-        }}
-        size="lg"
-        title="Xem trước tem Date"
-        description="Khổ tem chữ nhật tiêu chuẩn dán hộp / khay bảo quản."
-        footer={
-          <Button onClick={handleConfirmPrint}>
-            <Printer />
-            In tem
-          </Button>
-        }
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {previewDrafts.map((lbl) => {
-            const qty = printCounts.get(lbl.id) ?? 1;
-            return (
-              <div
-                key={lbl.id}
-                className={
-                  "border-foreground/30 rounded-xl border-2 border-dashed " +
-                  "bg-card flex min-h-44 flex-col justify-between gap-3 p-4"
-                }
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-col gap-1">
-                    <span
-                      className={
-                        "text-[10px] font-bold tracking-wider " +
-                        "text-muted-foreground uppercase"
-                      }
-                    >
-                      {activeConfig.headerTitle}
-                    </span>
-                    {activeConfig.showTypeBadge ? (
-                      <Badge variant="outline" className="w-fit">
-                        {lbl.kind === "RAW" ? "NVL KHUI" : "BTP SƠ CHẾ"}
-                      </Badge>
-                    ) : null}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-muted-foreground text-[11px]">
-                      Số lượng:
-                    </span>
-                    <div
-                      className={
-                        "inline-flex items-center rounded-lg border " +
-                        "border-border bg-background overflow-hidden"
-                      }
-                    >
-                      <Input
-                        type="number"
-                        min="1"
-                        max="20"
-                        step="1"
-                        value={String(qty)}
-                        onChange={(e) =>
-                          updatePrintCount(lbl.id, Number(e.target.value))
-                        }
-                        className={
-                          "h-7 w-9 border-0 bg-transparent text-center text-xs " +
-                          "px-1 font-bold shadow-none focus-visible:ring-0 " +
-                          "[appearance:textfield] " +
-                          "[&::-webkit-outer-spin-button]:appearance-none " +
-                          "[&::-webkit-inner-spin-button]:appearance-none"
-                        }
-                        aria-label={`Số lượng ${lbl.itemName}`}
-                      />
-                      <div className="border-border flex flex-col border-l">
-                        <button
-                          type="button"
-                          aria-label={`Tăng số lượng ${lbl.itemName}`}
-                          onClick={() => updatePrintCount(lbl.id, qty + 1)}
-                          className={
-                            "hover:bg-muted text-foreground px-1 py-0.5 " +
-                            "cursor-pointer leading-none"
-                          }
-                        >
-                          <ChevronUp className="size-3" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Giảm số lượng ${lbl.itemName}`}
-                          onClick={() => updatePrintCount(lbl.id, qty - 1)}
-                          className={
-                            "border-border hover:bg-muted border-t px-1 py-0.5 " +
-                            "text-foreground cursor-pointer leading-none"
-                          }
-                        >
-                          <ChevronDown className="size-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <strong className="text-foreground text-base leading-snug font-extrabold">
-                  {lbl.itemName}
-                </strong>
-
-                <div className="border-border/80 flex flex-col gap-1 border-t pt-2.5">
-                  {activeConfig.showStartedAt ? (
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Mở / Làm:</span>
-                      <span className="font-medium tabular-nums">
-                        {formatDateTimeVn(lbl.startedAt)}
-                      </span>
-                    </div>
-                  ) : null}
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-foreground font-bold">HSD:</span>
-                    <strong className="text-destructive font-extrabold tabular-nums">
-                      {formatDateTimeVn(lbl.effectiveExpiryAt)}
-                    </strong>
-                  </div>
-                  {activeConfig.showCreatedBy ? (
-                    <span className="text-muted-foreground pt-0.5 text-[11px]">
-                      Người in: {currentUser?.fullName ?? "Bếp trưởng"}
-                    </span>
-                  ) : null}
-                  {activeConfig.storageNote.length > 0 ? (
-                    <span className="text-muted-foreground text-[11px]">
-                      {activeConfig.storageNote}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </CenteredFormDialog>
+      <ShelfLifePrintPreviewDialog
+        previewDrafts={previewDrafts}
+        activeConfig={activeConfig}
+        printCounts={printCounts}
+        staffName={currentUser?.fullName ?? "Bếp trưởng"}
+        onClose={() => setPreviewDrafts([])}
+        onUpdatePrintCount={updatePrintCount}
+        onConfirmPrint={handleConfirmPrint}
+      />
     </>
   );
 }

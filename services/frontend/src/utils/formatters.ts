@@ -35,6 +35,45 @@ export function getElapsedMinutes(isoString: string): number {
   return diff < 0 ? 0 : diff;
 }
 
+/** Maps canonical backend role names to frontend UserRole identifiers. */
+export function backendRoleToFrontend(roleName: string): UserRole {
+  switch (roleName.trim().toUpperCase()) {
+    case "WAITER_CASHIER":
+    case "CASHIER":
+      return "CASHIER";
+    case "KITCHEN_KDS":
+    case "KITCHEN":
+      return "KITCHEN";
+    case "MANAGER":
+      return "MANAGER";
+    case "MARKETING":
+      return "MARKETING";
+    case "IT_ADMIN":
+    case "ADMIN":
+      return "ADMIN";
+    default:
+      return "CUSTOMER";
+  }
+}
+
+/** Maps frontend UserRole identifiers to canonical backend role names. */
+export function frontendRoleToBackend(role: UserRole): string {
+  switch (role) {
+    case "CASHIER":
+      return "WAITER_CASHIER";
+    case "KITCHEN":
+      return "KITCHEN_KDS";
+    case "ADMIN":
+      return "IT_ADMIN";
+    case "MANAGER":
+      return "MANAGER";
+    case "MARKETING":
+      return "MARKETING";
+    case "CUSTOMER":
+      return "CUSTOMER";
+  }
+}
+
 /** Returns natural Vietnamese label for a user role. */
 export function getRoleLabel(role: UserRole): string {
   switch (role) {
@@ -118,7 +157,7 @@ export function hasBitPermission(
   return (userBitmask & requiredBit) === requiredBit;
 }
 
-/** Metadata list of all 8 RBAC bits aligned with backend specification. */
+/** Metadata list of all 12 active 16-bit RBAC flags aligned with backend. */
 export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.USER_READ,
@@ -130,8 +169,7 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
     bit: PERMISSIONS.USER_WRITE,
     code: "USER_WRITE",
     label: "Quản trị nhân sự & Phân quyền",
-    description:
-      "Tạo, khóa/xóa tài khoản nhân viên, cấp quyền sử dụng và xem báo cáo",
+    description: "Tạo, khóa/mở tài khoản nhân viên và cấp quyền 16-bit RBAC",
   },
   {
     bit: PERMISSIONS.MENU_MANAGE,
@@ -142,35 +180,55 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.ORDER_CREATE,
     code: "ORDER_CREATE",
-    label: "Đặt món tại bàn",
-    description: "Khách quét mã QR gọi món và gửi yêu cầu phục vụ",
+    label: "Mở bàn & Đặt món",
+    description: "Mở/đóng phiên bàn, tạo đơn tại quầy và tiếp nhận gọi món",
   },
   {
     bit: PERMISSIONS.ORDER_PROCESS,
     code: "ORDER_PROCESS",
-    label: "Màn hình Bếp & In tem",
-    description:
-      "Nhận và trả món tại Bếp, xem công thức món và in tem hạn sử dụng",
+    label: "Màn hình Bếp KDS & In tem",
+    description: "Nhận và trả món tại Bếp, xem công thức và in tem hạn dùng",
   },
   {
     bit: PERMISSIONS.INVENTORY_MAN,
     code: "INVENTORY_MAN",
-    label: "Quản lý Kho & Báo cáo",
-    description:
-      "Nhập kho, thiết lập định mức nguyên liệu, kiểm soát hạn dùng, kiểm kê và báo cáo",
+    label: "Quản lý Kho, BOM & Kiểm kê",
+    description: "Nhập kho, thiết lập định mức BOM, ghi nhận hủy và kiểm kê",
   },
   {
     bit: PERMISSIONS.PAYMENT_MAN,
     code: "PAYMENT_MAN",
-    label: "Phục vụ bàn, Thu ngân & Quầy Bar",
-    description:
-      "Mở/đóng bàn, lên đơn tại quầy, theo dõi pha chế và thanh toán",
+    label: "Thu ngân, Quyết toán & Tiền Tip",
+    description: "Xác nhận tiền mặt, thanh toán gộp phiên bàn và đối soát",
   },
   {
     bit: PERMISSIONS.PROMO_MANAGE,
     code: "PROMO_MANAGE",
-    label: "Khuyến mãi & Sự kiện",
-    description:
-      "Tạo mã giảm giá, chương trình ưu đãi và quản lý banner trang chủ Khách",
+    label: "Khuyến mãi & Chiến dịch",
+    description: "Tạo mã giảm giá, chương trình ưu đãi và kết thúc chiến dịch",
+  },
+  {
+    bit: PERMISSIONS.INVENTORY_PRICE_WRITE,
+    code: "INVENTORY_PRICE_WRITE",
+    label: "Cập nhật giá vốn nguyên liệu",
+    description: "Điều chỉnh đơn giá nhập nguyên liệu tính Ma trận giá vốn BOM",
+  },
+  {
+    bit: PERMISSIONS.SHELF_LIFE_CONFIG,
+    code: "SHELF_LIFE_CONFIG",
+    label: "Cấu hình Hạn sử dụng & Mẫu tem",
+    description: "Thiết lập giờ dùng sau khui, mẫu sơ chế BTP và bố cục tem in",
+  },
+  {
+    bit: PERMISSIONS.REPORT_VIEW,
+    code: "REPORT_VIEW",
+    label: "Báo cáo Ma trận Giá vốn & Đánh giá",
+    description: "Xem doanh thu thuần, % giá vốn BOM, Quỹ Tip và phản hồi khách",
+  },
+  {
+    bit: PERMISSIONS.SUPPLIER_MANAGE,
+    code: "SUPPLIER_MANAGE",
+    label: "Nhà cung cấp & Đơn nhập hàng (PO)",
+    description: "Quản lý hợp đồng nhà cung cấp, tạo PO và kiểm đếm nhập hàng",
   },
 ];

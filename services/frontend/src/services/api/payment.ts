@@ -1,100 +1,170 @@
-/** Payment API module. Provides typed methods for payment operations. */
+/**
+ * Payment & Tip Pool API module aligned with Phase 5 `payment-service`
+ * (`UC-029`..`UC-033`, `UC-045`).
+ */
 
 import { apiClient, type ApiResult } from "./client";
 
-/** Payment types */
-export interface Payment {
+/** Payment attempt returned by /api/v1/payments/attempts and /transactions. */
+export interface ApiPaymentAttempt {
+  /** Attempt UUID. */
   readonly id: string;
+  /** Primary order UUID. */
   readonly order_id: string;
-  readonly amount: number;
-  readonly payment_method: "cash" | "card" | "online" | "voucher";
-  readonly transaction_id: string | null;
-  readonly status: "pending" | "completed" | "failed" | "refunded";
-  readonly paid_at: string | null;
+  /** Optional session settlement UUID. */
+  readonly settlement_id?: string | null;
+  /** Branch UUID. */
+  readonly branch_id: string;
+  /** Session UUID or null. */
+  readonly session_id?: string | null;
+  /** Total payable amount (food + tip). */
+  readonly amount: number | string;
+  /** Separated tip amount (BR-023). */
+  readonly tip_amount: number | string;
+  /** Payment method e.g. ONLINE_SEPAY, CASH. */
+  readonly method: string;
+  /** Provider name e.g. sepay, cash. */
+  readonly provider: string;
+  /** Unique reconciliation reference e.g. LALC... */
+  readonly reference_code: string;
+  /** Payment status e.g. PENDING, PENDING_CASH, SUCCEEDED, RECONCILING. */
+  readonly status: string;
+  /** Server-generated SePay VietQR image URL for online methods. */
+  readonly qr_url?: string | null;
+  /** Bank code for transfer display. */
+  readonly bank_code?: string | null;
+  /** Bank account number. */
+  readonly account_number?: string | null;
+  /** Creation ISO timestamp. */
   readonly created_at: string;
-  readonly updated_at: string;
 }
 
-export interface CreatePaymentRequest {
-  readonly order_id: string;
-  readonly amount: number;
-  readonly payment_method: "cash" | "card" | "online" | "voucher";
-  readonly transaction_id?: string;
+/** Verified payment outcome returned by cash or result confirmation. */
+export interface ApiPaymentResult {
+  /** Result UUID. */
+  readonly id: string;
+  /** Attempt UUID. */
+  readonly attempt_id: string;
+  /** Outcome status SUCCEEDED | FAILED | RECONCILING. */
+  readonly status: string;
+  /** Issued receipt number e.g. RCP-... */
+  readonly receipt_no?: string | null;
+  /** Whether session was auto-closed on UC-045 close_session=true. */
+  readonly session_closed?: boolean | null;
+  /** Non-fatal warning e.g. kitchen_incomplete_session_kept_open. */
+  readonly warning?: string | null;
 }
 
-export interface UpdatePaymentRequest {
-  readonly status?: "pending" | "completed" | "failed" | "refunded";
-  readonly transaction_id?: string;
+/** Consolidated table session settlement response (UC-045). */
+export interface ApiSessionSettlement {
+  /** Settlement UUID. */
+  readonly id: string;
+  /** Dining session UUID. */
+  readonly session_id: string;
+  /** Branch UUID. */
+  readonly branch_id: string;
+  /** All settled order UUIDs. */
+  readonly order_ids: readonly string[];
+  /** Food subtotal strictly separated from tip (BR-023). */
+  readonly food_total: number | string;
+  /** Tip Pool allocation amount. */
+  readonly tip_amount: number | string;
+  /** Total collected (food_total + tip_amount). */
+  readonly payable_total: number | string;
+  /** Whether session close is requested after payment. */
+  readonly close_session: boolean;
+  /** Settlement lifecycle status. */
+  readonly status: string;
+  /** Consolidated payment attempt with VietQR details. */
+  readonly attempt: ApiPaymentAttempt;
 }
 
-/** Payment API */
+/** Tip Pool ledger summary returned by GET /api/v1/payments/tips. */
+export interface ApiTipPool {
+  /** Branch filter UUID. */
+  readonly branch_id?: string | null;
+  /** Total accumulated tips in VND. */
+  readonly total_tips: number | string;
+  /** Number of tip records. */
+  readonly count: number;
+  /** Individual tip records. */
+  readonly records: readonly {
+    readonly id: string;
+    readonly attempt_id: string;
+    readonly branch_id: string;
+    readonly amount: number | string;
+    readonly recorded_at: string;
+  }[];
+}
+
+/** Payment Service HTTP API adapter. */
 export const paymentApi = {
-  async listPayments(params?: {
-    order_id?: string;
-    status?: string;
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: Payment[]; total: number }>> {
-    return apiClient.get<{ items: Payment[]; total: number }>(
-      "/api/v1/payments",
-      {
-        params,
-        errorPrefix: "Failed to list payments",
-      },
+  /** Creates an idempotent single-order payment attempt (UC-029). */
+  async createAttempt(
+    data: {
+      readonly order_id: string;
+      readonly method: "ONLINE_SEPAY" | "BANK_TRANSFER" | "CASH" | "E_WALLET";
+      readonly tip_amount?: number;
+    },
+    idempotencyKey?: string,
+  ): Promise<ApiResult<ApiPaymentAttempt>> {
+    return apiClient.post<ApiPaymentAttempt>(
+      "/api/v1/payments/attempts",
+      data,
+      { idempotencyKey, errorPrefix: "Failed to create payment attempt" },
     );
   },
 
-  async getPayment(id: string): Promise<ApiResult<Payment>> {
-    return apiClient.get<Payment>(`/api/v1/payments/${id}`, {
-      errorPrefix: "Failed to get payment",
+  /** Confirms counter cash payment with PAYMENT_MAN role (UC-031). */
+  async confirmCashPayment(data: {
+    readonly attempt_id?: string;
+    readonly order_id?: string;
+    readonly cash_received: number;
+  }): Promise<ApiResult<ApiPaymentResult>> {
+    return apiClient.post<ApiPaymentResult>("/api/v1/payments/cash", data, {
+      errorPrefix: "Failed to confirm cash payment",
     });
   },
 
-  async getPaymentByOrder(orderId: string): Promise<ApiResult<Payment>> {
-    return apiClient.get<Payment>(`/api/v1/payments/order/${orderId}`, {
-      errorPrefix: "Failed to get payment by order",
-    });
-  },
-
-  async getPaymentByTransaction(
-    transactionId: string,
-  ): Promise<ApiResult<Payment>> {
-    return apiClient.get<Payment>(
-      `/api/v1/payments/transaction/${transactionId}`,
-      {
-        errorPrefix: "Failed to get payment by transaction",
-      },
+  /** Creates a consolidated table session settlement with optional tip (UC-045). */
+  async createSessionSettlement(
+    data: {
+      readonly session_id: string;
+      readonly method: "ONLINE_SEPAY" | "BANK_TRANSFER" | "CASH" | "E_WALLET";
+      readonly tip_amount?: number;
+      readonly close_session?: boolean;
+    },
+    idempotencyKey?: string,
+  ): Promise<ApiResult<ApiSessionSettlement>> {
+    return apiClient.post<ApiSessionSettlement>(
+      "/api/v1/payments/session-settlement",
+      data,
+      { idempotencyKey, errorPrefix: "Failed to settle table session" },
     );
   },
 
-  async createPayment(data: CreatePaymentRequest): Promise<ApiResult<Payment>> {
-    return apiClient.post<Payment>("/api/v1/payments", data, {
-      errorPrefix: "Failed to create payment",
-    });
-  },
-
-  async updatePayment(
-    id: string,
-    data: UpdatePaymentRequest,
-  ): Promise<ApiResult<Payment>> {
-    return apiClient.put<Payment>(`/api/v1/payments/${id}`, data, {
-      errorPrefix: "Failed to update payment",
-    });
-  },
-
-  async completePayment(id: string): Promise<ApiResult<Payment>> {
-    return apiClient.put<Payment>(
-      `/api/v1/payments/${id}/complete`,
-      undefined,
-      {
-        errorPrefix: "Failed to complete payment",
-      },
+  /** Queries payment transactions by order, branch, session, or status (UC-033). */
+  async listTransactions(params?: {
+    readonly order_id?: string;
+    readonly branch_id?: string;
+    readonly session_id?: string;
+    readonly status?: string;
+  }): Promise<ApiResult<readonly ApiPaymentAttempt[]>> {
+    return apiClient.get<readonly ApiPaymentAttempt[]>(
+      "/api/v1/payments/transactions",
+      { params, errorPrefix: "Failed to list transactions" },
     );
   },
 
-  async deletePayment(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/payments/${id}`, {
-      errorPrefix: "Failed to delete payment",
+  /** Queries the separated Tip Pool ledger (UC-045 / BR-023). */
+  async listTips(params?: {
+    readonly branch_id?: string;
+    readonly from?: string;
+    readonly to?: string;
+  }): Promise<ApiResult<ApiTipPool>> {
+    return apiClient.get<ApiTipPool>("/api/v1/payments/tips", {
+      params,
+      errorPrefix: "Failed to load tip pool",
     });
   },
 };
