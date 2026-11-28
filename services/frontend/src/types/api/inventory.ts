@@ -16,6 +16,7 @@ export interface HoldConsumeRequest {
   hold_id: string;
 }
 
+/** Represents the HoldCreateRequestQuantityHeld type. */
 export type HoldCreateRequestQuantityHeld = number | string;
 
 /** Request to create a new hold. */
@@ -34,12 +35,16 @@ export interface HoldReleaseRequest {
   reason: string;
 }
 
+/** Represents the HoldResponseConfirmedAt type. */
 export type HoldResponseConfirmedAt = string | null;
 
+/** Represents the HoldResponseConsumedAt type. */
 export type HoldResponseConsumedAt = string | null;
 
+/** Represents the HoldResponseReleasedAt type. */
 export type HoldResponseReleasedAt = string | null;
 
+/** Represents the HoldResponseNotes type. */
 export type HoldResponseNotes = string | null;
 
 /** Hold response schema. */
@@ -60,15 +65,20 @@ export interface HoldResponse {
   updated_at: string;
 }
 
+/** Represents the IngredientCreateRequestDescription type. */
 export type IngredientCreateRequestDescription = string | null;
 
+/** Represents the IngredientCreateRequestCostPerUnit type. */
 export type IngredientCreateRequestCostPerUnit = number | string;
 
+/** Represents the IngredientCreateRequestSupplierId type. */
 export type IngredientCreateRequestSupplierId = string | null;
 
 /** Request to create a new ingredient. */
 export interface IngredientCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -79,8 +89,10 @@ export interface IngredientCreateRequest {
   supplier_id?: IngredientCreateRequestSupplierId;
 }
 
+/** Represents the IngredientResponseDescription type. */
 export type IngredientResponseDescription = string | null;
 
+/** Represents the IngredientResponseSupplierId type. */
 export type IngredientResponseSupplierId = string | null;
 
 /** Ingredient response schema. */
@@ -95,14 +107,19 @@ export interface IngredientResponse {
   updated_at: string;
 }
 
+/** Represents the IngredientUpdateRequestName type. */
 export type IngredientUpdateRequestName = string | null;
 
+/** Represents the IngredientUpdateRequestDescription type. */
 export type IngredientUpdateRequestDescription = string | null;
 
+/** Represents the IngredientUpdateRequestUnit type. */
 export type IngredientUpdateRequestUnit = string | null;
 
+/** Represents the IngredientUpdateRequestCostPerUnit type. */
 export type IngredientUpdateRequestCostPerUnit = number | string | null;
 
+/** Represents the IngredientUpdateRequestSupplierId type. */
 export type IngredientUpdateRequestSupplierId = string | null;
 
 /** Request to update an ingredient. */
@@ -114,10 +131,13 @@ export interface IngredientUpdateRequest {
   supplier_id?: IngredientUpdateRequestSupplierId;
 }
 
+/** Represents the InventoryCreateRequestQuantity type. */
 export type InventoryCreateRequestQuantity = number | string;
 
+/** Represents the InventoryCreateRequestMinThreshold type. */
 export type InventoryCreateRequestMinThreshold = number | string;
 
+/** Represents the InventoryCreateRequestMaxThreshold type. */
 export type InventoryCreateRequestMaxThreshold = number | string;
 
 /** Request to create a new inventory record. */
@@ -130,6 +150,7 @@ export interface InventoryCreateRequest {
   max_threshold?: InventoryCreateRequestMaxThreshold;
 }
 
+/** Represents the InventoryLedgerResponseNotes type. */
 export type InventoryLedgerResponseNotes = string | null;
 
 /** Inventory ledger response schema. */
@@ -163,12 +184,16 @@ export interface InventoryResponse {
   updated_at: string;
 }
 
+/** Represents the InventoryUpdateRequestQuantity type. */
 export type InventoryUpdateRequestQuantity = number | string | null;
 
+/** Represents the InventoryUpdateRequestUnit type. */
 export type InventoryUpdateRequestUnit = string | null;
 
+/** Represents the InventoryUpdateRequestMinThreshold type. */
 export type InventoryUpdateRequestMinThreshold = number | string | null;
 
+/** Represents the InventoryUpdateRequestMaxThreshold type. */
 export type InventoryUpdateRequestMaxThreshold = number | string | null;
 
 /** Request to update an inventory record. */
@@ -179,6 +204,7 @@ export interface InventoryUpdateRequest {
   max_threshold?: InventoryUpdateRequestMaxThreshold;
 }
 
+/** Represents the RecipeCreateRequestQuantityPerPortion type. */
 export type RecipeCreateRequestQuantityPerPortion = number | string;
 
 /** Request to create a new recipe (BOM). */
@@ -204,16 +230,22 @@ export interface RecipeResponse {
   updated_at: string;
 }
 
+/** Represents the RecipeUpdateRequestMenuItemId type. */
 export type RecipeUpdateRequestMenuItemId = string | null;
 
+/** Represents the RecipeUpdateRequestIngredientId type. */
 export type RecipeUpdateRequestIngredientId = string | null;
 
+/** Represents the RecipeUpdateRequestQuantityPerPortion type. */
 export type RecipeUpdateRequestQuantityPerPortion = number | string | null;
 
+/** Represents the RecipeUpdateRequestUnit type. */
 export type RecipeUpdateRequestUnit = string | null;
 
+/** Represents the RecipeUpdateRequestVersion type. */
 export type RecipeUpdateRequestVersion = number | null;
 
+/** Represents the RecipeUpdateRequestIsActive type. */
 export type RecipeUpdateRequestIsActive = boolean | null;
 
 /** Request to update a recipe. */
@@ -226,14 +258,19 @@ export interface RecipeUpdateRequest {
   is_active?: RecipeUpdateRequestIsActive;
 }
 
+/** Represents the StockAdjustmentCreateRequestStocktakeId type. */
 export type StockAdjustmentCreateRequestStocktakeId = string | null;
 
+/** Represents the StockAdjustmentCreateRequestQuantityBefore type. */
 export type StockAdjustmentCreateRequestQuantityBefore = number | string;
 
+/** Represents the StockAdjustmentCreateRequestQuantityAfter type. */
 export type StockAdjustmentCreateRequestQuantityAfter = number | string;
 
+/** Represents the StockAdjustmentCreateRequestAdjustmentQuantity type. */
 export type StockAdjustmentCreateRequestAdjustmentQuantity = number | string;
 
+/** Represents the StockAdjustmentCreateRequestNotes type. */
 export type StockAdjustmentCreateRequestNotes = string | null;
 
 /** Request to create a new stock adjustment. */
@@ -249,8 +286,10 @@ export interface StockAdjustmentCreateRequest {
   notes?: StockAdjustmentCreateRequestNotes;
 }
 
+/** Represents the StockAdjustmentResponseStocktakeId type. */
 export type StockAdjustmentResponseStocktakeId = string | null;
 
+/** Represents the StockAdjustmentResponseNotes type. */
 export type StockAdjustmentResponseNotes = string | null;
 
 /** Stock adjustment response schema. */
@@ -269,8 +308,10 @@ export interface StockAdjustmentResponse {
   updated_at: string;
 }
 
+/** Represents the StockIssueCreateRequestQuantityIssued type. */
 export type StockIssueCreateRequestQuantityIssued = number | string;
 
+/** Represents the StockIssueCreateRequestNotes type. */
 export type StockIssueCreateRequestNotes = string | null;
 
 /** Request to create a new stock issue. */
@@ -284,6 +325,7 @@ export interface StockIssueCreateRequest {
   notes?: StockIssueCreateRequestNotes;
 }
 
+/** Represents the StockIssueResponseNotes type. */
 export type StockIssueResponseNotes = string | null;
 
 /** Stock issue response schema. */
@@ -300,10 +342,13 @@ export interface StockIssueResponse {
   updated_at: string;
 }
 
+/** Represents the StockReceiptCreateRequestQuantityReceived type. */
 export type StockReceiptCreateRequestQuantityReceived = number | string;
 
+/** Represents the StockReceiptCreateRequestUnitCost type. */
 export type StockReceiptCreateRequestUnitCost = number | string;
 
+/** Represents the StockReceiptCreateRequestNotes type. */
 export type StockReceiptCreateRequestNotes = string | null;
 
 /** Request to create a new stock receipt. */
@@ -319,6 +364,7 @@ export interface StockReceiptCreateRequest {
   notes?: StockReceiptCreateRequestNotes;
 }
 
+/** Represents the StockReceiptResponseNotes type. */
 export type StockReceiptResponseNotes = string | null;
 
 /** Stock receipt response schema. */
@@ -337,10 +383,13 @@ export interface StockReceiptResponse {
   updated_at: string;
 }
 
+/** Represents the StocktakeCreateRequestCountedQuantity type. */
 export type StocktakeCreateRequestCountedQuantity = number | string;
 
+/** Represents the StocktakeCreateRequestBookQuantity type. */
 export type StocktakeCreateRequestBookQuantity = number | string;
 
+/** Represents the StocktakeCreateRequestNotes type. */
 export type StocktakeCreateRequestNotes = string | null;
 
 /** Request to create a new stocktake. */
@@ -353,6 +402,7 @@ export interface StocktakeCreateRequest {
   notes?: StocktakeCreateRequestNotes;
 }
 
+/** Represents the StocktakeResponseNotes type. */
 export type StocktakeResponseNotes = string | null;
 
 /** Stocktake response schema. */
@@ -370,10 +420,13 @@ export interface StocktakeResponse {
   updated_at: string;
 }
 
+/** Represents the ValidationErrorLocItem type. */
 export type ValidationErrorLocItem = string | number;
 
+/** Represents the ValidationErrorCtx type. */
 export type ValidationErrorCtx = { [key: string]: unknown };
 
+/** Describes the ValidationError interface. */
 export interface ValidationError {
   loc: ValidationErrorLocItem[];
   msg: string;
@@ -382,16 +435,21 @@ export interface ValidationError {
   ctx?: ValidationErrorCtx;
 }
 
+/** Represents the WarehouseCreateRequestDescription type. */
 export type WarehouseCreateRequestDescription = string | null;
 
 /** Request to create a new warehouse. */
 export interface WarehouseCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 50
    */
   code: string;
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -400,6 +458,7 @@ export interface WarehouseCreateRequest {
   description?: WarehouseCreateRequestDescription;
 }
 
+/** Represents the WarehouseResponseDescription type. */
 export type WarehouseResponseDescription = string | null;
 
 /** Warehouse response schema. */
@@ -413,12 +472,16 @@ export interface WarehouseResponse {
   updated_at: string;
 }
 
+/** Represents the WarehouseUpdateRequestCode type. */
 export type WarehouseUpdateRequestCode = string | null;
 
+/** Represents the WarehouseUpdateRequestName type. */
 export type WarehouseUpdateRequestName = string | null;
 
+/** Represents the WarehouseUpdateRequestBranchId type. */
 export type WarehouseUpdateRequestBranchId = string | null;
 
+/** Represents the WarehouseUpdateRequestDescription type. */
 export type WarehouseUpdateRequestDescription = string | null;
 
 /** Request to update a warehouse. */
@@ -429,112 +492,144 @@ export interface WarehouseUpdateRequest {
   description?: WarehouseUpdateRequestDescription;
 }
 
+/** Represents the ListWarehousesWarehousesGetParams type. */
 export type ListWarehousesWarehousesGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListIngredientsIngredientsGetParams type. */
 export type ListIngredientsIngredientsGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListInventoriesInventoriesGetParams type. */
 export type ListInventoriesInventoriesGetParams = {
   warehouse_id?: string | null;
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListRecipesRecipesGetParams type. */
 export type ListRecipesRecipesGetParams = {
   menu_item_id?: string | null;
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListStockReceiptsStockReceiptsGetParams type. */
 export type ListStockReceiptsStockReceiptsGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListStockIssuesStockIssuesGetParams type. */
 export type ListStockIssuesStockIssuesGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListStocktakesStocktakesGetParams type. */
 export type ListStocktakesStocktakesGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListStockAdjustmentsStockAdjustmentsGetParams type. */
 export type ListStockAdjustmentsStockAdjustmentsGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListInventoryLedgerInventoryLedgerGetParams type. */
 export type ListInventoryLedgerInventoryLedgerGetParams = {
   warehouse_id?: string | null;
   ingredient_id?: string | null;
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ListHoldsHoldsGetParams type. */
 export type ListHoldsHoldsGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
   limit?: number;
 };
 
+/** Represents the ExpireHoldsHoldsExpirePost200 type. */
 export type ExpireHoldsHoldsExpirePost200 = { [key: string]: number };
 
+/** Represents the HealthCheckHealthGet200 type. */
 export type HealthCheckHealthGet200 = { [key: string]: string };
 
 /**

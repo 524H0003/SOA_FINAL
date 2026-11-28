@@ -32,7 +32,9 @@ export interface KitchenBomEditorProps {
   /** Draft BOM rows state. */
   readonly draftBom: readonly DraftBomRow[];
   /** Setter for draft BOM rows. */
-  readonly setDraftBom: React.Dispatch<React.SetStateAction<readonly DraftBomRow[]>>;
+  readonly setDraftBom: React.Dispatch<
+    React.SetStateAction<readonly DraftBomRow[]>
+  >;
   /** Available ingredient pool for selection. */
   readonly ingredientPool: readonly Ingredient[];
   /** Current form error message. */
@@ -42,8 +44,8 @@ export interface KitchenBomEditorProps {
 }
 
 /**
- * BOM editor card component for managing ingredient quantities.
- * Handles adding/removing ingredients and editing their quantities.
+ * BOM editor card component for managing ingredient quantities. Handles
+ * adding/removing ingredients and editing their quantities.
  */
 export function KitchenBomEditor({
   draftBom,
@@ -91,9 +93,7 @@ export function KitchenBomEditor({
             </SurfaceBox>
           ) : (
             draftBom.map((row, idx) => {
-              const ing = ingredientPool.find(
-                (i) => i.id === row.ingredientId,
-              );
+              const ing = ingredientPool.find((i) => i.id === row.ingredientId);
               return (
                 <SurfaceBox key={`${row.ingredientId}-${idx}`}>
                   <div className="flex items-center gap-2.5">
@@ -112,7 +112,9 @@ export function KitchenBomEditor({
                         }}
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue>{ing?.name ?? row.ingredientId}</SelectValue>
+                          <SelectValue>
+                            {ing?.name ?? row.ingredientId}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           {ingredientPool.map((item) => (

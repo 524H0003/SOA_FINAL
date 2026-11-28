@@ -21,6 +21,7 @@ function unsupported(capability: string): OperationResult<never> {
   };
 }
 
+/** Provides ShelfLifeService operations. */
 export class ShelfLifeService {
   /** Admin/HTTT updates standard post-open hours & optional primary expiry date. */
   public async updateIngredientShelfLifeRule(

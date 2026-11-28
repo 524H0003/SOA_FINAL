@@ -1,55 +1,74 @@
 /**
- * Authentication API module. Provides typed methods for user authentication
- * operations.
+ * Authentication and administration API module.
+ *
+ * The backend uses HTTP-only cookies for authentication and returns
+ * `UserResponse` payloads instead of JSON access tokens.
  */
 
+import {
+  clearStoredUser,
+  hasActiveSession,
+  type AuthUserResponse,
+} from "../authSession";
 import { apiClient, type ApiResult } from "./client";
 
-/** Login request payload */
+export type { AuthUserResponse } from "../authSession";
+
+/** Login request payload aligned with backend `LoginRequest`. */
 export interface LoginRequest {
-  readonly email: string;
-  readonly password: string;
-}
-
-/** Register request payload */
-export interface RegisterRequest {
-  readonly email: string;
-  readonly password: string;
-  readonly full_name: string;
-  readonly phone: string;
-}
-
-/** Token response */
-export interface TokenResponse {
-  readonly access_token: string;
-  readonly refresh_token: string;
-  readonly token_type: string;
-  readonly expires_in: number;
-}
-
-/** Current user response */
-export interface CurrentUserResponse {
-  readonly id: string;
-  readonly email: string;
-  readonly full_name: string;
-  readonly phone: string;
-  readonly role: string;
-  readonly status: string;
-  readonly permissions: number;
-}
-
-/** Update profile request */
-export interface UpdateProfileRequest {
-  readonly full_name?: string;
-  readonly phone?: string;
+  /** Registered email address. */
   readonly email?: string;
+  /** Registered phone number. */
+  readonly phone?: string;
+  /** Account password. */
+  readonly password: string;
 }
 
-/** Auth API */
+/** Registration request payload aligned with backend `CreateUserRequest`. */
+export interface RegisterRequest {
+  /** Registered email address. */
+  readonly email: string;
+  /** Account password. */
+  readonly password: string;
+  /** Optional display name. */
+  readonly name?: string;
+  /** Optional phone number. */
+  readonly phone?: string;
+}
+
+/** Compact user payload returned by the admin list endpoint. */
+export interface AdminUserSummary {
+  /** Backend user identifier. */
+  readonly user_id: string;
+  /** Login email. */
+  readonly email: string;
+  /** Optional display name. */
+  readonly name?: string | null;
+  /** Backend role name. */
+  readonly role_name: string;
+  /** Backend account status. */
+  readonly status: string;
+  /** ISO creation timestamp. */
+  readonly created_at?: string;
+}
+
+/** Backend role payload. */
+export interface RoleResponse {
+  /** Backend role name. */
+  readonly role_name: string;
+  /** Combined permission bitmask. */
+  readonly role_bitmask: number;
+  /** Optional role description. */
+  readonly description?: string | null;
+}
+
+/** Auth API. */
 export const authApi = {
-  /** User login - returns tokens and sets them in storage */
-  async login(credentials: LoginRequest): Promise<ApiResult<TokenResponse>> {
-    const result = await apiClient.post<TokenResponse>(
+  /** Signs in with backend cookie-based authentication. */
+  async login(
+    credentials: LoginRequest,
+  ): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.post<AuthUserResponse>(
       "/api/v1/auth/login",
       credentials,
       {
@@ -57,53 +76,29 @@ export const authApi = {
         errorPrefix: "Login failed",
       },
     );
-
-    if (result.ok) {
-      apiClient.setTokens(
-        result.data.access_token,
-        result.data.refresh_token,
-        result.data.expires_in,
-      );
-    }
-
-    return result;
   },
 
-  /** User registration */
-  async register(data: RegisterRequest): Promise<ApiResult<TokenResponse>> {
-    const result = await apiClient.post<TokenResponse>(
-      "/api/v1/auth/register",
-      data,
+  /** Registers a new user account. */
+  async register(data: RegisterRequest): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.post<AuthUserResponse>("/api/v1/auth/register", data, {
+      skipAuth: true,
+      errorPrefix: "Registration failed",
+    });
+  },
+
+  /** Rotates the backend refresh cookie and returns the current user. */
+  async refreshToken(): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.post<AuthUserResponse>(
+      "/api/v1/auth/refresh",
+      undefined,
       {
         skipAuth: true,
-        errorPrefix: "Registration failed",
+        errorPrefix: "Refresh failed",
       },
     );
-
-    if (result.ok) {
-      apiClient.setTokens(
-        result.data.access_token,
-        result.data.refresh_token,
-        result.data.expires_in,
-      );
-    }
-
-    return result;
   },
 
-  /** Refresh access token */
-  async refreshToken(): Promise<ApiResult<TokenResponse>> {
-    // Note: The actual refresh is handled automatically by the client interceptor
-    return {
-      ok: false,
-      error: {
-        status: 400,
-        message: "Use client interceptor for token refresh",
-      },
-    };
-  },
-
-  /** Logout - clears tokens */
+  /** Revokes the backend session and clears the local user projection. */
   async logout(): Promise<ApiResult<void>> {
     const result = await apiClient.post<void>(
       "/api/v1/auth/logout",
@@ -112,148 +107,107 @@ export const authApi = {
         errorPrefix: "Logout failed",
       },
     );
-
-    if (result.ok) {
-      apiClient.clearTokens();
-    }
-
+    clearStoredUser();
     return result;
   },
 
-  /** Get current user profile */
-  async getMe(): Promise<ApiResult<CurrentUserResponse>> {
-    return apiClient.get<CurrentUserResponse>("/api/v1/auth/me", {
+  /** Reads the current authenticated user from the backend. */
+  async getMe(): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.get<AuthUserResponse>("/api/v1/auth/me", {
       errorPrefix: "Failed to get user profile",
     });
   },
 
-  /** Update current user profile */
-  async updateProfile(
-    data: UpdateProfileRequest,
-  ): Promise<ApiResult<CurrentUserResponse>> {
-    return apiClient.put<CurrentUserResponse>("/api/v1/auth/me", data, {
-      errorPrefix: "Failed to update profile",
-    });
-  },
-
-  /** Check if user is authenticated */
+  /** Checks whether a non-expired local staff session exists. */
   isAuthenticated(): boolean {
-    return apiClient.isAuthenticated();
-  },
-
-  /** Get current access token */
-  getAccessToken(): string | null {
-    return apiClient.getAccessToken();
+    return hasActiveSession();
   },
 };
 
-/** Admin user management API */
+/** Admin user and role management API. */
 export const adminApi = {
-  /** List all users (admin only) */
+  /** Lists users using backend skip/limit pagination. */
   async listUsers(params?: {
-    page?: number;
-    size?: number;
-  }): Promise<ApiResult<{ items: CurrentUserResponse[]; total: number }>> {
-    return apiClient.get<{ items: CurrentUserResponse[]; total: number }>(
-      "/api/v1/admin/users",
-      {
-        params,
-        errorPrefix: "Failed to list users",
-      },
-    );
+    skip?: number;
+    limit?: number;
+    role_name?: string;
+    status?: string;
+  }): Promise<ApiResult<AdminUserSummary[]>> {
+    return apiClient.get<AdminUserSummary[]>("/api/v1/admin/users", {
+      params,
+      errorPrefix: "Failed to list users",
+    });
   },
 
-  /** Get user by ID (admin only) */
-  async getUser(userId: string): Promise<ApiResult<CurrentUserResponse>> {
-    return apiClient.get<CurrentUserResponse>(`/api/v1/admin/users/${userId}`, {
+  /** Gets one user by id. */
+  async getUser(userId: string): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.get<AuthUserResponse>(`/api/v1/admin/users/${userId}`, {
       errorPrefix: "Failed to get user",
     });
   },
 
-  /** Update user (admin only) */
-  async updateUser(
+  /** Assigns a backend role name to a user. */
+  async assignRole(
     userId: string,
-    data: Partial<CurrentUserResponse>,
-  ): Promise<ApiResult<CurrentUserResponse>> {
-    return apiClient.put<CurrentUserResponse>(
-      `/api/v1/admin/users/${userId}`,
-      data,
-      {
-        errorPrefix: "Failed to update user",
-      },
+    roleName: string,
+  ): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.put<AuthUserResponse>(
+      `/api/v1/admin/users/${userId}/role`,
+      { role_name: roleName },
+      { errorPrefix: "Failed to assign role" },
     );
   },
 
-  /** Delete user (admin only) */
+  /** Updates a user's backend account status. */
+  async updateStatus(
+    userId: string,
+    userStatus: string,
+  ): Promise<ApiResult<AuthUserResponse>> {
+    return apiClient.put<AuthUserResponse>(
+      `/api/v1/admin/users/${userId}/status`,
+      { user_status: userStatus },
+      { errorPrefix: "Failed to update user status" },
+    );
+  },
+
+  /** Soft-deletes a user. */
   async deleteUser(userId: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/admin/users/${userId}`, {
       errorPrefix: "Failed to delete user",
     });
   },
 
-  /** Assign role to user (admin only) */
-  async assignRole(userId: string, roleId: string): Promise<ApiResult<void>> {
-    return apiClient.post<void>(
-      `/api/v1/admin/users/${userId}/roles`,
-      { role_id: roleId },
-      {
-        errorPrefix: "Failed to assign role",
-      },
-    );
-  },
-
-  /** Remove role from user (admin only) */
-  async removeRole(userId: string, roleId: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(
-      `/api/v1/admin/users/${userId}/roles/${roleId}`,
-      {
-        errorPrefix: "Failed to remove role",
-      },
-    );
-  },
-
-  /** List all roles (admin only) */
-  async listRoles(): Promise<
-    ApiResult<Array<{ id: string; name: string; description: string }>>
-  > {
-    return apiClient.get<
-      Array<{ id: string; name: string; description: string }>
-    >("/api/v1/admin/roles", {
+  /** Lists backend roles. */
+  async listRoles(): Promise<ApiResult<RoleResponse[]>> {
+    return apiClient.get<RoleResponse[]>("/api/v1/admin/roles", {
       errorPrefix: "Failed to list roles",
     });
   },
 
-  /** Create role (admin only) */
+  /** Creates a backend role. */
   async createRole(data: {
-    name: string;
-    description: string;
-  }): Promise<ApiResult<{ id: string; name: string; description: string }>> {
-    return apiClient.post<{ id: string; name: string; description: string }>(
-      "/api/v1/admin/roles",
-      data,
-      {
-        errorPrefix: "Failed to create role",
-      },
-    );
+    role_name: string;
+    role_bitmask: number;
+    description?: string;
+  }): Promise<ApiResult<RoleResponse>> {
+    return apiClient.post<RoleResponse>("/api/v1/admin/roles", data, {
+      errorPrefix: "Failed to create role",
+    });
   },
 
-  /** Update role (admin only) */
+  /** Updates a backend role bitmask by role name. */
   async updateRole(
-    roleId: string,
-    data: { name: string; description: string },
-  ): Promise<ApiResult<{ id: string; name: string; description: string }>> {
-    return apiClient.put<{ id: string; name: string; description: string }>(
-      `/api/v1/admin/roles/${roleId}`,
-      data,
-      {
-        errorPrefix: "Failed to update role",
-      },
-    );
+    roleName: string,
+    data: { role_bitmask: number },
+  ): Promise<ApiResult<RoleResponse>> {
+    return apiClient.put<RoleResponse>(`/api/v1/admin/roles/${roleName}`, data, {
+      errorPrefix: "Failed to update role",
+    });
   },
 
-  /** Delete role (admin only) */
-  async deleteRole(roleId: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/api/v1/admin/roles/${roleId}`, {
+  /** Deletes a backend role by role name. */
+  async deleteRole(roleName: string): Promise<ApiResult<void>> {
+    return apiClient.delete<void>(`/api/v1/admin/roles/${roleName}`, {
       errorPrefix: "Failed to delete role",
     });
   },

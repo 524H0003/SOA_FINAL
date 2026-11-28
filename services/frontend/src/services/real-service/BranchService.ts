@@ -6,6 +6,7 @@
 import { restaurantApi } from "../api";
 import type { Branch, OperationResult } from "@/src/types/restaurant";
 
+/** Provides BranchService operations. */
 export class BranchService {
   /** Adds a new restaurant branch along with default cold & dry warehouses. */
   public async addBranch(

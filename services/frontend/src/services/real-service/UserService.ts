@@ -20,6 +20,24 @@ function unsupported(capability: string): OperationResult<never> {
   };
 }
 
+/** Maps a frontend role to the backend role name. */
+function toBackendRole(role: UserRole): string {
+  switch (role) {
+    case "KITCHEN":
+      return "ORDER_MANAGER";
+    case "ADMIN":
+      return "IT_ADMIN";
+    default:
+      return role;
+  }
+}
+
+/** Maps a frontend account status to the backend status value. */
+function toBackendStatus(status: AccountStatus): string {
+  return status === "ACTIVE" ? "active" : "suspended";
+}
+
+/** Provides UserService operations. */
 export class UserService {
   /** Creates a new user account. */
   public async createUserAccount(
@@ -28,23 +46,54 @@ export class UserService {
     return unsupported("tạo tài khoản người dùng");
   }
 
-  /** Updates a user's bitmask permissions and active/locked status. */
-  public async updateUserRbac(
+  /** Deletes a user account permanently after admin confirmation. */
+  public async deleteUserAccount(
     userId: string,
-    role: UserRole,
-    bitmask: number,
-    status: AccountStatus,
+    _actorUserId: string,
   ): Promise<OperationResult<null>> {
     try {
-      const result = await adminApi.updateUser(userId, {
-        role: role,
-        permissions: bitmask,
-        status: status,
-      });
+      const result = await adminApi.deleteUser(userId);
       if (!result.ok) {
         return {
           ok: false,
-          message: result.error?.message || "Failed to update user",
+          message: result.error?.message || "Failed to delete user",
+        };
+      }
+      return { ok: true, message: "Đã xóa tài khoản người dùng." };
+    } catch (error) {
+      return {
+        ok: false,
+        message: `Lỗi xóa tài khoản: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
+    }
+  }
+
+  /** Updates a user's backend role and active/locked status. */
+  public async updateUserRbac(
+    userId: string,
+    role: UserRole,
+    _bitmask: number,
+    status: AccountStatus,
+  ): Promise<OperationResult<null>> {
+    try {
+      const roleResult = await adminApi.assignRole(
+        userId,
+        toBackendRole(role),
+      );
+      if (!roleResult.ok) {
+        return {
+          ok: false,
+          message: roleResult.error.message || "Failed to assign role",
+        };
+      }
+      const statusResult = await adminApi.updateStatus(
+        userId,
+        toBackendStatus(status),
+      );
+      if (!statusResult.ok) {
+        return {
+          ok: false,
+          message: statusResult.error.message || "Failed to update status",
         };
       }
       return { ok: true, message: "Đã cập nhật quyền người dùng." };

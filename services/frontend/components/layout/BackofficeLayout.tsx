@@ -211,7 +211,7 @@ export function BackofficeLayout({
     isAuthenticated,
     isSwitchingBranch,
     switchingBranchName,
-    switchDemoRole,
+    signOutUser,
     selectBranch,
   } = useRestaurant();
 
@@ -383,7 +383,7 @@ export function BackofficeLayout({
                   "hover:bg-destructive/10"
                 }
                 onClick={() => {
-                  switchDemoRole("CUSTOMER");
+                  signOutUser();
                   navigate("/");
                 }}
               >

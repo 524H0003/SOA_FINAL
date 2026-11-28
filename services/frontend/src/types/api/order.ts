@@ -6,10 +6,13 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/** Represents the OrderCreateRequestTotalAmount type. */
 export type OrderCreateRequestTotalAmount = number | string;
 
+/** Represents the OrderCreateRequestDeliveryAddress type. */
 export type OrderCreateRequestDeliveryAddress = string | null;
 
+/** Represents the OrderCreateRequestNotes type. */
 export type OrderCreateRequestNotes = string | null;
 
 /** Request to create a new order. */
@@ -21,6 +24,7 @@ export interface OrderCreateRequest {
   notes?: OrderCreateRequestNotes;
 }
 
+/** Represents the OrderItemCreateRequestUnitPrice type. */
 export type OrderItemCreateRequestUnitPrice = number | string;
 
 /** Request to create a new order item. */
@@ -41,10 +45,13 @@ export interface OrderItemResponse {
   total_price: string;
 }
 
+/** Represents the OrderItemUpdateRequestMenuItemId type. */
 export type OrderItemUpdateRequestMenuItemId = string | null;
 
+/** Represents the OrderItemUpdateRequestQuantity type. */
 export type OrderItemUpdateRequestQuantity = number | null;
 
+/** Represents the OrderItemUpdateRequestUnitPrice type. */
 export type OrderItemUpdateRequestUnitPrice = number | string | null;
 
 /** Request to update an order item. */
@@ -54,8 +61,10 @@ export interface OrderItemUpdateRequest {
   unit_price?: OrderItemUpdateRequestUnitPrice;
 }
 
+/** Represents the OrderResponseDeliveryAddress type. */
 export type OrderResponseDeliveryAddress = string | null;
 
+/** Represents the OrderResponseNotes type. */
 export type OrderResponseNotes = string | null;
 
 /** Order response schema. */
@@ -76,10 +85,13 @@ export interface OrderStatusUpdateRequest {
   status: string;
 }
 
+/** Represents the ValidationErrorLocItem type. */
 export type ValidationErrorLocItem = string | number;
 
+/** Represents the ValidationErrorCtx type. */
 export type ValidationErrorCtx = { [key: string]: unknown };
 
+/** Describes the ValidationError interface. */
 export interface ValidationError {
   loc: ValidationErrorLocItem[];
   msg: string;
@@ -88,10 +100,12 @@ export interface ValidationError {
   ctx?: ValidationErrorCtx;
 }
 
+/** Represents the CreateOrderItemApiV1OrderItemsPostParams type. */
 export type CreateOrderItemApiV1OrderItemsPostParams = {
   order_id: string;
 };
 
+/** Represents the HealthCheckHealthGet200 type. */
 export type HealthCheckHealthGet200 = { [key: string]: string };
 
 /**

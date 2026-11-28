@@ -7,6 +7,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 const dockerComposeProxy: CommonServerOptions["proxy"] = {
+  "/api/v1/payments": {
+    target: process.env.VITE_PAYMENT_API_URL || "http://127.0.0.1:8005",
+    changeOrigin: true,
+  },
   "/api": {
     target: "http://host.docker.internal:80",
     changeOrigin: true,
@@ -36,7 +40,10 @@ export default defineConfig({
       "cn",
     ],
   },
-  server: { proxy: dockerComposeProxy },
+  server: {
+    allowedHosts: true,
+    proxy: dockerComposeProxy,
+  },
   preview: {
     proxy: dockerComposeProxy,
   },

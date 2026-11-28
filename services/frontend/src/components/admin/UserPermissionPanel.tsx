@@ -1,0 +1,132 @@
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  InlineRow,
+  MutedText,
+  Stack,
+  SurfaceBox,
+} from "@/src/components/layout/LayoutPrimitives";
+import {
+  type AccountStatus,
+  type UserAccount,
+  type UserRole,
+} from "@/src/types/restaurant";
+import {
+  PERMISSION_LIST,
+  getRoleLabel,
+  hasBitPermission,
+} from "@/src/utils/formatters";
+
+/** Props for the full-screen RBAC Permission Matrix editor. */
+export interface UserPermissionPanelProps {
+  /** Target user account being configured. */
+  readonly user: UserAccount;
+  /** Draft primary role. */
+  readonly draftRole: UserRole;
+  /** Draft account active/locked status. */
+  readonly draftStatus: AccountStatus;
+  /** Updates draft account status. */
+  readonly onDraftStatusChange: (status: AccountStatus) => void;
+  /** Draft 8-bit permission bitmask. */
+  readonly draftMask: number;
+  /** Toggles one permission bit in draftMask. */
+  readonly onToggleBit: (bit: number) => void;
+  /** Returns to user directory list without saving. */
+  readonly onBack: () => void;
+  /** Saves permission changes into database. */
+  readonly onSave: () => void;
+  /** Whether current viewer has USER_WRITE permission to edit RBAC. */
+  readonly canEdit?: boolean;
+}
+
+/**
+ * Compact, spacious full-screen RBAC permission matrix editor without filler
+ * copy, aligning role, lock switch, and 8-bit matrix cleanly.
+ */
+export function UserPermissionPanel({
+  user,
+  draftRole,
+  draftStatus,
+  onDraftStatusChange,
+  draftMask,
+  onToggleBit,
+  onBack,
+  onSave,
+  canEdit = true,
+}: UserPermissionPanelProps): React.JSX.Element {
+  return (
+    <Stack gap="lg">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <Button variant="outline" onClick={onBack}>
+          <ArrowLeft />
+          Quay lại danh sách
+        </Button>
+        {canEdit ? (
+          <Button size="lg" onClick={onSave}>
+            <CheckCircle2 />
+            Lưu thay đổi phân quyền
+          </Button>
+        ) : null}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div
+            className={
+              "flex flex-col md:flex-row md:items-center " +
+              "justify-between gap-4"
+            }
+          >
+            <Stack gap="xs">
+              <CardTitle>{user.fullName}</CardTitle>
+              <MutedText>{user.email}</MutedText>
+            </Stack>
+
+            <InlineRow>
+              <InlineRow>
+                <Label>Vai trò</Label>
+                <Badge variant="outline">{getRoleLabel(draftRole)}</Badge>
+              </InlineRow>
+
+              <InlineRow>
+                <Label>Khóa tài khoản</Label>
+                <Switch
+                  disabled={!canEdit}
+                  checked={draftStatus === "LOCKED"}
+                  onCheckedChange={(locked) =>
+                    onDraftStatusChange(locked ? "LOCKED" : "ACTIVE")
+                  }
+                />
+              </InlineRow>
+            </InlineRow>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {PERMISSION_LIST.map((perm) => (
+              <SurfaceBox key={perm.code}>
+                <InlineRow justify="between">
+                  <Stack gap="xs">
+                    <strong>{perm.label}</strong>
+                    <MutedText>{perm.description}</MutedText>
+                  </Stack>
+                  <Switch
+                    disabled={!canEdit}
+                    checked={hasBitPermission(draftMask, perm.bit)}
+                    onCheckedChange={() => onToggleBit(perm.bit)}
+                  />
+                </InlineRow>
+              </SurfaceBox>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </Stack>
+  );
+}

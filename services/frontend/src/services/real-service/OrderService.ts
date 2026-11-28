@@ -15,6 +15,7 @@ function unsupported(capability: string): OperationResult<never> {
   };
 }
 
+/** Provides OrderService operations. */
 export class OrderService {
   /** Places a new order round, checks BOM stock, holds stock & voucher. */
   public async placeOrder(
@@ -82,6 +83,30 @@ export class OrderService {
       return {
         ok: false,
         message: `Lỗi đặt món: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
+    }
+  }
+
+  /** Marks one ready dish or all ready dishes on a ticket delivered to table. */
+  public async deliverOrderLines(
+    orderId: string,
+    lineIndex?: number,
+  ): Promise<OperationResult<null>> {
+    try {
+      const result = await orderApi.updateOrderStatus(orderId, {
+        status: lineIndex !== undefined ? "served" : "completed",
+      });
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: result.error?.message || "Failed to deliver order lines",
+        };
+      }
+      return { ok: true, message: "Đã giao món thành công." };
+    } catch (error) {
+      return {
+        ok: false,
+        message: `Lỗi giao món: ${error instanceof Error ? error.message : "Unknown error"}`,
       };
     }
   }

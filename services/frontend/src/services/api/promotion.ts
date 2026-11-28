@@ -23,6 +23,7 @@ export interface Promotion {
   readonly updated_at: string;
 }
 
+/** Describes the CreatePromotionRequest interface. */
 export interface CreatePromotionRequest {
   readonly name: string;
   readonly description: string;
@@ -35,6 +36,7 @@ export interface CreatePromotionRequest {
   readonly usage_limit: number;
 }
 
+/** Describes the UpdatePromotionRequest interface. */
 export interface UpdatePromotionRequest {
   readonly name?: string;
   readonly description?: string;
@@ -48,24 +50,29 @@ export interface UpdatePromotionRequest {
   readonly usage_limit?: number;
 }
 
+/** Describes the ApplyPromotionRequest interface. */
 export interface ApplyPromotionRequest {
   readonly order_id: string;
   readonly promotion_code: string;
 }
 
+/** Describes the ConfirmVoucherHoldRequest interface. */
 export interface ConfirmVoucherHoldRequest {
   readonly hold_id: string;
 }
 
+/** Describes the ConsumeVoucherHoldRequest interface. */
 export interface ConsumeVoucherHoldRequest {
   readonly order_id: string;
   readonly voucher_code: string;
 }
 
+/** Describes the ReleaseVoucherHoldRequest interface. */
 export interface ReleaseVoucherHoldRequest {
   readonly hold_id: string;
 }
 
+/** Describes the PromotionReportRequest interface. */
 export interface PromotionReportRequest {
   readonly start_date: string;
   readonly end_date: string;
@@ -84,6 +91,7 @@ export interface Campaign {
   readonly updated_at: string;
 }
 
+/** Describes the CreateCampaignRequest interface. */
 export interface CreateCampaignRequest {
   readonly name: string;
   readonly description: string;
@@ -91,6 +99,7 @@ export interface CreateCampaignRequest {
   readonly end_date: string;
 }
 
+/** Describes the UpdateCampaignRequest interface. */
 export interface UpdateCampaignRequest {
   readonly name?: string;
   readonly description?: string;
@@ -117,6 +126,7 @@ export interface Voucher {
   readonly updated_at: string;
 }
 
+/** Describes the CreateVoucherRequest interface. */
 export interface CreateVoucherRequest {
   readonly campaign_id: string;
   readonly code: string;
@@ -129,6 +139,7 @@ export interface CreateVoucherRequest {
   readonly end_date: string;
 }
 
+/** Describes the UpdateVoucherRequest interface. */
 export interface UpdateVoucherRequest {
   readonly code?: string;
   readonly discount_type?: "percentage" | "fixed_amount";
@@ -153,12 +164,14 @@ export interface VoucherHold {
   readonly updated_at: string;
 }
 
+/** Describes the CreateVoucherHoldRequest interface. */
 export interface CreateVoucherHoldRequest {
   readonly voucher_id: string;
   readonly order_id?: string;
   readonly expires_at: string;
 }
 
+/** Describes the UpdateVoucherHoldRequest interface. */
 export interface UpdateVoucherHoldRequest {
   readonly status?:
     "pending" | "confirmed" | "consumed" | "released" | "expired";
@@ -169,6 +182,7 @@ export interface UpdateVoucherHoldRequest {
 /** Promotion API */
 export const promotionApi = {
   // Promotions
+  /** Handles applyPromotion. */
   async applyPromotion(
     data: ApplyPromotionRequest,
   ): Promise<ApiResult<{ discount_amount: number; promotion: Promotion }>> {
@@ -181,6 +195,7 @@ export const promotionApi = {
     );
   },
 
+  /** Handles confirmVoucherHold. */
   async confirmVoucherHold(
     data: ConfirmVoucherHoldRequest,
   ): Promise<ApiResult<VoucherHold>> {
@@ -193,6 +208,7 @@ export const promotionApi = {
     );
   },
 
+  /** Handles consumeVoucherHold. */
   async consumeVoucherHold(
     data: ConsumeVoucherHoldRequest,
   ): Promise<ApiResult<VoucherHold>> {
@@ -205,6 +221,7 @@ export const promotionApi = {
     );
   },
 
+  /** Handles releaseVoucherHold. */
   async releaseVoucherHold(
     data: ReleaseVoucherHoldRequest,
   ): Promise<ApiResult<void>> {
@@ -213,6 +230,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles getPromotionReport. */
   async getPromotionReport(data: PromotionReportRequest): Promise<
     ApiResult<{
       total_discount: number;
@@ -239,6 +257,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles expireHolds. */
   async expireHolds(): Promise<ApiResult<{ expired_count: number }>> {
     return apiClient.post<{ expired_count: number }>(
       "/api/v1/promotions/expire-holds",
@@ -250,6 +269,7 @@ export const promotionApi = {
   },
 
   // Campaigns
+  /** Handles listCampaigns. */
   async listCampaigns(params?: {
     page?: number;
     size?: number;
@@ -263,12 +283,14 @@ export const promotionApi = {
     );
   },
 
+  /** Handles getCampaign. */
   async getCampaign(id: string): Promise<ApiResult<Campaign>> {
     return apiClient.get<Campaign>(`/api/v1/campaigns/${id}`, {
       errorPrefix: "Failed to get campaign",
     });
   },
 
+  /** Handles createCampaign. */
   async createCampaign(
     data: CreateCampaignRequest,
   ): Promise<ApiResult<Campaign>> {
@@ -277,6 +299,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles updateCampaign. */
   async updateCampaign(
     id: string,
     data: UpdateCampaignRequest,
@@ -286,6 +309,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles deleteCampaign. */
   async deleteCampaign(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/campaigns/${id}`, {
       errorPrefix: "Failed to delete campaign",
@@ -293,6 +317,7 @@ export const promotionApi = {
   },
 
   // Vouchers
+  /** Handles listVouchers. */
   async listVouchers(params?: {
     campaign_id?: string;
     is_active?: boolean;
@@ -308,18 +333,21 @@ export const promotionApi = {
     );
   },
 
+  /** Handles getVoucher. */
   async getVoucher(id: string): Promise<ApiResult<Voucher>> {
     return apiClient.get<Voucher>(`/api/v1/vouchers/${id}`, {
       errorPrefix: "Failed to get voucher",
     });
   },
 
+  /** Handles createVoucher. */
   async createVoucher(data: CreateVoucherRequest): Promise<ApiResult<Voucher>> {
     return apiClient.post<Voucher>("/api/v1/vouchers", data, {
       errorPrefix: "Failed to create voucher",
     });
   },
 
+  /** Handles updateVoucher. */
   async updateVoucher(
     id: string,
     data: UpdateVoucherRequest,
@@ -329,6 +357,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles deleteVoucher. */
   async deleteVoucher(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/vouchers/${id}`, {
       errorPrefix: "Failed to delete voucher",
@@ -336,6 +365,7 @@ export const promotionApi = {
   },
 
   // Voucher Holds
+  /** Handles listVoucherHolds. */
   async listVoucherHolds(params?: {
     voucher_id?: string;
     status?: string;
@@ -351,12 +381,14 @@ export const promotionApi = {
     );
   },
 
+  /** Handles getVoucherHold. */
   async getVoucherHold(id: string): Promise<ApiResult<VoucherHold>> {
     return apiClient.get<VoucherHold>(`/api/v1/voucher-holds/${id}`, {
       errorPrefix: "Failed to get voucher hold",
     });
   },
 
+  /** Handles createVoucherHold. */
   async createVoucherHold(
     data: CreateVoucherHoldRequest,
   ): Promise<ApiResult<VoucherHold>> {
@@ -365,6 +397,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles updateVoucherHold. */
   async updateVoucherHold(
     id: string,
     data: UpdateVoucherHoldRequest,
@@ -374,6 +407,7 @@ export const promotionApi = {
     });
   },
 
+  /** Handles deleteVoucherHold. */
   async deleteVoucherHold(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/voucher-holds/${id}`, {
       errorPrefix: "Failed to delete voucher hold",

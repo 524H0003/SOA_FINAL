@@ -105,7 +105,7 @@ function getFloorStatusHint(status: TableStatus): string {
  */
 function TablesPage(): React.JSX.Element {
   const navigate = useNavigate();
-  const { state, currentUser, refreshState, switchDemoRole } = useRestaurant();
+  const { state, currentUser, refreshState } = useRestaurant();
 
   const [areaFilter, setAreaFilter] = useState<string>("ALL");
   const [customAreasByBranch, setCustomAreasByBranch] = useState<
@@ -365,7 +365,6 @@ function TablesPage(): React.JSX.Element {
       toast.error("Cần mở phiên phục vụ trước khi tạo mã QR bảo mật cho bàn.");
       return;
     }
-    switchDemoRole("CUSTOMER");
     setQrTable(null);
     navigate(qrLink);
   }

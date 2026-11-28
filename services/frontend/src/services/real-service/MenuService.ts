@@ -12,6 +12,7 @@ import type {
 } from "@/src/types/restaurant";
 import type { UpsertMenuItemPayload } from "./types";
 
+/** Provides MenuService operations. */
 export class MenuService {
   /** Toggles menu item availability. */
   public async toggleMenuItemAvailability(menuId: string): Promise<void> {

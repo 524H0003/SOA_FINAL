@@ -19,7 +19,11 @@ import {
   Stack,
   SurfaceBox,
 } from "@/components/layout/LayoutPrimitives";
-import type { Ingredient, KitchenStation, MenuItem } from "@/src/types/restaurant";
+import type {
+  Ingredient,
+  KitchenStation,
+  MenuItem,
+} from "@/src/types/restaurant";
 
 const RECIPES_PER_PAGE = 4;
 

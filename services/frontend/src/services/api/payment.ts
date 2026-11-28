@@ -15,6 +15,7 @@ export interface Payment {
   readonly updated_at: string;
 }
 
+/** Describes the CreatePaymentRequest interface. */
 export interface CreatePaymentRequest {
   readonly order_id: string;
   readonly amount: number;
@@ -22,6 +23,7 @@ export interface CreatePaymentRequest {
   readonly transaction_id?: string;
 }
 
+/** Describes the UpdatePaymentRequest interface. */
 export interface UpdatePaymentRequest {
   readonly status?: "pending" | "completed" | "failed" | "refunded";
   readonly transaction_id?: string;
@@ -29,6 +31,7 @@ export interface UpdatePaymentRequest {
 
 /** Payment API */
 export const paymentApi = {
+  /** Handles listPayments. */
   async listPayments(params?: {
     order_id?: string;
     status?: string;
@@ -44,18 +47,21 @@ export const paymentApi = {
     );
   },
 
+  /** Handles getPayment. */
   async getPayment(id: string): Promise<ApiResult<Payment>> {
     return apiClient.get<Payment>(`/api/v1/payments/${id}`, {
       errorPrefix: "Failed to get payment",
     });
   },
 
+  /** Handles getPaymentByOrder. */
   async getPaymentByOrder(orderId: string): Promise<ApiResult<Payment>> {
     return apiClient.get<Payment>(`/api/v1/payments/order/${orderId}`, {
       errorPrefix: "Failed to get payment by order",
     });
   },
 
+  /** Handles getPaymentByTransaction. */
   async getPaymentByTransaction(
     transactionId: string,
   ): Promise<ApiResult<Payment>> {
@@ -67,12 +73,14 @@ export const paymentApi = {
     );
   },
 
+  /** Handles createPayment. */
   async createPayment(data: CreatePaymentRequest): Promise<ApiResult<Payment>> {
     return apiClient.post<Payment>("/api/v1/payments", data, {
       errorPrefix: "Failed to create payment",
     });
   },
 
+  /** Handles updatePayment. */
   async updatePayment(
     id: string,
     data: UpdatePaymentRequest,
@@ -82,6 +90,7 @@ export const paymentApi = {
     });
   },
 
+  /** Handles completePayment. */
   async completePayment(id: string): Promise<ApiResult<Payment>> {
     return apiClient.put<Payment>(
       `/api/v1/payments/${id}/complete`,
@@ -92,6 +101,7 @@ export const paymentApi = {
     );
   },
 
+  /** Handles deletePayment. */
   async deletePayment(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/payments/${id}`, {
       errorPrefix: "Failed to delete payment",

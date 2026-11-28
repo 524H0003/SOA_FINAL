@@ -8,6 +8,15 @@ import type { OperationResult, Voucher } from "@/src/types/restaurant";
 import type { CreateVoucherPayload } from "./types";
 import { convertApiVoucherToFrontend } from "./utils";
 
+/** Returns a visible failure for capabilities the backend does not expose. */
+function unsupported(capability: string): OperationResult<never> {
+  return {
+    ok: false,
+    message: `Chức năng ${capability} chưa được triển khai trên máy chủ.`,
+  };
+}
+
+/** Provides PromotionService operations. */
 export class PromotionService {
   /** Creates a new promotional voucher campaign. */
   public async createVoucher(
@@ -126,5 +135,17 @@ export class PromotionService {
     } catch (error) {
       console.error("Error toggling voucher:", error);
     }
+  }
+
+  /** Updates portal configuration (customer home banner/events/announcement). */
+  public async updatePortalConfig(
+    _config: {
+      readonly slides: readonly any[];
+      readonly events: readonly any[];
+      readonly announcementActive: boolean;
+      readonly announcementText: string;
+    },
+  ): Promise<OperationResult<null>> {
+    return unsupported("cấu hình cổng khách hàng");
   }
 }

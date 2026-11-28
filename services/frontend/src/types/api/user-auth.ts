@@ -5,16 +5,21 @@
 /** Request to assign role to user. */
 export interface AssignRoleRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 50
    */
   role_name: string;
 }
 
+/** Represents the CreateUserRequestPhone type. */
 export type CreateUserRequestPhone = string | null;
 
+/** Represents the CreateUserRequestName type. */
 export type CreateUserRequestName = string | null;
 
+/** Represents the CreateUserRequestDateOfBirth type. */
 export type CreateUserRequestDateOfBirth = string | null;
 
 /** Request to create a new user. */
@@ -32,12 +37,15 @@ export interface ErrorResponse {
   detail: string;
 }
 
+/** Describes the HTTPValidationError interface. */
 export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/** Represents the LoginRequestEmail type. */
 export type LoginRequestEmail = string | null;
 
+/** Represents the LoginRequestPhone type. */
 export type LoginRequestPhone = string | null;
 
 /** User credentials request supporting either email or phone. */
@@ -48,11 +56,14 @@ export interface LoginRequest {
   password: string;
 }
 
+/** Represents the RoleCreateRequestDescription type. */
 export type RoleCreateRequestDescription = string | null;
 
 /** Request to create a new role. */
 export interface RoleCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 50
    */
@@ -62,6 +73,7 @@ export interface RoleCreateRequest {
   description?: RoleCreateRequestDescription;
 }
 
+/** Represents the RoleResponseDescription type. */
 export type RoleResponseDescription = string | null;
 
 /** Role response. */
@@ -71,10 +83,13 @@ export interface RoleResponse {
   description?: RoleResponseDescription;
 }
 
+/** Represents the SessionResponseRevokedAt type. */
 export type SessionResponseRevokedAt = string | null;
 
+/** Represents the SessionResponseUserAgent type. */
 export type SessionResponseUserAgent = string | null;
 
+/** Represents the SessionResponseIpAddress type. */
 export type SessionResponseIpAddress = string | null;
 
 /** Session response. */
@@ -95,12 +110,16 @@ export interface UpdateRoleRequest {
   role_bitmask: number;
 }
 
+/** Represents the UpdateUserRequestEmail type. */
 export type UpdateUserRequestEmail = string | null;
 
+/** Represents the UpdateUserRequestPhone type. */
 export type UpdateUserRequestPhone = string | null;
 
+/** Represents the UpdateUserRequestName type. */
 export type UpdateUserRequestName = string | null;
 
+/** Represents the UpdateUserRequestDateOfBirth type. */
 export type UpdateUserRequestDateOfBirth = string | null;
 
 /** Request to update user profile. */
@@ -116,6 +135,7 @@ export interface UpdateUserStatusRequest {
   user_status: UserStatus;
 }
 
+/** Represents the UserListResponseName type. */
 export type UserListResponseName = string | null;
 
 /** User list item for admin. */
@@ -128,10 +148,13 @@ export interface UserListResponse {
   created_at: string;
 }
 
+/** Represents the UserResponsePhone type. */
 export type UserResponsePhone = string | null;
 
+/** Represents the UserResponseName type. */
 export type UserResponseName = string | null;
 
+/** Represents the UserResponseDateOfBirth type. */
 export type UserResponseDateOfBirth = string | null;
 
 /** Demographic and account profile details of a user. */
@@ -156,10 +179,13 @@ export const UserStatus = {
   suspended: "suspended",
 } as const;
 
+/** Represents the ValidationErrorLocItem type. */
 export type ValidationErrorLocItem = string | number;
 
+/** Represents the ValidationErrorCtx type. */
 export type ValidationErrorCtx = { [key: string]: unknown };
 
+/** Describes the ValidationError interface. */
 export interface ValidationError {
   loc: ValidationErrorLocItem[];
   msg: string;
@@ -168,12 +194,16 @@ export interface ValidationError {
   ctx?: ValidationErrorCtx;
 }
 
+/** Represents the LogoutApiV1AuthLogoutPost200 type. */
 export type LogoutApiV1AuthLogoutPost200 = { [key: string]: string };
 
+/** Represents the ListUsersApiV1AdminUsersGetParams type. */
 export type ListUsersApiV1AdminUsersGetParams = {
   /** @minimum 0 */
   skip?: number;
   /**
+   * Describes item.
+   *
    * @minimum 1
    * @maximum 1000
    */
@@ -182,6 +212,7 @@ export type ListUsersApiV1AdminUsersGetParams = {
   status?: string | null;
 };
 
+/** Represents the HealthCheckHealthGet200 type. */
 export type HealthCheckHealthGet200 = { [key: string]: string };
 
 /**

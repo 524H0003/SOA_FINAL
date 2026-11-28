@@ -1,8 +1,8 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { render } from "@/components/layout/test-utils";
-
+import { RestaurantProvider } from "@/src/context/RestaurantContext";
 import DocumentationPage from "@/src/pages/docs";
 import HomePage from "@/src/pages/index";
 
@@ -19,9 +19,7 @@ vi.mock("swagger-ui-react", () => ({
 }));
 
 vi.mock("@/src/services/RealRestaurantService", () => {
-  return {
-    restaurantService: {
-      getState: vi.fn().mockReturnValue({
+  const state = {
         branches: [],
         tables: [],
         menuItems: [],
@@ -51,10 +49,12 @@ vi.mock("@/src/services/RealRestaurantService", () => {
         serviceCalls: [],
         reviews: [],
         activities: [],
-        orderSequence: 0,
-        activeBranchId: "",
-      }),
-      resetDemoData: vi.fn(),
+    orderSequence: 0,
+    activeBranchId: "",
+  };
+  return {
+    restaurantService: {
+      loadState: vi.fn().mockResolvedValue(state),
       setActiveBranch: vi.fn(),
       // Other methods will be mocked as needed
     },
@@ -64,9 +64,15 @@ vi.mock("@/src/services/RealRestaurantService", () => {
 
 describe("pages", () => {
   it("renders the home page", () => {
-    render(<HomePage />);
+    render(
+      <MemoryRouter initialEntries={["/?preview=1"]}>
+        <RestaurantProvider>
+          <HomePage />
+        </RestaurantProvider>
+      </MemoryRouter>,
+    );
     expect(
-      screen.getByRole("heading", { name: "Đại tiệc Nhúng Lẩu Thượng Hạng" }),
+      screen.getByRole("heading", { name: "Nhà hàng Lẩu À la carte" }),
     ).toBeInTheDocument();
   });
 

@@ -16,6 +16,7 @@ import type {
   AddIngredientPayload,
   AddSupplierPayload,
   CreatePurchaseOrderPayload,
+  UpdateIngredientPricePayload,
 } from "./types";
 import {
   convertApiIngredientToFrontend,
@@ -31,6 +32,7 @@ function unsupported(capability: string): OperationResult<never> {
   };
 }
 
+/** Provides InventoryService operations. */
 export class InventoryService {
   /** Adds a new inventory ingredient or warehouse batch intake. */
   public async receiveStockBatch(
@@ -83,6 +85,32 @@ export class InventoryService {
       return {
         ok: false,
         message: `Lỗi nhập kho: ${error instanceof Error ? error.message : "Unknown error"}`,
+      };
+    }
+  }
+
+  /** Adjusts an ingredient's standard unit cost. */
+  public async updateIngredientPrice(
+    payload: UpdateIngredientPricePayload,
+  ): Promise<OperationResult<null>> {
+    try {
+      const result = await inventoryApi.updateIngredient(
+        payload.ingredientId,
+        {
+          cost_per_unit: payload.newUnitCost,
+        },
+      );
+      if (!result.ok) {
+        return {
+          ok: false,
+          message: result.error?.message || "Failed to update ingredient price",
+        };
+      }
+      return { ok: true, message: `Đã cập nhật giá thành "${payload.ingredientId}".` };
+    } catch (error) {
+      return {
+        ok: false,
+        message: `Lỗi cập nhật giá: ${error instanceof Error ? error.message : "Unknown error"}`,
       };
     }
   }

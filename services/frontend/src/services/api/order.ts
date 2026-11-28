@@ -22,6 +22,7 @@ export interface Order {
   readonly updated_at: string;
 }
 
+/** Describes the CreateOrderRequest interface. */
 export interface CreateOrderRequest {
   readonly user_id: string;
   readonly restaurant_id: string;
@@ -30,6 +31,7 @@ export interface CreateOrderRequest {
   readonly notes?: string;
 }
 
+/** Describes the UpdateOrderStatusRequest interface. */
 export interface UpdateOrderStatusRequest {
   readonly status:
     | "pending"
@@ -54,6 +56,7 @@ export interface OrderItem {
   readonly updated_at: string;
 }
 
+/** Describes the CreateOrderItemRequest interface. */
 export interface CreateOrderItemRequest {
   readonly order_id: string;
   readonly menu_item_id: string;
@@ -62,6 +65,7 @@ export interface CreateOrderItemRequest {
   readonly notes?: string;
 }
 
+/** Describes the UpdateOrderItemRequest interface. */
 export interface UpdateOrderItemRequest {
   readonly quantity?: number;
   readonly unit_price?: number;
@@ -71,6 +75,7 @@ export interface UpdateOrderItemRequest {
 /** Order API */
 export const orderApi = {
   // Orders
+  /** Handles listOrders. */
   async listOrders(params?: {
     user_id?: string;
     status?: string;
@@ -83,18 +88,21 @@ export const orderApi = {
     });
   },
 
+  /** Handles getOrder. */
   async getOrder(id: string): Promise<ApiResult<Order>> {
     return apiClient.get<Order>(`/api/v1/orders/${id}`, {
       errorPrefix: "Failed to get order",
     });
   },
 
+  /** Handles createOrder. */
   async createOrder(data: CreateOrderRequest): Promise<ApiResult<Order>> {
     return apiClient.post<Order>("/api/v1/orders", data, {
       errorPrefix: "Failed to create order",
     });
   },
 
+  /** Handles updateOrderStatus. */
   async updateOrderStatus(
     id: string,
     data: UpdateOrderStatusRequest,
@@ -104,6 +112,7 @@ export const orderApi = {
     });
   },
 
+  /** Handles deleteOrder. */
   async deleteOrder(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/orders/${id}`, {
       errorPrefix: "Failed to delete order",
@@ -111,6 +120,7 @@ export const orderApi = {
   },
 
   // Order Items
+  /** Handles listOrderItems. */
   async listOrderItems(params?: {
     order_id?: string;
     page?: number;
@@ -125,12 +135,14 @@ export const orderApi = {
     );
   },
 
+  /** Handles getOrderItem. */
   async getOrderItem(id: string): Promise<ApiResult<OrderItem>> {
     return apiClient.get<OrderItem>(`/api/v1/order-items/${id}`, {
       errorPrefix: "Failed to get order item",
     });
   },
 
+  /** Handles createOrderItem. */
   async createOrderItem(
     data: CreateOrderItemRequest,
   ): Promise<ApiResult<OrderItem>> {
@@ -139,6 +151,7 @@ export const orderApi = {
     });
   },
 
+  /** Handles updateOrderItem. */
   async updateOrderItem(
     id: string,
     data: UpdateOrderItemRequest,
@@ -148,6 +161,7 @@ export const orderApi = {
     });
   },
 
+  /** Handles deleteOrderItem. */
   async deleteOrderItem(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/order-items/${id}`, {
       errorPrefix: "Failed to delete order item",

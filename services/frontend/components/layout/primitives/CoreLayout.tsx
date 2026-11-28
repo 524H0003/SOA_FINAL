@@ -67,7 +67,11 @@ export interface StackProps {
 }
 
 /** Arranges children vertically with consistent Tailwind spacing. */
-export function Stack({ children, gap = "md", className }: StackProps): React.JSX.Element {
+export function Stack({
+  children,
+  gap = "md",
+  className,
+}: StackProps): React.JSX.Element {
   let cls = "flex flex-col gap-4";
   if (gap === "xs") {
     cls = "flex flex-col gap-1.5";

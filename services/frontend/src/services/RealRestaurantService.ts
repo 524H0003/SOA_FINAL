@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service. Replaces MockRestaurantService with backend API
- * calls. Maintains the same interface for seamless migration.
+ * Real Restaurant Service. Provides backend API calls through a single
+ * orchestration facade for the frontend.
  *
  * This file is now a thin orchestrator that delegates to specialized services.
  */
@@ -16,6 +16,7 @@ import { UserService } from "./real-service/UserService";
 import { ShelfLifeService } from "./real-service/ShelfLifeService";
 import { BranchService } from "./real-service/BranchService";
 import { CalculationService } from "./real-service/CalculationService";
+import { StateService } from "./real-service/StateService";
 
 import type {
   PlaceOrderParams,
@@ -28,6 +29,7 @@ import type {
   CreateUserPayload,
   VoucherEvalResult,
   ResolvedQrSession,
+  UpdateIngredientPricePayload,
 } from "./real-service/types";
 
 import type {
@@ -68,6 +70,7 @@ export type {
   CreateUserPayload,
   VoucherEvalResult,
   ResolvedQrSession,
+  UpdateIngredientPricePayload,
 };
 
 /** Re-export computeAvailableStock for backward compatibility. */
@@ -84,6 +87,7 @@ export class RealRestaurantService {
   private shelfLifeService: ShelfLifeService;
   private branchService: BranchService;
   private calculationService: CalculationService;
+  private stateService: StateService;
 
   constructor() {
     this.tableService = new TableService();
@@ -95,73 +99,17 @@ export class RealRestaurantService {
     this.shelfLifeService = new ShelfLifeService();
     this.branchService = new BranchService();
     this.calculationService = new CalculationService();
+    this.stateService = new StateService();
   }
 
-  /** Reads current state from localStorage for activeBranchId. */
-  public getState(): RestaurantState {
-    // Real mode: state is managed server-side; return empty local state
-    return {
-      branches: [],
-      tables: [],
-      menuItems: [],
-      ingredients: [],
-      warehouses: [],
-      suppliers: [],
-      purchaseOrders: [],
-      orders: [],
-      sessions: [],
-      vouchers: [],
-      prepTemplates: [],
-      shelfLifeLabels: [],
-      labelTemplateConfig: undefined,
-      stocktakeHistory: [],
-      wasteRecords: [],
-      users: [],
-      serviceCalls: [],
-      reviews: [],
-      activities: [],
-      orderSequence: 0,
-      activeBranchId: localStorage.getItem("activeBranchId") || "",
-    };
-  }
-
-  /** Persists state - no-op in real mode. */
-  public saveState(): void {
-    // No-op in real mode
-  }
-
-  /** Restores all demo data - clears localStorage in real mode. */
-  public resetDemoData(): RestaurantState {
-    localStorage.removeItem("activeBranchId");
-    return {
-      branches: [],
-      tables: [],
-      menuItems: [],
-      ingredients: [],
-      warehouses: [],
-      suppliers: [],
-      purchaseOrders: [],
-      orders: [],
-      sessions: [],
-      vouchers: [],
-      prepTemplates: [],
-      shelfLifeLabels: [],
-      labelTemplateConfig: undefined,
-      stocktakeHistory: [],
-      wasteRecords: [],
-      users: [],
-      serviceCalls: [],
-      reviews: [],
-      activities: [],
-      orderSequence: 0,
-      activeBranchId: "",
-    };
+  /** Loads the current state snapshot from backend APIs. */
+  public async loadState(): Promise<RestaurantState> {
+    return this.stateService.loadState();
   }
 
   /** Sets the active restaurant branch id. */
-  public setActiveBranch(branchId: string): RestaurantState {
+  public setActiveBranch(branchId: string): void {
     localStorage.setItem("activeBranchId", branchId);
-    return this.getState();
   }
 
   // Table & Session Management
@@ -251,6 +199,14 @@ export class RealRestaurantService {
   /** Cancels an existing order. */
   public async cancelOrder(orderId: string): Promise<OperationResult<null>> {
     return this.orderService.cancelOrder(orderId);
+  }
+
+  /** Marks ready dishes as delivered to the table. */
+  public async deliverOrderLines(
+    orderId: string,
+    lineIndex?: number,
+  ): Promise<OperationResult<null>> {
+    return this.orderService.deliverOrderLines(orderId, lineIndex);
   }
 
   /** Advances a kitchen order to the next stage. */
@@ -355,6 +311,13 @@ export class RealRestaurantService {
     return this.inventoryService.addIngredient(payload);
   }
 
+  /** Adjusts an ingredient's standard unit cost. */
+  public async updateIngredientPrice(
+    payload: UpdateIngredientPricePayload,
+  ): Promise<OperationResult<null>> {
+    return this.inventoryService.updateIngredientPrice(payload);
+  }
+
   /** Adds a new warehouse to a branch. */
   public async addWarehouse(
     branchId: string,
@@ -436,6 +399,16 @@ export class RealRestaurantService {
     return this.promotionService.toggleVoucher(code);
   }
 
+  /** Updates customer portal configuration. */
+  public async updatePortalConfig(config: {
+    readonly slides: readonly any[];
+    readonly events: readonly any[];
+    readonly announcementActive: boolean;
+    readonly announcementText: string;
+  }): Promise<OperationResult<null>> {
+    return this.promotionService.updatePortalConfig(config);
+  }
+
   // User Management
   /** Creates a user account. */
   public async createUserAccount(
@@ -452,6 +425,14 @@ export class RealRestaurantService {
     status: AccountStatus,
   ): Promise<OperationResult<null>> {
     return this.userService.updateUserRbac(userId, role, bitmask, status);
+  }
+
+  /** Deletes a user account permanently. */
+  public async deleteUserAccount(
+    userId: string,
+    actorUserId: string,
+  ): Promise<OperationResult<null>> {
+    return this.userService.deleteUserAccount(userId, actorUserId);
   }
 
   // Shelf Life & Waste Management

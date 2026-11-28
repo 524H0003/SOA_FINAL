@@ -16,13 +16,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   AuthBrandHeader,
-  AuthDemoChip,
   AuthScreenShell,
-  InlineRow,
   Stack,
-} from "@/components/layout/LayoutPrimitives";
-import { toast } from "@/components/layout/PillToaster";
+} from "@/src/components/layout/LayoutPrimitives";
+import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
+import { authApi } from "@/src/services/api/auth";
+import { mapApiUserToUserAccount } from "@/src/services/authSession";
 import { PERMISSIONS, type UserRole } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
@@ -89,94 +89,56 @@ class AuthNavigationHelper {
   }
 }
 
-/** Pre-configured demo accounts for grading review and quick login. */
-const DEMO_ACCOUNTS = [
-  {
-    label: "Nhân viên phục vụ",
-    roleName: "POS",
-    email: "thungan@hotpot.vn",
-  },
-  {
-    label: "Bếp trưởng",
-    roleName: "KDS",
-    email: "bep@hotpot.vn",
-  },
-  {
-    label: "Quản lý",
-    roleName: "Kho & BOM",
-    email: "quanly@hotpot.vn",
-  },
-  {
-    label: "Marketing",
-    roleName: "Voucher",
-    email: "marketing@hotpot.vn",
-  },
-  {
-    label: "Quản trị HTTT",
-    roleName: "Admin",
-    email: "doquoctrung2k@gmail.com",
-  },
-] as const;
-
-/** Authentication page offering Login and Quick Shift Access. */
+/** Authentication page backed by the real user-auth service. */
 function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const navHelper = useMemo(() => new AuthNavigationHelper(), []);
-  const { state, signInUser } = useRestaurant();
+  const { signInUser } = useRestaurant();
 
   const [loginEmail, setLoginEmail] = useState<string>("");
   const [loginPassword, setLoginPassword] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  /** Handles email/phone login against registered accounts in store. */
-  function handleLoginSubmit(event: React.FormEvent<HTMLFormElement>): void {
+  /** Handles email/phone login against the backend auth service. */
+  async function handleLoginSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ): Promise<void> {
     event.preventDefault();
     setErrorMsg(null);
-    const cleanEmail = loginEmail.trim().toLowerCase();
-    if (cleanEmail.length === 0 || loginPassword.length === 0) {
-      setErrorMsg("Vui lòng nhập đầy đủ email và mật khẩu.");
+    const identifier = loginEmail.trim();
+    if (identifier.length === 0 || loginPassword.length === 0) {
+      setErrorMsg("Vui lòng nhập đầy đủ email/số điện thoại và mật khẩu.");
       return;
     }
-    const found = state.users.find(
-      (u) =>
-        u.email.toLowerCase() === cleanEmail ||
-        u.phone === cleanEmail ||
-        (u.role === "ADMIN" &&
-          (cleanEmail === "doquoctrung2k@gmail.com" ||
-            cleanEmail === "admin@hotpot.vn")),
-    );
-    if (!found) {
-      setErrorMsg("Không tìm thấy tài khoản phù hợp trong hệ thống.");
+    const payload = identifier.includes("@")
+      ? { email: identifier.toLowerCase(), password: loginPassword }
+      : { phone: identifier, password: loginPassword };
+    const result = await authApi.login(payload);
+    if (!result.ok) {
+      setErrorMsg(result.error.message);
       return;
     }
-    if (found.status === "LOCKED") {
+    const user = mapApiUserToUserAccount(result.data);
+    if (user.status === "LOCKED") {
       setErrorMsg("Tài khoản này đang bị tạm khóa bởi quản trị viên.");
       return;
     }
-    signInUser(found.id);
-    toast.success(`Chào mừng ${found.fullName}`);
+    signInUser(user);
+    toast.success(`Chào mừng ${user.fullName}`);
     const redirectParam = searchParams.get("redirect");
     const decodedRedirect = redirectParam
       ? decodeURIComponent(redirectParam)
       : "";
     if (
       decodedRedirect &&
-      found.role !== "CUSTOMER" &&
-      navHelper.canAccessRoute(found.bitmask, decodedRedirect)
+      user.role !== "CUSTOMER" &&
+      navHelper.canAccessRoute(user.bitmask, decodedRedirect)
     ) {
       navigate(decodedRedirect, { replace: true });
     } else {
-      navigate(navHelper.getDefaultRoute(found.role));
+      navigate(navHelper.getDefaultRoute(user.role));
     }
-  }
-
-  /** Auto-fills credentials for selected test role. */
-  function handleSelectDemo(email: string, label: string): void {
-    setLoginEmail(email);
-    setLoginPassword("123456");
-    setErrorMsg(null);
-    toast.info(`Đã chọn tài khoản mẫu: ${label}`);
   }
 
   return (
@@ -222,22 +184,6 @@ function LoginPage(): React.JSX.Element {
                   onChange={(e) => setLoginPassword(e.target.value)}
                 />
               </Stack>
-
-              <Stack gap="xs">
-                <CardDescription>
-                  Tài khoản mẫu (1-click điền nhanh):
-                </CardDescription>
-                <InlineRow gap="xs">
-                  {DEMO_ACCOUNTS.map((demo) => (
-                    <AuthDemoChip
-                      key={demo.email}
-                      label={demo.label}
-                      roleName={demo.roleName}
-                      onClick={() => handleSelectDemo(demo.email, demo.label)}
-                    />
-                  ))}
-                </InlineRow>
-              </Stack>
             </Stack>
           </CardContent>
 
@@ -256,9 +202,9 @@ function LoginPage(): React.JSX.Element {
         </form>
       </Card>
 
-      <Button variant="ghost" size="sm" onClick={() => navigate("/menu")}>
+      <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
         <UtensilsCrossed />
-        <span>Quay về Cổng Thực đơn dành cho Khách hàng</span>
+        <span>Quay về Trang chủ Khách hàng</span>
       </Button>
     </AuthScreenShell>
   );

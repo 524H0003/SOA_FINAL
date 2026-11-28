@@ -1,12 +1,15 @@
 /**
  * Base API Client with interceptors, authentication, and WebSocket support.
- * Uses fetch API with typed responses.
+ * Uses fetch API with typed responses and backend HTTP-only auth cookies.
  */
 
-// Token storage keys
-const ACCESS_TOKEN_KEY = "soa_access_token";
-const REFRESH_TOKEN_KEY = "soa_refresh_token";
-const TOKEN_EXPIRY_KEY = "soa_token_expiry";
+import {
+  clearStoredUser,
+  hasActiveSession,
+  mapApiUserToUserAccount,
+  storeUser,
+  type AuthUserResponse,
+} from "../authSession";
 
 /** Generic API error response */
 export interface ApiError {
@@ -77,54 +80,12 @@ function buildUrl(
   return url.toString();
 }
 
-/** Gets stored access token */
-function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
-}
-
-/** Gets stored refresh token */
-function getRefreshToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-/** Stores tokens */
-function setTokens(
-  accessToken: string,
-  refreshToken: string,
-  expiresIn: number,
-): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-  window.localStorage.setItem(
-    TOKEN_EXPIRY_KEY,
-    String(Date.now() + expiresIn * 1000),
-  );
-}
-
-/** Clears stored tokens */
-function clearTokens(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
-  window.localStorage.removeItem(TOKEN_EXPIRY_KEY);
-}
-
-/** Checks if token is expired or about to expire (within 30 seconds) */
-function isTokenExpired(): boolean {
-  if (typeof window === "undefined") return true;
-  const expiry = window.localStorage.getItem(TOKEN_EXPIRY_KEY);
-  if (!expiry) return true;
-  return Date.now() >= Number(expiry) - 30_000;
-}
-
 /** Base API Client Class */
 export class ApiClient {
   private readonly baseUrl: string;
-  private refreshPromise: Promise<string> | null = null;
+  private refreshPromise: Promise<boolean> | null = null;
 
+  /** Describes constructor. */
   constructor(baseUrl: string = "") {
     this.baseUrl = baseUrl;
   }
@@ -149,15 +110,6 @@ export class ApiClient {
       ...fetchOptions.headers,
     };
 
-    // Add auth header if not skipped
-    if (!skipAuth) {
-      const token = getAccessToken();
-      if (token) {
-        (headers as Record<string, string>)["Authorization"] =
-          `Bearer ${token}`;
-      }
-    }
-
     try {
       const response = await fetch(url, {
         ...fetchOptions,
@@ -165,17 +117,14 @@ export class ApiClient {
         credentials: "include", // Include cookies for session-based auth
       });
 
-      // Handle 401 - try token refresh
+      // Handle 401 by rotating the backend refresh cookie once.
       if (
         response.status === 401 &&
         !skipAuth &&
         !url.includes("/auth/refresh")
       ) {
-        const newToken = await this.refreshAccessToken();
-        if (newToken) {
-          // Retry original request with new token
-          (headers as Record<string, string>)["Authorization"] =
-            `Bearer ${newToken}`;
+        const refreshed = await this.refreshSession();
+        if (refreshed) {
           const retryResponse = await fetch(url, {
             ...fetchOptions,
             headers,
@@ -183,8 +132,7 @@ export class ApiClient {
           });
           return this.handleResponse<T>(retryResponse, errorPrefix);
         }
-        // Refresh failed - clear tokens and redirect to login
-        clearTokens();
+        clearStoredUser();
         if (typeof window !== "undefined") {
           window.location.href = "/login";
         }
@@ -272,19 +220,10 @@ export class ApiClient {
     }
   }
 
-  /**
-   * Refreshes access token using refresh token Returns the new access token on
-   * success, null on failure
-   */
-  private async refreshAccessToken(): Promise<string | null> {
-    // Prevent multiple simultaneous refresh attempts
+  /** Rotates the backend refresh cookie and refreshes the local projection. */
+  private async refreshSession(): Promise<boolean> {
     if (this.refreshPromise) {
       return this.refreshPromise;
-    }
-
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-      return null;
     }
 
     this.refreshPromise = (async () => {
@@ -292,22 +231,16 @@ export class ApiClient {
         const response = await fetch(`${this.baseUrl}/api/v1/auth/refresh`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refresh_token: refreshToken }),
           credentials: "include",
         });
-
         if (!response.ok) {
-          return null;
+          return false;
         }
-
-        const data = await response.json();
-        if (data.access_token && data.refresh_token && data.expires_in) {
-          setTokens(data.access_token, data.refresh_token, data.expires_in);
-          return data.access_token;
-        }
-        return null;
+        const data = (await response.json()) as AuthUserResponse;
+        storeUser(mapApiUserToUserAccount(data));
+        return true;
       } catch {
-        return null;
+        return false;
       } finally {
         this.refreshPromise = null;
       }
@@ -317,10 +250,12 @@ export class ApiClient {
   }
 
   // Convenience methods
+  /** Handles get. */
   async get<T>(path: string, options?: RequestOptions): Promise<ApiResult<T>> {
     return this.request<T>(path, { ...options, method: "GET" });
   }
 
+  /** Handles post. */
   async post<T>(
     path: string,
     body?: unknown,
@@ -333,6 +268,7 @@ export class ApiClient {
     });
   }
 
+  /** Handles put. */
   async put<T>(
     path: string,
     body?: unknown,
@@ -345,6 +281,7 @@ export class ApiClient {
     });
   }
 
+  /** Handles patch. */
   async patch<T>(
     path: string,
     body?: unknown,
@@ -357,6 +294,7 @@ export class ApiClient {
     });
   }
 
+  /** Handles delete. */
   async delete<T>(
     path: string,
     options?: RequestOptions,
@@ -425,53 +363,24 @@ export class ApiClient {
     }
   }
 
-  /** Static method to set tokens (for login) */
-  static setTokens(
-    accessToken: string,
-    refreshToken: string,
-    expiresIn: number,
-  ): void {
-    setTokens(accessToken, refreshToken, expiresIn);
+  /** Clears the local user projection when a session is rejected. */
+  static clearSession(): void {
+    clearStoredUser();
   }
 
-  /** Static method to clear tokens (for logout) */
-  static clearTokens(): void {
-    clearTokens();
-  }
-
-  /** Static method to check if authenticated */
+  /** Checks whether a non-expired local staff session exists. */
   static isAuthenticated(): boolean {
-    const token = getAccessToken();
-    return !!token && !isTokenExpired();
+    return hasActiveSession();
   }
 
-  /** Static method to get current access token */
-  static getAccessToken(): string | null {
-    return getAccessToken();
+  /** Clears the local user projection on this client instance. */
+  clearSession(): void {
+    ApiClient.clearSession();
   }
 
-  /** Instance method to set tokens (delegates to static) */
-  setTokens(
-    accessToken: string,
-    refreshToken: string,
-    expiresIn: number,
-  ): void {
-    ApiClient.setTokens(accessToken, refreshToken, expiresIn);
-  }
-
-  /** Instance method to clear tokens (delegates to static) */
-  clearTokens(): void {
-    ApiClient.clearTokens();
-  }
-
-  /** Instance method to check if authenticated (delegates to static) */
+  /** Checks whether a non-expired local staff session exists. */
   isAuthenticated(): boolean {
     return ApiClient.isAuthenticated();
-  }
-
-  /** Instance method to get current access token (delegates to static) */
-  getAccessToken(): string | null {
-    return ApiClient.getAccessToken();
   }
 }
 

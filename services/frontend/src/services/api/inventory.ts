@@ -213,6 +213,7 @@ export interface StockAdjustment {
   readonly created_at: string;
 }
 
+/** Describes the CreateStockAdjustmentRequest interface. */
 export interface CreateStockAdjustmentRequest {
   readonly warehouse_id: string;
   readonly ingredient_id: string;
@@ -247,6 +248,7 @@ export interface Hold {
   readonly created_at: string;
 }
 
+/** Describes the CreateHoldRequest interface. */
 export interface CreateHoldRequest {
   readonly ingredient_id: string;
   readonly warehouse_id: string;
@@ -256,6 +258,7 @@ export interface CreateHoldRequest {
   readonly expires_at: string;
 }
 
+/** Describes the UpdateHoldRequest interface. */
 export interface UpdateHoldRequest {
   readonly quantity?: number;
   readonly expires_at?: string;
@@ -264,47 +267,56 @@ export interface UpdateHoldRequest {
 /** Inventory API */
 export const inventoryApi = {
   // Warehouses
+  /** Handles listWarehouses. */
   async listWarehouses(params?: {
     branch_id?: string;
     page?: number;
     size?: number;
   }): Promise<ApiResult<{ items: Warehouse[]; total: number }>> {
-    return apiClient.get<{ items: Warehouse[]; total: number }>("/warehouses", {
-      params,
-      errorPrefix: "Failed to list warehouses",
-    });
+    return apiClient.get<{ items: Warehouse[]; total: number }>(
+      "/api/v1/warehouses",
+      {
+        params,
+        errorPrefix: "Failed to list warehouses",
+      },
+    );
   },
 
+  /** Handles getWarehouse. */
   async getWarehouse(id: string): Promise<ApiResult<Warehouse>> {
-    return apiClient.get<Warehouse>(`/warehouses/${id}`, {
+    return apiClient.get<Warehouse>(`/api/v1/warehouses/${id}`, {
       errorPrefix: "Failed to get warehouse",
     });
   },
 
+  /** Handles createWarehouse. */
   async createWarehouse(
     data: CreateWarehouseRequest,
   ): Promise<ApiResult<Warehouse>> {
-    return apiClient.post<Warehouse>("/warehouses", data, {
+    return apiClient.post<Warehouse>("/api/v1/warehouses", data, {
       errorPrefix: "Failed to create warehouse",
     });
   },
 
+  /** Handles updateWarehouse. */
   async updateWarehouse(
     id: string,
     data: UpdateWarehouseRequest,
   ): Promise<ApiResult<Warehouse>> {
-    return apiClient.put<Warehouse>(`/warehouses/${id}`, data, {
+    return apiClient.put<Warehouse>(`/api/v1/warehouses/${id}`, data, {
       errorPrefix: "Failed to update warehouse",
     });
   },
 
+  /** Handles deleteWarehouse. */
   async deleteWarehouse(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/warehouses/${id}`, {
+    return apiClient.delete<void>(`/api/v1/warehouses/${id}`, {
       errorPrefix: "Failed to delete warehouse",
     });
   },
 
   // Ingredients
+  /** Handles listIngredients. */
   async listIngredients(params?: {
     warehouse_id?: string;
     category?: string;
@@ -312,7 +324,7 @@ export const inventoryApi = {
     size?: number;
   }): Promise<ApiResult<{ items: Ingredient[]; total: number }>> {
     return apiClient.get<{ items: Ingredient[]; total: number }>(
-      "/ingredients",
+      "/api/v1/ingredients",
       {
         params,
         errorPrefix: "Failed to list ingredients",
@@ -320,117 +332,138 @@ export const inventoryApi = {
     );
   },
 
+  /** Handles getIngredient. */
   async getIngredient(id: string): Promise<ApiResult<Ingredient>> {
-    return apiClient.get<Ingredient>(`/ingredients/${id}`, {
+    return apiClient.get<Ingredient>(`/api/v1/ingredients/${id}`, {
       errorPrefix: "Failed to get ingredient",
     });
   },
 
+  /** Handles createIngredient. */
   async createIngredient(
     data: CreateIngredientRequest,
   ): Promise<ApiResult<Ingredient>> {
-    return apiClient.post<Ingredient>("/ingredients", data, {
+    return apiClient.post<Ingredient>("/api/v1/ingredients", data, {
       errorPrefix: "Failed to create ingredient",
     });
   },
 
+  /** Handles updateIngredient. */
   async updateIngredient(
     id: string,
     data: UpdateIngredientRequest,
   ): Promise<ApiResult<Ingredient>> {
-    return apiClient.put<Ingredient>(`/ingredients/${id}`, data, {
+    return apiClient.put<Ingredient>(`/api/v1/ingredients/${id}`, data, {
       errorPrefix: "Failed to update ingredient",
     });
   },
 
+  /** Handles deleteIngredient. */
   async deleteIngredient(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/ingredients/${id}`, {
+    return apiClient.delete<void>(`/api/v1/ingredients/${id}`, {
       errorPrefix: "Failed to delete ingredient",
     });
   },
 
   // Inventory
+  /** Handles listInventory. */
   async listInventory(params?: {
     warehouse_id?: string;
     ingredient_id?: string;
     page?: number;
     size?: number;
   }): Promise<ApiResult<{ items: Inventory[]; total: number }>> {
-    return apiClient.get<{ items: Inventory[]; total: number }>("/inventory", {
-      params,
-      errorPrefix: "Failed to list inventory",
-    });
+    return apiClient.get<{ items: Inventory[]; total: number }>(
+      "/api/v1/inventories",
+      {
+        params,
+        errorPrefix: "Failed to list inventory",
+      },
+    );
   },
 
+  /** Handles getInventory. */
   async getInventory(id: string): Promise<ApiResult<Inventory>> {
-    return apiClient.get<Inventory>(`/inventory/${id}`, {
+    return apiClient.get<Inventory>(`/api/v1/inventories/${id}`, {
       errorPrefix: "Failed to get inventory",
     });
   },
 
+  /** Handles createInventory. */
   async createInventory(
     data: CreateInventoryRequest,
   ): Promise<ApiResult<Inventory>> {
-    return apiClient.post<Inventory>("/inventory", data, {
+    return apiClient.post<Inventory>("/api/v1/inventories", data, {
       errorPrefix: "Failed to create inventory",
     });
   },
 
+  /** Handles updateInventory. */
   async updateInventory(
     id: string,
     data: UpdateInventoryRequest,
   ): Promise<ApiResult<Inventory>> {
-    return apiClient.put<Inventory>(`/inventory/${id}`, data, {
+    return apiClient.put<Inventory>(`/api/v1/inventories/${id}`, data, {
       errorPrefix: "Failed to update inventory",
     });
   },
 
+  /** Handles deleteInventory. */
   async deleteInventory(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/inventory/${id}`, {
+    return apiClient.delete<void>(`/api/v1/inventories/${id}`, {
       errorPrefix: "Failed to delete inventory",
     });
   },
 
   // Recipes
+  /** Handles listRecipes. */
   async listRecipes(params?: {
     menu_item_id?: string;
     page?: number;
     size?: number;
   }): Promise<ApiResult<{ items: Recipe[]; total: number }>> {
-    return apiClient.get<{ items: Recipe[]; total: number }>("/recipes", {
-      params,
-      errorPrefix: "Failed to list recipes",
-    });
+    return apiClient.get<{ items: Recipe[]; total: number }>(
+      "/api/v1/recipes",
+      {
+        params,
+        errorPrefix: "Failed to list recipes",
+      },
+    );
   },
 
+  /** Handles getRecipe. */
   async getRecipe(id: string): Promise<ApiResult<Recipe>> {
-    return apiClient.get<Recipe>(`/recipes/${id}`, {
+    return apiClient.get<Recipe>(`/api/v1/recipes/${id}`, {
       errorPrefix: "Failed to get recipe",
     });
   },
 
+  /** Handles createRecipe. */
   async createRecipe(data: CreateRecipeRequest): Promise<ApiResult<Recipe>> {
-    return apiClient.post<Recipe>("/recipes", data, {
+    return apiClient.post<Recipe>("/api/v1/recipes", data, {
       errorPrefix: "Failed to create recipe",
     });
   },
 
+  /** Handles updateRecipe. */
   async updateRecipe(
     id: string,
     data: UpdateRecipeRequest,
   ): Promise<ApiResult<Recipe>> {
-    return apiClient.put<Recipe>(`/recipes/${id}`, data, {
+    return apiClient.put<Recipe>(`/api/v1/recipes/${id}`, data, {
       errorPrefix: "Failed to update recipe",
     });
   },
 
+  /** Handles deleteRecipe. */
   async deleteRecipe(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/recipes/${id}`, {
+    return apiClient.delete<void>(`/api/v1/recipes/${id}`, {
       errorPrefix: "Failed to delete recipe",
     });
   },
 
   // Stock Receipts
+  /** Handles listStockReceipts. */
   async listStockReceipts(params?: {
     warehouse_id?: string;
     status?: string;
@@ -438,7 +471,7 @@ export const inventoryApi = {
     size?: number;
   }): Promise<ApiResult<{ items: StockReceipt[]; total: number }>> {
     return apiClient.get<{ items: StockReceipt[]; total: number }>(
-      "/stock-receipts",
+      "/api/v1/stock-receipts",
       {
         params,
         errorPrefix: "Failed to list stock receipts",
@@ -446,36 +479,41 @@ export const inventoryApi = {
     );
   },
 
+  /** Handles getStockReceipt. */
   async getStockReceipt(id: string): Promise<ApiResult<StockReceipt>> {
-    return apiClient.get<StockReceipt>(`/stock-receipts/${id}`, {
+    return apiClient.get<StockReceipt>(`/api/v1/stock-receipts/${id}`, {
       errorPrefix: "Failed to get stock receipt",
     });
   },
 
+  /** Handles createStockReceipt. */
   async createStockReceipt(
     data: CreateStockReceiptRequest,
   ): Promise<ApiResult<StockReceipt>> {
-    return apiClient.post<StockReceipt>("/stock-receipts", data, {
+    return apiClient.post<StockReceipt>("/api/v1/stock-receipts", data, {
       errorPrefix: "Failed to create stock receipt",
     });
   },
 
+  /** Handles updateStockReceipt. */
   async updateStockReceipt(
     id: string,
     data: UpdateStockReceiptRequest,
   ): Promise<ApiResult<StockReceipt>> {
-    return apiClient.put<StockReceipt>(`/stock-receipts/${id}`, data, {
+    return apiClient.put<StockReceipt>(`/api/v1/stock-receipts/${id}`, data, {
       errorPrefix: "Failed to update stock receipt",
     });
   },
 
+  /** Handles deleteStockReceipt. */
   async deleteStockReceipt(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stock-receipts/${id}`, {
+    return apiClient.delete<void>(`/api/v1/stock-receipts/${id}`, {
       errorPrefix: "Failed to delete stock receipt",
     });
   },
 
   // Stock Issues
+  /** Handles listStockIssues. */
   async listStockIssues(params?: {
     warehouse_id?: string;
     status?: string;
@@ -483,7 +521,7 @@ export const inventoryApi = {
     size?: number;
   }): Promise<ApiResult<{ items: StockIssue[]; total: number }>> {
     return apiClient.get<{ items: StockIssue[]; total: number }>(
-      "/stock-issues",
+      "/api/v1/stock-issues",
       {
         params,
         errorPrefix: "Failed to list stock issues",
@@ -491,85 +529,98 @@ export const inventoryApi = {
     );
   },
 
+  /** Handles getStockIssue. */
   async getStockIssue(id: string): Promise<ApiResult<StockIssue>> {
-    return apiClient.get<StockIssue>(`/stock-issues/${id}`, {
+    return apiClient.get<StockIssue>(`/api/v1/stock-issues/${id}`, {
       errorPrefix: "Failed to get stock issue",
     });
   },
 
+  /** Handles createStockIssue. */
   async createStockIssue(
     data: CreateStockIssueRequest,
   ): Promise<ApiResult<StockIssue>> {
-    return apiClient.post<StockIssue>("/stock-issues", data, {
+    return apiClient.post<StockIssue>("/api/v1/stock-issues", data, {
       errorPrefix: "Failed to create stock issue",
     });
   },
 
+  /** Handles updateStockIssue. */
   async updateStockIssue(
     id: string,
     data: UpdateStockIssueRequest,
   ): Promise<ApiResult<StockIssue>> {
-    return apiClient.put<StockIssue>(`/stock-issues/${id}`, data, {
+    return apiClient.put<StockIssue>(`/api/v1/stock-issues/${id}`, data, {
       errorPrefix: "Failed to update stock issue",
     });
   },
 
+  /** Handles deleteStockIssue. */
   async deleteStockIssue(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stock-issues/${id}`, {
+    return apiClient.delete<void>(`/api/v1/stock-issues/${id}`, {
       errorPrefix: "Failed to delete stock issue",
     });
   },
 
   // Stocktakes
+  /** Handles listStocktakes. */
   async listStocktakes(params?: {
     warehouse_id?: string;
     status?: string;
     page?: number;
     size?: number;
   }): Promise<ApiResult<{ items: Stocktake[]; total: number }>> {
-    return apiClient.get<{ items: Stocktake[]; total: number }>("/stocktakes", {
-      params,
-      errorPrefix: "Failed to list stocktakes",
-    });
+    return apiClient.get<{ items: Stocktake[]; total: number }>(
+      "/api/v1/stocktakes",
+      {
+        params,
+        errorPrefix: "Failed to list stocktakes",
+      },
+    );
   },
 
+  /** Handles getStocktake. */
   async getStocktake(id: string): Promise<ApiResult<Stocktake>> {
-    return apiClient.get<Stocktake>(`/stocktakes/${id}`, {
+    return apiClient.get<Stocktake>(`/api/v1/stocktakes/${id}`, {
       errorPrefix: "Failed to get stocktake",
     });
   },
 
+  /** Handles createStocktake. */
   async createStocktake(
     data: CreateStocktakeRequest,
   ): Promise<ApiResult<Stocktake>> {
-    return apiClient.post<Stocktake>("/stocktakes", data, {
+    return apiClient.post<Stocktake>("/api/v1/stocktakes", data, {
       errorPrefix: "Failed to create stocktake",
     });
   },
 
+  /** Handles updateStocktake. */
   async updateStocktake(
     id: string,
     data: UpdateStocktakeRequest,
   ): Promise<ApiResult<Stocktake>> {
-    return apiClient.put<Stocktake>(`/stocktakes/${id}`, data, {
+    return apiClient.put<Stocktake>(`/api/v1/stocktakes/${id}`, data, {
       errorPrefix: "Failed to update stocktake",
     });
   },
 
+  /** Handles deleteStocktake. */
   async deleteStocktake(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stocktakes/${id}`, {
+    return apiClient.delete<void>(`/api/v1/stocktakes/${id}`, {
       errorPrefix: "Failed to delete stocktake",
     });
   },
 
   // Stock Adjustments
+  /** Handles listStockAdjustments. */
   async listStockAdjustments(params?: {
     warehouse_id?: string;
     page?: number;
     size?: number;
   }): Promise<ApiResult<{ items: StockAdjustment[]; total: number }>> {
     return apiClient.get<{ items: StockAdjustment[]; total: number }>(
-      "/stock-adjustments",
+      "/api/v1/stock-adjustments",
       {
         params,
         errorPrefix: "Failed to list stock adjustments",
@@ -577,36 +628,41 @@ export const inventoryApi = {
     );
   },
 
+  /** Handles getStockAdjustment. */
   async getStockAdjustment(id: string): Promise<ApiResult<StockAdjustment>> {
-    return apiClient.get<StockAdjustment>(`/stock-adjustments/${id}`, {
+    return apiClient.get<StockAdjustment>(`/api/v1/stock-adjustments/${id}`, {
       errorPrefix: "Failed to get stock adjustment",
     });
   },
 
+  /** Handles createStockAdjustment. */
   async createStockAdjustment(
     data: CreateStockAdjustmentRequest,
   ): Promise<ApiResult<StockAdjustment>> {
-    return apiClient.post<StockAdjustment>("/stock-adjustments", data, {
+    return apiClient.post<StockAdjustment>("/api/v1/stock-adjustments", data, {
       errorPrefix: "Failed to create stock adjustment",
     });
   },
 
+  /** Handles updateStockAdjustment. */
   async updateStockAdjustment(
     id: string,
     data: Partial<StockAdjustment>,
   ): Promise<ApiResult<StockAdjustment>> {
-    return apiClient.put<StockAdjustment>(`/stock-adjustments/${id}`, data, {
+    return apiClient.put<StockAdjustment>(`/api/v1/stock-adjustments/${id}`, data, {
       errorPrefix: "Failed to update stock adjustment",
     });
   },
 
+  /** Handles deleteStockAdjustment. */
   async deleteStockAdjustment(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/stock-adjustments/${id}`, {
+    return apiClient.delete<void>(`/api/v1/stock-adjustments/${id}`, {
       errorPrefix: "Failed to delete stock adjustment",
     });
   },
 
   // Inventory Ledger
+  /** Handles listInventoryLedger. */
   async listInventoryLedger(params?: {
     ingredient_id?: string;
     warehouse_id?: string;
@@ -614,7 +670,7 @@ export const inventoryApi = {
     size?: number;
   }): Promise<ApiResult<{ items: InventoryLedgerEntry[]; total: number }>> {
     return apiClient.get<{ items: InventoryLedgerEntry[]; total: number }>(
-      "/inventory-ledger",
+      "/api/v1/inventory-ledger",
       {
         params,
         errorPrefix: "Failed to list inventory ledger",
@@ -622,51 +678,56 @@ export const inventoryApi = {
     );
   },
 
+  /** Handles getInventoryLedgerEntry. */
   async getInventoryLedgerEntry(
     id: string,
   ): Promise<ApiResult<InventoryLedgerEntry>> {
-    return apiClient.get<InventoryLedgerEntry>(`/inventory-ledger/${id}`, {
+    return apiClient.get<InventoryLedgerEntry>(`/api/v1/inventory-ledger/${id}`, {
       errorPrefix: "Failed to get inventory ledger entry",
     });
   },
 
   // Holds
+  /** Handles listHolds. */
   async listHolds(params?: {
     ingredient_id?: string;
     warehouse_id?: string;
     page?: number;
     size?: number;
   }): Promise<ApiResult<{ items: Hold[]; total: number }>> {
-    return apiClient.get<{ items: Hold[]; total: number }>("/holds", {
+    return apiClient.get<{ items: Hold[]; total: number }>("/api/v1/holds", {
       params,
       errorPrefix: "Failed to list holds",
     });
   },
 
+  /** Handles getHold. */
   async getHold(id: string): Promise<ApiResult<Hold>> {
-    return apiClient.get<Hold>(`/holds/${id}`, {
+    return apiClient.get<Hold>(`/api/v1/holds/${id}`, {
       errorPrefix: "Failed to get hold",
     });
   },
 
+  /** Handles createHold. */
   async createHold(data: CreateHoldRequest): Promise<ApiResult<Hold>> {
-    return apiClient.post<Hold>("/holds", data, {
+    return apiClient.post<Hold>("/api/v1/holds", data, {
       errorPrefix: "Failed to create hold",
     });
   },
 
+  /** Handles updateHold. */
   async updateHold(
     id: string,
     data: UpdateHoldRequest,
   ): Promise<ApiResult<Hold>> {
-    return apiClient.put<Hold>(`/holds/${id}`, data, {
+    return apiClient.put<Hold>(`/api/v1/holds/${id}`, data, {
       errorPrefix: "Failed to update hold",
     });
   },
 
   /** Deletes a hold record. */
   async deleteHold(id: string): Promise<ApiResult<void>> {
-    return apiClient.delete<void>(`/holds/${id}`, {
+    return apiClient.delete<void>(`/api/v1/holds/${id}`, {
       errorPrefix: "Failed to delete hold",
     });
   },

@@ -3,7 +3,11 @@ import {
   InventoryStocktakeHistoryDialog,
   InventorySupplierDialog,
 } from "@/components/inventory";
-import type { Ingredient, MenuItem, StocktakeRecord } from "@/src/types/restaurant";
+import type {
+  Ingredient,
+  MenuItem,
+  StocktakeRecord,
+} from "@/src/types/restaurant";
 
 /** Props for supplier, BOM, and stocktake history dialogs. */
 export interface InventoryCatalogDialogsProps {

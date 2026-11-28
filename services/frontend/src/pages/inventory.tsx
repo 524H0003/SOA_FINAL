@@ -32,9 +32,7 @@ import {
   InventoryCatalogDialogs,
   InventoryIngredientCreateView,
 } from "@/components/inventory/InventoryCatalogDialogs";
-import {
-  InventoryPoDialogs,
-} from "@/components/inventory/InventoryPoDialogs";
+import { InventoryPoDialogs } from "@/components/inventory/InventoryPoDialogs";
 import { InventoryPoCreateView } from "@/components/inventory/InventoryPoCreateView";
 import { InventoryProcurementSection } from "@/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/components/inventory/InventoryStockSection";

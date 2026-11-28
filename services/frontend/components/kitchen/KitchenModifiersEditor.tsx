@@ -3,7 +3,11 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { MutedText, Stack, SurfaceBox } from "@/components/layout/LayoutPrimitives";
+import {
+  MutedText,
+  Stack,
+  SurfaceBox,
+} from "@/components/layout/LayoutPrimitives";
 
 /** Editable draft row inside the Modifiers & Portion Factor editor. */
 interface DraftModifierRow {
@@ -30,8 +34,8 @@ export interface KitchenModifiersEditorProps {
 }
 
 /**
- * Modifiers & Portion Factor editor card component.
- * Handles adding/removing modifier options and editing their properties.
+ * Modifiers & Portion Factor editor card component. Handles adding/removing
+ * modifier options and editing their properties.
  */
 export function KitchenModifiersEditor({
   draftModifiers,

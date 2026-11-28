@@ -4,11 +4,14 @@
  */
 export type BranchCreateRequestAddress = string | null;
 
+/** Represents the BranchCreateRequestPhone type. */
 export type BranchCreateRequestPhone = string | null;
 
 /** Request to create a new branch. */
 export interface BranchCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -18,8 +21,10 @@ export interface BranchCreateRequest {
   restaurant_id: string;
 }
 
+/** Represents the BranchResponseAddress type. */
 export type BranchResponseAddress = string | null;
 
+/** Represents the BranchResponsePhone type. */
 export type BranchResponsePhone = string | null;
 
 /** Branch response schema. */
@@ -43,12 +48,16 @@ export const BranchStatus = {
   closed: "closed",
 } as const;
 
+/** Represents the BranchUpdateRequestName type. */
 export type BranchUpdateRequestName = string | null;
 
+/** Represents the BranchUpdateRequestAddress type. */
 export type BranchUpdateRequestAddress = string | null;
 
+/** Represents the BranchUpdateRequestPhone type. */
 export type BranchUpdateRequestPhone = string | null;
 
+/** Represents the BranchUpdateRequestStatus type. */
 export type BranchUpdateRequestStatus = BranchStatus | null;
 
 /** Request to update a branch. */
@@ -59,11 +68,14 @@ export interface BranchUpdateRequest {
   status?: BranchUpdateRequestStatus;
 }
 
+/** Represents the CategoryCreateRequestDescription type. */
 export type CategoryCreateRequestDescription = string | null;
 
 /** Request to create a new category. */
 export interface CategoryCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -72,6 +84,7 @@ export interface CategoryCreateRequest {
   restaurant_id: string;
 }
 
+/** Represents the CategoryResponseDescription type. */
 export type CategoryResponseDescription = string | null;
 
 /** Category response schema. */
@@ -84,8 +97,10 @@ export interface CategoryResponse {
   updated_at: string;
 }
 
+/** Represents the CategoryUpdateRequestName type. */
 export type CategoryUpdateRequestName = string | null;
 
+/** Represents the CategoryUpdateRequestDescription type. */
 export type CategoryUpdateRequestDescription = string | null;
 
 /** Request to update a category. */
@@ -94,19 +109,25 @@ export interface CategoryUpdateRequest {
   description?: CategoryUpdateRequestDescription;
 }
 
+/** Describes the HTTPValidationError interface. */
 export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/** Represents the MenuItemCreateRequestDescription type. */
 export type MenuItemCreateRequestDescription = string | null;
 
+/** Represents the MenuItemCreateRequestSellPrice type. */
 export type MenuItemCreateRequestSellPrice = number | string;
 
+/** Represents the MenuItemCreateRequestCostPrice type. */
 export type MenuItemCreateRequestCostPrice = number | string;
 
 /** Request to create a new menu item. */
 export interface MenuItemCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -118,6 +139,7 @@ export interface MenuItemCreateRequest {
   preparation_time?: number;
 }
 
+/** Represents the MenuItemResponseDescription type. */
 export type MenuItemResponseDescription = string | null;
 
 /** Menu item response schema. */
@@ -145,18 +167,25 @@ export const MenuItemState = {
   archived: "archived",
 } as const;
 
+/** Represents the MenuItemUpdateRequestName type. */
 export type MenuItemUpdateRequestName = string | null;
 
+/** Represents the MenuItemUpdateRequestDescription type. */
 export type MenuItemUpdateRequestDescription = string | null;
 
+/** Represents the MenuItemUpdateRequestSellPrice type. */
 export type MenuItemUpdateRequestSellPrice = number | string | null;
 
+/** Represents the MenuItemUpdateRequestCostPrice type. */
 export type MenuItemUpdateRequestCostPrice = number | string | null;
 
+/** Represents the MenuItemUpdateRequestCategoryId type. */
 export type MenuItemUpdateRequestCategoryId = string | null;
 
+/** Represents the MenuItemUpdateRequestPreparationTime type. */
 export type MenuItemUpdateRequestPreparationTime = number | null;
 
+/** Represents the MenuItemUpdateRequestState type. */
 export type MenuItemUpdateRequestState = MenuItemState | null;
 
 /** Request to update a menu item. */
@@ -170,13 +199,17 @@ export interface MenuItemUpdateRequest {
   state?: MenuItemUpdateRequestState;
 }
 
+/** Represents the RestaurantCreateRequestAddress type. */
 export type RestaurantCreateRequestAddress = string | null;
 
+/** Represents the RestaurantCreateRequestPhone type. */
 export type RestaurantCreateRequestPhone = string | null;
 
 /** Request to create a new restaurant. */
 export interface RestaurantCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -185,8 +218,10 @@ export interface RestaurantCreateRequest {
   phone?: RestaurantCreateRequestPhone;
 }
 
+/** Represents the RestaurantResponseAddress type. */
 export type RestaurantResponseAddress = string | null;
 
+/** Represents the RestaurantResponsePhone type. */
 export type RestaurantResponsePhone = string | null;
 
 /** Restaurant response schema. */
@@ -199,10 +234,13 @@ export interface RestaurantResponse {
   updated_at: string;
 }
 
+/** Represents the RestaurantUpdateRequestName type. */
 export type RestaurantUpdateRequestName = string | null;
 
+/** Represents the RestaurantUpdateRequestAddress type. */
 export type RestaurantUpdateRequestAddress = string | null;
 
+/** Represents the RestaurantUpdateRequestPhone type. */
 export type RestaurantUpdateRequestPhone = string | null;
 
 /** Request to update a restaurant. */
@@ -215,6 +253,8 @@ export interface RestaurantUpdateRequest {
 /** Request to create a new table. */
 export interface TableCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 20
    */
@@ -247,8 +287,10 @@ export interface TableSessionOpenRequest {
   opened_by: string;
 }
 
+/** Represents the TableSessionResponseClosedAt type. */
 export type TableSessionResponseClosedAt = string | null;
 
+/** Represents the TableSessionResponseClosedBy type. */
 export type TableSessionResponseClosedBy = string | null;
 
 /** Table session response schema. */
@@ -286,10 +328,13 @@ export const TableStatus = {
   maintenance: "maintenance",
 } as const;
 
+/** Represents the TableUpdateRequestNumber type. */
 export type TableUpdateRequestNumber = string | null;
 
+/** Represents the TableUpdateRequestCapacity type. */
 export type TableUpdateRequestCapacity = number | null;
 
+/** Represents the TableUpdateRequestStatus type. */
 export type TableUpdateRequestStatus = TableStatus | null;
 
 /** Request to update a table. */
@@ -299,10 +344,13 @@ export interface TableUpdateRequest {
   status?: TableUpdateRequestStatus;
 }
 
+/** Represents the ValidationErrorLocItem type. */
 export type ValidationErrorLocItem = string | number;
 
+/** Represents the ValidationErrorCtx type. */
 export type ValidationErrorCtx = { [key: string]: unknown };
 
+/** Describes the ValidationError interface. */
 export interface ValidationError {
   loc: ValidationErrorLocItem[];
   msg: string;
@@ -311,29 +359,35 @@ export interface ValidationError {
   ctx?: ValidationErrorCtx;
 }
 
+/** Represents the GetMenuItemsApiV1MenuItemsGetParams type. */
 export type GetMenuItemsApiV1MenuItemsGetParams = {
   category_id?: string | null;
   state?: string | null;
 };
 
+/** Represents the GetBranchesApiV1BranchesGetParams type. */
 export type GetBranchesApiV1BranchesGetParams = {
   restaurant_id?: string | null;
 };
 
+/** Represents the GetCategoriesApiV1CategoriesGetParams type. */
 export type GetCategoriesApiV1CategoriesGetParams = {
   restaurant_id?: string | null;
 };
 
+/** Represents the GetTablesApiV1TablesGetParams type. */
 export type GetTablesApiV1TablesGetParams = {
   branch_id?: string | null;
   status?: string | null;
 };
 
+/** Represents the GetSessionsApiV1TableSessionsGetParams type. */
 export type GetSessionsApiV1TableSessionsGetParams = {
   branch_id?: string | null;
   status?: string | null;
 };
 
+/** Represents the HealthCheckHealthGet200 type. */
 export type HealthCheckHealthGet200 = { [key: string]: string };
 
 /**

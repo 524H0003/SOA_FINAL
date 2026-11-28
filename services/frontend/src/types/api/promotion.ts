@@ -7,6 +7,8 @@ export type ApplyPromoRequestOrderAmount = number | string;
 /** Request to apply a promotion code. */
 export interface ApplyPromoRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 50
    */
@@ -16,10 +18,13 @@ export interface ApplyPromoRequest {
   quote_version: number;
 }
 
+/** Represents the ApplyPromoResponseVoucherId type. */
 export type ApplyPromoResponseVoucherId = string | null;
 
+/** Represents the ApplyPromoResponseHoldId type. */
 export type ApplyPromoResponseHoldId = string | null;
 
+/** Represents the ApplyPromoResponseMessage type. */
 export type ApplyPromoResponseMessage = string | null;
 
 /** Response for applying a promotion code. */
@@ -31,24 +36,33 @@ export interface ApplyPromoResponse {
   message?: ApplyPromoResponseMessage;
 }
 
+/** Represents the CampaignCreateRequestDescription type. */
 export type CampaignCreateRequestDescription = string | null;
 
+/** Represents the CampaignCreateRequestDiscountValue type. */
 export type CampaignCreateRequestDiscountValue = number | string;
 
+/** Represents the CampaignCreateRequestMinOrderAmount type. */
 export type CampaignCreateRequestMinOrderAmount = number | string | null;
 
+/** Represents the CampaignCreateRequestMaxDiscountAmount type. */
 export type CampaignCreateRequestMaxDiscountAmount = number | string | null;
 
+/** Represents the CampaignCreateRequestUsageLimit type. */
 export type CampaignCreateRequestUsageLimit = number | null;
 
 /** Request to create a new campaign. */
 export interface CampaignCreateRequest {
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 50
    */
   code: string;
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -64,12 +78,16 @@ export interface CampaignCreateRequest {
   valid_until: string;
 }
 
+/** Represents the CampaignResponseDescription type. */
 export type CampaignResponseDescription = string | null;
 
+/** Represents the CampaignResponseMinOrderAmount type. */
 export type CampaignResponseMinOrderAmount = string | null;
 
+/** Represents the CampaignResponseMaxDiscountAmount type. */
 export type CampaignResponseMaxDiscountAmount = string | null;
 
+/** Represents the CampaignResponseUsageLimit type. */
 export type CampaignResponseUsageLimit = number | null;
 
 /** Campaign response schema. */
@@ -105,24 +123,34 @@ export const CampaignStatus = {
   archived: "archived",
 } as const;
 
+/** Represents the CampaignUpdateRequestName type. */
 export type CampaignUpdateRequestName = string | null;
 
+/** Represents the CampaignUpdateRequestDescription type. */
 export type CampaignUpdateRequestDescription = string | null;
 
+/** Represents the CampaignUpdateRequestDiscountValue type. */
 export type CampaignUpdateRequestDiscountValue = number | string | null;
 
+/** Represents the CampaignUpdateRequestMinOrderAmount type. */
 export type CampaignUpdateRequestMinOrderAmount = number | string | null;
 
+/** Represents the CampaignUpdateRequestMaxDiscountAmount type. */
 export type CampaignUpdateRequestMaxDiscountAmount = number | string | null;
 
+/** Represents the CampaignUpdateRequestUsageLimit type. */
 export type CampaignUpdateRequestUsageLimit = number | null;
 
+/** Represents the CampaignUpdateRequestPriority type. */
 export type CampaignUpdateRequestPriority = number | null;
 
+/** Represents the CampaignUpdateRequestStatus type. */
 export type CampaignUpdateRequestStatus = CampaignStatus | null;
 
+/** Represents the CampaignUpdateRequestValidFrom type. */
 export type CampaignUpdateRequestValidFrom = string | null;
 
+/** Represents the CampaignUpdateRequestValidUntil type. */
 export type CampaignUpdateRequestValidUntil = string | null;
 
 /** Request to update a campaign. */
@@ -148,16 +176,21 @@ export const DiscountType = {
   fixed_amount: "fixed_amount",
 } as const;
 
+/** Describes the HTTPValidationError interface. */
 export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/** Represents the PromotionUsageReportRequestCampaignId type. */
 export type PromotionUsageReportRequestCampaignId = string | null;
 
+/** Represents the PromotionUsageReportRequestVoucherId type. */
 export type PromotionUsageReportRequestVoucherId = string | null;
 
+/** Represents the PromotionUsageReportRequestDateFrom type. */
 export type PromotionUsageReportRequestDateFrom = string | null;
 
+/** Represents the PromotionUsageReportRequestDateTo type. */
 export type PromotionUsageReportRequestDateTo = string | null;
 
 /** Request for promotion usage report. */
@@ -168,14 +201,19 @@ export interface PromotionUsageReportRequest {
   date_to?: PromotionUsageReportRequestDateTo;
 }
 
+/** Represents the PromotionUsageReportResponseCampaignId type. */
 export type PromotionUsageReportResponseCampaignId = string | null;
 
+/** Represents the PromotionUsageReportResponseCampaignName type. */
 export type PromotionUsageReportResponseCampaignName = string | null;
 
+/** Represents the PromotionUsageReportResponseVoucherId type. */
 export type PromotionUsageReportResponseVoucherId = string | null;
 
+/** Represents the PromotionUsageReportResponseVoucherCode type. */
 export type PromotionUsageReportResponseVoucherCode = string | null;
 
+/** Represents the PromotionUsageReportResponseNotes type. */
 export type PromotionUsageReportResponseNotes = string | null;
 
 /** Response for promotion usage report. */
@@ -192,10 +230,13 @@ export interface PromotionUsageReportResponse {
   notes?: PromotionUsageReportResponseNotes;
 }
 
+/** Represents the ValidationErrorLocItem type. */
 export type ValidationErrorLocItem = string | number;
 
+/** Represents the ValidationErrorCtx type. */
 export type ValidationErrorCtx = { [key: string]: unknown };
 
+/** Describes the ValidationError interface. */
 export interface ValidationError {
   loc: ValidationErrorLocItem[];
   msg: string;
@@ -204,25 +245,34 @@ export interface ValidationError {
   ctx?: ValidationErrorCtx;
 }
 
+/** Represents the VoucherCreateRequestDescription type. */
 export type VoucherCreateRequestDescription = string | null;
 
+/** Represents the VoucherCreateRequestDiscountValue type. */
 export type VoucherCreateRequestDiscountValue = number | string;
 
+/** Represents the VoucherCreateRequestMinOrderAmount type. */
 export type VoucherCreateRequestMinOrderAmount = number | string | null;
 
+/** Represents the VoucherCreateRequestMaxDiscountAmount type. */
 export type VoucherCreateRequestMaxDiscountAmount = number | string | null;
 
+/** Represents the VoucherCreateRequestUsageLimit type. */
 export type VoucherCreateRequestUsageLimit = number | null;
 
 /** Request to create a new voucher. */
 export interface VoucherCreateRequest {
   campaign_id: string;
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 50
    */
   code: string;
   /**
+   * Describes item.
+   *
    * @minLength 1
    * @maxLength 100
    */
@@ -252,6 +302,7 @@ export interface VoucherHoldCreateRequest {
   expires_at: string;
 }
 
+/** Represents the VoucherHoldReleaseRequestReason type. */
 export type VoucherHoldReleaseRequestReason = string | null;
 
 /** Request to release a voucher hold. */
@@ -261,12 +312,16 @@ export interface VoucherHoldReleaseRequest {
   reason?: VoucherHoldReleaseRequestReason;
 }
 
+/** Represents the VoucherHoldResponseConfirmedAt type. */
 export type VoucherHoldResponseConfirmedAt = string | null;
 
+/** Represents the VoucherHoldResponseConsumedAt type. */
 export type VoucherHoldResponseConsumedAt = string | null;
 
+/** Represents the VoucherHoldResponseReleasedAt type. */
 export type VoucherHoldResponseReleasedAt = string | null;
 
+/** Represents the VoucherHoldResponseNotes type. */
 export type VoucherHoldResponseNotes = string | null;
 
 /** Voucher hold response schema. */
@@ -299,12 +354,16 @@ export const VoucherHoldStatus = {
   expired: "expired",
 } as const;
 
+/** Represents the VoucherResponseDescription type. */
 export type VoucherResponseDescription = string | null;
 
+/** Represents the VoucherResponseMinOrderAmount type. */
 export type VoucherResponseMinOrderAmount = string | null;
 
+/** Represents the VoucherResponseMaxDiscountAmount type. */
 export type VoucherResponseMaxDiscountAmount = string | null;
 
+/** Represents the VoucherResponseUsageLimit type. */
 export type VoucherResponseUsageLimit = number | null;
 
 /** Voucher response schema. */
@@ -338,22 +397,31 @@ export const VoucherStatus = {
   expired: "expired",
 } as const;
 
+/** Represents the VoucherUpdateRequestName type. */
 export type VoucherUpdateRequestName = string | null;
 
+/** Represents the VoucherUpdateRequestDescription type. */
 export type VoucherUpdateRequestDescription = string | null;
 
+/** Represents the VoucherUpdateRequestDiscountValue type. */
 export type VoucherUpdateRequestDiscountValue = number | string | null;
 
+/** Represents the VoucherUpdateRequestMinOrderAmount type. */
 export type VoucherUpdateRequestMinOrderAmount = number | string | null;
 
+/** Represents the VoucherUpdateRequestMaxDiscountAmount type. */
 export type VoucherUpdateRequestMaxDiscountAmount = number | string | null;
 
+/** Represents the VoucherUpdateRequestUsageLimit type. */
 export type VoucherUpdateRequestUsageLimit = number | null;
 
+/** Represents the VoucherUpdateRequestStatus type. */
 export type VoucherUpdateRequestStatus = VoucherStatus | null;
 
+/** Represents the VoucherUpdateRequestValidFrom type. */
 export type VoucherUpdateRequestValidFrom = string | null;
 
+/** Represents the VoucherUpdateRequestValidUntil type. */
 export type VoucherUpdateRequestValidUntil = string | null;
 
 /** Request to update a voucher. */
@@ -369,17 +437,20 @@ export interface VoucherUpdateRequest {
   valid_until?: VoucherUpdateRequestValidUntil;
 }
 
+/** Represents the ListCampaignsApiV1CampaignsGetParams type. */
 export type ListCampaignsApiV1CampaignsGetParams = {
   skip?: number;
   limit?: number;
   status?: CampaignStatus | null;
 };
 
+/** Represents the ListActiveCampaignsApiV1CampaignsActiveGetParams type. */
 export type ListActiveCampaignsApiV1CampaignsActiveGetParams = {
   skip?: number;
   limit?: number;
 };
 
+/** Represents the ListVouchersApiV1VouchersGetParams type. */
 export type ListVouchersApiV1VouchersGetParams = {
   campaign_id?: string | null;
   skip?: number;
@@ -387,12 +458,14 @@ export type ListVouchersApiV1VouchersGetParams = {
   status?: VoucherStatus | null;
 };
 
+/** Represents the ListActiveVouchersApiV1VouchersActiveGetParams type. */
 export type ListActiveVouchersApiV1VouchersActiveGetParams = {
   campaign_id?: string | null;
   skip?: number;
   limit?: number;
 };
 
+/** Represents the ListHoldsApiV1VoucherHoldsGetParams type. */
 export type ListHoldsApiV1VoucherHoldsGetParams = {
   voucher_id?: string | null;
   order_id?: string | null;
@@ -401,34 +474,42 @@ export type ListHoldsApiV1VoucherHoldsGetParams = {
   limit?: number;
 };
 
+/** Represents the ConfirmHoldApiV1VoucherHoldsHoldIdConfirmPostParams type. */
 export type ConfirmHoldApiV1VoucherHoldsHoldIdConfirmPostParams = {
   checkout_id: string;
 };
 
+/** Represents the ExpireHoldsApiV1VoucherHoldsExpirePost200 type. */
 export type ExpireHoldsApiV1VoucherHoldsExpirePost200 = {
   [key: string]: number;
 };
 
+/** Represents the ConfirmHoldApiV1PromotionsHoldsHoldIdConfirmPostParams type. */
 export type ConfirmHoldApiV1PromotionsHoldsHoldIdConfirmPostParams = {
   checkout_id: string;
 };
 
+/** Represents the ConfirmHoldApiV1PromotionsHoldsHoldIdConfirmPost200 type. */
 export type ConfirmHoldApiV1PromotionsHoldsHoldIdConfirmPost200 = {
   [key: string]: string | boolean;
 };
 
+/** Represents the ConsumeHoldApiV1PromotionsHoldsConsumePost200 type. */
 export type ConsumeHoldApiV1PromotionsHoldsConsumePost200 = {
   [key: string]: string | boolean;
 };
 
+/** Represents the ReleaseHoldApiV1PromotionsHoldsReleasePost200 type. */
 export type ReleaseHoldApiV1PromotionsHoldsReleasePost200 = {
   [key: string]: string | boolean;
 };
 
+/** Represents the ExpireHoldsApiV1PromotionsExpireHoldsPost200 type. */
 export type ExpireHoldsApiV1PromotionsExpireHoldsPost200 = {
   [key: string]: number;
 };
 
+/** Represents the HealthCheckHealthGet200 type. */
 export type HealthCheckHealthGet200 = { [key: string]: string };
 
 /**

@@ -44,7 +44,6 @@ export { RefCodeText } from "./primitives/BackofficeUi";
 export { DishThumbnailCell } from "./primitives/BackofficeUi";
 export { DishImagePickerBox } from "./primitives/BackofficeUi";
 export { StocktakeGroupRow } from "./primitives/BackofficeUi";
-export { AuthDemoChip } from "./primitives/BackofficeUi";
 export { AuthScreenShell } from "./primitives/BackofficeUi";
 export { AuthBrandHeader } from "./primitives/BackofficeUi";
 export { StaffPersonaBanner } from "./primitives/BackofficeUi";
@@ -65,6 +64,5 @@ export {
   SpaciousCustomDialogContent,
   StepTracker,
   UpcomingEventsShowcase,
-  UpcomingEventItem,
   VoucherPromoCard,
 } from "./primitives/CustomerMenuUi/index";

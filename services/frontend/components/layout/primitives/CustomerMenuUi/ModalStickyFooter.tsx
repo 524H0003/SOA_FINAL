@@ -2,12 +2,18 @@
 export function ModalStickyFooter({
   primaryText,
   onPrimaryClick,
+  onCancelClick,
+  cancelText = "Hủy",
   disabled,
 }: {
   /** Button title with computed total. */
   readonly primaryText: string;
   /** Primary submission handler. */
   readonly onPrimaryClick: () => void;
+  /** Optional cancel handler; the cancel button is hidden when omitted. */
+  readonly onCancelClick?: () => void;
+  /** Cancel button label. */
+  readonly cancelText?: string;
   /** Optional disabled flag. */
   readonly disabled?: boolean;
 }): React.JSX.Element {
@@ -18,6 +24,20 @@ export function ModalStickyFooter({
         "flex items-center justify-end gap-3 backdrop-blur-md"
       }
     >
+      {onCancelClick ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onCancelClick}
+          className={
+            "border-border bg-background h-12 rounded-2xl border px-6 " +
+            "text-sm font-bold transition-all active:scale-[0.99] " +
+            "disabled:opacity-50 sm:text-base"
+          }
+        >
+          {cancelText}
+        </button>
+      ) : null}
       <button
         type="button"
         disabled={disabled}

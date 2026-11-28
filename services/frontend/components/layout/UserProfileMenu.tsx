@@ -33,7 +33,7 @@ function getInitials(name: string): string {
  */
 export function UserProfileMenu(): React.JSX.Element {
   const navigate = useNavigate();
-  const { state, currentUser, switchDemoRole, theme, toggleTheme } =
+  const { state, currentUser, signOutUser, theme, toggleTheme } =
     useRestaurant();
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -76,7 +76,7 @@ export function UserProfileMenu(): React.JSX.Element {
 
   /** Logs staff out of active shift and redirects to login portal. */
   function handleLogout(): void {
-    switchDemoRole("CUSTOMER");
+    signOutUser();
     setIsOpen(false);
     navigate("/login");
     toast.info("Đã kết thúc ca làm việc và đăng xuất thành công");

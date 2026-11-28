@@ -6,8 +6,10 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/** Represents the PaymentCreateRequestAmount type. */
 export type PaymentCreateRequestAmount = number | string;
 
+/** Represents the PaymentCreateRequestTransactionId type. */
 export type PaymentCreateRequestTransactionId = string | null;
 
 /** Request to create a new payment. */
@@ -29,8 +31,10 @@ export const PaymentMethod = {
   e_wallet: "e_wallet",
 } as const;
 
+/** Represents the PaymentResponseTransactionId type. */
 export type PaymentResponseTransactionId = string | null;
 
+/** Represents the PaymentResponsePaidAt type. */
 export type PaymentResponsePaidAt = string | null;
 
 /** Payment response schema. */
@@ -55,6 +59,7 @@ export const PaymentStatus = {
   refunded: "refunded",
 } as const;
 
+/** Represents the PaymentUpdateRequestTransactionId type. */
 export type PaymentUpdateRequestTransactionId = string | null;
 
 /** Request to update payment status. */
@@ -63,10 +68,13 @@ export interface PaymentUpdateRequest {
   transaction_id?: PaymentUpdateRequestTransactionId;
 }
 
+/** Represents the ValidationErrorLocItem type. */
 export type ValidationErrorLocItem = string | number;
 
+/** Represents the ValidationErrorCtx type. */
 export type ValidationErrorCtx = { [key: string]: unknown };
 
+/** Describes the ValidationError interface. */
 export interface ValidationError {
   loc: ValidationErrorLocItem[];
   msg: string;
@@ -75,15 +83,18 @@ export interface ValidationError {
   ctx?: ValidationErrorCtx;
 }
 
+/** Represents the ListPaymentsApiV1PaymentsGetParams type. */
 export type ListPaymentsApiV1PaymentsGetParams = {
   skip?: number;
   limit?: number;
 };
 
+/** Represents the CompletePaymentApiV1PaymentsPaymentIdCompletePutParams type. */
 export type CompletePaymentApiV1PaymentsPaymentIdCompletePutParams = {
   transaction_id?: string | null;
 };
 
+/** Represents the HealthCheckHealthGet200 type. */
 export type HealthCheckHealthGet200 = { [key: string]: string };
 
 /**

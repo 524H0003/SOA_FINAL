@@ -23,6 +23,7 @@ function unsupported(capability: string): OperationResult<never> {
   };
 }
 
+/** Provides TableService operations. */
 export class TableService {
   /** Resolves an active occupied dining table strictly from an opaque QR token. */
   public async resolveSessionByQrToken(

@@ -12,6 +12,7 @@ import { AppToaster } from "@/components/layout/PillToaster";
 /**
  * Internal wrapper component that provides all app-level context providers.
  * Combines TooltipProvider, RestaurantProvider, BrowserRouter, and AppToaster.
+ *
  * @param props - The props object containing children.
  * @param props.children - The child elements to wrap with providers.
  */

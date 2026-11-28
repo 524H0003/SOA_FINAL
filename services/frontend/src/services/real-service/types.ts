@@ -128,6 +128,16 @@ export interface ResolvedQrSession {
   readonly session: TableSession;
 }
 
+/** Input payload for adjusting an ingredient's standard unit cost. */
+export interface UpdateIngredientPricePayload {
+  readonly branchId: string;
+  readonly ingredientId: string;
+  readonly oldUnitCost: number;
+  readonly newUnitCost: number;
+  readonly reason: string;
+  readonly updatedBy: string;
+}
+
 /** Re-export types for convenience. */
 export type {
   AccountStatus,

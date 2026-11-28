@@ -18,6 +18,7 @@ export interface Restaurant {
   readonly updated_at: string;
 }
 
+/** Describes the CreateRestaurantRequest interface. */
 export interface CreateRestaurantRequest {
   readonly name: string;
   readonly description: string;
@@ -26,6 +27,7 @@ export interface CreateRestaurantRequest {
   readonly email: string;
 }
 
+/** Describes the UpdateRestaurantRequest interface. */
 export interface UpdateRestaurantRequest {
   readonly name?: string;
   readonly description?: string;
@@ -47,6 +49,7 @@ export interface Branch {
   readonly updated_at: string;
 }
 
+/** Describes the CreateBranchRequest interface. */
 export interface CreateBranchRequest {
   readonly restaurant_id: string;
   readonly name: string;
@@ -54,6 +57,7 @@ export interface CreateBranchRequest {
   readonly phone: string;
 }
 
+/** Describes the UpdateBranchRequest interface. */
 export interface UpdateBranchRequest {
   readonly name?: string;
   readonly address?: string;
@@ -71,6 +75,7 @@ export interface Category {
   readonly is_active: boolean;
 }
 
+/** Describes the CreateCategoryRequest interface. */
 export interface CreateCategoryRequest {
   readonly restaurant_id: string;
   readonly name: string;
@@ -78,6 +83,7 @@ export interface CreateCategoryRequest {
   readonly display_order: number;
 }
 
+/** Describes the UpdateCategoryRequest interface. */
 export interface UpdateCategoryRequest {
   readonly name?: string;
   readonly description?: string;
@@ -99,6 +105,7 @@ export interface MenuItem {
   readonly updated_at: string;
 }
 
+/** Describes the CreateMenuItemRequest interface. */
 export interface CreateMenuItemRequest {
   readonly category_id: string;
   readonly name: string;
@@ -108,6 +115,7 @@ export interface CreateMenuItemRequest {
   readonly preparation_time: number;
 }
 
+/** Describes the UpdateMenuItemRequest interface. */
 export interface UpdateMenuItemRequest {
   readonly category_id?: string;
   readonly name?: string;
@@ -131,6 +139,7 @@ export interface Table {
   readonly updated_at: string;
 }
 
+/** Describes the CreateTableRequest interface. */
 export interface CreateTableRequest {
   readonly branch_id: string;
   readonly table_number: string;
@@ -139,6 +148,7 @@ export interface CreateTableRequest {
   readonly position_y: number;
 }
 
+/** Describes the UpdateTableRequest interface. */
 export interface UpdateTableRequest {
   readonly table_number?: string;
   readonly capacity?: number;
@@ -159,11 +169,13 @@ export interface TableSession {
   readonly customer_count: number;
 }
 
+/** Describes the CreateTableSessionRequest interface. */
 export interface CreateTableSessionRequest {
   readonly table_id: string;
   readonly customer_count: number;
 }
 
+/** Describes the UpdateTableSessionRequest interface. */
 export interface UpdateTableSessionRequest {
   readonly status?: "active" | "closed" | "expired";
   readonly customer_count?: number;
@@ -172,6 +184,7 @@ export interface UpdateTableSessionRequest {
 /** Restaurant API */
 export const restaurantApi = {
   // Restaurants
+  /** Handles listRestaurants. */
   async listRestaurants(params?: {
     page?: number;
     size?: number;
@@ -185,12 +198,14 @@ export const restaurantApi = {
     );
   },
 
+  /** Handles getRestaurant. */
   async getRestaurant(id: string): Promise<ApiResult<Restaurant>> {
     return apiClient.get<Restaurant>(`/api/v1/restaurants/${id}`, {
       errorPrefix: "Failed to get restaurant",
     });
   },
 
+  /** Handles createRestaurant. */
   async createRestaurant(
     data: CreateRestaurantRequest,
   ): Promise<ApiResult<Restaurant>> {
@@ -199,6 +214,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles updateRestaurant. */
   async updateRestaurant(
     id: string,
     data: UpdateRestaurantRequest,
@@ -208,6 +224,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles deleteRestaurant. */
   async deleteRestaurant(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/restaurants/${id}`, {
       errorPrefix: "Failed to delete restaurant",
@@ -215,6 +232,7 @@ export const restaurantApi = {
   },
 
   // Branches
+  /** Handles listBranches. */
   async listBranches(params?: {
     restaurant_id?: string;
     page?: number;
@@ -229,18 +247,21 @@ export const restaurantApi = {
     );
   },
 
+  /** Handles getBranch. */
   async getBranch(id: string): Promise<ApiResult<Branch>> {
     return apiClient.get<Branch>(`/api/v1/branches/${id}`, {
       errorPrefix: "Failed to get branch",
     });
   },
 
+  /** Handles createBranch. */
   async createBranch(data: CreateBranchRequest): Promise<ApiResult<Branch>> {
     return apiClient.post<Branch>("/api/v1/branches", data, {
       errorPrefix: "Failed to create branch",
     });
   },
 
+  /** Handles updateBranch. */
   async updateBranch(
     id: string,
     data: UpdateBranchRequest,
@@ -250,6 +271,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles deleteBranch. */
   async deleteBranch(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/branches/${id}`, {
       errorPrefix: "Failed to delete branch",
@@ -257,6 +279,7 @@ export const restaurantApi = {
   },
 
   // Categories
+  /** Handles listCategories. */
   async listCategories(params?: {
     restaurant_id?: string;
     page?: number;
@@ -271,12 +294,14 @@ export const restaurantApi = {
     );
   },
 
+  /** Handles getCategory. */
   async getCategory(id: string): Promise<ApiResult<Category>> {
     return apiClient.get<Category>(`/api/v1/categories/${id}`, {
       errorPrefix: "Failed to get category",
     });
   },
 
+  /** Handles createCategory. */
   async createCategory(
     data: CreateCategoryRequest,
   ): Promise<ApiResult<Category>> {
@@ -285,6 +310,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles updateCategory. */
   async updateCategory(
     id: string,
     data: UpdateCategoryRequest,
@@ -294,6 +320,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles deleteCategory. */
   async deleteCategory(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/categories/${id}`, {
       errorPrefix: "Failed to delete category",
@@ -301,6 +328,7 @@ export const restaurantApi = {
   },
 
   // Menu Items
+  /** Handles listMenuItems. */
   async listMenuItems(params?: {
     category_id?: string;
     is_available?: boolean;
@@ -316,12 +344,14 @@ export const restaurantApi = {
     );
   },
 
+  /** Handles getMenuItem. */
   async getMenuItem(id: string): Promise<ApiResult<MenuItem>> {
     return apiClient.get<MenuItem>(`/api/v1/menu-items/${id}`, {
       errorPrefix: "Failed to get menu item",
     });
   },
 
+  /** Handles createMenuItem. */
   async createMenuItem(
     data: CreateMenuItemRequest,
   ): Promise<ApiResult<MenuItem>> {
@@ -330,6 +360,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles updateMenuItem. */
   async updateMenuItem(
     id: string,
     data: UpdateMenuItemRequest,
@@ -339,6 +370,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles deleteMenuItem. */
   async deleteMenuItem(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/menu-items/${id}`, {
       errorPrefix: "Failed to delete menu item",
@@ -346,6 +378,7 @@ export const restaurantApi = {
   },
 
   // Tables
+  /** Handles listTables. */
   async listTables(params?: {
     branch_id?: string;
     status?: string;
@@ -358,18 +391,21 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles getTable. */
   async getTable(id: string): Promise<ApiResult<Table>> {
     return apiClient.get<Table>(`/api/v1/tables/${id}`, {
       errorPrefix: "Failed to get table",
     });
   },
 
+  /** Handles createTable. */
   async createTable(data: CreateTableRequest): Promise<ApiResult<Table>> {
     return apiClient.post<Table>("/api/v1/tables", data, {
       errorPrefix: "Failed to create table",
     });
   },
 
+  /** Handles updateTable. */
   async updateTable(
     id: string,
     data: UpdateTableRequest,
@@ -379,6 +415,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles deleteTable. */
   async deleteTable(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/tables/${id}`, {
       errorPrefix: "Failed to delete table",
@@ -386,6 +423,7 @@ export const restaurantApi = {
   },
 
   // Table Sessions
+  /** Handles listTableSessions. */
   async listTableSessions(params?: {
     branch_id?: string;
     table_id?: string;
@@ -402,12 +440,14 @@ export const restaurantApi = {
     );
   },
 
+  /** Handles getTableSession. */
   async getTableSession(id: string): Promise<ApiResult<TableSession>> {
     return apiClient.get<TableSession>(`/api/v1/table-sessions/${id}`, {
       errorPrefix: "Failed to get table session",
     });
   },
 
+  /** Handles createTableSession. */
   async createTableSession(
     data: CreateTableSessionRequest,
   ): Promise<ApiResult<TableSession>> {
@@ -416,6 +456,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles updateTableSession. */
   async updateTableSession(
     id: string,
     data: UpdateTableSessionRequest,
@@ -425,6 +466,7 @@ export const restaurantApi = {
     });
   },
 
+  /** Handles deleteTableSession. */
   async deleteTableSession(id: string): Promise<ApiResult<void>> {
     return apiClient.delete<void>(`/api/v1/table-sessions/${id}`, {
       errorPrefix: "Failed to delete table session",
