@@ -2,7 +2,6 @@
 
 from collections.abc import AsyncGenerator, Callable, Sequence
 from contextlib import asynccontextmanager
-from typing import Protocol
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,55 +11,57 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import Engine
 from sqlalchemy.sql.schema import MetaData
 
+from shared.app_settings import AppSettingsProtocol
 from shared.database import init_db
-from shared.metrics.registry import MetricsMiddleware, create_metrics_registry
+from shared.metrics.metrics_middleware import MetricsMiddleware
+from shared.metrics.registry import create_metrics_bundle
 from shared.middleware.error_envelope import register_error_handlers
 from shared.middleware.request_id import RequestIDMiddleware
 
+DEFAULT_CORS_ORIGINS: list[str] = [
+    "http://localhost",
+    "http://localhost:80",
+    "http://localhost:5173",
+    "http://127.0.0.1",
+    "http://127.0.0.1:5173",
+]
 
-class SettingsProtocol(Protocol):
-    """Protocol for settings with PROJECT_NAME."""
 
-    PROJECT_NAME: str
+def parse_cors_origins(raw: str | Sequence[str] | None) -> list[str]:
+    """Parse explicit CORS origins and forbid wildcard '*' with credentials."""
+    if raw is None:
+        return list(DEFAULT_CORS_ORIGINS)
+    items = raw.split(",") if isinstance(raw, str) else list(raw)
+    cleaned = [origin.strip() for origin in items if origin.strip() and origin.strip() != "*"]
+    return cleaned or list(DEFAULT_CORS_ORIGINS)
 
 
 def create_app(
-    settings: SettingsProtocol,
+    settings: AppSettingsProtocol,
     routers: Sequence[APIRouter],
     base_metadata: MetaData,
     get_engine: Callable[[], Engine],
     *,
     title: str | None = None,
     version: str = "1.0.0",
-    enable_metrics: bool = False,
-    enable_request_id: bool = False,
-    enable_error_handlers: bool = False,
+    enable_metrics: bool = True,
+    enable_request_id: bool = True,
+    enable_error_handlers: bool = True,
     on_startup: Callable[[], None] | None = None,
-    cors_origins: list[str] | None = None,
+    cors_origins: str | Sequence[str] | None = None,
+    service_name: str | None = None,
 ) -> FastAPI:
-    """Create FastAPI application with standard middleware and configuration.
-
-    Args:
-        settings: Settings instance with PROJECT_NAME attribute.
-        routers: Sequence of FastAPI routers to include.
-        base_metadata: SQLAlchemy Base.metadata for database initialization.
-        get_engine: Callable returning the active engine, so tests can patch it.
-        title: Application title (defaults to settings.PROJECT_NAME).
-        version: Application version.
-        enable_metrics: Enable Prometheus metrics middleware and /metrics endpoint.
-        enable_request_id: Enable request ID middleware.
-        enable_error_handlers: Enable standardized error handlers.
-        on_startup: Optional service-specific startup hook after schema creation.
-        cors_origins: CORS allowed origins (defaults to ["*"]).
-
-    Returns:
-        Configured FastAPI application.
-    """
+    """Create a FastAPI application with standard observability, CORS, and error handling."""
     app_title = title or settings.PROJECT_NAME
+    resolved_service_name = service_name or app_title
+    raw_origins = (
+        cors_origins if cors_origins is not None else getattr(settings, "CORS_ORIGINS", None)
+    )
+    allowed_origins = parse_cors_origins(raw_origins)
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-        """Lifecycle hook for startup and shutdown."""
+    async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+        """Run database initialization and service startup hook."""
         init_db(base_metadata, get_engine())
         if on_startup is not None:
             on_startup()
@@ -76,14 +77,19 @@ def create_app(
         app.add_middleware(RequestIDMiddleware)
 
     if enable_metrics:
-        metrics_registry = create_metrics_registry()
-        app.add_middleware(MetricsMiddleware, registry=metrics_registry)
+        metrics_bundle = create_metrics_bundle()
+        app.state.metrics = metrics_bundle
+        app.add_middleware(
+            MetricsMiddleware,
+            bundle=metrics_bundle,
+            service_name=resolved_service_name,
+        )
 
         @app.get("/metrics")
         async def metrics() -> Response:
-            """Prometheus metrics endpoint."""
+            """Expose Prometheus text metrics."""
             return Response(
-                content=generate_latest(metrics_registry),
+                content=generate_latest(metrics_bundle.registry),
                 media_type=CONTENT_TYPE_LATEST,
             )
 
@@ -95,10 +101,10 @@ def create_app(
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cors_origins or ["*"],
+        allow_origins=allowed_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Request-ID", "Idempotency-Key", "Authorization"],
     )
 
     @app.get("/health")

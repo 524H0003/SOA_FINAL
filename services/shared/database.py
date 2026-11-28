@@ -1,68 +1,80 @@
 """Shared database utilities for all services."""
 
 from collections.abc import Callable, Generator
-from typing import Protocol
 
 from sqlalchemy import Engine, StaticPool, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import Pool
 from sqlalchemy.sql.schema import MetaData
 
-
-class SettingsProtocol(Protocol):
-    """Protocol for settings with DATABASE_URL."""
-
-    DATABASE_URL: str
+from shared.database_settings import DatabaseSettingsProtocol
 
 
 def create_engine_from_settings(
-    settings: SettingsProtocol,
+    settings: DatabaseSettingsProtocol,
     *,
-    poolclass: type = StaticPool,
+    poolclass: type[Pool] | None = None,
     pool_pre_ping: bool = True,
     echo: bool = False,
 ) -> Engine:
-    """Create SQLAlchemy engine from settings instance.
+    """Create SQLAlchemy engine with appropriate pooling for SQLite or PostgreSQL.
 
-    Args:
-        settings: Settings instance with DATABASE_URL attribute.
-        poolclass: Connection pool class (default: StaticPool for SQLite).
-        pool_pre_ping: Enable connection health checks.
-        echo: Enable SQL logging.
-
-    Returns:
-        Configured SQLAlchemy Engine.
+    Uses StaticPool only for in-memory SQLite; PostgreSQL uses SQLAlchemy's
+    default QueuePool so concurrent requests do not share a single connection.
     """
+    database_url = settings.DATABASE_URL
+    is_sqlite = database_url.startswith("sqlite")
+    is_memory_sqlite = is_sqlite and ":memory:" in database_url
+
+    if is_memory_sqlite:
+        return create_engine(
+            database_url,
+            connect_args={"check_same_thread": False},
+            poolclass=poolclass or StaticPool,
+            pool_pre_ping=pool_pre_ping,
+            echo=echo,
+        )
+
+    if is_sqlite:
+        if poolclass is not None:
+            return create_engine(
+                database_url,
+                connect_args={"check_same_thread": False},
+                poolclass=poolclass,
+                pool_pre_ping=pool_pre_ping,
+                echo=echo,
+            )
+        return create_engine(
+            database_url,
+            connect_args={"check_same_thread": False},
+            pool_pre_ping=pool_pre_ping,
+            echo=echo,
+        )
+
+    if poolclass is not None:
+        return create_engine(
+            database_url,
+            poolclass=poolclass,
+            pool_pre_ping=pool_pre_ping,
+            echo=echo,
+        )
+
     return create_engine(
-        settings.DATABASE_URL,
-        poolclass=poolclass,
+        database_url,
         pool_pre_ping=pool_pre_ping,
         echo=echo,
     )
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
-    """Create session factory bound to engine.
-
-    Args:
-        engine: SQLAlchemy engine.
-
-    Returns:
-        Session factory (sessionmaker).
-    """
+    """Create session factory bound to engine."""
     return sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def create_get_db(
     session_factory: sessionmaker[Session],
 ) -> Callable[[], Generator[Session, None, None]]:
-    """Create FastAPI dependency for getting database session.
-
-    Args:
-        session_factory: Session factory from create_session_factory().
-
-    Returns:
-        Callable that yields database sessions.
-    """
+    """Create FastAPI dependency yielding database sessions."""
 
     def get_db() -> Generator[Session, None, None]:
         db = session_factory()
@@ -75,19 +87,11 @@ def create_get_db(
 
 
 def init_db(base_metadata: MetaData, engine: Engine) -> None:
-    """Initialize database tables from metadata.
-
-    Args:
-        base_metadata: SQLAlchemy Base.metadata (e.g., Base.metadata).
-        engine: SQLAlchemy engine.
-    """
+    """Initialize database tables from metadata."""
     base_metadata.create_all(bind=engine)
 
 
 class Base(DeclarativeBase):
-    """Base class for all database models.
-
-    Services should subclass this for their models.
-    """
+    """Shared declarative base class for services that opt into it."""
 
     pass

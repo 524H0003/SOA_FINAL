@@ -1,4 +1,4 @@
-"""UserStatus definition."""
+"""UserStatus enumeration matching user-state.puml."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import enum
 
 
 class UserStatus(enum.StrEnum):
-    """User account status."""
+    """Lifecycle status of a user account."""
 
     ACTIVE = "active"
-    INACTIVE = "inactive"
     SUSPENDED = "suspended"
+    DELETED = "deleted"

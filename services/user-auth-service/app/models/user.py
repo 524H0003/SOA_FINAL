@@ -1,11 +1,12 @@
-"""User module."""
+"""User entity matching user-service-erd.puml and BR-001/BR-004/BR-017."""
 
 from __future__ import annotations
 
+from datetime import date
 from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import Date, ForeignKey, String
+from sqlalchemy import Boolean, Date, ForeignKey, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -18,19 +19,20 @@ if TYPE_CHECKING:
 
 
 class User(Base, BaseEntity):
-    """User entity storing credentials and payer profile information."""
+    """User account storing credentials, branch assignment, role, and soft-delete flags."""
 
     __tablename__ = "users"
 
-    email: Mapped[str] = mapped_column(String(100), unique=True, index=True, nullable=False)
+    branch_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     phone: Mapped[str | None] = mapped_column(String(20), unique=True, index=True, nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    name: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    date_of_birth: Mapped[Date | None] = mapped_column(Date, nullable=True)
-    role_name: Mapped[str | None] = mapped_column(
+    full_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    date_of_birth: Mapped[date | None] = mapped_column(Date, nullable=True)
+    role_name: Mapped[str] = mapped_column(
         String(50),
-        ForeignKey("user_roles.role_name", ondelete="SET NULL"),
-        nullable=True,
+        ForeignKey("user_role.role_name", ondelete="RESTRICT"),
+        nullable=False,
         index=True,
         default="CUSTOMER",
     )
@@ -40,8 +42,9 @@ class User(Base, BaseEntity):
         default=UserStatus.ACTIVE,
         index=True,
     )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
 
-    # Relationships
     sessions: Mapped[list[UserSession]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
@@ -51,7 +54,7 @@ class User(Base, BaseEntity):
 
     @property
     def permissions_bitmask(self) -> int:
-        """Get permissions bitmask from role."""
-        if self.role:
+        """Return live 16-bit RBAC bitmask from the linked UserRole row."""
+        if self.role is not None:
             return int(self.role.role_bitmask)
         return 0

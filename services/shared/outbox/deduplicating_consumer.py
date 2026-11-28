@@ -1,46 +1,45 @@
-"""DeduplicatingConsumer definition."""
+"""DeduplicatingConsumer enforcing idempotent event processing per event_id."""
 
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.processed_event import ProcessedEvent
+from shared.outbox.processed_event_mixin import ProcessedEventMixin
 
 
 class DeduplicatingConsumer:
-    """Wraps a consumer with deduplication logic."""
+    """Wraps an EventConsumer with transactional processed_events deduplication."""
 
-    def __init__(self, consumer: EventConsumer, consumer_name: str) -> None:
+    def __init__(
+        self,
+        consumer: EventConsumer,
+        consumer_name: str,
+        model: type[ProcessedEventMixin] = ProcessedEvent,
+    ) -> None:
         """Initialize the deduplicating consumer."""
         self.consumer = consumer
         self.consumer_name = consumer_name
+        self.model = model
 
     def process(self, event: EventEnvelope, session: Session) -> bool:
-        """Process an event with deduplication.
-
-        Returns:
-            True if event was processed, False if it was a duplicate.
-        """
-        # Check if already processed
+        """Process an event once; return False when event_id was already recorded."""
+        event_id_str = str(event.event_id)
         existing = (
-            session.query(ProcessedEvent)
+            session.query(self.model)
             .filter(
-                ProcessedEvent.event_id == str(event.event_id),
-                ProcessedEvent.consumer_name == self.consumer_name,
+                self.model.event_id == event_id_str,
+                self.model.consumer_name == self.consumer_name,
             )
             .first()
         )
+        if existing is not None:
+            return False
 
-        if existing:
-            return False  # Duplicate, skip processing
-
-        # Process the event
         self.consumer.handle(event, session)
 
-        # Record as processed
-        processed = ProcessedEvent(
-            event_id=event.event_id,
-            consumer_name=self.consumer_name,
-        )
+        processed = self.model()
+        processed.event_id = event_id_str
+        processed.consumer_name = self.consumer_name
         session.add(processed)
         return True

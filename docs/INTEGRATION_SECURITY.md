@@ -212,7 +212,7 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | `KITCHEN_KDS` | Bếp / KDS (`ACT-06`) | `17` (`1\|16`) | Xử lý đơn KDS theo phân khu (`UC-018`), lấy nguyên liệu (`UC-023`), in tem Date và báo hủy lô hết hạn (`UC-039`). |
 | `MARKETING` | Nhân viên marketing (`ACT-04`) | `129` (`1\|128`) | Quản lý chiến dịch, voucher công khai/riêng tư và xem báo cáo sử dụng ưu đãi (`UC-034`, `UC-037`). |
 | `MANAGER` | Quản lý (`ACT-03`) | `3305` (`1\|8\|32\|64\|128\|1024\|2048`) | Bật/tắt trạng thái bán món chi nhánh (`UC-009`), quản lý kho/NVL/BOM/kiểm kê/duyệt hủy Date/xuất hủy (`UC-019`–`UC-026`, `UC-039`, `UC-040`), nhà cung cấp & PO (`UC-043`), xem bảng giá (`UC-038`), ưu đãi (`UC-034`, `UC-037`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
-| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `3943` (`1\|2\|4\|32\|128\|256\|512\|1024\|2048`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn Date/BTP/mẫu tem & hủy tem lỗi (`UC-039`), quản lý NCC/PO, tồn kho, ưu đãi, báo cáo và đánh giá. |
+| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `4007` (`1\|2\|4\|32\|128\|256\|512\|1024\|2048`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn Date/BTP/mẫu tem & hủy tem lỗi (`UC-039`), quản lý NCC/PO, tồn kho, ưu đãi, báo cáo và đánh giá. |
 
 ### 4.3. UC / Endpoint → Permission
 

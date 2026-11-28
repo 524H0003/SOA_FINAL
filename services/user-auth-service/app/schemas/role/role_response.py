@@ -1,10 +1,10 @@
-"""RoleResponse definition."""
+"""RoleResponse schema."""
 
 from pydantic import BaseModel, ConfigDict
 
 
 class RoleResponse(BaseModel):
-    """Role response."""
+    """Serialized role lookup record."""
 
     role_name: str
     role_bitmask: int

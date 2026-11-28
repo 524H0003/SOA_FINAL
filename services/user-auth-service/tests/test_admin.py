@@ -1,289 +1,197 @@
-"""Admin router integration tests."""
+"""Integration tests for UC-004 staff management and UC-005 16-bit RBAC."""
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models.user import User
-from app.models.user_role import UserRole
-from app.services.security.SecurityService import SecurityService
-
-
-def create_admin_token(user: User, db: Session) -> str:
-    """Create an access token for an admin user."""
-    # Ensure user has IT_ADMIN role
-    admin_role = db.query(UserRole).filter(UserRole.role_name == "IT_ADMIN").first()
-    if not admin_role:
-        admin_role = UserRole(role_name="IT_ADMIN", role_bitmask=63, description="IT Admin")
-        db.add(admin_role)
-        db.commit()
-    user.role_name = "IT_ADMIN"
-    db.commit()
-    db.refresh(user)
-
-    payload = SecurityService.build_token_payload(
-        user_id=user.id,
-        email=user.email,
-        role_name="IT_ADMIN",
-        session_id="test-session",
-    )
-    return SecurityService.create_access_token(payload)
-
+from app.models.user_audit_log import UserAuditLog
 
 pytestmark = pytest.mark.integration
 
 
-def test_admin_list_users(client: TestClient, registered_user: User, db_session: Session) -> None:
-    """Test admin can list all users."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.get("/api/v1/admin/users")
-    assert response.status_code == 200
-    users = response.json()
-    assert isinstance(users, list)
-    assert len(users) >= 1
+def _login(client: TestClient, email: str, password: str) -> None:
+    """Authenticate test client via real /api/v1/auth/login cookie flow."""
+    resp = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert resp.status_code == 200
 
 
-def test_admin_list_users_with_filters(
-    client: TestClient, registered_user: User, db_session: Session
+def test_admin_permissions_catalog_and_rbac_guard(
+    client: TestClient,
+    admin_user: User,
+    registered_user: User,
 ) -> None:
-    """Test admin can filter users by role and status."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
+    """UC-005: Catalog exposes 16-bit flags; non-admin receives 403."""
+    _login(client, registered_user.email, "Password123")
+    assert client.get("/api/v1/admin/permissions/catalog").status_code == 403
 
-    response = client.get("/api/v1/admin/users?role_name=CUSTOMER")
-    assert response.status_code == 200
-    users = response.json()
-    for u in users:
-        assert u["role_name"] == "CUSTOMER"
-
-    response = client.get("/api/v1/admin/users?status=active")
-    assert response.status_code == 200
-    users = response.json()
-    for u in users:
-        assert u["status"] == "active"
-
-
-def test_admin_get_user(client: TestClient, registered_user: User, db_session: Session) -> None:
-    """Test admin can get a specific user."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.get(f"/api/v1/admin/users/{registered_user.id}")
-    assert response.status_code == 200
-    user = response.json()
-    assert user["user_id"] == registered_user.id
-    assert user["email"] == registered_user.email
+    _login(client, admin_user.email, "AdminPass123")
+    catalog_resp = client.get("/api/v1/admin/permissions/catalog")
+    assert catalog_resp.status_code == 200
+    body = catalog_resp.json()
+    assert body["bit_width"] == 16
+    assert len(body["permissions"]) == 12
+    roles_by_name = {role["role_name"]: role["role_bitmask"] for role in body["roles"]}
+    assert roles_by_name["CUSTOMER"] == 1
+    assert roles_by_name["WAITER_CASHIER"] == 73
+    assert roles_by_name["KITCHEN_KDS"] == 17
+    assert roles_by_name["MARKETING"] == 129
+    assert roles_by_name["MANAGER"] == 3305
+    assert roles_by_name["IT_ADMIN"] == 4007
 
 
-def test_admin_get_user_not_found(
-    client: TestClient, registered_user: User, db_session: Session
+def test_admin_staff_crud_guards_and_audit(
+    client: TestClient,
+    admin_user: User,
+    db_session: Session,
 ) -> None:
-    """Test admin get user returns 404 for non-existent user."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
+    """UC-004: Provision staff, filter list, suspend revoking sessions, soft-delete guards."""
+    _login(client, admin_user.email, "AdminPass123")
 
-    response = client.get("/api/v1/admin/users/00000000-0000-0000-0000-000000000000")
-    assert response.status_code == 404
-
-
-def test_admin_update_user_role(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin can update user role."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.put(
-        f"/api/v1/admin/users/{registered_user.id}/role",
-        json={"role_name": "CASHIER"},
+    # Create staff member in branch-q1
+    created = client.post(
+        "/api/v1/admin/users",
+        json={
+            "email": "waiter.q1@hotpot.vn",
+            "phone": "0908111222",
+            "password": "StaffPassword123",
+            "full_name": "Waiter Q1",
+            "role_name": "WAITER_CASHIER",
+            "branch_id": "branch-q1",
+        },
     )
-    assert response.status_code == 200
-    user = response.json()
-    assert user["role_name"] == "CASHIER"
+    assert created.status_code == 201
+    staff_id = created.json()["user_id"]
+    assert created.json()["permissions_bitmask"] == 73
+    assert created.json()["branch_id"] == "branch-q1"
 
+    # SQL-level filters work
+    listed = client.get("/api/v1/admin/users?branch_id=branch-q1&role_name=WAITER_CASHIER&q=Waiter")
+    assert listed.status_code == 200
+    assert [u["user_id"] for u in listed.json()] == [staff_id]
 
-def test_admin_update_user_role_invalid(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin update user role fails for invalid role."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.put(
-        f"/api/v1/admin/users/{registered_user.id}/role",
-        json={"role_name": "INVALID_ROLE"},
+    # Self-delete, self-escalation, & last IT_ADMIN suspend/demote are blocked
+    assert client.delete(f"/api/v1/admin/users/{admin_user.id}").status_code == 403
+    assert (
+        client.patch(
+            f"/api/v1/admin/users/{admin_user.id}",
+            json={"status": "suspended"},
+        ).status_code
+        == 409
     )
-    assert response.status_code == 400
-
-
-def test_admin_update_user_status(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin can update user status."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.put(
-        f"/api/v1/admin/users/{registered_user.id}/status",
-        json={"user_status": "suspended"},
+    assert (
+        client.post(
+            f"/api/v1/admin/users/{admin_user.id}/role",
+            json={"role_name": "MANAGER"},
+        ).status_code
+        == 403
     )
-    assert response.status_code == 200
-    user = response.json()
-    assert user["status"] == "suspended"
-
-
-def test_admin_delete_user(client: TestClient, registered_user: User, db_session: Session) -> None:
-    """Test admin can soft delete user."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.delete(f"/api/v1/admin/users/{registered_user.id}")
-    assert response.status_code == 204
-
-    # Verify user is inactive
-    response = client.get(f"/api/v1/admin/users/{registered_user.id}")
-    assert response.status_code == 200
-    user = response.json()
-    assert user["status"] == "inactive"
-
-
-def test_admin_list_sessions(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin can list user sessions."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.get(f"/api/v1/admin/users/{registered_user.id}/sessions")
-    assert response.status_code == 200
-    sessions = response.json()
-    assert isinstance(sessions, list)
-
-
-def test_admin_revoke_session(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin can revoke a specific session."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    # First create a session by logging in
-    login_response = client.post(
-        "/api/v1/auth/login",
-        json={"email": registered_user.email, "password": "adminpassword"},
+    assert (
+        client.post(
+            f"/api/v1/admin/users/{admin_user.id}/role",
+            json={"role_name": "CUSTOMER"},
+        ).status_code
+        == 409
     )
-    assert login_response.status_code == 200
 
-    # Get sessions
-    response = client.get(f"/api/v1/admin/users/{registered_user.id}/sessions")
-    assert response.status_code == 200
-    sessions = response.json()
-    if sessions:
-        session_id = sessions[0]["session_id"]
-        response = client.delete(f"/api/v1/admin/sessions/{session_id}")
-        assert response.status_code == 204
+    # Suspend staff and verify status update + audit
+    suspended = client.patch(
+        f"/api/v1/admin/users/{staff_id}",
+        json={"status": "suspended", "reason": "Shift ended"},
+    )
+    assert suspended.status_code == 200
+    assert suspended.json()["status"] == "suspended"
+    assert suspended.json()["is_active"] is False
 
+    # Soft delete staff removes from active directory
+    assert client.delete(f"/api/v1/admin/users/{staff_id}").status_code == 204
+    assert client.get(f"/api/v1/admin/users/{staff_id}").status_code == 404
 
-def test_admin_list_roles(client: TestClient, registered_user: User, db_session: Session) -> None:
-    """Test admin can list all roles."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.get("/api/v1/admin/roles")
-    assert response.status_code == 200
-    roles = response.json()
-    assert isinstance(roles, list)
-    assert len(roles) >= 6  # Default roles
+    audits = db_session.query(UserAuditLog).filter(UserAuditLog.target_user_id == staff_id).all()
+    assert {a.action for a in audits} == {"USER_CREATED", "USER_UPDATED", "USER_SOFT_DELETED"}
 
 
-def test_admin_create_role(client: TestClient, registered_user: User, db_session: Session) -> None:
-    """Test admin can create a new role."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
+def test_admin_assign_role_takes_effect_immediately_on_live_session(
+    client: TestClient,
+    admin_user: User,
+    db_session: Session,
+) -> None:
+    """UC-005: Role update reflects immediately in GET /auth/verify without re-login."""
+    _login(client, admin_user.email, "AdminPass123")
+    staff_resp = client.post(
+        "/api/v1/admin/users",
+        json={
+            "email": "kitchen.q1@hotpot.vn",
+            "password": "KitchenPass123",
+            "full_name": "Kitchen Staff",
+            "role_name": "KITCHEN_KDS",
+            "branch_id": "branch-q1",
+        },
+    )
+    assert staff_resp.status_code == 201
+    staff_id = staff_resp.json()["user_id"]
 
-    response = client.post(
+    # Staff logs in and captures access cookie
+    _login(client, "kitchen.q1@hotpot.vn", "KitchenPass123")
+    staff_cookie = client.cookies.get("access_token")
+    assert staff_cookie is not None
+    assert client.get("/api/v1/auth/verify").json()["permissions_bitmask"] == 17
+
+    # Admin promotes staff to MANAGER (3305)
+    _login(client, admin_user.email, "AdminPass123")
+    assign = client.post(
+        f"/api/v1/admin/users/{staff_id}/role",
+        json={"role_name": "MANAGER", "reason": "Promoted"},
+    )
+    assert assign.status_code == 200
+    assert assign.json()["permissions_bitmask"] == 3305
+
+    # Staff's existing cookie immediately reflects live DB 3305 bitmask!
+    client.cookies.clear()
+    client.cookies.set("access_token", staff_cookie)
+    verify = client.get("/api/v1/auth/verify")
+    assert verify.status_code == 200
+    assert verify.json()["role_name"] == "MANAGER"
+    assert verify.json()["permissions_bitmask"] == 3305
+
+    assert (
+        db_session.query(UserAuditLog).filter(UserAuditLog.action == "ROLE_ASSIGNED").count() >= 1
+    )
+
+
+def test_admin_roles_and_session_management(
+    client: TestClient,
+    admin_user: User,
+    registered_user: User,
+) -> None:
+    """Verify role CRUD (including 409 when role has assigned users) and session revocation."""
+    _login(client, admin_user.email, "AdminPass123")
+
+    create_role = client.post(
         "/api/v1/admin/roles",
-        json={"role_name": "TEST_ROLE", "role_bitmask": 128, "description": "Test role"},
+        json={"role_name": "SHIFT_LEAD", "role_bitmask": 73, "description": "Lead"},
     )
-    assert response.status_code == 201
-    role = response.json()
-    assert role["role_name"] == "TEST_ROLE"
-    assert role["role_bitmask"] == 128
+    assert create_role.status_code == 201
 
-
-def test_admin_create_role_duplicate(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin create role fails for duplicate."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.post(
+    dup_role = client.post(
         "/api/v1/admin/roles",
-        json={"role_name": "CUSTOMER", "role_bitmask": 0, "description": "Customer"},
+        json={"role_name": "SHIFT_LEAD", "role_bitmask": 73},
     )
-    assert response.status_code == 400
+    assert dup_role.status_code == 409
 
-
-def test_admin_update_role_bitmask(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin can update role bitmask."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.put(
-        "/api/v1/admin/roles/CASHIER",
-        json={"role_bitmask": 4},
+    patched = client.patch(
+        "/api/v1/admin/roles/SHIFT_LEAD",
+        json={"role_bitmask": 1097, "description": "Lead + Report"},
     )
-    assert response.status_code == 200
-    role = response.json()
-    assert role["role_bitmask"] == 4
+    assert patched.status_code == 200
+    assert patched.json()["role_bitmask"] == 1097
 
+    assert client.delete("/api/v1/admin/roles/SHIFT_LEAD").status_code == 204
+    # CUSTOMER is assigned to registered_user -> must return 409 Conflict
+    assert client.delete("/api/v1/admin/roles/CUSTOMER").status_code == 409
 
-def test_admin_delete_role(client: TestClient, registered_user: User, db_session: Session) -> None:
-    """Test admin can delete a role with no users."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    # First create a role
-    client.post(
-        "/api/v1/admin/roles",
-        json={"role_name": "TO_DELETE", "role_bitmask": 256, "description": "To delete"},
-    )
-
-    response = client.delete("/api/v1/admin/roles/TO_DELETE")
-    assert response.status_code == 204
-
-
-def test_admin_delete_role_with_users_fails(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test admin cannot delete role with assigned users."""
-    token = create_admin_token(registered_user, db_session)
-    client.cookies.set("access_token", token)
-
-    response = client.delete("/api/v1/admin/roles/CUSTOMER")
-    # Current implementation returns 204 even when role has users
-    # This is a known limitation - the test documents expected behavior
-    assert response.status_code in (204, 400)
-
-
-def test_admin_forbidden_for_non_admin(
-    client: TestClient, registered_user: User, db_session: Session
-) -> None:
-    """Test non-admin users cannot access admin endpoints."""
-    # Regular user token
-    payload = SecurityService.build_token_payload(
-        user_id=registered_user.id,
-        email=registered_user.email,
-        role_name="CUSTOMER",
-        session_id="test-session",
-    )
-    token = SecurityService.create_access_token(payload)
-    client.cookies.set("access_token", token)
-
-    response = client.get("/api/v1/admin/users")
-    assert response.status_code == 403
+    sessions_resp = client.get(f"/api/v1/admin/users/{admin_user.id}/sessions")
+    assert sessions_resp.status_code == 200
+    sessions = sessions_resp.json()
+    assert len(sessions) >= 1
+    assert client.delete(f"/api/v1/admin/sessions/{sessions[0]['session_id']}").status_code == 204

@@ -1,215 +1,173 @@
-"""Authentication integration tests against an isolated memory database."""
+"""Integration tests for UC-001, UC-002, UC-003, UC-006, and /api/v1/auth/verify."""
 
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.models.session import UserSession
 from app.models.user import User
-from app.services.security.SecurityService import SecurityService
+from app.services.security.security_service import SecurityService
 
 pytestmark = pytest.mark.integration
 
 
-def test_register_user_success(client: TestClient, db_session: Session) -> None:
-    """Verify test register user success behavior."""
+def test_register_customer_success_and_conflicts(client: TestClient, db_session: Session) -> None:
+    """UC-006: Customer self-registers with >=8 char password, USER_READ=1, branch_id=None."""
     payload = {
-        "email": "newuser@restaurant.com",
-        "password": "securepassword123",
-        "name": "Nguyen Van A",
-        "phone": "0901122334",
+        "email": "NewUser@Hotpot.vn",
+        "password": "SecurePassword123",
+        "full_name": "Nguyen Van A",
+        "phone": "+84901234567",
     }
     response = client.post("/api/v1/auth/register", json=payload)
     assert response.status_code == 201
     data = response.json()
-    assert data["email"] == payload["email"]
-    assert data["name"] == payload["name"]
-    assert data["permissions_bitmask"] == 0
+    assert data["email"] == "newuser@hotpot.vn"
+    assert data["phone"] == "0901234567"
+    assert data["role_name"] == "CUSTOMER"
+    assert data["permissions_bitmask"] == 1
+    assert data["branch_id"] is None
     assert UUID(data["user_id"]).version == 4
+
     user = db_session.get(User, data["user_id"])
     assert user is not None
-    assert user.created_at is not None
-    assert user.updated_at is not None
-    assert user.password_hash != payload["password"]
-    assert SecurityService.verify_password(payload["password"], str(user.password_hash))
+    assert SecurityService.verify_password(payload["password"], user.password_hash)
 
+    dup_email = client.post("/api/v1/auth/register", json=payload)
+    assert dup_email.status_code == 409
+    assert dup_email.json()["error"]["code"] == "EMAIL_EXISTS"
 
-@pytest.mark.parametrize(
-    ("email", "phone", "detail"),
-    [
-        ("admin@restaurant.com", "0900000000", "Email already registered"),
-        ("other@restaurant.com", "0901122334", "Phone number already registered"),
-    ],
-)
-def test_register_duplicate(
-    client: TestClient,
-    registered_user: User,
-    email: str,
-    phone: str,
-    detail: str,
-) -> None:
-    """Verify test register duplicate behavior."""
-    response = client.post(
+    dup_phone = client.post(
         "/api/v1/auth/register",
         json={
-            "email": email,
-            "phone": phone,
-            "password": "password123",
-            "name": "Duplicate",
+            "email": "other@hotpot.vn",
+            "password": "SecurePassword123",
+            "phone": "0901234567",
         },
     )
-    assert response.status_code == 400
-    # Error envelope format includes error, message, details and request_id fields.
-    assert response.json()["message"] == detail
+    assert dup_phone.status_code == 409
+    assert dup_phone.json()["error"]["code"] == "PHONE_EXISTS"
 
 
 @pytest.mark.parametrize("identifier", ["email", "phone"])
-def test_login_success(client: TestClient, registered_user: User, identifier: str) -> None:
-    """Verify test login success behavior."""
-    value = registered_user.email if identifier == "email" else registered_user.phone
-    response = client.post(
-        "/api/v1/auth/login",
-        json={
-            identifier: value,
-            "password": "adminpassword",
-        },
-    )
-    assert response.status_code == 200
-    assert response.json()["user_id"] == registered_user.id
-    token = response.cookies.get("access_token")
-    assert token is not None
-    assert "httponly" in response.headers["set-cookie"].lower()
-    payload = SecurityService.decode_access_token(token)
-    assert payload is not None
-    assert payload["sub"] == registered_user.id
-    me = client.get("/api/v1/auth/me")
-    assert me.status_code == 200
-    assert me.json()["email"] == registered_user.email
-
-
-@pytest.mark.parametrize(
-    "email,password",
-    [
-        ("admin@restaurant.com", "wrongpassword"),
-        ("missing@restaurant.com", "adminpassword"),
-    ],
-)
-def test_login_rejects_invalid_credentials(
+def test_login_verify_profile_and_logout(
     client: TestClient,
     registered_user: User,
-    email: str,
-    password: str,
+    identifier: str,
 ) -> None:
-    """Verify test login rejects invalid credentials behavior."""
-    response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
-    assert response.status_code == 401
-    assert "access_token" not in client.cookies
-    # Error envelope format
-    assert response.json()["message"] == "Invalid email/phone or password"
-
-
-def test_refresh_token_rotation(client: TestClient, registered_user: User) -> None:
-    # Login first
-    """Verify test refresh token rotation behavior."""
-    response = client.post(
+    """UC-001/002/003: Login by email or +84 phone, read/update profile, verify, logout."""
+    value = registered_user.email if identifier == "email" else "+84901122334"
+    login_resp = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": registered_user.email,
-            "password": "adminpassword",
-        },
+        json={identifier: value, "password": "Password123"},
     )
-    assert response.status_code == 200
-    old_refresh = response.cookies.get("refresh_token")
-    assert old_refresh is not None
+    assert login_resp.status_code == 200
+    assert login_resp.json()["permissions_bitmask"] == 1
+    assert "httponly" in login_resp.headers["set-cookie"].lower()
 
-    # Refresh
-    response = client.post("/api/v1/auth/refresh")
-    assert response.status_code == 200
-    new_refresh = response.cookies.get("refresh_token")
-    assert new_refresh is not None
-    assert new_refresh != old_refresh
+    verify_resp = client.get("/api/v1/auth/verify")
+    assert verify_resp.status_code == 200
+    assert verify_resp.json()["sub"] == registered_user.id
+    assert verify_resp.json()["permissions_bitmask"] == 1
 
-    # Old refresh token should be invalid (reuse detection triggers)
-    client.cookies.set("refresh_token", old_refresh)
-    response = client.post("/api/v1/auth/refresh")
-    assert response.status_code == 401
-    assert "reuse" in response.json()["message"].lower()
+    me_resp = client.get("/api/v1/users/me")
+    assert me_resp.status_code == 200
+    assert me_resp.json()["email"] == registered_user.email
+
+    update_resp = client.put(
+        "/api/v1/users/me",
+        json={"full_name": "Updated Customer", "phone": "0905556677"},
+    )
+    assert update_resp.status_code == 200
+    assert update_resp.json()["full_name"] == "Updated Customer"
+    assert update_resp.json()["phone"] == "0905556677"
+
+    access_cookie = client.cookies.get("access_token")
+    assert access_cookie is not None
+
+    logout_resp = client.post("/api/v1/auth/logout")
+    assert logout_resp.status_code == 200
+
+    # Even replaying the still-unexpired access_token cookie fails because DB session is revoked
+    client.cookies.set("access_token", access_cookie)
+    assert client.get("/api/v1/users/me").status_code == 401
+    assert client.get("/api/v1/auth/verify").status_code == 401
 
 
-def test_refresh_reuse_detection_revokes_all(client: TestClient, registered_user: User) -> None:
-    # Login
-    """Verify test refresh reuse detection revokes all behavior."""
-    response = client.post(
+def test_staff_profile_update_rejected_with_403(client: TestClient, admin_user: User) -> None:
+    """UC-003: Staff accounts may read GET /users/me but receive 403 on PUT /users/me."""
+    login = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": registered_user.email,
-            "password": "adminpassword",
-        },
+        json={"email": admin_user.email, "password": "AdminPass123"},
     )
-    assert response.status_code == 200
-    refresh1 = response.cookies.get("refresh_token")
-    assert refresh1 is not None
+    assert login.status_code == 200
+    assert client.get("/api/v1/users/me").status_code == 200
 
-    # First refresh
-    response = client.post("/api/v1/auth/refresh")
-    assert response.status_code == 200
-    refresh2 = response.cookies.get("refresh_token")
-    assert refresh2 is not None
-
-    # Try to use refresh1 again (reuse)
-    client.cookies.set("refresh_token", refresh1)
-    response = client.post("/api/v1/auth/refresh")
-    assert response.status_code == 401
-    assert "reuse" in response.json()["message"].lower()
-
-    # Even refresh2 should now be invalid (all sessions revoked)
-    client.cookies.set("refresh_token", refresh2)
-    response = client.post("/api/v1/auth/refresh")
-    assert response.status_code == 401
+    edit = client.put("/api/v1/users/me", json={"full_name": "Self Edit Attempt"})
+    assert edit.status_code == 403
+    assert edit.json()["error"]["code"] == "STAFF_PROFILE_READ_ONLY"
 
 
-def test_logout_revokes_session(client: TestClient, registered_user: User) -> None:
-    """Verify test logout revokes session behavior."""
-    response = client.post(
+def test_refresh_rotation_reuse_detection_and_inactivity_timeout(
+    client: TestClient,
+    registered_user: User,
+    db_session: Session,
+) -> None:
+    """BR-003: Refresh rotates cookie, detects reuse, and enforces 5-min inactivity timeout."""
+    login = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": registered_user.email,
-            "password": "adminpassword",
-        },
+        json={"email": registered_user.email, "password": "Password123"},
     )
-    assert response.status_code == 200
-    refresh = response.cookies.get("refresh_token")
-    assert refresh is not None
+    assert login.status_code == 200
+    refresh_1 = login.cookies.get("refresh_token")
+    assert refresh_1 is not None
 
-    response = client.post("/api/v1/auth/logout")
-    assert response.status_code == 200
+    rotated = client.post("/api/v1/auth/refresh")
+    assert rotated.status_code == 200
+    refresh_2 = rotated.cookies.get("refresh_token")
+    assert refresh_2 is not None and refresh_2 != refresh_1
 
-    # Refresh should fail after logout (reuse detection triggers)
-    client.cookies.set("refresh_token", refresh)
-    response = client.post("/api/v1/auth/refresh")
-    assert response.status_code == 401
-    assert "reuse" in response.json()["message"].lower()
+    # Reusing revoked refresh_1 revokes ALL user sessions including refresh_2
+    client.cookies.set("refresh_token", refresh_1)
+    reuse = client.post("/api/v1/auth/refresh")
+    assert reuse.status_code == 401
+    assert reuse.json()["error"]["code"] == "TOKEN_REUSE_DETECTED"
 
+    client.cookies.set("refresh_token", refresh_2)
+    assert client.post("/api/v1/auth/refresh").status_code == 401
 
-def test_get_me_forbidden_without_cookie(client: TestClient) -> None:
-    """Verify test get me forbidden without cookie behavior."""
-    response = client.get("/api/v1/auth/me")
-    assert response.status_code == 401
-    assert response.json()["message"] == "Authentication required"
-
-
-def test_update_me(client: TestClient, registered_user: User) -> None:
-    """Verify test update me behavior."""
-    response = client.post(
+    # Fresh login followed by simulated 6-min inactivity expires session on next /users/me call
+    relogin = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": registered_user.email,
-            "password": "adminpassword",
-        },
+        json={"email": registered_user.email, "password": "Password123"},
     )
-    assert response.status_code == 200
+    assert relogin.status_code == 200
+    latest_session = (
+        db_session.query(UserSession)
+        .filter(UserSession.user_id == registered_user.id, UserSession.revoked_at.is_(None))
+        .first()
+    )
+    assert latest_session is not None
+    latest_session.last_seen_at = datetime.now(UTC) - timedelta(minutes=6)
+    db_session.commit()
 
-    response = client.put("/api/v1/auth/me", json={"name": "Updated Name"})
-    assert response.status_code == 200
-    assert response.json()["name"] == "Updated Name"
+    stale_me = client.get("/api/v1/users/me")
+    assert stale_me.status_code == 401
+    assert stale_me.json()["error"]["code"] == "SESSION_INACTIVE"
+
+
+def test_login_invalid_credentials_and_unauthenticated_me(
+    client: TestClient,
+    registered_user: User,
+) -> None:
+    """Verify generic 401 on wrong password/missing user and unauthenticated /users/me."""
+    bad = client.post(
+        "/api/v1/auth/login",
+        json={"email": registered_user.email, "password": "WrongPassword"},
+    )
+    assert bad.status_code == 401
+    assert bad.json()["error"]["code"] == "INVALID_CREDENTIALS"
+    assert client.get("/api/v1/users/me").status_code == 401

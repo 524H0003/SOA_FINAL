@@ -1,4 +1,4 @@
-"""UserResponse definition."""
+"""UserResponse schema returning profile, branch assignment, and live 16-bit RBAC."""
 
 from datetime import date
 
@@ -6,19 +6,20 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class UserResponse(BaseModel):
-    """Demographic and account profile details of a user."""
+    """Publicly safe user profile response without password hashes."""
 
     user_id: str = Field(
         ...,
         validation_alias=AliasChoices("user_id", "id"),
-        examples=["e5f6a7b8-c9d0-1234-efab-567890123456"],
     )
-    email: str = Field(..., examples=["student@university.edu.vn"])
-    phone: str | None = Field(None, examples=["0900000000"])
-    name: str | None = Field(None, examples=["Demo Student"])
-    date_of_birth: date | None = Field(None, examples=["2000-01-15"])
-    role_name: str = Field(..., examples=["CUSTOMER"])
-    status: str = Field(..., examples=["active"])
-    permissions_bitmask: int = Field(..., examples=[0])
+    email: str
+    phone: str | None = None
+    full_name: str | None = None
+    date_of_birth: date | None = None
+    branch_id: str | None = None
+    role_name: str
+    status: str
+    is_active: bool = True
+    permissions_bitmask: int
 
     model_config = ConfigDict(from_attributes=True)

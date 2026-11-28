@@ -1,30 +1,42 @@
-"""User router providing CRUD operations for users."""
+"""UserController implementing UC-003 personal profile read and customer-only edit."""
 
-from fastapi import Depends, status
-from fastapi_controllers import post, router
+from fastapi import Depends, Request
+from fastapi_controllers import get, put, router
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.schemas.user.create_user_request import CreateUserRequest
+from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.user_response import UserResponse
-from app.services.user.UserService import get_user_service
+from app.services.auth.session_auth_service import SessionAuthService
+from app.services.user.user_service import UserService
 
 
 @router(prefix="/api/v1/users")
 class UserController:
-    """User controller for CRUD operations."""
+    """Profile endpoints at /api/v1/users/me (UC-003)."""
 
     def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize UserController."""
-        self.userService = get_user_service(db)
+        """Initialize UserController with database-bound services."""
+        self.user_service = UserService(db)
+        self.auth_service = SessionAuthService(db)
 
-    @post(
-        "/",
+    @get(
+        "/me",
         response_model=UserResponse,
-        status_code=status.HTTP_201_CREATED,
-        summary="Create New User",
+        summary="Get Current User Profile (UC-003)",
     )
-    async def create_user(self, body: CreateUserRequest) -> UserResponse:
-        """Create a new user."""
-        user = self.userService.create(body)
+    async def get_me(self, request: Request) -> UserResponse:
+        """Return the authenticated user's profile, branch_id, and live 16-bit RBAC bitmask."""
+        user, _, _ = self.auth_service.authenticate_request(request)
         return UserResponse.model_validate(user)
+
+    @put(
+        "/me",
+        response_model=UserResponse,
+        summary="Update Customer Profile (UC-003)",
+    )
+    async def update_me(self, body: UpdateUserRequest, request: Request) -> UserResponse:
+        """Allow CUSTOMER to update full_name, phone, and date_of_birth; return 403 for staff."""
+        user, _, _ = self.auth_service.authenticate_request(request)
+        updated = self.user_service.update_customer_profile(user, body)
+        return UserResponse.model_validate(updated)

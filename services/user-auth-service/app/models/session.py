@@ -1,4 +1,4 @@
-"""User Session model for DB-backed sessions with refresh token rotation."""
+"""UserSession model for DB-backed cookie sessions with rotation and sliding inactivity."""
 
 from __future__ import annotations
 
@@ -15,10 +15,17 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
-class UserSession(Base, BaseEntity):
-    """User session with refresh token rotation and inactivity tracking."""
+def _as_utc(value: datetime) -> datetime:
+    """Normalize naive SQLite timestamps to timezone-aware UTC."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
-    __tablename__ = "user_sessions"
+
+class UserSession(Base, BaseEntity):
+    """Persistent session storing O(1)-indexed SHA-256 refresh hash and inactivity state."""
+
+    __tablename__ = "sessions"
 
     user_id: Mapped[str] = mapped_column(
         String(36),
@@ -26,50 +33,34 @@ class UserSession(Base, BaseEntity):
         nullable=False,
         index=True,
     )
-    refresh_token_hash: Mapped[str] = mapped_column(
-        String(255), nullable=False, unique=True, index=True
-    )
-    refresh_expires_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        nullable=False,
-        comment="When the refresh token expires (60 days from creation)",
-    )
-    last_seen: Mapped[datetime] = mapped_column(
+    session_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
         default=lambda: datetime.now(UTC),
-        comment="Last activity timestamp for inactivity timeout (5 min)",
     )
-    revoked_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True),
-        nullable=True,
-        comment="When the session was revoked (logout, role change, etc.)",
-    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     user_agent: Mapped[str | None] = mapped_column(String(500), nullable=True)
     ip_address: Mapped[str | None] = mapped_column(String(45), nullable=True)
 
-    # Relationship
     user: Mapped[User] = relationship(back_populates="sessions")
 
-    # Indexes
     __table_args__ = (
-        Index("ix_user_sessions_user_active", "user_id", "revoked_at"),
-        Index("ix_user_sessions_refresh_expires", "refresh_expires_at"),
+        Index("ix_sessions_user_active", "user_id", "revoked_at"),
+        Index("ix_sessions_expires_at", "expires_at"),
     )
 
     def is_active(self) -> bool:
-        """Check if session is active (not revoked and not expired)."""
+        """Return True when the session is neither revoked nor past expires_at."""
         now = datetime.now(UTC)
-        return self.revoked_at is None and self.refresh_expires_at > now
+        return self.revoked_at is None and _as_utc(self.expires_at) > now
 
     def is_inactive(self, inactivity_minutes: int = 5) -> bool:
-        """Check if session has been inactive for too long."""
+        """Return True when the session has exceeded sliding inactivity timeout."""
         if self.revoked_at is not None:
             return True
         now = datetime.now(UTC)
-        last_seen = self.last_seen
-        # Handle timezone-naive datetimes from DB
-        if last_seen.tzinfo is None:
-            last_seen = last_seen.replace(tzinfo=UTC)
-        inactive_threshold = now - last_seen
-        return inactive_threshold.total_seconds() > (inactivity_minutes * 60)
+        elapsed_seconds = (now - _as_utc(self.last_seen_at)).total_seconds()
+        return elapsed_seconds > (inactivity_minutes * 60)

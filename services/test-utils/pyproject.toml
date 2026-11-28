@@ -7,7 +7,12 @@ name = "soa-test-utils"
 version = "1.0.0"
 description = "Development-only helpers for isolated service tests"
 requires-python = ">=3.11"
-dependencies = ["fastapi", "httpx2>=2.16", "SQLAlchemy>=2.0"]
+dependencies = [
+    "fastapi>=0.109.0",
+    "httpx2>=2.16",
+    "pytest>=8.0",
+    "SQLAlchemy>=2.0",
+]
 
 [project.optional-dependencies]
 dev = [

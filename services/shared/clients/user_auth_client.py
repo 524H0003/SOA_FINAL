@@ -1,29 +1,39 @@
-"""User Auth Service client for inter-service communication."""
+"""User Auth Service HTTP client forwarding HttpOnly session cookies."""
 
-from uuid import UUID
+import httpx
 
 from shared.clients.base import BaseClient
-from shared.security.bitmask import UserClaims
+from shared.security.user_claims import UserClaims
 
 
 class UserAuthClient(BaseClient[UserClaims]):
-    """Client for User Auth Service."""
+    """Client verifying HttpOnly cookie sessions against User Auth Service."""
 
-    def __init__(self, base_url: str | None = None) -> None:
-        """Initialize the user auth client."""
+    def __init__(
+        self,
+        base_url: str | None = None,
+        *,
+        timeout: float = 5.0,
+        client: httpx.AsyncClient | None = None,
+    ) -> None:
+        """Initialize the User Auth Service client."""
         super().__init__(
             base_url=base_url or "http://user-auth-service:80",
+            timeout=timeout,
             service_name="user-auth-service",
+            client=client,
         )
 
-    async def get_user_claims(self, user_id: UUID) -> UserClaims:
-        """Get user claims including role and permissions."""
-        response = await self.get(f"/api/v1/users/{user_id}/claims")
-        response.raise_for_status()
-        return UserClaims.model_validate(response.json())
-
-    async def validate_token(self, token: str) -> UserClaims:
-        """Validate a session token and return user claims."""
-        response = await self.post("/api/v1/auth/validate", json={"token": token})
-        response.raise_for_status()
-        return UserClaims.model_validate(response.json())
+    async def verify_session(
+        self,
+        cookies: dict[str, str],
+        *,
+        request_id: str | None = None,
+    ) -> UserClaims:
+        """Verify active HttpOnly session cookies and return live 16-bit RBAC claims."""
+        return await self.get_model(
+            "/api/v1/auth/verify",
+            UserClaims,
+            cookies=cookies,
+            request_id=request_id,
+        )

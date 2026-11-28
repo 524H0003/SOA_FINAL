@@ -22,7 +22,7 @@ Khách hàng (`ACT-01`) đăng ký tài khoản tự phục vụ (`UC-006`), s�
 | `demo.customer@example.test` | `CUSTOMER` (`ACT-01`) | `1` | `UC-001`–`UC-003`, `UC-006`, `UC-007`, `UC-013`–`UC-017`, `UC-029`, `UC-030`, `UC-035`, `UC-042`, `UC-044`, `UC-045`. |
 | `demo.staff@example.test` | `WAITER_CASHIER` (`ACT-02`) | `73` | `UC-001`–`UC-003`, `UC-010`–`UC-017`, `UC-031`, `UC-032`, `UC-044`, `UC-045`. |
 | `demo.manager@example.test` | `MANAGER` (`ACT-03`) | `3305` | `UC-001`–`UC-003`, bật/tắt trạng thái bán (`UC-009`), kho/BOM/kiểm kê/duyệt hủy Date/xuất hủy (`UC-019`–`UC-026`, `UC-039`, `UC-040`), NCC & PO (`UC-043`), bảng giá (`UC-038`), ưu đãi (`UC-034`, `UC-037`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
-| `demo.it@example.test` | `IT_ADMIN` (`ACT-05`) | `3943` | `UC-001`–`UC-005`, chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), quy chuẩn Date/BTP/mẫu tem (`UC-039`), NCC & PO (`UC-043`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
+| `demo.it@example.test` | `IT_ADMIN` (`ACT-05`) | `4007` | `UC-001`–`UC-005`, chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), quy chuẩn Date/BTP/mẫu tem (`UC-039`), NCC & PO (`UC-043`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
 | `demo.marketing@example.test` | `MARKETING` (`ACT-04`) | `129` | `UC-001`–`UC-003`, `UC-034`, `UC-037`. |
 | `demo.kitchen@example.test` | `KITCHEN_KDS` (`ACT-06`) | `17` | `UC-001`–`UC-003`, `UC-018` (xử lý KDS theo phân khu), `UC-023` (lấy nguyên liệu), `UC-039` (in tem Date và báo hủy lô hết hạn). |
 

@@ -5,19 +5,21 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "soa-shared"
 version = "1.0.0"
-description = "Shared runtime entities, HTTP clients and permission helpers"
+description = "Shared runtime entities, HTTP clients, observability, outbox and 16-bit RBAC helpers"
 requires-python = ">=3.11"
 dependencies = [
+    "aio-pika>=9.4.0",
     "fastapi>=0.109.0",
     "httpx>=0.26.0",
     "pydantic>=2.0",
     "SQLAlchemy>=2.0.25",
     "prometheus-client>=0.19.0",
-    "starlette>=1.0",
+    "starlette>=0.36.0",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "httpx2>=2.16",
     "pytest>=8.0",
     "pytest-cov>=6.0",
     "coverage[toml]>=7.0",
@@ -38,6 +40,7 @@ packages = [
     "shared.outbox",
     "shared.middleware",
     "shared.metrics",
+    "shared.schemas",
 ]
 package-dir = { shared = "." }
 package-data = { shared = ["py.typed"] }

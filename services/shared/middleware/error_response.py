@@ -1,16 +1,11 @@
-"""ErrorResponse definition."""
+"""ErrorResponse definition matching INTEGRATION_SECURITY.md §2.2."""
 
-from uuid import UUID
+from pydantic import BaseModel
 
-from pydantic import BaseModel, Field
-
-from shared.middleware.error_detail import ErrorDetail
+from shared.middleware.error_body import ErrorBody
 
 
 class ErrorResponse(BaseModel):
-    """Standardized error response envelope."""
+    """Standardized top-level JSON error response envelope."""
 
-    error: str
-    message: str
-    details: list[ErrorDetail] = Field(default_factory=list)
-    request_id: UUID | None = None
+    error: ErrorBody

@@ -1,4 +1,4 @@
-"""User Role lookup table for RBAC."""
+"""UserRole lookup table storing 16-bit RBAC bitmask mappings."""
 
 from __future__ import annotations
 
@@ -15,18 +15,14 @@ if TYPE_CHECKING:
 
 
 class UserRole(Base, BaseEntity):
-    """User role lookup table with bitmask permissions."""
+    """Role definition mapped to a 16-bit RBAC permission bitmask."""
 
-    __tablename__ = "user_roles"
+    __tablename__ = "user_role"
 
     role_name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
-    role_bitmask: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
+    role_bitmask: Mapped[int] = mapped_column(Integer, nullable=False)
     description: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
-    # Relationship
     users: Mapped[list[User]] = relationship(back_populates="role")
 
-    __table_args__ = (
-        UniqueConstraint("role_name", name="uq_user_roles_role_name"),
-        UniqueConstraint("role_bitmask", name="uq_user_roles_role_bitmask"),
-    )
+    __table_args__ = (UniqueConstraint("role_name", name="uq_user_role_role_name"),)
