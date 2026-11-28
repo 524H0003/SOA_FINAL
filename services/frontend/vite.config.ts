@@ -1,10 +1,6 @@
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
-import {
-  defineConfig,
-  type CommonServerOptions,
-  type Plugin,
-} from "vite";
+import { defineConfig, type CommonServerOptions, type Plugin } from "vite";
 import Pages from "vite-plugin-pages";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -16,6 +12,7 @@ function devStateSyncPlugin(): Plugin {
   let version = 0;
   return {
     name: "dev-state-sync",
+    /** Configures the Vite development server. */
     configureServer(server) {
       server.middlewares.use("/api/dev-state", (req, res, next) => {
         if (req.method === "GET") {

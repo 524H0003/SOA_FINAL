@@ -11,12 +11,8 @@ import { formatVnd } from "@/src/utils/formatters";
 /** Controller hook for customer order tracking and checkout. */
 export function useOrdersController() {
   const navigate = useNavigate();
-  const {
-    state,
-    activeQrToken,
-    clearActiveQrToken,
-    refreshState,
-  } = useRestaurant();
+  const { state, activeQrToken, clearActiveQrToken, refreshState } =
+    useRestaurant();
 
   const [isCheckoutView, setIsCheckoutView] = useState<boolean>(false);
   const [sessionVoucherCode, setSessionVoucherCode] = useState<string | null>(
@@ -294,22 +290,53 @@ export function useOrdersController() {
   }
 
   return {
-    navigate, state, activeQrToken, clearActiveQrToken, refreshState,
-    isCheckoutView, setIsCheckoutView,
-    sessionVoucherCode, setSessionVoucherCode,
-    voucherModalOpen, setVoucherModalOpen,
-    voucherInput, setVoucherInput,
-    rating, setRating, feedback, setFeedback,
-    selectedTags, selectedTip, setSelectedTip,
-    paymentMethod, setPaymentMethod,
-    serviceCallOpen, setServiceCallOpen,
-    resolvedSession, activeTable, activeSessionId,
-    sessionOrders, activeOrders, consolidatedItems,
-    sessionSubtotal, voucherEval, sessionDiscount, sessionTotal, totalWithTip,
-    qrImageUrl, isLoadingQr, isConfirmingSePay, isSessionPaid, activeVouchers,
-    handleCancelOrder, handleApplyVoucher, handleRetryQr,
-    handleConfirmSessionPayment, handleRequestCashPayment,
-    handleFinishTableSession, handleToggleTag,
+    navigate,
+    state,
+    activeQrToken,
+    clearActiveQrToken,
+    refreshState,
+    isCheckoutView,
+    setIsCheckoutView,
+    sessionVoucherCode,
+    setSessionVoucherCode,
+    voucherModalOpen,
+    setVoucherModalOpen,
+    voucherInput,
+    setVoucherInput,
+    rating,
+    setRating,
+    feedback,
+    setFeedback,
+    selectedTags,
+    selectedTip,
+    setSelectedTip,
+    paymentMethod,
+    setPaymentMethod,
+    serviceCallOpen,
+    setServiceCallOpen,
+    resolvedSession,
+    activeTable,
+    activeSessionId,
+    sessionOrders,
+    activeOrders,
+    consolidatedItems,
+    sessionSubtotal,
+    voucherEval,
+    sessionDiscount,
+    sessionTotal,
+    totalWithTip,
+    qrImageUrl,
+    isLoadingQr,
+    isConfirmingSePay,
+    isSessionPaid,
+    activeVouchers,
+    handleCancelOrder,
+    handleApplyVoucher,
+    handleRetryQr,
+    handleConfirmSessionPayment,
+    handleRequestCashPayment,
+    handleFinishTableSession,
+    handleToggleTag,
   };
 }
 

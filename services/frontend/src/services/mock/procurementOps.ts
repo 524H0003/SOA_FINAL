@@ -10,10 +10,11 @@ import type {
   CreatePurchaseOrderPayload,
   ServiceContext,
 } from "./types";
-/**
- *
- */
-export function addSupplier(ctx: ServiceContext, payload: AddSupplierPayload): OperationResult<Supplier> {
+/** Adds a new supplier. */
+export function addSupplier(
+  ctx: ServiceContext,
+  payload: AddSupplierPayload,
+): OperationResult<Supplier> {
   const state = ctx.getState();
   const cleanName = payload.name.trim();
   const cleanPhone = payload.phone.trim();
@@ -52,7 +53,9 @@ export function addSupplier(ctx: ServiceContext, payload: AddSupplierPayload): O
  * Creates a new supplier purchase order in PENDING status without modifying
  * physical stock until actual delivery is counted and posted.
  */
-export function createPurchaseOrder(ctx: ServiceContext,     payload: CreatePurchaseOrderPayload,
+export function createPurchaseOrder(
+  ctx: ServiceContext,
+  payload: CreatePurchaseOrderPayload,
 ): OperationResult<PurchaseOrder> {
   const state = ctx.getState();
   const supplier = state.suppliers.find((s) => s.id === payload.supplierId);
@@ -73,7 +76,10 @@ export function createPurchaseOrder(ctx: ServiceContext,     payload: CreatePurc
   for (const line of payload.lines) {
     const ing = state.ingredients.find((i) => i.id === line.ingredientId);
     if (!ing) {
-      return { ok: false, message: "Có nguyên liệu không hợp lệ trong phiếu đặt." };
+      return {
+        ok: false,
+        message: "Có nguyên liệu không hợp lệ trong phiếu đặt.",
+      };
     }
     if (line.orderedQty <= 0) {
       return {
@@ -130,7 +136,9 @@ export function createPurchaseOrder(ctx: ServiceContext,     payload: CreatePurc
  * Records actual hand-counted delivery quantities on a PENDING purchase order,
  * adds received amounts to physical warehouse stock, and posts the receipt.
  */
-export function receivePurchaseOrder(ctx: ServiceContext,     poId: string,
+export function receivePurchaseOrder(
+  ctx: ServiceContext,
+  poId: string,
   receivedMap: ReadonlyMap<string, number>,
   expiryDatesMap?: ReadonlyMap<string, string>,
 ): OperationResult<PurchaseOrder> {
@@ -204,15 +212,17 @@ export function receivePurchaseOrder(ctx: ServiceContext,     poId: string,
 }
 
 /** Cancels an active PENDING supplier purchase order. */
-export function cancelPurchaseOrder(ctx: ServiceContext, poId: string): OperationResult<null> {
+export function cancelPurchaseOrder(
+  ctx: ServiceContext,
+  poId: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const targetPo = state.purchaseOrders.find((p) => p.id === poId);
   if (!targetPo || targetPo.status !== "PENDING") {
     return { ok: false, message: "Chỉ hủy được phiếu đang chờ giao hàng." };
   }
-  const nextOrders = state.purchaseOrders.map(
-    (p): PurchaseOrder =>
-      p.id === poId ? { ...p, status: "CANCELLED" } : p,
+  const nextOrders = state.purchaseOrders.map((p): PurchaseOrder =>
+    p.id === poId ? { ...p, status: "CANCELLED" } : p,
   );
   const nextActivities = ctx.prependActivity(
     state.activities,

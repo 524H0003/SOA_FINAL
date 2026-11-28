@@ -1,4 +1,9 @@
-import type { OrderRecord, PurchaseOrder, StocktakeRecord, Supplier } from "@/src/types/restaurant";
+import type {
+  OrderRecord,
+  PurchaseOrder,
+  StocktakeRecord,
+  Supplier,
+} from "@/src/types/restaurant";
 
 /** Builds signed suppliers for procurement and warehouse goods receipts. */
 export function buildSuppliers(): readonly Supplier[] {
@@ -107,7 +112,9 @@ export function buildPurchaseOrders(
 }
 
 /** Builds initial persisted end-of-day stocktake report history. */
-export function buildStocktakeHistory(pastDayIso: string): readonly StocktakeRecord[] {
+export function buildStocktakeHistory(
+  pastDayIso: string,
+): readonly StocktakeRecord[] {
   return [
     {
       id: "KK-2026-001",

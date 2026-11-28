@@ -1,4 +1,9 @@
-import type { Ingredient, PrepTemplate, ShelfLifeLabel, Warehouse } from "@/src/types/restaurant";
+import type {
+  Ingredient,
+  PrepTemplate,
+  ShelfLifeLabel,
+  Warehouse,
+} from "@/src/types/restaurant";
 
 /** Builds warehouses for branches. */
 export function buildWarehouses(): readonly Warehouse[] {
@@ -367,7 +372,9 @@ export function buildPrepTemplates(): readonly PrepTemplate[] {
 }
 
 /** Builds realistic initial shelf-life labels including near-expiry & overdue. */
-export function buildInitialShelfLifeLabels(now: number): readonly ShelfLifeLabel[] {
+export function buildInitialShelfLifeLabels(
+  now: number,
+): readonly ShelfLifeLabel[] {
   const hourMs = 3600000;
   return [
     {

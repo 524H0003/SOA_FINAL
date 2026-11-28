@@ -9,11 +9,7 @@ import "./index.css";
 
 /** Root application component. */
 function App() {
-  return (
-    <Suspense fallback={<p>Loading...</p>}>
-      {useRoutes(routes)}
-    </Suspense>
-  )
+  return <Suspense fallback={<p>Loading...</p>}>{useRoutes(routes)}</Suspense>;
 }
 
 const rootElement = document.getElementById("root");

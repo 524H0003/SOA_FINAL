@@ -1,7 +1,4 @@
-import {
-  Search,
-  X,
-} from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,16 +9,12 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 
-
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-
-
-
 
 /** Props for centered responsive page content wrapper. */
 export interface PageContainerProps {
@@ -95,8 +88,7 @@ export function InlineRow({
       : justify === "end"
         ? "justify-end w-full"
         : "justify-start";
-  const gapCls =
-    gap === "xs" ? "gap-1.5" : gap === "md" ? "gap-4" : "gap-2.5";
+  const gapCls = gap === "xs" ? "gap-1.5" : gap === "md" ? "gap-4" : "gap-2.5";
   const wrapCls = wrap ? "flex-wrap" : "flex-nowrap";
   return (
     <div className={`flex items-center ${justifyCls} ${gapCls} ${wrapCls}`}>
@@ -166,9 +158,7 @@ export function SurfaceBox({
   /** Inner surface box content. */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
-  return (
-    <div className="rounded-2xl border bg-muted/30 p-3.5">{children}</div>
-  );
+  return <div className="bg-muted/30 rounded-2xl border p-3.5">{children}</div>;
 }
 
 /** Horizontally scrollable wrapper preventing tab bars from overflowing mobile. */
@@ -252,11 +242,11 @@ export function SearchField({
       onSubmit={handleSubmit}
       className={
         fullWidth
-          ? "flex items-center gap-2 w-full"
-          : "flex items-center gap-2 w-full sm:w-auto"
+          ? "flex w-full items-center gap-2"
+          : "flex w-full items-center gap-2 sm:w-auto"
       }
     >
-      <div className={fullWidth ? "flex-1 min-w-0" : "w-full sm:w-96"}>
+      <div className={fullWidth ? "min-w-0 flex-1" : "w-full sm:w-96"}>
         <InputGroup>
           <InputGroupAddon>
             <Search />
@@ -294,7 +284,7 @@ export function MutedText({
   /** Secondary muted text content. */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
-  return <p className="text-base text-muted-foreground">{children}</p>;
+  return <p className="text-muted-foreground text-base">{children}</p>;
 }
 
 /** Semantic strong tabular number display for prices and counts. */
@@ -346,7 +336,7 @@ export function KpiTile({
 
   return (
     <Card className={cardCls}>
-      <CardHeader className={isLarge ? "pb-3 gap-2" : "pb-2"}>
+      <CardHeader className={isLarge ? "gap-2 pb-3" : "pb-2"}>
         <CardDescription className={descCls}>{label}</CardDescription>
         <p className={valCls}>{value}</p>
       </CardHeader>

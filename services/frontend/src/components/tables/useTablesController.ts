@@ -1,13 +1,5 @@
-
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-
-
-
-
-
 
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
@@ -17,11 +9,7 @@ import {
   PERMISSIONS,
   type TableStatus,
 } from "@/src/types/restaurant";
-import {
-  getElapsedMinutes,
-  hasBitPermission,
-} from "@/src/utils/formatters";
-
+import { getElapsedMinutes, hasBitPermission } from "@/src/utils/formatters";
 
 /** Formats elapsed table seating duration into natural Vietnamese text. */
 export function formatElapsedDining(openedAt: string): string {
@@ -51,6 +39,7 @@ export function getFloorStatusHint(status: TableStatus): string {
 
 /**
  * Dining table management screen:
+ *
  * - Admin/HTTT manages branch areas, table configuration & static QR identities
  * - Floor staff & managers operate live customer sessions & POS links
  */
@@ -324,20 +313,62 @@ export function useTablesController() {
   }
 
   return {
-    navigate, state, currentUser, refreshState, switchDemoRole,
-    areaFilter, setAreaFilter, customAreasByBranch, setCustomAreasByBranch,
-    qrTable, setQrTable, addSheetOpen, setAddSheetOpen, editingTableId, setEditingTableId,
-    newCode, setNewCode, newArea, setNewArea, newCap, setNewCap, tableErrors, setTableErrors,
-    areaModalOpen, setAreaModalOpen, newAreaInput, setNewAreaInput,
-    editingAreaTarget, setEditingAreaTarget, renameAreaInput, setRenameAreaInput,
-    isAdmin, canManageTables, branchTables, branch, tableAreas, customAreas, areas,
-    areaSelectOptions, visibleTables, occupiedCount, availableCount, reservedCount,
-    handleOpenSession, handleCancelReservation, handleCloseSession, openTableDialog,
-    handleDeleteTable, handleSaveTable, handleAddArea, handleRenameAreaSave,
-    handleDeleteArea, getQrUrlForTable, handleCopyQrLink, handlePreviewCustomerQr,
+    navigate,
+    state,
+    currentUser,
+    refreshState,
+    switchDemoRole,
+    areaFilter,
+    setAreaFilter,
+    customAreasByBranch,
+    setCustomAreasByBranch,
+    qrTable,
+    setQrTable,
+    addSheetOpen,
+    setAddSheetOpen,
+    editingTableId,
+    setEditingTableId,
+    newCode,
+    setNewCode,
+    newArea,
+    setNewArea,
+    newCap,
+    setNewCap,
+    tableErrors,
+    setTableErrors,
+    areaModalOpen,
+    setAreaModalOpen,
+    newAreaInput,
+    setNewAreaInput,
+    editingAreaTarget,
+    setEditingAreaTarget,
+    renameAreaInput,
+    setRenameAreaInput,
+    isAdmin,
+    canManageTables,
+    branchTables,
+    branch,
+    tableAreas,
+    customAreas,
+    areas,
+    areaSelectOptions,
+    visibleTables,
+    occupiedCount,
+    availableCount,
+    reservedCount,
+    handleOpenSession,
+    handleCancelReservation,
+    handleCloseSession,
+    openTableDialog,
+    handleDeleteTable,
+    handleSaveTable,
+    handleAddArea,
+    handleRenameAreaSave,
+    handleDeleteArea,
+    getQrUrlForTable,
+    handleCopyQrLink,
+    handlePreviewCustomerQr,
   };
 }
-/**
- *
- */
+/** Controller returned by the tables hook. */
 export type TablesController = ReturnType<typeof useTablesController>;

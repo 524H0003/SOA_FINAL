@@ -143,10 +143,7 @@ export interface StocktakeRecord {
 export type ShelfLifeLabelType = "RAW_OPENED" | "PREP_BATCH";
 
 /** Lifecycle status of an active, reported, or disposed shelf-life label. */
-export type ShelfLifeLabelStatus =
-  | "ACTIVE"
-  | "PENDING_DISPOSAL"
-  | "DISPOSED";
+export type ShelfLifeLabelStatus = "ACTIVE" | "PENDING_DISPOSAL" | "DISPOSED";
 
 /** Standardized semi-finished prep batch template governed by Admin/HTTT. */
 export interface PrepTemplate {

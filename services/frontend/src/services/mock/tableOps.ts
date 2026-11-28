@@ -3,12 +3,12 @@ import type {
   OperationResult,
   TableSession,
 } from "@/src/types/restaurant";
-import type {
-  ResolvedQrSession,
-  ServiceContext,
-} from "./types";
+import type { ResolvedQrSession, ServiceContext } from "./types";
 /** Resolves an active occupied dining table strictly from an opaque QR token. */
-export function resolveSessionByQrToken(ctx: ServiceContext, token: string): ResolvedQrSession | null {
+export function resolveSessionByQrToken(
+  ctx: ServiceContext,
+  token: string,
+): ResolvedQrSession | null {
   const clean = token.trim();
   if (clean.length === 0) {
     return null;
@@ -31,7 +31,10 @@ export function resolveSessionByQrToken(ctx: ServiceContext, token: string): Res
 }
 
 /** Opens a new dining session on an available or reserved table. */
-export function openTableSession(ctx: ServiceContext, tableId: string): OperationResult<TableSession> {
+export function openTableSession(
+  ctx: ServiceContext,
+  tableId: string,
+): OperationResult<TableSession> {
   const state = ctx.getState();
   const target = state.tables.find((t) => t.id === tableId);
   if (!target) {
@@ -84,7 +87,10 @@ export function openTableSession(ctx: ServiceContext, tableId: string): Operatio
 }
 
 /** Closes an active table session after verifying no unpaid/active orders. */
-export function closeTableSession(ctx: ServiceContext, tableId: string): OperationResult<null> {
+export function closeTableSession(
+  ctx: ServiceContext,
+  tableId: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const target = state.tables.find((t) => t.id === tableId);
   if (!target || target.activeSessionId === null) {
@@ -132,7 +138,10 @@ export function closeTableSession(ctx: ServiceContext, tableId: string): Operati
 }
 
 /** Cancels a pre-booked table reservation and returns it to available state. */
-export function cancelTableReservation(ctx: ServiceContext, tableId: string): OperationResult<null> {
+export function cancelTableReservation(
+  ctx: ServiceContext,
+  tableId: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const target = state.tables.find((t) => t.id === tableId);
   if (!target || target.status !== "RESERVED") {
@@ -165,7 +174,9 @@ export function cancelTableReservation(ctx: ServiceContext, tableId: string): Op
 }
 
 /** Adds a new dining table to the selected branch. */
-export function addDiningTable(ctx: ServiceContext,     branchId: string,
+export function addDiningTable(
+  ctx: ServiceContext,
+  branchId: string,
   tableNumber: string,
   areaName: string,
   capacity: number,
@@ -198,7 +209,9 @@ export function addDiningTable(ctx: ServiceContext,     branchId: string,
 }
 
 /** Updates table number, seating zone, and capacity for Admin governance. */
-export function updateDiningTable(ctx: ServiceContext,     tableId: string,
+export function updateDiningTable(
+  ctx: ServiceContext,
+  tableId: string,
   payload: {
     /** Updated visible table number e.g. B07. */
     readonly tableNumber: string;
@@ -233,17 +246,19 @@ export function updateDiningTable(ctx: ServiceContext,     tableId: string,
     ...target,
     tableNumber: cleanCode,
     areaName: payload.areaName.trim() || target.areaName,
-    capacity: payload.capacity > 0 ? Math.round(payload.capacity) : target.capacity,
+    capacity:
+      payload.capacity > 0 ? Math.round(payload.capacity) : target.capacity,
   };
-  const nextTables = state.tables.map((t) =>
-    t.id === tableId ? updated : t,
-  );
+  const nextTables = state.tables.map((t) => (t.id === tableId ? updated : t));
   ctx.saveState({ ...state, tables: nextTables });
   return { ok: true, message: `Đã cập nhật bàn ${cleanCode}.`, data: updated };
 }
 
 /** Deletes an unused available table from the branch floor map. */
-export function deleteDiningTable(ctx: ServiceContext, tableId: string): OperationResult<null> {
+export function deleteDiningTable(
+  ctx: ServiceContext,
+  tableId: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const target = state.tables.find((t) => t.id === tableId);
   if (!target) {
@@ -263,7 +278,9 @@ export function deleteDiningTable(ctx: ServiceContext, tableId: string): Operati
 }
 
 /** Batch-renames a dining area across all tables belonging to a branch. */
-export function renameTableArea(ctx: ServiceContext,     branchId: string,
+export function renameTableArea(
+  ctx: ServiceContext,
+  branchId: string,
   oldAreaName: string,
   newAreaName: string,
 ): OperationResult<null> {

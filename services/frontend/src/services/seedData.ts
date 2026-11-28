@@ -62,13 +62,15 @@ export function createSeedState(): RestaurantState {
       {
         id: "ACT-003",
         source: "Khách hàng",
-        message: "Bàn B04 đặt đợt 1 gồm Lẩu Nấm, Rau Nấm, 2 Trà Đào (326.000 đ).",
+        message:
+          "Bàn B04 đặt đợt 1 gồm Lẩu Nấm, Rau Nấm, 2 Trà Đào (326.000 đ).",
         createdAt: nowIso,
       },
       {
         id: "ACT-002",
         source: "Bếp",
-        message: "Bếp trưởng đã nhận đơn #ORD-1001 (Bàn B02) và xuất nguyên liệu.",
+        message:
+          "Bếp trưởng đã nhận đơn #ORD-1001 (Bàn B02) và xuất nguyên liệu.",
         createdAt: pastTenMinIso,
       },
       {

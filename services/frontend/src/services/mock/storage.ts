@@ -56,46 +56,46 @@ const DEFAULT_WASTE_RECORDS: readonly WasteDisposalRecord[] = [
 
 /** Parses raw JSON string into unknown without creating an unsafe any binding. */
 function parseUnknownJson(raw: string): unknown {
-return JSON.parse(raw);
+  return JSON.parse(raw);
 }
 
 /** Runtime array check preserving strict caller types without any[] narrowing. */
 function isArrayRuntime(val: unknown): boolean {
-return Array.isArray(val);
+  return Array.isArray(val);
 }
 
 /** Normalizes legacy units into canonical uppercase KG and PAK labels. */
 function normalizeUnit(unit: string): string {
-if (unit === "kg") {
-  return "KG";
-}
-if (unit === "lít") {
-  return "PAK";
-}
-return unit;
+  if (unit === "kg") {
+    return "KG";
+  }
+  if (unit === "lít") {
+    return "PAK";
+  }
+  return unit;
 }
 
 /** Checks whether an unknown parsed value matches core RestaurantState fields. */
 function isValidRestaurantState(value: unknown): value is RestaurantState {
-if (typeof value !== "object" || value === null) {
-  return false;
-}
-return (
-  "branches" in value &&
-  Array.isArray(value.branches) &&
-  "tables" in value &&
-  Array.isArray(value.tables) &&
-  "menuItems" in value &&
-  Array.isArray(value.menuItems) &&
-  "ingredients" in value &&
-  Array.isArray(value.ingredients) &&
-  "orders" in value &&
-  Array.isArray(value.orders) &&
-  "vouchers" in value &&
-  Array.isArray(value.vouchers) &&
-  "users" in value &&
-  Array.isArray(value.users)
-);
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  return (
+    "branches" in value &&
+    Array.isArray(value.branches) &&
+    "tables" in value &&
+    Array.isArray(value.tables) &&
+    "menuItems" in value &&
+    Array.isArray(value.menuItems) &&
+    "ingredients" in value &&
+    Array.isArray(value.ingredients) &&
+    "orders" in value &&
+    Array.isArray(value.orders) &&
+    "vouchers" in value &&
+    Array.isArray(value.vouchers) &&
+    "users" in value &&
+    Array.isArray(value.users)
+  );
 }
 
 /** Reads current state from localStorage or initializes fresh seed data. */
@@ -108,43 +108,47 @@ export function readPersistedState(): RestaurantState {
         const seedState = createSeedState();
         const seedMenu = seedState.menuItems;
         const parsedIds = new Set(parsed.menuItems.map((d) => d.id));
-        const mergedMenu: MenuItem[] = parsed.menuItems.map((dish): MenuItem => {
-          const seedDish = seedMenu.find((s) => s.id === dish.id);
-          const brokenShank = dish.imageUrl?.includes("1603048588665");
-          const migratedBom = dish.bom.map((b) => ({
-            ...b,
-            unit: normalizeUnit(b.unit),
-          }));
-          return {
-            ...dish,
-            bom: migratedBom,
-            category: seedDish?.category ?? dish.category,
-            imageUrl: brokenShank
-              ? seedDish?.imageUrl
-              : (dish.imageUrl ?? seedDish?.imageUrl),
-            badge: dish.badge ?? seedDish?.badge,
-          };
-        });
+        const mergedMenu: MenuItem[] = parsed.menuItems.map(
+          (dish): MenuItem => {
+            const seedDish = seedMenu.find((s) => s.id === dish.id);
+            const brokenShank = dish.imageUrl?.includes("1603048588665");
+            const migratedBom = dish.bom.map((b) => ({
+              ...b,
+              unit: normalizeUnit(b.unit),
+            }));
+            return {
+              ...dish,
+              bom: migratedBom,
+              category: seedDish?.category ?? dish.category,
+              imageUrl: brokenShank
+                ? seedDish?.imageUrl
+                : (dish.imageUrl ?? seedDish?.imageUrl),
+              badge: dish.badge ?? seedDish?.badge,
+            };
+          },
+        );
         for (const seedDish of seedMenu) {
           if (!parsedIds.has(seedDish.id)) {
             mergedMenu.push(seedDish);
           }
         }
         const parsedIngIds = new Set(parsed.ingredients.map((i) => i.id));
-        const mergedIngredients: Ingredient[] = parsed.ingredients.map((ing) => {
-          const normalizedUnit = normalizeUnit(ing.unit);
-          if (ing.category) {
-            return normalizedUnit === ing.unit
-              ? ing
+        const mergedIngredients: Ingredient[] = parsed.ingredients.map(
+          (ing) => {
+            const normalizedUnit = normalizeUnit(ing.unit);
+            if (ing.category) {
+              return normalizedUnit === ing.unit
+                ? ing
+                : { ...ing, unit: normalizedUnit };
+            }
+            const seedMatch = seedState.ingredients.find(
+              (s) => s.id === ing.id || s.name === ing.name,
+            );
+            return seedMatch?.category
+              ? { ...ing, unit: normalizedUnit, category: seedMatch.category }
               : { ...ing, unit: normalizedUnit };
-          }
-          const seedMatch = seedState.ingredients.find(
-            (s) => s.id === ing.id || s.name === ing.name,
-          );
-          return seedMatch?.category
-            ? { ...ing, unit: normalizedUnit, category: seedMatch.category }
-            : { ...ing, unit: normalizedUnit };
-        });
+          },
+        );
         for (const seedIng of seedState.ingredients) {
           if (!parsedIngIds.has(seedIng.id)) {
             mergedIngredients.push(seedIng);
@@ -174,17 +178,13 @@ export function readPersistedState(): RestaurantState {
         const rawPos = hasPurchaseOrders
           ? parsed.purchaseOrders
           : seedState.purchaseOrders;
-        const migratedPurchaseOrders = rawPos.map(
-          (po): PurchaseOrder => ({
-            ...po,
-            lines: po.lines.map(
-              (line): PurchaseOrderLine => ({
-                ...line,
-                unit: normalizeUnit(line.unit),
-              }),
-            ),
-          }),
-        );
+        const migratedPurchaseOrders = rawPos.map((po): PurchaseOrder => ({
+          ...po,
+          lines: po.lines.map((line): PurchaseOrderLine => ({
+            ...line,
+            unit: normalizeUnit(line.unit),
+          })),
+        }));
         const hasStocktakeHistory = isArrayRuntime(parsed.stocktakeHistory);
         const migratedVouchers = parsed.vouchers.map((v) => {
           const seedMatch = seedState.vouchers.find((s) => s.code === v.code);
@@ -216,9 +216,7 @@ export function readPersistedState(): RestaurantState {
             primaryExpiryDate:
               ing.primaryExpiryDate ?? seedMatch?.primaryExpiryDate,
             openedShelfLifeHours:
-              ing.openedShelfLifeHours ??
-              seedMatch?.openedShelfLifeHours ??
-              48,
+              ing.openedShelfLifeHours ?? seedMatch?.openedShelfLifeHours ?? 48,
           };
         });
         return {

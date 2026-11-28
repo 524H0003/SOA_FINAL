@@ -18,12 +18,18 @@ import type {
   VoucherEvalResult,
 } from "./types";
 /** Creates a new promotional voucher campaign. */
-export function createVoucher(ctx: ServiceContext, payload: CreateVoucherPayload): OperationResult<Voucher> {
+export function createVoucher(
+  ctx: ServiceContext,
+  payload: CreateVoucherPayload,
+): OperationResult<Voucher> {
   return upsertVoucher(ctx, payload);
 }
 
 /** Creates or updates a promotional voucher campaign with full validation. */
-export function upsertVoucher(ctx: ServiceContext, payload: CreateVoucherPayload): OperationResult<Voucher> {
+export function upsertVoucher(
+  ctx: ServiceContext,
+  payload: CreateVoucherPayload,
+): OperationResult<Voucher> {
   const state = ctx.getState();
   const code = payload.code.trim().toUpperCase();
   if (code.length < 3) {
@@ -57,10 +63,7 @@ export function upsertVoucher(ctx: ServiceContext, payload: CreateVoucherPayload
 
   if (payload.originalCode) {
     const orig = payload.originalCode.trim().toUpperCase();
-    if (
-      code !== orig &&
-      state.vouchers.some((v) => v.code === code)
-    ) {
+    if (code !== orig && state.vouchers.some((v) => v.code === code)) {
       return { ok: false, message: `Mã ${code} đã tồn tại.` };
     }
     let updated: Voucher | undefined;
@@ -116,11 +119,18 @@ export function upsertVoucher(ctx: ServiceContext, payload: CreateVoucherPayload
     isActive: true,
   };
   ctx.saveState({ ...state, vouchers: [created, ...state.vouchers] });
-  return { ok: true, message: `Đã phát hành mã ưu đãi ${code}.`, data: created };
+  return {
+    ok: true,
+    message: `Đã phát hành mã ưu đãi ${code}.`,
+    data: created,
+  };
 }
 
 /** Deletes an unused voucher (blocks deletion if already redeemed/held). */
-export function deleteVoucher(ctx: ServiceContext, code: string): OperationResult<null> {
+export function deleteVoucher(
+  ctx: ServiceContext,
+  code: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const target = state.vouchers.find((v) => v.code === code);
   if (!target) {
@@ -149,7 +159,9 @@ export function toggleVoucher(ctx: ServiceContext, code: string): void {
 }
 
 /** Creates a new user account with default bitmask for chosen role. */
-export function createUserAccount(ctx: ServiceContext,     payload: CreateUserPayload,
+export function createUserAccount(
+  ctx: ServiceContext,
+  payload: CreateUserPayload,
 ): OperationResult<UserAccount> {
   const state = ctx.getState();
   const email = payload.email.trim().toLowerCase();
@@ -177,7 +189,9 @@ export function createUserAccount(ctx: ServiceContext,     payload: CreateUserPa
 }
 
 /** Updates a user's bitmask permissions and active/locked status. */
-export function updateUserRbac(ctx: ServiceContext,     userId: string,
+export function updateUserRbac(
+  ctx: ServiceContext,
+  userId: string,
   role: UserRole,
   bitmask: number,
   status: AccountStatus,
@@ -207,7 +221,9 @@ export function updateUserRbac(ctx: ServiceContext,     userId: string,
 }
 
 /** Deletes a non-self user account while preserving at least one ADMIN. */
-export function deleteUserAccount(ctx: ServiceContext,     userId: string,
+export function deleteUserAccount(
+  ctx: ServiceContext,
+  userId: string,
   actorUserId: string,
 ): OperationResult<null> {
   if (userId === actorUserId) {
@@ -268,7 +284,9 @@ export function updatePortalConfig(
 }
 
 /** Evaluates voucher eligibility, date/branch scope, and capped discount. */
-export function evaluateVoucher(_ctx: ServiceContext,     vouchers: readonly Voucher[],
+export function evaluateVoucher(
+  _ctx: ServiceContext,
+  vouchers: readonly Voucher[],
   code: string | null,
   subtotal: number,
   branchId?: string,
@@ -347,7 +365,9 @@ export function evaluateVoucher(_ctx: ServiceContext,     vouchers: readonly Vou
 }
 
 /** Aggregates BOM quantities required across order lines using Map safely. */
-export function computeBomMap(_ctx: ServiceContext,     lines: readonly OrderLine[],
+export function computeBomMap(
+  _ctx: ServiceContext,
+  lines: readonly OrderLine[],
   menuItems: readonly MenuItem[],
 ): Map<string, number> {
   const totals = new Map<string, number>();
@@ -366,7 +386,9 @@ export function computeBomMap(_ctx: ServiceContext,     lines: readonly OrderLin
 }
 
 /** Remaps global BOM ingredient IDs to the target branch's local warehouses. */
-export function resolveBranchBomMap(ctx: ServiceContext,     lines: readonly OrderLine[],
+export function resolveBranchBomMap(
+  ctx: ServiceContext,
+  lines: readonly OrderLine[],
   menuItems: readonly MenuItem[],
   branchId: string,
   ingredients: readonly Ingredient[],

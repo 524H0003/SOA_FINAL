@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-
 import {
   Table,
   TableBody,
@@ -20,10 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Tabs,
-  TabsContent,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
   CenteredCell,
   InlineRow,
@@ -171,15 +167,15 @@ export function InventoryShelfLifeSection({
           <div className="flex justify-center">
             <div
               className={
-                "flex items-center gap-1.5 rounded-full border bg-card p-1 shadow-xs"
+                "bg-card flex items-center gap-1.5 rounded-full border p-1 shadow-xs"
               }
             >
               <button
                 type="button"
                 onClick={() => setActiveTab("nvl")}
                 className={
-                  "inline-flex items-center h-9 px-4 rounded-full " +
-                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                  "inline-flex h-9 items-center rounded-full px-4 " +
+                  "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
                   (activeTab === "nvl"
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground")
@@ -191,8 +187,8 @@ export function InventoryShelfLifeSection({
                 type="button"
                 onClick={() => setActiveTab("btp")}
                 className={
-                  "inline-flex items-center h-9 px-4 rounded-full " +
-                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                  "inline-flex h-9 items-center rounded-full px-4 " +
+                  "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
                   (activeTab === "btp"
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground")
@@ -212,8 +208,8 @@ export function InventoryShelfLifeSection({
                       HSD gốc (NCC) &amp; Quy chuẩn sau khui (NVL)
                     </CardTitle>
                     <CardDescription>
-                      HSD gốc nhập từ bao bì NCC khi nhận hàng PO. Chuẩn giờ
-                      sau khui do bộ phận HTTT (Admin) ban hành.
+                      HSD gốc nhập từ bao bì NCC khi nhận hàng PO. Chuẩn giờ sau
+                      khui do bộ phận HTTT (Admin) ban hành.
                     </CardDescription>
                   </Stack>
                   {!isAdmin ? (
@@ -385,19 +381,31 @@ export function InventoryShelfLifeSection({
         prepName={prepName}
         onPrepNameChange={(val) => {
           setPrepName(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("name"); return n; });
+          setPrepErrors((p) => {
+            const n = new Map(p);
+            n.delete("name");
+            return n;
+          });
         }}
         prepSourceId={prepSourceId}
         onPrepSourceIdChange={(val) => {
           setPrepSourceId(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("sourceId"); return n; });
+          setPrepErrors((p) => {
+            const n = new Map(p);
+            n.delete("sourceId");
+            return n;
+          });
         }}
         prepUnit={prepUnit}
         onPrepUnitChange={setPrepUnit}
         prepHours={prepHours}
         onPrepHoursChange={(val) => {
           setPrepHours(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("hours"); return n; });
+          setPrepErrors((p) => {
+            const n = new Map(p);
+            n.delete("hours");
+            return n;
+          });
         }}
         prepErrors={prepErrors}
         branchIngredients={branchIngredients}

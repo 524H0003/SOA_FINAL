@@ -32,15 +32,34 @@ export function PosModals({
   readonly ctrl: PosController;
 }): React.JSX.Element {
   const {
-    qrOpen, setQrOpen, qrSession, isConfirmingSePay, cancelSePaySimulation,
-    receiptTarget, setReceiptTarget, pickingDish, setPickingDish,
-    selectedModId, setSelectedModId, dishNote, setDishNote, dishQty, setDishQty,
-    activeTable, netUnpaidTotal,
+    qrOpen,
+    setQrOpen,
+    qrSession,
+    isConfirmingSePay,
+    cancelSePaySimulation,
+    receiptTarget,
+    setReceiptTarget,
+    pickingDish,
+    setPickingDish,
+    selectedModId,
+    setSelectedModId,
+    dishNote,
+    setDishNote,
+    dishQty,
+    setDishQty,
+    activeTable,
+    netUnpaidTotal,
     pickingTotalPrice,
     handleConfirmCustomizeDish,
-    receiptOrders, receiptItems, receiptSubtotal, receiptDiscount,
-    receiptFinalTotal, receiptVoucherCodes, latestPaidOrder,
-    activeBranchName, receiptBranchName,
+    receiptOrders,
+    receiptItems,
+    receiptSubtotal,
+    receiptDiscount,
+    receiptFinalTotal,
+    receiptVoucherCodes,
+    latestPaidOrder,
+    activeBranchName,
+    receiptBranchName,
   } = ctrl;
   return (
     <>
@@ -148,9 +167,7 @@ export function PosModals({
           receiptDiscount > 0 ? formatVnd(receiptDiscount) : undefined
         }
         voucherCode={
-          receiptVoucherCodes.length > 0
-            ? receiptVoucherCodes.join(", ")
-            : null
+          receiptVoucherCodes.length > 0 ? receiptVoucherCodes.join(", ") : null
         }
         finalTotalVnd={formatVnd(receiptFinalTotal)}
         onPrint={() => {

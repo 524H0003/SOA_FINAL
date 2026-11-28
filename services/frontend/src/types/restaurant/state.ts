@@ -55,7 +55,10 @@ export interface PortalEventItem {
   readonly imageUrl: string;
 }
 
-/** Configurable storefront banner carousel, events, and announcement on customer home. */
+/**
+ * Configurable storefront banner carousel, events, and announcement on customer
+ * home.
+ */
 export interface PortalConfig {
   /** Carousel slides displayed on customer home. */
   readonly slides: readonly PortalBannerSlide[];

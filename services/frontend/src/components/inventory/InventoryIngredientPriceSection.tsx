@@ -38,9 +38,7 @@ import {
   SearchField,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
-import {
-  buildEffectiveIngredientCostMap,
-} from "@/src/components/reports/reportMatrixHelpers";
+import { buildEffectiveIngredientCostMap } from "@/src/components/reports/reportMatrixHelpers";
 import type {
   Ingredient,
   IngredientPriceLog,
@@ -80,6 +78,7 @@ export interface InventoryIngredientPriceSectionProps {
 
 /**
  * Ingredient Standard Cost Governance tab:
+ *
  * - Branch Managers inspect current NVL prices and HTTT price change logs.
  * - HTTT/Admin can adjust standard NVL unit costs with mandatory reasons.
  */
@@ -108,9 +107,7 @@ export function InventoryIngredientPriceSection({
 
   const categories = useMemo(
     () =>
-      Array.from(
-        new Set(branchIngredients.map((i) => i.category ?? "Khác")),
-      ),
+      Array.from(new Set(branchIngredients.map((i) => i.category ?? "Khác"))),
     [branchIngredients],
   );
 
@@ -153,7 +150,11 @@ export function InventoryIngredientPriceSection({
     const oldCost = costMap.get(editTarget.id) ?? 0;
     const parsed = Number(newCostInput);
     const nextErr = new Map<string, string>();
-    if (newCostInput.trim().length === 0 || Number.isNaN(parsed) || parsed <= 0) {
+    if (
+      newCostInput.trim().length === 0 ||
+      Number.isNaN(parsed) ||
+      parsed <= 0
+    ) {
       nextErr.set("cost", "Vui lòng nhập đơn giá hợp lệ (> 0).");
     }
     if (reasonInput.trim().length < 3) {
@@ -206,13 +207,15 @@ export function InventoryIngredientPriceSection({
                 </CardDescription>
               </Stack>
               <Badge variant="outline">
-                {canEditPrice ? "Quyền HTTT: Được điều chỉnh" : "Chế độ kiểm soát"}
+                {canEditPrice
+                  ? "Quyền HTTT: Được điều chỉnh"
+                  : "Chế độ kiểm soát"}
               </Badge>
             </div>
           </CardHeader>
           <CardContent>
             <Stack gap="md">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <SearchField
                     value={searchQuery}
@@ -342,19 +345,17 @@ export function InventoryIngredientPriceSection({
           "Giá mới sẽ lưu lịch sử cho Quản lý kiểm soát và tự động cập nhật " +
           "tính Cost món ăn."
         }
-        footer={
-          <Button onClick={handleConfirmPrice}>Lưu đơn giá mới</Button>
-        }
+        footer={<Button onClick={handleConfirmPrice}>Lưu đơn giá mới</Button>}
       >
         <Stack gap="md">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Stack gap="xs">
               <Label>Nguyên liệu</Label>
               <Input
                 readOnly
                 tabIndex={-1}
                 className={
-                  "bg-stone-100 text-stone-900 font-semibold " +
+                  "bg-stone-100 font-semibold text-stone-900 " +
                   "cursor-default focus-visible:ring-0"
                 }
                 value={editTarget?.name ?? ""}
@@ -366,7 +367,7 @@ export function InventoryIngredientPriceSection({
                 readOnly
                 tabIndex={-1}
                 className={
-                  "bg-stone-100 text-stone-900 font-semibold " +
+                  "bg-stone-100 font-semibold text-stone-900 " +
                   "cursor-default focus-visible:ring-0"
                 }
                 value={

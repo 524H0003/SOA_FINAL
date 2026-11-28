@@ -1,10 +1,4 @@
-import {
-  ArrowLeft,
-  Edit3,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Edit3, Plus, Search, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,21 +38,54 @@ import {
 import { restaurantService } from "@/src/services/MockRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd, getStationLabel } from "@/src/utils/formatters";
-import { getBadgeText, parseBadgeChoice, parseStation, STANDARD_CATEGORIES, type CatalogController } from "./useCatalogController";
+import {
+  getBadgeText,
+  parseBadgeChoice,
+  parseStation,
+  STANDARD_CATEGORIES,
+  type CatalogController,
+} from "./useCatalogController";
 
 /** Catalog management main view. */
-export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }): React.JSX.Element {
+export function CatalogMainView({
+  ctrl,
+}: {
+  /** Controller supplying state and handlers. */
+  readonly ctrl: CatalogController;
+}): React.JSX.Element {
   const {
-    refreshState, canEditCatalog,
-    draftQuery, setDraftQuery, submittedQuery,
-    categoryFilter, setCategoryFilter,
-    dishModalOpen, setDishModalOpen, editingId,
-    dishName, setDishName, dishCat, setDishCat,
-    dishStation, setDishStation, dishPrice, setDishPrice,
-    dishDesc, setDishDesc, dishImageUrl, setDishImageUrl,
-    dishBadge, setDishBadge, dishErrors, setDishErrors,
-    openDishEditor, handleSaveDish, handleSubmitSearch, handleClearSearch,
-    filteredMenu, categoryChoices,
+    refreshState,
+    canEditCatalog,
+    draftQuery,
+    setDraftQuery,
+    submittedQuery,
+    categoryFilter,
+    setCategoryFilter,
+    dishModalOpen,
+    setDishModalOpen,
+    editingId,
+    dishName,
+    setDishName,
+    dishCat,
+    setDishCat,
+    dishStation,
+    setDishStation,
+    dishPrice,
+    setDishPrice,
+    dishDesc,
+    setDishDesc,
+    dishImageUrl,
+    setDishImageUrl,
+    dishBadge,
+    setDishBadge,
+    dishErrors,
+    setDishErrors,
+    openDishEditor,
+    handleSaveDish,
+    handleSubmitSearch,
+    handleClearSearch,
+    filteredMenu,
+    categoryChoices,
   } = ctrl;
   return (
     <BackofficeLayout
@@ -69,10 +96,7 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
         {dishModalOpen ? (
           <Stack gap="lg">
             <InlineRow justify="between">
-              <Button
-                variant="outline"
-                onClick={() => setDishModalOpen(false)}
-              >
+              <Button variant="outline" onClick={() => setDishModalOpen(false)}>
                 <ArrowLeft />
                 Quay lại thực đơn
               </Button>
@@ -88,7 +112,7 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
                   <Stack gap="xs">
                     <Label>Hình ảnh món ăn</Label>
                     <DishImagePickerBox
@@ -242,185 +266,179 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
             </Card>
           </Stack>
         ) : (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <div className="relative flex-1 flex items-center">
-                <Search
-                  className={
-                    "size-4 text-muted-foreground absolute left-3.5 " +
-                    "pointer-events-none"
-                  }
-                />
-                <Input
-                  value={draftQuery}
-                  onChange={(e) => setDraftQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleSubmitSearch();
-                    }
-                  }}
-                  placeholder="Nhập tên món ăn cần tìm rồi bấm Tìm kiếm..."
-                  className="h-11 rounded-full pl-10 pr-9 w-full"
-                />
-                {draftQuery.length > 0 || submittedQuery.length > 0 ? (
-                  <button
-                    type="button"
-                    aria-label="Xóa từ khóa"
-                    onClick={handleClearSearch}
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative flex flex-1 items-center">
+                  <Search
                     className={
-                      "absolute right-3 text-muted-foreground " +
-                      "hover:text-foreground cursor-pointer"
+                      "text-muted-foreground absolute left-3.5 size-4 " +
+                      "pointer-events-none"
                     }
-                  >
-                    <X className="size-4" />
-                  </button>
-                ) : null}
-              </div>
+                  />
+                  <Input
+                    value={draftQuery}
+                    onChange={(e) => setDraftQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSubmitSearch();
+                      }
+                    }}
+                    placeholder="Nhập tên món ăn cần tìm rồi bấm Tìm kiếm..."
+                    className="h-11 w-full rounded-full pr-9 pl-10"
+                  />
+                  {draftQuery.length > 0 || submittedQuery.length > 0 ? (
+                    <button
+                      type="button"
+                      aria-label="Xóa từ khóa"
+                      onClick={handleClearSearch}
+                      className={
+                        "text-muted-foreground absolute right-3 " +
+                        "hover:text-foreground cursor-pointer"
+                      }
+                    >
+                      <X className="size-4" />
+                    </button>
+                  ) : null}
+                </div>
 
-              <InlineRow>
-                <Select
-                  value={categoryFilter}
-                  onValueChange={(val) => {
-                    if (val) {
-                      setCategoryFilter(val);
-                    }
-                  }}
-                >
-                  <SelectTrigger className="h-11 w-[180px]">
-                    <SelectValue>
-                      {categoryFilter === "ALL"
-                        ? "Tất cả danh mục"
-                        : categoryFilter}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">Tất cả danh mục</SelectItem>
-                    {STANDARD_CATEGORIES.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  onClick={handleSubmitSearch}
-                >
-                  <Search />
-                  Tìm kiếm
-                </Button>
-                {canEditCatalog ? (
-                  <Button size="lg" onClick={() => openDishEditor()}>
-                    <Plus />
-                    Thêm món mới
+                <InlineRow>
+                  <Select
+                    value={categoryFilter}
+                    onValueChange={(val) => {
+                      if (val) {
+                        setCategoryFilter(val);
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="h-11 w-[180px]">
+                      <SelectValue>
+                        {categoryFilter === "ALL"
+                          ? "Tất cả danh mục"
+                          : categoryFilter}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ALL">Tất cả danh mục</SelectItem>
+                      {STANDARD_CATEGORIES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    onClick={handleSubmitSearch}
+                  >
+                    <Search />
+                    Tìm kiếm
                   </Button>
-                ) : null}
-              </InlineRow>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="max-h-[65vh] overflow-y-auto rounded-xl border border-border">
-              <LargeTableBox>
-                <Table>
-                        <TableHeader className="sticky top-0 z-10 bg-stone-50">
-                          <TableRow>
-                            <TableHead>Món ăn</TableHead>
-                            <TableHead>
-                              <CenteredCell>Danh mục</CenteredCell>
-                            </TableHead>
-                            <TableHead>Trạm bếp</TableHead>
-                            <TableHead>
-                              <CenteredCell>Giá niêm yết</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Nhãn</CenteredCell>
-                            </TableHead>
-                            <TableHead>
-                              <CenteredCell>Đang bán</CenteredCell>
-                            </TableHead>
-                            {canEditCatalog ? (
-                              <TableHead>
-                                <CenteredCell>Chỉnh sửa</CenteredCell>
-                              </TableHead>
-                            ) : null}
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredMenu.map((dish) => (
-                            <TableRow key={dish.id}>
-                              <TableCell>
-                                <DishThumbnailCell
-                                  imageUrl={dish.imageUrl}
-                                  name={dish.name}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  <Badge variant="outline">
-                                    {dish.category}
-                                  </Badge>
-                                </CenteredCell>
-                              </TableCell>
-                              <TableCell>
-                                {getStationLabel(dish.station)}
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  <MetricValue>
-                                    {formatVnd(dish.price)}
-                                  </MetricValue>
-                                </CenteredCell>
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  {dish.badge ? (
-                                    <Badge variant="secondary">
-                                      {getBadgeText(dish.badge)}
-                                    </Badge>
-                                  ) : (
-                                    "—"
-                                  )}
-                                </CenteredCell>
-                              </TableCell>
-                              <TableCell>
-                                <CenteredCell>
-                                  <Switch
-                                    checked={dish.isAvailable}
-                                    onCheckedChange={() => {
-                                      restaurantService.toggleMenuItemAvailability(
-                                        dish.id,
-                                      );
-                                      refreshState();
-                                    }}
-                                    aria-label={`Bật tắt ${dish.name}`}
-                                  />
-                                </CenteredCell>
-                              </TableCell>
-                              {canEditCatalog ? (
-                                <TableCell>
-                                  <CenteredCell>
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => openDishEditor(dish)}
-                                    >
-                                      <Edit3 />
-                                      Sửa
-                                    </Button>
-                                  </CenteredCell>
-                                </TableCell>
-                              ) : null}
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </LargeTableBox>
-            </div>
-          </CardContent>
-        </Card>
+                  {canEditCatalog ? (
+                    <Button size="lg" onClick={() => openDishEditor()}>
+                      <Plus />
+                      Thêm món mới
+                    </Button>
+                  ) : null}
+                </InlineRow>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="border-border max-h-[65vh] overflow-y-auto rounded-xl border">
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader className="sticky top-0 z-10 bg-stone-50">
+                      <TableRow>
+                        <TableHead>Món ăn</TableHead>
+                        <TableHead>
+                          <CenteredCell>Danh mục</CenteredCell>
+                        </TableHead>
+                        <TableHead>Trạm bếp</TableHead>
+                        <TableHead>
+                          <CenteredCell>Giá niêm yết</CenteredCell>
+                        </TableHead>
+                        <TableHead>
+                          <CenteredCell>Nhãn</CenteredCell>
+                        </TableHead>
+                        <TableHead>
+                          <CenteredCell>Đang bán</CenteredCell>
+                        </TableHead>
+                        {canEditCatalog ? (
+                          <TableHead>
+                            <CenteredCell>Chỉnh sửa</CenteredCell>
+                          </TableHead>
+                        ) : null}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredMenu.map((dish) => (
+                        <TableRow key={dish.id}>
+                          <TableCell>
+                            <DishThumbnailCell
+                              imageUrl={dish.imageUrl}
+                              name={dish.name}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <Badge variant="outline">{dish.category}</Badge>
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>{getStationLabel(dish.station)}</TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <MetricValue>{formatVnd(dish.price)}</MetricValue>
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              {dish.badge ? (
+                                <Badge variant="secondary">
+                                  {getBadgeText(dish.badge)}
+                                </Badge>
+                              ) : (
+                                "—"
+                              )}
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              <Switch
+                                checked={dish.isAvailable}
+                                onCheckedChange={() => {
+                                  restaurantService.toggleMenuItemAvailability(
+                                    dish.id,
+                                  );
+                                  refreshState();
+                                }}
+                                aria-label={`Bật tắt ${dish.name}`}
+                              />
+                            </CenteredCell>
+                          </TableCell>
+                          {canEditCatalog ? (
+                            <TableCell>
+                              <CenteredCell>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openDishEditor(dish)}
+                                >
+                                  <Edit3 />
+                                  Sửa
+                                </Button>
+                              </CenteredCell>
+                            </TableCell>
+                          ) : null}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
+              </div>
+            </CardContent>
+          </Card>
         )}
       </PageContainer>
     </BackofficeLayout>

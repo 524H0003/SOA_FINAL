@@ -1,10 +1,7 @@
-import {
-  CheckSquare,
-} from "lucide-react";
+import { CheckSquare } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,21 +33,14 @@ import {
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 
-
-import {
-  type Ingredient,
-} from "@/src/types/restaurant";
+import { type Ingredient } from "@/src/types/restaurant";
 
 import type { MenuItem, StocktakeRecord } from "@/src/types/restaurant";
-import {
-  formatDateTimeVn,
-} from "../inventoryHelpers";
+import { formatDateTimeVn } from "../inventoryHelpers";
 
 /** Props for the full-screen Create Ingredient view. */
 
-/**
- *
- */
+/** Props for inventory catalog dialogs. */
 export interface InventoryCatalogDialogsProps {
   /** Active branch display name. */
   readonly activeBranchName: string;
@@ -82,7 +72,9 @@ export interface InventoryCatalogDialogsProps {
   /** Supplier form errors. */
   readonly supErrors: ReadonlyMap<string, string>;
   /** Supplier errors setter. */
-  readonly setSupErrors: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  readonly setSupErrors: React.Dispatch<
+    React.SetStateAction<Map<string, string>>
+  >;
   /** Supplier submit handler. */
   readonly onCreateSupplier: () => void;
   /** BOM modal open state. */
@@ -108,7 +100,9 @@ export interface InventoryCatalogDialogsProps {
   /** BOM form errors. */
   readonly bomErrors: ReadonlyMap<string, string>;
   /** BOM errors setter. */
-  readonly setBomErrors: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  readonly setBomErrors: React.Dispatch<
+    React.SetStateAction<Map<string, string>>
+  >;
   /** BOM submit handler. */
   readonly onSaveBomLine: () => void;
   /** Stocktake history modal open state. */
@@ -126,13 +120,35 @@ export function InventoryCatalogDialogs(
   const {
     activeBranchName,
     clearFieldError,
-    supModalOpen, setSupModalOpen, supName, setSupName,
-    supContract, setSupContract, supPhone, setSupPhone,
-    supCategory, setSupCategory, supErrors, setSupErrors, onCreateSupplier,
-    bomModalOpen, setBomModalOpen, bomDish, bomIngId, setBomIngId,
-    bomEditingExisting, selectedBomIngredient, bomIngredientPool,
-    bomQty, setBomQty, bomErrors, setBomErrors, onSaveBomLine,
-    historyModalOpen, setHistoryModalOpen, branchStocktakeHistory,
+    supModalOpen,
+    setSupModalOpen,
+    supName,
+    setSupName,
+    supContract,
+    setSupContract,
+    supPhone,
+    setSupPhone,
+    supCategory,
+    setSupCategory,
+    supErrors,
+    setSupErrors,
+    onCreateSupplier,
+    bomModalOpen,
+    setBomModalOpen,
+    bomDish,
+    bomIngId,
+    setBomIngId,
+    bomEditingExisting,
+    selectedBomIngredient,
+    bomIngredientPool,
+    bomQty,
+    setBomQty,
+    bomErrors,
+    setBomErrors,
+    onSaveBomLine,
+    historyModalOpen,
+    setHistoryModalOpen,
+    branchStocktakeHistory,
   } = p;
   return (
     <>

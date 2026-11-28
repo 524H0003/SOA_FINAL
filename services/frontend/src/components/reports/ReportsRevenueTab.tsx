@@ -1,9 +1,4 @@
-import {
-  Download,
-  Percent,
-  UtensilsCrossed,
-  Wallet,
-} from "lucide-react";
+import { Download, Percent, UtensilsCrossed, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -61,6 +56,7 @@ export interface ReportsRevenueTabProps {
 
 /**
  * Clean monochrome Revenue & Daily COGS Matrix tab:
+ *
  * - Date range filter (`Từ ngày` - `Đến ngày`) using DatePickerField.
  * - Submit-based SearchField (click Tìm kiếm or press Enter).
  * - Parent container scrolls vertically; right child pane scrolls horizontally.
@@ -74,7 +70,9 @@ export function ReportsRevenueTab({
   orders,
 }: ReportsRevenueTabProps): React.JSX.Element {
   const now = new Date();
-  const firstOfMonth = toLocalYmd(new Date(now.getFullYear(), now.getMonth(), 1));
+  const firstOfMonth = toLocalYmd(
+    new Date(now.getFullYear(), now.getMonth(), 1),
+  );
   const lastOfMonth = toLocalYmd(
     new Date(now.getFullYear(), now.getMonth() + 1, 0),
   );
@@ -143,8 +141,8 @@ export function ReportsRevenueTab({
                 </CardTitle>
                 <CardDescription>
                   {activeBranchName || "Chi nhánh hiện tại"} · Hiển thị{" "}
-                  {matrix.dayCount} ngày trong kỳ lọc. Cuộn dọc ở khung ngoài
-                  và kéo ngang ở cụm ngày bên phải.
+                  {matrix.dayCount} ngày trong kỳ lọc. Cuộn dọc ở khung ngoài và
+                  kéo ngang ở cụm ngày bên phải.
                 </CardDescription>
               </div>
               <Button
@@ -159,9 +157,9 @@ export function ReportsRevenueTab({
           </CardHeader>
           <CardContent>
             <Stack gap="md">
-              <div className="flex flex-wrap lg:flex-nowrap items-end gap-3">
-                <div className="flex flex-col gap-1 w-[165px] shrink-0">
-                  <span className="text-xs font-medium text-muted-foreground">
+              <div className="flex flex-wrap items-end gap-3 lg:flex-nowrap">
+                <div className="flex w-[165px] shrink-0 flex-col gap-1">
+                  <span className="text-muted-foreground text-xs font-medium">
                     Từ ngày
                   </span>
                   <DatePickerField
@@ -174,8 +172,8 @@ export function ReportsRevenueTab({
                   />
                 </div>
 
-                <div className="flex flex-col gap-1 w-[165px] shrink-0">
-                  <span className="text-xs font-medium text-muted-foreground">
+                <div className="flex w-[165px] shrink-0 flex-col gap-1">
+                  <span className="text-muted-foreground text-xs font-medium">
                     Đến ngày
                   </span>
                   <DatePickerField
@@ -188,8 +186,8 @@ export function ReportsRevenueTab({
                   />
                 </div>
 
-                <div className="flex flex-col gap-1 w-[190px] shrink-0">
-                  <span className="text-xs font-medium text-muted-foreground">
+                <div className="flex w-[190px] shrink-0 flex-col gap-1">
+                  <span className="text-muted-foreground text-xs font-medium">
                     Nhóm món ăn
                   </span>
                   <Select
@@ -216,8 +214,8 @@ export function ReportsRevenueTab({
                   </Select>
                 </div>
 
-                <div className="flex flex-col gap-1 flex-1 min-w-[240px]">
-                  <span className="text-xs font-medium text-muted-foreground">
+                <div className="flex min-w-[240px] flex-1 flex-col gap-1">
+                  <span className="text-muted-foreground text-xs font-medium">
                     Tìm món ăn
                   </span>
                   <SearchField
@@ -230,7 +228,7 @@ export function ReportsRevenueTab({
               </div>
 
               {invalidRange ? (
-                <p className="text-xs font-medium text-destructive">
+                <p className="text-destructive text-xs font-medium">
                   Ngày bắt đầu không được lớn hơn ngày kết thúc.
                 </p>
               ) : null}
@@ -238,24 +236,26 @@ export function ReportsRevenueTab({
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <KpiTile
             label="Tổng doanh thu nhà hàng"
             value={formatVnd(matrix.grandRevenue)}
             hint={`Tổng ${matrix.grandQty.toLocaleString("vi-VN")} lượt xuất bán`}
-            action={<Wallet className="size-4 text-muted-foreground" />}
+            action={<Wallet className="text-muted-foreground size-4" />}
           />
           <KpiTile
             label="Tổng giá vốn (Cost)"
             value={formatVnd(matrix.grandCost)}
             hint="Tính theo định lượng BOM & bảng giá NVL"
-            action={<UtensilsCrossed className="size-4 text-muted-foreground" />}
+            action={
+              <UtensilsCrossed className="text-muted-foreground size-4" />
+            }
           />
           <KpiTile
             label="% Cost trung bình"
             value={`${matrix.grandCostPct.toFixed(1)}%`}
             hint="Tỷ lệ giá vốn trên tổng doanh thu"
-            action={<Percent className="size-4 text-muted-foreground" />}
+            action={<Percent className="text-muted-foreground size-4" />}
           />
         </div>
 
@@ -268,7 +268,7 @@ export function ReportsRevenueTab({
               }
             >
               {matrix.rows.length === 0 || invalidRange ? (
-                <div className="px-6 py-14 text-center text-sm text-muted-foreground">
+                <div className="text-muted-foreground px-6 py-14 text-center text-sm">
                   {invalidRange
                     ? "Vui lòng chọn khoảng Từ ngày — Đến ngày hợp lệ."
                     : "Không tìm thấy món ăn nào khớp với bộ lọc hiện tại."}
@@ -283,4 +283,3 @@ export function ReportsRevenueTab({
     </TabsContent>
   );
 }
-

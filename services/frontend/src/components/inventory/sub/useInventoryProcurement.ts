@@ -1,7 +1,10 @@
 import { type Dispatch, type SetStateAction } from "react";
 
 import { toast } from "@/src/components/layout/PillToaster";
-import { getTodayYmd, type PoDraftLine } from "@/src/components/inventory/inventoryHelpers";
+import {
+  getTodayYmd,
+  type PoDraftLine,
+} from "@/src/components/inventory/inventoryHelpers";
 import {
   type CreatePurchaseOrderLineInput,
   restaurantService,
@@ -15,77 +18,166 @@ import {
 
 /** Parameters required by useInventoryProcurement. */
 export interface InventoryProcurementParams {
+  /** Current restaurant state. */
   readonly state: RestaurantState;
+  /** Reloads the shared restaurant state. */
   readonly refreshState: () => void;
+  /** Changes the active inventory tab. */
   readonly setActiveTab: Dispatch<SetStateAction<string>>;
+  /** Warehouses belonging to the active branch. */
   readonly branchWarehouses: readonly Warehouse[];
+  /** Ingredients available in the active branch. */
   readonly branchIngredients: readonly Ingredient[];
+  /** Clears a field error from the given error map. */
   readonly clearFieldError: (
     setter: Dispatch<SetStateAction<Map<string, string>>>,
     key: string,
   ) => void;
+  /** Name of the ingredient being created. */
   readonly newIngName: string;
+  /** Updates the new ingredient name. */
   readonly setNewIngName: Dispatch<SetStateAction<string>>;
+  /** Category for the ingredient being created. */
   readonly newIngCategory: string;
+  /** Updates the new ingredient category. */
   readonly setNewIngCategory: Dispatch<SetStateAction<string>>;
+  /** Stock unit for the new ingredient. */
   readonly newIngUnit: string;
+  /** Updates the new ingredient unit. */
   readonly setNewIngUnit: Dispatch<SetStateAction<string>>;
+  /** Shelf life in hours for the new ingredient. */
   readonly newIngShelfLifeHours: string;
+  /** Updates the new ingredient shelf life. */
   readonly setNewIngShelfLifeHours: Dispatch<SetStateAction<string>>;
+  /** Initial quantity for the new ingredient. */
   readonly newIngQty: string;
+  /** Updates the new ingredient quantity. */
   readonly setNewIngQty: Dispatch<SetStateAction<string>>;
+  /** Minimum stock level for the new ingredient. */
   readonly newIngMin: string;
+  /** Updates the new ingredient minimum stock. */
   readonly setNewIngMin: Dispatch<SetStateAction<string>>;
+  /** Primary expiry setting for the new ingredient. */
   readonly newIngPrimaryExpiry: string;
+  /** Updates the new ingredient primary expiry. */
   readonly setNewIngPrimaryExpiry: Dispatch<SetStateAction<string>>;
+  /** Updates ingredient form validation errors. */
   readonly setIngErrors: Dispatch<SetStateAction<Map<string, string>>>;
+  /** Changes the ingredient modal visibility. */
   readonly setIngModalOpen: Dispatch<SetStateAction<boolean>>;
+  /** Name of the supplier being created. */
   readonly supName: string;
+  /** Updates the supplier name. */
   readonly setSupName: Dispatch<SetStateAction<string>>;
+  /** Phone number of the supplier. */
   readonly supPhone: string;
+  /** Updates the supplier phone number. */
   readonly setSupPhone: Dispatch<SetStateAction<string>>;
+  /** Category for the supplier being created. */
   readonly supCategory: string;
+  /** Updates the supplier category. */
   readonly setSupCategory: Dispatch<SetStateAction<string>>;
+  /** Contract details for the supplier. */
   readonly supContract: string;
+  /** Updates the supplier contract. */
   readonly setSupContract: Dispatch<SetStateAction<string>>;
+  /** Updates supplier form validation errors. */
   readonly setSupErrors: Dispatch<SetStateAction<Map<string, string>>>;
+  /** Changes the supplier modal visibility. */
   readonly setSupModalOpen: Dispatch<SetStateAction<boolean>>;
+  /** Supplier selected for the purchase order. */
   readonly poSupplierId: string;
+  /** Updates the purchase-order supplier. */
   readonly setPoSupplierId: Dispatch<SetStateAction<string>>;
+  /** Order date for the purchase order. */
   readonly poOrderDate: string;
+  /** Updates the purchase-order date. */
   readonly setPoOrderDate: Dispatch<SetStateAction<string>>;
+  /** Expected delivery date for the purchase order. */
   readonly poExpectedDate: string;
+  /** Updates the purchase-order expected date. */
   readonly setPoExpectedDate: Dispatch<SetStateAction<string>>;
+  /** Note attached to the purchase order. */
   readonly poNote: string;
+  /** Updates the purchase-order note. */
   readonly setPoNote: Dispatch<SetStateAction<string>>;
+  /** Draft lines for the purchase order. */
   readonly poDraftLines: readonly PoDraftLine[];
+  /** Updates the purchase-order draft lines. */
   readonly setPoDraftLines: Dispatch<SetStateAction<readonly PoDraftLine[]>>;
+  /** Updates purchase-order validation errors. */
   readonly setPoErrors: Dispatch<SetStateAction<Map<string, string>>>;
+  /** Changes the purchase-order modal visibility. */
   readonly setPoModalOpen: Dispatch<SetStateAction<boolean>>;
+  /** Purchase order selected for receipt. */
   readonly receivePoTarget: PurchaseOrder | null;
+  /** Changes the purchase order being received. */
   readonly setReceivePoTarget: Dispatch<SetStateAction<PurchaseOrder | null>>;
+  /** Received quantity inputs keyed by purchase-order line. */
   readonly receiptInputs: Map<string, string>;
+  /** Updates received item quantity inputs. */
   readonly setReceiptInputs: Dispatch<SetStateAction<Map<string, string>>>;
+  /** Expiry inputs keyed by received purchase-order line. */
   readonly receiptExpiries: Map<string, string>;
+  /** Updates received item expiry inputs. */
   readonly setReceiptExpiries: Dispatch<SetStateAction<Map<string, string>>>;
 }
 
 /** Procurement, ingredient creation, supplier, and PO lifecycle handlers. */
 export function useInventoryProcurement(params: InventoryProcurementParams) {
   const {
-    state, refreshState, setActiveTab, branchWarehouses, branchIngredients,
-    clearFieldError, newIngName, setNewIngName, newIngCategory, setNewIngCategory,
-    newIngUnit, setNewIngUnit, newIngShelfLifeHours, setNewIngShelfLifeHours,
-    newIngQty, setNewIngQty, newIngMin, setNewIngMin,
-    newIngPrimaryExpiry, setNewIngPrimaryExpiry, setIngErrors, setIngModalOpen,
-    supName, setSupName, supPhone, setSupPhone, supCategory, setSupCategory,
-    supContract, setSupContract, setSupErrors, setSupModalOpen,
-    poSupplierId, setPoSupplierId, poOrderDate, setPoOrderDate,
-    poExpectedDate, setPoExpectedDate, poNote, setPoNote,
-    poDraftLines, setPoDraftLines, setPoErrors, setPoModalOpen,
-    receivePoTarget, setReceivePoTarget, receiptInputs, setReceiptInputs,
-    receiptExpiries, setReceiptExpiries,
+    state,
+    refreshState,
+    setActiveTab,
+    branchWarehouses,
+    branchIngredients,
+    clearFieldError,
+    newIngName,
+    setNewIngName,
+    newIngCategory,
+    setNewIngCategory,
+    newIngUnit,
+    setNewIngUnit,
+    newIngShelfLifeHours,
+    setNewIngShelfLifeHours,
+    newIngQty,
+    setNewIngQty,
+    newIngMin,
+    setNewIngMin,
+    newIngPrimaryExpiry,
+    setNewIngPrimaryExpiry,
+    setIngErrors,
+    setIngModalOpen,
+    supName,
+    setSupName,
+    supPhone,
+    setSupPhone,
+    supCategory,
+    setSupCategory,
+    supContract,
+    setSupContract,
+    setSupErrors,
+    setSupModalOpen,
+    poSupplierId,
+    setPoSupplierId,
+    poOrderDate,
+    setPoOrderDate,
+    poExpectedDate,
+    setPoExpectedDate,
+    poNote,
+    setPoNote,
+    poDraftLines,
+    setPoDraftLines,
+    setPoErrors,
+    setPoModalOpen,
+    receivePoTarget,
+    setReceivePoTarget,
+    receiptInputs,
+    setReceiptInputs,
+    receiptExpiries,
+    setReceiptExpiries,
   } = params;
+  /** Opens the create-ingredient modal with cleared fields. */
   function openCreateIngredientModal(): void {
     setNewIngName("");
     setNewIngCategory("");
@@ -126,18 +218,10 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     ) {
       nextErrors.set("shelfLife", "Vui lòng nhập số giờ hợp lệ (> 0).");
     }
-    if (
-      newIngQty.trim().length === 0 ||
-      Number.isNaN(qtyNum) ||
-      qtyNum < 0
-    ) {
+    if (newIngQty.trim().length === 0 || Number.isNaN(qtyNum) || qtyNum < 0) {
       nextErrors.set("qty", "Vui lòng nhập tồn đầu hợp lệ (>= 0).");
     }
-    if (
-      newIngMin.trim().length === 0 ||
-      Number.isNaN(minNum) ||
-      minNum < 0
-    ) {
+    if (newIngMin.trim().length === 0 || Number.isNaN(minNum) || minNum < 0) {
       nextErrors.set("min", "Vui lòng nhập ngưỡng cảnh báo (>= 0).");
     }
     if (
@@ -222,7 +306,10 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     refreshState();
   }
 
-  /** Opens Purchase Order modal pre-selecting either one or multiple ingredients. */
+  /**
+   * Opens Purchase Order modal pre-selecting either one or multiple
+   * ingredients.
+   */
   function openCreatePoModal(preselectedIds: readonly string[] = []): void {
     if (branchIngredients.length === 0) {
       toast.error("Chi nhánh chưa có nguyên liệu để lập đơn đặt hàng.");
@@ -277,7 +364,9 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
   /** Updates field on a specific PO draft line cleanly without object mutation. */
   function updatePoDraftLine(
     rowKey: string,
-    patch: Partial<Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">>,
+    patch: Partial<
+      Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">
+    >,
   ): void {
     setPoDraftLines((prev) =>
       prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row)),
@@ -440,11 +529,19 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
 
   /** Adds or updates an ingredient entry inside dish BOM recipe. */
   return {
-    openCreateIngredientModal, handleCreateIngredient,
-    openCreateSupplierModal, handleCreateSupplier,
-    openCreatePoModal, handleAddPoDraftRow, handleRemovePoDraftRow,
-    updatePoDraftLine, handleSubmitPurchaseOrder,
-    openReceivePoModal, updateReceiptInput, updateReceiptExpiry,
-    handleConfirmReceivePo, handleCancelPo,
+    openCreateIngredientModal,
+    handleCreateIngredient,
+    openCreateSupplierModal,
+    handleCreateSupplier,
+    openCreatePoModal,
+    handleAddPoDraftRow,
+    handleRemovePoDraftRow,
+    updatePoDraftLine,
+    handleSubmitPurchaseOrder,
+    openReceivePoModal,
+    updateReceiptInput,
+    updateReceiptExpiry,
+    handleConfirmReceivePo,
+    handleCancelPo,
   };
 }

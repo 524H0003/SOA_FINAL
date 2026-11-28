@@ -1,25 +1,17 @@
 /** Role identifier for system users and quick-demo switcher. */
 export type UserRole =
-  | "CUSTOMER"
-  | "CASHIER"
-  | "KITCHEN"
-  | "MANAGER"
-  | "MARKETING"
-  | "ADMIN";
+  "CUSTOMER" | "CASHIER" | "KITCHEN" | "MANAGER" | "MARKETING" | "ADMIN";
 
 /** Kitchen preparation station mapped from dish category. */
 export type KitchenStation = "HOT_POT" | "COLD_PREP" | "BAR";
 
 /** Physical table status in a branch floor map. */
-export type TableStatus = "AVAILABLE" | "OCCUPIED" | "RESERVED" | "OUT_OF_SERVICE";
+export type TableStatus =
+  "AVAILABLE" | "OCCUPIED" | "RESERVED" | "OUT_OF_SERVICE";
 
 /** Order lifecycle status matching kitchen progression. */
 export type OrderStatus =
-  | "PENDING_KITCHEN"
-  | "PREPARING"
-  | "SERVED"
-  | "COMPLETED"
-  | "CANCELLED";
+  "PENDING_KITCHEN" | "PREPARING" | "SERVED" | "COMPLETED" | "CANCELLED";
 
 /** Payment status of a placed order. */
 export type PaymentStatus = "UNPAID" | "PAID_ONLINE" | "PAID_CASH";

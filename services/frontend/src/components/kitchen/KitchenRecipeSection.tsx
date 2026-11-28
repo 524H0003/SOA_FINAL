@@ -18,9 +18,7 @@ import {
 import { KitchenRecipeListView } from "./KitchenRecipeListView";
 
 export type { KitchenRecipeSectionProps, UpsertDishRecipePayload };
-/**
- *
- */
+/** Renders the kitchen recipe management section. */
 export function KitchenRecipeSection({
   isAdmin = false,
   menuItems,
@@ -120,7 +118,12 @@ export function KitchenRecipeSection({
       ]);
       setDraftModifiers([
         { id: "MOD-1", name: "Tiêu chuẩn", factorText: "1", priceText: "0" },
-        { id: "MOD-2", name: "Phần lớn", factorText: "1.4", priceText: "45000" },
+        {
+          id: "MOD-2",
+          name: "Phần lớn",
+          factorText: "1.4",
+          priceText: "45000",
+        },
       ]);
     }
     setEditorOpen(true);

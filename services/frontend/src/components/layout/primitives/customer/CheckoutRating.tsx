@@ -1,20 +1,11 @@
-import {
-  Star,
-  UtensilsCrossed,
-} from "lucide-react";
-
-
-
-
-
-
+import { Star, UtensilsCrossed } from "lucide-react";
 
 import { Textarea } from "@/components/ui/textarea";
 
-
-
-
-/** Unified single-frame card with floating vertical divider for checkout & rating. */
+/**
+ * Unified single-frame card with floating vertical divider for checkout &
+ * rating.
+ */
 export function UnifiedCheckoutExperienceCard({
   paymentSection,
   ratingSection,
@@ -27,31 +18,26 @@ export function UnifiedCheckoutExperienceCard({
   return (
     <div
       className={
-        "w-full rounded-3xl border border-border/80 bg-card " +
-        "p-6 sm:p-8 lg:p-10 shadow-sm relative"
+        "border-border/80 bg-card w-full rounded-3xl border " +
+        "relative p-6 shadow-sm sm:p-8 lg:p-10"
       }
     >
       <div
         className={
-          "grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 " +
-          "items-stretch"
+          "grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14 " + "items-stretch"
         }
       >
-        <div className="flex flex-col w-full h-full">
-          {paymentSection}
-        </div>
+        <div className="flex h-full w-full flex-col">{paymentSection}</div>
 
         {/* Floating vertical divider: stops 32px before top/bottom edges */}
         <div
           className={
-            "hidden lg:block absolute left-1/2 top-8 bottom-8 w-px " +
-            "bg-border/70 -translate-x-1/2 pointer-events-none"
+            "absolute top-8 bottom-8 left-1/2 hidden w-px lg:block " +
+            "bg-border/70 pointer-events-none -translate-x-1/2"
           }
         />
 
-        <div className="flex flex-col w-full h-full">
-          {ratingSection}
-        </div>
+        <div className="flex h-full w-full flex-col">{ratingSection}</div>
       </div>
     </div>
   );
@@ -107,20 +93,16 @@ export function RestaurantRatingSection({
   }
 
   return (
-    <div className="flex flex-col justify-between h-full gap-5">
+    <div className="flex h-full flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-primary">
+          <div className="text-primary flex items-center gap-2">
             <UtensilsCrossed className="size-4" />
-            <span
-              className={
-                "text-xs font-bold uppercase tracking-wider"
-              }
-            >
+            <span className={"text-xs font-bold tracking-wider uppercase"}>
               Trải nghiệm ẩm thực
             </span>
           </div>
-          <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
+          <h3 className="text-foreground text-lg font-extrabold sm:text-xl">
             Đánh giá bữa tiệc lẩu hôm nay
           </h3>
         </div>
@@ -128,7 +110,7 @@ export function RestaurantRatingSection({
         <div
           className={
             "flex flex-col items-center justify-center gap-2.5 py-4 " +
-            "rounded-2xl bg-muted/30 border border-border/60"
+            "bg-muted/30 border-border/60 rounded-2xl border"
           }
         >
           <div className="flex items-center gap-2 sm:gap-2.5">
@@ -140,19 +122,17 @@ export function RestaurantRatingSection({
                   type="button"
                   onClick={() => onRatingChange(star)}
                   className={
-                    "p-1 rounded-xl transition-all hover:scale-110 " +
-                    "active:scale-95 focus:outline-none"
+                    "rounded-xl p-1 transition-all hover:scale-110 " +
+                    "focus:outline-none active:scale-95"
                   }
                   title={`${star} sao`}
                 >
                   <Star
-                    className={
-                      `size-8 sm:size-9 transition-colors ${
-                        isFilled
-                          ? "text-amber-400 fill-amber-400 drop-shadow-sm"
-                          : "text-muted-foreground/30 hover:text-amber-300"
-                      }`
-                    }
+                    className={`size-8 transition-colors sm:size-9 ${
+                      isFilled
+                        ? "fill-amber-400 text-amber-400 drop-shadow-sm"
+                        : "text-muted-foreground/30 hover:text-amber-300"
+                    }`}
                   />
                 </button>
               );
@@ -160,7 +140,7 @@ export function RestaurantRatingSection({
           </div>
           <span
             className={
-              "text-xs sm:text-sm font-semibold transition-all " +
+              "text-xs font-semibold transition-all sm:text-sm " +
               (rating > 0
                 ? "text-amber-600 dark:text-amber-400"
                 : "text-muted-foreground")
@@ -173,7 +153,7 @@ export function RestaurantRatingSection({
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-muted-foreground">
+          <span className="text-muted-foreground text-xs font-semibold">
             Điểm quý khách ấn tượng nhất:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -185,13 +165,13 @@ export function RestaurantRatingSection({
                   type="button"
                   onClick={() => onToggleTag(tag)}
                   className={
-                    "px-2.5 py-1 rounded-full text-xs font-medium " +
+                    "rounded-full px-2.5 py-1 text-xs font-medium " +
                     "transition-all " +
                     (isSelected
                       ? "bg-primary text-primary-foreground font-semibold " +
                         "shadow-xs"
                       : "bg-muted/60 text-muted-foreground hover:bg-muted " +
-                        "border border-border/60")
+                        "border-border/60 border")
                   }
                 >
                   {tag}
@@ -204,19 +184,18 @@ export function RestaurantRatingSection({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="customer-feedback"
-            className="text-xs font-semibold text-muted-foreground"
+            className="text-muted-foreground text-xs font-semibold"
           >
             Góp ý hoặc lời nhắn gửi thêm (tùy chọn):
           </label>
           <Textarea
             id="customer-feedback"
             placeholder={
-              "Chia sẻ cảm nhận về món ăn, nước " +
-              "lẩu, phục vụ..."
+              "Chia sẻ cảm nhận về món ăn, nước " + "lẩu, phục vụ..."
             }
             value={feedback}
             onChange={(e) => onFeedbackChange(e.target.value)}
-            className="min-h-[110px] text-xs sm:text-sm resize-none"
+            className="min-h-[110px] resize-none text-xs sm:text-sm"
           />
         </div>
       </div>

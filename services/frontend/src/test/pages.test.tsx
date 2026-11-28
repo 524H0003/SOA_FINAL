@@ -13,7 +13,9 @@ type SwaggerMockProps = {
 };
 
 vi.mock("swagger-ui-react", () => ({
-  default: ({ url }: SwaggerMockProps) => <div data-testid="swagger">{url}</div>,
+  default: ({ url }: SwaggerMockProps) => (
+    <div data-testid="swagger">{url}</div>
+  ),
 }));
 
 describe("pages", () => {

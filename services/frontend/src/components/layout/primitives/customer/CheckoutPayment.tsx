@@ -1,23 +1,8 @@
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Loader2,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-
-
-
-
-
-
-
-
-/**
- *
- */
+/** Renders the tip selection controls. */
 export function TipSelectorGroup({
   selectedTip,
   onSelectTip,
@@ -38,11 +23,11 @@ export function TipSelectorGroup({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-semibold text-foreground">
+      <span className="text-foreground text-xs font-semibold">
         Tip cảm ơn nhân viên phục vụ bàn:
       </span>
 
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
         {tipOptions.map((opt) => {
           const isSelected = selectedTip === opt.value;
           return (
@@ -51,11 +36,11 @@ export function TipSelectorGroup({
               type="button"
               onClick={() => onSelectTip(isSelected ? 0 : opt.value)}
               className={
-                "py-2 px-1 sm:px-1.5 rounded-xl text-xs font-semibold " +
-                "whitespace-nowrap transition-all text-center border " +
+                "rounded-xl px-1 py-2 text-xs font-semibold sm:px-1.5 " +
+                "border text-center whitespace-nowrap transition-all " +
                 (isSelected
                   ? "border-primary bg-primary/10 text-primary font-bold " +
-                    "shadow-xs ring-1 ring-primary/30"
+                    "ring-primary/30 shadow-xs ring-1"
                   : "border-border/80 bg-card hover:bg-muted/50 " +
                     "text-foreground")
               }
@@ -125,32 +110,32 @@ export function CheckoutPaymentSection({
   const priceSummaryBlock = (
     <div
       className={
-        "flex items-center justify-between pt-3 border-t border-border/60"
+        "border-border/60 flex items-center justify-between border-t pt-3"
       }
     >
-      <span className="text-sm sm:text-base font-bold text-foreground">
+      <span className="text-foreground text-sm font-bold sm:text-base">
         Tổng thanh toán
       </span>
-      <span className="text-xl sm:text-2xl font-extrabold text-primary">
+      <span className="text-primary text-xl font-extrabold sm:text-2xl">
         {totalAmountText}
       </span>
     </div>
   );
 
   return (
-    <div className="flex flex-col justify-between h-full gap-5">
+    <div className="flex h-full flex-col justify-between gap-5">
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between pb-3 border-b border-border/60">
+        <div className="border-border/60 flex items-center justify-between border-b pb-3">
           <div className="flex flex-col">
             <span
               className={
-                "text-xs font-semibold text-muted-foreground " +
-                "uppercase tracking-wider"
+                "text-muted-foreground text-xs font-semibold " +
+                "tracking-wider uppercase"
               }
             >
               Hóa đơn thanh toán
             </span>
-            <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
+            <h3 className="text-foreground text-lg font-extrabold sm:text-xl">
               Bàn {tableNumber}
             </h3>
           </div>
@@ -160,17 +145,17 @@ export function CheckoutPaymentSection({
           <div className="flex flex-col gap-4">
             <div
               className={
-                "flex items-center gap-1.5 p-1 rounded-2xl bg-muted/50 " +
-                "border border-border/60"
+                "bg-muted/50 flex items-center gap-1.5 rounded-2xl p-1 " +
+                "border-border/60 border"
               }
             >
               <button
                 type="button"
                 onClick={() => onMethodChange("QR")}
                 className={
-                  "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all " +
+                  "flex-1 rounded-xl py-1.5 text-xs font-bold transition-all " +
                   (paymentMethod === "QR"
-                    ? "bg-card text-foreground shadow-xs border border-border/70"
+                    ? "bg-card text-foreground border-border/70 border shadow-xs"
                     : "text-muted-foreground hover:text-foreground")
                 }
               >
@@ -180,9 +165,9 @@ export function CheckoutPaymentSection({
                 type="button"
                 onClick={() => onMethodChange("CASH")}
                 className={
-                  "flex-1 py-1.5 rounded-xl text-xs font-bold transition-all " +
+                  "flex-1 rounded-xl py-1.5 text-xs font-bold transition-all " +
                   (paymentMethod === "CASH"
-                    ? "bg-card text-foreground shadow-xs border border-border/70"
+                    ? "bg-card text-foreground border-border/70 border shadow-xs"
                     : "text-muted-foreground hover:text-foreground")
                 }
               >
@@ -201,17 +186,17 @@ export function CheckoutPaymentSection({
                   >
                     <div
                       className={
-                        "size-20 rounded-full bg-muted/60 flex items-center " +
+                        "bg-muted/60 flex size-20 items-center rounded-full " +
                         "justify-center"
                       }
                     >
-                      <Loader2 className="size-10 text-primary animate-spin" />
+                      <Loader2 className="text-primary size-10 animate-spin" />
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-sm font-bold text-foreground">
+                      <span className="text-foreground text-sm font-bold">
                         Đang xác nhận giao dịch...
                       </span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-muted-foreground text-xs">
                         Vui lòng chờ trong giây lát
                       </span>
                     </div>
@@ -219,9 +204,9 @@ export function CheckoutPaymentSection({
                 ) : isLoadingQr ? (
                   <div
                     className={
-                      "size-48 sm:size-52 rounded-2xl border border-border/80 " +
+                      "border-border/80 size-48 rounded-2xl border sm:size-52 " +
                       "bg-muted/30 flex items-center justify-center " +
-                      "text-xs text-muted-foreground"
+                      "text-muted-foreground text-xs"
                     }
                   >
                     Đang tạo mã VietQR...
@@ -232,17 +217,18 @@ export function CheckoutPaymentSection({
                       src={qrImageUrl}
                       alt="Mã VietQR thanh toán"
                       className={
-                        "size-48 sm:size-52 rounded-2xl border border-border/80 " +
-                        "bg-white p-2 shadow-sm object-contain"
+                        "border-border/80 size-48 rounded-2xl border sm:size-52 " +
+                        "bg-white object-contain p-2 shadow-sm"
                       }
                     />
-                    <p className="text-xs text-muted-foreground max-w-xs">
-                      Quét mã bằng ứng dụng ngân hàng — hệ thống tự động xác nhận.
+                    <p className="text-muted-foreground max-w-xs text-xs">
+                      Quét mã bằng ứng dụng ngân hàng — hệ thống tự động xác
+                      nhận.
                     </p>
                   </>
                 ) : (
                   <div className="flex flex-col items-center gap-2 py-4">
-                    <span className="text-xs text-destructive">
+                    <span className="text-destructive text-xs">
                       Không tạo được mã VietQR.
                     </span>
                     {onRetryQr ? (
@@ -257,14 +243,14 @@ export function CheckoutPaymentSection({
             ) : (
               <div
                 className={
-                  "p-4 rounded-2xl bg-muted/30 border border-border/60 " +
-                  "text-center flex flex-col gap-1.5"
+                  "bg-muted/30 border-border/60 rounded-2xl border p-4 " +
+                  "flex flex-col gap-1.5 text-center"
                 }
               >
-                <span className="text-xs sm:text-sm font-bold text-foreground">
+                <span className="text-foreground text-xs font-bold sm:text-sm">
                   Thanh toán tiền mặt trực tiếp tại Bàn {tableNumber}
                 </span>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground text-xs leading-relaxed">
                   Nhân viên phục vụ hoặc thu ngân sẽ mang phiếu hóa đơn đến tận
                   bàn để thu tiền và gửi tiền thừa cho quý khách.
                 </p>
@@ -294,10 +280,10 @@ export function CheckoutPaymentSection({
           </>
         ) : (
           <div className="flex flex-col gap-5">
-            <div className="flex flex-col items-center text-center gap-3 py-4">
+            <div className="flex flex-col items-center gap-3 py-4 text-center">
               <div
                 className={
-                  "size-20 rounded-full bg-emerald-500/10 flex items-center " +
+                  "flex size-20 items-center rounded-full bg-emerald-500/10 " +
                   "justify-center"
                 }
               >
@@ -305,7 +291,7 @@ export function CheckoutPaymentSection({
               </div>
               <h4
                 className={
-                  "text-xl sm:text-2xl font-extrabold tracking-tight " +
+                  "text-xl font-extrabold tracking-tight sm:text-2xl " +
                   "text-foreground"
                 }
               >
@@ -313,12 +299,12 @@ export function CheckoutPaymentSection({
               </h4>
               <strong
                 className={
-                  "text-3xl sm:text-4xl font-black tabular-nums text-foreground"
+                  "text-foreground text-3xl font-black tabular-nums sm:text-4xl"
                 }
               >
                 {totalAmountText}
               </strong>
-              <p className="text-xs sm:text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-xs sm:text-sm">
                 Bàn {tableNumber} · Cảm ơn quý khách đã dùng bữa!
               </p>
             </div>

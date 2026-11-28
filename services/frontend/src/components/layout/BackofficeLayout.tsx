@@ -66,7 +66,10 @@ interface NavItemConfig {
   readonly icon: React.JSX.Element;
 }
 
-/** Extended CSS properties allowing typed Tailwind sidebar width custom property. */
+/**
+ * Extended CSS properties allowing typed Tailwind sidebar width custom
+ * property.
+ */
 interface SidebarStyleVars extends CSSProperties {
   /** Expanded sidebar width variable consumed by shadcn Sidebar wrapper. */
   readonly "--sidebar-width": string;
@@ -217,7 +220,9 @@ export function BackofficeLayout({
     selectBranch,
   } = useRestaurant();
 
-  const activeBranch = state.branches.find((b) => b.id === state.activeBranchId);
+  const activeBranch = state.branches.find(
+    (b) => b.id === state.activeBranchId,
+  );
   const firstAllowedNav = BACKOFFICE_NAV.find((item) => {
     if (
       item.requiredBit !== 0 &&
@@ -254,9 +259,7 @@ export function BackofficeLayout({
 
   useEffect(() => {
     if (!isAuthenticated || currentUser.role === "CUSTOMER") {
-      const target = encodeURIComponent(
-        location.pathname + location.search,
-      );
+      const target = encodeURIComponent(location.pathname + location.search);
       navigate(`/login?redirect=${target}`, { replace: true });
     }
   }, [
@@ -268,7 +271,7 @@ export function BackofficeLayout({
   ]);
 
   if (!isAuthenticated || currentUser.role === "CUSTOMER") {
-    return <div className="min-h-screen bg-background" />;
+    return <div className="bg-background min-h-screen" />;
   }
 
   if (!isAuthorized) {
@@ -288,24 +291,24 @@ export function BackofficeLayout({
             <SidebarMenuItem>
               <SidebarMenuButton
                 size="lg"
-                className="h-14 rounded-xl gap-3"
+                className="h-14 gap-3 rounded-xl"
                 onClick={() => navigate(homePath)}
                 tooltip="Lẩu À la carte"
               >
                 <div
                   className={
                     "flex size-10 items-center justify-center " +
-                    "rounded-xl bg-orange-500/15 text-orange-600 shrink-0"
+                    "shrink-0 rounded-xl bg-orange-500/15 text-orange-600"
                   }
                 >
                   <Flame className="size-5" />
                 </div>
-                <div className="flex flex-col text-left min-w-0">
+                <div className="flex min-w-0 flex-col text-left">
                   <span className="text-base font-extrabold tracking-tight">
                     Lẩu À la carte
                   </span>
                   {!isAdmin ? (
-                    <span className="text-xs text-muted-foreground truncate">
+                    <span className="text-muted-foreground truncate text-xs">
                       {activeBranch?.name ?? "Chi nhánh Q1"}
                     </span>
                   ) : null}
@@ -359,7 +362,7 @@ export function BackofficeLayout({
               <SidebarGroup key={grpName}>
                 <SidebarGroupLabel
                   className={
-                    "text-xs font-bold uppercase tracking-wider " +
+                    "text-xs font-bold tracking-wider uppercase " +
                     "text-muted-foreground px-4 py-2.5"
                   }
                 >
@@ -373,7 +376,7 @@ export function BackofficeLayout({
                           isActive={location.pathname === item.path}
                           tooltip={item.label}
                           className={
-                            "h-13 px-4 rounded-xl gap-3.5 [&>svg]:size-5 " +
+                            "h-13 gap-3.5 rounded-xl px-4 [&>svg]:size-5 " +
                             "text-base font-semibold " +
                             "data-active:bg-primary " +
                             "data-active:text-primary-foreground " +
@@ -395,13 +398,13 @@ export function BackofficeLayout({
           })}
         </SidebarContent>
 
-        <SidebarFooter className="p-3.5 border-t">
+        <SidebarFooter className="border-t p-3.5">
           <SidebarMenu className="gap-2">
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Đăng xuất ca trực"
                 className={
-                  "h-11 px-3.5 rounded-xl gap-3 [&>svg]:size-5 " +
+                  "h-11 gap-3 rounded-xl px-3.5 [&>svg]:size-5 " +
                   "hover:bg-destructive/10"
                 }
                 onClick={() => {
@@ -410,7 +413,7 @@ export function BackofficeLayout({
                 }}
               >
                 <LogOut className="text-destructive" />
-                <span className="text-sm font-bold text-destructive">
+                <span className="text-destructive text-sm font-bold">
                   Đăng xuất ca trực
                 </span>
               </SidebarMenuButton>
@@ -422,12 +425,12 @@ export function BackofficeLayout({
 
       <SidebarInset className="min-w-0">
         <header className={headerBarCls}>
-          <div className="flex items-center gap-3.5 min-w-0">
+          <div className="flex min-w-0 items-center gap-3.5">
             <SidebarTrigger />
             <Separator orientation="vertical" className="h-6" />
             <h1
               className={
-                "text-xl sm:text-2xl font-extrabold tracking-tight " +
+                "text-xl font-extrabold tracking-tight sm:text-2xl " +
                 "text-foreground truncate"
               }
             >
@@ -435,24 +438,24 @@ export function BackofficeLayout({
             </h1>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-3">
             {headerActions}
             <ServiceCallBell />
             <UserProfileMenu />
           </div>
         </header>
 
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           {isSwitchingBranch ? (
             <div className="flex min-h-[60vh] items-center justify-center p-6">
               <div className="flex flex-col items-center gap-3 text-center">
-                <Loader2 className="size-8 animate-spin text-primary" />
-                <strong className="text-base font-bold text-foreground">
+                <Loader2 className="text-primary size-8 animate-spin" />
+                <strong className="text-foreground text-base font-bold">
                   Đang đồng bộ dữ liệu {switchingBranchName}...
                 </strong>
-                <span className="text-sm text-muted-foreground">
-                  Vui lòng chờ hệ thống tải bàn ăn, đơn bếp và tồn kho chi
-                  nhánh mới.
+                <span className="text-muted-foreground text-sm">
+                  Vui lòng chờ hệ thống tải bàn ăn, đơn bếp và tồn kho chi nhánh
+                  mới.
                 </span>
               </div>
             </div>

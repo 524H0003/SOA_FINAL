@@ -10,7 +10,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -39,19 +38,29 @@ import { restaurantService } from "@/src/services/MockRestaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
-import { formatDateVn, getVoucherHealthLabel, type PromotionsController } from "./usePromotionsController";
+import {
+  formatDateVn,
+  getVoucherHealthLabel,
+  type PromotionsController,
+} from "./usePromotionsController";
 
-/**
- *
- */
-export function PromotionsTabsView({ ctrl }: { /**
- *
- */
-readonly ctrl: PromotionsController }): React.JSX.Element {
+/** Renders the promotions tab view. */
+export function PromotionsTabsView({
+  ctrl,
+}: {
+  /** Controller supplying state and handlers. */
+  readonly ctrl: PromotionsController;
+}): React.JSX.Element {
   const {
-    state, refreshState, query, setQuery, todayYmd,
-    discountSumByCode, filteredVouchers,
-    openVoucherModal, handleDeleteVoucher,
+    state,
+    refreshState,
+    query,
+    setQuery,
+    todayYmd,
+    discountSumByCode,
+    filteredVouchers,
+    openVoucherModal,
+    handleDeleteVoucher,
   } = ctrl;
   return (
     <BackofficeLayout

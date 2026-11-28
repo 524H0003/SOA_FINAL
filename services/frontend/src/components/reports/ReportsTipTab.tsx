@@ -133,7 +133,7 @@ export function ReportsTipTab({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">
               <CardTitle>Quỹ tiền Tip nhân viên phục vụ</CardTitle>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-muted-foreground text-xs">
                 {formatDisplayYmd(fromDate)} – {formatDisplayYmd(toDate)}
               </span>
             </div>
@@ -186,14 +186,14 @@ export function ReportsTipTab({
 
         <div
           className={
-            "px-6 py-4 border-y border-border/60 bg-muted/25 flex flex-wrap " +
+            "border-border/60 bg-muted/25 flex flex-wrap border-y px-6 py-4 " +
             "items-baseline justify-between gap-2"
           }
         >
           <div className="flex flex-wrap items-baseline gap-3">
             <span
               className={
-                "text-xs font-semibold uppercase tracking-wider " +
+                "text-xs font-semibold tracking-wider uppercase " +
                 "text-muted-foreground"
               }
             >
@@ -201,13 +201,13 @@ export function ReportsTipTab({
             </span>
             <strong
               className={
-                "text-2xl sm:text-3xl font-black tabular-nums text-foreground"
+                "text-foreground text-2xl font-black tabular-nums sm:text-3xl"
               }
             >
               {formatVnd(totalTip)}
             </strong>
           </div>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-muted-foreground text-xs">
             {tipRows.length} giao dịch
           </span>
         </div>
@@ -250,7 +250,7 @@ export function ReportsTipTab({
                             : "Tiền mặt"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-bold text-primary">
+                      <TableCell className="text-primary text-right font-bold">
                         {formatVnd(row.tipAmount ?? 0)}
                       </TableCell>
                     </TableRow>
@@ -268,9 +268,9 @@ export function ReportsTipTab({
             <DialogTitle>Chọn khoảng thời gian</DialogTitle>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-2">
+          <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-muted-foreground text-xs font-medium">
                 Từ ngày
               </span>
               <DatePickerField
@@ -284,7 +284,7 @@ export function ReportsTipTab({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-muted-foreground text-xs font-medium">
                 Đến ngày
               </span>
               <DatePickerField
@@ -299,7 +299,7 @@ export function ReportsTipTab({
           </div>
 
           {invalidDraftRange ? (
-            <p className="text-xs font-medium text-destructive">
+            <p className="text-destructive text-xs font-medium">
               Ngày bắt đầu không được lớn hơn ngày kết thúc.
             </p>
           ) : null}

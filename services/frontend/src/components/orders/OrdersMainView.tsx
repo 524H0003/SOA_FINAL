@@ -36,22 +36,46 @@ export function OrdersMainView({
   readonly ctrl: OrdersController;
 }): React.JSX.Element {
   const {
-    navigate, refreshState,
-    isCheckoutView, setIsCheckoutView,
-    sessionVoucherCode, setSessionVoucherCode,
-    voucherModalOpen, setVoucherModalOpen,
-    voucherInput, setVoucherInput,
-    rating, setRating, feedback, setFeedback,
-    selectedTags, selectedTip, setSelectedTip,
-    paymentMethod, setPaymentMethod,
-    serviceCallOpen, setServiceCallOpen,
-    resolvedSession, activeTable, activeSessionId,
-    sessionOrders, consolidatedItems,
-    sessionSubtotal, sessionDiscount, sessionTotal, totalWithTip,
-    qrImageUrl, isLoadingQr, isConfirmingSePay, isSessionPaid, activeVouchers,
-    handleApplyVoucher, handleRetryQr,
+    navigate,
+    refreshState,
+    isCheckoutView,
+    setIsCheckoutView,
+    sessionVoucherCode,
+    setSessionVoucherCode,
+    voucherModalOpen,
+    setVoucherModalOpen,
+    voucherInput,
+    setVoucherInput,
+    rating,
+    setRating,
+    feedback,
+    setFeedback,
+    selectedTags,
+    selectedTip,
+    setSelectedTip,
+    paymentMethod,
+    setPaymentMethod,
+    serviceCallOpen,
+    setServiceCallOpen,
+    resolvedSession,
+    activeTable,
+    activeSessionId,
+    sessionOrders,
+    consolidatedItems,
+    sessionSubtotal,
+    sessionDiscount,
+    sessionTotal,
+    totalWithTip,
+    qrImageUrl,
+    isLoadingQr,
+    isConfirmingSePay,
+    isSessionPaid,
+    activeVouchers,
+    handleApplyVoucher,
+    handleRetryQr,
     handleRequestCashPayment,
-    handleFinishTableSession, handleToggleTag,
+    handleFinishTableSession,
+    handleToggleTag,
   } = ctrl;
   if (!resolvedSession || !activeTable) {
     return (
@@ -115,9 +139,7 @@ export function OrdersMainView({
                     key={v.code}
                     code={v.code}
                     campaignName={v.campaignName}
-                    conditionText={
-                      `Áp dụng cho đơn từ ${formatVnd(v.minOrderAmount)}`
-                    }
+                    conditionText={`Áp dụng cho đơn từ ${formatVnd(v.minOrderAmount)}`}
                     discountText={discountDisplay}
                     isEligible={isEligible}
                     isSelected={sessionVoucherCode === v.code}
@@ -169,14 +191,10 @@ export function OrdersMainView({
                   sessionId={activeSessionId ?? "---"}
                   subtotalText={formatVnd(sessionSubtotal)}
                   discountText={
-                    sessionDiscount > 0
-                      ? formatVnd(sessionDiscount)
-                      : undefined
+                    sessionDiscount > 0 ? formatVnd(sessionDiscount) : undefined
                   }
                   voucherCode={sessionVoucherCode}
-                  tipText={
-                    selectedTip > 0 ? formatVnd(selectedTip) : undefined
-                  }
+                  tipText={selectedTip > 0 ? formatVnd(selectedTip) : undefined}
                   totalAmountText={formatVnd(totalWithTip)}
                   qrImageUrl={qrImageUrl}
                   isLoadingQr={isLoadingQr}
@@ -229,9 +247,7 @@ export function OrdersMainView({
             title="Bàn chưa có đơn gọi món nào"
             description="Hãy mở thực đơn Lẩu À la carte để chọn món cho bàn."
             action={
-              <Button onClick={() => navigate("/menu")}>
-                Vào Thực đơn
-              </Button>
+              <Button onClick={() => navigate("/menu")}>Vào Thực đơn</Button>
             }
           />
         ) : (
@@ -242,9 +258,7 @@ export function OrdersMainView({
               items={consolidatedItems}
               subtotalText={formatVnd(sessionSubtotal)}
               discountText={
-                sessionDiscount > 0
-                  ? formatVnd(sessionDiscount)
-                  : undefined
+                sessionDiscount > 0 ? formatVnd(sessionDiscount) : undefined
               }
               voucherCode={sessionVoucherCode}
               totalText={formatVnd(sessionTotal)}

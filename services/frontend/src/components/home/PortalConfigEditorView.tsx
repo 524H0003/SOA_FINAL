@@ -51,10 +51,7 @@ export function PortalConfigEditorView({
   );
 
   /** Updates a single slide by index. */
-  function updateSlide(
-    idx: number,
-    patch: Partial<PortalBannerSlide>,
-  ): void {
+  function updateSlide(idx: number, patch: Partial<PortalBannerSlide>): void {
     setSlides((prev) =>
       prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)),
     );

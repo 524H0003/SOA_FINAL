@@ -103,7 +103,10 @@ export interface BuildMonthlyCogsMatrixParams {
   readonly orders: readonly OrderRecord[];
 }
 
-/** Fallback ingredient unit cost by measurement unit when no PO/HTTT cost exists. */
+/**
+ * Fallback ingredient unit cost by measurement unit when no PO/HTTT cost
+ * exists.
+ */
 export function getFallbackIngredientUnitCost(unit: string): number {
   const norm = unit.trim().toUpperCase();
   if (norm === "KG") return 195000;
@@ -146,7 +149,8 @@ function computeDishUnitCost(
   let total = 0;
   for (const line of item.bom) {
     const unitCost =
-      costMap.get(line.ingredientId) ?? getFallbackIngredientUnitCost(line.unit);
+      costMap.get(line.ingredientId) ??
+      getFallbackIngredientUnitCost(line.unit);
     total += line.baseQuantity * unitCost;
   }
   if (total <= 0) {
@@ -337,12 +341,11 @@ export function buildMonthlyCogsMatrix(
 
 /** Downloads the COGS matrix as UTF-8 BOM CSV for Excel. */
 export function downloadMatrixCsv(matrix: MonthlyCogsMatrix): void {
-  const dayHeaders = matrix.dailyTotals
-    .flatMap((d) => [
-      `${d.shortDate} - Xuất`,
-      `${d.shortDate} - Cost`,
-      `${d.shortDate} - % Cost`,
-    ]);
+  const dayHeaders = matrix.dailyTotals.flatMap((d) => [
+    `${d.shortDate} - Xuất`,
+    `${d.shortDate} - Cost`,
+    `${d.shortDate} - % Cost`,
+  ]);
 
   const header = [
     "Món ăn",

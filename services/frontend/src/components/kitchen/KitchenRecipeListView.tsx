@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-
 import {
   EmptyState,
   GridLayout,
@@ -22,73 +21,46 @@ import {
   Stack,
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
-import type {
-  KitchenStation,
-  MenuItem,
-} from "@/src/types/restaurant";
+import type { KitchenStation, MenuItem } from "@/src/types/restaurant";
 
 /** Payload saved from the full-screen Recipe & BOM editor. */
-import { getStationText, resolveEffectiveSopSteps } from "./KitchenRecipeHelpers";
+import {
+  getStationText,
+  resolveEffectiveSopSteps,
+} from "./KitchenRecipeHelpers";
 
-/**
- *
- */
+/** Props for the recipe list view. */
 export interface KitchenRecipeListViewProps {
-  /**
-   *
-   */
+  /** Whether the current user has admin access. */
   readonly isAdmin: boolean;
-  /**
-   *
-   */
+  /** Current text in the recipe search input. */
   readonly draftQuery: string;
-  /**
-   *
-   */
+  /** Updates the recipe search input. */
   readonly setDraftQuery: (v: string) => void;
-  /**
-   *
-   */
+  /** Search query currently applied to the list. */
   readonly submittedQuery: string;
-  /**
-   *
-   */
+  /** Applies the recipe search query. */
   readonly handleSubmitSearch: () => void;
-  /**
-   *
-   */
+  /** Clears the recipe search query. */
   readonly handleClearSearch: () => void;
-  /**
-   *
-   */
+  /** Opens the recipe editor for a dish. */
   readonly openEditor: (dish?: MenuItem) => void;
-  /**
-   *
-   */
-  readonly stations: readonly { /**
-   *
-   */
-  readonly id: "ALL" | KitchenStation; /**
-   *
-   */
-  readonly label: string }[];
-  /**
-   *
-   */
+  /** Available kitchen station filters. */
+  readonly stations: readonly {
+    /** Unique identifier for the label entry. */
+    readonly id: "ALL" | KitchenStation;
+    /** Display label for the station filter. */
+    readonly label: string;
+  }[];
+  /** Active kitchen station filter. */
   readonly stationFilter: "ALL" | KitchenStation;
-  /**
-   *
-   */
+  /** Changes the active station filter. */
   readonly setStationFilter: (v: "ALL" | KitchenStation) => void;
-  /**
-   *
-   */
+  /** Dishes shown on the current results page. */
   readonly pagedDishes: readonly MenuItem[];
 }
 
-/**
- *
- */
+/** Renders the kitchen recipe list view. */
 export function KitchenRecipeListView({
   isAdmin,
   draftQuery,
@@ -106,11 +78,11 @@ export function KitchenRecipeListView({
     <Card>
       <CardHeader>
         <Stack gap="md">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full">
-            <div className="relative flex-1 flex items-center">
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="relative flex flex-1 items-center">
               <Search
                 className={
-                  "size-4 text-muted-foreground absolute left-3.5 " +
+                  "text-muted-foreground absolute left-3.5 size-4 " +
                   "pointer-events-none"
                 }
               />
@@ -124,7 +96,7 @@ export function KitchenRecipeListView({
                   }
                 }}
                 placeholder="Nhập tên món ăn cần xem công thức & định mức BOM..."
-                className="h-10 rounded-full pl-9 pr-9 w-full"
+                className="h-10 w-full rounded-full pr-9 pl-9"
               />
               {draftQuery.length > 0 || submittedQuery.length > 0 ? (
                 <button
@@ -132,7 +104,7 @@ export function KitchenRecipeListView({
                   aria-label="Xóa từ khóa"
                   onClick={handleClearSearch}
                   className={
-                    "absolute right-3 text-muted-foreground " +
+                    "text-muted-foreground absolute right-3 " +
                     "hover:text-foreground cursor-pointer"
                   }
                 >
@@ -141,7 +113,11 @@ export function KitchenRecipeListView({
               ) : null}
             </div>
             <InlineRow>
-              <Button size="lg" variant="secondary" onClick={handleSubmitSearch}>
+              <Button
+                size="lg"
+                variant="secondary"
+                onClick={handleSubmitSearch}
+              >
                 <Search />
                 Tìm kiếm
               </Button>
@@ -169,9 +145,9 @@ export function KitchenRecipeListView({
         </Stack>
       </CardHeader>
 
-      <CardContent className="min-h-[520px] flex flex-col justify-between gap-6">
+      <CardContent className="flex min-h-[520px] flex-col justify-between gap-6">
         {pagedDishes.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center">
+          <div className="flex flex-1 items-center justify-center">
             <EmptyState
               icon={<BookOpen />}
               title="Không tìm thấy công thức món phù hợp"
@@ -179,16 +155,16 @@ export function KitchenRecipeListView({
             />
           </div>
         ) : (
-          <div className="flex-1 flex flex-col justify-between gap-6">
+          <div className="flex flex-1 flex-col justify-between gap-6">
             <GridLayout cols={2}>
               {pagedDishes.map((dish) => {
                 const sopSteps = resolveEffectiveSopSteps(dish);
                 return (
-                  <Card key={dish.id} className="overflow-hidden py-0 gap-0">
+                  <Card key={dish.id} className="gap-0 overflow-hidden py-0">
                     <div
                       className={
                         "flex items-center gap-4 border-b " +
-                        "border-border/70 p-4 bg-muted/20"
+                        "border-border/70 bg-muted/20 p-4"
                       }
                     >
                       {dish.imageUrl ? (
@@ -196,31 +172,31 @@ export function KitchenRecipeListView({
                           src={dish.imageUrl}
                           alt={dish.name}
                           className={
-                            "size-20 rounded-xl object-cover shrink-0 " +
-                            "border border-border/60"
+                            "size-20 shrink-0 rounded-xl object-cover " +
+                            "border-border/60 border"
                           }
                         />
                       ) : (
                         <div
                           className={
-                            "size-20 rounded-xl bg-muted flex items-center " +
-                            "justify-center shrink-0 text-muted-foreground"
+                            "bg-muted flex size-20 items-center rounded-xl " +
+                            "text-muted-foreground shrink-0 justify-center"
                           }
                         >
                           <UtensilsCrossed className="size-6" />
                         </div>
                       )}
-                      <div className="flex flex-col gap-1 min-w-0 flex-1">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <div className="flex items-start justify-between gap-2">
                           <strong
                             className={
-                              "text-base font-extrabold text-foreground " +
+                              "text-foreground text-base font-extrabold " +
                               "leading-snug"
                             }
                           >
                             {dish.name}
                           </strong>
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex shrink-0 items-center gap-1.5">
                             <Badge variant="outline">
                               {getStationText(dish.station)}
                             </Badge>
@@ -238,18 +214,18 @@ export function KitchenRecipeListView({
                         </div>
                         <MutedText>{dish.category}</MutedText>
                         {dish.description ? (
-                          <span className="text-xs text-muted-foreground line-clamp-2">
+                          <span className="text-muted-foreground line-clamp-2 text-xs">
                             {dish.description}
                           </span>
                         ) : null}
                       </div>
                     </div>
 
-                    <div className="p-4 flex flex-col gap-3">
+                    <div className="flex flex-col gap-3 p-4">
                       <Stack gap="xs">
                         <span
                           className={
-                            "text-xs font-bold uppercase tracking-wide " +
+                            "text-xs font-bold tracking-wide uppercase " +
                             "text-muted-foreground"
                           }
                         >
@@ -283,12 +259,12 @@ export function KitchenRecipeListView({
 
                       <div
                         className={
-                          "border-t border-border/60 pt-2.5 flex flex-col gap-1"
+                          "border-border/60 flex flex-col gap-1 border-t pt-2.5"
                         }
                       >
                         <span
                           className={
-                            "text-xs font-bold uppercase tracking-wide " +
+                            "text-xs font-bold tracking-wide uppercase " +
                             "text-muted-foreground"
                           }
                         >
@@ -297,7 +273,7 @@ export function KitchenRecipeListView({
                         {sopSteps.map((step, idx) => (
                           <span
                             key={`${dish.id}-step-${idx + 1}`}
-                            className="text-xs text-foreground/85 leading-relaxed"
+                            className="text-foreground/85 text-xs leading-relaxed"
                           >
                             {idx + 1}. {step}
                           </span>

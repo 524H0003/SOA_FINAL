@@ -123,12 +123,12 @@ export function useMenuController() {
 
   const isActiveSessionPaid = Boolean(
     activeTable?.activeSessionId &&
-      state.orders.some(
-        (o) =>
-          o.sessionId === activeTable.activeSessionId &&
-          o.status !== "CANCELLED" &&
-          o.paymentStatus !== "UNPAID",
-      ),
+    state.orders.some(
+      (o) =>
+        o.sessionId === activeTable.activeSessionId &&
+        o.status !== "CANCELLED" &&
+        o.paymentStatus !== "UNPAID",
+    ),
   );
 
   useEffect(() => {
@@ -242,17 +242,44 @@ export function useMenuController() {
       : undefined;
 
   return {
-    navigate, state, refreshState, cart, updateCartQty, clearCart, removeFromCart,
-    tamperBlocked, setTamperBlocked, resolvedSession, activeTable,
-    category, setCategory, keyword, setKeyword,
-    cartOpen, setCartOpen, serviceCallOpen, setServiceCallOpen,
-    pickingDish, setPickingDish,
-    selectedModId, setSelectedModId,
-    dishNote, setDishNote, dishQty, setDishQty,
-    categories, visibleItems, subtotal,
-    currentModifier, pickingUnitPrice, pickingTotalPrice,
-    handleOpenDishDialog, handleConfirmAddDish, handleSubmitOrder,
-    isSeatedSession, badgeTitle,
+    navigate,
+    state,
+    refreshState,
+    cart,
+    updateCartQty,
+    clearCart,
+    removeFromCart,
+    tamperBlocked,
+    setTamperBlocked,
+    resolvedSession,
+    activeTable,
+    category,
+    setCategory,
+    keyword,
+    setKeyword,
+    cartOpen,
+    setCartOpen,
+    serviceCallOpen,
+    setServiceCallOpen,
+    pickingDish,
+    setPickingDish,
+    selectedModId,
+    setSelectedModId,
+    dishNote,
+    setDishNote,
+    dishQty,
+    setDishQty,
+    categories,
+    visibleItems,
+    subtotal,
+    currentModifier,
+    pickingUnitPrice,
+    pickingTotalPrice,
+    handleOpenDishDialog,
+    handleConfirmAddDish,
+    handleSubmitOrder,
+    isSeatedSession,
+    badgeTitle,
   };
 }
 

@@ -61,7 +61,7 @@ export function UserPermissionPanel({
 }: UserPermissionPanelProps): React.JSX.Element {
   return (
     <Stack gap="lg">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <Button variant="outline" onClick={onBack}>
           <ArrowLeft />
           Quay lại danh sách
@@ -108,7 +108,7 @@ export function UserPermissionPanel({
         </CardHeader>
 
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {PERMISSION_LIST.map((perm) => (
               <SurfaceBox key={perm.code}>
                 <InlineRow justify="between">

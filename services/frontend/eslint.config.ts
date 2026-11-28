@@ -40,7 +40,7 @@ const eslintConfig = defineConfig([
         },
       ],
       "react/no-children-prop": "off",
-      "max-len": ["error", { code: 90 }],
+      "max-len": ["error", { code: 100, ignorePattern: "^\\s*import\\s" }],
       "no-unused-vars": "off",
       "unused-imports/no-unused-imports": "error",
       "jsdoc/require-jsdoc": [

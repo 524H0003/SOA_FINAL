@@ -5,11 +5,11 @@ import type {
   PrepTemplate,
   ShelfLifeLabel,
 } from "@/src/types/restaurant";
-import type {
-  ServiceContext,
-} from "./types";
+import type { ServiceContext } from "./types";
 /** Computes effective expiry ISO timestamp bounded by supplier primary expiry. */
-export function resolveBoundedExpiryIso(_ctx: ServiceContext,     targetMs: number,
+export function resolveBoundedExpiryIso(
+  _ctx: ServiceContext,
+  targetMs: number,
   primaryExpiryDate?: string,
 ): string {
   if (!primaryExpiryDate) {
@@ -23,7 +23,9 @@ export function resolveBoundedExpiryIso(_ctx: ServiceContext,     targetMs: numb
 }
 
 /** Admin/HTTT updates standard post-open hours & optional primary expiry date. */
-export function updateIngredientShelfLifeRule(ctx: ServiceContext,     ingredientId: string,
+export function updateIngredientShelfLifeRule(
+  ctx: ServiceContext,
+  ingredientId: string,
   openedShelfLifeHours: number,
   primaryExpiryDate?: string,
 ): OperationResult<Ingredient> {
@@ -56,7 +58,9 @@ export function updateIngredientShelfLifeRule(ctx: ServiceContext,     ingredien
 }
 
 /** Admin/HTTT updates the thermal shelf-life label layout configuration. */
-export function updateLabelTemplateConfig(ctx: ServiceContext,     config: LabelTemplateConfig,
+export function updateLabelTemplateConfig(
+  ctx: ServiceContext,
+  config: LabelTemplateConfig,
 ): OperationResult<LabelTemplateConfig> {
   const cleanHeader = config.headerTitle.trim() || "LẨU À LA CARTE";
   const nextConfig: LabelTemplateConfig = {
@@ -76,18 +80,21 @@ export function updateLabelTemplateConfig(ctx: ServiceContext,     config: Label
 }
 
 /** Admin/HTTT creates or updates a standardized semi-finished prep template. */
-export function upsertPrepTemplate(ctx: ServiceContext, payload: {
-  /** Optional template id when editing existing record. */
-  readonly id?: string;
-  /** Semi-finished prep batch name. */
-  readonly name: string;
-  /** Source ingredient id limiting max shelf-life. */
-  readonly sourceIngredientId: string;
-  /** Output batch unit. */
-  readonly unit: string;
-  /** Standard shelf-life hours after preparation. */
-  readonly prepShelfLifeHours: number;
-}): OperationResult<PrepTemplate> {
+export function upsertPrepTemplate(
+  ctx: ServiceContext,
+  payload: {
+    /** Optional template id when editing existing record. */
+    readonly id?: string;
+    /** Semi-finished prep batch name. */
+    readonly name: string;
+    /** Source ingredient id limiting max shelf-life. */
+    readonly sourceIngredientId: string;
+    /** Output batch unit. */
+    readonly unit: string;
+    /** Standard shelf-life hours after preparation. */
+    readonly prepShelfLifeHours: number;
+  },
+): OperationResult<PrepTemplate> {
   const cleanName = payload.name.trim();
   if (cleanName.length === 0) {
     return { ok: false, message: "Vui lòng nhập tên bán thành phẩm." };
@@ -127,8 +134,13 @@ export function upsertPrepTemplate(ctx: ServiceContext, payload: {
   };
 }
 
-/** Kitchen opens a raw ingredient package and prints a secondary shelf-life label. */
-export function openIngredientPackage(ctx: ServiceContext,     ingredientId: string,
+/**
+ * Kitchen opens a raw ingredient package and prints a secondary shelf-life
+ * label.
+ */
+export function openIngredientPackage(
+  ctx: ServiceContext,
+  ingredientId: string,
   batchQtyLabel: string,
   deductStockQty: number,
   staffName: string,
@@ -153,7 +165,8 @@ export function openIngredientPackage(ctx: ServiceContext,     ingredientId: str
   }
   const nowMs = Date.now();
   const hours = ing.openedShelfLifeHours ?? 48;
-  const effectiveExpiryAt = resolveBoundedExpiryIso(ctx, 
+  const effectiveExpiryAt = resolveBoundedExpiryIso(
+    ctx,
     nowMs + hours * 3600000,
     ing.primaryExpiryDate,
   );
@@ -185,7 +198,9 @@ export function openIngredientPackage(ctx: ServiceContext,     ingredientId: str
 }
 
 /** Kitchen records a semi-finished prep batch bounded by source ingredient date. */
-export function createPrepBatchLabel(ctx: ServiceContext,     templateId: string,
+export function createPrepBatchLabel(
+  ctx: ServiceContext,
+  templateId: string,
   batchQtyLabel: string,
   deductStockQty: number,
   staffName: string,
@@ -199,9 +214,7 @@ export function createPrepBatchLabel(ctx: ServiceContext,     templateId: string
   if (cleanQtyLabel.length === 0 || deductStockQty <= 0) {
     return { ok: false, message: "Vui lòng nhập định lượng mẻ BTP (> 0)." };
   }
-  const srcIng = state.ingredients.find(
-    (i) => i.id === tpl.sourceIngredientId,
-  );
+  const srcIng = state.ingredients.find((i) => i.id === tpl.sourceIngredientId);
   const nowMs = Date.now();
   const targetMs = nowMs + tpl.prepShelfLifeHours * 3600000;
   const activeOpenedSource = state.shelfLifeLabels
@@ -217,13 +230,17 @@ export function createPrepBatchLabel(ctx: ServiceContext,     templateId: string
         new Date(b.effectiveExpiryAt).getTime(),
     )
     .at(0);
-  let boundedIso = resolveBoundedExpiryIso(ctx, 
+  let boundedIso = resolveBoundedExpiryIso(
+    ctx,
     targetMs,
     srcIng?.primaryExpiryDate,
   );
   if (activeOpenedSource) {
     const srcLabelMs = new Date(activeOpenedSource.effectiveExpiryAt).getTime();
-    if (!Number.isNaN(srcLabelMs) && srcLabelMs < new Date(boundedIso).getTime()) {
+    if (
+      !Number.isNaN(srcLabelMs) &&
+      srcLabelMs < new Date(boundedIso).getTime()
+    ) {
       boundedIso = activeOpenedSource.effectiveExpiryAt;
     }
   }
@@ -256,7 +273,9 @@ export function createPrepBatchLabel(ctx: ServiceContext,     templateId: string
 }
 
 /** Kitchen isolates expired/damaged batch and reports it for Manager approval. */
-export function reportLabelForDisposal(ctx: ServiceContext,     labelId: string,
+export function reportLabelForDisposal(
+  ctx: ServiceContext,
+  labelId: string,
   disposalNote: string,
 ): OperationResult<ShelfLifeLabel> {
   const state = ctx.getState();
@@ -285,11 +304,20 @@ export function reportLabelForDisposal(ctx: ServiceContext,     labelId: string,
     shelfLifeLabels: nextLabels,
     activities: nextActivities,
   });
-  return { ok: true, message: "Đã chuyển chờ Quản lý duyệt hủy.", data: updated };
+  return {
+    ok: true,
+    message: "Đã chuyển chờ Quản lý duyệt hủy.",
+    data: updated,
+  };
 }
 
-/** Manager or Admin disposes an expired/damaged shelf-life batch and deducts stock. */
-export function approveLabelDisposal(ctx: ServiceContext,     labelId: string,
+/**
+ * Manager or Admin disposes an expired/damaged shelf-life batch and deducts
+ * stock.
+ */
+export function approveLabelDisposal(
+  ctx: ServiceContext,
+  labelId: string,
   managerName: string,
 ): OperationResult<ShelfLifeLabel> {
   const state = ctx.getState();

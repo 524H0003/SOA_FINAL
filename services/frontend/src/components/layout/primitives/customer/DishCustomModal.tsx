@@ -1,12 +1,7 @@
-import {
-  Check,
-  Minus,
-  Plus,
-} from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-
 
 import {
   Dialog,
@@ -17,14 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-
-
-
-
-
-/**
- *
- */
+/** Renders spacious dialog content. */
 export function SpaciousCustomDialogContent({
   children,
 }: {
@@ -34,8 +22,8 @@ export function SpaciousCustomDialogContent({
   return (
     <DialogContent
       className={
-        "w-full sm:max-w-xl max-h-[92vh] overflow-y-auto " +
-        "p-6 sm:p-8 rounded-3xl gap-6"
+        "max-h-[92vh] w-full overflow-y-auto sm:max-w-xl " +
+        "gap-6 rounded-3xl p-6 sm:p-8"
       }
     >
       {children}
@@ -84,15 +72,15 @@ export function ModifierChoiceCard({
       }}
       className={cardCls}
     >
-      <span className="text-sm sm:text-base font-semibold text-foreground">
+      <span className="text-foreground text-sm font-semibold sm:text-base">
         {name}
       </span>
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex shrink-0 items-center gap-3">
         {priceDeltaText && priceDeltaText.length > 0 ? (
           <span
             className={
-              "text-xs sm:text-sm font-bold text-foreground bg-muted/60 " +
-              "px-2.5 py-1 rounded-lg border border-border/50"
+              "text-foreground bg-muted/60 text-xs font-bold sm:text-sm " +
+              "border-border/50 rounded-lg border px-2.5 py-1"
             }
           >
             {priceDeltaText}
@@ -125,24 +113,24 @@ export function LargeTouchStepper({
         type="button"
         onClick={onDecrease}
         className={
-          "size-12 rounded-xl border border-border bg-background flex " +
-          "items-center justify-center text-lg font-bold hover:bg-muted " +
-          "active:scale-95 transition-all shadow-xs"
+          "border-border bg-background flex size-12 rounded-xl border " +
+          "hover:bg-muted items-center justify-center text-lg font-bold " +
+          "shadow-xs transition-all active:scale-95"
         }
         aria-label="Giảm số lượng"
       >
         <Minus className="size-5" />
       </button>
-      <span className="min-w-[48px] text-center text-lg sm:text-xl font-bold">
+      <span className="min-w-[48px] text-center text-lg font-bold sm:text-xl">
         {value}
       </span>
       <button
         type="button"
         onClick={onIncrease}
         className={
-          "size-12 rounded-xl border border-border bg-background flex " +
-          "items-center justify-center text-lg font-bold hover:bg-muted " +
-          "active:scale-95 transition-all shadow-xs"
+          "border-border bg-background flex size-12 rounded-xl border " +
+          "hover:bg-muted items-center justify-center text-lg font-bold " +
+          "shadow-xs transition-all active:scale-95"
         }
         aria-label="Tăng số lượng"
       >
@@ -156,7 +144,7 @@ export function LargeTouchStepper({
 export function ModalStickyFooter({
   primaryText,
   onPrimaryClick,
-  
+
   disabled,
 }: {
   /** Button title with computed total. */
@@ -171,8 +159,8 @@ export function ModalStickyFooter({
   return (
     <div
       className={
-        "p-4 sm:p-6 border-t border-border/80 bg-background/95 " +
-        "backdrop-blur-md flex items-center justify-end gap-3"
+        "border-border/80 bg-background/95 border-t p-4 sm:p-6 " +
+        "flex items-center justify-end gap-3 backdrop-blur-md"
       }
     >
       <button
@@ -180,9 +168,9 @@ export function ModalStickyFooter({
         disabled={disabled}
         onClick={onPrimaryClick}
         className={
-          "h-12 px-6 rounded-2xl bg-primary text-primary-foreground " +
-          "font-bold text-sm sm:text-base shadow-lg hover:bg-primary/90 " +
-          "disabled:opacity-50 active:scale-[0.99] transition-all"
+          "bg-primary text-primary-foreground h-12 rounded-2xl px-6 " +
+          "hover:bg-primary/90 text-sm font-bold shadow-lg sm:text-base " +
+          "transition-all active:scale-[0.99] disabled:opacity-50"
         }
       >
         {primaryText}
@@ -224,9 +212,8 @@ export function ServiceRequestDialog({
   /** Submits the selected service call and closes modal. */
   function handleSend(): void {
     const note = customNote.trim();
-    const finalRequest = note.length > 0
-      ? `${selectedPreset} (${note})`
-      : selectedPreset;
+    const finalRequest =
+      note.length > 0 ? `${selectedPreset} (${note})` : selectedPreset;
     onSubmit(finalRequest);
     setCustomNote("");
     onOpenChange(false);
@@ -238,14 +225,13 @@ export function ServiceRequestDialog({
         <DialogHeader>
           <DialogTitle>Gọi nhân viên phục vụ — Bàn {tableNumber}</DialogTitle>
           <DialogDescription>
-            Chọn yêu cầu cần hỗ trợ nhanh, đội ngũ phục vụ
-            sẽ đến bàn của quý khách
-            ngay lập tức.
+            Chọn yêu cầu cần hỗ trợ nhanh, đội ngũ phục vụ sẽ đến bàn của quý
+            khách ngay lập tức.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3 py-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {SERVICE_CALL_PRESETS.map((item) => {
               const isSelected = selectedPreset === item.label;
               return (
@@ -254,25 +240,25 @@ export function ServiceRequestDialog({
                   type="button"
                   onClick={() => setSelectedPreset(item.label)}
                   className={
-                    "flex items-center gap-2.5 p-3 rounded-xl border text-left " +
-                    "transition-all text-xs sm:text-sm font-semibold " +
+                    "flex items-center gap-2.5 rounded-xl border p-3 text-left " +
+                    "text-xs font-semibold transition-all sm:text-sm " +
                     (isSelected
                       ? "border-primary bg-primary/10 text-primary " +
-                        "ring-2 ring-primary/20 shadow-xs"
+                        "ring-primary/20 shadow-xs ring-2"
                       : "border-border/80 bg-background hover:bg-muted text-foreground")
                   }
                 >
-                  <span className="text-base shrink-0">{item.icon}</span>
+                  <span className="shrink-0 text-base">{item.icon}</span>
                   <span className="leading-tight">{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-col gap-1.5 mt-1">
+          <div className="mt-1 flex flex-col gap-1.5">
             <label
               htmlFor="custom-service-note"
-              className="text-xs font-semibold text-muted-foreground"
+              className="text-muted-foreground text-xs font-semibold"
             >
               Ghi chú thêm cho nhân viên (tùy chọn):
             </label>
@@ -283,8 +269,8 @@ export function ServiceRequestDialog({
               value={customNote}
               onChange={(e) => setCustomNote(e.target.value)}
               className={
-                "h-10 px-3 rounded-xl border border-border/80 bg-background " +
-                "text-xs sm:text-sm text-foreground focus:outline-none focus:ring-2 " +
+                "border-border/80 bg-background h-10 rounded-xl border px-3 " +
+                "text-foreground text-xs focus:ring-2 focus:outline-none sm:text-sm " +
                 "focus:ring-primary/30"
               }
             />
@@ -295,9 +281,7 @@ export function ServiceRequestDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Hủy
           </Button>
-          <Button onClick={handleSend}>
-            Gửi yêu cầu phục vụ
-          </Button>
+          <Button onClick={handleSend}>Gửi yêu cầu phục vụ</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

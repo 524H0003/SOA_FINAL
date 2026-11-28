@@ -9,14 +9,12 @@ import type {
   WasteDisposalRecord,
 } from "@/src/types/restaurant";
 import type { Warehouse } from "@/src/types/restaurant";
-import type {
-  ServiceContext,
-  UpsertMenuItemPayload,
-} from "./types";
-/**
- *
- */
-export function toggleMenuItemAvailability(ctx: ServiceContext, menuId: string): void {
+import type { ServiceContext, UpsertMenuItemPayload } from "./types";
+/** Toggles menu item availability. */
+export function toggleMenuItemAvailability(
+  ctx: ServiceContext,
+  menuId: string,
+): void {
   const state = ctx.getState();
   const target = state.menuItems.find((m) => m.id === menuId);
   const nextItems = state.menuItems.map((m) =>
@@ -38,7 +36,9 @@ export function toggleMenuItemAvailability(ctx: ServiceContext, menuId: string):
 }
 
 /** Creates or updates a hotpot menu dish. */
-export function upsertMenuItem(ctx: ServiceContext,     payload: UpsertMenuItemPayload,
+export function upsertMenuItem(
+  ctx: ServiceContext,
+  payload: UpsertMenuItemPayload,
 ): OperationResult<MenuItem> {
   const state = ctx.getState();
   const cleanName = payload.name.trim();
@@ -96,7 +96,12 @@ export function upsertMenuItem(ctx: ServiceContext,     payload: UpsertMenuItemP
     imageUrl: cleanImage,
     badge: payload.badge,
     modifiers: [
-      { id: "MOD-1", name: "Tiêu chuẩn", quantityFactor: 1, additionalPrice: 0 },
+      {
+        id: "MOD-1",
+        name: "Tiêu chuẩn",
+        quantityFactor: 1,
+        additionalPrice: 0,
+      },
       {
         id: "MOD-2",
         name: "Phần lớn",
@@ -114,7 +119,9 @@ export function upsertMenuItem(ctx: ServiceContext,     payload: UpsertMenuItemP
 }
 
 /** Updates BOM ingredients, optional SOP steps & portion modifiers for a dish. */
-export function updateMenuBom(ctx: ServiceContext,     menuId: string,
+export function updateMenuBom(
+  ctx: ServiceContext,
+  menuId: string,
   bom: readonly BomItem[],
   recipeSteps?: readonly string[],
   modifiers?: readonly ItemModifier[],
@@ -141,7 +148,9 @@ export function updateMenuBom(ctx: ServiceContext,     menuId: string,
 }
 
 /** Adds a new restaurant branch along with default cold & dry warehouses. */
-export function addBranch(ctx: ServiceContext,     name: string,
+export function addBranch(
+  ctx: ServiceContext,
+  name: string,
   address: string,
   phone: string,
 ): OperationResult<Branch> {
@@ -175,28 +184,33 @@ export function addBranch(ctx: ServiceContext,     name: string,
     branches: [...state.branches, created],
     warehouses: [...state.warehouses, defaultCold, defaultDry],
   });
-  return { ok: true, message: `Đã thêm chi nhánh ${created.name}.`, data: created };
+  return {
+    ok: true,
+    message: `Đã thêm chi nhánh ${created.name}.`,
+    data: created,
+  };
 }
 
 /** Adds a new inventory ingredient or warehouse batch intake. */
 
-/**
- *
- */
-export function recordWasteDisposal(ctx: ServiceContext, payload: {
-  /** Branch identifier where disposal occurred. */
-  readonly branchId: string;
-  /** Disposing ingredient identifier. */
-  readonly ingredientId: string;
-  /** Positive quantity to deduct from warehouse physical stock. */
-  readonly quantity: number;
-  /** Categorized reason label. */
-  readonly reasonCategory: string;
-  /** Mandatory detailed reason for HTTT audit. */
-  readonly reasonDetail: string;
-  /** Manager full name recording the disposal. */
-  readonly staffName: string;
-}): OperationResult<WasteDisposalRecord> {
+/** Records a waste disposal entry. */
+export function recordWasteDisposal(
+  ctx: ServiceContext,
+  payload: {
+    /** Branch identifier where disposal occurred. */
+    readonly branchId: string;
+    /** Disposing ingredient identifier. */
+    readonly ingredientId: string;
+    /** Positive quantity to deduct from warehouse physical stock. */
+    readonly quantity: number;
+    /** Categorized reason label. */
+    readonly reasonCategory: string;
+    /** Mandatory detailed reason for HTTT audit. */
+    readonly reasonDetail: string;
+    /** Manager full name recording the disposal. */
+    readonly staffName: string;
+  },
+): OperationResult<WasteDisposalRecord> {
   if (Number.isNaN(payload.quantity) || payload.quantity <= 0) {
     return { ok: false, message: "Số lượng xuất hủy phải lớn hơn 0." };
   }
@@ -263,18 +277,21 @@ export function recordWasteDisposal(ctx: ServiceContext, payload: {
 }
 
 /** Submits a customer dining rating and comment into branch review stream. */
-export function submitCustomerReview(ctx: ServiceContext, payload: {
-  /** Branch identifier where dining occurred. */
-  readonly branchId: string;
-  /** Dining table number. */
-  readonly tableNumber: string;
-  /** Star rating from 1 to 5. */
-  readonly rating: number;
-  /** Selected compliment or feedback topic. */
-  readonly topic: string;
-  /** Customer comment text. */
-  readonly comment: string;
-}): OperationResult<CustomerReview> {
+export function submitCustomerReview(
+  ctx: ServiceContext,
+  payload: {
+    /** Branch identifier where dining occurred. */
+    readonly branchId: string;
+    /** Dining table number. */
+    readonly tableNumber: string;
+    /** Star rating from 1 to 5. */
+    readonly rating: number;
+    /** Selected compliment or feedback topic. */
+    readonly topic: string;
+    /** Customer comment text. */
+    readonly comment: string;
+  },
+): OperationResult<CustomerReview> {
   const state = ctx.getState();
   const clampedRating = Math.max(1, Math.min(5, Math.round(payload.rating)));
   const review: CustomerReview = {
@@ -299,7 +316,9 @@ export function submitCustomerReview(ctx: ServiceContext, payload: {
 }
 
 /** Admin/HTTT cancels an erroneously printed active shelf-life label. */
-export function cancelShelfLifeLabelByAdmin(ctx: ServiceContext,     labelId: string,
+export function cancelShelfLifeLabelByAdmin(
+  ctx: ServiceContext,
+  labelId: string,
   adminName: string,
 ): OperationResult<ShelfLifeLabel> {
   const state = ctx.getState();
@@ -331,7 +350,10 @@ export function cancelShelfLifeLabelByAdmin(ctx: ServiceContext,     labelId: st
 }
 
 /** Toggles branch active status while guarding against disabling last branch. */
-export function toggleBranchActive(ctx: ServiceContext, branchId: string): OperationResult<Branch> {
+export function toggleBranchActive(
+  ctx: ServiceContext,
+  branchId: string,
+): OperationResult<Branch> {
   const state = ctx.getState();
   const target = state.branches.find((b) => b.id === branchId);
   if (!target) {
@@ -371,7 +393,10 @@ export function toggleBranchActive(ctx: ServiceContext, branchId: string): Opera
 }
 
 /** Deletes a newly created branch that has zero operational transactions. */
-export function deleteBranch(ctx: ServiceContext, branchId: string): OperationResult<null> {
+export function deleteBranch(
+  ctx: ServiceContext,
+  branchId: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const target = state.branches.find((b) => b.id === branchId);
   if (!target) {

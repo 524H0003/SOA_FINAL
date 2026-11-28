@@ -8,15 +8,13 @@ import type {
   Voucher,
 } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
-import type {
-  ServiceContext,
-} from "./types";
+import type { ServiceContext } from "./types";
 import { evaluateVoucher, resolveBranchBomMap } from "./promoUserOps";
 
-/**
- *
- */
-export function paySingleOrder(ctx: ServiceContext,     orderId: string,
+/** Pays a single order. */
+export function paySingleOrder(
+  ctx: ServiceContext,
+  orderId: string,
   method: "PAID_ONLINE" | "PAID_CASH",
 ): OperationResult<OrderRecord> {
   const state = ctx.getState();
@@ -58,7 +56,9 @@ export function paySessionOrders(
  * Completes 1-step end-of-meal settlement: pays all unpaid rounds, completes
  * active KDS tickets for that session, and immediately frees the table.
  */
-export function settleAndCloseSession(ctx: ServiceContext,     sessionId: string,
+export function settleAndCloseSession(
+  ctx: ServiceContext,
+  sessionId: string,
   method: "PAID_ONLINE" | "PAID_CASH",
   voucherCode: string | null = null,
 ): OperationResult<OrderRecord> {
@@ -113,7 +113,9 @@ export function settleAndCloseSession(ctx: ServiceContext,     sessionId: string
 }
 
 /** Creates a table service call notification sent to POS & Dashboard feed. */
-export function createServiceCall(ctx: ServiceContext,     branchId: string,
+export function createServiceCall(
+  ctx: ServiceContext,
+  branchId: string,
   tableNumber: string,
   requestType: string,
 ): OperationResult<null> {
@@ -157,7 +159,10 @@ export function resolveServiceCall(ctx: ServiceContext, callId: string): void {
 
 /** Toggles menu item availability on/off immediately. */
 
-/** Marks orders as paid, applies session voucher, and updates BOM/voucher counts. */
+/**
+ * Marks orders as paid, applies session voucher, and updates BOM/voucher
+ * counts.
+ */
 export function applyPaymentBatch(
   ctx: ServiceContext,
   state: RestaurantState,
@@ -231,7 +236,8 @@ export function applyPaymentBatch(
     );
   }
 
-  const bomMap = resolveBranchBomMap(ctx, 
+  const bomMap = resolveBranchBomMap(
+    ctx,
     allLines,
     state.menuItems,
     targets[0].branchId,
@@ -278,7 +284,11 @@ export function applyPaymentBatch(
   const payLogMsg =
     `Thu ${methodLabel} ${formatVnd(totalPaid)} ` +
     `cho bàn ${first.tableNumber} (${receiptId}).`;
-  const nextActivities = ctx.prependActivity(state.activities, actor, payLogMsg);
+  const nextActivities = ctx.prependActivity(
+    state.activities,
+    actor,
+    payLogMsg,
+  );
 
   ctx.saveState({
     ...state,

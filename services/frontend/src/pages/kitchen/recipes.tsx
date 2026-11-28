@@ -12,6 +12,7 @@ import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Unified Dish Recipe (SOP) & BOM governance page:
+ *
  * - Kitchen / Managers browse plating photos, BOM weights & SOP steps
  * - Admin/HTTT creates dishes and edits BOM quantities & preparation steps
  */

@@ -1,4 +1,9 @@
-import type { Branch, CustomerReview, DiningTable, TableSession } from "@/src/types/restaurant";
+import type {
+  Branch,
+  CustomerReview,
+  DiningTable,
+  TableSession,
+} from "@/src/types/restaurant";
 
 /** Builds default restaurant branches for demo state. */
 export function buildBranches(): readonly Branch[] {
@@ -21,7 +26,10 @@ export function buildBranches(): readonly Branch[] {
 }
 
 /** Builds default active sessions matching occupied seed tables. */
-export function buildSessions(nowIso: string, pastTenMinIso: string): readonly TableSession[] {
+export function buildSessions(
+  nowIso: string,
+  pastTenMinIso: string,
+): readonly TableSession[] {
   return [
     {
       id: "SS-102",
@@ -127,7 +135,6 @@ export function buildTables(): readonly DiningTable[] {
     },
   ];
 }
-
 
 /** Builds initial customer reviews for the Reports Feedback tab. */
 export function buildReviews(now: number): readonly CustomerReview[] {

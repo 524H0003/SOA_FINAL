@@ -6,14 +6,11 @@ import type {
 } from "@/src/types/restaurant";
 import type { Warehouse } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
-import type {
-  AddIngredientPayload,
-  ServiceContext,
-} from "./types";
-/**
- *
- */
-export function receiveStockBatch(ctx: ServiceContext,     ingredientId: string,
+import type { AddIngredientPayload, ServiceContext } from "./types";
+/** Receives a stock batch into inventory. */
+export function receiveStockBatch(
+  ctx: ServiceContext,
+  ingredientId: string,
   addedQuantity: number,
 ): OperationResult<null> {
   if (addedQuantity <= 0) {
@@ -46,7 +43,9 @@ export function receiveStockBatch(ctx: ServiceContext,     ingredientId: string,
 }
 
 /** Adds a brand new inventory ingredient. */
-export function addIngredient(ctx: ServiceContext,     payload: AddIngredientPayload,
+export function addIngredient(
+  ctx: ServiceContext,
+  payload: AddIngredientPayload,
 ): OperationResult<Ingredient> {
   const state = ctx.getState();
   const cleanName = payload.name.trim();
@@ -93,11 +92,17 @@ export function addIngredient(ctx: ServiceContext,     payload: AddIngredientPay
     ...state,
     ingredients: [...state.ingredients, created],
   });
-  return { ok: true, message: `Đã thêm nguyên liệu "${cleanName}".`, data: created };
+  return {
+    ok: true,
+    message: `Đã thêm nguyên liệu "${cleanName}".`,
+    data: created,
+  };
 }
 
 /** Adds a storage warehouse. */
-export function addWarehouse(ctx: ServiceContext,     branchId: string,
+export function addWarehouse(
+  ctx: ServiceContext,
+  branchId: string,
   name: string,
   storageType: string,
 ): OperationResult<Warehouse> {
@@ -117,18 +122,17 @@ export function addWarehouse(ctx: ServiceContext,     branchId: string,
 
 /** Registers a new signed supplier for procurement & stock intake. */
 
-/**
- *
- */
-export function finalizeEndOfDayStocktake(ctx: ServiceContext,     countedMap: Map<string, number>,
+/** Finalizes the end-of-day stocktake. */
+export function finalizeEndOfDayStocktake(
+  ctx: ServiceContext,
+  countedMap: Map<string, number>,
   branchId?: string,
   closedBy?: string,
 ): OperationResult<StocktakeRecord | null> {
   const state = ctx.getState();
   const targetBranchId = branchId ?? state.activeBranchId;
   const branchName =
-    state.branches.find((b) => b.id === targetBranchId)?.name ??
-    targetBranchId;
+    state.branches.find((b) => b.id === targetBranchId)?.name ?? targetBranchId;
   const occupiedAtBranch = state.tables.filter(
     (t) => t.branchId === targetBranchId && t.status === "OCCUPIED",
   ).length;
@@ -213,25 +217,27 @@ export function finalizeEndOfDayStocktake(ctx: ServiceContext,     countedMap: M
   };
 }
 
-
 /**
- * Adjusts the standard unit cost of an ingredient (HTTT/Admin governance)
- * and appends an immutable price audit log for branch managers.
+ * Adjusts the standard unit cost of an ingredient (HTTT/Admin governance) and
+ * appends an immutable price audit log for branch managers.
  */
-export function updateIngredientPrice(ctx: ServiceContext, payload: {
-  /** Branch identifier where adjustment was recorded. */
-  readonly branchId: string;
-  /** Target ingredient identifier. */
-  readonly ingredientId: string;
-  /** New standard unit cost in VND. */
-  readonly newUnitCost: number;
-  /** Previous standard unit cost in VND. */
-  readonly oldUnitCost: number;
-  /** Reason for adjustment. */
-  readonly reason: string;
-  /** Full name of Admin/HTTT user who updated the price. */
-  readonly updatedBy: string;
-}): OperationResult<IngredientPriceLog> {
+export function updateIngredientPrice(
+  ctx: ServiceContext,
+  payload: {
+    /** Branch identifier where adjustment was recorded. */
+    readonly branchId: string;
+    /** Target ingredient identifier. */
+    readonly ingredientId: string;
+    /** New standard unit cost in VND. */
+    readonly newUnitCost: number;
+    /** Previous standard unit cost in VND. */
+    readonly oldUnitCost: number;
+    /** Reason for adjustment. */
+    readonly reason: string;
+    /** Full name of Admin/HTTT user who updated the price. */
+    readonly updatedBy: string;
+  },
+): OperationResult<IngredientPriceLog> {
   const state = ctx.getState();
   const target = state.ingredients.find((i) => i.id === payload.ingredientId);
   if (!target) {

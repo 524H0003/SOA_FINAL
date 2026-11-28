@@ -14,18 +14,13 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-
-
-
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import type {
-  OrderStatus,
-} from "@/src/types/restaurant";
+import type { OrderStatus } from "@/src/types/restaurant";
 
 /**
  * Modern responsive category navigation & submit-to-search toolbar preventing
@@ -74,20 +69,22 @@ export function MenuFilterBar({
     <form
       onSubmit={handleSearchSubmit}
       className={
-        "flex items-center gap-2 shrink-0 " +
+        "flex shrink-0 items-center gap-2 " +
         (stacked ? "w-full" : "w-full lg:w-[27rem]")
       }
     >
-      <div className="flex-1 min-w-0">
-        <InputGroup className={stacked ? "h-11 rounded-2xl" : "h-11 sm:h-12 rounded-2xl"}>
+      <div className="min-w-0 flex-1">
+        <InputGroup
+          className={stacked ? "h-11 rounded-2xl" : "h-11 rounded-2xl sm:h-12"}
+        >
           <InputGroupAddon>
-            <Search className="size-5 text-muted-foreground" />
+            <Search className="text-muted-foreground size-5" />
           </InputGroupAddon>
           <InputGroupInput
             placeholder="Tìm nước lẩu, thịt nhúng..."
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="text-sm sm:text-base font-medium"
+            className="text-sm font-medium sm:text-base"
           />
           {draft.length > 0 || keyword.length > 0 ? (
             <InputGroupAddon align="inline-end">
@@ -106,8 +103,8 @@ export function MenuFilterBar({
       <Button
         type="submit"
         className={
-          (stacked ? "h-11 px-4" : "h-11 sm:h-12 px-5") +
-          " rounded-2xl font-bold shrink-0"
+          (stacked ? "h-11 px-4" : "h-11 px-5 sm:h-12") +
+          " shrink-0 rounded-2xl font-bold"
         }
       >
         Tìm kiếm
@@ -120,7 +117,7 @@ export function MenuFilterBar({
       className={
         stacked
           ? "flex flex-wrap items-center gap-2"
-          : "flex flex-wrap items-center gap-2.5 flex-1"
+          : "flex flex-1 flex-wrap items-center gap-2.5"
       }
     >
       {categories.map((cat) => {
@@ -132,14 +129,14 @@ export function MenuFilterBar({
             onClick={() => onSelectCategory(cat)}
             className={
               (stacked
-                ? "h-10 px-4 rounded-xl text-sm"
-                : "h-11 sm:h-12 px-5 rounded-2xl text-sm sm:text-base") +
-              " font-bold whitespace-nowrap transition-all shadow-xs " +
+                ? "h-10 rounded-xl px-4 text-sm"
+                : "h-11 rounded-2xl px-5 text-sm sm:h-12 sm:text-base") +
+              " font-bold whitespace-nowrap shadow-xs transition-all " +
               (isSelected
                 ? "bg-primary text-primary-foreground shadow-sm ring-2 " +
                   "ring-primary/20"
                 : "bg-muted/70 text-foreground/80 hover:bg-muted " +
-                  "hover:text-foreground border border-border/80")
+                  "hover:text-foreground border-border/80 border")
             }
           >
             {cat}
@@ -151,7 +148,7 @@ export function MenuFilterBar({
 
   if (stacked) {
     return (
-      <div className="flex flex-col gap-3.5 pb-4 border-b border-border/60">
+      <div className="border-border/60 flex flex-col gap-3.5 border-b pb-4">
         {searchFormEl}
         {categoryListEl}
       </div>
@@ -161,8 +158,8 @@ export function MenuFilterBar({
   return (
     <div
       className={
-        "flex flex-col lg:flex-row items-stretch lg:items-center " +
-        "justify-between gap-4 py-3 border-b border-border/60 pb-5"
+        "flex flex-col items-stretch lg:flex-row lg:items-center " +
+        "border-border/60 justify-between gap-4 border-b py-3 pb-5"
       }
     >
       {categoryListEl}
@@ -193,7 +190,7 @@ export function DishVisualBanner({
       <span
         className={
           "absolute top-2.5 right-2.5 rounded-full bg-amber-500/90 " +
-          "text-amber-950 px-2.5 py-0.5 text-[11px] font-bold " +
+          "px-2.5 py-0.5 text-[11px] font-bold text-amber-950 " +
           "tracking-wide uppercase shadow-xs backdrop-blur-xs"
         }
       >
@@ -205,7 +202,7 @@ export function DishVisualBanner({
       <span
         className={
           "absolute top-2.5 right-2.5 rounded-full bg-rose-500/90 " +
-          "text-white px-2.5 py-0.5 text-[11px] font-bold " +
+          "px-2.5 py-0.5 text-[11px] font-bold text-white " +
           "tracking-wide uppercase shadow-xs backdrop-blur-xs"
         }
       >
@@ -217,7 +214,7 @@ export function DishVisualBanner({
       <span
         className={
           "absolute top-2.5 right-2.5 rounded-full bg-emerald-500/90 " +
-          "text-white px-2.5 py-0.5 text-[11px] font-bold " +
+          "px-2.5 py-0.5 text-[11px] font-bold text-white " +
           "tracking-wide uppercase shadow-xs backdrop-blur-xs"
         }
       >
@@ -234,15 +231,15 @@ export function DishVisualBanner({
     return (
       <div
         className={
-          "relative h-40 sm:h-44 w-full overflow-hidden rounded-2xl " +
-          "border border-border/60 bg-muted/40"
+          "relative h-40 w-full overflow-hidden rounded-2xl sm:h-44 " +
+          "border-border/60 bg-muted/40 border"
         }
       >
         <img src={imageUrl} alt={category} className={imgCls} loading="lazy" />
         <div
           className={
             "absolute inset-0 bg-gradient-to-t from-black/50 " +
-            "via-transparent to-transparent pointer-events-none"
+            "pointer-events-none via-transparent to-transparent"
           }
         />
         {badgeEl}
@@ -321,9 +318,7 @@ export function StepTracker({
     return (
       <div className={cancelCls}>
         <X className="size-3.5" />
-        <span>
-          Đơn hàng này đã được hủy và hoàn nguyên liệu giữ chỗ.
-        </span>
+        <span>Đơn hàng này đã được hủy và hoàn nguyên liệu giữ chỗ.</span>
       </div>
     );
   }
@@ -354,13 +349,13 @@ export function StepTracker({
           : "75%";
 
   return (
-    <div className="w-full py-2 px-1 sm:px-2">
+    <div className="w-full px-1 py-2 sm:px-2">
       <div className="relative grid grid-cols-4 items-start">
         {/* Continuous horizontal background line connecting centers of 4 nodes */}
         <div
           className={
-            "absolute top-4 left-[12.5%] right-[12.5%] h-1 " +
-            "-translate-y-1/2 bg-muted/80 rounded-full"
+            "absolute top-4 right-[12.5%] left-[12.5%] h-1 " +
+            "bg-muted/80 -translate-y-1/2 rounded-full"
           }
         />
 
@@ -368,7 +363,7 @@ export function StepTracker({
         <div
           className={
             "absolute top-4 left-[12.5%] h-1 -translate-y-1/2 " +
-            "bg-emerald-500 rounded-full transition-all duration-300"
+            "rounded-full bg-emerald-500 transition-all duration-300"
           }
           style={{ width: progressWidth }}
         />
@@ -384,26 +379,26 @@ export function StepTracker({
             >
               <div
                 className={
-                  "size-8 rounded-full flex items-center justify-center " +
-                  "transition-all ring-4 ring-card " +
+                  "flex size-8 items-center justify-center rounded-full " +
+                  "ring-card ring-4 transition-all " +
                   (isPassedOrActive
-                    ? "bg-emerald-500 text-white shadow-xs font-bold"
-                    : "bg-muted text-muted-foreground/60 border border-border/80")
+                    ? "bg-emerald-500 font-bold text-white shadow-xs"
+                    : "bg-muted text-muted-foreground/60 border-border/80 border")
                 }
               >
                 {isPassedOrActive ? (
                   <Check className="size-4 stroke-[2.5]" />
                 ) : (
-                  <span className="size-2 rounded-full bg-muted-foreground/40" />
+                  <span className="bg-muted-foreground/40 size-2 rounded-full" />
                 )}
               </div>
 
               <span
                 className={
-                  "text-[11px] sm:text-xs text-center transition-colors " +
+                  "text-center text-[11px] transition-colors sm:text-xs " +
                   "whitespace-nowrap " +
                   (isCurrent
-                    ? "font-bold text-foreground"
+                    ? "text-foreground font-bold"
                     : isPassedOrActive
                       ? "font-semibold text-emerald-700 dark:text-emerald-400"
                       : "text-muted-foreground/70")

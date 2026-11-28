@@ -22,29 +22,17 @@ import type {
 
 /** Draft preview item before confirming thermal label print. */
 export interface PreviewLabelDraft {
-  /**
-   *
-   */
+  /** Unique identifier for the label entry. */
   readonly id: string;
-  /**
-   *
-   */
+  /** Shelf-life item kind, raw or prepared. */
   readonly kind: "RAW" | "PREP";
-  /**
-   *
-   */
+  /** Display name of the shelf-life item. */
   readonly itemName: string;
-  /**
-   *
-   */
+  /** Unit of measure for the shelf-life item. */
   readonly unit: string;
-  /**
-   *
-   */
+  /** Start timestamp used for the shelf-life label. */
   readonly startedAt: string;
-  /**
-   *
-   */
+  /** Effective expiry timestamp for the label. */
   readonly effectiveExpiryAt: string;
 }
 
@@ -75,67 +63,38 @@ export function computePreviewExpiryIso(
 
 /** Props for detail inspection & thermal sticker preview dialogs. */
 export interface KitchenShelfLifeModalsProps {
-  /**
-   *
-   */
-  readonly detailTarget: { /**
-   *
-   */
-  kind: "RAW" | "PREP"; /**
-   *
-   */
-  id: string } | null;
-  /**
-   *
-   */
+  /** Shelf-life item selected for detail inspection. */
+  readonly detailTarget: {
+    /** Shelf-life item kind, raw or prepared. */
+    kind: "RAW" | "PREP";
+    /** Unique identifier for the label entry. */
+    id: string;
+  } | null;
+  /** Closes the shelf-life detail modal. */
   readonly onCloseDetail: () => void;
-  /**
-   *
-   */
+  /** Ingredient shown in the shelf-life detail modal. */
   readonly detailIng: Ingredient | undefined;
-  /**
-   *
-   */
+  /** Prepared template shown in the shelf-life detail modal. */
   readonly detailPrep: PrepTemplate | undefined;
-  /**
-   *
-   */
+  /** Source ingredient for the prepared template detail. */
   readonly detailSourceIng: Ingredient | undefined;
-  /**
-   *
-   */
+  /** Previewed expiry timestamp in ISO format. */
   readonly detailPreviewExpiryIso: string;
-  /**
-   *
-   */
+  /** Identifiers of selected shelf-life items. */
   readonly selectedIds: ReadonlySet<string>;
-  /**
-   *
-   */
+  /** Toggles selection of a shelf-life item. */
   readonly onToggleSelect: (id: string) => void;
-  /**
-   *
-   */
+  /** Draft label previews for selected items. */
   readonly previewDrafts: readonly PreviewLabelDraft[];
-  /**
-   *
-   */
+  /** Closes the label preview modal. */
   readonly onClosePreview: () => void;
-  /**
-   *
-   */
+  /** Print counts keyed by shelf-life item identifier. */
   readonly printCounts: ReadonlyMap<string, number>;
-  /**
-   *
-   */
+  /** Updates the print count for a label. */
   readonly onUpdatePrintCount: (id: string, val: number) => void;
-  /**
-   *
-   */
+  /** Active label template configuration. */
   readonly activeConfig: LabelTemplateConfig;
-  /**
-   *
-   */
+  /** Confirms printing of the selected labels. */
   readonly onConfirmPrint: () => void;
 }
 
@@ -165,9 +124,9 @@ export function KitchenShelfLifeRow({
       <button
         type="button"
         onClick={onInspect}
-        className="flex items-center text-left min-w-0 flex-1 cursor-pointer"
+        className="flex min-w-0 flex-1 cursor-pointer items-center text-left"
       >
-        <strong className="text-sm sm:text-base font-bold text-foreground">
+        <strong className="text-foreground text-sm font-bold sm:text-base">
           {name}
         </strong>
       </button>
@@ -180,7 +139,7 @@ export function KitchenShelfLifeRow({
         onClick={onToggle}
         className={
           "flex size-6 shrink-0 items-center justify-center rounded-md border-2 " +
-          "transition-colors cursor-pointer " +
+          "cursor-pointer transition-colors " +
           (isChecked
             ? "border-primary bg-primary text-primary-foreground"
             : "border-muted-foreground/40 bg-background")
@@ -192,7 +151,10 @@ export function KitchenShelfLifeRow({
   );
 }
 
-/** Renders the ingredient/BTP detail modal and the multi-sticker print preview modal. */
+/**
+ * Renders the ingredient/BTP detail modal and the multi-sticker print preview
+ * modal.
+ */
 export function KitchenShelfLifeModals({
   detailTarget,
   onCloseDetail,
@@ -329,15 +291,15 @@ export function KitchenShelfLifeModals({
           </Button>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {previewDrafts.map((lbl) => {
             const qty = printCounts.get(lbl.id) ?? 1;
             return (
               <div
                 key={lbl.id}
                 className={
-                  "rounded-xl border-2 border-dashed border-foreground/30 " +
-                  "bg-card p-4 flex flex-col justify-between gap-3 min-h-44"
+                  "border-foreground/30 rounded-xl border-2 border-dashed " +
+                  "bg-card flex min-h-44 flex-col justify-between gap-3 p-4"
                 }
               >
                 <div className="flex items-start justify-between gap-2">
@@ -358,7 +320,7 @@ export function KitchenShelfLifeModals({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[11px]">
                       Số lượng:
                     </span>
                     <div
@@ -378,20 +340,20 @@ export function KitchenShelfLifeModals({
                         }
                         className={
                           "h-7 w-9 border-0 bg-transparent text-center text-xs " +
-                          "font-bold px-1 shadow-none focus-visible:ring-0 " +
+                          "px-1 font-bold shadow-none focus-visible:ring-0 " +
                           "[appearance:textfield] " +
                           "[&::-webkit-outer-spin-button]:appearance-none " +
                           "[&::-webkit-inner-spin-button]:appearance-none"
                         }
                         aria-label={`Số lượng ${lbl.itemName}`}
                       />
-                      <div className="flex flex-col border-l border-border">
+                      <div className="border-border flex flex-col border-l">
                         <button
                           type="button"
                           aria-label={`Tăng số lượng ${lbl.itemName}`}
                           onClick={() => onUpdatePrintCount(lbl.id, qty + 1)}
                           className={
-                            "px-1 py-0.5 hover:bg-muted text-foreground " +
+                            "hover:bg-muted text-foreground px-1 py-0.5 " +
                             "cursor-pointer leading-none"
                           }
                         >
@@ -402,7 +364,7 @@ export function KitchenShelfLifeModals({
                           aria-label={`Giảm số lượng ${lbl.itemName}`}
                           onClick={() => onUpdatePrintCount(lbl.id, qty - 1)}
                           className={
-                            "px-1 py-0.5 border-t border-border hover:bg-muted " +
+                            "border-border hover:bg-muted border-t px-1 py-0.5 " +
                             "text-foreground cursor-pointer leading-none"
                           }
                         >
@@ -413,11 +375,11 @@ export function KitchenShelfLifeModals({
                   </div>
                 </div>
 
-                <strong className="text-base font-extrabold leading-snug text-foreground">
+                <strong className="text-foreground text-base leading-snug font-extrabold">
                   {lbl.itemName}
                 </strong>
 
-                <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1">
+                <div className="border-border/80 flex flex-col gap-1 border-t pt-2.5">
                   {activeConfig.showStartedAt ? (
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">Mở / Làm:</span>
@@ -427,13 +389,13 @@ export function KitchenShelfLifeModals({
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold text-foreground">HSD:</span>
-                    <strong className="font-extrabold text-destructive tabular-nums">
+                    <span className="text-foreground font-bold">HSD:</span>
+                    <strong className="text-destructive font-extrabold tabular-nums">
                       {formatDateTimeVn(lbl.effectiveExpiryAt)}
                     </strong>
                   </div>
                   {activeConfig.storageNote.length > 0 ? (
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[11px]">
                       {activeConfig.storageNote}
                     </span>
                   ) : null}

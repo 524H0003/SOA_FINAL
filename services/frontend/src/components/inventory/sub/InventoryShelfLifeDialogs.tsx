@@ -19,31 +19,56 @@ import type { Ingredient } from "@/src/types/restaurant";
 
 /** Props for Shelf-Life governance & prep template modals. */
 export interface InventoryShelfLifeDialogsProps {
+  /** Ingredient targeted by the shelf-life rule modal. */
   readonly ruleModalIng: Ingredient | null;
+  /** Closes the shelf-life rule modal. */
   readonly onCloseRuleModal: () => void;
+  /** Expiry input for the shelf-life rule. */
   readonly ruleExpiryInput: string;
+  /** Updates the ingredient expiry rule input. */
   readonly onRuleExpiryChange: (val: string) => void;
+  /** Shelf-life hours input for the rule. */
   readonly ruleHoursInput: string;
+  /** Updates the ingredient shelf-life hours input. */
   readonly onRuleHoursChange: (val: string) => void;
+  /** Validation error for the shelf-life rule. */
   readonly ruleError: string;
+  /** Saves the ingredient shelf-life rule. */
   readonly onSaveRule: () => void;
+  /** Whether the prepared template modal is open. */
   readonly prepModalOpen: boolean;
+  /** Changes the prepared template modal visibility. */
   readonly onPrepModalOpenChange: (open: boolean) => void;
+  /** Identifier of the prepared template being edited. */
   readonly prepEditingId: string | undefined;
+  /** Name of the prepared template. */
   readonly prepName: string;
+  /** Updates the prepared template name. */
   readonly onPrepNameChange: (val: string) => void;
+  /** Source ingredient for the prepared template. */
   readonly prepSourceId: string;
+  /** Updates the prepared template source ingredient. */
   readonly onPrepSourceIdChange: (val: string) => void;
+  /** Unit used by the prepared template. */
   readonly prepUnit: string;
+  /** Updates the prepared template unit. */
   readonly onPrepUnitChange: (val: string) => void;
+  /** Shelf-life hours for the prepared template. */
   readonly prepHours: string;
+  /** Updates the prepared template shelf-life hours. */
   readonly onPrepHoursChange: (val: string) => void;
+  /** Validation errors for prepared template fields. */
   readonly prepErrors: ReadonlyMap<string, string>;
+  /** Ingredients available in the active branch. */
   readonly branchIngredients: readonly Ingredient[];
+  /** Saves the prepared template. */
   readonly onSavePrepTemplate: () => void;
 }
 
-/** Governance modals for editing raw ingredient shelf-life rules and BTP templates. */
+/**
+ * Governance modals for editing raw ingredient shelf-life rules and BTP
+ * templates.
+ */
 export function InventoryShelfLifeDialogs({
   ruleModalIng,
   onCloseRuleModal,
@@ -90,7 +115,9 @@ export function InventoryShelfLifeDialogs({
             />
           </Stack>
           <Stack gap="xs">
-            <Label htmlFor="rule-hours">Số giờ sử dụng sau khi khui bao bì</Label>
+            <Label htmlFor="rule-hours">
+              Số giờ sử dụng sau khi khui bao bì
+            </Label>
             <Input
               id="rule-hours"
               type="number"
@@ -134,8 +161,8 @@ export function InventoryShelfLifeDialogs({
               >
                 <SelectTrigger aria-invalid={prepErrors.has("sourceId")}>
                   <SelectValue>
-                    {branchIngredients.find((i) => i.id === prepSourceId)?.name ??
-                      "Chọn nguyên liệu gốc..."}
+                    {branchIngredients.find((i) => i.id === prepSourceId)
+                      ?.name ?? "Chọn nguyên liệu gốc..."}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>

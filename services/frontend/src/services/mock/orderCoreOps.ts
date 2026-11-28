@@ -9,10 +9,7 @@ import type {
   Voucher,
 } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
-import type {
-  PlaceOrderParams,
-  ServiceContext,
-} from "./types";
+import type { PlaceOrderParams, ServiceContext } from "./types";
 import { computeAvailableStock } from "./types";
 import { evaluateVoucher, resolveBranchBomMap } from "./promoUserOps";
 
@@ -67,7 +64,8 @@ export function placeOrder(
     note: item.note,
   }));
 
-  const bomMap = resolveBranchBomMap(ctx, 
+  const bomMap = resolveBranchBomMap(
+    ctx,
     lines,
     state.menuItems,
     table.branchId,
@@ -92,7 +90,8 @@ export function placeOrder(
     (sum, line) => sum + line.unitPrice * line.quantity,
     0,
   );
-  const discountEval = evaluateVoucher(ctx, 
+  const discountEval = evaluateVoucher(
+    ctx,
     state.vouchers,
     params.voucherCode,
     subtotal,
@@ -158,7 +157,9 @@ export function placeOrder(
     s.id === sessionId ? { ...s, roundCount: roundNumber } : s,
   );
 
-  const payText = params.payOnlineNow ? "đã thanh toán Online" : "thu sau tại bàn";
+  const payText = params.payOnlineNow
+    ? "đã thanh toán Online"
+    : "thu sau tại bàn";
   const summaryText =
     `Bàn ${table.tableNumber} gửi đơn #${orderId} ` +
     `(Đợt ${roundNumber}) — ${formatVnd(finalTotal)} (${payText}).`;
@@ -186,7 +187,10 @@ export function placeOrder(
 }
 
 /** Cancels an unpaid pending order and releases inventory hold & voucher hold. */
-export function cancelOrder(ctx: ServiceContext, orderId: string): OperationResult<null> {
+export function cancelOrder(
+  ctx: ServiceContext,
+  orderId: string,
+): OperationResult<null> {
   const state = ctx.getState();
   const target = state.orders.find((o) => o.id === orderId);
   if (!target) {
@@ -205,7 +209,8 @@ export function cancelOrder(ctx: ServiceContext, orderId: string): OperationResu
     };
   }
 
-  const bomMap = resolveBranchBomMap(ctx, 
+  const bomMap = resolveBranchBomMap(
+    ctx,
     target.lines,
     state.menuItems,
     target.branchId,
@@ -280,7 +285,11 @@ export function advanceKitchenOrder(
     ingredientsPicked: true,
   };
   const nextOrders = state.orders.map((o) => (o.id === orderId ? updated : o));
-  const nextActivities = ctx.prependActivity(state.activities, "Bếp", actionMsg);
+  const nextActivities = ctx.prependActivity(
+    state.activities,
+    "Bếp",
+    actionMsg,
+  );
 
   ctx.saveState({
     ...state,
@@ -292,8 +301,8 @@ export function advanceKitchenOrder(
 }
 
 /**
- * Marks a single dish line finished on a KDS ticket (one-way bump-to-clear)
- * and promotes the ticket to SERVED when every dish on the ticket is done.
+ * Marks a single dish line finished on a KDS ticket (one-way bump-to-clear) and
+ * promotes the ticket to SERVED when every dish on the ticket is done.
  */
 export function toggleOrderLineReady(
   ctx: ServiceContext,
@@ -363,7 +372,10 @@ export function toggleOrderLineReady(
   return { ok: true, message: msg, data: updated };
 }
 
-/** Marks one ready dish or all ready dishes on a KDS ticket as delivered to table. */
+/**
+ * Marks one ready dish or all ready dishes on a KDS ticket as delivered to
+ * table.
+ */
 export function deliverOrderLines(
   ctx: ServiceContext,
   orderId: string,

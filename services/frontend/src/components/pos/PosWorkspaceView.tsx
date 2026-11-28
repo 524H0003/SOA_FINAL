@@ -1,9 +1,4 @@
-import {
-  Banknote,
-  DoorClosed,
-  QrCode,
-  X,
-} from "lucide-react";
+import { Banknote, DoorClosed, QrCode, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,16 +48,46 @@ export function PosWorkspaceView({
   readonly ctrl: PosController;
 }): React.JSX.Element {
   const {
-    isAdminMonitor, setSelectedTableId,
-    activeCategory, setActiveCategory, dishQuery, setDishQuery, posDraft, setPosDraft,
-    posVoucherInput, setPosVoucherInput, posVoucherCode, setPosVoucherCode,
-    cashTendered, setCashTendered,
-    payMethodTab, setPayMethodTab, isCreatingQr, activeTable,
-    unpaidTotal, cookingRounds, hasCooking, posDiscount, netUnpaidTotal,
-    quickPickVouchers, consolidatedItems, categories, filteredDishes, tableTabs,
-    handleOpenDishDialog, handleUpdateDraftQty, handleRemoveDraftLine,
-    handleApplyPosVoucher, handleClearPosVoucher, handleSendPosDraft, handleBatchPay,
-    handleOpenQrPayment, handleCloseSession, parsedCash, changeAmount, draftTotal,
+    isAdminMonitor,
+    setSelectedTableId,
+    activeCategory,
+    setActiveCategory,
+    dishQuery,
+    setDishQuery,
+    posDraft,
+    setPosDraft,
+    posVoucherInput,
+    setPosVoucherInput,
+    posVoucherCode,
+    setPosVoucherCode,
+    cashTendered,
+    setCashTendered,
+    payMethodTab,
+    setPayMethodTab,
+    isCreatingQr,
+    activeTable,
+    unpaidTotal,
+    cookingRounds,
+    hasCooking,
+    posDiscount,
+    netUnpaidTotal,
+    quickPickVouchers,
+    consolidatedItems,
+    categories,
+    filteredDishes,
+    tableTabs,
+    handleOpenDishDialog,
+    handleUpdateDraftQty,
+    handleRemoveDraftLine,
+    handleApplyPosVoucher,
+    handleClearPosVoucher,
+    handleSendPosDraft,
+    handleBatchPay,
+    handleOpenQrPayment,
+    handleCloseSession,
+    parsedCash,
+    changeAmount,
+    draftTotal,
   } = ctrl;
   return (
     <BackofficeLayout
@@ -150,9 +175,7 @@ export function PosWorkspaceView({
                 <Card>
                   <CardHeader>
                     <InlineRow justify="between">
-                      <CardTitle>
-                        Phiếu bàn {activeTable.tableNumber}
-                      </CardTitle>
+                      <CardTitle>Phiếu bàn {activeTable.tableNumber}</CardTitle>
                       {posDraft.length > 0 ? (
                         <Badge>{posDraft.length} món chưa gửi bếp</Badge>
                       ) : unpaidTotal === 0 ? (
@@ -310,8 +333,8 @@ export function PosWorkspaceView({
                                 </Stack>
                               ) : (
                                 <MutedText>
-                                  Mở mã QR ngân hàng kèm trạng thái xác nhận
-                                  tự động cho khách quét.
+                                  Mở mã QR ngân hàng kèm trạng thái xác nhận tự
+                                  động cho khách quét.
                                 </MutedText>
                               )}
                             </>
@@ -382,7 +405,6 @@ export function PosWorkspaceView({
           )}
         </Stack>
       </PageContainer>
-
     </BackofficeLayout>
   );
 }

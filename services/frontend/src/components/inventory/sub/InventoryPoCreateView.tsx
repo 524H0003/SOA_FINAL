@@ -1,8 +1,4 @@
-import {
-  ArrowLeft,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -43,19 +39,14 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/MockRestaurantService";
-import {
-  type Ingredient,
-  type Supplier,
-} from "@/src/types/restaurant";
+import { type Ingredient, type Supplier } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
 import { type PoDraftLine } from "../inventoryHelpers";
 
 /** Props for full-screen Supplier Purchase Order (PO) creation view. */
 
-/**
- *
- */
+/** Props for the purchase-order creation view. */
 export interface InventoryPoCreateViewProps {
   /** Active branch name. */
   readonly activeBranchName: string;
@@ -91,7 +82,9 @@ export interface InventoryPoCreateViewProps {
   /** Updates a draft line row. */
   readonly onUpdatePoDraftLine: (
     rowKey: string,
-    patch: Partial<Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">>,
+    patch: Partial<
+      Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">
+    >,
   ) => void;
   /** Removes a draft line row. */
   readonly onRemovePoDraftRow: (rowKey: string) => void;
@@ -100,7 +93,9 @@ export interface InventoryPoCreateViewProps {
   /** PO form errors. */
   readonly poErrors: ReadonlyMap<string, string>;
   /** PO errors setter. */
-  readonly setPoErrors: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  readonly setPoErrors: React.Dispatch<
+    React.SetStateAction<Map<string, string>>
+  >;
   /** Returns from full-screen PO form back to Inventory tabs. */
   readonly onCancel: () => void;
   /** PO submit handler. */
@@ -109,9 +104,7 @@ export interface InventoryPoCreateViewProps {
 
 /** Props for Receive PO goods-receipt modal. */
 
-/**
- *
- */
+/** Renders the full-screen purchase-order creation view. */
 export function InventoryPoCreateView(
   p: InventoryPoCreateViewProps,
 ): React.JSX.Element {
@@ -249,11 +242,7 @@ export function InventoryPoCreateView(
                 Thêm nhiều mặt hàng, nhập số lượng đặt và đơn giá nhập dự kiến.
               </CardDescription>
             </Stack>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onAddPoDraftRow}
-            >
+            <Button type="button" variant="outline" onClick={onAddPoDraftRow}>
               <Plus />
               Thêm dòng hàng
             </Button>
@@ -334,7 +323,9 @@ export function InventoryPoCreateView(
                               step="0.1"
                               min="0"
                               placeholder={
-                                chosenIng ? `SL (${chosenIng.unit})` : "Nhập SL..."
+                                chosenIng
+                                  ? `SL (${chosenIng.unit})`
+                                  : "Nhập SL..."
                               }
                               aria-invalid={poErrors.has(
                                 `${row.rowKey}:orderedQty`,
@@ -347,9 +338,7 @@ export function InventoryPoCreateView(
                               }
                             />
                             <FormFieldError
-                              message={poErrors.get(
-                                `${row.rowKey}:orderedQty`,
-                              )}
+                              message={poErrors.get(`${row.rowKey}:orderedQty`)}
                             />
                           </Stack>
                         </TableCell>

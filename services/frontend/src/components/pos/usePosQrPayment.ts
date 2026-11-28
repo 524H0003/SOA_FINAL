@@ -7,7 +7,10 @@ import {
   pollSepayStatus,
 } from "@/src/services/sepayApi";
 
-/** Hook managing real VietQR creation and webhook polling against payment-service. */
+/**
+ * Hook managing real VietQR creation and webhook polling against
+ * payment-service.
+ */
 export function usePosQrPayment(
   sessionId: string | null,
   amount: number,

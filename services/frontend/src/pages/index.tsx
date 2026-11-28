@@ -100,13 +100,8 @@ const UPCOMING_EVENTS: readonly UpcomingEventItem[] = [
 function HomePage(): React.JSX.Element {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const {
-    state,
-    currentUser,
-    selectedTableId,
-    selectBranch,
-    refreshState,
-  } = useRestaurant();
+  const { state, currentUser, selectedTableId, selectBranch, refreshState } =
+    useRestaurant();
   const [portalEditOpen, setPortalEditOpen] = useState<boolean>(false);
 
   const canPreviewCustomer =
@@ -199,186 +194,188 @@ function HomePage(): React.JSX.Element {
             onSaved={refreshState}
           />
         ) : (
-        <Stack gap="lg">
-          <PageHeading
-            title="Nhà hàng Lẩu À la carte"
-            description={
-              "Lẩu nhúng tươi ngon mỗi ngày — chọn nước lẩu, thịt nhúng và " +
-              "hải sản ngay tại bàn."
-            }
-            actions={
-              <InlineRow>
-                {canEditPortal ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => setPortalEditOpen(true)}
-                  >
-                    <Pencil />
-                    Chỉnh sửa Banner & Thông báo
-                  </Button>
-                ) : null}
-                <Select
-                  value={state.activeBranchId}
-                  onValueChange={(val) => {
-                    if (val !== null) {
-                      selectBranch(val);
-                    }
-                  }}
-                >
-                  <SelectTrigger aria-label="Chọn chi nhánh">
-                    <SelectValue>
-                      {currentBranch?.name ?? "Chọn chi nhánh"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {state.branches.map((b) => (
-                      <SelectItem key={b.id} value={b.id}>
-                        {b.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </InlineRow>
-            }
-          />
-
-          {portalConfig.announcementActive &&
-          portalConfig.announcementText.trim().length > 0 ? (
-            <SurfaceBox>
-              <InlineRow justify="between">
+          <Stack gap="lg">
+            <PageHeading
+              title="Nhà hàng Lẩu À la carte"
+              description={
+                "Lẩu nhúng tươi ngon mỗi ngày — chọn nước lẩu, thịt nhúng và " +
+                "hải sản ngay tại bàn."
+              }
+              actions={
                 <InlineRow>
-                  <Badge variant="secondary">Thông báo</Badge>
-                  <span>{portalConfig.announcementText}</span>
-                </InlineRow>
-              </InlineRow>
-            </SurfaceBox>
-          ) : null}
-
-          <HeroShowcase
-            title={firstSlide.title}
-            subtitle={firstSlide.subtitle}
-            badgeText={firstSlide.badgeText}
-            imageUrl={firstSlide.imageUrl}
-            slides={portalConfig.slides}
-            actions={
-              <HeroActionButton
-                variant="primary"
-                onClick={() => {
-                  if (seatedSession) {
-                    navigate(`/menu?t=${seatedSession.qrToken}`);
-                  } else {
-                    navigate("/menu");
-                  }
-                }}
-              >
-                <UtensilsCrossed />
-                <span>
-                  {isDinerSeated && seatedTable
-                    ? `Tiếp tục gọi món · Bàn ${seatedTable.tableNumber}`
-                    : "Khám phá Thực đơn tham khảo"}
-                </span>
-              </HeroActionButton>
-            }
-          />
-
-          {isDinerSeated && seatedTable ? (
-            <SurfaceBox>
-              <InlineRow justify="between">
-                <Stack gap="xs">
-                  <InlineRow>
-                    <strong>Bàn của bạn: Bàn {seatedTable.tableNumber}</strong>
-                    <TableStatusBadge status="OCCUPIED" />
-                  </InlineRow>
-                  <MutedText>
-                    {sessionOrders.length > 0
-                      ? `Đang phục vụ ${sessionOrders.length} đợt món · ` +
-                        `Tạm tính: ${formatVnd(sessionSubtotal)}`
-                      : `Đang dùng bữa tại ${currentBranch?.name ?? "nhà hàng"}`}
-                  </MutedText>
-                </Stack>
-                <InlineRow>
-                  <Button
-                    onClick={() => {
-                      if (seatedSession) {
-                        navigate(`/menu?t=${seatedSession.qrToken}`);
-                      } else {
-                        navigate("/menu");
+                  {canEditPortal ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => setPortalEditOpen(true)}
+                    >
+                      <Pencil />
+                      Chỉnh sửa Banner & Thông báo
+                    </Button>
+                  ) : null}
+                  <Select
+                    value={state.activeBranchId}
+                    onValueChange={(val) => {
+                      if (val !== null) {
+                        selectBranch(val);
                       }
                     }}
                   >
-                    Tiếp tục gọi món tại bàn
-                    <ArrowRight />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate("/orders")}
-                  >
-                    Xem đơn bàn
-                  </Button>
+                    <SelectTrigger aria-label="Chọn chi nhánh">
+                      <SelectValue>
+                        {currentBranch?.name ?? "Chọn chi nhánh"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {state.branches.map((b) => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </InlineRow>
-              </InlineRow>
-            </SurfaceBox>
-          ) : null}
+              }
+            />
 
-          <Card>
-            <CardHeader>
-              <InlineRow justify="between">
-                <Stack gap="xs">
-                  <CardTitle>
+            {portalConfig.announcementActive &&
+            portalConfig.announcementText.trim().length > 0 ? (
+              <SurfaceBox>
+                <InlineRow justify="between">
+                  <InlineRow>
+                    <Badge variant="secondary">Thông báo</Badge>
+                    <span>{portalConfig.announcementText}</span>
+                  </InlineRow>
+                </InlineRow>
+              </SurfaceBox>
+            ) : null}
+
+            <HeroShowcase
+              title={firstSlide.title}
+              subtitle={firstSlide.subtitle}
+              badgeText={firstSlide.badgeText}
+              imageUrl={firstSlide.imageUrl}
+              slides={portalConfig.slides}
+              actions={
+                <HeroActionButton
+                  variant="primary"
+                  onClick={() => {
+                    if (seatedSession) {
+                      navigate(`/menu?t=${seatedSession.qrToken}`);
+                    } else {
+                      navigate("/menu");
+                    }
+                  }}
+                >
+                  <UtensilsCrossed />
+                  <span>
+                    {isDinerSeated && seatedTable
+                      ? `Tiếp tục gọi món · Bàn ${seatedTable.tableNumber}`
+                      : "Khám phá Thực đơn tham khảo"}
+                  </span>
+                </HeroActionButton>
+              }
+            />
+
+            {isDinerSeated && seatedTable ? (
+              <SurfaceBox>
+                <InlineRow justify="between">
+                  <Stack gap="xs">
                     <InlineRow>
-                      <TicketPercent />
-                      <span>Chương trình Ưu đãi &amp; Voucher Hot</span>
+                      <strong>
+                        Bàn của bạn: Bàn {seatedTable.tableNumber}
+                      </strong>
+                      <TableStatusBadge status="OCCUPIED" />
                     </InlineRow>
-                  </CardTitle>
-                  <CardDescription>
-                    Áp dụng trực tiếp tại bước xác nhận giỏ hàng khi gọi món
-                    qua mã QR tại bàn.
-                  </CardDescription>
-                </Stack>
-                <Badge variant="outline">
-                  {activeVouchers.length} ưu đãi khả dụng
-                </Badge>
-              </InlineRow>
-            </CardHeader>
-            <CardContent>
-              <GridLayout cols={3}>
-                {activeVouchers.map((v) => {
-                  const discountLabel =
-                    v.discountType === "PERCENT"
-                      ? `GIẢM ${v.discountValue}%`
-                      : `GIẢM ${formatVnd(v.discountValue)}`;
-                  const minOrderNote =
-                    v.minOrderAmount > 0
-                      ? `Đơn từ ${formatVnd(v.minOrderAmount)}`
-                      : "Không giới hạn tối thiểu";
-                  return (
-                    <VoucherPromoCard
-                      key={v.code}
-                      code={v.code}
-                      campaignName={v.campaignName}
-                      discountText={discountLabel}
-                      minOrderText={minOrderNote}
-                      onCopy={() => handleCopyVoucher(v.code)}
-                    />
-                  );
-                })}
-              </GridLayout>
-            </CardContent>
-          </Card>
+                    <MutedText>
+                      {sessionOrders.length > 0
+                        ? `Đang phục vụ ${sessionOrders.length} đợt món · ` +
+                          `Tạm tính: ${formatVnd(sessionSubtotal)}`
+                        : `Đang dùng bữa tại ${currentBranch?.name ?? "nhà hàng"}`}
+                    </MutedText>
+                  </Stack>
+                  <InlineRow>
+                    <Button
+                      onClick={() => {
+                        if (seatedSession) {
+                          navigate(`/menu?t=${seatedSession.qrToken}`);
+                        } else {
+                          navigate("/menu");
+                        }
+                      }}
+                    >
+                      Tiếp tục gọi món tại bàn
+                      <ArrowRight />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => navigate("/orders")}
+                    >
+                      Xem đơn bàn
+                    </Button>
+                  </InlineRow>
+                </InlineRow>
+              </SurfaceBox>
+            ) : null}
 
-          <UpcomingEventsShowcase
-            heading="Sự kiện & Trải nghiệm sắp tới tại Lẩu À la carte"
-            subtitle={
-              "Ghé thăm nhà hàng cùng gia đình và bạn bè để trải nghiệm " +
-              "ẩm thực lẩu đỉnh cao cùng các ưu đãi đặc biệt trong tháng."
-            }
-            events={portalConfig.events}
-            actionLabel="Xem thực đơn tham khảo"
-            onAction={() => navigate("/menu")}
-          />
+            <Card>
+              <CardHeader>
+                <InlineRow justify="between">
+                  <Stack gap="xs">
+                    <CardTitle>
+                      <InlineRow>
+                        <TicketPercent />
+                        <span>Chương trình Ưu đãi &amp; Voucher Hot</span>
+                      </InlineRow>
+                    </CardTitle>
+                    <CardDescription>
+                      Áp dụng trực tiếp tại bước xác nhận giỏ hàng khi gọi món
+                      qua mã QR tại bàn.
+                    </CardDescription>
+                  </Stack>
+                  <Badge variant="outline">
+                    {activeVouchers.length} ưu đãi khả dụng
+                  </Badge>
+                </InlineRow>
+              </CardHeader>
+              <CardContent>
+                <GridLayout cols={3}>
+                  {activeVouchers.map((v) => {
+                    const discountLabel =
+                      v.discountType === "PERCENT"
+                        ? `GIẢM ${v.discountValue}%`
+                        : `GIẢM ${formatVnd(v.discountValue)}`;
+                    const minOrderNote =
+                      v.minOrderAmount > 0
+                        ? `Đơn từ ${formatVnd(v.minOrderAmount)}`
+                        : "Không giới hạn tối thiểu";
+                    return (
+                      <VoucherPromoCard
+                        key={v.code}
+                        code={v.code}
+                        campaignName={v.campaignName}
+                        discountText={discountLabel}
+                        minOrderText={minOrderNote}
+                        onCopy={() => handleCopyVoucher(v.code)}
+                      />
+                    );
+                  })}
+                </GridLayout>
+              </CardContent>
+            </Card>
 
-          <DineInStepsStrip />
-        </Stack>
+            <UpcomingEventsShowcase
+              heading="Sự kiện & Trải nghiệm sắp tới tại Lẩu À la carte"
+              subtitle={
+                "Ghé thăm nhà hàng cùng gia đình và bạn bè để trải nghiệm " +
+                "ẩm thực lẩu đỉnh cao cùng các ưu đãi đặc biệt trong tháng."
+              }
+              events={portalConfig.events}
+              actionLabel="Xem thực đơn tham khảo"
+              onAction={() => navigate("/menu")}
+            />
+
+            <DineInStepsStrip />
+          </Stack>
         )}
       </PageContainer>
     </CustomerLayout>

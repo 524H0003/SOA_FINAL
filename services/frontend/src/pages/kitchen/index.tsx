@@ -57,9 +57,7 @@ function KitchenPage(): React.JSX.Element {
     "BAR",
   ];
   const effectiveStation: StationFilter =
-    allowedStations.length === 1
-      ? (allowedStations[0] ?? "BAR")
-      : station;
+    allowedStations.length === 1 ? (allowedStations[0] ?? "BAR") : station;
 
   const branchOrders = state.orders
     .filter((ord) => ord.branchId === state.activeBranchId)
