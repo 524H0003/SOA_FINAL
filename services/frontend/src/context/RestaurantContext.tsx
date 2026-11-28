@@ -151,11 +151,15 @@ export function RestaurantProvider({
       const res = await restaurantService.login(email, password);
       if (res.ok && res.data) {
         setAuthenticatedUser(res.data);
-        const live = await restaurantService.syncState(
-          res.data.branchId ?? undefined,
-        );
-        if (mountedRef.current) {
-          setState(live);
+        try {
+          const live = await restaurantService.syncState(
+            res.data.branchId ?? undefined,
+          );
+          if (mountedRef.current) {
+            setState(live);
+          }
+        } catch {
+          // Non-fatal post-login sync failure; keep authenticated session active.
         }
       }
       return res;

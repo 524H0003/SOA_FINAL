@@ -41,7 +41,11 @@ const ACTIVE_BRANCH_KEY = "activeBranchId";
 function unwrapArray<T>(
   settled: PromiseSettledResult<ApiResult<readonly T[]>>,
 ): readonly T[] {
-  if (settled.status === "fulfilled" && settled.value.ok) {
+  if (
+    settled.status === "fulfilled" &&
+    settled.value.ok &&
+    Array.isArray(settled.value.data)
+  ) {
     return settled.value.data;
   }
   return [];

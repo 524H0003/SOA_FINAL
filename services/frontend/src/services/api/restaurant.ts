@@ -330,14 +330,27 @@ export const restaurantApi = {
     );
   },
 
-  /** Lists customer reviews for a branch (UC-042). */
+  /** Lists customer reviews for a branch (UC-042), unwrapping ReviewSummaryResponse. */
   async listReviews(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiCustomerReview[]>> {
-    return apiClient.get<readonly ApiCustomerReview[]>("/api/v1/reviews", {
+    const res = await apiClient.get<
+      | readonly ApiCustomerReview[]
+      | { readonly reviews?: readonly ApiCustomerReview[] }
+    >("/api/v1/reviews", {
       params,
       errorPrefix: "Failed to list reviews",
     });
+    if (!res.ok) {
+      return res;
+    }
+    const payload = res.data;
+    const reviews: readonly ApiCustomerReview[] = Array.isArray(payload)
+      ? payload
+      : "reviews" in payload && Array.isArray(payload.reviews)
+        ? payload.reviews
+        : [];
+    return { ok: true, data: reviews };
   },
 
   /** Submits a customer dining review (UC-042). */

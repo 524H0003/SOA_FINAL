@@ -230,4 +230,34 @@ describe("RealRestaurantService", () => {
     expect(receiptRes.ok).toBe(true);
     expect(String(fetchSpy.mock.calls[0]?.[0])).toContain("/api/v1/receipts");
   });
+
+  it("unwraps ReviewSummaryResponse object returned by GET /api/v1/reviews", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          total_reviews: 1,
+          average_rating: 5,
+          reviews: [
+            {
+              id: "rev-obj-1",
+              branch_id: "br-1",
+              table_number: "B01",
+              rating: 5,
+              topic: "Mon an",
+              comment: "Rat ngon",
+              created_at: "2026-11-29T00:00:00Z",
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const res = await restaurantApi.listReviews({ branch_id: "br-1" });
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.data).toHaveLength(1);
+      expect(res.data[0]?.id).toBe("rev-obj-1");
+    }
+  });
 });

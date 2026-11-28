@@ -107,32 +107,32 @@ const DEMO_ACCOUNTS: readonly {
   {
     label: "Nhân viên phục vụ",
     roleName: "POS",
-    email: "cashier@hotpot.vn",
-    password: "StaffPassword123!",
+    email: "waiter.q1@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Bếp trưởng",
     roleName: "KDS",
-    email: "kitchen@hotpot.vn",
-    password: "StaffPassword123!",
+    email: "kitchen.q1@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Quản lý",
     roleName: "Kho & BOM",
-    email: "manager@hotpot.vn",
-    password: "StaffPassword123!",
+    email: "manager.q1@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Marketing",
     roleName: "Voucher",
     email: "marketing@hotpot.vn",
-    password: "StaffPassword123!",
+    password: "DemoPass123!",
   },
   {
     label: "Quản trị HTTT",
     roleName: "Admin",
     email: "admin@hotpot.vn",
-    password: "AdminPassword123!",
+    password: "DemoPass123!",
   },
 ];
 
@@ -182,8 +182,12 @@ function LoginPage(): React.JSX.Element {
     }
 
     setIsSubmitting(true);
-    const result = await loginWithCredentials(cleanEmail, loginPassword);
-    setIsSubmitting(false);
+    let result: Awaited<ReturnType<typeof loginWithCredentials>>;
+    try {
+      result = await loginWithCredentials(cleanEmail, loginPassword);
+    } finally {
+      setIsSubmitting(false);
+    }
 
     if (!result.ok || !result.data) {
       setServerError(result.message);
