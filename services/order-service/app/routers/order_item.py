@@ -1,104 +1,96 @@
-"""Order item router providing CRUD operations for order items."""
+"""OrderItemController implementing UC-013 cart item add, update, and remove."""
 
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import delete, get, post, put, router
+from fastapi import Depends, Header, Request, status
+from fastapi_controllers import delete, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ORDER_CREATE, has_permission
 from sqlalchemy.orm import Session
 
+from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
+from app.core.order_access import OrderAccessGuard
+from app.schemas.order.order_response import OrderResponse
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
-from app.schemas.order_item.order_item_response import OrderItemResponse
 from app.schemas.order_item.order_item_update_request import OrderItemUpdateRequest
-from app.services.order.order_service import get_order_item_service
+from app.services.order_item.order_item_service import OrderItemService
 
 
-@router(prefix="/api/v1/order-items")
+@router(prefix="/api/v1/orders/items")
 class OrderItemController:
-    """Order item controller for managing order item operations."""
+    """Cart line item mutation endpoints for QR customers and waiters (UC-013)."""
 
-    def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize the order item controller."""
-        self.orderItemService = get_order_item_service(db)
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+        restaurant_client: RestaurantClient = Depends(get_restaurant_client),
+    ) -> None:
+        """Initialize OrderItemController."""
+        self.service = OrderItemService(db, restaurant_client=restaurant_client)
+        self.access = OrderAccessGuard(AuthGuard(auth_client), restaurant_client)
 
     @post(
-        "/",
-        response_model=OrderItemResponse,
+        "",
+        response_model=OrderResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create New Order Item",
+        summary="Add Dish Line to Order Round (UC-013)",
     )
-    async def create_order_item(
-        self, body: OrderItemCreateRequest, order_id: str
-    ) -> OrderItemResponse:
-        """Create a new order item."""
-        try:
-            item = self.orderItemService.create(body, order_id)
-        except ValueError as e:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=str(e),
-            ) from None
-        return OrderItemResponse.model_validate(item)
+    async def add_item(
+        self,
+        body: OrderItemCreateRequest,
+        request: Request,
+        qr_token: str | None = Header(default=None, alias="X-Session-Token"),
+    ) -> OrderResponse:
+        """Add a menu item to a PENDING dining order round."""
+        claims, qr_session = await self.access.resolve_caller(request, qr_token, required=True)
+        if claims is not None and qr_session is None and body.branch_id:
+            if has_permission(claims.permissions_bitmask, ORDER_CREATE):
+                AuthGuard.enforce_branch_scope(claims, body.branch_id)
+        request_id = getattr(request.state, "request_id", None)
+        return await self.service.add_item(
+            body,
+            user_id=claims.sub if claims is not None else None,
+            qr_session=qr_session,
+            request_id=str(request_id) if request_id is not None else None,
+        )
 
-    @get(
-        "/",
-        response_model=list[OrderItemResponse],
-        summary="Get All Order Items",
-    )
-    async def get_order_items(self) -> list[OrderItemResponse]:
-        """Retrieve all order items."""
-        return [OrderItemResponse.model_validate(i) for i in self.orderItemService.get_all()]
-
-    @get(
+    @patch(
         "/{item_id}",
-        response_model=OrderItemResponse,
-        summary="Get Order Item by ID",
+        response_model=OrderResponse,
+        summary="Update Cart Line Quantity, Modifier, or Note (UC-013)",
     )
-    async def get_order_item(self, item_id: str) -> OrderItemResponse:
-        """Retrieve order item by ID."""
-        item = self.orderItemService.get_by_id(item_id)
-        if not item:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Order item not found",
-            )
-        return OrderItemResponse.model_validate(item)
-
-    @get(
-        "/order/{order_id}",
-        response_model=list[OrderItemResponse],
-        summary="Get Order Items by Order ID",
-    )
-    async def get_order_items_by_order_id(self, order_id: str) -> list[OrderItemResponse]:
-        """Retrieve order items by order ID."""
-        items = self.orderItemService.get_by_order_id(order_id)
-        return [OrderItemResponse.model_validate(i) for i in items]
-
-    @put(
-        "/{item_id}",
-        response_model=OrderItemResponse,
-        summary="Update Order Item",
-    )
-    async def update_order_item(
-        self, item_id: str, body: OrderItemUpdateRequest
-    ) -> OrderItemResponse:
-        """Update an order item."""
-        item = self.orderItemService.update(item_id, body)
-        if not item:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Order item not found",
-            )
-        return OrderItemResponse.model_validate(item)
+    async def update_item(
+        self,
+        item_id: str,
+        body: OrderItemUpdateRequest,
+        request: Request,
+        qr_token: str | None = Header(default=None, alias="X-Session-Token"),
+    ) -> OrderResponse:
+        """Update item quantity (0 deletes), modifier, or kitchen note on an unlocked order."""
+        claims, qr_session = await self.access.resolve_caller(request, qr_token, required=True)
+        _, order = self.service.get_item_and_order(item_id)
+        self.access.enforce_order_access(order, claims, qr_session)
+        request_id = getattr(request.state, "request_id", None)
+        return await self.service.update_item(
+            item_id,
+            body,
+            request_id=str(request_id) if request_id is not None else None,
+        )
 
     @delete(
         "/{item_id}",
-        status_code=status.HTTP_204_NO_CONTENT,
-        summary="Delete Order Item",
+        response_model=OrderResponse,
+        summary="Remove Dish Line from Unlocked Order (UC-013)",
     )
-    async def delete_order_item(self, item_id: str) -> None:
-        """Delete an order item by ID."""
-        deleted = self.orderItemService.delete(item_id)
-        if not deleted:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Order item not found",
-            )
+    async def remove_item(
+        self,
+        item_id: str,
+        request: Request,
+        qr_token: str | None = Header(default=None, alias="X-Session-Token"),
+    ) -> OrderResponse:
+        """Soft-delete an item from a PENDING order and recalculate subtotal."""
+        claims, qr_session = await self.access.resolve_caller(request, qr_token, required=True)
+        _, order = self.service.get_item_and_order(item_id)
+        self.access.enforce_order_access(order, claims, qr_session)
+        return self.service.remove_item(item_id)

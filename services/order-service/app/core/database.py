@@ -1,34 +1,43 @@
-"""Database setup and session management."""
+"""Database setup, dynamic session dependency, and 5-table model registration."""
+
+from collections.abc import Generator
 
 from shared.database import (
     create_engine_from_settings,
-    create_get_db,
     create_session_factory,
     init_db,
 )
 from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.core.config import settings
 
 
 class Base(DeclarativeBase):
-    """Declarative model registry for this service."""
+    """Declarative model registry owned exclusively by Order Service."""
 
     pass
 
 
-# Create engine from settings
 engine: Engine = create_engine_from_settings(settings)
-
-# Create session factory
 SessionLocal = create_session_factory(engine)
 
-# FastAPI dependency
-get_db = create_get_db(SessionLocal)
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a database session dynamically from the active SessionLocal."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
-# Initialize database tables
 def init_database() -> None:
-    """Initialize database tables."""
+    """Register all 5 Order Service ORM models and create tables."""
+    from app.models.event_outbox import EventOutbox  # noqa: F401, PLC0415
+    from app.models.order import Order  # noqa: F401, PLC0415
+    from app.models.order_item import OrderItem  # noqa: F401, PLC0415
+    from app.models.processed_event import ProcessedEvent  # noqa: F401, PLC0415
+    from app.models.quote import Quote  # noqa: F401, PLC0415
+
     init_db(Base.metadata, engine)

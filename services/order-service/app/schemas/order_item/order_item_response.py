@@ -1,18 +1,29 @@
-"""OrderItemResponse definition."""
+"""OrderItemResponse schema for UC-013, UC-017, and UC-018 KDS lines."""
 
+from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
+
+from app.models.kitchen_station import KitchenStation
 
 
 class OrderItemResponse(BaseModel):
-    """Order item response schema."""
+    """Serialized order line item including station, modifier factor, and KDS ready state."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    order_id: str = Field(..., examples=["order-123"])
-    menu_item_id: str = Field(..., examples=["item-789"])
-    quantity: int = Field(..., examples=[2])
-    unit_price: Decimal = Field(..., examples=[75000])
-    total_price: Decimal = Field(..., examples=[150000])
+    id: str
+    order_id: str
+    menu_item_id: str
+    menu_item_name: str
+    station: KitchenStation
+    modifier_name: str | None = None
+    quantity_factor: Decimal
+    quantity: int
+    unit_price: Decimal
+    item_note: str | None = None
+    is_ready: bool
+    status: str
+    created_at: datetime
+    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

@@ -1,13 +1,19 @@
-"""OrderItemCreateRequest definition."""
+"""OrderItemCreateRequest schema for POST /api/v1/orders/items (UC-013)."""
 
-from decimal import Decimal
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class OrderItemCreateRequest(BaseModel):
-    """Request to create a new order item."""
+    """Payload to add a menu item to a dining order round."""
 
-    menu_item_id: str = Field(..., examples=["item-789"])
-    quantity: int = Field(..., ge=1, examples=[2])
-    unit_price: Decimal = Field(..., examples=[75000])
+    order_id: str | None = Field(default=None, min_length=1, max_length=36)
+    session_id: str | None = Field(default=None, min_length=1, max_length=36)
+    branch_id: str | None = Field(default=None, min_length=1, max_length=36)
+    table_id: str | None = Field(default=None, min_length=1, max_length=36)
+    menu_item_id: str = Field(..., min_length=1, max_length=36)
+    quantity: int = Field(..., ge=1, le=99)
+    modifier_name: str | None = Field(default=None, max_length=100)
+    item_note: str | None = Field(default=None, max_length=500)
+    new_round: bool = Field(default=False)
+
+    model_config = ConfigDict(extra="forbid")

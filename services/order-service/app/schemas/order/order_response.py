@@ -1,22 +1,36 @@
-"""OrderResponse definition."""
+"""OrderResponse schema for UC-013..UC-018 order views and tracking."""
 
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
+
+from app.models.order_priority import OrderPriority
+from app.models.order_status import OrderStatus
+from app.schemas.order.quote_response import QuoteResponse
+from app.schemas.order_item.order_item_response import OrderItemResponse
 
 
 class OrderResponse(BaseModel):
-    """Order response schema."""
+    """Full dining order round view including line items, quote snapshot, and sync flags."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    user_id: str = Field(..., examples=["user-123"])
-    restaurant_id: str = Field(..., examples=["restaurant-456"])
-    status: str = Field(..., examples=["pending"])
-    total_amount: Decimal = Field(..., examples=[150000])
-    delivery_address: str | None = Field(None, examples=["123 Main Street"])
-    notes: str | None = Field(None, examples=["No onions please"])
+    id: str
+    user_id: str | None = None
+    session_id: str | None = None
+    branch_id: str
+    table_id: str | None = None
+    round_number: int
+    status: OrderStatus
+    priority: OrderPriority
+    subtotal_amount: Decimal
+    discount_amount: Decimal
+    tax_amount: Decimal
+    total_amount: Decimal
+    quote_version: int
+    payment_succeeded: bool
+    stock_consumed: bool
+    compensation_pending: bool = False
+    items: list[OrderItemResponse] = Field(default_factory=list)
+    active_quote: QuoteResponse | None = None
     created_at: datetime
     updated_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)

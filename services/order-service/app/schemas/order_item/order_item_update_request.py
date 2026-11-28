@@ -1,13 +1,13 @@
-"""OrderItemUpdateRequest definition."""
+"""OrderItemUpdateRequest schema for PATCH /api/v1/orders/items/{itemId} (UC-013)."""
 
-from decimal import Decimal
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class OrderItemUpdateRequest(BaseModel):
-    """Request to update an order item."""
+    """Partial update payload for a cart item (quantity=0 removes the item)."""
 
-    menu_item_id: str | None = Field(None, examples=["item-789"])
-    quantity: int | None = Field(None, ge=1, examples=[2])
-    unit_price: Decimal | None = Field(None, examples=[75000])
+    quantity: int | None = Field(default=None, ge=0, le=99)
+    modifier_name: str | None = Field(default=None, max_length=100)
+    item_note: str | None = Field(default=None, max_length=500)
+
+    model_config = ConfigDict(extra="forbid")

@@ -1,72 +1,320 @@
-"""Order Service module."""
+"""OrderService implementing UC-016 cancel, UC-017 tracking, and UC-018 KDS workflow."""
 
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.clients.inventory_client import InventoryClient
+from app.clients.payment_client import PaymentClient
+from app.clients.promotion_client import PromotionClient
+from app.clients.restaurant_client import RestaurantClient
+from app.models.event_outbox import EventOutbox
+from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
+from app.models.order_item import OrderItem
 from app.models.order_status import OrderStatus
-from app.schemas.order.order_schemas import OrderCreateRequest
-from app.services.order_item.order_item_service import OrderItemService
+from app.models.quote import Quote
+from app.models.quote_status import QuoteStatus
+from app.schemas.order.order_response import OrderResponse
+from app.services.order.hold_orchestrator import HoldOrchestrator
+from app.services.order.order_serializer import OrderSerializer
 
 
 class OrderService:
-    """Order service for managing order operations."""
+    """Manages order tracking, payment lock, unpaid cancel with hold release, and KDS."""
 
-    def __init__(self, db: Session) -> None:
-        """Initialize the order service."""
+    def __init__(
+        self,
+        db: Session,
+        *,
+        restaurant_client: RestaurantClient | None = None,
+        inventory_client: InventoryClient | None = None,
+        payment_client: PaymentClient | None = None,
+        promotion_client: PromotionClient | None = None,
+    ) -> None:
+        """Initialize OrderService with DB and peer REST clients."""
         self.db = db
+        self.payment_client = payment_client or PaymentClient()
+        self.orchestrator = HoldOrchestrator(
+            db,
+            restaurant_client=restaurant_client or RestaurantClient(),
+            inventory_client=inventory_client or InventoryClient(),
+            promotion_client=promotion_client or PromotionClient(),
+        )
 
     def get_by_id(self, order_id: str) -> Order | None:
-        """Retrieve order by ID."""
-        return self.db.query(Order).filter(Order.id == order_id).first()
-
-    def get_all(self) -> list[Order]:
-        """Retrieve all orders."""
-        return self.db.query(Order).all()
-
-    def get_by_user_id(self, user_id: str) -> list[Order]:
-        """Retrieve orders by user ID."""
-        return self.db.query(Order).filter(Order.user_id == user_id).all()
-
-    def create(self, data: OrderCreateRequest) -> Order:
-        """Create a new order."""
-        order = Order(
-            user_id=data.user_id,
-            restaurant_id=data.restaurant_id,
-            total_amount=data.total_amount,
-            status=OrderStatus.PENDING,
-            delivery_address=data.delivery_address,
-            notes=data.notes,
+        """Return a non-deleted order by UUID."""
+        return (
+            self.db.query(Order).filter(Order.id == order_id, Order.is_deleted.is_(False)).first()
         )
-        self.db.add(order)
+
+    def get_detail(self, order_id: str) -> OrderResponse:
+        """Return full serialized order detail or raise 404 (UC-017)."""
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        return OrderSerializer.serialize(self.db, order)
+
+    def list_orders(
+        self,
+        *,
+        user_id: str | None = None,
+        session_id: str | None = None,
+        branch_id: str | None = None,
+        order_status: OrderStatus | None = None,
+    ) -> list[OrderResponse]:
+        """List non-deleted orders filtered by user, session, branch, or status (UC-017)."""
+        query = self.db.query(Order).filter(Order.is_deleted.is_(False))
+        if user_id:
+            query = query.filter(Order.user_id == user_id)
+        if session_id:
+            query = query.filter(Order.session_id == session_id)
+        if branch_id:
+            query = query.filter(Order.branch_id == branch_id)
+        if order_status is not None:
+            query = query.filter(Order.status == order_status)
+        orders = query.order_by(Order.created_at.desc()).all()
+        return [OrderSerializer.serialize(self.db, o) for o in orders]
+
+    def lock_for_payment(
+        self,
+        order_id: str,
+        *,
+        quote_version: int | None = None,
+    ) -> OrderResponse:
+        """Transition INVENTORY_RESERVED -> PAYMENT_PENDING when payment attempt starts."""
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if quote_version is not None and order.quote_version != quote_version:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "QUOTE_VERSION_MISMATCH", "message": "Order quote version stale"},
+            )
+        if order.status == OrderStatus.PAYMENT_PENDING:
+            return OrderSerializer.serialize(self.db, order)
+        if order.status != OrderStatus.INVENTORY_RESERVED:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "ORDER_NOT_PAYABLE",
+                    "message": f"Order in status {order.status} cannot enter PAYMENT_PENDING",
+                },
+            )
+        order.status = OrderStatus.PAYMENT_PENDING
+        active_quote = (
+            self.db.query(Quote)
+            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.ACTIVE)
+            .order_by(Quote.version.desc())
+            .first()
+        )
+        if active_quote is not None:
+            active_quote.status = QuoteStatus.LOCKED
         self.db.commit()
         self.db.refresh(order)
-        return order
+        return OrderSerializer.serialize(self.db, order)
 
-    def update_status(self, order_id: str, status: OrderStatus) -> Order | None:
-        """Update order status."""
+    async def cancel_order(
+        self,
+        order_id: str,
+        *,
+        reason: str | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> OrderResponse:
+        """Cancel an unpaid order after Payment verification and release holds (UC-016)."""
         order = self.get_by_id(order_id)
-        if not order:
-            return None
-        order.status = status
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if order.status == OrderStatus.CANCELLED:
+            return OrderSerializer.serialize(self.db, order)
+        if order.status in {OrderStatus.CONFIRMED, OrderStatus.SERVED, OrderStatus.COMPLETED}:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "ORDER_ALREADY_CONFIRMED",
+                    "message": "Confirmed or completed orders cannot be cancelled",
+                },
+            )
+        if await self.payment_client.has_blocking_payment(
+            order.id,
+            cookies=cookies,
+            request_id=request_id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "PAYMENT_BLOCKING_CANCEL",
+                    "message": "Cannot cancel order with succeeded or pending/reconciling payment",
+                },
+            )
+
+        quotes = (
+            self.db.query(Quote)
+            .filter(
+                Quote.order_id == order.id,
+                Quote.status.in_([QuoteStatus.ACTIVE, QuoteStatus.LOCKED]),
+            )
+            .all()
+        )
+        for quote in quotes:
+            quote.status = QuoteStatus.INVALIDATED
+
+        compensation_pending = await self.orchestrator.release_quotes_holds(
+            quotes,
+            order_id=order.id,
+            reason="order_cancelled",
+            request_id=request_id,
+        )
+        order.status = OrderStatus.CANCELLED
+        self.db.add(
+            EventOutbox(
+                aggregate_type="Order",
+                aggregate_id=order.id,
+                event_type="OrderCancelled",
+                producer="order-service",
+                payload={"order_id": order.id, "reason": reason or "user_cancelled"},
+            )
+        )
         self.db.commit()
         self.db.refresh(order)
-        return order
+        return OrderSerializer.serialize(
+            self.db,
+            order,
+            compensation_pending=compensation_pending,
+        )
 
-    def delete(self, order_id: str) -> bool:
-        """Delete an order by ID."""
+    def list_kitchen_orders(
+        self,
+        branch_id: str,
+        *,
+        station: KitchenStation | None = None,
+    ) -> list[OrderResponse]:
+        """Return CONFIRMED and SERVED kitchen queue orders filtered by branch & station."""
+        orders = (
+            self.db.query(Order)
+            .filter(
+                Order.branch_id == branch_id,
+                Order.status.in_([OrderStatus.CONFIRMED, OrderStatus.SERVED]),
+                Order.is_deleted.is_(False),
+            )
+            .order_by(Order.created_at.asc())
+            .all()
+        )
+        results: list[OrderResponse] = []
+        for order in orders:
+            dto = OrderSerializer.serialize(self.db, order, station_filter=station)
+            if station is None or dto.items:
+                results.append(dto)
+        return results
+
+    def mark_line_ready(
+        self,
+        order_id: str,
+        line_index: int,
+        *,
+        is_ready: bool = True,
+    ) -> OrderResponse:
+        """Toggle KDS line ready state on a CONFIRMED order (UC-018)."""
         order = self.get_by_id(order_id)
-        if not order:
-            return False
-        self.db.delete(order)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if order.status != OrderStatus.CONFIRMED:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "ORDER_NOT_CONFIRMED",
+                    "message": "Only CONFIRMED orders can update kitchen line progress",
+                },
+            )
+        items = (
+            self.db.query(OrderItem)
+            .filter(OrderItem.order_id == order.id, OrderItem.is_deleted.is_(False))
+            .order_by(OrderItem.created_at.asc(), OrderItem.id.asc())
+            .all()
+        )
+        if line_index < 0 or line_index >= len(items):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "LINE_INDEX_NOT_FOUND", "message": "Order line index out of range"},
+            )
+        target = items[line_index]
+        target.is_ready = is_ready
+        target.status = "READY" if is_ready else "PENDING"
         self.db.commit()
-        return True
+        self.db.refresh(order)
+        return OrderSerializer.serialize(self.db, order)
 
+    def serve_order(self, order_id: str) -> OrderResponse:
+        """Transition CONFIRMED -> SERVED, mark lines ready, and emit OrderReady (UC-018)."""
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if order.status != OrderStatus.CONFIRMED:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "INVALID_ORDER_TRANSITION",
+                    "message": f"Order in status {order.status} cannot transition to SERVED",
+                },
+            )
+        items = (
+            self.db.query(OrderItem)
+            .filter(OrderItem.order_id == order.id, OrderItem.is_deleted.is_(False))
+            .all()
+        )
+        for item in items:
+            item.is_ready = True
+            item.status = "READY"
+        order.status = OrderStatus.SERVED
+        self.db.add(
+            EventOutbox(
+                aggregate_type="Order",
+                aggregate_id=order.id,
+                event_type="OrderReady",
+                producer="order-service",
+                payload={
+                    "order_id": order.id,
+                    "branch_id": order.branch_id,
+                    "table_id": order.table_id,
+                },
+            )
+        )
+        self.db.commit()
+        self.db.refresh(order)
+        return OrderSerializer.serialize(self.db, order)
 
-def get_order_service(db: Session) -> OrderService:
-    """Dependency to get OrderService instance."""
-    return OrderService(db)
-
-
-def get_order_item_service(db: Session) -> OrderItemService:
-    """Dependency to get OrderItemService instance."""
-    return OrderItemService(db)
+    def complete_order(self, order_id: str) -> OrderResponse:
+        """Transition SERVED -> COMPLETED when waiter delivers dishes to table (UC-018)."""
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if order.status != OrderStatus.SERVED:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "INVALID_ORDER_TRANSITION",
+                    "message": f"Order in status {order.status} cannot transition to COMPLETED",
+                },
+            )
+        order.status = OrderStatus.COMPLETED
+        self.db.commit()
+        self.db.refresh(order)
+        return OrderSerializer.serialize(self.db, order)

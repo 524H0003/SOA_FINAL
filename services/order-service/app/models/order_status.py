@@ -1,16 +1,15 @@
-"""OrderStatus definition."""
+"""OrderStatus enum matching order-state.puml lifecycle choreography."""
 
-from __future__ import annotations
-
-import enum
+from enum import StrEnum
 
 
-class OrderStatus(enum.StrEnum):
-    """Order status enumeration."""
+class OrderStatus(StrEnum):
+    """Order lifecycle states enforced across UC-013..UC-018."""
 
-    PENDING = "pending"
-    CONFIRMED = "confirmed"
-    PREPARING = "preparing"
-    READY = "ready"
-    DELIVERED = "delivered"
-    CANCELLED = "cancelled"
+    PENDING = "PENDING"
+    INVENTORY_RESERVED = "INVENTORY_RESERVED"
+    PAYMENT_PENDING = "PAYMENT_PENDING"
+    CONFIRMED = "CONFIRMED"
+    SERVED = "SERVED"
+    COMPLETED = "COMPLETED"
+    CANCELLED = "CANCELLED"
