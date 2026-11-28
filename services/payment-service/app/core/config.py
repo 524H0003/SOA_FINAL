@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
+    # SePay Gateway Settings
+    SEPAY_WEBHOOK_API_KEY: str = ""
+    SEPAY_BANK_CODE: str = "MB"
+    SEPAY_ACCOUNT_NUMBER: str = ""
+    SEPAY_ACCOUNT_NAME: str = "LAU A LA CARTE"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
