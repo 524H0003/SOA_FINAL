@@ -372,14 +372,14 @@ export function convertApiShelfLifeLabel(
     branchId: api.branch_id,
     labelType: toLabelType(api.label_type),
     ingredientId: api.ingredient_id,
-    itemName: api.item_name,
+    itemName: api.item_name ?? api.batch_qty_label,
     batchQtyLabel: api.batch_qty_label,
     deductStockQty: toNum(api.deduct_stock_qty),
-    unit: api.unit,
-    startedAt: api.started_at,
+    unit: api.unit ?? "",
+    startedAt: api.started_at ?? api.prepared_at ?? "",
     effectiveExpiryAt: api.effective_expiry_at,
     status: toLabelStatus(api.status),
-    createdBy: api.created_by,
+    createdBy: api.created_by ?? api.printed_by ?? "",
   };
 }
 
@@ -430,7 +430,7 @@ export function convertApiCampaignToVoucher(api: ApiCampaign): Voucher {
 /** Converts ApiUserProfile to frontend UserAccount. */
 export function convertApiUserToAccount(api: ApiUserProfile): UserAccount {
   return {
-    id: api.id,
+    id: api.id ?? api.user_id ?? "",
     email: api.email,
     phone: api.phone ?? "",
     fullName: api.full_name,

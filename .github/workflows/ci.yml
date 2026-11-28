@@ -103,6 +103,8 @@ jobs:
         run: ruff format --check --config pyproject.toml shared test-utils
       - name: Pylint (file length & style)
         run: pylint --rcfile=pyproject.toml --ignore=.venv shared test-utils
+      - name: Shared runtime unit tests
+        run: pytest -c pyproject.toml shared/tests --cov=shared --cov-config=pyproject.toml --cov-report=term-missing
       - name: Test utility coverage (separate from services)
         run: pytest -c pyproject.toml test-utils/tests --cov=test_utils --cov-config=pyproject.toml --cov-report=term-missing --cov-fail-under=80
 
@@ -113,6 +115,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate Docker Compose config
+        run: docker compose -f services/docker-compose.yml config --quiet
 
       - name: Build frontend image
         run: docker build -t soa-final-frontend ./services/frontend

@@ -103,7 +103,7 @@ describe("ShelfLifeService", () => {
     });
     vi.spyOn(inventoryOpsApi, "cancelLabel").mockResolvedValue({
       ok: true,
-      data: { ...SAMPLE_LABEL, status: "CANCELLED" },
+      data: undefined,
     });
 
     expect(

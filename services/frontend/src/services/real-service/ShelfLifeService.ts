@@ -235,14 +235,14 @@ export class ShelfLifeService {
     labelId: string,
     adminName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    const res = await inventoryOpsApi.cancelLabel(labelId, adminName);
+    void adminName;
+    const res = await inventoryOpsApi.cancelLabel(labelId);
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
     return {
       ok: true,
       message: "Đã hủy tem in sai thành công.",
-      data: convertApiShelfLifeLabel(res.data),
     };
   }
 }

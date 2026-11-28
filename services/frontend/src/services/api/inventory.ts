@@ -169,7 +169,7 @@ export const inventoryApi = {
     }[];
   }): Promise<ApiResult<{ readonly id: string }>> {
     return apiClient.post<{ readonly id: string }>(
-      "/api/v1/stock-receipts",
+      "/api/v1/receipts",
       data,
       { errorPrefix: "Failed to post stock receipt" },
     );

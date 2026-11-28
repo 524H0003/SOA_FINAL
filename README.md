@@ -2,24 +2,26 @@
 
 Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Frontend chỉ yêu cầu unit test, lint và type check; không yêu cầu coverage frontend. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
 
-> Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Sáu service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
+> **Trạng thái hoàn thiện (Phase 1–7)**: Cả 6 backend microservice (`user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`), `shared/`, `test-utils/` và `frontend/` (React 19 + TypeScript + Vite + Nginx API Gateway) đều đã hoàn thiện kiểm thử, typing và lint theo [CONSTRAINTS.md](CONSTRAINTS.md).
 
 ---
 
 ## 🏗️ Kiến trúc Microservices
 
-| Service | Port | Database | Mô tả |
-| :--- | :---: | :--- | :--- |
-| **user-auth-service** | 8001 | user_auth_db | Xác thực cookie JWT, quản lý User/Role (RBAC Bitmask 16-bit) |
-| **restaurant-service** | 8002 | restaurant_db | Nhà hàng, chi nhánh, bàn/khu vực, phiên QR, thực đơn/SOP, yêu cầu bàn, đánh giá |
-| **order-service** | 8003 | order_db | Đơn hàng theo đợt, chi tiết món, quote, trạng thái và tiến độ bếp KDS |
-| **inventory-service** | 8004 | inventory_db | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
-| **payment-service** | 8005 | payment_db | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
-| **promotion-service** | 8006 | promotion_db | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
+Mọi lưu lượng client và Swagger UI đi qua cổng duy nhất **`http://localhost` (Nginx API Gateway, port `80`)** định tuyến tới 6 microservice nội bộ trên mạng Docker `soa-network`:
+
+| Service | Internal / Gateway Route | Database | Mô tả |
+| :--- | :--- | :--- | :--- |
+| **user-auth-service** | `/api/v1/auth`, `/users`, `/admin` (`/api/docs/user-auth/docs`) | `user_auth_db` | Xác thực HttpOnly cookie JWT, quản lý User/Role (RBAC Bitmask 16-bit) |
+| **restaurant-service** | `/api/v1/restaurants`, `/branches`, `/menu-items`, `/tables`, `/table-sessions`, `/reviews`, `/service-calls` (`/api/docs/restaurant/docs`) | `restaurant_db` | Nhà hàng, chi nhánh, bàn/khu vực, phiên QR, thực đơn/SOP, yêu cầu bàn, đánh giá |
+| **order-service** | `/api/v1/orders`, `/order-items` (`/api/docs/order/docs`) | `order_db` | Đơn hàng theo đợt, chi tiết món, quote, trạng thái và tiến độ bếp KDS |
+| **inventory-service** | `/api/v1/warehouses`, `/ingredients`, `/stock`, `/recipes`, `/receipts`, `/stocktakes`, `/holds`, `/shelf-life`, `/waste-disposals`, `/suppliers`, `/purchase-orders` (`/api/docs/inventory/docs`) | `inventory_db` | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
+| **payment-service** | `/api/v1/payments` (`/api/docs/payment/docs`) | `payment_db` | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
+| **promotion-service** | `/api/v1/vouchers`, `/campaigns`, `/promotions`, `/voucher-holds`, `/reports` (`/api/docs/promotion/docs`) | `promotion_db` | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
 
 **Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
 
-Bảng cổng 8001–8006 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
+Chi tiết triển khai gateway, RabbitMQ (`15672`), Prometheus (`9090`), Grafana (`3000`) và tunnel HTTPS (`ngrok` profile `public`) đối chiếu tại [services/docker-compose.yml](services/docker-compose.yml). Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
 
 ### Sơ đồ kiến trúc và thiết kế
 
@@ -137,16 +139,26 @@ docker compose -f services/docker-compose.yml logs -f
 docker compose -f services/docker-compose.yml down
 ```
 
-### Truy cập Swagger UI
+### Truy cập Ứng dụng, Swagger UI & Giám sát
 
-Sau khi khởi động, truy cập tài liệu API tại:
+Sau khi khởi động qua Docker Compose, truy cập qua cổng gateway và công cụ giám sát:
 
-- User & Auth: <http://localhost:8001/docs>
-- Restaurant: <http://localhost:8002/docs>
-- Order: <http://localhost:8003/docs>
-- Inventory: <http://localhost:8004/docs>
-- Payment: <http://localhost:8005/docs>
-- Promotion: <http://localhost:8006/docs>
+- Frontend UI & Gateway: <http://localhost/> (Swagger tổng hợp tại <http://localhost/docs>)
+- User & Auth OpenAPI: <http://localhost/api/docs/user-auth/docs>
+- Restaurant OpenAPI: <http://localhost/api/docs/restaurant/docs>
+- Order OpenAPI: <http://localhost/api/docs/order/docs>
+- Inventory OpenAPI: <http://localhost/api/docs/inventory/docs>
+- Payment OpenAPI: <http://localhost/api/docs/payment/docs>
+- Promotion OpenAPI: <http://localhost/api/docs/promotion/docs>
+- Prometheus Targets & Metrics: <http://localhost:9090>
+- Grafana Dashboard (`SOA Final Overview`): <http://localhost:3000>
+- RabbitMQ Management: <http://localhost:15672>
+
+Kiểm tra nhanh toàn bộ gateway, cookie auth và 7 Prometheus targets sau khi stack `healthy`:
+
+```bash
+python scripts/verify_e2e.py
+```
 
 ---
 

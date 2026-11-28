@@ -9,7 +9,6 @@ export type {
   AdminUpdateUserRequest,
   ApiPermissionEntry,
   ApiUserProfile,
-  AuthSessionResponse,
   LoginRequest,
   RegisterRequest,
   VerifiedSessionClaims,

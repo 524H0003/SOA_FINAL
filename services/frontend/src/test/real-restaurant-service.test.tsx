@@ -111,14 +111,12 @@ describe("RealRestaurantService", () => {
     vi.spyOn(authApi, "login").mockResolvedValue({
       ok: true,
       data: {
-        user: {
-          id: "u-admin",
-          email: "admin@hotpot.vn",
-          full_name: "Quản trị HTTT",
-          role_name: "IT_ADMIN",
-          permissions_bitmask: 4007,
-          is_active: true,
-        },
+        id: "u-admin",
+        email: "admin@hotpot.vn",
+        full_name: "Quản trị HTTT",
+        role_name: "IT_ADMIN",
+        permissions_bitmask: 4007,
+        is_active: true,
       },
     });
 
@@ -126,7 +124,110 @@ describe("RealRestaurantService", () => {
     const res = await service.login("admin@hotpot.vn", "AdminPassword123!");
 
     expect(res.ok).toBe(true);
+    expect(res.data?.id).toBe("u-admin");
     expect(res.data?.role).toBe("ADMIN");
     expect(res.data?.bitmask).toBe(4007);
+  });
+
+  it("normalizes admin user list user_id and posts receipts to /api/v1/receipts", async () => {
+    vi.spyOn(restaurantApi, "listBranches").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(restaurantApi, "listMenuItems").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(restaurantApi, "listTables").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(restaurantApi, "listTableSessions").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(restaurantApi, "listServiceCalls").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(restaurantApi, "listReviews").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(orderApi, "listOrders").mockResolvedValue({ ok: true, data: [] });
+    vi.spyOn(inventoryApi, "listWarehouses").mockResolvedValue({
+      ok: true,
+      data: [{ id: "wh-1", branch_id: "br-1", name: "Kho chính" }],
+    });
+    vi.spyOn(inventoryApi, "listIngredients").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryApi, "listStock").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryApi, "listRecipes").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryApi, "listStocktakes").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryOpsApi, "listSuppliers").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryOpsApi, "listPurchaseOrders").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryOpsApi, "listPrepTemplates").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryOpsApi, "listShelfLifeLabels").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(inventoryOpsApi, "listWasteDisposals").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(promotionApi, "listCampaigns").mockResolvedValue({
+      ok: true,
+      data: [],
+    });
+    vi.spyOn(adminApi, "listUsers").mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          user_id: "u-list-1",
+          email: "staff@hotpot.vn",
+          full_name: "Nhân viên Quầy",
+          role_name: "WAITER_CASHIER",
+          permissions_bitmask: 9,
+          is_active: true,
+        },
+      ],
+    });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(JSON.stringify({ id: "rcpt-1" }), { status: 201 }),
+      );
+
+    const service = new RealRestaurantService();
+    const state = await service.syncState();
+    expect(state.users[0]?.id).toBe("u-list-1");
+
+    const receiptRes = await inventoryApi.createStockReceipt({
+      warehouse_id: "wh-1",
+      items: [{ ingredient_id: "ing-1", quantity: 5 }],
+    });
+    expect(receiptRes.ok).toBe(true);
+    expect(String(fetchSpy.mock.calls[0]?.[0])).toContain("/api/v1/receipts");
   });
 });

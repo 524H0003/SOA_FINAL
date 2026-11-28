@@ -125,7 +125,7 @@ export class RealRestaurantService {
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
-    const account = convertApiUserToAccount(res.data.user);
+    const account = convertApiUserToAccount(res.data);
     return {
       ok: true,
       message: `Đăng nhập thành công (${account.fullName}).`,

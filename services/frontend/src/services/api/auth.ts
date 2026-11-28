@@ -43,8 +43,10 @@ export interface VerifiedSessionClaims {
 
 /** User profile returned by user-auth-service endpoints. */
 export interface ApiUserProfile {
-  /** User UUID. */
-  readonly id: string;
+  /** User UUID returned by single-user endpoints (UserResponse). */
+  readonly id?: string;
+  /** User UUID returned by admin list endpoints (UserListResponse). */
+  readonly user_id?: string;
   /** User email address. */
   readonly email: string;
   /** User full display name. */
@@ -59,16 +61,6 @@ export interface ApiUserProfile {
   readonly branch_id?: string | null;
   /** Whether account is active (false when locked). */
   readonly is_active: boolean;
-}
-
-/** Login or registration response containing user profile and session id. */
-export interface AuthSessionResponse {
-  /** Authenticated user profile. */
-  readonly user: ApiUserProfile;
-  /** Server-side session identifier. */
-  readonly session_id?: string;
-  /** Informational message. */
-  readonly message?: string;
 }
 
 /** Request payload for IT Admin staff creation (POST /api/v1/admin/users). */
@@ -118,8 +110,8 @@ export const authApi = {
   /** Authenticates user and sets HttpOnly access/refresh cookies. */
   async login(
     credentials: LoginRequest,
-  ): Promise<ApiResult<AuthSessionResponse>> {
-    return apiClient.post<AuthSessionResponse>(
+  ): Promise<ApiResult<ApiUserProfile>> {
+    return apiClient.post<ApiUserProfile>(
       "/api/v1/auth/login",
       credentials,
       { skipAuthRefresh: true, errorPrefix: "Login failed" },
@@ -129,8 +121,8 @@ export const authApi = {
   /** Registers a new customer account with HttpOnly cookies. */
   async register(
     data: RegisterRequest,
-  ): Promise<ApiResult<AuthSessionResponse>> {
-    return apiClient.post<AuthSessionResponse>("/api/v1/auth/register", data, {
+  ): Promise<ApiResult<ApiUserProfile>> {
+    return apiClient.post<ApiUserProfile>("/api/v1/auth/register", data, {
       skipAuthRefresh: true,
       errorPrefix: "Registration failed",
     });
@@ -158,12 +150,12 @@ export const authApi = {
     });
   },
 
-  /** Updates the authenticated user's profile (PATCH /api/v1/users/me). */
+  /** Updates the authenticated user's profile (PUT /api/v1/users/me). */
   async updateProfile(data: {
     readonly full_name?: string;
     readonly phone?: string;
   }): Promise<ApiResult<ApiUserProfile>> {
-    return apiClient.patch<ApiUserProfile>("/api/v1/users/me", data, {
+    return apiClient.put<ApiUserProfile>("/api/v1/users/me", data, {
       errorPrefix: "Failed to update profile",
     });
   },
@@ -209,7 +201,7 @@ export const adminApi = {
   /** Lists the 16-bit permission catalog. */
   async listPermissions(): Promise<ApiResult<readonly ApiPermissionEntry[]>> {
     return apiClient.get<readonly ApiPermissionEntry[]>(
-      "/api/v1/admin/permissions",
+      "/api/v1/admin/permissions/catalog",
       { errorPrefix: "Failed to list permissions" },
     );
   },

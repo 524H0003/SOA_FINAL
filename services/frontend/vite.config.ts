@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const dockerComposeProxy: CommonServerOptions["proxy"] = {
   "/api": {
-    target: "http://host.docker.internal:80",
+    target: process.env.VITE_API_PROXY_TARGET ?? "http://localhost:80",
     changeOrigin: true,
   },
 };

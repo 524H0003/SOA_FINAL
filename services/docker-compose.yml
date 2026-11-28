@@ -332,6 +332,8 @@ services:
       USER_AUTH_SERVICE_URL: http://user-auth-service
       ORDER_SERVICE_URL: http://order-service
       RESTAURANT_SERVICE_URL: http://restaurant-service
+      INVENTORY_SERVICE_URL: http://inventory-service
+      PROMOTION_SERVICE_URL: http://promotion-service
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-soa_rabbit}:${RABBITMQ_PASS:-change_me_rabbit}@rabbitmq:5672/
       SEPAY_BANK_CODE: ${SEPAY_BANK_CODE:-}
       SEPAY_ACCOUNT_NUMBER: ${SEPAY_ACCOUNT_NUMBER:-}

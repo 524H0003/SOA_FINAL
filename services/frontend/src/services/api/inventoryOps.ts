@@ -53,7 +53,17 @@ export interface ApiPrepTemplate {
   readonly prep_shelf_life_hours: number;
 }
 
-/** Shelf-life label returned by /api/v1/shelf-life/labels. */
+/** Shelf-life rule summary returned inside GET /api/v1/shelf-life/items. */
+export interface ApiShelfLifeRule {
+  /** Rule UUID. */
+  readonly id: string;
+  /** Target ingredient UUID. */
+  readonly ingredient_id: string;
+  /** Secondary shelf life hours. */
+  readonly shelf_life_hours: number;
+}
+
+/** Shelf-life label returned by /api/v1/shelf-life/labels & /items. */
 export interface ApiShelfLifeLabel {
   /** Label UUID. */
   readonly id: string;
@@ -63,22 +73,43 @@ export interface ApiShelfLifeLabel {
   readonly label_type: string;
   /** Ingredient UUID. */
   readonly ingredient_id: string;
-  /** Item display name. */
-  readonly item_name: string;
+  /** Optional item display name. */
+  readonly item_name?: string;
   /** Batch quantity note. */
   readonly batch_qty_label: string;
   /** Deducted stock quantity. */
   readonly deduct_stock_qty: number | string;
-  /** Measurement unit. */
-  readonly unit: string;
-  /** Start ISO timestamp. */
-  readonly started_at: string;
+  /** Optional measurement unit. */
+  readonly unit?: string;
+  /** Legacy start ISO timestamp. */
+  readonly started_at?: string;
+  /** Backend prepared timestamp. */
+  readonly prepared_at?: string;
   /** Effective expiry ISO timestamp. */
   readonly effective_expiry_at: string;
   /** Status ACTIVE | PENDING_DISPOSAL | DISPOSED | CANCELLED. */
   readonly status: string;
-  /** Creator display name. */
-  readonly created_by: string;
+  /** Legacy creator display name. */
+  readonly created_by?: string;
+  /** Backend printer user id. */
+  readonly printed_by?: string;
+}
+
+/** Aggregated catalog response returned by GET /api/v1/shelf-life/items. */
+interface ApiShelfLifeCatalog {
+  readonly rules: readonly ApiShelfLifeRule[];
+  readonly prep_templates: readonly ApiPrepTemplate[];
+  readonly labels: readonly ApiShelfLifeLabel[];
+}
+
+/** Resolves branch_id from payload override or stored activeBranchId. */
+function resolveShelfLifeBranchId(branchId?: string): string {
+  if (branchId && branchId.trim().length > 0) {
+    return branchId;
+  }
+  return typeof window !== "undefined"
+    ? window.localStorage.getItem("activeBranchId") ?? ""
+    : "";
 }
 
 /** Waste disposal audit record returned by /api/v1/waste-disposals. */
@@ -182,9 +213,12 @@ export const inventoryOpsApi = {
       readonly primary_expiry_date?: string;
     },
   ): Promise<ApiResult<Record<string, unknown>>> {
-    return apiClient.patch<Record<string, unknown>>(
-      `/api/v1/shelf-life/rules/${ingredientId}`,
-      data,
+    return apiClient.put<Record<string, unknown>>(
+      "/api/v1/shelf-life/rules",
+      {
+        ingredient_id: ingredientId,
+        shelf_life_hours: data.opened_shelf_life_hours,
+      },
       { errorPrefix: "Failed to update shelf-life rule" },
     );
   },
@@ -204,62 +238,98 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Lists semi-finished prep batch templates (UC-039). */
+  /** Lists semi-finished prep batch templates via GET /api/v1/shelf-life/items. */
   async listPrepTemplates(): Promise<ApiResult<readonly ApiPrepTemplate[]>> {
-    return apiClient.get<readonly ApiPrepTemplate[]>(
-      "/api/v1/shelf-life/templates",
+    const res = await apiClient.get<ApiShelfLifeCatalog>(
+      "/api/v1/shelf-life/items",
       { errorPrefix: "Failed to list prep templates" },
     );
+    if (!res.ok) {
+      return res;
+    }
+    return { ok: true, data: res.data.prep_templates };
   },
 
   /** Creates or updates a semi-finished prep template (UC-039). */
   async createPrepTemplate(data: {
+    readonly template_id?: string;
     readonly name: string;
     readonly source_ingredient_id: string;
     readonly unit: string;
     readonly prep_shelf_life_hours: number;
   }): Promise<ApiResult<ApiPrepTemplate>> {
-    return apiClient.post<ApiPrepTemplate>(
-      "/api/v1/shelf-life/templates",
+    return apiClient.put<ApiPrepTemplate>(
+      "/api/v1/shelf-life/prep-templates",
       data,
       { errorPrefix: "Failed to save prep template" },
     );
   },
 
-  /** Lists active and historical shelf-life labels (UC-039). */
+  /** Lists active and historical shelf-life labels via GET /api/v1/shelf-life/items. */
   async listShelfLifeLabels(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiShelfLifeLabel[]>> {
-    return apiClient.get<readonly ApiShelfLifeLabel[]>(
-      "/api/v1/shelf-life/labels",
+    const res = await apiClient.get<ApiShelfLifeCatalog>(
+      "/api/v1/shelf-life/items",
       { params, errorPrefix: "Failed to list shelf-life labels" },
     );
+    if (!res.ok) {
+      return res;
+    }
+    return { ok: true, data: res.data.labels };
   },
 
   /** Opens a raw ingredient package and prints a secondary label (UC-039). */
   async openPackageLabel(data: {
+    readonly branch_id?: string;
+    readonly rule_id?: string;
     readonly ingredient_id: string;
     readonly batch_qty_label: string;
     readonly deduct_stock_qty: number;
     readonly staff_name: string;
   }): Promise<ApiResult<ApiShelfLifeLabel>> {
+    let ruleId = data.rule_id;
+    if (!ruleId) {
+      const cat = await apiClient.get<ApiShelfLifeCatalog>(
+        "/api/v1/shelf-life/items",
+        { errorPrefix: "Failed to resolve shelf-life rule" },
+      );
+      if (cat.ok) {
+        ruleId = cat.data.rules.find(
+          (rule) => rule.ingredient_id === data.ingredient_id,
+        )?.id;
+      }
+    }
     return apiClient.post<ApiShelfLifeLabel>(
-      "/api/v1/shelf-life/labels/open-package",
-      data,
+      "/api/v1/shelf-life/labels",
+      {
+        branch_id: resolveShelfLifeBranchId(data.branch_id),
+        label_type: "RAW_OPENED",
+        rule_id: ruleId,
+        batch_qty_label: data.batch_qty_label,
+        deduct_stock_qty: data.deduct_stock_qty,
+      },
       { errorPrefix: "Failed to create opened package label" },
     );
   },
 
   /** Records a semi-finished prep batch and prints a label (UC-039). */
   async createPrepBatchLabel(data: {
+    readonly branch_id?: string;
     readonly template_id: string;
     readonly batch_qty_label: string;
     readonly deduct_stock_qty: number;
     readonly staff_name: string;
   }): Promise<ApiResult<ApiShelfLifeLabel>> {
     return apiClient.post<ApiShelfLifeLabel>(
-      "/api/v1/shelf-life/labels/prep-batch",
-      data,
+      "/api/v1/shelf-life/labels",
+      {
+        branch_id: resolveShelfLifeBranchId(data.branch_id),
+        label_type: "PREP_BATCH",
+        prep_template_id: data.template_id,
+        batch_qty_label: data.batch_qty_label,
+        deduct_stock_qty: data.deduct_stock_qty,
+      },
       { errorPrefix: "Failed to create prep batch label" },
     );
   },
@@ -281,23 +351,19 @@ export const inventoryOpsApi = {
     labelId: string,
     managerName: string,
   ): Promise<ApiResult<ApiShelfLifeLabel>> {
+    void managerName;
     return apiClient.post<ApiShelfLifeLabel>(
       `/api/v1/shelf-life/labels/${labelId}/approve-disposal`,
-      { manager_name: managerName },
+      {},
       { errorPrefix: "Failed to approve label disposal" },
     );
   },
 
-  /** Cancels an erroneously printed label by Admin (UC-039). */
-  async cancelLabel(
-    labelId: string,
-    adminName: string,
-  ): Promise<ApiResult<ApiShelfLifeLabel>> {
-    return apiClient.post<ApiShelfLifeLabel>(
-      `/api/v1/shelf-life/labels/${labelId}/cancel`,
-      { admin_name: adminName },
-      { errorPrefix: "Failed to cancel shelf-life label" },
-    );
+  /** Voids/cancels an erroneously printed label by Admin (UC-039). */
+  async cancelLabel(labelId: string): Promise<ApiResult<void>> {
+    return apiClient.delete(`/api/v1/shelf-life/labels/${labelId}`, {
+      errorPrefix: "Failed to cancel shelf-life label",
+    });
   },
 
   /** Lists physical waste disposal records (UC-040). */
