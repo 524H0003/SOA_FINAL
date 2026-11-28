@@ -1,6 +1,6 @@
-@startuml uc-006-assign-permissions
+@startuml uc-005-assign-permissions
 
-title UC-006: Phân quyền người dùng - Sequence Diagram
+title UC-005: Phân quyền người dùng - Sequence Diagram
 
 actor "Quản trị HTTT" as Admin
 participant "API Gateway" as Gateway

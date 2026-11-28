@@ -11,7 +11,6 @@ participant "Message Broker" as Broker
 participant "Order Service" as OrderService
 participant "Inventory Service" as InventoryService
 participant "Promotion Service" as PromotionService
-participant "Email Service" as EmailService
 
 Source -> Gateway: POST /api/v1/payments/results
 Gateway -> PaymentService: confirmPayment(cmd)
@@ -87,10 +86,6 @@ group Xử lý sự kiện độc lập bởi các service
   end
   deactivate OrderService
 
-  Broker -> EmailService: OrderConfirmed / PaymentFailed
-  activate EmailService
-  EmailService -> EmailService: dedup(eventId), ghi email đã gửi
-  deactivate EmailService
-end
+  end
 
 @enduml

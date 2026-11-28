@@ -16,11 +16,10 @@ Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA),
 | **inventory-service** | 8004 | inventory_db | Nguyên liệu, Recipes (BOM), Nhà cung cấp, Batches, Tồn kho |
 | **payment-service** | 8005 | payment_db | Hóa đơn, Phương thức thanh toán, Giao dịch |
 | **promotion-service** | 8006 | promotion_db | Khuyến mãi, Voucher, Điều kiện áp dụng, Lịch sử sử dụng |
-| **email-service** | 8007 | email_db | Gửi hóa đơn, thông báo đăng nhập và báo cáo hệ thống; nhận title, to_email và nội dung text/html |
 
-**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý. Cổng, lưu trữ email và nhà cung cấp gửi email của Email Service do ACT-05 (Quản trị hệ thống) cấu hình qua biến môi trường khi triển khai.
+**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
 
-Bảng cổng 8001–8007 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế cần đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
+Bảng cổng 8001–8006 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế cần đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
 
 ### Sơ đồ kiến trúc và thiết kế
 
@@ -36,7 +35,6 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Inventory Domain](docs/public/07-architecture/domain/inventory-service.png)
 ![Payment Domain](docs/public/07-architecture/domain/payment-service.png)
 ![Promotion Domain](docs/public/07-architecture/domain/promotion-service.png)
-![Email Domain](docs/public/07-architecture/domain/email-service.png)
 
 ![State Machine Diagram](docs/public/07-architecture/state-machine-diagram.png)
 
@@ -48,7 +46,6 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Inventory Layered](docs/public/07-architecture/layered/inventory-service.png)
 ![Payment Layered](docs/public/07-architecture/layered/payment-service.png)
 ![Promotion Layered](docs/public/07-architecture/layered/promotion-service.png)
-![Email Layered](docs/public/07-architecture/layered/email-service.png)
 
 ![Choreography Flow](docs/public/07-architecture/choreography-flow.png)
 
@@ -68,8 +65,6 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Payment ERD](docs/public/07-architecture/erd/payment-service-erd.png)
 
 ![Promotion ERD](docs/public/07-architecture/erd/promotion-service-erd.png)
-
-![Email ERD](docs/public/07-architecture/erd/email-service-erd.png)
 
 ### Use-case diagrams
 
@@ -148,7 +143,6 @@ Sau khi khởi động, truy cập tài liệu API tại:
 - Inventory: <http://localhost:8004/docs>
 - Payment: <http://localhost:8005/docs>
 - Promotion: <http://localhost:8006/docs>
-- Email: <http://localhost:8007/docs> (nếu cổng tài liệu được công bố; đối chiếu cấu hình triển khai)
 
 ---
 

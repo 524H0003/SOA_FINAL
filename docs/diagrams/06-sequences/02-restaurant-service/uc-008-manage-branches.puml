@@ -8,7 +8,6 @@ participant "Restaurant Service" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo
 participant "Branch Repository" as BranchRepo
 participant "Order Service" as OrderService
-participant "Email Service" as EmailService
 
 group Tạo chi nhánh
   Admin -> Gateway: POST /api/v1/admin/branches

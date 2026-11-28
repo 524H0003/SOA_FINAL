@@ -1,0 +1,25 @@
+@startuml uc-006-customer-register
+
+title UC-006: Đăng ký tài khoản khách hàng - Sequence Diagram
+
+actor "Khách hàng" as Customer
+participant "API Gateway" as Gateway
+participant "User Auth Service" as AuthService
+participant "User Repository" as UserRepo
+participant "User Role Lookup" as RoleLookup
+
+Customer -> Gateway: POST /api/v1/auth/register
+Gateway -> AuthService: registerCustomer(cmd)
+activate AuthService
+AuthService -> UserRepo: existsByEmailOrPhone(email, phone)
+UserRepo --> AuthService: false
+AuthService -> RoleLookup: findByRoleName('CUSTOMER')
+RoleLookup --> AuthService: role_bitmask (1)
+AuthService -> AuthService: hashPassword(password)
+AuthService -> UserRepo: save(new User with CUSTOMER role)
+UserRepo --> AuthService: userId
+AuthService --> Gateway: 201 Created
+deactivate AuthService
+Gateway --> Customer: 201 Created (user info)
+
+@enduml

@@ -30,7 +30,7 @@
 
 ### Mục đích
 
-Tài liệu này là tổng quan và chỉ mục chung của **42 Use Case** hệ thống (`UC-001`–`UC-042`). Các Use Case thuộc sáu miền nghiệp vụ: User, Restaurant, Order, Inventory, Payment và Promotion. Email là service hỗ trợ gửi thông báo onboarding, không có Use Case nghiệp vụ riêng. Độc giả gồm chuyên viên phân tích, kiến trúc sư, lập trình viên, kỹ sư kiểm thử và người phê duyệt nghiệp vụ.
+Tài liệu này là tổng quan và chỉ mục chung của **42 Use Case** hệ thống (`UC-001`–`UC-042`). Các Use Case thuộc sáu miền nghiệp vụ: User, Restaurant, Order, Inventory, Payment và Promotion. Độc giả gồm chuyên viên phân tích, kiến trúc sư, lập trình viên, kỹ sư kiểm thử và người phê duyệt nghiệp vụ.
 
 Hành vi và luồng trong tài liệu mô tả mục tiêu thiết kế đã đồng bộ với giao diện Frontend hiện tại. Giả định và chính sách đã chốt được ghi trực tiếp trong trường quy tắc nghiệp vụ và luồng.
 
@@ -70,10 +70,10 @@ Nhóm mục tiêu tổ chức: phục vụ và thu tiền lượt khách (`UC-00
 | R06 | [Sơ đồ trình tự theo service](diagrams/06-sequences/), [Checkout & Payment Sequence](diagrams/06-sequences/checkout_payment_sequence.puml) | Tham chiếu tương tác liên service và hợp đồng sự kiện thiết kế. |
 | R07 | [Sơ đồ thành phần](diagrams/07-architecture/component-diagram.puml), [Choreography Flow](diagrams/07-architecture/choreography-flow.puml), [Order & Payment Design Class](diagrams/07-architecture/order_payment_design_class.puml) | Tham chiếu phân rã service, broker và luồng điều phối. |
 | R08 | [ERD theo service](diagrams/07-architecture/erd/) | Tham chiếu cấu trúc dữ liệu database-per-service. |
-| R09 | [Quote State](diagrams/07-architecture/state-machines/quote-state.puml), [Voucher Hold State](diagrams/07-architecture/state-machines/voucher-hold-state.puml), [Order State](diagrams/07-architecture/state-machines/order-state.puml), [Payment Attempt State](diagrams/07-architecture/state-machines/payment-attempt-state.puml), [Inventory Hold State](diagrams/07-architecture/state-machines/inventory-hold-state.puml), [User State](diagrams/07-architecture/state-machines/user-state.puml), [Menu Item State](diagrams/07-architecture/state-machines/menu-item-state.puml), [Email State](diagrams/07-architecture/state-machines/email-state.puml) | Tham chiếu vòng đời và chuyển trạng thái hợp lệ. |
+| R09 | [Quote State](diagrams/07-architecture/state-machines/quote-state.puml), [Voucher Hold State](diagrams/07-architecture/state-machines/voucher-hold-state.puml), [Order State](diagrams/07-architecture/state-machines/order-state.puml), [Payment Attempt State](diagrams/07-architecture/state-machines/payment-attempt-state.puml), [Inventory Hold State](diagrams/07-architecture/state-machines/inventory-hold-state.puml), [User State](diagrams/07-architecture/state-machines/user-state.puml), [Menu Item State](diagrams/07-architecture/state-machines/menu-item-state.puml) | Tham chiếu vòng đời và chuyển trạng thái hợp lệ. |
 | R10 | [Kiến trúc](ARCHITECTURE.md), [Triển khai và giám sát](DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](INTEGRATION_SECURITY.md) | Tham chiếu thiết kế bổ sung hướng tới rubric 9.0–10.0. |
 | R11 | [Kế hoạch kiểm thử](TEST_PLAN.md), [Runbook demo](DEMO_RUNBOOK.md), [Rubric](assignment_resources/rubric.md) | Tham chiếu truy vết kiểm thử, kịch bản demo và tiêu chí đánh giá. |
-| R12 | Phạm vi thiết kế được yêu cầu | Sáu service nghiệp vụ, tách Order và Payment, cộng Email service hỗ trợ. Mỗi service sở hữu DB. Giao tiếp qua REST/gRPC hoặc broker. |
+| R12 | Phạm vi thiết kế được yêu cầu | Sáu service nghiệp vụ, tách Order và Payment. Mỗi service sở hữu DB. Giao tiếp qua REST/gRPC hoặc broker. |
 
 ### Phạm vi Core MVP và Extended
 
@@ -81,7 +81,7 @@ Phân loại dưới đây là ưu tiên triển khai/demo để đạt điểm 
 
 **Core MVP** (ưu tiên cao, demo được trong runbook):
 - `UC-001`–`UC-003`: Đăng nhập, đăng xuất, quản lý hồ sơ cá nhân (khách hàng tự sửa)
-- `UC-004`/`UC-005`: Quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm, email onboarding), phân quyền Bitmask
+- `UC-004`/`UC-005`: Quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm), phân quyền Bitmask
 - `UC-006`: **Đăng ký tài khoản khách hàng**
 - `UC-011`/`UC-012`: Mở/đóng phiên phục vụ bàn
 - `UC-013`/`UC-014`: Chuẩn bị đơn, chốt báo giá
@@ -111,7 +111,6 @@ Hệ thống sử dụng dải ID **`UC-001`–`UC-042`** (42 Use Case). Khách 
 | Inventory | Nguyên liệu, bảng giá NVL, kho mặc định, BOM, nhập/xuất/xuất hủy, tem Date, kiểm kê và giữ tồn. | Danh mục, lịch sử giá NVL, lô/nguồn, tồn, ledger, quy chuẩn & tem Date, xuất hủy, định mức và hold. |
 | Payment | Lần thử thu tiền, xác minh kết quả và biên nhận. | Attempt, giao dịch, chứng cứ và sự kiện kết quả. |
 | Promotion | Chiến dịch, điều kiện giảm giá, giữ/chốt lượt và báo cáo ưu đãi / doanh thu-cost. | Cấu hình ưu đãi, hold voucher và lịch sử sử dụng. |
-| Email | Gửi email onboarding nhân sự và thông báo hệ thống qua Message Broker. | Email đã gửi, trạng thái gửi và mẫu email. |
 
 Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB chéo. Không tạo khóa ngoại hay giao dịch DB xuyên service. Giao tiếp qua REST/gRPC hoặc sự kiện qua broker. HTTP liên service dùng Client kế thừa BaseClient. Broker chỉ chuyển sự kiện, không quyết định kết quả thanh toán.
 
@@ -155,7 +154,6 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | ACT-12 | Promotion Service | Chủ điều kiện và lượt ưu đãi. | Hệ thống hỗ trợ | Tính giảm giá, giữ và chốt lượt ưu đãi, tổng hợp báo cáo. |
 | ACT-13 | Cổng/hệ thống thanh toán ngoài | Nhóm cổng thanh toán bên thứ ba; sepay.vn là cổng demo mặc định. | Hệ thống hỗ trợ | Trả kết quả xác minh theo cấu hình riêng. Hỗ trợ đối soát. |
 | ACT-14 | Message Broker | Hạ tầng chuyển sự kiện (RabbitMQ). | Hệ thống hỗ trợ | Chuyển và phát lại sự kiện. Không bảo đảm exactly-once nếu thiếu dedup. |
-| ACT-15 | Email Service | Service hỗ trợ gửi email hệ thống. | Hệ thống hỗ trợ | Nhận sự kiện từ broker để gửi email onboarding tài khoản nhân sự và lưu lịch sử gửi. |
 
 ## 4. Tổng quan Use Case
 
@@ -164,9 +162,9 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 | UC-001 | Đăng nhập hệ thống | User | ACT-01–ACT-06 | Xác thực và bắt đầu phiên có thời hạn cho khách hàng và nhân sự. | Cao |
 | UC-002 | Đăng xuất phiên | User | ACT-01–ACT-06 | Kết thúc và thu hồi hiệu lực phiên. | Cao |
 | UC-003 | Quản lý hồ sơ cá nhân | User | ACT-01–ACT-06 | Xem và sửa (khách hàng) / chỉ xem (nhân sự) thông tin tài khoản qua Avatar. | Trung bình |
-| UC-004 | Quản trị tài khoản nhân sự | User | ACT-05 | Tạo (gửi email onboarding), điều chỉnh, khóa hoặc xóa mềm tài khoản nhân sự. | Cao |
+| UC-004 | Quản trị tài khoản nhân sự | User | ACT-05 | Tạo, điều chỉnh, khóa hoặc xóa mềm tài khoản nhân sự. | Cao |
 | UC-005 | Phân quyền người dùng | User | ACT-05 | Cấp hoặc thu hồi vai trò công việc theo Bitmask 8-bit. | Cao |
-| UC-006 | Đăng ký tài khoản khách hàng | User | ACT-01 | Khách hàng tự đăng ký tài khoản, nhận email chào mừng. | Cao |
+| UC-006 | Đăng ký tài khoản khách hàng | User | ACT-01 | Khách hàng tự đăng ký tài khoản. | Cao |
 | UC-007 | Xem thực đơn | Restaurant | ACT-01, ACT-02 | Xem chi nhánh, món, giá và trạng thái bán. Không cần đăng nhập. | Cao |
 | UC-008 | Quản lý chi nhánh | Restaurant | ACT-05 | Khai báo hoặc cập nhật chi nhánh phục vụ. | Trung bình |
 | UC-009 | Quản lý thực đơn | Restaurant | ACT-05 | Quản lý món, danh mục, giá; Quản lý chỉ bật/tắt trạng thái bán. | Cao |
@@ -244,9 +242,9 @@ Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. `Thiết k�
 | FR-002 | Đăng nhập bằng email hoặc điện thoại. Cấp phiên được bảo vệ. Xử lý xác thực thất bại. | UC-001 | Thiết kế |
 | FR-003 | Kết thúc hoặc thu hồi phiên. Phiên hết hạn sau 5 phút không hoạt động. Refresh có hiệu lực 60 ngày. | UC-002 | Thiết kế |
 | FR-004 | Xem và sửa (khách hàng) / chỉ xem (nhân sự) thông tin hồ sơ tài khoản cá nhân đang đăng nhập. | UC-003 | Thiết kế |
-| FR-005 | Quản trị tạo (kèm gửi email onboarding), điều chỉnh, khóa và xóa mềm tài khoản nhân sự theo quyền. | UC-004 | Thiết kế |
+| FR-005 | Quản trị tạo, điều chỉnh, khóa và xóa mềm tài khoản nhân sự theo quyền. | UC-004 | Thiết kế |
 | FR-006 | Gán hoặc thu hồi vai trò công việc theo RBAC Bitmask 8-bit. Ngăn tự nâng quyền trái thẩm quyền. | UC-005 | Thiết kế |
-| FR-007 | Khách hàng tự đăng ký tài khoản, nhận email chào mừng. | UC-006 | Thiết kế |
+| FR-007 | Khách hàng tự đăng ký tài khoản. | UC-006 | Thiết kế |
 | FR-008 | Liệt kê và xem chi tiết chi nhánh hoặc món được công bố. | UC-007 | Thiết kế |
 | FR-009 | Quản trị HTTT tạo, xem và cập nhật chi nhánh. | UC-008 | Thiết kế |
 | FR-010 | Quản trị HTTT quản lý món, danh mục, giá; Quản lý bật/tắt trạng thái bán. | UC-009 | Thiết kế |
@@ -284,14 +282,14 @@ Trạng thái bao phủ chỉ thể hiện truy vết thiết kế. `Thiết k�
 | FR-041 | Mỗi service sở hữu DB. Giao tiếp qua REST, gRPC hoặc sự kiện. HTTP dùng Client kế thừa BaseClient. | UC-014, UC-027, UC-028, UC-029, UC-032, UC-036, UC-037 | Thiết kế |
 | FR-042 | Dùng dedup, outbox và retry. Không hết hạn hold khi tiền chưa rõ. Giữ `PAYMENT_PENDING` khi kết quả trễ. | UC-027, UC-028, UC-029, UC-030, UC-032, UC-036 | Thiết kế |
 | FR-043 | Bảo toàn lịch sử tài chính, tồn và ưu đãi. Ghi audit. Lưu vĩnh viễn và dùng xóa mềm. | UC-005, UC-019, UC-022, UC-023, UC-025, UC-033, UC-034, UC-035, UC-036 | Thiết kế |
-| FR-044 | Cấu hình và định tuyến cổng thanh toán theo phương thức/provider, ưu tiên và trạng thái active. | UC-030, UC-032 | Thiết kế |
-| FR-045 | Quản trị HTTT điều chỉnh đơn giá nguyên liệu và lưu lịch sử biến động giá; Quản lý tra cứu bảng giá. | UC-038 | Thiết kế |
-| FR-046 | Quản trị HTTT cấu hình quy chuẩn Date NVL/BTP; Bếp (KDS) tra cứu quy chuẩn và in tem Date. | UC-039 | Thiết kế |
-| FR-047 | Quản lý lập phiếu xuất hủy NVL hỏng/hết hạn, giảm tồn kho vật lý và ghi sổ ledger. | UC-040 | Thiết kế |
-| FR-048 | Quản lý và Quản trị HTTT xem báo cáo Doanh thu & Ma trận Cost theo ngày. | UC-041 | Thiết kế |
-| FR-049 | Khách hàng gửi đánh giá dịch vụ/món ăn; Quản lý và Quản trị HTTT xem danh sách phản hồi. | UC-042 | Thiết kế |
+| FR-045 | Cấu hình và định tuyến cổng thanh toán theo phương thức/provider, ưu tiên và trạng thái active. | UC-030, UC-032 | Thiết kế |
+| FR-046 | Quản trị HTTT điều chỉnh đơn giá nguyên liệu và lưu lịch sử biến động giá; Quản lý tra cứu bảng giá. | UC-038 | Thiết kế |
+| FR-047 | Quản trị HTTT cấu hình quy chuẩn Date NVL/BTP; Bếp (KDS) tra cứu quy chuẩn và in tem Date. | UC-039 | Thiết kế |
+| FR-048 | Quản lý lập phiếu xuất hủy NVL hỏng/hết hạn, giảm tồn kho vật lý và ghi sổ ledger. | UC-040 | Thiết kế |
+| FR-049 | Quản lý và Quản trị HTTT xem báo cáo Doanh thu & Ma trận Cost theo ngày. | UC-041 | Thiết kế |
+| FR-050 | Khách hàng gửi đánh giá dịch vụ/món ăn; Quản lý và Quản trị HTTT xem danh sách phản hồi. | UC-042 | Thiết kế |
 
-Có **48 FR** thiết kế hoạt động liên tục từ `FR-002` đến `FR-049`. Tất cả **41 UC (`UC-002`–`UC-042`)** đều được truy vết bởi FR thiết kế.
+Có **49 FR** thiết kế hoạt động liên tục từ `FR-002` đến `FR-050`. Tất cả **41 UC (`UC-002`–`UC-042`)** đều được truy vết bởi FR thiết kế.
 
 ## 8. Tóm tắt quy tắc nghiệp vụ
 
@@ -323,8 +321,8 @@ Có **48 FR** thiết kế hoạt động liên tục từ `FR-002` đến `FR-0
 
 | Kiểm tra | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
-| Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/quote/KDS, Payment quản lý tiền, Email gửi onboarding nhân sự qua broker. | Phần 2 |
-| Định danh | 15 ACT, **42 UC (`UC-001`–`UC-042`)**, 48 FR hoạt động (`FR-002`–`FR-049`) và 21 BR. | Phần 3–4, 7–8 |
+| Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/quote/KDS, Payment quản lý tiền. | Phần 2 |
+| Định danh | 14 ACT, **42 UC (`UC-001`–`UC-042`)**, 49 FR hoạt động (`FR-002`–`FR-050`) và 21 BR. | Phần 3–4, 7–8 |
 | Choreography | Tuân thủ State Machine và hợp đồng sự kiện qua Message Broker. | [Choreography Flow](diagrams/07-architecture/choreography-flow.puml) |
 | An toàn | Xóa mềm, bảo vệ hold, chặn tự xóa / xóa HTTT cuối cùng, cookie HttpOnly/Secure/SameSite và RBAC Bitmask 8-bit. | BR-003, BR-004, BR-008, BR-017 |
 | Hiệu năng | SLA phản hồi p95 < 500ms, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |
@@ -342,5 +340,5 @@ Yêu cầu phi chức năng được quản lý tập trung tại phần này. B
 | NFR-005 | Độ tin cậy | Sự kiện lặp cùng định danh không tạo thêm tác động nghiệp vụ. Kết quả thanh toán chỉ xác minh từ Payment hoặc cổng thanh toán. | BR-009, BR-010 |
 | NFR-006 | Khả dụng | Database và service có healthcheck; service phụ thuộc database healthy trước khi khởi động. | Kiến trúc hệ thống |
 | NFR-007 | Khả năng quan sát | Mỗi service cung cấp endpoint `/health`; metrics được thu thập cho Prometheus và hiển thị trên Grafana theo [thiết kế triển khai và giám sát](DEPLOYMENT_MONITORING.md). | Kiến trúc hệ thống |
-| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua RabbitMQ; sepay.vn là cổng mặc định theo `FR-044`/`BR-021`. | BR-010, BR-018, BR-021 |
+| NFR-008 | Tích hợp | HTTP liên service dùng Client kế thừa BaseClient; giao tiếp sự kiện qua RabbitMQ; sepay.vn là cổng mặc định theo `FR-045`/`BR-021`. | BR-010, BR-018, BR-021 |
 | NFR-009 | Khả năng bảo trì | Mã nguồn và tài liệu dùng chung một bộ định danh UC/ACT/FR/BR/NFR; mỗi thay đổi thiết kế cập nhật đồng thời sơ đồ và đặc tả liên quan. | Phần 3–8 |

@@ -8,7 +8,6 @@ participant "Restaurant Service" as RestaurantService
 participant "Category Repository" as CategoryRepo
 participant "MenuItem Repository" as MenuItemRepo
 participant "Order Service" as OrderService
-participant "Email Service" as EmailService
 
 group Tạo món ăn
   Admin -> Gateway: POST /api/v1/admin/menu-items
@@ -41,8 +40,6 @@ group Cập nhật món ăn
       MenuItemRepo --> RestaurantService: saved
       RestaurantService -> OrderService: notifyPriceChange(itemId, newPrice, newVersion)
       OrderService --> RestaurantService: acknowledged
-      RestaurantService -> EmailService: sendTemplatedEmail(MENU_PRICE_CHANGED, itemId)
-      EmailService --> RestaurantService: queued
       RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
     else Availability changed

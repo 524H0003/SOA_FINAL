@@ -1,6 +1,6 @@
-@startuml uc-004-profile
+@startuml uc-003-profile
 
-title UC-004: Xem thông tin tài khoản - Sequence Diagram
+title UC-003: Xem thông tin tài khoản - Sequence Diagram
 
 actor "Người dùng (Nhân sự)" as User
 participant "API Gateway" as Gateway

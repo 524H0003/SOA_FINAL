@@ -90,12 +90,12 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v2.1 — Phân biệt khách hàng vs nhân sự |
 | Priority | Cao |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | ACT-15 (Email Service) |
-| Brief Description | Quản trị HTTT tạo tài khoản **nhân sự nhà hàng** mới (kèm phát sự kiện gửi email onboarding), cập nhật thông tin, khóa/mở khóa hoặc xóa mềm tài khoản nhân sự; bảo vệ chống tự xóa hoặc xóa Quản trị HTTT cuối cùng. **Không quản trị tài khoản khách hàng** (khách hàng tự đăng ký qua UC-006). |
+| Secondary Actors | Không có |
+| Brief Description | Quản trị HTTT tạo tài khoản **nhân sự nhà hàng** mới, cập nhật thông tin, khóa/mở khóa hoặc xóa mềm tài khoản nhân sự; bảo vệ chống tự xóa hoặc xóa Quản trị HTTT cuối cùng. **Không quản trị tài khoản khách hàng** (khách hàng tự đăng ký qua UC-006). |
 | Trigger | Quản trị HTTT thao tác trên màn hình Quản lý nhân sự. |
 | Preconditions | Quản trị HTTT đã xác thực, có quyền quản trị tài khoản (Bitmask 8-bit). |
-| Postconditions (Success) | Thay đổi tài khoản nhân sự được lưu, truy vết, gửi email onboarding (khi tạo mới) và thu hồi phiên (khi khóa/xóa mềm). |
-| Basic Flow | 1. Quản trị HTTT nhập họ tên, email, SĐT, vai trò và chi nhánh cho nhân sự mới.<br>2. Hệ thống kiểm tra quyền, định danh duy nhất và hợp lệ dữ liệu.<br>3. Hệ thống tạo tài khoản nhân sự, gán vai trò/bitmask và lưu `event_outbox`.<br>4. Email Service (`ACT-15`) nhận sự kiện qua Message Broker để gửi email thông tin đăng nhập cho nhân sự.<br>5. Hệ thống trả danh sách tài khoản nhân sự cập nhật. |
+| Postconditions (Success) | Thay đổi tài khoản nhân sự được lưu, truy vết và thu hồi phiên (khi khóa/xóa mềm). |
+| Basic Flow | 1. Quản trị HTTT nhập họ tên, email, SĐT, vai trò và chi nhánh cho nhân sự mới.<br>2. Hệ thống kiểm tra quyền, định danh duy nhất và hợp lệ dữ liệu.<br>3. Hệ thống tạo tài khoản nhân sự, gán vai trò/bitmask.<br>4. Hệ thống trả danh sách tài khoản nhân sự cập nhật. |
 | Alternative Flows | 1a — Điều chỉnh/khóa tài khoản nhân sự có sẵn: kiểm tra quyền, cập nhật thông tin hoặc thu hồi toàn bộ phiên nếu chuyển `SUSPENDED`.<br>1b — Xóa tài khoản nhân viên (`DELETE`): kiểm tra điều kiện chặn tự xóa chính mình và chặn xóa Quản trị HTTT cuối cùng; thực hiện xóa mềm (`is_deleted = true`), thu hồi toàn bộ phiên và giữ nguyên lịch sử audit. |
 | Exception Flows | 2a — Không đủ quyền hoặc vi phạm ràng buộc (tự xóa, xóa Quản trị HTTT cuối cùng): từ chối (`403` / `409 Conflict`).<br>2b — Email/SĐT trùng tài khoản nhân sự khác: từ chối `409 Conflict`, email lowercase, SĐT chuẩn hóa VN (BR-001). |
 | Business Rules (BR) | BR-001, BR-002, BR-004, BR-017 |
@@ -136,12 +136,12 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Version / Status | v1.0 — Mới |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng) |
-| Secondary Actors | ACT-15 (Email Service) |
-| Brief Description | Khách hàng tự đăng ký tài khoản qua cổng công khai; hệ thống tạo tài khoản với vai trò CUSTOMER (bitmask mặc định), gửi email xác thực, và chuyển hướng đến đăng nhập. |
+| Secondary Actors | Không có |
+| Brief Description | Khách hàng tự đăng ký tài khoản qua cổng công khai; hệ thống tạo tài khoản với vai trò CUSTOMER (bitmask mặc định) và chuyển hướng đến đăng nhập. |
 | Trigger | Khách hàng truy cập trang đăng ký và điền thông tin. |
 | Preconditions | Email/SĐT chưa được đăng ký trong hệ thống. |
-| Postconditions (Success) | Tài khoản khách hàng được tạo với trạng thái ACTIVE, vai trò CUSTOMER, không có chi nhánh; sự kiện onboarding được phát để Email Service gửi email chào mừng. |
-| Basic Flow | 1. Khách hàng nhập email, SĐT, mật khẩu, họ tên, ngày sinh.<br>2. Hệ thống kiểm tra email/SĐT chưa tồn tại, băm mật khẩu, tạo tài khoản với role_name = 'CUSTOMER', role_bitmask = 1 (USER_READ).<br>3. Hệ thống lưu `event_outbox` cho sự kiện `CustomerRegistered` (payload: user_id, email, name).<br>4. Email Service nhận sự kiện và gửi email chào mừng/xác thực.<br>5. Hệ thống trả thông tin tài khoản vừa tạo và chuyển hướng đến trang đăng nhập. |
+| Postconditions (Success) | Tài khoản khách hàng được tạo với trạng thái ACTIVE, vai trò CUSTOMER, không có chi nhánh. |
+| Basic Flow | 1. Khách hàng nhập email, SĐT, mật khẩu, họ tên, ngày sinh.<br>2. Hệ thống kiểm tra email/SĐT chưa tồn tại, băm mật khẩu, tạo tài khoản với role_name = 'CUSTOMER', role_bitmask = 1 (USER_READ).<br>3. Hệ thống trả thông tin tài khoản vừa tạo và chuyển hướng đến trang đăng nhập. |
 | Alternative Flows | 1a — Chỉ nhập email (SĐT tùy chọn): hệ thống tạo tài khoản với SĐT = null.<br>1b — Đăng ký bằng SĐT (email tùy chọn): tương tự, chuẩn hóa SĐT VN. |
 | Exception Flows | 2a — Email đã tồn tại: trả `409 Conflict`, gợi ý đăng nhập.<br>2b — SĐT đã tồn tại: trả `409 Conflict`, gợi ý đăng nhập.<br>2c — Dữ liệu không hợp lệ (mật khẩu < 6 ký tự, email sai định dạng, SĐT sai định dạng VN): trả `422 Unprocessable Entity`. |
 | Business Rules (BR) | BR-001, BR-002, BR-017 |

@@ -108,7 +108,6 @@ Quy ước chung:
 | Promotion | `GET /api/v1/reports/revenue-cost-matrix` | UC-041 | Báo cáo Doanh thu & Ma trận Cost theo ngày. |
 | Promotion | `GET /api/v1/reports/cogs-matrix` | UC-041 | Ma trận giá vốn (COGS) theo chi nhánh/ngày. |
 | Promotion | `GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}` | UC-041 | Ma trận giá vốn (COGS) theo chi nhánh/ngày (có lọc). |
-| Email | Nội bộ qua Broker (`user.events`) hoặc `POST /api/v1/email/send` | Hỗ trợ UC-005 | Gửi email onboarding nhân sự qua Gmail SMTP. |
 
 ### 2.1. Payment gateway resolution
 
@@ -155,12 +154,10 @@ Payment chọn cấu hình active theo `payment_method`, `provider` (nếu có) 
 
 | Topic/Exchange | Producer | Consumer chính | Sự kiện |
 | --- | --- | --- | --- |
-| `user.events` | User Auth | Email Service | `UserCreated` (onboarding tài khoản nhân sự `UC-005`) |
 | `order.events` | Order | Inventory, Promotion, Payment | `OrderQuoteLocked`, `OrderConfirmed`, `OrderCancelled` |
 | `inventory.events` | Inventory | Order, Payment | `StockReserved`, `StockConsumed`, `StockHoldReleased`, `StockReconciled` |
 | `payment.events` | Payment | Order, Inventory, Promotion | `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
 | `promotion.events` | Promotion | Order, Payment | `VoucherReserved`, `VoucherConsumed`, `VoucherHoldReleased` |
-| `email.events` | Email | Operator / Audit log | `EmailSent`, `EmailDeliveryFailed` |
 | `dlq.events` | Broker/consumer | Operator đối soát | Sự kiện vượt retry |
 
 ### 3.3. Retry, DLQ và đối soát
@@ -217,7 +214,7 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` (RBAC Bi
 | Cơ chế | Thiết kế |
 | --- | --- |
 | CORS | Danh sách origin được phê duyệt; không dùng wildcard cho request có credential. |
-| Rate limit | Giới hạn theo IP và tài khoản cho đăng nhập, refresh, thanh toán và gửi email. |
+| Rate limit | Giới hạn theo IP và tài khoản cho đăng nhập, refresh và thanh toán. |
 | Webhook HMAC | Chữ ký HMAC trên raw body và timestamp theo từng provider (`sepay.vn` mặc định); chống replay. |
 | Concurrency locking | Optimistic lock theo `version` cho quote, hold và tồn; atomic update cho reserve và consume. |
 | Input validation | Pydantic schema cho mọi request; từ chối field không xác định. |

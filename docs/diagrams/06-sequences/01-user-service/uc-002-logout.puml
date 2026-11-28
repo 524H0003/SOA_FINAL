@@ -1,6 +1,6 @@
-@startuml uc-003-logout
+@startuml uc-002-logout
 
-title UC-003: Đăng xuất phiên - Sequence Diagram
+title UC-002: Đăng xuất phiên - Sequence Diagram
 
 actor "Người dùng" as User
 participant "API Gateway" as Gateway
