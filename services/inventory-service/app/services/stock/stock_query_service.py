@@ -1,0 +1,133 @@
+"""StockQueryService implementing UC-026 stock visibility, low-stock alerts, and ledger."""
+
+from datetime import date
+from decimal import Decimal
+
+from sqlalchemy.orm import Session
+
+from app.models.ingredient import Ingredient
+from app.models.stock import Stock
+from app.models.stock_ledger import StockLedger
+from app.schemas.stock.stock_item_response import StockItemResponse
+from app.schemas.stock.stock_query_response import StockQueryResponse
+from app.services.warehouse.warehouse_service import WarehouseService
+
+
+def get_or_create_stock(
+    db: Session,
+    warehouse_id: str,
+    ingredient_id: str,
+    *,
+    expiry_date: date | None = None,
+) -> Stock:
+    """Fetch or create a non-deleted Stock balance row for (warehouse_id, ingredient_id)."""
+    stock = (
+        db.query(Stock)
+        .filter(
+            Stock.warehouse_id == warehouse_id,
+            Stock.ingredient_id == ingredient_id,
+            Stock.is_deleted.is_(False),
+        )
+        .first()
+    )
+    if stock is not None:
+        return stock
+    stock = Stock(
+        warehouse_id=warehouse_id,
+        ingredient_id=ingredient_id,
+        quantity_on_hand=Decimal("0.0000"),
+        reserved_quantity=Decimal("0.0000"),
+        primary_expiry_date=expiry_date,
+        version=1,
+        is_deleted=False,
+    )
+    db.add(stock)
+    db.flush()
+    return stock
+
+
+class StockQueryService:
+    """Read-only stock balance and immutable ledger queries (UC-026)."""
+
+    def __init__(self, db: Session) -> None:
+        """Initialize StockQueryService with DB session."""
+        self.db = db
+        self.warehouse_service = WarehouseService(db)
+
+    def query_stock(
+        self,
+        branch_id: str,
+        *,
+        keyword: str | None = None,
+        low_stock_only: bool = False,
+    ) -> StockQueryResponse:
+        """Return physical, reserved, available, and low-stock flags for a branch warehouse."""
+        warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+        rows = (
+            self.db.query(Stock, Ingredient)
+            .join(Ingredient, Stock.ingredient_id == Ingredient.id)
+            .filter(
+                Stock.warehouse_id == warehouse.id,
+                Stock.is_deleted.is_(False),
+                Ingredient.is_deleted.is_(False),
+            )
+            .order_by(Ingredient.name.asc())
+            .all()
+        )
+        lowered = keyword.strip().lower() if keyword else None
+        items: list[StockItemResponse] = []
+        low_count = 0
+        for stock, ingredient in rows:
+            if (
+                lowered
+                and lowered not in ingredient.name.lower()
+                and lowered not in ingredient.category.lower()
+            ):
+                continue
+            available = stock.quantity_on_hand - stock.reserved_quantity
+            is_low = available <= ingredient.min_threshold
+            if is_low:
+                low_count += 1
+            if low_stock_only and not is_low:
+                continue
+            items.append(
+                StockItemResponse(
+                    stock_id=stock.id,
+                    warehouse_id=warehouse.id,
+                    branch_id=branch_id,
+                    ingredient_id=ingredient.id,
+                    ingredient_name=ingredient.name,
+                    category=ingredient.category,
+                    unit=ingredient.unit,
+                    physical=stock.quantity_on_hand,
+                    reserved=stock.reserved_quantity,
+                    available=available,
+                    min_threshold=ingredient.min_threshold,
+                    is_low_stock=is_low,
+                    primary_expiry_date=stock.primary_expiry_date,
+                    version=stock.version,
+                    updated_at=stock.updated_at,
+                )
+            )
+        return StockQueryResponse(
+            branch_id=branch_id,
+            warehouse_id=warehouse.id,
+            total_items=len(items),
+            low_stock_count=low_count,
+            items=items,
+        )
+
+    def list_ledger(
+        self,
+        *,
+        branch_id: str | None = None,
+        ingredient_id: str | None = None,
+    ) -> list[StockLedger]:
+        """Return immutable stock_ledger audit entries filtered by branch and ingredient."""
+        query = self.db.query(StockLedger).filter(StockLedger.is_deleted.is_(False))
+        if branch_id:
+            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            query = query.filter(StockLedger.warehouse_id == warehouse.id)
+        if ingredient_id:
+            query = query.filter(StockLedger.ingredient_id == ingredient_id)
+        return query.order_by(StockLedger.created_at.desc()).all()

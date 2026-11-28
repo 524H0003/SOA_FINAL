@@ -1,13 +1,14 @@
-"""HoldStatus definition."""
+"""HoldStatus enum implementing inventory-hold-state.puml lifecycle states."""
 
-from __future__ import annotations
+from enum import StrEnum
 
 
-class HoldStatus(str):
-    """Hold status enumeration."""
+class HoldStatus(StrEnum):
+    """Lifecycle states of a stock hold reservation (UC-027, UC-028)."""
 
-    ACTIVE = "active"
-    PAYMENT_PENDING = "payment_pending"
-    CONSUMED = "consumed"
-    RELEASED = "released"
-    EXPIRED = "expired"
+    RESERVED = "RESERVED"
+    PAYMENT_PENDING = "PAYMENT_PENDING"
+    RECONCILING = "RECONCILING"
+    CONSUMED = "CONSUMED"
+    RELEASED = "RELEASED"
+    EXPIRED = "EXPIRED"

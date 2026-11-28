@@ -1,60 +1,61 @@
-"""Stock Adjustment controller providing CRUD operations for stock adjustments."""
+"""StockAdjustmentController implementing UC-025 approved variance adjustments."""
 
-from fastapi import Depends, HTTPException, Query, status
+from fastapi import Depends, Query, Request, status
 from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN
 from sqlalchemy.orm import Session
 
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
 from app.schemas.stock.stock_adjustment_response import StockAdjustmentResponse
 from app.services.stock.stock_adjustment_service import StockAdjustmentService
 
 
-@router(prefix="/stock-adjustments", tags=["Stock Adjustments"])
+@router(prefix="/api/v1/stock-adjustments")
 class StockAdjustmentController:
-    """Stock Adjustment controller for managing stock adjustment operations."""
+    """Approved variance adjustment endpoints with optimistic lock and hold check (UC-025)."""
 
-    def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize the stock adjustment controller."""
-        self.stockAdjustmentService = StockAdjustmentService(db)
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+    ) -> None:
+        """Initialize StockAdjustmentController."""
+        self.service = StockAdjustmentService(db)
+        self.auth = AuthGuard(auth_client)
+
+    @get("", response_model=list[StockAdjustmentResponse], summary="List Stock Adjustments")
+    async def list_adjustments(
+        self,
+        request: Request,
+        branch_id: str | None = Query(None),
+    ) -> list[StockAdjustmentResponse]:
+        """List approved stock adjustments within branch scope."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        effective_branch = branch_id or claims.branch_id
+        if effective_branch is not None:
+            self.auth.enforce_branch_scope(claims, effective_branch)
+        return [
+            StockAdjustmentResponse.model_validate(a)
+            for a in self.service.list_adjustments(branch_id=effective_branch)
+        ]
 
     @post(
         "",
         response_model=StockAdjustmentResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create New Stock Adjustment",
+        summary="Apply Approved Stock Variance Adjustment (UC-025)",
     )
-    def create_stock_adjustment(
-        self, request: StockAdjustmentCreateRequest
-    ) -> StockAdjustmentResponse:
-        """Create a new stock adjustment."""
-        adjustment = self.stockAdjustmentService.create_stock_adjustment(request)
-        return StockAdjustmentResponse.model_validate(adjustment)
-
-    @get(
-        "",
-        response_model=list[StockAdjustmentResponse],
-        summary="List All Stock Adjustments",
-    )
-    def list_stock_adjustments(
+    async def create_adjustment(
         self,
-        skip: int = Query(0, ge=0),
-        limit: int = Query(100, ge=1, le=1000),
-    ) -> list[StockAdjustmentResponse]:
-        """List all stock adjustments."""
-        adjustments = self.stockAdjustmentService.list_stock_adjustments(skip, limit)
-        return [StockAdjustmentResponse.model_validate(a) for a in adjustments]
-
-    @get(
-        "/{adjustment_id}",
-        response_model=StockAdjustmentResponse,
-        summary="Get Stock Adjustment by ID",
-    )
-    def get_stock_adjustment(self, adjustment_id: str) -> StockAdjustmentResponse:
-        """Get stock adjustment by ID."""
-        adjustment = self.stockAdjustmentService.get_stock_adjustment(adjustment_id)
-        if not adjustment:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Stock adjustment not found"
-            )
-        return StockAdjustmentResponse.model_validate(adjustment)
+        body: StockAdjustmentCreateRequest,
+        request: Request,
+    ) -> StockAdjustmentResponse:
+        """Apply an approved variance checking version lock and reserved_quantity."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        self.auth.enforce_branch_scope(claims, body.branch_id)
+        return StockAdjustmentResponse.model_validate(
+            self.service.create_adjustment(body, approved_by=claims.sub)
+        )

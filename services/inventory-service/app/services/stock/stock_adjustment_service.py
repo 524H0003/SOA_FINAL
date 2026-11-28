@@ -1,80 +1,106 @@
-"""StockAdjustmentService definition."""
+"""StockAdjustmentService implementing UC-025 version-locked variance adjustments."""
 
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.inventory import Inventory
-from app.models.inventory_ledger import InventoryLedger
+from app.models.stock import Stock
 from app.models.stock_adjustment import StockAdjustment
+from app.models.stock_ledger import StockLedger
+from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
+from app.services.warehouse.warehouse_service import WarehouseService
 
 
 class StockAdjustmentService:
-    """Service for stock adjustment operations."""
+    """Applies approved stock variances with optimistic locking and active-hold protection."""
 
     def __init__(self, db: Session) -> None:
-        """Initialize the service."""
+        """Initialize StockAdjustmentService with DB session."""
         self.db = db
+        self.warehouse_service = WarehouseService(db)
 
-    def create_stock_adjustment(self, request: StockAdjustmentCreateRequest) -> StockAdjustment:
-        """Create a new stock adjustment and update inventory."""
-        # Create adjustment
-        adjustment = StockAdjustment(
-            warehouse_id=request.warehouse_id,
-            ingredient_id=request.ingredient_id,
-            stocktake_id=request.stocktake_id,
-            quantity_before=request.quantity_before,
-            quantity_after=request.quantity_after,
-            adjustment_quantity=request.adjustment_quantity,
-            unit=request.unit,
-            reason=request.reason,
-            notes=request.notes,
-        )
-        self.db.add(adjustment)
-        self.db.flush()  # Flush to get adjustment.id
+    def list_adjustments(self, branch_id: str | None = None) -> list[StockAdjustment]:
+        """List non-deleted approved stock adjustments optionally filtered by branch."""
+        query = self.db.query(StockAdjustment).filter(StockAdjustment.is_deleted.is_(False))
+        if branch_id:
+            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            query = query.filter(StockAdjustment.warehouse_id == warehouse.id)
+        return query.order_by(StockAdjustment.created_at.desc()).all()
 
-        # Update inventory
-        inventory = (
-            self.db.query(Inventory)
+    def create_adjustment(
+        self,
+        data: StockAdjustmentCreateRequest,
+        *,
+        approved_by: str,
+    ) -> StockAdjustment:
+        """Apply an approved variance checking expected_version and reserved_quantity (UC-025)."""
+        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        stock = (
+            self.db.query(Stock)
             .filter(
-                Inventory.warehouse_id == request.warehouse_id,
-                Inventory.ingredient_id == request.ingredient_id,
+                Stock.warehouse_id == warehouse.id,
+                Stock.ingredient_id == data.ingredient_id,
+                Stock.is_deleted.is_(False),
             )
             .first()
         )
-        if inventory:
-            inventory.quantity = request.quantity_after
-        else:
-            inventory = Inventory(
-                warehouse_id=request.warehouse_id,
-                ingredient_id=request.ingredient_id,
-                quantity=request.quantity_after,
-                unit=request.unit,
+        if stock is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCK_NOT_FOUND", "message": "Stock record not found"},
             )
-            self.db.add(inventory)
+        if stock.version != data.expected_version:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "STOCK_VERSION_CONFLICT",
+                    "message": "Stock changed since stocktake snapshot; please recount",
+                },
+            )
+        if data.counted_quantity < stock.reserved_quantity:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "HOLD_CONFLICT",
+                    "message": "Adjusted quantity cannot drop below active reserved_quantity",
+                },
+            )
 
-        # Create ledger entry
-        ledger = InventoryLedger(
-            warehouse_id=request.warehouse_id,
-            ingredient_id=request.ingredient_id,
-            movement_type="adjustment",
-            reference_type="stock_adjustment",
-            reference_id=adjustment.id,
-            quantity_change=request.adjustment_quantity,
-            quantity_before=request.quantity_before,
-            quantity_after=request.quantity_after,
-            unit=request.unit,
-            notes=request.notes,
+        before = stock.quantity_on_hand
+        diff = data.counted_quantity - before
+        stock.quantity_on_hand = data.counted_quantity
+        stock.version += 1
+
+        adjustment = StockAdjustment(
+            stocktake_id=data.stocktake_id,
+            warehouse_id=warehouse.id,
+            ingredient_id=data.ingredient_id,
+            counted_quantity=data.counted_quantity,
+            difference=diff,
+            approval_ref=data.approval_ref,
+            approved_by=approved_by,
+            reason=data.reason,
+            is_deleted=False,
         )
-        self.db.add(ledger)
+        self.db.add(adjustment)
+        self.db.flush()
 
+        self.db.add(
+            StockLedger(
+                stock_id=stock.id,
+                warehouse_id=warehouse.id,
+                ingredient_id=data.ingredient_id,
+                change_type=StockLedgerType.ADJUSTMENT,
+                quantity_change=diff,
+                balance_before=before,
+                balance_after=stock.quantity_on_hand,
+                reference_type="STOCK_ADJUSTMENT",
+                reference_id=adjustment.id,
+                actor_id=approved_by,
+                reason=f"[{data.approval_ref}] {data.reason}",
+                is_deleted=False,
+            )
+        )
         self.db.commit()
         self.db.refresh(adjustment)
         return adjustment
-
-    def get_stock_adjustment(self, adjustment_id: str) -> StockAdjustment | None:
-        """Get stock adjustment by ID."""
-        return self.db.query(StockAdjustment).filter(StockAdjustment.id == adjustment_id).first()
-
-    def list_stock_adjustments(self, skip: int = 0, limit: int = 100) -> list[StockAdjustment]:
-        """List all stock adjustments with pagination."""
-        return self.db.query(StockAdjustment).offset(skip).limit(limit).all()

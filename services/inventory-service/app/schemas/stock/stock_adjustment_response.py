@@ -1,25 +1,23 @@
-"""StockAdjustmentResponse definition."""
+"""StockAdjustmentResponse schema for UC-025."""
 
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class StockAdjustmentResponse(BaseModel):
-    """Stock adjustment response schema."""
+    """Serialized approved stock variance adjustment record."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    stocktake_id: str | None = Field(None, examples=["stocktake-123"])
-    quantity_before: Decimal = Field(..., examples=[Decimal("100")])
-    quantity_after: Decimal = Field(..., examples=[Decimal("95")])
-    adjustment_quantity: Decimal = Field(..., examples=[Decimal("-5")])
-    unit: str = Field(..., examples=["kg"])
-    reason: str = Field(..., examples=["stocktake_variance"])
-    notes: str | None = Field(None, examples=["Approved by manager"])
+    id: str
+    stocktake_id: str | None = None
+    warehouse_id: str
+    ingredient_id: str
+    counted_quantity: Decimal
+    difference: Decimal
+    approval_ref: str
+    approved_by: str
+    reason: str
     created_at: datetime
-    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

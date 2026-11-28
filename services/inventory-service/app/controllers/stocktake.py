@@ -1,86 +1,130 @@
-"""Stocktake controller providing CRUD operations for stocktakes."""
+"""StocktakeController implementing UC-024 stocktake counting and end-of-day closing."""
 
-from fastapi import Depends, HTTPException, Query, status
+from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN
 from sqlalchemy.orm import Session
 
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
+from app.schemas.stock.stocktake_close_request import StocktakeCloseRequest
+from app.schemas.stock.stocktake_counts_request import StocktakeCountsRequest
 from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
 from app.schemas.stock.stocktake_response import StocktakeResponse
 from app.services.stock.stocktake_service import StocktakeService
+from app.services.warehouse.warehouse_service import WarehouseService
 
 
-@router(prefix="/stocktakes", tags=["Stocktakes"])
+@router(prefix="/api/v1/stocktakes")
 class StocktakeController:
-    """Stocktake controller for managing stocktake operations."""
+    """Warehouse stocktake and end-of-day reconciliation endpoints (UC-024)."""
 
-    def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize the stocktake controller."""
-        self.stocktakeService = StocktakeService(db)
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+    ) -> None:
+        """Initialize StocktakeController."""
+        self.service = StocktakeService(db)
+        self.warehouse_service = WarehouseService(db)
+        self.auth = AuthGuard(auth_client)
+
+    @get("", response_model=list[StocktakeResponse], summary="List Stocktake History (UC-024)")
+    async def list_stocktakes(
+        self,
+        request: Request,
+        branch_id: str | None = Query(None),
+    ) -> list[StocktakeResponse]:
+        """List stocktake history reports scoped by branch."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        effective_branch = branch_id or claims.branch_id
+        if effective_branch is not None:
+            self.auth.enforce_branch_scope(claims, effective_branch)
+        return [
+            StocktakeResponse.model_validate(s)
+            for s in self.service.list_stocktakes(branch_id=effective_branch)
+        ]
+
+    @get("/{stocktake_id}", response_model=StocktakeResponse, summary="Get Stocktake (UC-024)")
+    async def get_stocktake(self, stocktake_id: str, request: Request) -> StocktakeResponse:
+        """Retrieve a single stocktake session within branch scope."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        session = self.service.get_by_id(stocktake_id)
+        if session is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        warehouse = self.warehouse_service.get_by_id(session.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return StocktakeResponse.model_validate(session)
 
     @post(
         "",
         response_model=StocktakeResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create New Stocktake",
+        summary="Open Stocktake Snapshot (UC-024)",
     )
-    def create_stocktake(self, request: StocktakeCreateRequest) -> StocktakeResponse:
-        """Create a new stocktake."""
-        stocktake = self.stocktakeService.create_stocktake(request)
-        return StocktakeResponse.model_validate(stocktake)
-
-    @get(
-        "",
-        response_model=list[StocktakeResponse],
-        summary="List All Stocktakes",
-    )
-    def list_stocktakes(
+    async def create_stocktake(
         self,
-        skip: int = Query(0, ge=0),
-        limit: int = Query(100, ge=1, le=1000),
-    ) -> list[StocktakeResponse]:
-        """List all stocktakes."""
-        stocktakes = self.stocktakeService.list_stocktakes(skip, limit)
-        return [StocktakeResponse.model_validate(s) for s in stocktakes]
-
-    @get(
-        "/{stocktake_id}",
-        response_model=StocktakeResponse,
-        summary="Get Stocktake by ID",
-    )
-    def get_stocktake(self, stocktake_id: str) -> StocktakeResponse:
-        """Get stocktake by ID."""
-        stocktake = self.stocktakeService.get_stocktake(stocktake_id)
-        if not stocktake:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stocktake not found")
-        return StocktakeResponse.model_validate(stocktake)
+        body: StocktakeCreateRequest,
+        request: Request,
+    ) -> StocktakeResponse:
+        """Snapshot branch warehouse stock balances and open a stocktake session."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        self.auth.enforce_branch_scope(claims, body.branch_id)
+        return StocktakeResponse.model_validate(
+            self.service.create_stocktake(body, counted_by=claims.sub)
+        )
 
     @post(
-        "/{stocktake_id}/approve",
+        "/{stocktake_id}/counts",
         response_model=StocktakeResponse,
-        summary="Approve Stocktake",
+        summary="Record Physical Stocktake Counts (UC-024)",
     )
-    def approve_stocktake(self, stocktake_id: str) -> StocktakeResponse:
-        """Approve a stocktake."""
-        stocktake = self.stocktakeService.approve_stocktake(stocktake_id)
-        if not stocktake:
+    async def record_counts(
+        self,
+        stocktake_id: str,
+        body: StocktakeCountsRequest,
+        request: Request,
+    ) -> StocktakeResponse:
+        """Record counted physical quantities and indirect manual losses."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        existing = self.service.get_by_id(stocktake_id)
+        if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Stocktake not found or not pending",
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
             )
-        return StocktakeResponse.model_validate(stocktake)
+        warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return StocktakeResponse.model_validate(self.service.record_counts(stocktake_id, body))
 
     @post(
-        "/{stocktake_id}/reject",
+        "/{stocktake_id}/close",
         response_model=StocktakeResponse,
-        summary="Reject Stocktake",
+        summary="Close End-of-Day Stocktake (UC-024)",
     )
-    def reject_stocktake(self, stocktake_id: str) -> StocktakeResponse:
-        """Reject a stocktake."""
-        stocktake = self.stocktakeService.reject_stocktake(stocktake_id)
-        if not stocktake:
+    async def close_stocktake(
+        self,
+        stocktake_id: str,
+        body: StocktakeCloseRequest,
+        request: Request,
+    ) -> StocktakeResponse:
+        """Settle consumed BOM holds & manual losses, write ledger, and emit StockReconciled."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        existing = self.service.get_by_id(stocktake_id)
+        if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Stocktake not found or not pending",
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
             )
-        return StocktakeResponse.model_validate(stocktake)
+        warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return StocktakeResponse.model_validate(
+            self.service.close_stocktake(stocktake_id, body, closed_by=claims.sub)
+        )

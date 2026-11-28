@@ -1,20 +1,23 @@
-"""IngredientResponse definition."""
+"""IngredientResponse schema for UC-019."""
 
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class IngredientResponse(BaseModel):
-    """Ingredient response schema."""
+    """Serialized catalog ingredient record."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    name: str = Field(..., examples=["Tomato"])
-    description: str | None = Field(None, examples=["Fresh red tomatoes"])
-    unit: str = Field(..., examples=["kg"])
-    cost_per_unit: Decimal = Field(..., examples=[Decimal("25000")])
-    supplier_id: str | None = Field(None, examples=["supplier-456"])
+    id: str
+    name: str
+    category: str
+    unit: str
+    unit_cost: Decimal
+    min_threshold: Decimal
+    opened_shelf_life_hours: int
+    supplier_ref: str | None = None
+    is_active: bool
     created_at: datetime
     updated_at: datetime
 

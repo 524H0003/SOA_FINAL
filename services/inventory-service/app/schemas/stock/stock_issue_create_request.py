@@ -1,17 +1,19 @@
-"""StockIssueCreateRequest definition."""
+"""StockIssueCreateRequest schema for POST /api/v1/stock-issues (UC-023)."""
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class StockIssueCreateRequest(BaseModel):
-    """Request to create a new stock issue."""
+    """Payload to create an operational stock issue or kitchen order pick request."""
 
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    reference_type: str = Field(..., examples=["order"])
-    reference_id: str = Field(..., examples=["order-123"])
-    quantity_issued: Decimal = Field(..., examples=[Decimal("10")])
-    unit: str = Field(..., examples=["kg"])
-    notes: str | None = Field(None, examples=["For order #123"])
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    ingredient_id: str = Field(..., min_length=1, max_length=36)
+    quantity_issued: Decimal = Field(..., gt=Decimal("0"))
+    unit: str = Field(..., min_length=1, max_length=20)
+    reference_type: str = Field(default="OPERATIONAL", min_length=1, max_length=50)
+    reference_id: str = Field(..., min_length=1, max_length=36)
+    notes: str | None = Field(default=None, max_length=1000)
+
+    model_config = ConfigDict(extra="forbid")

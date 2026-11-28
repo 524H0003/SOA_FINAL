@@ -1,43 +1,40 @@
-"""StockAdjustment model definition."""
-
-from __future__ import annotations
+"""StockAdjustment ORM model matching inventory-service-erd.puml (UC-025)."""
 
 from decimal import Decimal
-from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import ForeignKey, Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, ForeignKey, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-if TYPE_CHECKING:
-    from app.models.ingredient import Ingredient
-    from app.models.stocktake import Stocktake
-    from app.models.warehouse import Warehouse
-
 
 class StockAdjustment(Base, BaseEntity):
-    """Stock adjustment entity for correcting inventory discrepancies."""
+    """Approved stocktake variance adjustment audited with approver and reason."""
 
     __tablename__ = "stock_adjustments"
 
+    stocktake_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("stocktakes.id"),
+        nullable=True,
+        index=True,
+    )
     warehouse_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("warehouses.id"), nullable=False, index=True
+        String(36),
+        ForeignKey("warehouses.id"),
+        nullable=False,
+        index=True,
     )
     ingredient_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("ingredients.id"), nullable=False, index=True
+        String(36),
+        ForeignKey("ingredients.id"),
+        nullable=False,
+        index=True,
     )
-    stocktake_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("stocktakes.id"), nullable=True, index=True
-    )
-    quantity_before: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    quantity_after: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    adjustment_quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    unit: Mapped[str] = mapped_column(String(20), nullable=False)
-    reason: Mapped[str] = mapped_column(String(100), nullable=False)
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    warehouse: Mapped[Warehouse] = relationship(back_populates="stock_adjustments")
-    ingredient: Mapped[Ingredient] = relationship(back_populates="stock_adjustments")
-    stocktake: Mapped[Stocktake | None] = relationship(back_populates="adjustments")
+    counted_quantity: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
+    difference: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
+    approval_ref: Mapped[str] = mapped_column(String(100), nullable=False)
+    approved_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

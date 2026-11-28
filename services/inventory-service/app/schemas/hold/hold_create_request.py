@@ -1,17 +1,17 @@
-"""HoldCreateRequest definition."""
+"""HoldCreateRequest schema for POST /api/v1/holds (UC-027)."""
 
-from datetime import datetime
-from decimal import Decimal
+from pydantic import BaseModel, ConfigDict, Field
 
-from pydantic import BaseModel, Field
+from app.schemas.hold.hold_dish_item_input import HoldDishItemInput
 
 
 class HoldCreateRequest(BaseModel):
-    """Request to create a new hold."""
+    """Order Service payload requesting atomic BOM ingredient reservation."""
 
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    order_id: str = Field(..., examples=["order-123"])
-    quantity_held: Decimal = Field(..., examples=[Decimal("10")])
-    unit: str = Field(..., examples=["kg"])
-    expires_at: datetime = Field(..., examples=["2024-12-31T23:59:59Z"])
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    order_id: str = Field(..., min_length=1, max_length=36)
+    quote_version: int = Field(default=1, ge=1)
+    ttl_minutes: int | None = Field(default=None, ge=1, le=240)
+    items: list[HoldDishItemInput] = Field(..., min_length=1)
+
+    model_config = ConfigDict(extra="forbid")

@@ -1,19 +1,19 @@
-"""StockAdjustmentCreateRequest definition."""
+"""StockAdjustmentCreateRequest schema for POST /api/v1/stock-adjustments (UC-025)."""
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class StockAdjustmentCreateRequest(BaseModel):
-    """Request to create a new stock adjustment."""
+    """Approved variance adjustment request with optimistic version and hold check."""
 
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    stocktake_id: str | None = Field(None, examples=["stocktake-123"])
-    quantity_before: Decimal = Field(..., examples=[Decimal("100")])
-    quantity_after: Decimal = Field(..., examples=[Decimal("95")])
-    adjustment_quantity: Decimal = Field(..., examples=[Decimal("-5")])
-    unit: str = Field(..., examples=["kg"])
-    reason: str = Field(..., examples=["stocktake_variance"])
-    notes: str | None = Field(None, examples=["Approved by manager"])
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    stocktake_id: str | None = Field(default=None, min_length=1, max_length=36)
+    ingredient_id: str = Field(..., min_length=1, max_length=36)
+    counted_quantity: Decimal = Field(..., ge=Decimal("0"))
+    expected_version: int = Field(..., ge=1)
+    approval_ref: str = Field(..., min_length=1, max_length=100)
+    reason: str = Field(..., min_length=1, max_length=1000)
+
+    model_config = ConfigDict(extra="forbid")

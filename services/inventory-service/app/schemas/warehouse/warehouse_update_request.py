@@ -1,12 +1,15 @@
-"""WarehouseUpdateRequest definition."""
+"""WarehouseUpdateRequest schema for PATCH /api/v1/warehouses/{id} (UC-020)."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class WarehouseUpdateRequest(BaseModel):
-    """Request to update a warehouse."""
+    """Partial update payload for a branch warehouse."""
 
-    code: str | None = Field(None, min_length=1, max_length=50, examples=["WH001"])
-    name: str | None = Field(None, min_length=1, max_length=100, examples=["Main Warehouse"])
-    branch_id: str | None = Field(None, examples=["branch-123"])
-    description: str | None = Field(None, examples=["Central storage facility"])
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    storage_type: str | None = Field(default=None, min_length=1, max_length=50)
+    location: str | None = Field(default=None, max_length=500)
+    is_default: bool | None = Field(default=None)
+    is_active: bool | None = Field(default=None)
+
+    model_config = ConfigDict(extra="forbid")

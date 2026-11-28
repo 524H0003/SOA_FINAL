@@ -1,51 +1,62 @@
-"""Main FastAPI application for Inventory Service."""
+"""Main FastAPI application for Inventory & Procurement Microservice."""
 
 import uvicorn
 from fastapi_controllers import create_router
-from shared.app_factory import create_app
+from shared.app_factory import create_app, parse_cors_origins
 from sqlalchemy import Engine
 
 from app.controllers import (
     hold,
     ingredient,
-    inventory,
-    inventory_ledger,
+    purchase_order,
     recipe,
+    shelf_life,
+    stock,
     stock_adjustment,
     stock_issue,
     stock_receipt,
     stocktake,
+    supplier,
     warehouse,
+    waste_disposal,
 )
+from app.core import database as db_module
 from app.core.config import settings
-from app.core.database import Base, engine
+from app.core.database import Base, init_database
 
-# Collect all routers
+
+def get_engine() -> Engine:
+    """Return the active engine dynamically so test monkeypatches take effect."""
+    return db_module.engine
+
+
 routers = [
     create_router(warehouse.WarehouseController),
     create_router(ingredient.IngredientController),
-    create_router(inventory.InventoryController),
     create_router(recipe.RecipeController),
+    create_router(stock.StockController),
     create_router(stock_receipt.StockReceiptController),
     create_router(stock_issue.StockIssueController),
     create_router(stocktake.StocktakeController),
     create_router(stock_adjustment.StockAdjustmentController),
-    create_router(inventory_ledger.InventoryLedgerController),
     create_router(hold.HoldController),
+    create_router(shelf_life.ShelfLifeController),
+    create_router(waste_disposal.WasteDisposalController),
+    create_router(supplier.SupplierController),
+    create_router(purchase_order.PurchaseOrderController),
 ]
 
-
-def get_engine() -> Engine:
-    """Return the active engine so startup uses patched test engines."""
-    return engine
-
-
-# Create app using shared factory
 app = create_app(
     settings=settings,
     routers=routers,
     base_metadata=Base.metadata,
     get_engine=get_engine,
+    on_startup=init_database,
+    enable_metrics=settings.METRICS_ENABLED,
+    enable_request_id=True,
+    enable_error_handlers=True,
+    cors_origins=parse_cors_origins(settings.CORS_ORIGINS),
+    service_name=settings.SERVICE_NAME,
 )
 
 if __name__ == "__main__":

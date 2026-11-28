@@ -1,42 +1,52 @@
-"""Stocktake model definition."""
+"""Stocktake ORM model matching inventory-service-erd.puml (UC-024)."""
 
-from __future__ import annotations
-
-from decimal import Decimal
-from typing import TYPE_CHECKING
+from datetime import UTC, datetime
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import ForeignKey, Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-
-if TYPE_CHECKING:
-    from app.models.ingredient import Ingredient
-    from app.models.stock_adjustment import StockAdjustment
-    from app.models.warehouse import Warehouse
+from app.models.stocktake_status import StocktakeStatus
 
 
 class Stocktake(Base, BaseEntity):
-    """Stocktake entity for inventory counting."""
+    """Warehouse stocktake session and end-of-day reconciliation report history."""
 
     __tablename__ = "stocktakes"
 
     warehouse_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("warehouses.id"), nullable=False, index=True
+        String(36),
+        ForeignKey("warehouses.id"),
+        nullable=False,
+        index=True,
     )
-    ingredient_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("ingredients.id"), nullable=False, index=True
+    counted_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    counted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
     )
-    counted_quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    book_quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    variance: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    unit: Mapped[str] = mapped_column(String(20), nullable=False)
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    warehouse: Mapped[Warehouse] = relationship(back_populates="stocktakes")
-    ingredient: Mapped[Ingredient] = relationship(back_populates="stocktakes")
-    adjustments: Mapped[list[StockAdjustment]] = relationship(
-        back_populates="stocktake", cascade="all, delete-orphan"
+    total_items: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    discrepancy_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    snapshot_json: Mapped[list[dict[str, object]]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list,
     )
+    counts_json: Mapped[list[dict[str, object]]] = mapped_column(
+        JSON,
+        nullable=False,
+        default=list,
+    )
+    status: Mapped[StocktakeStatus] = mapped_column(
+        SQLEnum(StocktakeStatus),
+        default=StocktakeStatus.OPEN,
+        nullable=False,
+        index=True,
+    )
+    closed_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

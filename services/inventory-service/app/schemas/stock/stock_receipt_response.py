@@ -1,25 +1,20 @@
-"""StockReceiptResponse definition."""
+"""StockReceiptResponse schema for UC-022 and UC-043."""
 
 from datetime import datetime
-from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel
+
+from app.schemas.stock.stock_receipt_line_response import StockReceiptLineResponse
 
 
 class StockReceiptResponse(BaseModel):
-    """Stock receipt response schema."""
+    """Serialized inbound stock receipt header with lot lines."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    document_number: str = Field(..., examples=["GRN-2024-001"])
-    supplier_name: str = Field(..., examples=["Fresh Produce Co."])
-    lot_number: str = Field(..., examples=["LOT-2024-001"])
-    quantity_received: Decimal = Field(..., examples=[Decimal("100")])
-    unit: str = Field(..., examples=["kg"])
-    unit_cost: Decimal = Field(..., examples=[Decimal("25000")])
-    notes: str | None = Field(None, examples=["Good quality"])
-    created_at: datetime
-    updated_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
+    id: str
+    document_no: str
+    purchase_order_id: str | None = None
+    supplier_ref: str
+    warehouse_id: str
+    received_by: str
+    received_at: datetime
+    lines: list[StockReceiptLineResponse]

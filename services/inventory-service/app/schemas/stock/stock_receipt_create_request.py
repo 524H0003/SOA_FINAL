@@ -1,19 +1,17 @@
-"""StockReceiptCreateRequest definition."""
+"""StockReceiptCreateRequest schema for POST /api/v1/receipts (UC-022)."""
 
-from decimal import Decimal
+from pydantic import BaseModel, ConfigDict, Field
 
-from pydantic import BaseModel, Field
+from app.schemas.stock.stock_receipt_line_input import StockReceiptLineInput
 
 
 class StockReceiptCreateRequest(BaseModel):
-    """Request to create a new stock receipt."""
+    """Direct stock receipt payload with supplier source, lot numbers, and expiry dates."""
 
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    document_number: str = Field(..., examples=["GRN-2024-001"])
-    supplier_name: str = Field(..., examples=["Fresh Produce Co."])
-    lot_number: str = Field(..., examples=["LOT-2024-001"])
-    quantity_received: Decimal = Field(..., examples=[Decimal("100")])
-    unit: str = Field(..., examples=["kg"])
-    unit_cost: Decimal = Field(..., examples=[Decimal("25000")])
-    notes: str | None = Field(None, examples=["Good quality"])
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    document_no: str = Field(..., min_length=1, max_length=50)
+    supplier_ref: str = Field(..., min_length=1, max_length=255)
+    purchase_order_id: str | None = Field(default=None, min_length=1, max_length=36)
+    lines: list[StockReceiptLineInput] = Field(..., min_length=1)
+
+    model_config = ConfigDict(extra="forbid")

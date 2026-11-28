@@ -1,16 +1,14 @@
-"""RecipeCreateRequest definition."""
+"""RecipeCreateRequest schema for POST /api/v1/recipes (UC-021)."""
 
-from decimal import Decimal
+from pydantic import BaseModel, ConfigDict, Field
 
-from pydantic import BaseModel, Field
+from app.schemas.recipe.recipe_item_input import RecipeItemInput
 
 
 class RecipeCreateRequest(BaseModel):
-    """Request to create a new recipe (BOM)."""
+    """Payload to create a new active versioned BOM for a menu dish."""
 
-    menu_item_id: str = Field(..., examples=["menu-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    quantity_per_portion: Decimal = Field(..., examples=[Decimal("0.2")])
-    unit: str = Field(..., examples=["kg"])
-    version: int = Field(1, examples=[1])
-    is_active: bool = Field(True, examples=[True])
+    menu_item_id: str = Field(..., min_length=1, max_length=36)
+    items: list[RecipeItemInput] = Field(..., min_length=1)
+
+    model_config = ConfigDict(extra="forbid")

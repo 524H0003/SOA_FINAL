@@ -1,24 +1,26 @@
-"""StocktakeResponse definition."""
+"""StocktakeResponse schema for UC-024 stocktake history and reconciliation."""
 
 from datetime import datetime
-from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
+
+from app.models.stocktake_status import StocktakeStatus
 
 
 class StocktakeResponse(BaseModel):
-    """Stocktake response schema."""
+    """Serialized stocktake session with snapshot, recorded counts, and closing audit."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    counted_quantity: Decimal = Field(..., examples=[Decimal("95")])
-    book_quantity: Decimal = Field(..., examples=[Decimal("100")])
-    variance: Decimal = Field(..., examples=[Decimal("-5")])
-    unit: str = Field(..., examples=["kg"])
-    status: str = Field(..., examples=["pending"])
-    notes: str | None = Field(None, examples=["Minor variance"])
-    created_at: datetime
-    updated_at: datetime
+    id: str
+    warehouse_id: str
+    counted_by: str
+    counted_at: datetime
+    total_items: int
+    discrepancy_count: int
+    summary: str | None = None
+    snapshot_json: list[dict[str, object]]
+    counts_json: list[dict[str, object]]
+    status: StocktakeStatus
+    closed_by: str | None = None
+    closed_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)

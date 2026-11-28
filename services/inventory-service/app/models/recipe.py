@@ -1,32 +1,26 @@
-"""Recipe model definition."""
+"""Recipe (versioned BOM header) ORM model matching inventory-service-erd.puml (UC-021)."""
 
-from __future__ import annotations
-
-from decimal import Decimal
-from typing import TYPE_CHECKING
+from datetime import UTC, datetime
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import ForeignKey, Integer, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, DateTime, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-if TYPE_CHECKING:
-    from app.models.ingredient import Ingredient
-
 
 class Recipe(Base, BaseEntity):
-    """Recipe (BOM) entity linking menu items to ingredients."""
+    """Versioned Bill of Materials header bound to a restaurant menu item."""
 
     __tablename__ = "recipes"
 
     menu_item_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    ingredient_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("ingredients.id"), nullable=False, index=True
-    )
-    quantity_per_portion: Mapped[Decimal] = mapped_column(Numeric(10, 4), nullable=False)
-    unit: Mapped[str] = mapped_column(String(20), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
-    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
-
-    ingredient: Mapped[Ingredient] = relationship(back_populates="recipes")
+    effective_from: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+    effective_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

@@ -1,34 +1,63 @@
-"""Database setup and session management."""
+"""Database setup, dynamic session dependency, and full 23-table model registration."""
+
+from collections.abc import Generator
 
 from shared.database import (
     create_engine_from_settings,
-    create_get_db,
     create_session_factory,
     init_db,
 )
 from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.core.config import settings
 
 
 class Base(DeclarativeBase):
-    """Declarative model registry for this service."""
+    """Declarative model registry owned by Inventory Service."""
 
     pass
 
 
-# Create engine from settings
 engine: Engine = create_engine_from_settings(settings)
-
-# Create session factory
 SessionLocal = create_session_factory(engine)
 
-# FastAPI dependency
-get_db = create_get_db(SessionLocal)
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a database session from the active SessionLocal so test patching applies."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
-# Initialize database tables
 def init_database() -> None:
-    """Initialize database tables."""
+    """Register all Inventory Service ORM models and create tables."""
+    from app.models.event_outbox import EventOutbox  # noqa: F401, PLC0415
+    from app.models.ingredient import Ingredient  # noqa: F401, PLC0415
+    from app.models.ingredient_price_history import (  # noqa: F401, PLC0415
+        IngredientPriceHistory,
+    )
+    from app.models.label_template_config import LabelTemplateConfig  # noqa: F401, PLC0415
+    from app.models.prep_template import PrepTemplate  # noqa: F401, PLC0415
+    from app.models.processed_event import ProcessedEvent  # noqa: F401, PLC0415
+    from app.models.purchase_order import PurchaseOrder  # noqa: F401, PLC0415
+    from app.models.purchase_order_line import PurchaseOrderLine  # noqa: F401, PLC0415
+    from app.models.recipe import Recipe  # noqa: F401, PLC0415
+    from app.models.recipe_item import RecipeItem  # noqa: F401, PLC0415
+    from app.models.shelf_life_label import ShelfLifeLabel  # noqa: F401, PLC0415
+    from app.models.shelf_life_rule import ShelfLifeRule  # noqa: F401, PLC0415
+    from app.models.stock import Stock  # noqa: F401, PLC0415
+    from app.models.stock_adjustment import StockAdjustment  # noqa: F401, PLC0415
+    from app.models.stock_hold import StockHold  # noqa: F401, PLC0415
+    from app.models.stock_issue import StockIssue  # noqa: F401, PLC0415
+    from app.models.stock_ledger import StockLedger  # noqa: F401, PLC0415
+    from app.models.stock_receipt import StockReceipt  # noqa: F401, PLC0415
+    from app.models.stock_receipt_line import StockReceiptLine  # noqa: F401, PLC0415
+    from app.models.stocktake import Stocktake  # noqa: F401, PLC0415
+    from app.models.supplier import Supplier  # noqa: F401, PLC0415
+    from app.models.warehouse import Warehouse  # noqa: F401, PLC0415
+    from app.models.waste_disposal import WasteDisposal  # noqa: F401, PLC0415
+
     init_db(Base.metadata, engine)

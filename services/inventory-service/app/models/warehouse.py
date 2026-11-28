@@ -1,53 +1,21 @@
-"""Warehouse model definition."""
-
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
+"""Warehouse ORM model matching inventory-service-erd.puml (UC-020)."""
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-if TYPE_CHECKING:
-    from app.models.hold import Hold
-    from app.models.inventory import Inventory
-    from app.models.inventory_ledger import InventoryLedger
-    from app.models.stock_adjustment import StockAdjustment
-    from app.models.stock_issue import StockIssue
-    from app.models.stock_receipt import StockReceipt
-    from app.models.stocktake import Stocktake
-
 
 class Warehouse(Base, BaseEntity):
-    """Warehouse entity."""
+    """Branch warehouse adhering to the 1 branch = 1 default warehouse model."""
 
     __tablename__ = "warehouses"
 
-    code: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
     branch_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    inventories: Mapped[list[Inventory]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
-    stock_receipts: Mapped[list[StockReceipt]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
-    stock_issues: Mapped[list[StockIssue]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
-    stocktakes: Mapped[list[Stocktake]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
-    stock_adjustments: Mapped[list[StockAdjustment]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
-    ledger_entries: Mapped[list[InventoryLedger]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
-    holds: Mapped[list[Hold]] = relationship(
-        back_populates="warehouse", cascade="all, delete-orphan"
-    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    storage_type: Mapped[str] = mapped_column(String(50), nullable=False, default="GENERAL")
+    location: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

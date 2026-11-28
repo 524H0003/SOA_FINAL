@@ -1,18 +1,20 @@
-"""WarehouseResponse definition."""
+"""WarehouseResponse schema for UC-020."""
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class WarehouseResponse(BaseModel):
-    """Warehouse response schema."""
+    """Serialized branch warehouse record."""
 
-    id: str = Field(..., examples=["e5f6a7b8-c9d0-1234-efab-567890123456"])
-    code: str = Field(..., examples=["WH001"])
-    name: str = Field(..., examples=["Main Warehouse"])
-    branch_id: str = Field(..., examples=["branch-123"])
-    description: str | None = Field(None, examples=["Central storage facility"])
+    id: str
+    branch_id: str
+    name: str
+    storage_type: str
+    location: str | None = None
+    is_default: bool
+    is_active: bool
     created_at: datetime
     updated_at: datetime
 

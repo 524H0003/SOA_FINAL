@@ -1,16 +1,12 @@
-"""StocktakeCreateRequest definition."""
+"""StocktakeCreateRequest schema for POST /api/v1/stocktakes (UC-024)."""
 
-from decimal import Decimal
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class StocktakeCreateRequest(BaseModel):
-    """Request to create a new stocktake."""
+    """Payload to open a branch warehouse stocktake session and snapshot book balances."""
 
-    warehouse_id: str = Field(..., examples=["warehouse-123"])
-    ingredient_id: str = Field(..., examples=["ingredient-123"])
-    counted_quantity: Decimal = Field(..., examples=[Decimal("95")])
-    book_quantity: Decimal = Field(..., examples=[Decimal("100")])
-    unit: str = Field(..., examples=["kg"])
-    notes: str | None = Field(None, examples=["Minor variance"])
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    summary: str | None = Field(default=None, max_length=1000)
+
+    model_config = ConfigDict(extra="forbid")

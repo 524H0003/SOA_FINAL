@@ -1,44 +1,33 @@
-"""Ingredient model definition."""
-
-from __future__ import annotations
+"""Ingredient ORM model matching inventory-service-erd.puml (UC-019, UC-038)."""
 
 from decimal import Decimal
-from typing import TYPE_CHECKING
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, Integer, Numeric, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-if TYPE_CHECKING:
-    from app.models.hold import Hold
-    from app.models.inventory import Inventory
-    from app.models.inventory_ledger import InventoryLedger
-    from app.models.recipe import Recipe
-    from app.models.stock_adjustment import StockAdjustment
-    from app.models.stock_issue import StockIssue
-    from app.models.stock_receipt import StockReceipt
-    from app.models.stocktake import Stocktake
-
 
 class Ingredient(Base, BaseEntity):
-    """Ingredient entity."""
+    """Catalog ingredient with unit cost, low-stock threshold, and opened shelf life."""
 
     __tablename__ = "ingredients"
 
-    name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True, index=True)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    unit: Mapped[str] = mapped_column(String(20), nullable=False, default="kg")
-    cost_per_unit: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=0)
-    supplier_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
-    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
-
-    inventories: Mapped[list[Inventory]] = relationship(back_populates="ingredient")
-    stock_receipts: Mapped[list[StockReceipt]] = relationship(back_populates="ingredient")
-    stock_issues: Mapped[list[StockIssue]] = relationship(back_populates="ingredient")
-    stocktakes: Mapped[list[Stocktake]] = relationship(back_populates="ingredient")
-    stock_adjustments: Mapped[list[StockAdjustment]] = relationship(back_populates="ingredient")
-    ledger_entries: Mapped[list[InventoryLedger]] = relationship(back_populates="ingredient")
-    recipes: Mapped[list[Recipe]] = relationship(back_populates="ingredient")
-    holds: Mapped[list[Hold]] = relationship(back_populates="ingredient")
+    name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(100), nullable=False, default="GENERAL")
+    unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    unit_cost: Mapped[Decimal] = mapped_column(
+        Numeric(12, 4),
+        nullable=False,
+        default=Decimal("0.0000"),
+    )
+    min_threshold: Mapped[Decimal] = mapped_column(
+        Numeric(12, 4),
+        nullable=False,
+        default=Decimal("0.0000"),
+    )
+    opened_shelf_life_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
+    supplier_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

@@ -1,12 +1,15 @@
-"""WarehouseCreateRequest definition."""
+"""WarehouseCreateRequest schema for POST /api/v1/warehouses (UC-020)."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class WarehouseCreateRequest(BaseModel):
-    """Request to create a new warehouse."""
+    """Payload to create a branch warehouse."""
 
-    code: str = Field(..., min_length=1, max_length=50, examples=["WH001"])
-    name: str = Field(..., min_length=1, max_length=100, examples=["Main Warehouse"])
-    branch_id: str = Field(..., examples=["branch-123"])
-    description: str | None = Field(None, examples=["Central storage facility"])
+    branch_id: str = Field(..., min_length=1, max_length=36)
+    name: str = Field(..., min_length=1, max_length=255)
+    storage_type: str = Field(default="GENERAL", min_length=1, max_length=50)
+    location: str | None = Field(default=None, max_length=500)
+    is_default: bool = Field(default=True)
+
+    model_config = ConfigDict(extra="forbid")

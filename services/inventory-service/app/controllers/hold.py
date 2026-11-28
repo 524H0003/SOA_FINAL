@@ -1,130 +1,109 @@
-"""Hold controller providing CRUD and state transition operations for holds."""
+"""HoldController implementing UC-027 atomic BOM holds and UC-028 lifecycle transitions."""
 
-from fastapi import Depends, HTTPException, Query, status
+from fastapi import Depends, Header, Query, Request, Response, status
 from fastapi_controllers import get, post, router
 from sqlalchemy.orm import Session
 
+from app.clients.payment_client import PaymentClient, get_payment_client
 from app.core.database import get_db
-from app.schemas.hold.hold_confirm_request import HoldConfirmRequest
-from app.schemas.hold.hold_consume_request import HoldConsumeRequest
+from app.schemas.hold.hold_action_request import HoldActionRequest
 from app.schemas.hold.hold_create_request import HoldCreateRequest
-from app.schemas.hold.hold_release_request import HoldReleaseRequest
 from app.schemas.hold.hold_response import HoldResponse
 from app.services.hold.hold_service import HoldService
 
 
-@router(prefix="/holds", tags=["Holds"])
+@router(prefix="/api/v1/holds")
 class HoldController:
-    """Hold controller for managing hold operations."""
+    """Service-to-service checkout reservation and hold transition endpoints (UC-027, UC-028)."""
 
-    def __init__(self, db: Session = Depends(get_db)) -> None:
-        """Initialize the hold controller."""
-        self.holdService = HoldService(db)
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        payment_client: PaymentClient = Depends(get_payment_client),
+    ) -> None:
+        """Initialize HoldController."""
+        self.service = HoldService(db, payment_client=payment_client)
 
     @post(
         "",
         response_model=HoldResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create New Hold",
+        summary="Reserve BOM Ingredients Atomically (UC-027)",
     )
-    def create_hold(self, request: HoldCreateRequest) -> HoldResponse:
-        """Create a new hold."""
-        try:
-            hold = self.holdService.create_hold(request)
-            return HoldResponse.model_validate(hold)
-        except ValueError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
-
-    @get(
-        "",
-        response_model=list[HoldResponse],
-        summary="List All Holds",
-    )
-    def list_holds(
+    async def create_hold(
         self,
-        skip: int = Query(0, ge=0),
-        limit: int = Query(100, ge=1, le=1000),
+        body: HoldCreateRequest,
+        response: Response,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> HoldResponse:
+        """Create an atomic idempotent checkout reservation across active dish BOMs."""
+        hold, created = self.service.create_hold(body, idempotency_key=idempotency_key)
+        if not created:
+            response.status_code = status.HTTP_200_OK
+        return hold
+
+    @get("", response_model=list[HoldResponse], summary="List Stock Holds")
+    async def list_holds(
+        self,
+        order_id: str | None = Query(None),
+        branch_id: str | None = Query(None),
     ) -> list[HoldResponse]:
-        """List all holds."""
-        holds = self.holdService.list_holds(skip, limit)
-        return [HoldResponse.model_validate(h) for h in holds]
+        """List grouped stock holds filtered by order_id or branch_id."""
+        return self.service.list_holds(order_id=order_id, branch_id=branch_id)
 
-    @get(
-        "/{hold_id}",
-        response_model=HoldResponse,
-        summary="Get Hold by ID",
-    )
-    def get_hold(self, hold_id: str) -> HoldResponse:
-        """Get hold by ID."""
-        hold = self.holdService.get_hold(hold_id)
-        if not hold:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hold not found")
-        return HoldResponse.model_validate(hold)
-
-    @get(
-        "/order/{order_id}",
-        response_model=list[HoldResponse],
-        summary="Get Holds by Order ID",
-    )
-    def get_holds_by_order(self, order_id: str) -> list[HoldResponse]:
-        """Get all holds for an order."""
-        holds = self.holdService.get_holds_by_order(order_id)
-        return [HoldResponse.model_validate(h) for h in holds]
+    @get("/{hold_id}", response_model=HoldResponse, summary="Get Stock Hold")
+    async def get_hold(self, hold_id: str) -> HoldResponse:
+        """Retrieve a grouped stock hold by ID."""
+        return self.service.get_hold(hold_id)
 
     @post(
-        "/{hold_id}/confirm",
+        "/{hold_id}/protect",
         response_model=HoldResponse,
-        summary="Confirm Hold",
+        summary="Protect Hold as PAYMENT_PENDING (UC-028)",
     )
-    def confirm_hold(self, hold_id: str, request: HoldConfirmRequest) -> HoldResponse:
-        """Confirm a hold."""
-        request.hold_id = hold_id
-        hold = self.holdService.confirm_hold(request)
-        if not hold:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Hold not found or not active",
-            )
-        return HoldResponse.model_validate(hold)
-
-    @post(
-        "/{hold_id}/release",
-        response_model=HoldResponse,
-        summary="Release Hold",
-    )
-    def release_hold(self, hold_id: str, request: HoldReleaseRequest) -> HoldResponse:
-        """Release a hold."""
-        request.hold_id = hold_id
-        hold = self.holdService.release_hold(request)
-        if not hold:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Hold not found or not active/pending",
-            )
-        return HoldResponse.model_validate(hold)
+    async def protect_hold(
+        self,
+        hold_id: str,
+        body: HoldActionRequest | None = None,
+    ) -> HoldResponse:
+        """Transition an active RESERVED hold to PAYMENT_PENDING before charging."""
+        return self.service.protect_hold(hold_id, body)
 
     @post(
         "/{hold_id}/consume",
         response_model=HoldResponse,
-        summary="Consume Hold",
+        summary="Consume Hold After Verified Payment (UC-028)",
     )
-    def consume_hold(self, hold_id: str, request: HoldConsumeRequest) -> HoldResponse:
-        """Consume a hold."""
-        request.hold_id = hold_id
-        hold = self.holdService.consume_hold(request)
-        if not hold:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Hold not found or not payment_pending",
-            )
-        return HoldResponse.model_validate(hold)
+    async def consume_hold(
+        self,
+        hold_id: str,
+        body: HoldActionRequest | None = None,
+    ) -> HoldResponse:
+        """Mark hold CONSUMED and record StockConsumed outbox event."""
+        return self.service.consume_hold(hold_id, body)
+
+    @post(
+        "/{hold_id}/release",
+        response_model=HoldResponse,
+        summary="Release Unconsumed Hold (UC-028)",
+    )
+    async def release_hold(
+        self,
+        hold_id: str,
+        body: HoldActionRequest | None = None,
+    ) -> HoldResponse:
+        """Release an unconsumed hold, restore available stock, and record StockHoldReleased."""
+        return self.service.release_hold(hold_id, body)
 
     @post(
         "/expire",
         response_model=dict[str, int],
-        summary="Expire Holds",
+        summary="Conditionally Expire Overdue Holds (UC-028)",
     )
-    def expire_holds(self) -> dict[str, int]:
-        """Expire holds that have passed their expiry time."""
-        count = self.holdService.expire_holds()
-        return {"expired_count": count}
+    async def expire_holds(self, request: Request) -> dict[str, int]:
+        """Expire overdue RESERVED holds only when Payment Service confirms no unclear payment."""
+        request_id = getattr(request.state, "request_id", None)
+        return await self.service.expire_holds(
+            cookies=dict(request.cookies) or None,
+            request_id=str(request_id) if request_id is not None else None,
+        )

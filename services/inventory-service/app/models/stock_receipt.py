@@ -1,39 +1,43 @@
-"""StockReceipt model definition."""
+"""StockReceipt header ORM model matching inventory-service-erd.puml (UC-022, UC-043)."""
 
-from __future__ import annotations
-
-from decimal import Decimal
-from typing import TYPE_CHECKING
+from datetime import UTC, datetime
 
 from shared.base_entity import BaseEntity
-from sqlalchemy import ForeignKey, Numeric, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
 
-if TYPE_CHECKING:
-    from app.models.ingredient import Ingredient
-    from app.models.warehouse import Warehouse
-
 
 class StockReceipt(Base, BaseEntity):
-    """Stock receipt entity for incoming inventory."""
+    """Inbound stock receipt header with unique document_no and optional PO link."""
 
     __tablename__ = "stock_receipts"
 
+    document_no: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(255),
+        unique=True,
+        nullable=True,
+        index=True,
+    )
+    purchase_order_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("purchase_orders.id"),
+        nullable=True,
+        index=True,
+    )
+    supplier_ref: Mapped[str] = mapped_column(String(255), nullable=False)
     warehouse_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("warehouses.id"), nullable=False, index=True
+        String(36),
+        ForeignKey("warehouses.id"),
+        nullable=False,
+        index=True,
     )
-    ingredient_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("ingredients.id"), nullable=False, index=True
+    received_by: Mapped[str] = mapped_column(String(36), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
     )
-    quantity_received: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    unit: Mapped[str] = mapped_column(String(20), nullable=False)
-    unit_cost: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    document_number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    supplier_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    lot_number: Mapped[str] = mapped_column(String(50), nullable=False)
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    warehouse: Mapped[Warehouse] = relationship(back_populates="stock_receipts")
-    ingredient: Mapped[Ingredient] = relationship(back_populates="stock_receipts")
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
