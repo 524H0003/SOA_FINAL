@@ -89,32 +89,37 @@ class AuthNavigationHelper {
   }
 }
 
-/** Pre-configured demo accounts for grading review and quick login. */
+/** Pre-configured demo accounts seeded in user-auth-service PostgreSQL. */
 const DEMO_ACCOUNTS = [
   {
     label: "Nhân viên phục vụ",
     roleName: "POS",
-    email: "thungan@hotpot.vn",
+    email: "waiter.q1@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Bếp trưởng",
     roleName: "KDS",
-    email: "bep@hotpot.vn",
+    email: "kitchen.q1@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Quản lý",
     roleName: "Kho & BOM",
-    email: "quanly@hotpot.vn",
+    email: "manager.q1@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Marketing",
     roleName: "Voucher",
     email: "marketing@hotpot.vn",
+    password: "DemoPass123!",
   },
   {
     label: "Quản trị HTTT",
     roleName: "Admin",
-    email: "doquoctrung2k@gmail.com",
+    email: "admin@hotpot.vn",
+    password: "DemoPass123!",
   },
 ] as const;
 
@@ -123,14 +128,17 @@ function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const navHelper = useMemo(() => new AuthNavigationHelper(), []);
-  const { state, signInUser } = useRestaurant();
+  const { loginWithCredentials } = useRestaurant();
 
   const [loginEmail, setLoginEmail] = useState<string>("");
   const [loginPassword, setLoginPassword] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  /** Handles email/phone login against registered accounts in store. */
-  function handleLoginSubmit(event: React.FormEvent<HTMLFormElement>): void {
+  /** Handles email login against live user-auth-service credentials. */
+  async function handleLoginSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ): Promise<void> {
     event.preventDefault();
     setErrorMsg(null);
     const cleanEmail = loginEmail.trim().toLowerCase();
@@ -138,43 +146,42 @@ function LoginPage(): React.JSX.Element {
       setErrorMsg("Vui lòng nhập đầy đủ email và mật khẩu.");
       return;
     }
-    const found = state.users.find(
-      (u) =>
-        u.email.toLowerCase() === cleanEmail ||
-        u.phone === cleanEmail ||
-        (u.role === "ADMIN" &&
-          (cleanEmail === "doquoctrung2k@gmail.com" ||
-            cleanEmail === "admin@hotpot.vn")),
-    );
-    if (!found) {
-      setErrorMsg("Không tìm thấy tài khoản phù hợp trong hệ thống.");
+    setIsSubmitting(true);
+    let result: Awaited<ReturnType<typeof loginWithCredentials>>;
+    try {
+      result = await loginWithCredentials(cleanEmail, loginPassword);
+    } finally {
+      setIsSubmitting(false);
+    }
+    if (!result.ok || !result.data) {
+      setErrorMsg(result.message);
       return;
     }
-    if (found.status === "LOCKED") {
-      setErrorMsg("Tài khoản này đang bị tạm khóa bởi quản trị viên.");
-      return;
-    }
-    signInUser(found.id);
-    toast.success(`Chào mừng ${found.fullName}`);
+    const loggedInUser = result.data;
+    toast.success(`Chào mừng ${loggedInUser.fullName}`);
     const redirectParam = searchParams.get("redirect");
     const decodedRedirect = redirectParam
       ? decodeURIComponent(redirectParam)
       : "";
     if (
       decodedRedirect &&
-      found.role !== "CUSTOMER" &&
-      navHelper.canAccessRoute(found.bitmask, decodedRedirect)
+      loggedInUser.role !== "CUSTOMER" &&
+      navHelper.canAccessRoute(loggedInUser.bitmask, decodedRedirect)
     ) {
       navigate(decodedRedirect, { replace: true });
     } else {
-      navigate(navHelper.getDefaultRoute(found.role));
+      navigate(navHelper.getDefaultRoute(loggedInUser.role));
     }
   }
 
   /** Auto-fills credentials for selected test role. */
-  function handleSelectDemo(email: string, label: string): void {
+  function handleSelectDemo(
+    email: string,
+    password: string,
+    label: string,
+  ): void {
     setLoginEmail(email);
-    setLoginPassword("123456");
+    setLoginPassword(password);
     setErrorMsg(null);
     toast.info(`Đã chọn tài khoản mẫu: ${label}`);
   }
@@ -200,7 +207,7 @@ function LoginPage(): React.JSX.Element {
           </CardContent>
         ) : null}
 
-        <form onSubmit={handleLoginSubmit}>
+        <form onSubmit={(e) => void handleLoginSubmit(e)}>
           <CardContent>
             <Stack gap="md">
               <Stack gap="xs">
@@ -233,7 +240,9 @@ function LoginPage(): React.JSX.Element {
                       key={demo.email}
                       label={demo.label}
                       roleName={demo.roleName}
-                      onClick={() => handleSelectDemo(demo.email, demo.label)}
+                      onClick={() =>
+                        handleSelectDemo(demo.email, demo.password, demo.label)
+                      }
                     />
                   ))}
                 </InlineRow>
@@ -243,9 +252,9 @@ function LoginPage(): React.JSX.Element {
 
           <CardFooter>
             <Stack gap="md">
-              <Button type="submit">
+              <Button type="submit" disabled={isSubmitting}>
                 <LogIn />
-                Đăng nhập ca trực
+                {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập ca trực"}
               </Button>
               <CardDescription>
                 * Quên mật khẩu? Vui lòng liên hệ Quản lý ca trực hoặc Quản trị
