@@ -24,29 +24,29 @@ Quy ước chung:
 | User Auth | `GET /api/v1/users/me` | UC-003 | Xem hồ sơ tài khoản đang đăng nhập. |
 | User Auth | `PUT /api/v1/users/me` | UC-003 | Khách hàng tự cập nhật hồ sơ (họ tên, SĐT, ngày sinh); trả `403` với nhân sự. |
 | User Auth | `GET /api/v1/admin/permissions/catalog` | UC-005 | Danh mục 16-bit RBAC và vai trò mẫu. |
-| User Auth | `GET /api/v1/admin/users` | UC-004 | Quản trị HTTT xem danh sách tài khoản nhân sự. |
-| User Auth | `POST /api/v1/admin/users` | UC-004 | Quản trị HTTT tạo tài khoản nhân sự gắn chi nhánh. |
-| User Auth | `PATCH /api/v1/admin/users/{userId}` | UC-004 | Quản trị HTTT sửa thông tin hoặc khóa/mở khóa tài khoản nhân sự. |
-| User Auth | `DELETE /api/v1/admin/users/{userId}` | UC-004 | Quản trị HTTT xóa mềm tài khoản nhân sự (chặn tự xóa và xóa HTTT cuối cùng). |
+| User Auth | `GET /api/v1/admin/users` | UC-004 | Quản trị Hệ thống xem danh sách tài khoản nhân sự. |
+| User Auth | `POST /api/v1/admin/users` | UC-004 | Quản trị Hệ thống tạo tài khoản nhân sự gắn chi nhánh. |
+| User Auth | `PATCH /api/v1/admin/users/{userId}` | UC-004 | Quản trị Hệ thống sửa thông tin hoặc khóa/mở khóa tài khoản nhân sự. |
+| User Auth | `DELETE /api/v1/admin/users/{userId}` | UC-004 | Quản trị Hệ thống xóa mềm tài khoản nhân sự (chặn tự xóa và xóa Quản trị Hệ thống cuối cùng). |
 | User Auth | `POST /api/v1/admin/users/{userId}/role` | UC-005 | Gán hoặc thu hồi vai trò theo RBAC Bitmask 16-bit. |
 | Restaurant | `GET /api/v1/restaurants` | UC-007 | Xem danh sách nhà hàng. |
 | Restaurant | `GET /api/v1/restaurants/{restaurantId}` | UC-007 | Xem chi tiết nhà hàng. |
 | Restaurant | `GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}` | UC-007 | Xem thực đơn công khai theo chi nhánh (kèm ảnh, nhãn nổi bật, phân khu, modifiers). |
 | Restaurant | `GET /api/v1/branches` | UC-007 | Xem danh sách chi nhánh. |
 | Restaurant | `GET /api/v1/branches/{branchId}` | UC-008 | Xem chi tiết chi nhánh. |
-| Restaurant | `POST /api/v1/branches` | UC-008 | Quản trị HTTT tạo chi nhánh. |
-| Restaurant | `PATCH /api/v1/branches/{branchId}` | UC-008 | Quản trị HTTT sửa hoặc bật/tắt chi nhánh. |
+| Restaurant | `POST /api/v1/branches` | UC-008 | Quản trị Hệ thống tạo chi nhánh. |
+| Restaurant | `PATCH /api/v1/branches/{branchId}` | UC-008 | Quản trị Hệ thống sửa hoặc bật/tắt chi nhánh. |
 | Restaurant | `GET /api/v1/menu-items/{itemId}` | UC-007, UC-009 | Xem chi tiết món (gồm modifiers và hướng dẫn SOP). |
-| Restaurant | `POST /api/v1/menu-items` | UC-009 | Quản trị HTTT tạo món, giá, nhãn nổi bật, phân khu bếp và SOP. |
-| Restaurant | `PATCH /api/v1/menu-items/{itemId}` | UC-009 | Quản trị HTTT sửa món/giá/SOP; Quản lý bật/tắt trạng thái bán. |
+| Restaurant | `POST /api/v1/menu-items` | UC-009 | Quản trị Hệ thống tạo món, giá, nhãn nổi bật, phân khu bếp và SOP. |
+| Restaurant | `PATCH /api/v1/menu-items/{itemId}` | UC-009 | Quản trị Hệ thống sửa món/giá/SOP; Quản lý bật/tắt trạng thái bán. |
 | Restaurant | `GET /api/v1/branches/{branchId}/tables` | UC-010 | Xem danh sách bàn, khu vực bàn và trạng thái phiên theo chi nhánh. |
-| Restaurant | `POST /api/v1/tables` | UC-010 | Quản trị HTTT (`MENU_MANAGE`) tạo bàn, khu vực bàn (`area_name`) và mã QR. |
-| Restaurant | `PATCH /api/v1/tables/{tableId}` | UC-010 | Quản trị HTTT (`MENU_MANAGE`) sửa cấu trúc bàn/mã QR; Nhân viên phục vụ (`ORDER_CREATE`) cập nhật trạng thái vận hành/đặt bàn `RESERVED`. |
-| Restaurant | `PATCH /api/v1/branches/{branchId}/table-areas` | UC-010 | Quản trị HTTT (`MENU_MANAGE`) đổi tên đồng loạt khu vực bàn trong chi nhánh. |
+| Restaurant | `POST /api/v1/tables` | UC-010 | Quản trị Hệ thống (`MENU_MANAGE`) tạo bàn, khu vực bàn (`area_name`) và mã QR. |
+| Restaurant | `PATCH /api/v1/tables/{tableId}` | UC-010 | Quản trị Hệ thống (`MENU_MANAGE`) sửa cấu trúc bàn/mã QR; Nhân viên phục vụ (`ORDER_CREATE`) cập nhật trạng thái vận hành/đặt bàn `RESERVED`. |
+| Restaurant | `PATCH /api/v1/branches/{branchId}/table-areas` | UC-010 | Quản trị Hệ thống (`MENU_MANAGE`) đổi tên đồng loạt khu vực bàn trong chi nhánh. |
 | Restaurant | `POST /api/v1/table-sessions/open` | UC-011 | Mở phiên bàn, sinh `qr_token` chống IDOR và khởi tạo `round_count`. |
 | Restaurant | `POST /api/v1/table-sessions/close` | UC-012 | Đóng phiên bàn khi đủ điều kiện tất toán và bếp xong. |
 | Restaurant | `POST /api/v1/reviews` | UC-042 | Khách hàng gửi đánh giá sao 1–5 kèm chủ đề và nhận xét. |
-| Restaurant | `GET /api/v1/reviews?branch_id={branchId}&rating={star}` | UC-042 | Quản lý và Quản trị HTTT xem danh sách và thống kê đánh giá theo chi nhánh. |
+| Restaurant | `GET /api/v1/reviews?branch_id={branchId}&rating={star}` | UC-042 | Quản lý và Quản trị Hệ thống xem danh sách và thống kê đánh giá theo chi nhánh. |
 | Restaurant | `POST /api/v1/service-calls` | UC-044 | Khách hàng tại phiên QR gửi yêu cầu phục vụ tại bàn. |
 | Restaurant | `GET /api/v1/service-calls?branch_id={branchId}&resolved={bool}` | UC-044 | Nhân viên phục vụ xem danh sách yêu cầu phục vụ theo chi nhánh. |
 | Restaurant | `PATCH /api/v1/service-calls/{callId}/resolve` | UC-044 | Nhân viên phục vụ đánh dấu đã xử lý yêu cầu phục vụ tại bàn. |
@@ -81,16 +81,16 @@ Quy ước chung:
 | Inventory | `POST /api/v1/holds` | UC-027 | Giữ nguyên liệu theo BOM nguyên tử, có TTL và chống trùng. |
 | Inventory | `POST /api/v1/holds/{holdId}/consume` | UC-028 | Tiêu thụ hold sau khi thanh toán thành công đáng tin cậy. |
 | Inventory | `POST /api/v1/holds/{holdId}/release` | UC-028 | Giải phóng hold chưa tiêu thụ khi thanh toán thất bại hoặc hủy đơn. |
-| Inventory | `PATCH /api/v1/ingredients/{ingredientId}/price` | UC-038 | Quản trị HTTT điều chỉnh đơn giá NVL và ghi `IngredientPriceHistory`. |
-| Inventory | `GET /api/v1/ingredients/prices?branch_id={branchId}` | UC-038 | Quản lý và Quản trị HTTT xem bảng giá NVL và lịch sử biến động giá. |
-| Inventory | `PUT /api/v1/shelf-life/rules` | UC-039 | Quản trị HTTT cấu hình quy chuẩn Date NVL (`ShelfLifeRule`). |
-| Inventory | `PUT /api/v1/shelf-life/prep-templates` | UC-039 | Quản trị HTTT tạo hoặc cập nhật mẫu bán thành phẩm sơ chế (`PrepTemplate`). |
-| Inventory | `PUT /api/v1/shelf-life/label-config` | UC-039 | Quản trị HTTT cấu hình bố cục mẫu tem nhiệt (`LabelTemplateConfig`). |
+| Inventory | `PATCH /api/v1/ingredients/{ingredientId}/price` | UC-038 | Quản trị Hệ thống điều chỉnh đơn giá NVL và ghi `IngredientPriceHistory`. |
+| Inventory | `GET /api/v1/ingredients/prices?branch_id={branchId}` | UC-038 | Quản lý và Quản trị Hệ thống xem bảng giá NVL và lịch sử biến động giá. |
+| Inventory | `PUT /api/v1/shelf-life/rules` | UC-039 | Quản trị Hệ thống cấu hình quy chuẩn Date NVL (`ShelfLifeRule`). |
+| Inventory | `PUT /api/v1/shelf-life/prep-templates` | UC-039 | Quản trị Hệ thống tạo hoặc cập nhật mẫu bán thành phẩm sơ chế (`PrepTemplate`). |
+| Inventory | `PUT /api/v1/shelf-life/label-config` | UC-039 | Quản trị Hệ thống cấu hình bố cục mẫu tem nhiệt (`LabelTemplateConfig`). |
 | Inventory | `GET /api/v1/shelf-life/items?branch_id={branchId}&mode={mode}` | UC-039 | Tra cứu danh mục NVL/BTP và tem Date đang theo dõi. |
 | Inventory | `POST /api/v1/shelf-life/labels` | UC-039 | Bếp KDS tạo và in tem Date (`RAW_OPENED` hoặc `PREP_BATCH`). |
 | Inventory | `POST /api/v1/shelf-life/labels/{labelId}/report-disposal` | UC-039 | Bếp KDS báo hủy lô hết hạn (`ACTIVE` → `PENDING_DISPOSAL`). |
 | Inventory | `POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` | UC-039 | Quản lý duyệt hủy lô hết hạn (`PENDING_DISPOSAL` → `DISPOSED`), trừ physical stock và ghi ledger. |
-| Inventory | `DELETE /api/v1/shelf-life/labels/{labelId}` | UC-039 | Quản trị HTTT hủy tem in nhầm có ghi audit. |
+| Inventory | `DELETE /api/v1/shelf-life/labels/{labelId}` | UC-039 | Quản trị Hệ thống hủy tem in nhầm có ghi audit. |
 | Inventory | `POST /api/v1/waste-disposals` | UC-040 | Quản lý lập phiếu xuất hủy / hao hụt kho theo nhóm lý do. |
 | Inventory | `GET /api/v1/suppliers` | UC-043 | Xem danh sách nhà cung cấp ký hợp đồng. |
 | Inventory | `POST /api/v1/suppliers` | UC-043 | Tạo hoặc cập nhật hồ sơ nhà cung cấp. |
@@ -212,7 +212,7 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | `KITCHEN_KDS` | Bếp / KDS (`ACT-06`) | `17` (`1\|16`) | Xử lý đơn KDS theo phân khu (`UC-018`), lấy nguyên liệu (`UC-023`), in tem Date và báo hủy lô hết hạn (`UC-039`). |
 | `MARKETING` | Nhân viên marketing (`ACT-04`) | `129` (`1\|128`) | Quản lý chiến dịch, voucher công khai/riêng tư và xem báo cáo sử dụng ưu đãi (`UC-034`, `UC-037`). |
 | `MANAGER` | Quản lý (`ACT-03`) | `3177` (`1\|8\|32\|64\|1024\|2048`) | Bật/tắt trạng thái bán món chi nhánh (`UC-009`), vận hành bàn/POS (`UC-010`–`UC-017`, `UC-031`, `UC-045`), quản lý kho/NVL/BOM/kiểm kê/duyệt hủy Date/xuất hủy (`UC-019`–`UC-026`, `UC-039`, `UC-040`), nhà cung cấp & PO (`UC-043`), xem bảng giá (`UC-038`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
-| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `775` (`1\|2\|4\|256\|512`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh mở rộng (`UC-008`), thực đơn & SOP (`UC-009`), cấu hình bàn & khu vực bàn (`UC-010`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn Date/BTP/mẫu tem & hủy tem lỗi (`UC-039`). |
+| `IT_ADMIN` | Quản trị Hệ thống (`ACT-05`) | `775` (`1\|2\|4\|256\|512`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh mở rộng (`UC-008`), thực đơn & SOP (`UC-009`), cấu hình bàn & khu vực bàn (`UC-010`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn Date/BTP/mẫu tem & hủy tem lỗi (`UC-039`). |
 
 ### 4.3. UC / Endpoint → Permission
 
@@ -220,11 +220,11 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | --- | --- | --- |
 | UC-001 | Công khai | Đăng nhập nhân sự (`ACT-02`–`ACT-06`); chịu giới hạn rate limit theo IP và tài khoản. |
 | UC-002, UC-003 | Phiên hợp lệ + `USER_READ` | Đăng xuất và đọc hồ sơ tài khoản nhân sự (`403` nếu nhân sự gọi `PUT /users/me`). |
-| UC-004, UC-005 | `USER_WRITE` (`ACT-05`) | Chặn tự xóa, chặn xóa Quản trị HTTT cuối cùng, chặn tự nâng quyền; ghi audit. |
+| UC-004, UC-005 | `USER_WRITE` (`ACT-05`) | Chặn tự xóa, chặn xóa Quản trị Hệ thống cuối cùng, chặn tự nâng quyền; ghi audit. |
 | UC-007 | Không yêu cầu | Thực đơn công khai theo chi nhánh. |
-| UC-008 | `MENU_MANAGE` (`ACT-05`) | *(Mở rộng sau)* Quản trị HTTT tạo/sửa/bật-tắt chi nhánh; mặc định vận hành 1 nhà hàng đơn lẻ. |
-| UC-009 | `MENU_MANAGE` (`ACT-05`) / bật-tắt bán (`ACT-03`) | HTTT quản lý món/giá/SOP; Quản lý chỉ bật/tắt trạng thái bán chi nhánh mình. |
-| UC-010 | `ORDER_CREATE` (`ACT-02`) / `MENU_MANAGE` (`ACT-05`) | Phục vụ (`ORDER_CREATE`) xem sơ đồ và đổi trạng thái vận hành/đặt bàn theo `branch_id`; Quản trị HTTT (`MENU_MANAGE`) tạo/xóa/sửa cấu trúc bàn, tái tạo QR và đổi tên khu vực bàn. |
+| UC-008 | `MENU_MANAGE` (`ACT-05`) | *(Mở rộng sau)* Quản trị Hệ thống tạo/sửa/bật-tắt chi nhánh; mặc định vận hành 1 nhà hàng đơn lẻ. |
+| UC-009 | `MENU_MANAGE` (`ACT-05`) / bật-tắt bán (`ACT-03`) | Quản trị Hệ thống quản lý món/giá/SOP; Quản lý chỉ bật/tắt trạng thái bán chi nhánh mình. |
+| UC-010 | `ORDER_CREATE` (`ACT-02`) / `MENU_MANAGE` (`ACT-05`) | Phục vụ (`ORDER_CREATE`) xem sơ đồ và đổi trạng thái vận hành/đặt bàn theo `branch_id`; Quản trị Hệ thống (`MENU_MANAGE`) tạo/xóa/sửa cấu trúc bàn, tái tạo QR và đổi tên khu vực bàn. |
 | UC-011, UC-012 | `ORDER_CREATE` (`ACT-02`) | Mở và đóng phiên phục vụ bàn theo phạm vi `branch_id`. |
 | UC-013–UC-017 | Phiên bàn QR (`qr_token`) hoặc `ORDER_CREATE` | Khách gọi món theo phiên bàn hợp lệ; Nhân viên phục vụ hỗ trợ theo chi nhánh. |
 | UC-018 | `ORDER_PROCESS` (`ACT-06`) | Bếp KDS lọc và xử lý đơn theo chi nhánh và phân khu. |
@@ -234,12 +234,12 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | UC-031, UC-032 | `PAYMENT_MAN` hoặc webhook xác thực | Thu tiền mặt/đối soát yêu cầu `PAYMENT_MAN`; webhook xác thực `Apikey` fail-closed hoặc HMAC. |
 | UC-034, UC-037 | `PROMO_MANAGE` (`ACT-04`) | Nhân viên marketing quản lý chiến dịch, voucher và xem báo cáo sử dụng ưu đãi. |
 | UC-035, UC-036 | Phiên checkout hợp lệ | Áp mã và giữ lượt voucher theo quote. |
-| UC-038 | `INVENTORY_PRICE_WRITE` (`ACT-05`) / `INVENTORY_MAN` đọc (`ACT-03`) | Quản trị HTTT sửa giá NVL; Quản lý xem bảng giá chỉ đọc. |
+| UC-038 | `INVENTORY_PRICE_WRITE` (`ACT-05`) / `INVENTORY_MAN` đọc (`ACT-03`) | Quản trị Hệ thống sửa giá NVL; Quản lý xem bảng giá chỉ đọc. |
 | UC-039 | `SHELF_LIFE_CONFIG` (`ACT-05`), `ORDER_PROCESS` in/báo hủy (`ACT-06`), `INVENTORY_MAN` duyệt hủy (`ACT-03`) | Tách bạch cấu hình, thao tác bếp và phê duyệt trừ tồn vật lý. |
 | UC-040 | `INVENTORY_MAN` (`ACT-03`) | Quản lý lập phiếu xuất hủy NVL theo chi nhánh. |
-| UC-041 | `REPORT_VIEW` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị HTTT xem Báo cáo Doanh thu, Ma trận Giá vốn & Quỹ Tip Pool. |
-| UC-042 | Công khai khi gửi (`ACT-01`) / `REPORT_VIEW` khi xem (`ACT-03`, `ACT-05`) | Khách gửi đánh giá tại `/api/v1/reviews`; Quản lý và HTTT xem tổng hợp. |
-| UC-043 | `SUPPLIER_MANAGE` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị HTTT quản lý nhà cung cấp và đơn đặt hàng PO. |
+| UC-041 | `REPORT_VIEW` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị Hệ thống xem Báo cáo Doanh thu, Ma trận Giá vốn & Quỹ Tip Pool. |
+| UC-042 | Công khai khi gửi (`ACT-01`) / `REPORT_VIEW` khi xem (`ACT-03`, `ACT-05`) | Khách gửi đánh giá tại `/api/v1/reviews`; Quản lý và Quản trị Hệ thống xem tổng hợp. |
+| UC-043 | `SUPPLIER_MANAGE` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị Hệ thống quản lý nhà cung cấp và đơn đặt hàng PO. |
 | UC-044 | Phiên bàn QR (`ACT-01`) / `ORDER_CREATE` xử lý (`ACT-02`) | Khách gửi yêu cầu theo phiên QR hợp lệ; Nhân viên phục vụ tiếp nhận và đóng yêu cầu. |
 | UC-045 | Phiên bàn QR (`ACT-01`) hoặc `PAYMENT_MAN` (`ACT-02`) | Tất toán gộp phiên bàn kèm tip; đóng phiên tự động yêu cầu kiểm tra đủ điều kiện `UC-012`. |
 

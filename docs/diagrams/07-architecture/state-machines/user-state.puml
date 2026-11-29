@@ -7,10 +7,10 @@ state "ACTIVE" as Active
 state "SUSPENDED" as Suspended
 state "DELETED" as Deleted
 
-[*] --> Active : Quản trị HTTT tạo tài khoản (UC-004)
+[*] --> Active : Quản trị Hệ thống tạo tài khoản (UC-004)
 Active --> Suspended : Tạm khóa tài khoản
 Suspended --> Active : Mở khóa / Khôi phục
-Active --> Deleted : Xóa mềm (chặn tự xóa / HTTT cuối)
+Active --> Deleted : Xóa mềm (chặn tự xóa / Quản trị Hệ thống cuối)
 Suspended --> Deleted : Xóa mềm
 Deleted --> [*]
 

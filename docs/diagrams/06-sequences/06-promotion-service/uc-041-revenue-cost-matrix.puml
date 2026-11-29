@@ -2,7 +2,7 @@
 
 title UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip - Sequence Diagram
 
-actor "Quản lý / HTTT" as Manager
+actor "Quản lý (ACT-03)" as Manager
 participant "API Gateway" as Gateway
 participant "Promotion Service" as PromotionService
 participant "Order Service" as OrderService

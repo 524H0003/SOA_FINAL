@@ -2,7 +2,7 @@
 
 title UC-043: Quản lý nhà cung cấp và đơn đặt hàng PO - Sequence Diagram
 
-actor "Quản lý / HTTT" as Manager
+actor "Quản lý (ACT-03)" as Manager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Procurement Repository" as ProcRepo

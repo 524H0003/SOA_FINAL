@@ -1,16 +1,16 @@
 @startuml uc038_ingredient_price_governance
 title Activity - UC-038: Quản lý Bảng giá NVL
 
-|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
+|Quản lý (ACT-03) / Quản trị Hệ thống (ACT-05)|
 start
 :Mở Quản lý Kho -> Tab Bảng giá NVL;
 
 |Inventory Service (SYS-04)|
-:Tổng hợp đơn giá chuẩn từng NVL (HTTT -> PO gần nhất -> mặc định);
+:Tổng hợp đơn giá chuẩn từng NVL (Quản trị Hệ thống -> PO gần nhất -> mặc định);
 :Hiển thị bảng giá NVL (PAK / KG);
 
-|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
-if (Vai trò là Quản trị HTTT?) then (Đúng)
+|Quản lý (ACT-03) / Quản trị Hệ thống (ACT-05)|
+if (Vai trò là Quản trị Hệ thống?) then (Đúng)
   :Chọn NVL và nhấn "Điều chỉnh giá";
   :Nhập đơn giá mới (> 0) và lý do điều chỉnh;
   |Inventory Service (SYS-04)|

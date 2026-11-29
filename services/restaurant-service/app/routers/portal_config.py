@@ -3,7 +3,7 @@
 from fastapi import Depends, Request
 from fastapi_controllers import get, put, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE
+from shared.security.bitmask import MENU_MANAGE, PROMO_MANAGE
 from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
@@ -42,8 +42,8 @@ class PortalConfigController:
 
     @put("", response_model=PortalConfigBody, summary="Save Home Storefront Config")
     async def save_config(self, body: PortalConfigBody, request: Request) -> PortalConfigBody:
-        """Replace the storefront config (MENU_MANAGE)."""
-        claims = await self.auth.require_permission(request, MENU_MANAGE)
+        """Replace the storefront config (MENU_MANAGE or PROMO_MANAGE)."""
+        claims = await self.auth.require_any_permission(request, [MENU_MANAGE, PROMO_MANAGE])
         row = self._active()
         payload = body.model_dump()
         if row is None:

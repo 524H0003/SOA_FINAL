@@ -3,7 +3,11 @@
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    INVENTORY_PRICE_WRITE,
+    SHELF_LIFE_CONFIG,
+)
 from sqlalchemy.orm import Session
 
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
@@ -40,7 +44,10 @@ class WarehouseController:
         branch_id: str = Query(..., min_length=1),
     ) -> WarehouseResponse:
         """Return the single default warehouse for a branch within caller scope."""
-        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        claims = await self.auth.require_any_permission(
+            request,
+            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, SHELF_LIFE_CONFIG],
+        )
         self.auth.enforce_branch_scope(claims, branch_id)
         return WarehouseResponse.model_validate(self.service.get_default_for_branch(branch_id))
 
@@ -51,7 +58,10 @@ class WarehouseController:
         branch_id: str | None = Query(None),
     ) -> list[WarehouseResponse]:
         """List non-deleted warehouses scoped to caller branch."""
-        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        claims = await self.auth.require_any_permission(
+            request,
+            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, SHELF_LIFE_CONFIG],
+        )
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch)
@@ -63,7 +73,10 @@ class WarehouseController:
     @get("/{warehouse_id}", response_model=WarehouseResponse, summary="Get Warehouse (UC-020)")
     async def get_warehouse(self, warehouse_id: str, request: Request) -> WarehouseResponse:
         """Retrieve a warehouse by UUID within caller branch scope."""
-        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        claims = await self.auth.require_any_permission(
+            request,
+            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, SHELF_LIFE_CONFIG],
+        )
         warehouse = self.service.get_by_id(warehouse_id)
         if warehouse is None:
             raise HTTPException(

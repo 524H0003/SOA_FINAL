@@ -1,7 +1,7 @@
 @startuml uc041_revenue_cost_matrix
 title Activity - UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip
 
-|Quản lý / HTTT|
+|Quản lý (ACT-03)|
 start
 :Chọn chi nhánh và khoảng ngày báo cáo;
 
@@ -18,7 +18,7 @@ else (Có)
   :Tính doanh thu thuần, giá vốn BOM, % Cost, lợi nhuận gộp và tổng Tip Pool theo ngày;
 endif
 
-|Quản lý / HTTT|
+|Quản lý (ACT-03)|
 :Xem bảng ma trận và biểu đồ báo cáo theo ngày;
 stop
 @enduml

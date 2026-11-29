@@ -128,7 +128,7 @@ const DEMO_ACCOUNTS = [
     password: "DemoPass123!",
   },
   {
-    label: "Quản trị HTTT",
+    label: "Quản trị Hệ thống",
     roleName: "Admin",
     email: "admin@hotpot.vn",
     password: "DemoPass123!",

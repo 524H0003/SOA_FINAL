@@ -4,7 +4,7 @@ title Use Case - Restaurant Service (UC-007–UC-012, UC-042, UC-044)
 actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
-actor "Quản trị HTTT (ACT-05)" as ITAdmin
+actor "Quản trị Hệ thống (ACT-05)" as ITAdmin
 
 Manager --|> Staff
 
@@ -35,6 +35,5 @@ Manager --> UC042
 ITAdmin --> UC008
 ITAdmin --> UC009
 ITAdmin --> UC010
-ITAdmin --> UC042
 
 @enduml

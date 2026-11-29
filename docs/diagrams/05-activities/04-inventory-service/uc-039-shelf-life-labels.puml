@@ -1,7 +1,7 @@
 @startuml uc039_shelf_life_labels
 title Activity - UC-039: Kiểm soát HSD, mẫu sơ chế BTP và in tem Date
 
-|Quản trị HTTT|
+|Quản trị Hệ thống|
 start
 :Cấu hình quy chuẩn Date NVL, mẫu BTP sơ chế và mẫu tem nhiệt;
 

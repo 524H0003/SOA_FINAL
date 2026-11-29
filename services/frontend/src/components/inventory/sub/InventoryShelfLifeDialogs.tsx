@@ -76,7 +76,7 @@ export function InventoryShelfLifeDialogs({
           if (!open) onCloseRuleModal();
         }}
         title={`Quy chuẩn & HSD gốc — ${ruleModalIng?.name ?? ""}`}
-        description="Quy định ATTP do HTTT ban hành và hiệu chỉnh HSD gốc NCC khi cần."
+        description="Cập nhật chuẩn giờ sau khui và HSD gốc NCC."
         footer={<Button onClick={onSaveRule}>Lưu cấu hình</Button>}
       >
         <Stack gap="md">

@@ -108,7 +108,8 @@ function HomePage(): React.JSX.Element {
       hasBitPermission(currentUser.bitmask, PERMISSIONS.MENU_MANAGE));
   const canEditPortal =
     canPreviewCustomer &&
-    hasBitPermission(currentUser.bitmask, PERMISSIONS.MENU_MANAGE);
+    (hasBitPermission(currentUser.bitmask, PERMISSIONS.MENU_MANAGE) ||
+      hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE));
 
   const portalConfig = state.portalConfig ?? {
     slides: [

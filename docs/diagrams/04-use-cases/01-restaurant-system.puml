@@ -7,7 +7,7 @@ actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
-actor "Quản trị HTTT (ACT-05)" as ITAdmin
+actor "Quản trị Hệ thống (ACT-05)" as ITAdmin
 actor "Bếp / KDS (ACT-06)" as KitchenManager
 
 Manager --|> Staff
@@ -147,7 +147,6 @@ ITAdmin --> UC009
 ITAdmin --> UC010
 ITAdmin --> UC038
 ITAdmin --> UC039
-ITAdmin --> UC042
 
 KitchenManager --> UC001
 KitchenManager --> UC002

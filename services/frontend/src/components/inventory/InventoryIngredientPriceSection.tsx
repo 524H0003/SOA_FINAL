@@ -1,12 +1,10 @@
 import { Edit3, Tags } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -189,65 +187,46 @@ export function InventoryIngredientPriceSection({
       <Stack gap="lg">
         <Card>
           <CardHeader>
-            <div
-              className={
-                "flex flex-col lg:flex-row lg:items-center " +
-                "justify-between gap-3"
-              }
-            >
-              <Stack gap="xs">
-                <CardTitle>Bảng giá vốn Nguyên vật liệu (NVL)</CardTitle>
-                <CardDescription>
-                  {canEditPrice
-                    ? "HTTT được cập nhật và điều chỉnh đơn giá chuẩn NVL " +
-                      "để đồng bộ tính Cost món ăn."
-                    : "Quản lý chi nhánh theo dõi đơn giá chuẩn và biến động " +
-                      "giá NVL do HTTT cập nhật."}
-                </CardDescription>
-              </Stack>
-              <Badge variant="outline">
-                {canEditPrice ? "Quyền HTTT: Được điều chỉnh" : "Chế độ kiểm soát"}
-              </Badge>
-            </div>
+            <CardTitle>Bảng giá vốn Nguyên vật liệu (NVL)</CardTitle>
           </CardHeader>
           <CardContent>
             <Stack gap="md">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2">
-                  <SearchField
-                    value={searchQuery}
-                    onChange={(v) => {
-                      setSearchQuery(v);
-                      setPricePage(1);
-                    }}
-                    placeholder="Nhập tên nguyên liệu rồi bấm Tìm kiếm..."
-                  />
-                </div>
-                <Select
-                  value={categoryFilter}
-                  onValueChange={(v) => {
-                    if (v) {
-                      setCategoryFilter(v);
-                      setPricePage(1);
-                    }
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <SearchField
+                  value={searchQuery}
+                  onChange={(v) => {
+                    setSearchQuery(v);
+                    setPricePage(1);
                   }}
-                >
-                  <SelectTrigger className="h-11 w-full">
-                    <SelectValue>
-                      {categoryFilter === "ALL"
-                        ? "Tất cả nhóm NVL"
-                        : categoryFilter}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">Tất cả nhóm NVL</SelectItem>
-                    {categories.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder="Nhập tên nguyên liệu rồi bấm Tìm kiếm..."
+                />
+                <div className="w-full sm:w-56">
+                  <Select
+                    value={categoryFilter}
+                    onValueChange={(v) => {
+                      if (v) {
+                        setCategoryFilter(v);
+                        setPricePage(1);
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="h-11 w-full">
+                      <SelectValue>
+                        {categoryFilter === "ALL"
+                          ? "Tất cả nhóm NVL"
+                          : categoryFilter}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ALL">Tất cả nhóm NVL</SelectItem>
+                      {categories.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               {pagedIngredients.length === 0 ? (

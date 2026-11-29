@@ -2,7 +2,7 @@
 
 title UC-021: Thiết lập định mức món - Sequence Diagram
 
-actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as WarehouseManager
+actor "Quản lý (ACT-03)" as WarehouseManager
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Recipe Repository" as RecipeRepo

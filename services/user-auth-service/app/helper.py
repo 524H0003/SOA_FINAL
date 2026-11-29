@@ -16,7 +16,7 @@ DEMO_ACCOUNTS: tuple[dict[str, str | None], ...] = (
     {
         "email": "admin@hotpot.vn",
         "phone": "0901000001",
-        "full_name": "System IT Admin",
+        "full_name": "Quản trị Hệ thống",
         "role_name": "IT_ADMIN",
         "branch_id": None,
     },
@@ -91,7 +91,10 @@ def seed_demo_accounts(default_password: str) -> int:
         db = next(sessions)
         for account in DEMO_ACCOUNTS:
             email = str(account["email"])
-            if db.query(User).filter(User.email == email).first() is not None:
+            existing = db.query(User).filter(User.email == email).first()
+            if existing is not None:
+                if existing.full_name in {"System IT Admin", "Quản trị HTTT"} and account["full_name"]:
+                    existing.full_name = str(account["full_name"])
                 continue
             db.add(
                 User(

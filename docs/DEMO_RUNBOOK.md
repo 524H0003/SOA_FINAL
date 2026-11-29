@@ -79,7 +79,7 @@ Mật khẩu demo (tối thiểu 8 ký tự theo `BR-001`) do người trình b�
 2. Quan sát `dedup_duplicates_total` tăng nhưng tổng tiền, tồn kho và lượt voucher không đổi.
 3. Gây lỗi consumer để sự kiện vào DLQ; quan sát `dlq_messages_total`.
 
-### 4.5. Phân quyền RBAC 16-bit và xóa mềm HTTT
+### 4.5. Phân quyền RBAC 16-bit và xóa mềm Quản trị Hệ thống
 
 1. Dùng `demo.staff` gọi endpoint quản trị `UC-004`/`UC-005` hoặc dùng `demo.manager` gọi `PATCH /api/v1/ingredients/{id}/price` (`UC-038`, cần `INVENTORY_PRICE_WRITE`) hoặc `PUT /api/v1/shelf-life/rules` (`UC-039`, cần `SHELF_LIFE_CONFIG`).
 2. Quan sát: hệ thống từ chối `403 Forbidden` theo `BR-004`.
@@ -109,7 +109,7 @@ Mở dashboard theo [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) và tr�
 
 | Câu hỏi | Ý trả lời ngắn |
 | --- | --- |
-| Khách hàng gọi món có bắt buộc đăng ký không? | Không. Khách hàng gọi món trực tiếp bằng mã QR phiên bàn ẩn danh (`UC-011`) mà không cần đăng ký tài khoản *(lược bỏ `UC-006`)*. Tài khoản nhân sự do Quản trị HTTT cấp riêng (`UC-004`). |
+| Khách hàng gọi món có bắt buộc đăng ký không? | Không. Khách hàng gọi món trực tiếp bằng mã QR phiên bàn ẩn danh (`UC-011`) mà không cần đăng ký tài khoản *(lược bỏ `UC-006`)*. Tài khoản nhân sự do Quản trị Hệ thống cấp riêng (`UC-004`). |
 | Vì sao mở rộng RBAC lên Bitmask 16-bit? | 8 bit nền tảng không đủ tách bạch quyền chỉnh bảng giá NVL (`INVENTORY_PRICE_WRITE`), cấu hình Date (`SHELF_LIFE_CONFIG`), xem báo cáo (`REPORT_VIEW`) và quản lý nhà cung cấp/PO (`SUPPLIER_MANAGE`). 16-bit giữ kiểm tra O(1) bằng phép `&` và còn 4 bit dự phòng. |
 | Vì sao tách Order và Payment? | Order sở hữu nội dung/quote; Payment sở hữu giao dịch tiền và quỹ tip. Tránh xung đột giữa định giá và xác nhận thu tiền. |
 | Vì sao tiền tip không cộng vào doanh thu món ăn? | Tách `tip_records` khỏi doanh thu món ăn (`BR-023`) giúp tính chính xác tỷ lệ % giá vốn BOM trong Ma trận Cost (`UC-041`) và minh bạch Quỹ Tip Pool cho nhân sự. |

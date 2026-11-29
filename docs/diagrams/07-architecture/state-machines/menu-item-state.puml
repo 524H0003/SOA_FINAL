@@ -8,12 +8,12 @@ state "AVAILABLE" as Available
 state "UNAVAILABLE" as Unavailable
 state "ARCHIVED" as Archived
 
-[*] --> Draft : Quản trị HTTT tạo món (UC-009)
+[*] --> Draft : Quản trị Hệ thống tạo món (UC-009)
 Draft --> Available : Mở bán món
-Available --> Unavailable : Quản lý / HTTT tắt trạng thái bán
-Unavailable --> Available : Quản lý / HTTT bật bán lại
-Available --> Archived : Quản trị HTTT lưu trữ món
-Unavailable --> Archived : Quản trị HTTT lưu trữ món
+Available --> Unavailable : Quản lý / Quản trị Hệ thống tắt trạng thái bán
+Unavailable --> Available : Quản lý / Quản trị Hệ thống bật bán lại
+Available --> Archived : Quản trị Hệ thống lưu trữ món
+Unavailable --> Archived : Quản trị Hệ thống lưu trữ món
 Draft --> Archived : Hủy bỏ bản nháp
 Archived --> [*]
 

@@ -2,7 +2,7 @@
 
 title UC-026: Tra cứu tồn kho - Sequence Diagram
 
-actor "Quản lý / HTTT" as Requester
+actor "Quản lý (ACT-03)" as Requester
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Stock Repository" as StockRepo

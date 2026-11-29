@@ -2,7 +2,7 @@
 
 title UC-010: Quản lý bàn - Sequence Diagram
 
-actor "Nhân viên phục vụ (ACT-02) / Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as Staff
+actor "Nhân viên phục vụ (ACT-02) / Quản lý (ACT-03) / Quản trị Hệ thống (ACT-05)" as Staff
 participant "API Gateway" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Branch Repository" as BranchRepo
@@ -28,7 +28,7 @@ group Xem danh sách bàn (ORDER_CREATE)
   deactivate RestaurantService
 end
 
-group Tạo bàn (chỉ Quản trị HTTT — MENU_MANAGE)
+group Tạo bàn (chỉ Quản trị Hệ thống — MENU_MANAGE)
   Staff -> Gateway: POST /api/v1/tables
   Gateway -> RestaurantService: createTable(branchId, cmd)
   activate RestaurantService

@@ -1,7 +1,7 @@
 @startuml uc_008_manage_branches
 title Activity - UC-008: Quản lý chi nhánh (Mở rộng)
 
-|Quản trị HTTT (ACT-05)|
+|Quản trị Hệ thống (ACT-05)|
 start
 :Gửi yêu cầu quản lý chi nhánh kèm phiên;
 
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản trị HTTT (ACT-05)|
+  |Quản trị Hệ thống (ACT-05)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản trị HTTT (ACT-05)|
+|Quản trị Hệ thống (ACT-05)|
 :Nhận kết quả;
 stop
 @enduml

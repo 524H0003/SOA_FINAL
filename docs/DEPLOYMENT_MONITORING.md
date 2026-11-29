@@ -8,7 +8,7 @@ Tài liệu mô tả topology triển khai baseline, cách công khai hệ thố
 
 | Tầng | Thành phần | Vai trò |
 | --- | --- | --- |
-| Client | Unified Web App (SPA — React/Vite) | Giao diện hợp nhất gồm Cổng Khách hàng QR và Cổng Điều hành Nhân sự (Phục vụ POS, Bếp KDS, Kho & PO, Quản lý, Marketing, Quản trị HTTT). |
+| Client | Unified Web App (SPA — React/Vite) | Giao diện hợp nhất gồm Cổng Khách hàng QR và Cổng Điều hành Nhân sự (Phục vụ POS, Bếp KDS, Kho & PO, Quản lý, Marketing, Quản trị Hệ thống). |
 | Public access | `ngrok` | Công khai HTTPS mà không mở cổng inbound trực tiếp tới máy chủ. |
 | Edge | Nginx reverse proxy | TLS termination, phục vụ Static SPA, route REST API `/api/v1/*` tới từng service, giới hạn request và thiết lập header bảo mật. |
 | Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý toàn bộ **44 Use Case (`UC-001`–`UC-005`, `UC-007`–`UC-045`, lược bỏ `UC-006`)**. |

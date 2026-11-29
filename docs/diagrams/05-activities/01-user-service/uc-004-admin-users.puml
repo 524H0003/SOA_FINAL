@@ -1,15 +1,15 @@
 @startuml uc_004_admin_users
 title Activity - UC-004: Quản trị tài khoản nhân sự
 
-|Quản trị HTTT (ACT-05)|
+|Quản trị Hệ thống (ACT-05)|
 start
 :Mở màn hình Phân quyền RBAC (/admin/users);
 
 |User Service (SYS-01)|
-:Xác thực quyền USER_WRITE (Quản trị HTTT);
+:Xác thực quyền USER_WRITE (Quản trị Hệ thống);
 if (Hợp lệ?) then (Có)
   :Tải danh sách tài khoản nhân sự;
-  |Quản trị HTTT (ACT-05)|
+  |Quản trị Hệ thống (ACT-05)|
   fork
     :Tìm kiếm theo tên/email hoặc lọc vai trò;
   fork again
@@ -17,7 +17,7 @@ if (Hợp lệ?) then (Có)
   fork again
     :Mở bảng Phân quyền (chỉnh Bitmask 8-bit & Trạng thái);
   fork again
-    :Xóa tài khoản (chặn tự xóa & giữ tối thiểu 1 HTTT);
+    :Xóa tài khoản (chặn tự xóa & giữ tối thiểu 1 Quản trị Hệ thống);
   end fork
   |User Service (SYS-01)|
   :Lưu thay đổi vào hệ thống và trả kết quả;

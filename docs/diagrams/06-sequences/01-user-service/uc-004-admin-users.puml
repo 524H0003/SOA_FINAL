@@ -2,7 +2,7 @@
 
 title UC-004: Quản trị tài khoản nhân sự - Sequence Diagram
 
-actor "Quản trị HTTT (ACT-05)" as Admin
+actor "Quản trị Hệ thống (ACT-05)" as Admin
 participant "API Gateway" as Gateway
 participant "User Service (SYS-01)" as AuthService
 participant "User Repository" as UserRepo
@@ -45,7 +45,7 @@ group Xóa tài khoản nhân viên
   Admin -> Gateway: DELETE /api/v1/admin/users/{userId}
   Gateway -> AuthService: deleteUserAccount(userId, actorUserId)
   activate AuthService
-  alt Tự xóa chính mình hoặc là HTTT cuối cùng
+  alt Tự xóa chính mình hoặc là Quản trị Hệ thống cuối cùng
     AuthService --> Gateway: 400 Bad Request
     Gateway --> Admin: Từ chối xóa tài khoản
   else Hợp lệ

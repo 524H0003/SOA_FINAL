@@ -3,7 +3,7 @@
 title Component Diagram - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
 
 package "Client Layer" {
-  [Unified Web App (SPA)\nKhách hàng QR & Nhân sự POS/KDS/Kho/HTTT] as WebApp
+  [Unified Web App (SPA)\nKhách hàng QR & Nhân sự POS/KDS/Kho/Quản trị Hệ thống] as WebApp
 }
 
 package "Edge Layer" {

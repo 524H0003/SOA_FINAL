@@ -2,7 +2,7 @@
 
 title UC-008: Quản lý chi nhánh (Mở rộng) - Sequence Diagram
 
-actor "Quản trị HTTT (ACT-05)" as Admin
+actor "Quản trị Hệ thống (ACT-05)" as Admin
 participant "API Gateway" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Restaurant Repository" as RestaurantRepo

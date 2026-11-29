@@ -2,7 +2,7 @@
 
 title UC-020: Quản lý kho chi nhánh - Sequence Diagram
 
-actor "Quản lý / HTTT" as User
+actor "Quản lý (ACT-03)" as User
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Warehouse Repository" as WarehouseRepo

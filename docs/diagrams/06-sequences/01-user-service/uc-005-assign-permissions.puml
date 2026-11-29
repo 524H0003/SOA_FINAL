@@ -2,7 +2,7 @@
 
 title UC-005: Phân quyền người dùng - Sequence Diagram
 
-actor "Quản trị HTTT (ACT-05)" as Admin
+actor "Quản trị Hệ thống (ACT-05)" as Admin
 participant "API Gateway" as Gateway
 participant "User Service (SYS-01)" as AuthService
 participant "User Repository" as UserRepo

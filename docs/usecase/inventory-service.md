@@ -43,13 +43,13 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Quản lý kho |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị Hệ thống) |
 | Secondary Actors | SYS-02 (Restaurant Service), SYS-04 (Inventory Service) |
 | Brief Description | Vận hành theo mô hình 1 chi nhánh = 1 kho mặc định (`GET /api/v1/warehouses/default?branch_id={branchId}`); cho phép khai báo hoặc cập nhật kho chi nhánh mà không tự động tạo chuyển kho ngầm. |
-| Trigger | Quản lý hoặc Quản trị HTTT thiết lập hoặc truy xuất kho mặc định chi nhánh. |
+| Trigger | Quản lý hoặc Quản trị Hệ thống thiết lập hoặc truy xuất kho mặc định chi nhánh. |
 | Preconditions | Tài khoản có quyền `INVENTORY_MAN`; chi nhánh tham chiếu hợp lệ. |
 | Postconditions (Success) | Kho mặc định (`is_default = true`) được xác định chính xác và tách biệt tồn kho theo từng chi nhánh. |
-| Basic Flow | 1. Quản lý hoặc Quản trị HTTT chọn chi nhánh để lấy kho mặc định hoặc khai báo kho (`POST /api/v1/warehouses`).<br>2. Hệ thống kiểm tra quyền, xác minh chi nhánh qua Restaurant Service và kiểm tra tính duy nhất kho mặc định.<br>3. Hệ thống lưu hoặc trả cấu hình kho mặc định chi nhánh. |
+| Basic Flow | 1. Quản lý hoặc Quản trị Hệ thống chọn chi nhánh để lấy kho mặc định hoặc khai báo kho (`POST /api/v1/warehouses`).<br>2. Hệ thống kiểm tra quyền, xác minh chi nhánh qua Restaurant Service và kiểm tra tính duy nhất kho mặc định.<br>3. Hệ thống lưu hoặc trả cấu hình kho mặc định chi nhánh. |
 | Alternative Flows | 1a — Điều chỉnh hoặc ngừng dùng kho: kiểm tra tồn kho và hold đang mở trước khi thay đổi. |
 | Exception Flows | 2a — Trùng kho mặc định trên cùng chi nhánh hoặc chi nhánh không tồn tại: trả `409`/`404`. |
 | Business Rules (BR) | BR-012, BR-017, BR-018 |
@@ -181,13 +181,13 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Tra cứu tồn kho và cảnh báo tồn thấp |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị Hệ thống) |
 | Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Tra cứu danh sách và chi tiết tồn kho theo kho chi nhánh, hiển thị rõ tồn vật lý (`physical`), lượng giữ (`reserved`), tồn khả dụng (`available`), hạn sử dụng chính (`primary_expiry_date`) và đánh dấu cảnh báo tồn thấp khi `available <= min_threshold`. |
-| Trigger | Quản lý hoặc Quản trị HTTT mở bảng tồn kho hoặc lọc mặt hàng sắp hết. |
+| Trigger | Quản lý hoặc Quản trị Hệ thống mở bảng tồn kho hoặc lọc mặt hàng sắp hết. |
 | Preconditions | Tài khoản có quyền `INVENTORY_MAN` trong phạm vi chi nhánh. |
 | Postconditions (Success) | Hiển thị chính xác `physical`, `reserved`, `available`, trạng thái cảnh báo `is_low_stock`; thao tác đọc không sửa tồn kho và không tự sinh PO. |
-| Basic Flow | 1. Quản lý hoặc Quản trị HTTT chọn chi nhánh và gửi yêu cầu tra cứu (`GET /api/v1/stock?branch_id={branchId}&q={keyword}&low_stock_only={bool}`).<br>2. Hệ thống đọc tồn vật lý, tồn giữ, tính `available = physical - reserved` và so sánh `available <= min_threshold`.<br>3. Hệ thống trả danh sách tồn kho kèm cờ `is_low_stock`, tổng số mặt hàng tồn thấp và `primary_expiry_date`. |
+| Basic Flow | 1. Quản lý hoặc Quản trị Hệ thống chọn chi nhánh và gửi yêu cầu tra cứu (`GET /api/v1/stock?branch_id={branchId}&q={keyword}&low_stock_only={bool}`).<br>2. Hệ thống đọc tồn vật lý, tồn giữ, tính `available = physical - reserved` và so sánh `available <= min_threshold`.<br>3. Hệ thống trả danh sách tồn kho kèm cờ `is_low_stock`, tổng số mặt hàng tồn thấp và `primary_expiry_date`. |
 | Alternative Flows | 2a — Bật bộ lọc `low_stock_only=true` hoặc tìm kiếm theo tên/nhóm nguyên liệu: trả các dòng khớp điều kiện. |
 | Exception Flows | 2b — Kho chi nhánh không tồn tại hoặc thiếu quyền: trả `404`/`403`. |
 | Business Rules (BR) | BR-004, BR-008, BR-013, BR-017 |
@@ -250,13 +250,13 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Quản lý bảng giá nguyên vật liệu |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-05 (Quản trị HTTT), ACT-03 (Quản lý) |
+| Primary Actor | ACT-05 (Quản trị Hệ thống), ACT-03 (Quản lý) |
 | Secondary Actors | SYS-04 (Inventory Service) |
-| Brief Description | Quản trị HTTT điều chỉnh đơn giá nguyên vật liệu (`unit_cost`) và tự động ghi lịch sử biến động giá vào `ingredient_price_histories`; Quản lý tra cứu bảng giá ở chế độ chỉ đọc để đối chiếu giá vốn. |
-| Trigger | Quản trị HTTT cập nhật giá vốn NVL hoặc Quản lý xem bảng giá NVL. |
+| Brief Description | Quản trị Hệ thống điều chỉnh đơn giá nguyên vật liệu (`unit_cost`) và tự động ghi lịch sử biến động giá vào `ingredient_price_histories`; Quản lý tra cứu bảng giá ở chế độ chỉ đọc để đối chiếu giá vốn. |
+| Trigger | Quản trị Hệ thống cập nhật giá vốn NVL hoặc Quản lý xem bảng giá NVL. |
 | Preconditions | Luồng đọc: quyền `INVENTORY_MAN` hoặc `INVENTORY_PRICE_WRITE`; luồng sửa giá: quyền `INVENTORY_PRICE_WRITE`. |
 | Postconditions (Success) | Đơn giá NVL mới được lưu đồng thời với bản ghi `IngredientPriceHistory` gồm giá cũ, giá mới, người sửa và thời điểm hiệu lực. |
-| Basic Flow | 1. Quản lý hoặc Quản trị HTTT yêu cầu xem bảng giá NVL theo chi nhánh (`GET /api/v1/ingredients/prices?branch_id={branchId}`).<br>2. Hệ thống trả danh sách NVL kèm `unit_cost` hiện tại và lịch sử thay đổi giá.<br>3. Quản trị HTTT chọn nguyên liệu, nhập đơn giá mới (`>= 0`) và gửi cập nhật (`PATCH /api/v1/ingredients/{ingredientId}/price`).<br>4. Hệ thống kiểm tra quyền `INVENTORY_PRICE_WRITE`, cập nhật `unit_cost`, lưu `IngredientPriceHistory` kèm audit và trả kết quả. |
+| Basic Flow | 1. Quản lý hoặc Quản trị Hệ thống yêu cầu xem bảng giá NVL theo chi nhánh (`GET /api/v1/ingredients/prices?branch_id={branchId}`).<br>2. Hệ thống trả danh sách NVL kèm `unit_cost` hiện tại và lịch sử thay đổi giá.<br>3. Quản trị Hệ thống chọn nguyên liệu, nhập đơn giá mới (`>= 0`) và gửi cập nhật (`PATCH /api/v1/ingredients/{ingredientId}/price`).<br>4. Hệ thống kiểm tra quyền `INVENTORY_PRICE_WRITE`, cập nhật `unit_cost`, lưu `IngredientPriceHistory` kèm audit và trả kết quả. |
 | Alternative Flows | 3a — Quản lý chỉ tra cứu bảng giá: kết thúc ở bước 2, không thực hiện thao tác ghi. |
 | Exception Flows | 4a — Đơn giá âm hoặc tài khoản thiếu quyền `INVENTORY_PRICE_WRITE`: trả `400 Bad Request` hoặc `403 Forbidden`. |
 | Business Rules (BR) | BR-004, BR-017 |
@@ -273,14 +273,14 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Kiểm soát hạn sử dụng, mẫu sơ chế và in tem Date |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-05 (Quản trị HTTT), ACT-06 (Bếp / KDS), ACT-03 (Quản lý) |
+| Primary Actor | ACT-05 (Quản trị Hệ thống), ACT-06 (Bếp / KDS), ACT-03 (Quản lý) |
 | Secondary Actors | SYS-04 (Inventory Service) |
-| Brief Description | Quản trị HTTT cấu hình quy chuẩn Date NVL (`ShelfLifeRule`), mẫu bán thành phẩm sơ chế (`PrepTemplate`) và mẫu tem nhiệt (`LabelTemplateConfig`); Bếp in tem Date (`RAW_OPENED`/`PREP_BATCH`) tính tự động `min(primary, secondary)` và báo hủy lô hết hạn (`PENDING_DISPOSAL`); Quản lý duyệt hủy (`DISPOSED`) trừ tồn vật lý; HTTT hủy tem in lỗi. |
-| Trigger | HTTT cấu hình quy chuẩn/BTP/mẫu tem, Bếp mở gói/sơ chế cần in tem hoặc báo hủy, hoặc Quản lý duyệt hủy lô hết hạn. |
+| Brief Description | Quản trị Hệ thống cấu hình quy chuẩn Date NVL (`ShelfLifeRule`), mẫu bán thành phẩm sơ chế (`PrepTemplate`) và mẫu tem nhiệt (`LabelTemplateConfig`); Bếp in tem Date (`RAW_OPENED`/`PREP_BATCH`) tính tự động `min(primary, secondary)` và báo hủy lô hết hạn (`PENDING_DISPOSAL`); Quản lý duyệt hủy (`DISPOSED`) trừ tồn vật lý; Quản trị Hệ thống hủy tem in lỗi. |
+| Trigger | Quản trị Hệ thống cấu hình quy chuẩn/BTP/mẫu tem, Bếp mở gói/sơ chế cần in tem hoặc báo hủy, hoặc Quản lý duyệt hủy lô hết hạn. |
 | Preconditions | Nguyên liệu tồn tại; phân quyền tương ứng: `SHELF_LIFE_CONFIG` (`ACT-05`), `ORDER_PROCESS` (`ACT-06`), `INVENTORY_MAN` (`ACT-03`). |
 | Postconditions (Success) | Quy chuẩn, mẫu BTP, cấu hình tem và vòng đời tem Date (`ACTIVE` → `PENDING_DISPOSAL` → `DISPOSED`) được lưu truy vết đầy đủ; duyệt hủy trừ `physical` và ghi `stock_ledger`. |
-| Basic Flow | 1. Quản trị HTTT cấu hình `ShelfLifeRule` (`PUT /api/v1/shelf-life/rules`), mẫu sơ chế `PrepTemplate` (`PUT /api/v1/shelf-life/prep-templates`) và bố cục tem nhiệt `LabelTemplateConfig` (`PUT /api/v1/shelf-life/label-config`).<br>2. Hệ thống kiểm tra quyền `SHELF_LIFE_CONFIG`, `shelf_life_hours > 0` và lưu cấu hình.<br>3. Bếp (KDS) tra cứu NVL/BTP (`GET /api/v1/shelf-life/items`) và gửi yêu cầu tạo tem (`POST /api/v1/shelf-life/labels`) cho gói vừa mở (`RAW_OPENED`) hoặc mẻ sơ chế (`PREP_BATCH`).<br>4. Hệ thống tính `effective_expiry_at = min(primary_expiry_date, started_at + shelf_life_hours)`, lưu `ShelfLifeLabel` ở trạng thái `ACTIVE` và trả dữ liệu tem in nhiệt.<br>5. Khi lô hết hạn hoặc cần loại bỏ, Bếp báo hủy (`POST /api/v1/shelf-life/labels/{labelId}/report-disposal` → `PENDING_DISPOSAL`).<br>6. Quản lý kiểm tra và duyệt hủy (`POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` → `DISPOSED`), hệ thống trừ `quantity_on_hand` theo `deduct_stock_qty` và ghi `stock_ledger` trong cùng giao dịch. |
-| Alternative Flows | 4a — Quản trị HTTT hủy tem in nhầm trước khi duyệt hủy (`DELETE /api/v1/shelf-life/labels/{labelId}`): đánh dấu xóa mềm kèm audit, không trừ tồn kho. |
+| Basic Flow | 1. Quản trị Hệ thống cấu hình `ShelfLifeRule` (`PUT /api/v1/shelf-life/rules`), mẫu sơ chế `PrepTemplate` (`PUT /api/v1/shelf-life/prep-templates`) và bố cục tem nhiệt `LabelTemplateConfig` (`PUT /api/v1/shelf-life/label-config`).<br>2. Hệ thống kiểm tra quyền `SHELF_LIFE_CONFIG`, `shelf_life_hours > 0` và lưu cấu hình.<br>3. Bếp (KDS) tra cứu NVL/BTP (`GET /api/v1/shelf-life/items`) và gửi yêu cầu tạo tem (`POST /api/v1/shelf-life/labels`) cho gói vừa mở (`RAW_OPENED`) hoặc mẻ sơ chế (`PREP_BATCH`).<br>4. Hệ thống tính `effective_expiry_at = min(primary_expiry_date, started_at + shelf_life_hours)`, lưu `ShelfLifeLabel` ở trạng thái `ACTIVE` và trả dữ liệu tem in nhiệt.<br>5. Khi lô hết hạn hoặc cần loại bỏ, Bếp báo hủy (`POST /api/v1/shelf-life/labels/{labelId}/report-disposal` → `PENDING_DISPOSAL`).<br>6. Quản lý kiểm tra và duyệt hủy (`POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` → `DISPOSED`), hệ thống trừ `quantity_on_hand` theo `deduct_stock_qty` và ghi `stock_ledger` trong cùng giao dịch. |
+| Alternative Flows | 4a — Quản trị Hệ thống hủy tem in nhầm trước khi duyệt hủy (`DELETE /api/v1/shelf-life/labels/{labelId}`): đánh dấu xóa mềm kèm audit, không trừ tồn kho. |
 | Exception Flows | 2a — `shelf_life_hours <= 0` hoặc thiếu quyền `SHELF_LIFE_CONFIG`: trả `400`/`403`.<br>6a — Lượng trừ vượt `available` hoặc tem không ở trạng thái `PENDING_DISPOSAL`: trả `409 Conflict`. |
 | Business Rules (BR) | BR-004, BR-008, BR-012 |
 
@@ -319,13 +319,13 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Quản lý nhà cung cấp và đơn đặt hàng nhập kho |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị Hệ thống) |
 | Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Khai báo và quản lý nhà cung cấp ký hợp đồng (`Supplier`), tạo đơn đặt hàng nhập kho (`PurchaseOrder`: `PENDING`), kiểm đếm số lượng thực nhận tại kho để chốt nhận hàng (`RECEIVED`) kèm tăng tồn qua `UC-022`, hoặc hủy PO đang chờ (`CANCELLED`). |
-| Trigger | Quản lý hoặc Quản trị HTTT thêm nhà cung cấp, lập đơn đặt hàng bổ sung kho hoặc kiểm đếm lô hàng NCC giao tới. |
+| Trigger | Quản lý hoặc Quản trị Hệ thống thêm nhà cung cấp, lập đơn đặt hàng bổ sung kho hoặc kiểm đếm lô hàng NCC giao tới. |
 | Preconditions | Tài khoản có quyền `SUPPLIER_MANAGE`; chi nhánh có kho mặc định và danh mục nguyên liệu tồn tại. |
 | Postconditions (Success) | Hồ sơ NCC hoặc đơn PO được lưu; khi nhận hàng, trạng thái PO chuyển `RECEIVED` đồng thời ghi `stock_receipts`, `stock_ledger` và tăng `quantity_on_hand` đúng một lần. |
-| Basic Flow | 1. Quản lý hoặc Quản trị HTTT khai báo hồ sơ nhà cung cấp gồm tên, SĐT, nhóm hàng và mã hợp đồng (`POST /api/v1/suppliers`).<br>2. Người thao tác lập đơn đặt hàng PO cho chi nhánh gồm NCC, ngày giao dự kiến và các dòng nguyên liệu (`ordered_qty`, `unit_cost`) qua `POST /api/v1/purchase-orders`.<br>3. Hệ thống kiểm tra quyền `SUPPLIER_MANAGE`, NCC đang hoạt động, `ordered_qty > 0`, `unit_cost >= 0` và lưu PO ở trạng thái `PENDING`.<br>4. Khi NCC giao hàng, Quản lý nhập số lượng kiểm đếm thực tế (`received_qty`) và HSD lô hàng rồi xác nhận nhận hàng (`POST /api/v1/purchase-orders/{poId}/receive`).<br>5. Hệ thống khóa PO chống nhận lặp, thực hiện luồng `UC-022` ghi phiếu nhập/ledger, cập nhật tồn kho và chuyển PO sang `RECEIVED`. |
+| Basic Flow | 1. Quản lý hoặc Quản trị Hệ thống khai báo hồ sơ nhà cung cấp gồm tên, SĐT, nhóm hàng và mã hợp đồng (`POST /api/v1/suppliers`).<br>2. Người thao tác lập đơn đặt hàng PO cho chi nhánh gồm NCC, ngày giao dự kiến và các dòng nguyên liệu (`ordered_qty`, `unit_cost`) qua `POST /api/v1/purchase-orders`.<br>3. Hệ thống kiểm tra quyền `SUPPLIER_MANAGE`, NCC đang hoạt động, `ordered_qty > 0`, `unit_cost >= 0` và lưu PO ở trạng thái `PENDING`.<br>4. Khi NCC giao hàng, Quản lý nhập số lượng kiểm đếm thực tế (`received_qty`) và HSD lô hàng rồi xác nhận nhận hàng (`POST /api/v1/purchase-orders/{poId}/receive`).<br>5. Hệ thống khóa PO chống nhận lặp, thực hiện luồng `UC-022` ghi phiếu nhập/ledger, cập nhật tồn kho và chuyển PO sang `RECEIVED`. |
 | Alternative Flows | 4a — Hủy đơn PO chưa giao (`POST /api/v1/purchase-orders/{poId}/cancel`): chuyển PO từ `PENDING` sang `CANCELLED`, không thay đổi tồn kho.<br>4b — Thực nhận ít hơn đặt mua: ghi đúng `received_qty` thực tế vào phiếu nhập và tồn kho. |
 | Exception Flows | 3a — Thiếu quyền `SUPPLIER_MANAGE`, NCC ngừng hoạt động hoặc danh sách dòng hàng rỗng: trả `403`/`400`.<br>5a — PO đã `RECEIVED` hoặc `CANCELLED`: trả `409 Conflict`, chống cộng tồn hai lần. |
 | Business Rules (BR) | BR-004, BR-010, BR-012, BR-017, BR-022 |

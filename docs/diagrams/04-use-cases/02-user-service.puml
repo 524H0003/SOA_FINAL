@@ -4,7 +4,7 @@ title Use Case - User Service (UC-001–UC-005)
 actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
-actor "Quản trị HTTT (ACT-05)" as ITAdmin
+actor "Quản trị Hệ thống (ACT-05)" as ITAdmin
 actor "Bếp / KDS (ACT-06)" as KitchenManager
 
 rectangle "User Service" {

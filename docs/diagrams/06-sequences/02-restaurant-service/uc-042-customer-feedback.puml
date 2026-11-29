@@ -3,7 +3,7 @@
 title UC-042: Gửi & Xem phản hồi khách hàng - Sequence Diagram
 
 actor "Khách hàng (ACT-01)" as Customer
-actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as Manager
+actor "Quản lý (ACT-03)" as Manager
 participant "API Gateway" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Review Repository" as ReviewRepo
@@ -19,7 +19,7 @@ group Khách hàng gửi đánh giá tại bàn
   Gateway --> Customer: 201 Created
 end
 
-group Quản lý / HTTT xem phản hồi theo mức sao
+group Quản lý xem phản hồi theo mức sao
   Manager -> Gateway: GET /api/v1/reviews?branch_id={branchId}&rating={star}
   Gateway -> RestaurantService: listReviews(branchId, star)
   activate RestaurantService

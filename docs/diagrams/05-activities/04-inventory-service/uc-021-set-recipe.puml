@@ -1,7 +1,7 @@
 @startuml uc_021_set_recipe
 title Activity - UC-021: Thiết lập định mức món
 
-|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
+|Quản lý (ACT-03)|
 start
 :Gửi yêu cầu thiết lập định mức món kèm phiên;
 
@@ -23,12 +23,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
+  |Quản lý (ACT-03)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
+|Quản lý (ACT-03)|
 :Nhận kết quả;
 stop
 @enduml

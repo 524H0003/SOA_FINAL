@@ -2,7 +2,7 @@
 
 title UC-039: Kiểm soát HSD, mẫu sơ chế BTP và in tem Date - Sequence Diagram
 
-actor "Quản trị HTTT" as ITAdmin
+actor "Quản trị Hệ thống" as ITAdmin
 actor "Bếp / KDS" as Kitchen
 actor "Quản lý" as Manager
 participant "API Gateway" as Gateway

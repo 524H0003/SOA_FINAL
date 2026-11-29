@@ -110,13 +110,13 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Use Case Name | Xem báo cáo doanh thu, ma trận giá vốn và quỹ tip theo ngày |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị Hệ thống) |
 | Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-05 (Payment Service), SYS-06 (Promotion Service) |
 | Brief Description | Tầng tổng hợp báo cáo chỉ đọc (Reporting Facade tại Promotion Service) tổng hợp theo ngày và chi nhánh: doanh thu món ăn đã thanh toán, chi phí giảm giá voucher, giá vốn nguyên liệu theo định mức BOM (`unit_cost`), lợi nhuận gộp và tổng Quỹ Tip Pool tách biệt doanh thu. |
-| Trigger | Quản lý hoặc Quản trị HTTT mở màn hình Báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip. |
+| Trigger | Quản lý hoặc Quản trị Hệ thống mở màn hình Báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip. |
 | Preconditions | Tài khoản có quyền `REPORT_VIEW`; tham số chi nhánh và khoảng ngày hợp lệ. |
 | Postconditions (Success) | Trả bảng ma trận doanh thu thuần, chi phí voucher, giá vốn BOM, tỷ lệ `% Cost`, lợi nhuận gộp và tổng Quỹ Tip Pool theo từng ngày; thao tác đọc không ghi chéo hay sửa đổi dữ liệu nguồn. |
-| Basic Flow | 1. Quản lý hoặc Quản trị HTTT chọn chi nhánh và khoảng thời gian báo cáo (`GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={date}&to={date}`).<br>2. Hệ thống kiểm tra quyền `REPORT_VIEW` và truy vấn REST chỉ đọc qua `BaseClient` từ Order Service (đơn đã hoàn tất), Inventory Service (BOM & `unit_cost`), Payment Service (giao dịch `SUCCEEDED` & sổ cái `tip_records`) và dữ liệu `voucher_usages` nội bộ.<br>3. Hệ thống tính toán Ma trận Doanh thu thuần, Giá vốn NVL, `% Cost`, Lợi nhuận gộp và tổng Quỹ Tip Pool tách biệt theo từng ngày.<br>4. Hệ thống trả dữ liệu bảng ma trận và số liệu biểu đồ theo kỳ. |
+| Basic Flow | 1. Quản lý hoặc Quản trị Hệ thống chọn chi nhánh và khoảng thời gian báo cáo (`GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={date}&to={date}`).<br>2. Hệ thống kiểm tra quyền `REPORT_VIEW` và truy vấn REST chỉ đọc qua `BaseClient` từ Order Service (đơn đã hoàn tất), Inventory Service (BOM & `unit_cost`), Payment Service (giao dịch `SUCCEEDED` & sổ cái `tip_records`) và dữ liệu `voucher_usages` nội bộ.<br>3. Hệ thống tính toán Ma trận Doanh thu thuần, Giá vốn NVL, `% Cost`, Lợi nhuận gộp và tổng Quỹ Tip Pool tách biệt theo từng ngày.<br>4. Hệ thống trả dữ liệu bảng ma trận và số liệu biểu đồ theo kỳ. |
 | Alternative Flows | 2a — Ngày trong khoảng lọc chưa có giao dịch thanh toán: trả giá trị `0` cho ngày đó. |
 | Exception Flows | 2b — Thiếu quyền `REPORT_VIEW` hoặc khoảng ngày đảo ngược: trả `403 Forbidden` hoặc `400 Bad Request`. |
 | Business Rules (BR) | BR-004, BR-018, BR-023 |

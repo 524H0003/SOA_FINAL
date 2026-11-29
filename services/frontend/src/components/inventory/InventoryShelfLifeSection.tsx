@@ -1,4 +1,4 @@
-import { Pencil, Plus, ShieldAlert } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -29,7 +28,6 @@ import {
   InlineRow,
   LargeTableBox,
   LargeTabsBox,
-  Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import type {
   Ingredient,
@@ -206,23 +204,9 @@ export function InventoryShelfLifeSection({
           <TabsContent value="nvl">
             <Card>
               <CardHeader>
-                <InlineRow justify="between">
-                  <Stack gap="xs">
-                    <CardTitle>
-                      HSD gốc (NCC) &amp; Quy chuẩn sau khui (NVL)
-                    </CardTitle>
-                    <CardDescription>
-                      HSD gốc nhập từ bao bì NCC khi nhận hàng PO. Chuẩn giờ
-                      sau khui do bộ phận HTTT (Admin) ban hành.
-                    </CardDescription>
-                  </Stack>
-                  {!isAdmin ? (
-                    <Badge variant="secondary">
-                      <ShieldAlert />
-                      Thông số chuẩn do HTTT khóa
-                    </Badge>
-                  ) : null}
-                </InlineRow>
+                <CardTitle>
+                  HSD gốc (NCC) &amp; Quy chuẩn sau khui (NVL)
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <LargeTableBox>
@@ -285,24 +269,13 @@ export function InventoryShelfLifeSection({
             <Card>
               <CardHeader>
                 <InlineRow justify="between">
-                  <Stack gap="xs">
-                    <CardTitle>Quy chuẩn Bán thành phẩm (BTP)</CardTitle>
-                    <CardDescription>
-                      Danh sách bán thành phẩm sơ chế tại bếp và hạn sử dụng
-                      chuẩn do bộ phận HTTT (Admin) ban hành.
-                    </CardDescription>
-                  </Stack>
+                  <CardTitle>Quy chuẩn Bán thành phẩm (BTP)</CardTitle>
                   {isAdmin ? (
                     <Button variant="outline" onClick={() => openPrepModal()}>
                       <Plus />
                       Thêm chuẩn BTP
                     </Button>
-                  ) : (
-                    <Badge variant="secondary">
-                      <ShieldAlert />
-                      Thông số chuẩn do HTTT khóa
-                    </Badge>
-                  )}
+                  ) : null}
                 </InlineRow>
               </CardHeader>
               <CardContent>

@@ -245,7 +245,7 @@ function AdminUsersPage(): React.JSX.Element {
                         <SelectItem value="KITCHEN">Bếp (Đơn hàng)</SelectItem>
                         <SelectItem value="MANAGER">Quản lý</SelectItem>
                         <SelectItem value="MARKETING">Marketing</SelectItem>
-                        <SelectItem value="ADMIN">Quản trị HTTT</SelectItem>
+                        <SelectItem value="ADMIN">Quản trị Hệ thống</SelectItem>
                       </SelectContent>
                     </Select>
                     {canWriteUsers ? (

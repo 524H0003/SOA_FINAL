@@ -88,7 +88,7 @@ export function getRoleLabel(role: UserRole): string {
     case "MARKETING":
       return "Marketing";
     case "ADMIN":
-      return "Quản trị HTTT";
+      return "Quản trị Hệ thống";
   }
 }
 

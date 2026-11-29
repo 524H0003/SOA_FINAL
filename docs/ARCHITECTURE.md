@@ -92,7 +92,7 @@ Hệ thống chỉ nhận tiền. Khi kết quả mâu thuẫn hoặc đến tr�
 
 Mô hình phân quyền dùng bảng tra cứu vai trò `user_role(role_name, role_bitmask)` theo chuẩn **RBAC Bitmask 16-bit (bits 0–15)**: `USER_READ` (`1`), `USER_WRITE` (`2`), `MENU_MANAGE` (`4`), `ORDER_CREATE` (`8`), `ORDER_PROCESS` (`16`), `INVENTORY_MAN` (`32`), `PAYMENT_MAN` (`64`), `PROMO_MANAGE` (`128`), `INVENTORY_PRICE_WRITE` (`256`), `SHELF_LIFE_CONFIG` (`512`), `REPORT_VIEW` (`1024`), `SUPPLIER_MANAGE` (`2048`), và bits 12–15 dự phòng. Tài khoản `users` lưu `role_name` làm khóa ngoại tới `user_role` và gắn `branch_id` theo chi nhánh vận hành (tài khoản khách hàng có `branch_id = null`).
 
-Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và phạm vi chi nhánh theo `BR-004`. `UC-004` chặn tự xóa chính mình và chặn xóa Quản trị HTTT cuối cùng; `UC-005` ngăn tự nâng quyền trái thẩm quyền. Phiên cookie HttpOnly/Secure/SameSite tuân thủ `BR-003`; không dùng Bearer token lưu ở trình duyệt.
+Mọi thao tác nghiệp vụ kiểm tra danh tính, quyền, sở hữu và phạm vi chi nhánh theo `BR-004`. `UC-004` chặn tự xóa chính mình và chặn xóa Quản trị Hệ thống cuối cùng; `UC-005` ngăn tự nâng quyền trái thẩm quyền. Phiên cookie HttpOnly/Secure/SameSite tuân thủ `BR-003`; không dùng Bearer token lưu ở trình duyệt.
 
 ## 8. Quyết định thiết kế và lý do
 

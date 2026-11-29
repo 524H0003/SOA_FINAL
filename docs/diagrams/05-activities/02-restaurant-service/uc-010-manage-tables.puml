@@ -1,7 +1,7 @@
 @startuml uc_010_manage_tables
 title Activity - UC-010: Quản lý bàn
 
-|Quản trị HTTT (ACT-05) / Nhân viên phục vụ (ACT-02)|
+|Quản trị Hệ thống (ACT-05) / Nhân viên phục vụ (ACT-02)|
 start
 :Gửi yêu cầu quản lý bàn kèm phiên;
 
@@ -21,12 +21,12 @@ end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản trị HTTT (ACT-05) / Nhân viên phục vụ (ACT-02)|
+  |Quản trị Hệ thống (ACT-05) / Nhân viên phục vụ (ACT-02)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản trị HTTT (ACT-05) / Nhân viên phục vụ (ACT-02)|
+|Quản trị Hệ thống (ACT-05) / Nhân viên phục vụ (ACT-02)|
 :Nhận kết quả;
 stop
 @enduml

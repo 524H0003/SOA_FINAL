@@ -1,7 +1,7 @@
 @startuml uc043_manage_suppliers_po
 title Activity - UC-043: Quản lý nhà cung cấp và đơn đặt hàng nhập kho (PO)
 
-|Quản lý / HTTT|
+|Quản lý (ACT-03)|
 start
 :Khai báo hoặc chọn nhà cung cấp ký hợp đồng;
 :Lập đơn đặt hàng PO kèm dòng NVL và đơn giá thỏa thuận;
@@ -15,7 +15,7 @@ else (Có)
   :Lưu đơn đặt hàng PO trạng thái PENDING;
 endif
 
-|Quản lý / HTTT|
+|Quản lý (ACT-03)|
 if (Hành động tiếp theo?) then (Hủy PO)
   :Gửi yêu cầu hủy PO đang chờ;
   |Inventory Service|
@@ -35,7 +35,7 @@ else (Nhận hàng tại kho)
   endif
 endif
 
-|Quản lý / HTTT|
+|Quản lý (ACT-03)|
 :Nhận kết quả cập nhật PO và tồn kho mới;
 stop
 @enduml

@@ -2,7 +2,7 @@
 
 title UC-038: Quản lý Bảng giá NVL - Sequence Diagram
 
-actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as User
+actor "Quản lý (ACT-03) / Quản trị Hệ thống (ACT-05)" as User
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Ingredient Repository" as IngredientRepo
@@ -18,11 +18,11 @@ group Xem Bảng giá NVL
   Gateway --> User: 200 OK
 end
 
-group Điều chỉnh đơn giá chuẩn (Chỉ HTTT)
+group Điều chỉnh đơn giá chuẩn (Chỉ Quản trị Hệ thống)
   User -> Gateway: PATCH /api/v1/ingredients/{id}/price
   Gateway -> InventoryService: updateIngredientPrice(id, cmd)
   activate InventoryService
-  alt Không phải quyền HTTT hoặc giá <= 0
+  alt Không phải quyền Quản trị Hệ thống hoặc giá <= 0
     InventoryService --> Gateway: 400 / 403 Error
     Gateway --> User: Từ chối cập nhật
   else Hợp lệ
