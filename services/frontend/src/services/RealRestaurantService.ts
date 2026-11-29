@@ -14,6 +14,7 @@ import type {
   LabelTemplateConfig,
   MenuItem,
   OperationResult,
+  PortalConfig,
   OrderLine,
   OrderRecord,
   PrepTemplate,
@@ -607,6 +608,29 @@ export class RealRestaurantService {
       ingredients,
       warehouses,
     );
+  }
+
+  /** Deleting accounts is not exposed by user-auth-service yet. */
+  public async deleteUserAccount(
+    _userId: string,
+    _actorId?: string,
+  ): Promise<OperationResult<null>> {
+    return { ok: false, message: "Backend chưa hỗ trợ xóa tài khoản." };
+  }
+
+  /** Storefront portal config has no backend endpoint yet. */
+  public async updatePortalConfig(
+    _payload: PortalConfig,
+  ): Promise<OperationResult<PortalConfig>> {
+    return { ok: false, message: "Backend chưa hỗ trợ cấu hình trang chủ." };
+  }
+
+  /** Per-line delivery has no order-service endpoint yet. */
+  public async deliverOrderLines(
+    _orderId: string,
+    _lineIndex?: number,
+  ): Promise<OperationResult<OrderRecord>> {
+    return { ok: false, message: "Backend chưa hỗ trợ giao từng món." };
   }
 }
 

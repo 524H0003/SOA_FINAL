@@ -1,9 +1,10 @@
-import KitchenRecipeSection, {
+import {
+  KitchenRecipeSection,
   type UpsertDishRecipePayload,
-} from "@/components/kitchen/KitchenRecipeSection";
-import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
-import { PageContainer } from "@/components/layout/LayoutPrimitives";
-import { toast } from "@/components/layout/PillToaster";
+} from "@/src/components/kitchen/KitchenRecipeSection";
+import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
+import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";
@@ -11,7 +12,6 @@ import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Unified Dish Recipe (SOP) & BOM governance page:
- *
  * - Kitchen / Managers browse plating photos, BOM weights & SOP steps
  * - Admin/HTTT creates dishes and edits BOM quantities & preparation steps
  */
@@ -34,9 +34,7 @@ function KitchenRecipesPage(): React.JSX.Element {
     branchIngredients.length > 0 ? branchIngredients : state.ingredients;
 
   /** Persists dish info, BOM ingredients, and SOP preparation steps together. */
-  async function handleUpsertDishRecipe(
-    payload: UpsertDishRecipePayload,
-  ): Promise<boolean> {
+  async function handleUpsertDishRecipe(payload: UpsertDishRecipePayload): Promise<boolean> {
     const existing = payload.id
       ? state.menuItems.find((m) => m.id === payload.id)
       : undefined;
