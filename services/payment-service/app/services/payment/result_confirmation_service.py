@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.clients.restaurant_client import RestaurantClient
@@ -219,7 +220,19 @@ class ResultConfirmationService:
             result.paid_at = paid_at
             result.verified_by = data.verified_by
 
+        previous_status = attempt.status
         attempt.status = data.status
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            if previous_status in {PaymentStatus.PENDING_CASH, PaymentStatus.PAYMENT_PENDING}:
+                metrics.payments_pending_total.labels(status=previous_status.value).dec()
+            if data.status == PaymentStatus.SUCCEEDED:
+                metrics.payments_succeeded_total.labels(
+                    method=attempt.method.value,
+                    provider=attempt.provider,
+                ).inc()
+            elif data.status == PaymentStatus.RECONCILING:
+                metrics.payment_reconciliation_required_total.labels(reason="reconciling").inc()
         if data.gateway_ref:
             attempt.gateway_ref = data.gateway_ref
         if data.status in _TERMINAL_STATES:

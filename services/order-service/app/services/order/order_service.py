@@ -1,6 +1,7 @@
 """OrderService implementing UC-016 cancel, UC-017 tracking, and UC-018 KDS workflow."""
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.clients.inventory_client import InventoryClient
@@ -175,6 +176,9 @@ class OrderService:
             request_id=request_id,
         )
         order.status = OrderStatus.CANCELLED
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.orders_cancelled_total.labels(reason=reason or "user_cancelled").inc()
         self.db.add(
             EventOutbox(
                 aggregate_type="Order",

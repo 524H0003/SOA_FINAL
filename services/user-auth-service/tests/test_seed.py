@@ -3,7 +3,15 @@
 import pytest
 from sqlalchemy.orm import Session
 
-from app.helper import create_user, main, seed_demo_accounts
+from app.helper import (
+    SUPER_ADMIN_BITMASK,
+    SUPER_ADMIN_ROLE_NAME,
+    create_user,
+    main,
+    seed_demo_accounts,
+    seed_super_admin,
+)
+from app.models.role import Role
 from app.models.user import User
 
 pytestmark = pytest.mark.integration
@@ -44,3 +52,21 @@ def test_create_user_and_cli_entry_points(db_session: Session) -> None:
         ]
     )
     assert db_session.query(User).filter(User.email == "cli.user@hotpot.vn").first() is not None
+
+
+def test_seed_super_admin_is_idempotent(db_session: Session) -> None:
+    """Seeding optional SUPER_ADMIN (4095) creates the owner role and user idempotently."""
+    first = seed_super_admin("owner@hotpot.vn", "OwnerPass123", "System Owner")
+    assert first is True
+    role = db_session.query(Role).filter(Role.name == SUPER_ADMIN_ROLE_NAME).first()
+    assert role is not None
+    assert role.permissions_bitmask == SUPER_ADMIN_BITMASK == 4095
+
+    owner = db_session.query(User).filter(User.email == "owner@hotpot.vn").first()
+    assert owner is not None
+    assert owner.permissions_bitmask == 4095
+    assert owner.branch_id is None
+    assert owner.is_active is True
+
+    second = seed_super_admin("owner@hotpot.vn", "OwnerPass123", "System Owner")
+    assert second is False

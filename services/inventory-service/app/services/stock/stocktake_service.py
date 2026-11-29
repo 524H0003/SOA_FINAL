@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.models.event_outbox import EventOutbox
@@ -116,6 +117,9 @@ class StocktakeService:
         session.discrepancy_count = discrepancies
         self.db.commit()
         self.db.refresh(session)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.stock_reconciled_total.labels(operation="stocktake").inc()
         return session
 
     def _reconcile_consumed_holds(self, session: Stocktake, *, closed_by: str) -> int:
@@ -254,4 +258,7 @@ class StocktakeService:
         )
         self.db.commit()
         self.db.refresh(session)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.stock_reconciled_total.labels(operation="stocktake").inc()
         return session

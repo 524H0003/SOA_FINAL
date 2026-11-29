@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -120,6 +121,9 @@ class VoucherHoldService:
         self.db.add(hold)
         self.db.commit()
         self.db.refresh(hold)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.voucher_holds_active.labels(status=VoucherHoldStatus.HELD.value).inc()
         return self._serialize(hold, campaign.code), True
 
     def apply_promo(
@@ -233,6 +237,10 @@ class VoucherHoldService:
         hold.status = VoucherHoldStatus.PAYMENT_PENDING
         self.db.commit()
         self.db.refresh(hold)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.voucher_holds_active.labels(status=VoucherHoldStatus.HELD.value).dec()
+            metrics.voucher_holds_active.labels(status=VoucherHoldStatus.PAYMENT_PENDING.value).inc()
         return self._serialize(hold)
 
     def consume_hold(
@@ -254,8 +262,13 @@ class VoucherHoldService:
                 },
             )
         now = datetime.now(UTC)
+        previous_status = hold.status
         hold.status = VoucherHoldStatus.CONSUMED
         hold.consumed_at = now
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.voucher_holds_active.labels(status=previous_status.value).dec()
+            metrics.voucher_consumed_total.labels(campaign_id=hold.campaign_id).inc()
         self.db.add(
             VoucherUsage(
                 campaign_id=hold.campaign_id,
@@ -297,8 +310,12 @@ class VoucherHoldService:
                     "message": "Consumed voucher holds cannot be released",
                 },
             )
+        previous_status = hold.status
         hold.status = VoucherHoldStatus.RELEASED
         hold.released_at = datetime.now(UTC)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None and previous_status in ACTIVE_HOLD_STATES:
+            metrics.voucher_holds_active.labels(status=previous_status.value).dec()
         self.db.add(
             EventOutbox(
                 aggregate_type="VoucherHold",

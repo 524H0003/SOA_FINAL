@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.metrics_bundle import MetricsBundle
+from shared.metrics.registry import set_active_metrics_bundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 from shared.outbox.event_outbox import EventOutbox
@@ -90,3 +92,77 @@ def test_outbox_publisher_relay_and_deduplication_on_sqlite() -> None:
         assert inner.handled == [str(envelope.event_id)]
 
     engine.dispose()
+
+
+def test_outbox_and_dedup_record_prometheus_metrics() -> None:
+    """Verify OutboxPublisher, OutboxRelay, and DeduplicatingConsumer update MetricsBundle."""
+    bundle = MetricsBundle()
+    set_active_metrics_bundle(bundle)
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SharedBase.metadata.create_all(engine)
+    session_factory = sessionmaker(bind=engine)
+
+    try:
+        with session_factory() as db:
+            outbox = OutboxPublisher(db)
+            outbox.add_event(
+                event_type="OrderConfirmed",
+                aggregate_type="Order",
+                aggregate_id=uuid4(),
+                payload={"order_id": "ord-metrics"},
+                producer="order-service",
+                correlation_id=uuid4(),
+            )
+            db.commit()
+            assert (
+                bundle.outbox_pending_total.labels(
+                    service="order-service", event_type="OrderConfirmed"
+                )._value.get()
+                == 1.0
+            )
+
+            failing_relay = OutboxRelay(StubPublisher(should_fail=True), max_retries=1)
+            failing_relay.relay_pending(db)
+            assert (
+                bundle.outbox_retry_total.labels(
+                    service="order-service", event_type="OrderConfirmed"
+                )._value.get()
+                == 1.0
+            )
+            assert (
+                bundle.dlq_messages_total.labels(
+                    service="order-service",
+                    event_type="OrderConfirmed",
+                    reason="max_retries_exceeded",
+                )._value.get()
+                == 1.0
+            )
+
+            ok_publisher = StubPublisher(should_fail=False)
+            ok_relay = OutboxRelay(ok_publisher, max_retries=3)
+            ok_relay.relay_pending(db)
+            assert (
+                bundle.outbox_pending_total.labels(
+                    service="order-service", event_type="OrderConfirmed"
+                )._value.get()
+                == 0.0
+            )
+
+            envelope = ok_publisher.published[0]
+            dedup = DeduplicatingConsumer(RecordingConsumer(), consumer_name="inventory-service")
+            assert dedup.process(envelope, db) is True
+            db.commit()
+            assert dedup.process(envelope, db) is False
+            assert (
+                bundle.dedup_duplicates_total.labels(
+                    consumer="inventory-service", event_type="OrderConfirmed"
+                )._value.get()
+                == 1.0
+            )
+    finally:
+        set_active_metrics_bundle(None)
+        engine.dispose()

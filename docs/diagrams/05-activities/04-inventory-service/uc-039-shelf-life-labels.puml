@@ -8,7 +8,7 @@ start
 |Inventory Service|
 :Kiểm tra quyền SHELF_LIFE_CONFIG và lưu cấu hình;
 
-|Bếp / KDS|
+|Nhân viên bếp|
 :Tra cứu NVL/BTP cần dán nhãn;
 :Tạo tem Date cho gói vừa mở hoặc mẻ sơ chế;
 
@@ -16,7 +16,7 @@ start
 :Tính effective_expiry_at = min(primary_expiry_date, started_at + shelf_life_hours);
 :Lưu ShelfLifeLabel trạng thái ACTIVE và trả dữ liệu in nhiệt;
 
-|Bếp / KDS|
+|Nhân viên bếp|
 if (Lô hết hạn cần hủy?) then (Có)
   :Gửi báo hủy tem (PENDING_DISPOSAL);
   |Quản lý|

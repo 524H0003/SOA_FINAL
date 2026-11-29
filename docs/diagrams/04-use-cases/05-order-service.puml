@@ -4,7 +4,7 @@ title Use Case - Order Service (UC-013–UC-018)
 actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
-actor "Bếp / KDS (ACT-06)" as KitchenManager
+actor "Nhân viên bếp (ACT-06)" as KitchenManager
 
 Manager --|> Staff
 actor "Restaurant Service (SYS-02)" as RestaurantService

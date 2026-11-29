@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.models.ingredient import Ingredient
@@ -243,6 +244,9 @@ class PurchaseOrderService:
         po.received_at = datetime.now(UTC)
         self.db.commit()
         self.db.refresh(po)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.stock_reconciled_total.labels(operation="po_receipt").inc()
         return self._serialize(po)
 
     def cancel(self, po_id: str) -> PurchaseOrderResponse:

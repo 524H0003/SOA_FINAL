@@ -6,12 +6,15 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
+from app.models.hold_status import HoldStatus
 from app.models.ingredient import Ingredient
 from app.models.recipe import Recipe
 from app.models.recipe_item import RecipeItem
 from app.models.stock_hold import StockHold
+from app.models.warehouse import Warehouse
 from app.schemas.hold.hold_action_request import HoldActionRequest
 from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_line_response import HoldLineResponse
@@ -137,3 +140,35 @@ class HoldCalculator:
                 )
                 requirements[ingredient.id] = requirements.get(ingredient.id, Decimal("0")) + needed
         return requirements
+
+    @staticmethod
+    def record_hold_metrics(
+        db: Session,
+        holds: list[StockHold],
+        *,
+        from_status: HoldStatus | None,
+        to_status: HoldStatus,
+        now: datetime,
+    ) -> None:
+        """Record Prometheus gauge/histogram/counter updates for stock hold transitions."""
+        metrics = get_active_metrics_bundle()
+        if metrics is None or not holds:
+            return
+        if from_status is not None:
+            metrics.stock_holds_active.labels(status=from_status.value).dec()
+        if to_status in {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING}:
+            metrics.stock_holds_active.labels(status=to_status.value).inc()
+        if to_status in {HoldStatus.CONSUMED, HoldStatus.RELEASED, HoldStatus.EXPIRED}:
+            created_at = holds[0].created_at
+            if created_at is not None:
+                age = max(0.0, (now - HoldCalculator.ensure_utc(created_at)).total_seconds())
+                metrics.stock_holds_aged_seconds.labels(status=to_status.value).observe(age)
+        if to_status == HoldStatus.CONSUMED:
+            branch_id = (
+                db.query(Warehouse.branch_id)
+                .filter(Warehouse.id == holds[0].warehouse_id)
+                .scalar()
+            )
+            metrics.stock_consumed_total.labels(
+                branch_id=str(branch_id or holds[0].warehouse_id)
+            ).inc()

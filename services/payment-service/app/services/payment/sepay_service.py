@@ -4,6 +4,7 @@ import hmac
 import re
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.clients.restaurant_client import RestaurantClient
@@ -166,6 +167,9 @@ class SepayService:
             )
         )
         self.db.commit()
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.payments_pending_total.labels(status=PaymentStatus.PAYMENT_PENDING.value).inc()
 
         confirmed = await self.results.confirm_result(
             PaymentResultConfirmRequest(

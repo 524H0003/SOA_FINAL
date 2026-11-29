@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.registry import get_active_metrics_bundle
 from shared.outbox.event_outbox import EventOutbox
 from shared.outbox.outbox_mixin import EventOutboxMixin
 from shared.outbox.publisher import EventPublisher
@@ -53,14 +54,29 @@ class OutboxRelay:
                 producer=row.producer,
                 payload=row.payload,
             )
+            metrics = get_active_metrics_bundle()
             try:
                 self.publisher.publish(envelope)
                 row.published_at = datetime.now(UTC)
                 row.last_error = None
                 published += 1
+                if metrics is not None:
+                    metrics.outbox_pending_total.labels(
+                        service=row.producer, event_type=row.event_type
+                    ).dec()
             except Exception as exc:
                 row.retry_count += 1
                 row.last_error = str(exc)
                 failed += 1
+                if metrics is not None:
+                    metrics.outbox_retry_total.labels(
+                        service=row.producer, event_type=row.event_type
+                    ).inc()
+                    if row.retry_count >= self.max_retries:
+                        metrics.dlq_messages_total.labels(
+                            service=row.producer,
+                            event_type=row.event_type,
+                            reason="max_retries_exceeded",
+                        ).inc()
         session.commit()
         return published, failed

@@ -6,11 +6,15 @@ from datetime import date
 
 from app.core.database import get_db, init_database
 from app.models.user import User
+from app.models.user_role import UserRole
 from app.models.user_status import UserStatus
 from app.schemas.user.create_user_request import CreateUserRequest
 from app.schemas.user.user_response import UserResponse
 from app.services.security.security_service import SecurityService
 from app.services.user.user_service import UserService
+
+SUPER_ADMIN_ROLE_NAME = "SUPER_ADMIN"
+SUPER_ADMIN_BITMASK = (1 << 12) - 1  # 4095 (all 12 active 16-bit flags)
 
 DEMO_ACCOUNTS: tuple[dict[str, str | None], ...] = (
     {
@@ -114,11 +118,65 @@ def seed_demo_accounts(default_password: str) -> int:
     return created
 
 
+def seed_super_admin(
+    *,
+    email: str = "owner@hotpot.vn",
+    password: str,
+    full_name: str = "Chủ sở hữu hệ thống",
+) -> UserResponse:
+    """Idempotently upsert SUPER_ADMIN (4095) role and owner handover account."""
+    init_database()
+    normalized_email = email.strip().lower()
+    with closing(get_db()) as sessions:
+        db = next(sessions)
+        role = db.query(UserRole).filter(UserRole.role_name == SUPER_ADMIN_ROLE_NAME).first()
+        if role is None:
+            db.add(
+                UserRole(
+                    role_name=SUPER_ADMIN_ROLE_NAME,
+                    role_bitmask=SUPER_ADMIN_BITMASK,
+                    description="Optional owner full-control handover role (all 12 active bits)",
+                )
+            )
+            db.flush()
+        elif role.role_bitmask != SUPER_ADMIN_BITMASK:
+            role.role_bitmask = SUPER_ADMIN_BITMASK
+
+        existing = db.query(User).filter(User.email == normalized_email).first()
+        if existing is None:
+            existing = User(
+                email=normalized_email,
+                phone=None,
+                password_hash=SecurityService.hash_password(password),
+                full_name=full_name,
+                role_name=SUPER_ADMIN_ROLE_NAME,
+                branch_id=None,
+                status=UserStatus.ACTIVE,
+                is_active=True,
+                is_deleted=False,
+            )
+            db.add(existing)
+        else:
+            existing.role_name = SUPER_ADMIN_ROLE_NAME
+            existing.branch_id = None
+            existing.status = UserStatus.ACTIVE
+            existing.is_active = True
+            existing.is_deleted = False
+        db.commit()
+        db.refresh(existing)
+        return UserResponse.model_validate(existing)
+
+
 def main(argv: list[str] | None = None) -> None:
-    """Parse CLI arguments to seed demo accounts or create a single user."""
+    """Parse CLI arguments to seed demo accounts, SUPER_ADMIN, or a single user."""
     parser = argparse.ArgumentParser(description="Seed helper for User & Auth Service")
     parser.add_argument("--seed-demo", action="store_true", help="Seed canonical 6 demo accounts")
-    parser.add_argument("--email", help="Customer email")
+    parser.add_argument(
+        "--seed-super-admin",
+        action="store_true",
+        help="Upsert optional SUPER_ADMIN (4095) owner handover account",
+    )
+    parser.add_argument("--email", help="Account email")
     parser.add_argument("--password", required=True, help="Password (minimum 8 characters)")
     parser.add_argument("--full-name", help="Full name")
     parser.add_argument("--phone", help="Vietnam phone number")
@@ -128,8 +186,15 @@ def main(argv: list[str] | None = None) -> None:
     if args.seed_demo:
         seed_demo_accounts(args.password)
         return
+    if args.seed_super_admin:
+        seed_super_admin(
+            email=args.email or "owner@hotpot.vn",
+            password=args.password,
+            full_name=args.full_name or "Chủ sở hữu hệ thống",
+        )
+        return
     if not args.email:
-        parser.error("--email is required unless --seed-demo is passed")
+        parser.error("--email is required unless --seed-demo or --seed-super-admin is passed")
     create_user(
         email=args.email,
         password=args.password,

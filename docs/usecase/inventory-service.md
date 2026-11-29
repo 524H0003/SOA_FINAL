@@ -67,7 +67,7 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-03 (Quản lý) |
-| Secondary Actors | ACT-06 (Bếp / KDS), SYS-02 (Restaurant Service), SYS-04 (Inventory Service) |
+| Secondary Actors | ACT-06 (Nhân viên bếp), SYS-02 (Restaurant Service), SYS-04 (Inventory Service) |
 | Brief Description | Thiết lập quan hệ món–nguyên liệu và lượng tiêu hao trên mỗi phần theo BOM có phiên bản; dùng cho tính reservation và giá vốn Cost mà không làm biến đổi snapshot hold đang tồn tại. |
 | Trigger | Quản lý thiết lập hoặc cập nhật công thức nguyên liệu cho một món ăn. |
 | Preconditions | Món ăn tại Restaurant và nguyên liệu tại Inventory đều tồn tại; tài khoản có quyền `INVENTORY_MAN`. |
@@ -112,7 +112,7 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Xuất và lấy nguyên liệu |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-03 (Quản lý), ACT-06 (Bếp / KDS) |
+| Primary Actor | ACT-03 (Quản lý), ACT-06 (Nhân viên bếp) |
 | Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service) |
 | Brief Description | Ghi phiếu xuất kho có kiểm soát hoặc xác nhận lấy vật lý cho đơn; đối chiếu `available`, hold và ledger để không trừ tồn lần hai sau khi hold đã tiêu thụ. |
 | Trigger | Quản lý xuất kho vận hành hoặc Bếp xác nhận lấy nguyên liệu cho đơn. |
@@ -273,13 +273,13 @@ Phạm vi: `UC-019`–`UC-028`, `UC-038`–`UC-040`, `UC-043` (nguyên liệu, k
 | Use Case Name | Kiểm soát hạn sử dụng, mẫu sơ chế và in tem Date |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-05 (Quản trị Hệ thống), ACT-06 (Bếp / KDS), ACT-03 (Quản lý) |
+| Primary Actor | ACT-05 (Quản trị Hệ thống), ACT-06 (Nhân viên bếp), ACT-03 (Quản lý) |
 | Secondary Actors | SYS-04 (Inventory Service) |
 | Brief Description | Quản trị Hệ thống cấu hình quy chuẩn Date NVL (`ShelfLifeRule`), mẫu bán thành phẩm sơ chế (`PrepTemplate`) và mẫu tem nhiệt (`LabelTemplateConfig`); Bếp in tem Date (`RAW_OPENED`/`PREP_BATCH`) tính tự động `min(primary, secondary)` và báo hủy lô hết hạn (`PENDING_DISPOSAL`); Quản lý duyệt hủy (`DISPOSED`) trừ tồn vật lý; Quản trị Hệ thống hủy tem in lỗi. |
 | Trigger | Quản trị Hệ thống cấu hình quy chuẩn/BTP/mẫu tem, Bếp mở gói/sơ chế cần in tem hoặc báo hủy, hoặc Quản lý duyệt hủy lô hết hạn. |
 | Preconditions | Nguyên liệu tồn tại; phân quyền tương ứng: `SHELF_LIFE_CONFIG` (`ACT-05`), `ORDER_PROCESS` (`ACT-06`), `INVENTORY_MAN` (`ACT-03`). |
 | Postconditions (Success) | Quy chuẩn, mẫu BTP, cấu hình tem và vòng đời tem Date (`ACTIVE` → `PENDING_DISPOSAL` → `DISPOSED`) được lưu truy vết đầy đủ; duyệt hủy trừ `physical` và ghi `stock_ledger`. |
-| Basic Flow | 1. Quản trị Hệ thống cấu hình `ShelfLifeRule` (`PUT /api/v1/shelf-life/rules`), mẫu sơ chế `PrepTemplate` (`PUT /api/v1/shelf-life/prep-templates`) và bố cục tem nhiệt `LabelTemplateConfig` (`PUT /api/v1/shelf-life/label-config`).<br>2. Hệ thống kiểm tra quyền `SHELF_LIFE_CONFIG`, `shelf_life_hours > 0` và lưu cấu hình.<br>3. Bếp (KDS) tra cứu NVL/BTP (`GET /api/v1/shelf-life/items`) và gửi yêu cầu tạo tem (`POST /api/v1/shelf-life/labels`) cho gói vừa mở (`RAW_OPENED`) hoặc mẻ sơ chế (`PREP_BATCH`).<br>4. Hệ thống tính `effective_expiry_at = min(primary_expiry_date, started_at + shelf_life_hours)`, lưu `ShelfLifeLabel` ở trạng thái `ACTIVE` và trả dữ liệu tem in nhiệt.<br>5. Khi lô hết hạn hoặc cần loại bỏ, Bếp báo hủy (`POST /api/v1/shelf-life/labels/{labelId}/report-disposal` → `PENDING_DISPOSAL`).<br>6. Quản lý kiểm tra và duyệt hủy (`POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` → `DISPOSED`), hệ thống trừ `quantity_on_hand` theo `deduct_stock_qty` và ghi `stock_ledger` trong cùng giao dịch. |
+| Basic Flow | 1. Quản trị Hệ thống cấu hình `ShelfLifeRule` (`PUT /api/v1/shelf-life/rules`), mẫu sơ chế `PrepTemplate` (`PUT /api/v1/shelf-life/prep-templates`) và bố cục tem nhiệt `LabelTemplateConfig` (`PUT /api/v1/shelf-life/label-config`).<br>2. Hệ thống kiểm tra quyền `SHELF_LIFE_CONFIG`, `shelf_life_hours > 0` và lưu cấu hình.<br>3. Nhân viên bếp tra cứu NVL/BTP (`GET /api/v1/shelf-life/items`) và gửi yêu cầu tạo tem (`POST /api/v1/shelf-life/labels`) cho gói vừa mở (`RAW_OPENED`) hoặc mẻ sơ chế (`PREP_BATCH`).<br>4. Hệ thống tính `effective_expiry_at = min(primary_expiry_date, started_at + shelf_life_hours)`, lưu `ShelfLifeLabel` ở trạng thái `ACTIVE` và trả dữ liệu tem in nhiệt.<br>5. Khi lô hết hạn hoặc cần loại bỏ, Bếp báo hủy (`POST /api/v1/shelf-life/labels/{labelId}/report-disposal` → `PENDING_DISPOSAL`).<br>6. Quản lý kiểm tra và duyệt hủy (`POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` → `DISPOSED`), hệ thống trừ `quantity_on_hand` theo `deduct_stock_qty` và ghi `stock_ledger` trong cùng giao dịch. |
 | Alternative Flows | 4a — Quản trị Hệ thống hủy tem in nhầm trước khi duyệt hủy (`DELETE /api/v1/shelf-life/labels/{labelId}`): đánh dấu xóa mềm kèm audit, không trừ tồn kho. |
 | Exception Flows | 2a — `shelf_life_hours <= 0` hoặc thiếu quyền `SHELF_LIFE_CONFIG`: trả `400`/`403`.<br>6a — Lượng trừ vượt `available` hoặc tem không ở trạng thái `PENDING_DISPOSAL`: trả `409 Conflict`. |
 | Business Rules (BR) | BR-004, BR-008, BR-012 |

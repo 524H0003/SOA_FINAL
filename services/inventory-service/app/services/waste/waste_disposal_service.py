@@ -1,6 +1,7 @@
 """WasteDisposalService implementing UC-040 waste/loss vouchers with ledger debit."""
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.models.ingredient import Ingredient
@@ -99,4 +100,7 @@ class WasteDisposalService:
         ledger.reference_id = disposal.id
         self.db.commit()
         self.db.refresh(disposal)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.stock_reconciled_total.labels(operation="disposal").inc()
         return disposal

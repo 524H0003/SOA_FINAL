@@ -3,6 +3,7 @@
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.registry import get_active_metrics_bundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.processed_event import ProcessedEvent
 from shared.outbox.processed_event_mixin import ProcessedEventMixin
@@ -34,6 +35,12 @@ class DeduplicatingConsumer:
             .first()
         )
         if existing is not None:
+            metrics = get_active_metrics_bundle()
+            if metrics is not None:
+                metrics.dedup_duplicates_total.labels(
+                    consumer=self.consumer_name,
+                    event_type=event.event_type,
+                ).inc()
             return False
 
         self.consumer.handle(event, session)

@@ -20,7 +20,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Use Case Name | Đăng nhập hệ thống |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị Hệ thống, Bếp / KDS) |
+| Primary Actor | ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị Hệ thống, Nhân viên bếp) |
 | Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Nhân sự xác thực bằng email hoặc SĐT cùng mật khẩu để bắt đầu phiên cookie có thời hạn, nhận thông tin hồ sơ, chi nhánh và quyền RBAC Bitmask 16-bit. |
 | Trigger | Nhân sự gửi yêu cầu đăng nhập vào cổng điều hành. |
@@ -43,7 +43,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Use Case Name | Đăng xuất phiên |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị Hệ thống, Bếp / KDS) |
+| Primary Actor | ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị Hệ thống, Nhân viên bếp) |
 | Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Người dùng kết thúc phiên làm việc hiện tại; hệ thống thu hồi hiệu lực phiên trong DB và xóa cookie trên trình duyệt. |
 | Trigger | Người dùng chọn đăng xuất từ menu tài khoản. |
@@ -66,7 +66,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Use Case Name | Quản lý hồ sơ cá nhân |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị Hệ thống, Bếp / KDS) |
+| Primary Actor | ACT-02–ACT-06 (Nhân viên phục vụ, Quản lý, Nhân viên marketing, Quản trị Hệ thống, Nhân viên bếp) |
 | Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Nhân sự đang đăng nhập xem thông tin hồ sơ tài khoản của chính mình (chỉ đọc). |
 | Trigger | Người dùng mở hồ sơ cá nhân hoặc gửi yêu cầu cập nhật hồ sơ. |

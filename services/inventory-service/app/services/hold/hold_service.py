@@ -182,12 +182,16 @@ class HoldService:
         self.db.commit()
         for h in created_holds:
             self.db.refresh(h)
+        HoldCalculator.record_hold_metrics(
+            self.db, created_holds, from_status=None, to_status=HoldStatus.RESERVED, now=now
+        )
         return HoldCalculator.serialize_group(created_holds), True
 
     def protect_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
         """Protect an active hold as PAYMENT_PENDING before charging customer (UC-028)."""
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
+        changed = False
         for hold in holds:
             HoldCalculator.verify_guard(hold, data)
             if hold.status == HoldStatus.PAYMENT_PENDING:
@@ -204,13 +208,23 @@ class HoldService:
                     },
                 )
             hold.status = HoldStatus.PAYMENT_PENDING
+            changed = True
         self.db.commit()
+        if changed:
+            HoldCalculator.record_hold_metrics(
+                self.db,
+                holds,
+                from_status=HoldStatus.RESERVED,
+                to_status=HoldStatus.PAYMENT_PENDING,
+                now=now,
+            )
         return HoldCalculator.serialize_group(holds)
 
     def consume_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
         """Mark hold CONSUMED after verified payment and emit StockConsumed outbox (UC-028)."""
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
+        prev_status = holds[0].status
         consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
         changed = False
         for hold in holds:
@@ -250,12 +264,16 @@ class HoldService:
                 )
             )
             self.db.commit()
+            HoldCalculator.record_hold_metrics(
+                self.db, holds, from_status=prev_status, to_status=HoldStatus.CONSUMED, now=now
+            )
         return HoldCalculator.serialize_group(holds)
 
     def release_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
         """Release an unconsumed hold, restore available stock, and emit StockHoldReleased."""
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
+        prev_status = holds[0].status
         changed = False
         for hold in holds:
             HoldCalculator.verify_guard(hold, data)
@@ -289,6 +307,9 @@ class HoldService:
                 )
             )
             self.db.commit()
+            HoldCalculator.record_hold_metrics(
+                self.db, holds, from_status=prev_status, to_status=HoldStatus.RELEASED, now=now
+            )
         return HoldCalculator.serialize_group(holds)
 
     async def expire_holds(
@@ -321,6 +342,9 @@ class HoldService:
                 for hold in group_holds:
                     hold.status = HoldStatus.PAYMENT_PENDING
                 protected_count += 1
+                HoldCalculator.record_hold_metrics(
+                    self.db, group_holds, from_status=HoldStatus.RESERVED, to_status=HoldStatus.PAYMENT_PENDING, now=now
+                )
             else:
                 for hold in group_holds:
                     stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
@@ -332,5 +356,8 @@ class HoldService:
                     hold.status = HoldStatus.EXPIRED
                     hold.released_at = now
                 expired_count += 1
+                HoldCalculator.record_hold_metrics(
+                    self.db, group_holds, from_status=HoldStatus.RESERVED, to_status=HoldStatus.EXPIRED, now=now
+                )
         self.db.commit()
         return {"expired_count": expired_count, "protected_count": protected_count}

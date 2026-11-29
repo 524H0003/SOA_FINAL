@@ -133,13 +133,13 @@ Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; I
 | Use Case Name | Xử lý bếp (KDS) |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
-| Primary Actor | ACT-06 (Bếp / KDS) |
+| Primary Actor | ACT-06 (Nhân viên bếp) |
 | Secondary Actors | ACT-02 (Nhân viên phục vụ), SYS-03 (Order Service), SYS-04 (Inventory Service) |
-| Brief Description | Bếp (KDS) xem đơn đã xác nhận (`CONFIRMED`) theo chi nhánh và phân khu (`HOT_POT`, `COLD_PREP`, `BAR`), đánh dấu hoàn thành từng dòng món (`is_ready`) hoặc hoàn tất toàn đơn sang `SERVED` (phát `OrderReady` cho Nhân viên phục vụ) và `COMPLETED`. |
+| Brief Description | Nhân viên bếp xem đơn đã xác nhận (`CONFIRMED`) trên màn hình KDS dùng chung (Bếp & Bar) theo chi nhánh và phân khu (`HOT_POT`, `COLD_PREP`, `BAR`), đánh dấu hoàn thành từng dòng món (`is_ready`) hoặc hoàn tất toàn đơn sang `SERVED` (phát `OrderReady` cho Nhân viên phục vụ) và `COMPLETED`. |
 | Trigger | Có đơn mới ở trạng thái `CONFIRMED` trên màn hình KDS hoặc Bếp cập nhật tiến độ món. |
-| Preconditions | Tài khoản Bếp (KDS) có quyền `ORDER_PROCESS` trong chi nhánh tương ứng; đơn đã đạt `CONFIRMED`. |
+| Preconditions | Tài khoản Nhân viên bếp có quyền `ORDER_PROCESS` trong chi nhánh tương ứng (đăng nhập trên màn hình KDS chung); đơn đã đạt `CONFIRMED`. |
 | Postconditions (Success) | Trạng thái từng dòng món (`is_ready`) và trạng thái đơn (`CONFIRMED` → `SERVED` → `COMPLETED`) cập nhật chính xác mà không trừ kho lần hai. |
-| Basic Flow | 1. Bếp (KDS) tải danh sách đơn đã xác nhận theo chi nhánh và bộ lọc phân khu `HOT_POT`/`COLD_PREP`/`BAR` (`GET /api/v1/orders/kitchen`).<br>2. Bếp chế biến và tick hoàn thành từng dòng món (`PATCH /api/v1/orders/{orderId}/lines/{lineIndex}/ready`).<br>3. Khi toàn bộ dòng món đã xong hoặc Bếp chọn hoàn tất toàn đơn, hệ thống chuyển đơn sang `SERVED` (`POST /api/v1/orders/{orderId}/serve`) và phát sự kiện `OrderReady` tới Nhân viên phục vụ.<br>4. Nhân viên phục vụ bưng món lên bàn và xác nhận hoàn tất đơn (`POST /api/v1/orders/{orderId}/complete` → `COMPLETED`). |
+| Basic Flow | 1. Nhân viên bếp tải danh sách đơn đã xác nhận theo chi nhánh và bộ lọc phân khu `HOT_POT`/`COLD_PREP`/`BAR` (`GET /api/v1/orders/kitchen`).<br>2. Bếp chế biến và tick hoàn thành từng dòng món (`PATCH /api/v1/orders/{orderId}/lines/{lineIndex}/ready`).<br>3. Khi toàn bộ dòng món đã xong hoặc Bếp chọn hoàn tất toàn đơn, hệ thống chuyển đơn sang `SERVED` (`POST /api/v1/orders/{orderId}/serve`) và phát sự kiện `OrderReady` tới Nhân viên phục vụ.<br>4. Nhân viên phục vụ bưng món lên bàn và xác nhận hoàn tất đơn (`POST /api/v1/orders/{orderId}/complete` → `COMPLETED`). |
 | Alternative Flows | 2a — Bếp cần ghi nhận lấy nguyên liệu bổ sung: thực hiện `UC-023` theo phân quyền, không trừ tồn lần hai sau `StockConsumed`. |
 | Exception Flows | 2b — Đơn chưa `CONFIRMED`, đã hủy hoặc chuyển trạng thái trái phép: từ chối `409 Conflict`, giữ nguyên tiến độ và không phát sinh xuất kho. |
 | Business Rules (BR) | BR-004, BR-011, BR-012, BR-020 |

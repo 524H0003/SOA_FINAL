@@ -14,7 +14,7 @@ from sqlalchemy.sql.schema import MetaData
 from shared.app_settings import AppSettingsProtocol
 from shared.database import init_db
 from shared.metrics.metrics_middleware import MetricsMiddleware
-from shared.metrics.registry import create_metrics_bundle
+from shared.metrics.registry import create_metrics_bundle, set_active_metrics_bundle
 from shared.middleware.error_envelope import register_error_handlers
 from shared.middleware.request_id import RequestIDMiddleware
 
@@ -79,6 +79,7 @@ def create_app(
     if enable_metrics:
         metrics_bundle = create_metrics_bundle()
         app.state.metrics = metrics_bundle
+        set_active_metrics_bundle(metrics_bundle)
         app.add_middleware(
             MetricsMiddleware,
             bundle=metrics_bundle,

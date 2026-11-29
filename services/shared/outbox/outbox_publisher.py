@@ -4,6 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from shared.metrics.registry import get_active_metrics_bundle
 from shared.outbox.event_outbox import EventOutbox
 from shared.outbox.outbox_mixin import EventOutboxMixin
 
@@ -42,4 +43,7 @@ class OutboxPublisher:
         event.correlation_id = str(correlation_id) if correlation_id is not None else None
         event.causation_id = str(causation_id) if causation_id is not None else None
         self.session.add(event)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.outbox_pending_total.labels(service=producer, event_type=event_type).inc()
         return event

@@ -124,7 +124,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Public Access & Edge Traffic Latency",
+      "title": "Public Access & Edge Traffic Rate (req/s)",
       "gridPos": { "x": 16, "y": 18, "w": 8, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
       "targets": [

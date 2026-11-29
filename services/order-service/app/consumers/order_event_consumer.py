@@ -1,6 +1,7 @@
 """Idempotent OrderEventConsumer enforcing BR-011 dual-branch CONFIRMED choreography."""
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.registry import get_active_metrics_bundle
 from shared.outbox.consumer import EventConsumer
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,9 @@ class OrderEventConsumer(EventConsumer):
         confirmable = {OrderStatus.INVENTORY_RESERVED, OrderStatus.PAYMENT_PENDING}
         if order.payment_succeeded and order.stock_consumed and order.status in confirmable:
             order.status = OrderStatus.CONFIRMED
+            metrics = get_active_metrics_bundle()
+            if metrics is not None:
+                metrics.orders_confirmed_total.labels(branch_id=order.branch_id).inc()
             session.add(
                 EventOutbox(
                     aggregate_type="Order",
@@ -63,6 +67,9 @@ class OrderEventConsumer(EventConsumer):
             }
             if order.status in cancellable:
                 order.status = OrderStatus.CANCELLED
+                metrics = get_active_metrics_bundle()
+                if metrics is not None:
+                    metrics.orders_cancelled_total.labels(reason="payment_failed").inc()
                 quotes = (
                     session.query(Quote)
                     .filter(

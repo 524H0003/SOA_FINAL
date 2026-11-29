@@ -3,6 +3,7 @@
 from uuid import uuid4
 
 from fastapi import HTTPException, status
+from shared.metrics.registry import get_active_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.clients.inventory_client import InventoryClient
@@ -124,6 +125,9 @@ class PaymentService:
         self.db.add(attempt)
         self.db.commit()
         self.db.refresh(attempt)
+        metrics = get_active_metrics_bundle()
+        if metrics is not None and initial_status == PaymentStatus.PENDING_CASH:
+            metrics.payments_pending_total.labels(status=PaymentStatus.PENDING_CASH.value).inc()
         return PaymentHelper.serialize_attempt(attempt), True
 
     def resolve_cash_attempt(self, data: CashPaymentRequest) -> PaymentAttempt | None:
@@ -190,6 +194,10 @@ class PaymentService:
             )
         )
         self.db.commit()
+        metrics = get_active_metrics_bundle()
+        if metrics is not None:
+            metrics.payments_pending_total.labels(status=PaymentStatus.PENDING_CASH.value).dec()
+            metrics.payments_pending_total.labels(status=PaymentStatus.PAYMENT_PENDING.value).inc()
         return await self.results.confirm_result(
             PaymentResultConfirmRequest(
                 attempt_id=attempt.id,
