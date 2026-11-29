@@ -2,7 +2,7 @@
 
 title UC-003: Quản lý hồ sơ cá nhân - Sequence Diagram
 
-actor "Người dùng (ACT-01/ACT-02/ACT-03/ACT-04/ACT-05/ACT-06)" as User
+actor "Nhân sự nhà hàng (ACT-02..ACT-06)" as User
 participant "API Gateway" as Gateway
 participant "User Service (SYS-01)" as AuthService
 participant "User Repository" as UserRepo
@@ -18,32 +18,13 @@ group Xem hồ sơ (GET)
   Gateway --> User: 200 OK
 end
 
-group Sửa hồ sơ (PUT) — Chỉ Khách hàng
-  alt Là Khách hàng
-    User -> Gateway: PUT /api/v1/users/me
-    Gateway -> AuthService: updateProfile(userId, cmd)
-    activate AuthService
-    AuthService -> UserRepo: findById(userId)
-    UserRepo --> AuthService: user
-    alt SĐT không trùng
-      AuthService -> UserRepo: save(user with updated profile)
-      UserRepo --> AuthService: updated user
-      AuthService --> Gateway: 200 OK
-      deactivate AuthService
-      Gateway --> User: 200 OK (hồ sơ mới)
-    else SĐT trùng tài khoản khác
-      AuthService --> Gateway: 409 Conflict
-      deactivate AuthService
-      Gateway --> User: 409 Conflict
-    end
-  else Là Nhân sự
-    User -> Gateway: PUT /api/v1/users/me
-    Gateway -> AuthService: updateProfile(userId, cmd)
-    activate AuthService
-    AuthService --> Gateway: 403 Forbidden
-    deactivate AuthService
-    Gateway --> User: 403 Forbidden
-  end
+group Cập nhật hồ sơ (PUT) — Từ chối nhân sự tự sửa
+  User -> Gateway: PUT /api/v1/users/me
+  Gateway -> AuthService: updateProfile(userId, cmd)
+  activate AuthService
+  AuthService --> Gateway: 403 Forbidden
+  deactivate AuthService
+  Gateway --> User: 403 Forbidden
 end
 
 @enduml

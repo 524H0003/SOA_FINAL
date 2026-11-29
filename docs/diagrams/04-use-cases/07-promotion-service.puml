@@ -5,10 +5,11 @@ actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
-actor "Quản trị HTTT (ACT-05)" as ITAdmin
 actor "Order Service (SYS-03)" as OrderService
 actor "Inventory Service (SYS-04)" as InventoryService
 actor "Payment Service (SYS-05)" as PaymentService
+
+Manager --|> Staff
 
 rectangle "Promotion Service" {
   usecase "UC-034: Quản lý chiến dịch và voucher" as UC034
@@ -22,12 +23,7 @@ Customer --> UC035
 Staff --> UC035
 Marketing --> UC034
 Marketing --> UC037
-Manager --> UC034
-Manager --> UC037
 Manager --> UC041
-ITAdmin --> UC034
-ITAdmin --> UC037
-ITAdmin --> UC041
 OrderService --> UC035
 OrderService --> UC036
 OrderService --> UC041

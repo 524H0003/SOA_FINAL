@@ -19,6 +19,8 @@ entity "orders" as orders {
   tax_amount : DECIMAL(12,2)
   total_amount : DECIMAL(12,2)
   quote_version : INTEGER
+  payment_succeeded : BOOLEAN
+  stock_consumed : BOOLEAN
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
@@ -29,6 +31,7 @@ entity "order_items" as order_items {
   --
   order_id : UUID <<FK>>
   menu_item_id : UUID
+  menu_item_name : VARCHAR(255)
   station : VARCHAR(20)
   modifier_name : VARCHAR(100)
   quantity_factor : DECIMAL(6,2)

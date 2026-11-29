@@ -1,12 +1,12 @@
 @startuml uc_037_promo_report
 title Activity - UC-037: Xem báo cáo sử dụng ưu đãi
 
-|Quản trị marketing / Quản trị|
+|Nhân viên marketing (ACT-04)|
 start
 :Gửi yêu cầu báo cáo (chiến dịch, voucher, khoảng thời gian, chi nhánh);
 
 |Promotion Service|
-:Xác thực phiên và quyền PROMOTION_MAN hoặc ADMIN;
+:Xác thực phiên và quyền PROMO_MANAGE;
 if (Có quyền?) then (Có)
   :Truy vấn database riêng theo bộ lọc;
   fork
@@ -25,12 +25,12 @@ if (Có quyền?) then (Có)
   :Trả báo cáo (dạng bảng, biểu đồ, hoặc xuất file);
 else (Không)
   :Trả lỗi 403;
-  |Quản trị marketing / Quản trị|
+  |Nhân viên marketing (ACT-04)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản trị marketing / Quản trị|
+|Nhân viên marketing (ACT-04)|
 :Nhận báo cáo, phân tích hiệu quả chiến dịch;
 stop
 @enduml

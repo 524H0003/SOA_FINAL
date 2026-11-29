@@ -75,6 +75,11 @@ package "Inventory Service" {
       +getStock(branchId, lowStockOnly)
     }
 
+    class StockIssueService {
+      +createStockIssue(cmd)
+      +confirmStockIssue(issueId, actorId)
+    }
+
     class HoldService {
       +holdIngredients(cmd)
       +releaseHold(holdId)
@@ -213,6 +218,17 @@ package "Inventory Service" {
       +quantity: Decimal
       +reasonCategory: String
       +reasonDetail: String
+    }
+
+    entity StockIssue {
+      +id: UUID
+      +warehouseId: UUID
+      +ingredientId: UUID
+      +quantityIssued: Decimal
+      +unit: String
+      +status: StockIssueStatus
+      +deductedStock: Boolean
+      +confirm(actorId)
     }
   }
 

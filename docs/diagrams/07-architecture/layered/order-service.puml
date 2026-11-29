@@ -17,6 +17,7 @@ package "Order Service" {
       +cancelOrder(orderId)
       +getOrderHistory(userId)
       +markItemReady(orderId, itemId)
+      +deliverOrderItems(orderId, DeliverItemsRequest)
       +markOrderServed(orderId)
       +completeOrder(orderId)
     }
@@ -38,6 +39,7 @@ package "Order Service" {
       +getOrder(orderId)
       +listOrders(userId)
       +markItemReady(orderId, itemId)
+      +deliverOrderItems(orderId, itemIds)
       +markOrderServed(orderId)
       +completeOrder(orderId)
     }

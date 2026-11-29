@@ -33,7 +33,11 @@ import { InventoryWasteSection } from "@/src/components/inventory/InventoryWaste
 import { type InventoryController } from "./useInventoryController";
 
 /** Main inventory management tabs and dialogs view. */
-export function InventoryMainView({ ctrl }: { readonly ctrl: InventoryController }): React.JSX.Element {
+export function InventoryMainView({
+  ctrl,
+}: {
+  readonly ctrl: InventoryController;
+}): React.JSX.Element {
   const {
     state, currentUser, refreshState,
     activeTab, setActiveTab, query, setQuery,
@@ -68,10 +72,14 @@ export function InventoryMainView({ ctrl }: { readonly ctrl: InventoryController
     handleSaveBomLine, toggleGroupVisibility, updateCountInput,
     handleFinalizeStocktake, draftPoTotal, receiptActualTotal,
   } = ctrl;
+  const hasInventoryMan = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.INVENTORY_MAN,
+  );
   return (
     <BackofficeLayout
-      sectionTitle="Quản lý Kho"
-      requiredBit={PERMISSIONS.INVENTORY_MAN}
+      sectionTitle={hasInventoryMan ? "Quản lý Kho" : "Bảng giá NVL"}
+      anyOfMask={PERMISSIONS.INVENTORY_MAN | PERMISSIONS.INVENTORY_PRICE_WRITE}
     >
       <PageContainer>
         {poModalOpen ? (
@@ -127,65 +135,75 @@ export function InventoryMainView({ ctrl }: { readonly ctrl: InventoryController
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <ScrollRow>
                 <TabsList>
-                  <TabsTrigger value="stock">
-                    Tồn kho
-                    {lowStockItems.length > 0
-                      ? ` (${lowStockItems.length})`
-                      : ""}
-                  </TabsTrigger>
-                  <TabsTrigger value="procurement">
-                    Nhập hàng NCC
-                    {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
-                  </TabsTrigger>
-                  <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
+                  {hasInventoryMan ? (
+                    <>
+                      <TabsTrigger value="stock">
+                        Tồn kho
+                        {lowStockItems.length > 0
+                          ? ` (${lowStockItems.length})`
+                          : ""}
+                      </TabsTrigger>
+                      <TabsTrigger value="procurement">
+                        Nhập hàng NCC
+                        {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
+                      </TabsTrigger>
+                      <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
+                    </>
+                  ) : null}
                   <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
-                  <TabsTrigger value="stocktake">
-                    Kiểm kê cuối ngày
-                  </TabsTrigger>
+                  {hasInventoryMan ? (
+                    <TabsTrigger value="stocktake">
+                      Kiểm kê cuối ngày
+                    </TabsTrigger>
+                  ) : null}
                 </TabsList>
               </ScrollRow>
 
-          <InventoryStockSection
-            query={query}
-            onQueryChange={setQuery}
-            stockGroups={stockGroups}
-            collapsedStockGroups={collapsedStockGroups}
-            onToggleGroup={(name) =>
-              toggleGroupVisibility(setCollapsedStockGroups, name)
-            }
-            pendingQtyByIngredient={pendingQtyByIngredient}
-            onOpenCreateIngredientModal={openCreateIngredientModal}
-            onOpenCreatePoModal={openCreatePoModal}
-          />
-          <InventoryProcurementSection
-            branchPurchaseOrders={branchPurchaseOrders}
-            suppliers={state.suppliers}
-            onOpenCreateSupplierModal={openCreateSupplierModal}
-            onOpenCreatePoModal={() => openCreatePoModal()}
-            onOpenReceivePoModal={openReceivePoModal}
-            onCancelPo={handleCancelPo}
-          />
-          <InventoryWasteSection
-            branchIngredients={branchIngredients}
-            wasteRecords={branchWasteRecords}
-            onRecordWaste={async (payload) => {
-              const res = await restaurantService.recordWasteDisposal({
-                branchId: state.activeBranchId,
-                ingredientId: payload.ingredientId,
-                quantity: payload.quantity,
-                reasonCategory: payload.reasonCategory,
-                reasonDetail: payload.reasonDetail,
-                staffName: currentUser?.fullName ?? "Quản lý Kho",
-              });
-              if (!res.ok) {
-                toast.error(res.message);
-                return false;
-              }
-              toast.success(res.message);
-              refreshState();
-              return true;
-            }}
-          />
+          {hasInventoryMan ? (
+            <>
+              <InventoryStockSection
+                query={query}
+                onQueryChange={setQuery}
+                stockGroups={stockGroups}
+                collapsedStockGroups={collapsedStockGroups}
+                onToggleGroup={(name) =>
+                  toggleGroupVisibility(setCollapsedStockGroups, name)
+                }
+                pendingQtyByIngredient={pendingQtyByIngredient}
+                onOpenCreateIngredientModal={openCreateIngredientModal}
+                onOpenCreatePoModal={openCreatePoModal}
+              />
+              <InventoryProcurementSection
+                branchPurchaseOrders={branchPurchaseOrders}
+                suppliers={state.suppliers}
+                onOpenCreateSupplierModal={openCreateSupplierModal}
+                onOpenCreatePoModal={() => openCreatePoModal()}
+                onOpenReceivePoModal={openReceivePoModal}
+                onCancelPo={handleCancelPo}
+              />
+              <InventoryWasteSection
+                branchIngredients={branchIngredients}
+                wasteRecords={branchWasteRecords}
+                onRecordWaste={async (payload) => {
+                  const res = await restaurantService.recordWasteDisposal({
+                    branchId: state.activeBranchId,
+                    ingredientId: payload.ingredientId,
+                    quantity: payload.quantity,
+                    reasonCategory: payload.reasonCategory,
+                    reasonDetail: payload.reasonDetail,
+                    staffName: currentUser?.fullName ?? "Quản lý Kho",
+                  });
+                  if (!res.ok) {
+                    toast.error(res.message);
+                    return false;
+                  }
+                  toast.success(res.message);
+                  refreshState();
+                  return true;
+                }}
+              />
+            </>
+          ) : null}
           <InventoryIngredientPriceSection
             branchIngredients={branchIngredients}
             purchaseOrders={branchPurchaseOrders}
@@ -194,7 +212,10 @@ export function InventoryMainView({ ctrl }: { readonly ctrl: InventoryController
             )}
             canEditPrice={
               currentUser
-                ? hasBitPermission(currentUser.bitmask, PERMISSIONS.USER_WRITE)
+                ? hasBitPermission(
+                    currentUser.bitmask,
+                    PERMISSIONS.INVENTORY_PRICE_WRITE,
+                  )
                 : false
             }
             onUpdatePrice={async (payload) => {
@@ -211,18 +232,20 @@ export function InventoryMainView({ ctrl }: { readonly ctrl: InventoryController
               return true;
             }}
           />
-          <InventoryBomStocktakeSection
-            stocktakeGroups={stocktakeGroups}
-            collapsedGroups={collapsedGroups}
-            onToggleGroup={(name) =>
-              toggleGroupVisibility(setCollapsedGroups, name)
-            }
-            countedInputs={countedInputs}
-            onUpdateCountInput={updateCountInput}
-            branchStocktakeHistoryCount={branchStocktakeHistory.length}
-            onOpenHistoryModal={() => setHistoryModalOpen(true)}
-            onFinalizeStocktake={handleFinalizeStocktake}
-          />
+          {hasInventoryMan ? (
+            <InventoryBomStocktakeSection
+              stocktakeGroups={stocktakeGroups}
+              collapsedGroups={collapsedGroups}
+              onToggleGroup={(name) =>
+                toggleGroupVisibility(setCollapsedGroups, name)
+              }
+              countedInputs={countedInputs}
+              onUpdateCountInput={updateCountInput}
+              branchStocktakeHistoryCount={branchStocktakeHistory.length}
+              onOpenHistoryModal={() => setHistoryModalOpen(true)}
+              onFinalizeStocktake={handleFinalizeStocktake}
+            />
+          ) : null}
         </Tabs>
         </LargeTabsBox>
         </Stack>

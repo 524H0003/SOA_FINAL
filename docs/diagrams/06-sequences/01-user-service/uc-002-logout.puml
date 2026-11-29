@@ -2,7 +2,7 @@
 
 title UC-002: Đăng xuất phiên - Sequence Diagram
 
-actor "Người dùng (ACT-01/ACT-02)" as User
+actor "Nhân sự nhà hàng (ACT-02..ACT-06)" as User
 participant "API Gateway" as Gateway
 participant "User Service (SYS-01)" as AuthService
 participant "Session Repository" as SessionRepo

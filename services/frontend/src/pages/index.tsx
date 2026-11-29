@@ -16,13 +16,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { PortalConfigEditorView } from "@/src/components/home/PortalConfigEditorView";
 import { CustomerLayout } from "@/src/components/layout/CustomerLayout";
 import {
@@ -104,7 +97,6 @@ function HomePage(): React.JSX.Element {
     state,
     currentUser,
     selectedTableId,
-    selectBranch,
     refreshState,
   } = useRestaurant();
   const [portalEditOpen, setPortalEditOpen] = useState<boolean>(false);
@@ -116,8 +108,7 @@ function HomePage(): React.JSX.Element {
       hasBitPermission(currentUser.bitmask, PERMISSIONS.MENU_MANAGE));
   const canEditPortal =
     canPreviewCustomer &&
-    (hasBitPermission(currentUser.bitmask, PERMISSIONS.USER_WRITE) ||
-      hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE));
+    hasBitPermission(currentUser.bitmask, PERMISSIONS.MENU_MANAGE);
 
   const portalConfig = state.portalConfig ?? {
     slides: [
@@ -146,14 +137,11 @@ function HomePage(): React.JSX.Element {
       currentUser.role === "KITCHEN"
         ? "/kitchen"
         : currentUser.role === "MARKETING"
-          ? "/promotions"
-          : "/pos";
+          ? "/ops/promotions"
+          : "/ops/pos";
     return <Navigate to={staffHome} replace />;
   }
 
-  const currentBranch = state.branches.find(
-    (b) => b.id === state.activeBranchId,
-  );
   const activeVouchers = state.vouchers.filter((v) => v.isActive);
 
   const seatedTable = state.tables.find(
@@ -207,38 +195,15 @@ function HomePage(): React.JSX.Element {
               "hải sản ngay tại bàn."
             }
             actions={
-              <InlineRow>
-                {canEditPortal ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => setPortalEditOpen(true)}
-                  >
-                    <Pencil />
-                    Chỉnh sửa Banner & Thông báo
-                  </Button>
-                ) : null}
-                <Select
-                  value={state.activeBranchId}
-                  onValueChange={(val) => {
-                    if (val !== null) {
-                      selectBranch(val);
-                    }
-                  }}
+              canEditPortal ? (
+                <Button
+                  variant="outline"
+                  onClick={() => setPortalEditOpen(true)}
                 >
-                  <SelectTrigger aria-label="Chọn chi nhánh">
-                    <SelectValue>
-                      {currentBranch?.name ?? "Chọn chi nhánh"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {state.branches.map((b) => (
-                      <SelectItem key={b.id} value={b.id}>
-                        {b.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </InlineRow>
+                  <Pencil />
+                  Chỉnh sửa Banner & Thông báo
+                </Button>
+              ) : null
             }
           />
 
@@ -293,7 +258,7 @@ function HomePage(): React.JSX.Element {
                     {sessionOrders.length > 0
                       ? `Đang phục vụ ${sessionOrders.length} đợt món · ` +
                         `Tạm tính: ${formatVnd(sessionSubtotal)}`
-                      : `Đang dùng bữa tại ${currentBranch?.name ?? "nhà hàng"}`}
+                      : "Đang dùng bữa tại nhà hàng"}
                   </MutedText>
                 </Stack>
                 <InlineRow>

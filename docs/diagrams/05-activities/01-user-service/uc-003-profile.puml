@@ -1,41 +1,19 @@
 @startuml uc_003_profile
 title Activity - UC-003: Quản lý hồ sơ cá nhân
 
-|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+|Nhân sự nhà hàng (ACT-02..ACT-06)|
 start
 :Bấm vào Avatar ở góc trên bên phải;
 
 |User Service (SYS-01)|
 :Đọc thông tin phiên hiện tại (Họ tên, Email, SĐT, Ngày sinh, Vai trò, Chi nhánh, Trạng thái);
 
-|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+|Nhân sự nhà hàng (ACT-02..ACT-06)|
 :Hiển thị thẻ thông tin tài khoản;
-if (Là Khách hàng?) then (Có)
-  if (Chọn thao tác?) then (Sửa hồ sơ)
-    :Nhập họ tên, SĐT, ngày sinh;
-    |User Service (SYS-01)|
-    :Kiểm tra SĐT không trùng;
-    if (Hợp lệ?) then (Có)
-      :Cập nhật hồ sơ;
-      :Trả hồ sơ mới;
-      |Khách hàng (ACT-01)|
-      :Hiển thị hồ sơ đã cập nhật;
-    else (Không)
-      :Trả lỗi 409 Conflict (SĐT trùng);
-      |Khách hàng (ACT-01)|
-      :Nhận thông báo lỗi;
-    endif
-  elseif (Đổi giao diện)
-    :Chuyển chế độ Sáng / Tối (Light / Dark);
-  elseif (Đăng xuất)
-    :Đăng xuất ca trực và quay về màn hình đăng nhập;
-  endif
-else (Không - Là Nhân sự)
-  if (Chọn thao tác?) then (Đổi giao diện)
-    :Chuyển chế độ Sáng / Tối (Light / Dark);
-  elseif (Đăng xuất)
-    :Đăng xuất ca trực và quay về màn hình đăng nhập;
-  endif
+if (Chọn thao tác?) then (Đổi giao diện)
+  :Chuyển chế độ Sáng / Tối (Light / Dark);
+elseif (Đăng xuất)
+  :Đăng xuất ca trực và quay về màn hình đăng nhập;
 endif
 stop
 @enduml

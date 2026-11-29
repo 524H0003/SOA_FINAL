@@ -1,7 +1,7 @@
 @startuml uc_001_login
 title Activity - UC-001: Đăng nhập hệ thống
 
-|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+|Nhân sự nhà hàng (ACT-02..ACT-06)|
 start
 :Nhập thông tin đăng nhập (email/sđt, mật khẩu);
 
@@ -10,15 +10,15 @@ start
 :Xác minh mật khẩu;
 if (Xác thực thành công?) then (Có)
   :Tạo phiên / Token có thời hạn;
-  :Trả thông tin phiên, danh tính và quyền (ACT-01..ACT-06);
+  :Trả thông tin phiên, danh tính và quyền (ACT-02..ACT-06);
 else (Không)
   :Trả lỗi xác thực chung (không tiết lộ tài khoản tồn tại);
-  |Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+  |Nhân sự nhà hàng (ACT-02..ACT-06)|
   :Nhận thông báo đăng nhập thất bại;
   stop
 endif
 
-|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+|Nhân sự nhà hàng (ACT-02..ACT-06)|
 :Nhận phiên và quyền;
 :Truy cập các chức năng theo vai trò;
 stop

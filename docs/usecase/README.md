@@ -1,6 +1,6 @@
 # Mô tả Use Case
 
-Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng cho **45 Use Case (`UC-001`–`UC-045`)** dùng mẫu 14 trường (`Trường thông tin | Nội dung chi tiết`).
+Tài liệu này là chỉ mục các đặc tả thiết kế. Mỗi service nghiệp vụ có một tệp đặc tả riêng cho **44 Use Case (`UC-001`–`UC-005`, `UC-007`–`UC-045`, lược bỏ `UC-006`)** dùng mẫu 14 trường (`Trường thông tin | Nội dung chi tiết`).
 
 Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trường gồm định danh, tên, phiên bản/trạng thái, ưu tiên, tác nhân chính/phụ, mô tả, sự kiện kích hoạt, điều kiện, luồng chính, luồng thay thế, luồng ngoại lệ và quy tắc nghiệp vụ. Yêu cầu phi chức năng được tập trung tại [USE_CASE.md](../USE_CASE.md), không lặp lại trong bảng Use Case.
 
@@ -8,14 +8,14 @@ Mỗi bảng có đúng 14 trường theo thứ tự bắt buộc. Các trườn
 
 Phân loại dưới đây xác định mức ưu tiên xây dựng và trình diễn kịch bản chính:
 
-- **Core MVP**: `UC-001`–`UC-006` (đăng nhập, đăng xuất, hồ sơ cá nhân, quản trị nhân sự + xóa mềm, phân quyền RBAC 16-bit, đăng ký khách hàng), `UC-007`, `UC-011`–`UC-012`, `UC-013`–`UC-014`, `UC-017`–`UC-018` (KDS theo phân khu), `UC-024`, `UC-027`–`UC-032`, `UC-035`–`UC-036`, `UC-045` (thanh toán gộp phiên bàn và ghi nhận tiền tip).
-- **Extended / Vận hành mở rộng**: `UC-008`–`UC-010`, `UC-015`–`UC-016`, `UC-019`–`UC-023`, `UC-025`–`UC-026` (kèm cảnh báo tồn thấp), `UC-033`, `UC-034`, `UC-037`, `UC-038`–`UC-044` (bảng giá NVL, kiểm soát Date / mẫu BTP / mẫu tem nhiệt & in tem Date, xuất hủy kho, báo cáo Doanh thu / Ma trận Giá vốn / Quỹ Tip, đánh giá khách hàng, nhà cung cấp & PO nhập kho, yêu cầu phục vụ tại bàn), `FR-044` / `BR-021`.
+- **Core MVP**: `UC-001`–`UC-005` (đăng nhập, đăng xuất, hồ sơ nhân sự, quản trị nhân sự + xóa mềm, phân quyền RBAC 16-bit; lược bỏ `UC-006`), `UC-007`, `UC-011`–`UC-012`, `UC-013`–`UC-014`, `UC-017`–`UC-018` (KDS theo phân khu), `UC-024`, `UC-027`–`UC-032`, `UC-035`–`UC-036`, `UC-045` (thanh toán gộp phiên bàn và ghi nhận tiền tip).
+- **Extended / Vận hành mở rộng**: `UC-008` *(mở rộng đa chi nhánh sau này — mặc định 1 chi nhánh đơn lẻ)*, `UC-009`–`UC-010`, `UC-015`–`UC-016`, `UC-019`–`UC-023`, `UC-025`–`UC-026` (kèm cảnh báo tồn thấp), `UC-033`, `UC-034`, `UC-037`, `UC-038`–`UC-044` (bảng giá NVL, kiểm soát Date / mẫu BTP / mẫu tem nhiệt & in tem Date, xuất hủy kho, báo cáo Doanh thu / Ma trận Giá vốn / Quỹ Tip, đánh giá khách hàng, nhà cung cấp & PO nhập kho, yêu cầu phục vụ tại bàn), `FR-044` / `BR-021`.
 
 ## Các service
 
 | Service | Tệp | Mã UC | Mô tả ngắn |
 | --- | --- | --- | --- |
-| User | [user-service.md](user-service.md) | UC-001–UC-006 | Đăng nhập, đăng xuất, quản lý hồ sơ cá nhân, quản trị nhân sự, phân quyền RBAC 16-bit và tự đăng ký khách hàng. |
+| User | [user-service.md](user-service.md) | UC-001–UC-005 | Đăng nhập, đăng xuất, xem hồ sơ nhân sự, quản trị nhân sự và phân quyền RBAC 16-bit (lược bỏ `UC-006`). |
 | Restaurant | [restaurant-service.md](restaurant-service.md) | UC-007–UC-012, UC-042, UC-044 | Thực đơn (ảnh, nhãn nổi bật, phân khu, SOP), chi nhánh, bàn/khu vực/đặt bàn, phiên phục vụ QR, yêu cầu phục vụ tại bàn và đánh giá khách hàng. |
 | Order | [order-service.md](order-service.md) | UC-013–UC-018 | Chuẩn bị đơn theo đợt, chốt báo giá, sửa hoặc hủy đơn, theo dõi đơn và xử lý KDS theo phân khu. |
 | Inventory | [inventory-service.md](inventory-service.md) | UC-019–UC-028, UC-038–UC-040, UC-043 | Nguyên liệu kèm ngưỡng tồn thấp, kho mặc định, NCC & PO nhập kho, bảng giá NVL, Date/BTP/tem nhiệt, BOM, nhập/xuất/xuất hủy, kiểm kê và giữ tồn. |

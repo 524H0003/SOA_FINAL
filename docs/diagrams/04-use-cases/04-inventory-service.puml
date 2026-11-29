@@ -37,11 +37,8 @@ Manager --> UC039
 Manager --> UC040
 Manager --> UC043
 
-ITAdmin --> UC020
-ITAdmin --> UC026
 ITAdmin --> UC038
 ITAdmin --> UC039
-ITAdmin --> UC043
 
 KitchenManager --> UC023
 KitchenManager --> UC039

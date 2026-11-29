@@ -2,7 +2,7 @@
 
 ## 1. Mục đích và phạm vi
 
-Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng lẩu theo hướng service (`SOA_FINAL`). Đây là baseline thiết kế đầy đủ cho **45 Use Case (`UC-001`–`UC-045`)**.
+Tài liệu mô tả ý định kiến trúc của hệ thống quản lý nhà hàng lẩu theo hướng service (`SOA_FINAL`). Đây là baseline thiết kế đầy đủ cho **44 Use Case (`UC-001`–`UC-005`, `UC-007`–`UC-045`, lược bỏ `UC-006`)**.
 
 Hệ thống gồm **sáu service nghiệp vụ** độc lập, mỗi service sở hữu một cơ sở dữ liệu riêng.
 
@@ -19,7 +19,7 @@ Hệ thống gồm **sáu service nghiệp vụ** độc lập, mỗi service s�
 
 | Service | Vai trò | Dữ liệu sở hữu | UC liên quan |
 | --- | --- | --- | --- |
-| User Auth | Danh tính, phiên cookie, tự đăng ký khách hàng, hồ sơ cá nhân, quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm) và phân quyền RBAC Bitmask 16-bit. | `users` (`branch_id`, `role_name`), `sessions`, bảng tra cứu vai trò `user_role(role_name, role_bitmask)` và lịch sử phân quyền. | UC-001–UC-006 |
+| User Auth | Danh tính, phiên cookie, hồ sơ cá nhân nhân sự, quản trị tài khoản nhân sự (tạo, sửa, khóa, xóa mềm) và phân quyền RBAC Bitmask 16-bit *(khách hàng gọi món ẩn danh qua QR, lược bỏ `UC-006`)*. | `users` (`branch_id`, `role_name`), `sessions`, bảng tra cứu vai trò `user_role(role_name, role_bitmask)` và lịch sử phân quyền. | UC-001–UC-005 |
 | Restaurant | Chi nhánh, thực đơn (kèm nhãn nổi bật, ảnh, phân khu bếp, hướng dẫn chế biến SOP), giá, trạng thái bán, khu vực bàn, bàn/đặt bàn, phiên phục vụ, yêu cầu phục vụ tại bàn và đánh giá khách hàng. | `restaurants`, `branches`, `categories`, `menu_items`, `menu_item_modifiers`, `tax_configs`, `tables` (`area_name`, `qr_token`), `table_sessions` (`round_count`), `table_operations`, `service_calls`, `customer_reviews`. | UC-007–UC-012, UC-042, UC-044 |
 | Order | Chủ đơn và báo giá; chuẩn bị đơn theo đợt (`round_number`), chốt/sửa/hủy đơn, theo dõi đơn và điều phối bếp KDS theo phân khu và từng dòng món. | `orders` (`round_number`), `order_items` (`station`, `modifier_name`, `is_ready`, `status`), `quotes` có phiên bản, tiến độ phục vụ KDS. | UC-013–UC-018 |
 | Inventory | Chủ nguyên liệu, ngưỡng tồn thấp, kho mặc định chi nhánh, nhà cung cấp & PO nhập kho, bảng giá NVL, kiểm soát Date / mẫu BTP / mẫu tem nhiệt & in tem Date, xuất hủy kho, BOM, kiểm kê (kèm lịch sử) và giữ chỗ. | `ingredients` (`category`, `min_threshold`, `opened_shelf_life_hours`), `ingredient_price_histories`, `suppliers`, `purchase_orders`, `purchase_order_lines`, `warehouses` (`is_default`), `stock` (`primary_expiry_date`), `stock_ledger`, `prep_templates`, `label_template_configs`, `shelf_life_rules`, `shelf_life_labels`, `waste_disposals`, `recipes`, `recipe_items`, `stocktakes`, `stock_adjustments`, `stock_holds`. | UC-019–UC-028, UC-038–UC-040, UC-043 |

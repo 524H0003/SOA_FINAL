@@ -8,16 +8,21 @@ state "RESERVED" as Reserved
 state "PAYMENT_PENDING" as PaymentPending
 state "RECONCILING" as Reconciling
 state "CONSUMED" as Consumed
+state "RELEASED" as Released
+state "EXPIRED" as Expired
 
 [*] --> OnHand : Tồn kho khả dụng
 OnHand --> Reserved : Tạo giữ chỗ (UC-027)
-Reserved --> OnHand : Giải phóng giữ chỗ (UC-028)
+Reserved --> Released : Giải phóng giữ chỗ (UC-028)
+Reserved --> Expired : Hết hạn giữ chỗ
 Reserved --> PaymentPending : Bắt đầu thanh toán (UC-029)
 PaymentPending --> Consumed : PaymentSucceeded & StockConsumed (UC-032)
-PaymentPending --> OnHand : PaymentFailed / Hủy đơn (UC-032)
+PaymentPending --> Released : PaymentFailed / Hủy đơn (UC-032)
 PaymentPending --> Reconciling : Timeout / Chờ đối soát
 Reconciling --> Consumed : Đối soát thành công
-Reconciling --> OnHand : Đối soát thất bại / Hủy
+Reconciling --> Released : Đối soát thất bại / Hủy
 Consumed --> [*]
+Released --> [*]
+Expired --> [*]
 
 @enduml

@@ -1,6 +1,6 @@
 @startuml uc-008-manage-branches
 
-title UC-008: Quản lý chi nhánh - Sequence Diagram
+title UC-008: Quản lý chi nhánh (Mở rộng) - Sequence Diagram
 
 actor "Quản trị HTTT (ACT-05)" as Admin
 participant "API Gateway" as Gateway

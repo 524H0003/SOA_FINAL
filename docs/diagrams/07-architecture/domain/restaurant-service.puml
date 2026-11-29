@@ -44,6 +44,7 @@ package "Restaurant Service" {
     +image_url: String
     +badge: String
     +recipe_steps: JSON
+    +state: String
     +is_available: Boolean
     +version: Integer
     +created_at: DateTime
@@ -96,9 +97,36 @@ package "Restaurant Service" {
     +created_at: DateTime
   }
 
+  class MenuItemModifier {
+    +id: UUID
+    +menu_item_id: UUID
+    +name: String
+    +quantity_factor: Decimal
+    +price_delta: Decimal
+    +is_active: Boolean
+  }
+
+  class TaxConfig {
+    +id: UUID
+    +branch_id: UUID
+    +tax_rate: Decimal
+    +effective_from: DateTime
+    +effective_to: DateTime
+    +is_active: Boolean
+  }
+
+  class PortalConfig {
+    +id: UUID
+    +config: JSON
+    +updated_by: UUID
+    +updated_at: DateTime
+  }
+
   Restaurant "1" -- "*" Branch
   Restaurant "1" -- "*" Category
   Category "1" -- "*" MenuItem
+  MenuItem "1" -- "*" MenuItemModifier
+  Branch "1" -- "*" TaxConfig
   Branch "1" -- "*" Table
   Table "1" -- "0..1" TableSession
   TableSession "1" -- "*" ServiceCall

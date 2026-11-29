@@ -11,7 +11,7 @@ Tài liệu mô tả topology triển khai baseline, cách công khai hệ thố
 | Client | Unified Web App (SPA — React/Vite) | Giao diện hợp nhất gồm Cổng Khách hàng QR và Cổng Điều hành Nhân sự (Phục vụ POS, Bếp KDS, Kho & PO, Quản lý, Marketing, Quản trị HTTT). |
 | Public access | `ngrok` | Công khai HTTPS mà không mở cổng inbound trực tiếp tới máy chủ. |
 | Edge | Nginx reverse proxy | TLS termination, phục vụ Static SPA, route REST API `/api/v1/*` tới từng service, giới hạn request và thiết lập header bảo mật. |
-| Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý toàn bộ **45 Use Case (`UC-001`–`UC-045`)**. |
+| Core services | User Auth, Restaurant, Order, Inventory, Payment, Promotion | Xử lý toàn bộ **44 Use Case (`UC-001`–`UC-005`, `UC-007`–`UC-045`, lược bỏ `UC-006`)**. |
 | Data | Mỗi service một database PostgreSQL | Database per Service theo `BR-018` (**6 database riêng biệt**). |
 | Infrastructure | RabbitMQ, Prometheus, Grafana | Chuyển sự kiện, thu thập và hiển thị metrics. |
 | External Services | `sepay.vn` (mặc định), các cổng thanh toán mở rộng | Cổng thanh toán trực tuyến VietQR và webhook xác nhận chuyển khoản. |

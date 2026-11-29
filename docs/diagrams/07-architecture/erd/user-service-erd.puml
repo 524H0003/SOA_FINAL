@@ -8,6 +8,7 @@ entity "user_role" as user_role {
   * role_name : VARCHAR(50) <<PK>>
   --
   role_bitmask : INTEGER
+  description : VARCHAR(255)
 }
 
 entity "users" as users {
@@ -18,6 +19,8 @@ entity "users" as users {
   phone : VARCHAR(20) <<UK>>
   password_hash : VARCHAR(255)
   full_name : VARCHAR(255)
+  date_of_birth : DATE
+  status : VARCHAR(20)
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   role_name : VARCHAR(50) <<FK>>
@@ -29,11 +32,26 @@ entity "sessions" as sessions {
   * id : UUID <<PK>>
   --
   user_id : UUID <<FK>>
-  session_hash : VARCHAR(255)
+  session_hash : VARCHAR(64) <<UK>>
   expires_at : TIMESTAMP
   last_seen_at : TIMESTAMP
   created_at : TIMESTAMP
   revoked_at : TIMESTAMP
+  revoked_reason : VARCHAR(255)
+  user_agent : VARCHAR(500)
+  ip_address : VARCHAR(45)
+}
+
+entity "user_audit_logs" as user_audit_logs {
+  * id : UUID <<PK>>
+  --
+  actor_user_id : UUID
+  target_user_id : UUID
+  action : VARCHAR(64)
+  reason : VARCHAR(255)
+  details : JSON
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
 entity "event_outbox" as event_outbox {
@@ -57,5 +75,7 @@ entity "processed_events" as processed_events {
 
 user_role ||--o{ users : "defines"
 users ||--o{ sessions : "owns"
+users ||--o{ user_audit_logs : "acts on"
+users ||--o{ user_audit_logs : "audited in"
 
 @enduml

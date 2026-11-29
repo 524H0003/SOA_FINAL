@@ -1,6 +1,6 @@
 @startuml uc-045-session-settlement-tip
 
-title UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip - Sequence Diagram
+title UC-045: Thanh toán toàn bộ phiên bàn và ghi nhận tiền tip - Sequence Diagram
 
 actor "Khách hàng / Phục vụ" as Actor
 participant "API Gateway" as Gateway

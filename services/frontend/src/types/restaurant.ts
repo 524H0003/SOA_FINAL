@@ -72,8 +72,8 @@ export const ROLE_DEFAULT_BITMASKS: Record<UserRole, number> = {
   CASHIER: 73,
   KITCHEN: 17,
   MARKETING: 129,
-  MANAGER: 3305,
-  ADMIN: 4007,
+  MANAGER: 3177,
+  ADMIN: 775,
 };
 
 /** Minimal entity with only an identifier. */

@@ -42,6 +42,7 @@ entity "stock" as stock {
   quantity_on_hand : DECIMAL(12,4)
   reserved_quantity : DECIMAL(12,4)
   primary_expiry_date : DATE
+  version : INTEGER
   is_deleted : BOOLEAN
   updated_at : TIMESTAMP
 }
@@ -116,8 +117,12 @@ entity "stock_ledger" as stock_ledger {
   ingredient_id : UUID <<FK>>
   change_type : VARCHAR(30)
   quantity_change : DECIMAL(12,4)
+  balance_before : DECIMAL(12,4)
+  balance_after : DECIMAL(12,4)
   reference_type : VARCHAR(50)
   reference_id : UUID
+  actor_id : UUID
+  reason : TEXT
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
 }
@@ -125,6 +130,9 @@ entity "stock_ledger" as stock_ledger {
 entity "stock_holds" as stock_holds {
   * id : UUID <<PK>>
   --
+  hold_group_id : UUID
+  idempotency_key : VARCHAR(255)
+  payload_hash : VARCHAR(64)
   stock_id : UUID <<FK>>
   warehouse_id : UUID <<FK>>
   ingredient_id : UUID <<FK>>
@@ -132,6 +140,7 @@ entity "stock_holds" as stock_holds {
   hold_type : VARCHAR(20)
   reference_type : VARCHAR(50)
   reference_id : UUID
+  quote_version : INTEGER
   status : VARCHAR(20)
   is_deleted : BOOLEAN
   expires_at : TIMESTAMP
@@ -144,6 +153,7 @@ entity "stock_receipts" as stock_receipts {
   * id : UUID <<PK>>
   --
   document_no : VARCHAR(50) <<UK>>
+  idempotency_key : VARCHAR(255) <<UK>>
   purchase_order_id : UUID <<FK>>
   supplier_ref : VARCHAR(255)
   warehouse_id : UUID <<FK>>
@@ -173,8 +183,11 @@ entity "stocktakes" as stocktakes {
   total_items : INTEGER
   discrepancy_count : INTEGER
   summary : TEXT
+  snapshot_json : JSON
+  counts_json : JSON
   status : VARCHAR(20)
   is_deleted : BOOLEAN
+  closed_by : UUID
   closed_at : TIMESTAMP
 }
 
@@ -182,13 +195,35 @@ entity "stock_adjustments" as stock_adjustments {
   * id : UUID <<PK>>
   --
   stocktake_id : UUID <<FK>>
+  warehouse_id : UUID <<FK>>
   ingredient_id : UUID <<FK>>
   counted_quantity : DECIMAL(12,4)
   difference : DECIMAL(12,4)
+  approval_ref : VARCHAR(100)
   approved_by : UUID
   reason : TEXT
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
+}
+
+entity "stock_issues" as stock_issues {
+  * id : UUID <<PK>>
+  --
+  warehouse_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
+  quantity_issued : DECIMAL(12,4)
+  unit : VARCHAR(20)
+  reference_type : VARCHAR(50)
+  reference_id : UUID
+  status : VARCHAR(20)
+  deducted_stock : BOOLEAN
+  issued_by : UUID
+  confirmed_by : UUID
+  confirmed_at : TIMESTAMP
+  notes : TEXT
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
 entity "ingredient_price_histories" as ingredient_price_histories {
@@ -239,6 +274,7 @@ entity "shelf_life_labels" as shelf_life_labels {
   --
   rule_id : UUID <<FK>>
   prep_template_id : UUID <<FK>>
+  ingredient_id : UUID <<FK>>
   branch_id : UUID
   label_type : VARCHAR(20)
   batch_qty_label : VARCHAR(50)
@@ -302,10 +338,14 @@ stock_receipts ||--o{ stock_receipt_lines : "contains"
 ingredients ||--o{ stock_receipt_lines : "listed in"
 warehouses ||--o{ stocktakes : "counted in"
 stocktakes ||--o{ stock_adjustments : "produces"
+warehouses ||--o{ stock_adjustments : "adjusts"
 ingredients ||--o{ stock_adjustments : "adjusted in"
+warehouses ||--o{ stock_issues : "issues"
+ingredients ||--o{ stock_issues : "issued in"
 ingredients ||--o{ ingredient_price_histories : "price history"
 ingredients ||--o| shelf_life_rules : "has rule"
 ingredients ||--o{ prep_templates : "source for"
+ingredients ||--o{ shelf_life_labels : "labeled in"
 shelf_life_rules ||--o{ shelf_life_labels : "prints"
 prep_templates |o--o{ shelf_life_labels : "batches"
 warehouses ||--o{ waste_disposals : "disposes"

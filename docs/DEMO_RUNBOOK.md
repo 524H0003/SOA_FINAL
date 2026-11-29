@@ -2,7 +2,7 @@
 
 ## 1. Mục đích
 
-Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana theo bộ **45 Use Case (`UC-001`–`UC-045`)**. Không dùng dữ liệu thật của khách hàng hoặc thông tin ngân hàng cá nhân trong tài liệu công khai.
+Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng lỗi/đối soát và cách đọc dashboard Grafana theo bộ **44 Use Case (`UC-001`–`UC-005`, `UC-007`–`UC-045`, lược bỏ `UC-006`)**. Không dùng dữ liệu thật của khách hàng hoặc thông tin ngân hàng cá nhân trong tài liệu công khai.
 
 ## 2. Chuẩn bị
 
@@ -15,11 +15,11 @@ Runbook này hướng dẫn trình bày luồng nghiệp vụ chính, luồng l�
 
 ### 2.2. Tài khoản mẫu cần có
 
-Khách hàng (`ACT-01`) đăng ký tài khoản tự phục vụ (`UC-006`), sửa hồ sơ (`UC-003`) hoặc gọi món trực tiếp qua mã QR phiên bàn. Các tài khoản mẫu gồm:
+Khách hàng (`ACT-01`) gọi món trực tiếp qua mã QR phiên bàn ẩn danh (`UC-011`–`UC-017`), không cần đăng ký hay đăng nhập tài khoản *(lược bỏ `UC-006`)*. Các tài khoản mẫu gồm:
 
 | Tài khoản | Vai trò (Tác nhân) | Bitmask 16-bit | Dùng cho |
 | --- | --- | :---: | --- |
-| `demo.customer@example.test` | `CUSTOMER` (`ACT-01`) | `1` | `UC-001`–`UC-003`, `UC-006`, `UC-007`, `UC-013`–`UC-017`, `UC-029`, `UC-030`, `UC-035`, `UC-042`, `UC-044`, `UC-045`. |
+| *(Không cần tài khoản — quét QR bàn)* | `CUSTOMER` (`ACT-01`) | `—` | `UC-007`, `UC-013`–`UC-017`, `UC-029`, `UC-030`, `UC-035`, `UC-042`, `UC-044`, `UC-045`. |
 | `demo.staff@example.test` | `WAITER_CASHIER` (`ACT-02`) | `73` | `UC-001`–`UC-003`, `UC-010`–`UC-017`, `UC-031`, `UC-032`, `UC-044`, `UC-045`. |
 | `demo.manager@example.test` | `MANAGER` (`ACT-03`) | `3305` | `UC-001`–`UC-003`, bật/tắt trạng thái bán (`UC-009`), kho/BOM/kiểm kê/duyệt hủy Date/xuất hủy (`UC-019`–`UC-026`, `UC-039`, `UC-040`), NCC & PO (`UC-043`), bảng giá (`UC-038`), ưu đãi (`UC-034`, `UC-037`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
 | `demo.it@example.test` | `IT_ADMIN` (`ACT-05`) | `4007` | `UC-001`–`UC-005`, chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), quy chuẩn Date/BTP/mẫu tem (`UC-039`), NCC & PO (`UC-043`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
@@ -40,7 +40,7 @@ Mật khẩu demo (tối thiểu 8 ký tự theo `BR-001`) do người trình b�
 
 | Bước | Thao tác | Quan sát |
 | --- | --- | --- |
-| 1 | Khách hàng tự đăng ký (`UC-006`) hoặc Nhân viên phục vụ `demo.staff` đăng nhập (`UC-001`) và mở phiên bàn (`UC-011`) | Phiên cookie HttpOnly được cấp; bàn có 1 phiên hoạt động kèm `qr_token` chống IDOR. |
+| 1 | Nhân viên phục vụ `demo.staff` đăng nhập (`UC-001`) và mở phiên bàn (`UC-011`) | Phiên cookie HttpOnly được cấp; bàn có 1 phiên hoạt động kèm `qr_token` chống IDOR cho khách gọi món ẩn danh. |
 | 2 | Khách quét mã QR tại bàn xem thực đơn (`UC-007`) và gửi một yêu cầu phục vụ tại bàn (`UC-044`) | Món, giá, nhãn nổi bật và trạng thái bán tải từ Restaurant Service; Nhân viên phục vụ nhận và đánh dấu đã xử lý yêu cầu bàn. |
 | 3 | Khách / Nhân viên phục vụ thêm món vào đơn đợt 1 (`UC-013`) | Tổng tạm tính theo giá Restaurant kèm `round_number = 1`. |
 | 4 | Áp voucher hợp lệ (`UC-035`) | Giảm giá xuất hiện trong báo giá; lượt voucher được giữ (`HELD`). |
@@ -109,7 +109,7 @@ Mở dashboard theo [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) và tr�
 
 | Câu hỏi | Ý trả lời ngắn |
 | --- | --- |
-| Khách hàng gọi món có bắt buộc đăng ký không? | Không bắt buộc. Khách hàng gọi món trực tiếp bằng mã QR phiên bàn (`UC-011`) hoặc tự đăng ký tài khoản (`UC-006`) để quản lý hồ sơ (`UC-003`). Tài khoản nhân sự do Quản trị HTTT cấp riêng (`UC-004`). |
+| Khách hàng gọi món có bắt buộc đăng ký không? | Không. Khách hàng gọi món trực tiếp bằng mã QR phiên bàn ẩn danh (`UC-011`) mà không cần đăng ký tài khoản *(lược bỏ `UC-006`)*. Tài khoản nhân sự do Quản trị HTTT cấp riêng (`UC-004`). |
 | Vì sao mở rộng RBAC lên Bitmask 16-bit? | 8 bit nền tảng không đủ tách bạch quyền chỉnh bảng giá NVL (`INVENTORY_PRICE_WRITE`), cấu hình Date (`SHELF_LIFE_CONFIG`), xem báo cáo (`REPORT_VIEW`) và quản lý nhà cung cấp/PO (`SUPPLIER_MANAGE`). 16-bit giữ kiểm tra O(1) bằng phép `&` và còn 4 bit dự phòng. |
 | Vì sao tách Order và Payment? | Order sở hữu nội dung/quote; Payment sở hữu giao dịch tiền và quỹ tip. Tránh xung đột giữa định giá và xác nhận thu tiền. |
 | Vì sao tiền tip không cộng vào doanh thu món ăn? | Tách `tip_records` khỏi doanh thu món ăn (`BR-023`) giúp tính chính xác tỷ lệ % giá vốn BOM trong Ma trận Cost (`UC-041`) và minh bạch Quỹ Tip Pool cho nhân sự. |

@@ -1,7 +1,7 @@
 @startuml uc_002_logout
 title Activity - UC-002: Đăng xuất phiên
 
-|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+|Nhân sự nhà hàng (ACT-02..ACT-06)|
 start
 :Yêu cầu đăng xuất;
 
@@ -11,7 +11,7 @@ start
 :Xóa trạng thái phiên phía server;
 :Trả kết quả đăng xuất thành công;
 
-|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+|Nhân sự nhà hàng (ACT-02..ACT-06)|
 :Nhận xác nhận;
 :Xóa thông tin phiên phía client;
 stop

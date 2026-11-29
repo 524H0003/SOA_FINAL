@@ -47,6 +47,7 @@ package "User Auth Service" {
       +phone: Phone
       +passwordHash: String
       +fullName: String
+      +status: String
       +isActive: Boolean
       +roleName: String
       +verifyPassword(password)
@@ -62,13 +63,23 @@ package "User Auth Service" {
       +role_bitmask: Integer
     }
 
-    entity Session {
+    entity UserSession {
       +id: UUID
       +userId: UUID
-      +tokenHash: String
+      +sessionHash: String
       +expiresAt: DateTime
       +isValid(): Boolean
       +revoke()
+    }
+
+    entity UserAuditLog {
+      +id: UUID
+      +actorUserId: UUID
+      +targetUserId: UUID
+      +action: String
+      +reason: String
+      +details: JSON
+      +createdAt: DateTime
     }
 
     class Email {
@@ -106,8 +117,13 @@ package "User Auth Service" {
       +save(session)
       +findById(id)
       +findByUserId(userId)
-      +findValidByTokenHash(tokenHash)
+      +findValidBySessionHash(sessionHash)
       +deleteExpired()
+    }
+
+    interface UserAuditLogRepository {
+      +save(log)
+      +findByTargetUserId(userId)
     }
 
     class BCryptPasswordHasher {

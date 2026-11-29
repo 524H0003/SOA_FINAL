@@ -34,13 +34,13 @@ class AuthNavigationHelper {
       case "CUSTOMER":
         return "/menu";
       case "CASHIER":
-        return "/pos";
+        return "/ops/pos";
       case "KITCHEN":
         return "/kitchen";
       case "MANAGER":
-        return "/inventory";
+        return "/ops/inventory";
       case "MARKETING":
-        return "/promotions";
+        return "/ops/promotions";
       case "ADMIN":
         return "/admin/users";
     }
@@ -50,9 +50,17 @@ class AuthNavigationHelper {
   public canAccessRoute(bitmask: number, fullPath: string): boolean {
     const pathname = fullPath.split("?").at(0) ?? "";
     switch (pathname) {
-      case "/pos":
-      case "/tables":
-        return hasBitPermission(bitmask, PERMISSIONS.PAYMENT_MAN);
+      case "/ops/pos":
+        return (
+          hasBitPermission(bitmask, PERMISSIONS.PAYMENT_MAN) ||
+          hasBitPermission(bitmask, PERMISSIONS.ORDER_CREATE)
+        );
+      case "/ops/tables":
+        return (
+          hasBitPermission(bitmask, PERMISSIONS.PAYMENT_MAN) ||
+          hasBitPermission(bitmask, PERMISSIONS.ORDER_CREATE) ||
+          hasBitPermission(bitmask, PERMISSIONS.MENU_MANAGE)
+        );
       case "/kitchen":
         return (
           hasBitPermission(bitmask, PERMISSIONS.ORDER_PROCESS) ||
@@ -65,23 +73,27 @@ class AuthNavigationHelper {
         );
       case "/kitchen/shelf-life":
         return hasBitPermission(bitmask, PERMISSIONS.ORDER_PROCESS);
-      case "/inventory":
-        return hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN);
-      case "/bom":
-        return hasBitPermission(bitmask, PERMISSIONS.USER_WRITE);
-      case "/catalog":
-      case "/branches":
-        return hasBitPermission(bitmask, PERMISSIONS.MENU_MANAGE);
-      case "/promotions":
-        return hasBitPermission(bitmask, PERMISSIONS.PROMO_MANAGE);
-      case "/reports":
+      case "/ops/inventory":
         return (
           hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN) ||
-          hasBitPermission(bitmask, PERMISSIONS.USER_WRITE)
+          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_PRICE_WRITE)
         );
+      case "/ops/shelf-life":
+        return (
+          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN) ||
+          hasBitPermission(bitmask, PERMISSIONS.SHELF_LIFE_CONFIG)
+        );
+      case "/ops/bom":
+        return hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN);
+      case "/ops/catalog":
+        return hasBitPermission(bitmask, PERMISSIONS.MENU_MANAGE);
+      case "/ops/promotions":
+        return hasBitPermission(bitmask, PERMISSIONS.PROMO_MANAGE);
+      case "/ops/reports":
+        return hasBitPermission(bitmask, PERMISSIONS.REPORT_VIEW);
       case "/admin/users":
         return hasBitPermission(bitmask, PERMISSIONS.USER_WRITE);
-      case "/dashboard":
+      case "/ops/dashboard":
         return true;
       default:
         return false;

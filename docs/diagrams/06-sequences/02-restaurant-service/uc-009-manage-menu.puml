@@ -2,7 +2,7 @@
 
 title UC-009: Quản lý thực đơn và trạng thái bán - Sequence Diagram
 
-actor "Quản trị HTTT (ACT-05)" as Admin
+actor "Quản trị HTTT (ACT-05) / Quản lý (ACT-03)" as Admin
 participant "API Gateway" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Category Repository" as CategoryRepo

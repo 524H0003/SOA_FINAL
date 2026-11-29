@@ -6,7 +6,7 @@ import { restaurantService } from "@/src/services/RealRestaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";
 
 /**
- * Standardized Dish Recipe (BOM) governance page restricted to Admin/HTTT.
+ * Standardized Dish Recipe (BOM) governance page restricted to Manager & Admin.
  */
 function BomPage(): React.JSX.Element {
   const { state, refreshState } = useRestaurant();
@@ -25,7 +25,7 @@ function BomPage(): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Định mức BOM"
-      requiredBit={PERMISSIONS.USER_WRITE}
+      requiredBit={PERMISSIONS.INVENTORY_MAN}
     >
       <PageContainer>
         <BomCatalogView

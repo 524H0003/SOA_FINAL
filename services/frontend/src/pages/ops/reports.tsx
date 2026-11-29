@@ -30,7 +30,7 @@ function ReportsPage(): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Báo cáo"
-      anyOfMask={PERMISSIONS.INVENTORY_MAN | PERMISSIONS.USER_WRITE}
+      requiredBit={PERMISSIONS.REPORT_VIEW}
     >
       <PageContainer>
         <LargeTabsBox>

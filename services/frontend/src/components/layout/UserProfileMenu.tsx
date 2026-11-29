@@ -33,7 +33,6 @@ function getInitials(name: string): string {
 export function UserProfileMenu(): React.JSX.Element {
   const navigate = useNavigate();
   const {
-    state,
     currentUser,
     switchDemoRole,
     theme,
@@ -44,7 +43,6 @@ export function UserProfileMenu(): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isCustomer = currentUser.role === "CUSTOMER";
-  const branch = state.branches.find((b) => b.id === state.activeBranchId);
   const initials = isCustomer ? "KH" : getInitials(currentUser.fullName);
 
   // Close when clicking outside
@@ -153,9 +151,6 @@ export function UserProfileMenu(): React.JSX.Element {
                 >
                   {getRoleLabel(currentUser.role)}
                 </Badge>
-                <span className="text-xs text-muted-foreground">
-                  {branch?.name ?? "Quận 1"}
-                </span>
               </div>
             </div>
           </div>

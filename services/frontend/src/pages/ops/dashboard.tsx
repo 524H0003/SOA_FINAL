@@ -12,8 +12,8 @@ function DashboardPage(): React.JSX.Element {
     currentUser?.role === "KITCHEN"
       ? "/kitchen"
       : currentUser?.role === "MARKETING"
-        ? "/promotions"
-        : "/pos";
+        ? "/ops/promotions"
+        : "/ops/pos";
 
   return <Navigate to={target} replace />;
 }

@@ -67,7 +67,7 @@ export function PosWorkspaceView({
   return (
     <BackofficeLayout
       sectionTitle="Bán hàng POS"
-      requiredBit={PERMISSIONS.PAYMENT_MAN}
+      anyOfMask={PERMISSIONS.PAYMENT_MAN | PERMISSIONS.ORDER_CREATE}
     >
       <PageContainer>
         <Stack gap="lg">

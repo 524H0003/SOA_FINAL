@@ -12,7 +12,6 @@ import {
   Printer,
   QrCode,
   ShieldCheck,
-  Store,
   TicketPercent,
   UtensilsCrossed,
 } from "lucide-react";
@@ -20,13 +19,6 @@ import type { CSSProperties } from "react";
 import { useEffect } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
@@ -92,17 +84,22 @@ export interface BackofficeLayoutProps {
 
 const BACKOFFICE_NAV: readonly NavItemConfig[] = [
   {
-    path: "/pos",
+    path: "/ops/pos",
     label: "Bán hàng POS",
     group: "Vận hành",
-    requiredBit: PERMISSIONS.PAYMENT_MAN,
+    requiredBit: 0,
+    anyOfMask: PERMISSIONS.PAYMENT_MAN | PERMISSIONS.ORDER_CREATE,
     icon: <CreditCard />,
   },
   {
-    path: "/tables",
+    path: "/ops/tables",
     label: "Quản lý Bàn ăn",
     group: "Vận hành",
-    requiredBit: PERMISSIONS.PAYMENT_MAN,
+    requiredBit: 0,
+    anyOfMask:
+      PERMISSIONS.PAYMENT_MAN |
+      PERMISSIONS.ORDER_CREATE |
+      PERMISSIONS.MENU_MANAGE,
     icon: <QrCode />,
   },
   {
@@ -118,10 +115,7 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     label: "Công thức & BOM",
     group: "Vận hành",
     requiredBit: 0,
-    anyOfMask:
-      PERMISSIONS.ORDER_PROCESS |
-      PERMISSIONS.INVENTORY_MAN |
-      PERMISSIONS.USER_WRITE,
+    anyOfMask: PERMISSIONS.ORDER_PROCESS | PERMISSIONS.INVENTORY_MAN,
     icon: <BookOpen />,
   },
   {
@@ -132,46 +126,40 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     icon: <Printer />,
   },
   {
-    path: "/inventory",
+    path: "/ops/inventory",
     label: "Quản lý Kho",
     group: "Quản lý",
-    requiredBit: PERMISSIONS.INVENTORY_MAN,
+    requiredBit: 0,
+    anyOfMask: PERMISSIONS.INVENTORY_MAN | PERMISSIONS.INVENTORY_PRICE_WRITE,
     icon: <Package />,
   },
   {
-    path: "/shelf-life",
+    path: "/ops/shelf-life",
     label: "Kiểm soát Date",
     group: "Quản lý",
-    requiredBit: PERMISSIONS.INVENTORY_MAN,
+    requiredBit: 0,
+    anyOfMask: PERMISSIONS.INVENTORY_MAN | PERMISSIONS.SHELF_LIFE_CONFIG,
     icon: <Clock />,
   },
   {
-    path: "/catalog",
+    path: "/ops/catalog",
     label: "Thực đơn món ăn",
     group: "Quản lý",
     requiredBit: PERMISSIONS.MENU_MANAGE,
     icon: <UtensilsCrossed />,
   },
   {
-    path: "/branches",
-    label: "Chi nhánh phục vụ",
-    group: "Quản lý",
-    requiredBit: PERMISSIONS.MENU_MANAGE,
-    icon: <Store />,
-  },
-  {
-    path: "/promotions",
+    path: "/ops/promotions",
     label: "Khuyến mãi (MKT)",
     group: "Quản lý",
     requiredBit: PERMISSIONS.PROMO_MANAGE,
     icon: <TicketPercent />,
   },
   {
-    path: "/reports",
+    path: "/ops/reports",
     label: "Báo cáo",
     group: "Quản lý",
-    requiredBit: 0,
-    anyOfMask: PERMISSIONS.INVENTORY_MAN | PERMISSIONS.USER_WRITE,
+    requiredBit: PERMISSIONS.REPORT_VIEW,
     icon: <BarChart3 />,
   },
   {
@@ -208,16 +196,13 @@ export function BackofficeLayout({
   const navigate = useNavigate();
   const location = useLocation();
   const {
-    state,
     currentUser,
     isAuthenticated,
     isSwitchingBranch,
     switchingBranchName,
     switchDemoRole,
-    selectBranch,
   } = useRestaurant();
 
-  const activeBranch = state.branches.find((b) => b.id === state.activeBranchId);
   const firstAllowedNav = BACKOFFICE_NAV.find((item) => {
     if (
       item.requiredBit !== 0 &&
@@ -234,8 +219,6 @@ export function BackofficeLayout({
     return true;
   });
   const homePath = firstAllowedNav?.path ?? "/";
-  const activeBranches = state.branches.filter((b) => b.isActive);
-  const isAdmin = currentUser.role === "ADMIN";
   const groups: readonly ("Vận hành" | "Quản lý" | "Hệ thống")[] = [
     "Vận hành",
     "Quản lý",
@@ -304,41 +287,10 @@ export function BackofficeLayout({
                   <span className="text-base font-extrabold tracking-tight">
                     Lẩu À la carte
                   </span>
-                  {!isAdmin ? (
-                    <span className="text-xs text-muted-foreground truncate">
-                      {activeBranch?.name ?? "Chi nhánh Q1"}
-                    </span>
-                  ) : null}
                 </div>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
-          {isAdmin ? (
-            <div className="pt-1.5 group-data-[collapsible=icon]:hidden">
-              <Select
-                value={state.activeBranchId}
-                disabled={isSwitchingBranch}
-                onValueChange={(val) => {
-                  if (val) {
-                    selectBranch(val);
-                  }
-                }}
-              >
-                <SelectTrigger className="h-8 w-full text-xs">
-                  <SelectValue>
-                    {activeBranch?.name ?? "Chọn chi nhánh..."}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {activeBranches.map((br) => (
-                    <SelectItem key={br.id} value={br.id}>
-                      {br.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
         </SidebarHeader>
 
         <SidebarContent>
@@ -367,27 +319,37 @@ export function BackofficeLayout({
                 </SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu className="gap-2.5 px-3">
-                    {visibleItems.map((item) => (
-                      <SidebarMenuItem key={item.path}>
-                        <SidebarMenuButton
-                          isActive={location.pathname === item.path}
-                          tooltip={item.label}
-                          className={
-                            "h-13 px-4 rounded-xl gap-3.5 [&>svg]:size-5 " +
-                            "text-base font-semibold " +
-                            "data-active:bg-primary " +
-                            "data-active:text-primary-foreground " +
-                            "data-active:hover:bg-primary/90 " +
-                            "data-active:hover:text-primary-foreground " +
-                            "data-active:shadow-sm"
-                          }
-                          onClick={() => navigate(item.path)}
-                        >
-                          {item.icon}
-                          <span className="truncate">{item.label}</span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
+                    {visibleItems.map((item) => {
+                      const label =
+                        item.path === "/ops/inventory" &&
+                        !hasBitPermission(
+                          currentUser.bitmask,
+                          PERMISSIONS.INVENTORY_MAN,
+                        )
+                          ? "Bảng giá NVL"
+                          : item.label;
+                      return (
+                        <SidebarMenuItem key={item.path}>
+                          <SidebarMenuButton
+                            isActive={location.pathname === item.path}
+                            tooltip={label}
+                            className={
+                              "h-13 px-4 rounded-xl gap-3.5 [&>svg]:size-5 " +
+                              "text-base font-semibold " +
+                              "data-active:bg-primary " +
+                              "data-active:text-primary-foreground " +
+                              "data-active:hover:bg-primary/90 " +
+                              "data-active:hover:text-primary-foreground " +
+                              "data-active:shadow-sm"
+                            }
+                            onClick={() => navigate(item.path)}
+                          >
+                            {item.icon}
+                            <span className="truncate">{label}</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>

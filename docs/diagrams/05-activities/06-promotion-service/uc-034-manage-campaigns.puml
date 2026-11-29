@@ -1,12 +1,12 @@
 @startuml uc_034_manage_campaigns
 title Activity - UC-034: Quản lý chiến dịch và voucher
 
-|Quản trị marketing|
+|Nhân viên marketing (ACT-04)|
 start
 :Gửi yêu cầu quản lý chiến dịch/voucher kèm phiên;
 
 |Promotion Service|
-:Xác thực phiên và quyền PROMOTION_MAN;
+:Xác thực phiên và quyền PROMO_MANAGE;
 if (Có quyền?) then (Có)
   :Xử lý theo hành động;
   fork
@@ -25,12 +25,12 @@ if (Có quyền?) then (Có)
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản trị marketing|
+  |Nhân viên marketing (ACT-04)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản trị marketing|
+|Nhân viên marketing (ACT-04)|
 :Nhận kết quả;
 stop
 @enduml

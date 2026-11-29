@@ -1,5 +1,5 @@
 @startuml restaurant_system_use_cases
-title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-045)
+title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-005, UC-007–UC-045)
 
 left to right direction
 
@@ -9,9 +9,11 @@ actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
 actor "Quản trị HTTT (ACT-05)" as ITAdmin
 actor "Bếp / KDS (ACT-06)" as KitchenManager
+
+Manager --|> Staff
+
 actor "Order Service (SYS-03)" as OrderService
 actor "Payment Service (SYS-05)" as PaymentService
-actor "Message Broker (SYS-08)" as Broker
 
 rectangle "User Service" {
   usecase "UC-001: Đăng nhập hệ thống" as UC001
@@ -19,12 +21,11 @@ rectangle "User Service" {
   usecase "UC-003: Quản lý hồ sơ cá nhân" as UC003
   usecase "UC-004: Quản trị tài khoản nhân sự" as UC004
   usecase "UC-005: Phân quyền người dùng" as UC005
-  usecase "UC-006: Đăng ký tài khoản khách hàng" as UC006
 }
 
 rectangle "Restaurant Service" {
   usecase "UC-007: Xem thực đơn" as UC007
-  usecase "UC-008: Quản lý chi nhánh" as UC008
+  usecase "UC-008: Quản lý chi nhánh (Mở rộng)" as UC008
   usecase "UC-009: Quản lý thực đơn" as UC009
   usecase "UC-010: Quản lý bàn và khu vực bàn" as UC010
   usecase "UC-011: Mở phiên phục vụ bàn" as UC011
@@ -65,7 +66,7 @@ rectangle "Payment Service" {
   usecase "UC-031: Ghi nhận thanh toán tiền mặt" as UC031
   usecase "UC-032: Xác nhận kết quả thanh toán" as UC032
   usecase "UC-033: Tra cứu giao dịch và biên nhận" as UC033
-  usecase "UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip" as UC045
+  usecase "UC-045: Thanh toán toàn bộ phiên bàn và ghi nhận tiền tip" as UC045
 }
 
 rectangle "Promotion Service" {
@@ -76,10 +77,6 @@ rectangle "Promotion Service" {
   usecase "UC-041: Xem báo cáo Doanh thu, Giá vốn và Quỹ Tip" as UC041
 }
 
-Customer --> UC001
-Customer --> UC002
-Customer --> UC003
-Customer --> UC006
 Customer --> UC007
 Customer --> UC013
 Customer --> UC014
@@ -127,8 +124,6 @@ Manager --> UC023
 Manager --> UC024
 Manager --> UC025
 Manager --> UC026
-Manager --> UC034
-Manager --> UC037
 Manager --> UC038
 Manager --> UC039
 Manager --> UC040
@@ -150,15 +145,9 @@ ITAdmin --> UC005
 ITAdmin --> UC008
 ITAdmin --> UC009
 ITAdmin --> UC010
-ITAdmin --> UC020
-ITAdmin --> UC026
-ITAdmin --> UC034
-ITAdmin --> UC037
 ITAdmin --> UC038
 ITAdmin --> UC039
-ITAdmin --> UC041
 ITAdmin --> UC042
-ITAdmin --> UC043
 
 KitchenManager --> UC001
 KitchenManager --> UC002
@@ -172,7 +161,5 @@ OrderService --> UC028
 OrderService --> UC036
 PaymentService --> UC028
 PaymentService --> UC036
-Broker --> UC017
-Broker --> UC032
 
 @enduml

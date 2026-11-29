@@ -3,7 +3,7 @@
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE
+from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, has_permission
 from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
@@ -70,7 +70,7 @@ class TableController:
     )
     async def create_table(self, body: TableCreateRequest, request: Request) -> TableResponse:
         """Create a table with unique table_number in the target branch."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
+        claims = await self.auth.require_permission(request, MENU_MANAGE)
         self.auth.enforce_branch_scope(claims, body.branch_id)
         return self.service.create(body)
 
@@ -83,6 +83,23 @@ class TableController:
     ) -> TableResponse:
         """Update table area/capacity/QR or cancel RESERVED status."""
         claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
+        is_structural_edit = (
+            body.table_number is not None
+            or body.area_name is not None
+            or body.capacity is not None
+            or body.regenerate_qr
+        )
+        if is_structural_edit and not has_permission(
+            claims.permissions_bitmask,
+            MENU_MANAGE,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "INSUFFICIENT_PERMISSION",
+                    "message": "Permission denied for table configuration changes",
+                },
+            )
         table = self.service.get_by_id(table_id)
         if table is None:
             raise HTTPException(
@@ -122,7 +139,7 @@ class TableController:
     )
     async def delete_table(self, table_id: str, request: Request) -> None:
         """Soft-delete a table with no active dining session."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
+        claims = await self.auth.require_permission(request, MENU_MANAGE)
         table = self.service.get_by_id(table_id)
         if table is None:
             raise HTTPException(

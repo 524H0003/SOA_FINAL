@@ -135,7 +135,7 @@ class BranchController:
         request: Request,
     ) -> dict[str, int | str]:
         """Bulk rename area_name across all tables in a branch."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
+        claims = await self.auth.require_permission(request, MENU_MANAGE)
         self.auth.enforce_branch_scope(claims, branch_id)
         updated_count = self.service.rename_table_area(
             branch_id=branch_id,

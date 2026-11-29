@@ -1,7 +1,7 @@
 @startuml uc_005_assign_permissions
 title Activity - UC-005: Phân quyền người dùng
 
-|Quản trị HTTT (ACT-03)|
+|Quản trị HTTT (ACT-05)|
 start
 :Gửi yêu cầu phân quyền kèm phiên admin;
 
@@ -25,12 +25,12 @@ end fork
   :Trả kết quả thao tác;
 else (Không)
   :Trả lỗi 403;
-  |Quản trị HTTT (ACT-03)|
+  |Quản trị HTTT (ACT-05)|
   :Nhận lỗi quyền không đủ;
   stop
 endif
 
-|Quản trị HTTT (ACT-03)|
+|Quản trị HTTT (ACT-05)|
 :Nhận kết quả;
 stop
 @enduml

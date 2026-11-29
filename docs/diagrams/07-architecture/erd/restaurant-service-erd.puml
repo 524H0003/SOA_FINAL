@@ -50,6 +50,7 @@ entity "menu_items" as menu_items {
   image_url : TEXT
   badge : VARCHAR(20)
   recipe_steps : JSON
+  state : VARCHAR(20)
   is_available : BOOLEAN
   version : INTEGER
   is_deleted : BOOLEAN
@@ -65,6 +66,17 @@ entity "tax_configs" as tax_configs {
   effective_from : TIMESTAMP
   effective_to : TIMESTAMP
   is_active : BOOLEAN
+  is_deleted : BOOLEAN
+}
+
+entity "portal_configs" as portal_configs {
+  * id : UUID <<PK>>
+  --
+  config : JSON
+  updated_by : UUID
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
 entity "menu_item_modifiers" as menu_item_modifiers {

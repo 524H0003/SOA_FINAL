@@ -9,16 +9,24 @@ import {
 import {
   type BomItem,
   type Ingredient,
+  PERMISSIONS,
   type PurchaseOrder,
 } from "@/src/types/restaurant";
+import { hasBitPermission } from "@/src/utils/formatters";
 import { type PoDraftLine, getTodayYmd, groupIngredientsByCategory } from "@/src/components/inventory/inventoryHelpers";
 import { useInventoryProcurement } from "./useInventoryProcurement";
 
 /** Controller hook for inventory, procurement, BOM, and stocktake console. */
 export function useInventoryController() {
   const { state, currentUser, refreshState } = useRestaurant();
+  const hasInventoryMan = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.INVENTORY_MAN,
+  );
 
-  const [activeTab, setActiveTab] = useState<string>("stock");
+  const [activeTab, setActiveTab] = useState<string>(() =>
+    hasInventoryMan ? "stock" : "prices",
+  );
   const [query, setQuery] = useState<string>("");
 
   const [ingModalOpen, setIngModalOpen] = useState<boolean>(false);

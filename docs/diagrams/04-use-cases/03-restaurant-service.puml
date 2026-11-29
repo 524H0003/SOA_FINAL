@@ -6,9 +6,11 @@ actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
 actor "Quản trị HTTT (ACT-05)" as ITAdmin
 
+Manager --|> Staff
+
 rectangle "Restaurant Service" {
   usecase "UC-007: Xem thực đơn" as UC007
-  usecase "UC-008: Quản lý chi nhánh" as UC008
+  usecase "UC-008: Quản lý chi nhánh (Mở rộng)" as UC008
   usecase "UC-009: Quản lý thực đơn" as UC009
   usecase "UC-010: Quản lý bàn và khu vực bàn" as UC010
   usecase "UC-011: Mở phiên phục vụ bàn" as UC011
@@ -27,7 +29,6 @@ Staff --> UC011
 Staff --> UC012
 Staff --> UC044
 
-Manager --> UC007
 Manager --> UC009
 Manager --> UC042
 

@@ -175,12 +175,81 @@ package "Inventory Service" {
     +created_at: DateTime
   }
 
+  class StockIssue {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity_issued: Decimal
+    +unit: String
+    +reference_type: String
+    +reference_id: UUID
+    +status: String
+    +deducted_stock: Boolean
+    +issued_by: UUID
+    +confirmed_by: UUID
+    +confirmed_at: DateTime
+  }
+
+  class StockReceipt {
+    +id: UUID
+    +document_no: String
+    +purchase_order_id: UUID
+    +supplier_ref: String
+    +warehouse_id: UUID
+    +received_by: UUID
+    +received_at: DateTime
+  }
+
+  class StockReceiptLine {
+    +id: UUID
+    +receipt_id: UUID
+    +ingredient_id: UUID
+    +lot_no: String
+    +expiry_date: Date
+    +received_qty: Decimal
+    +unit: String
+  }
+
+  class Stocktake {
+    +id: UUID
+    +warehouse_id: UUID
+    +counted_by: UUID
+    +counted_at: DateTime
+    +total_items: Integer
+    +discrepancy_count: Integer
+    +status: String
+    +closed_by: UUID
+    +closed_at: DateTime
+  }
+
+  class StockAdjustment {
+    +id: UUID
+    +stocktake_id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +counted_quantity: Decimal
+    +difference: Decimal
+    +approval_ref: String
+    +approved_by: UUID
+    +reason: String
+  }
+
   Ingredient "1" -- "*" Stock
   Warehouse "1" -- "*" Stock
   Supplier "1" -- "*" PurchaseOrder
   Warehouse "1" -- "*" PurchaseOrder
   PurchaseOrder "1" -- "*" PurchaseOrderLine
   PurchaseOrderLine "*" -- "1" Ingredient
+  PurchaseOrder "0..1" -- "*" StockReceipt
+  Warehouse "1" -- "*" StockReceipt
+  StockReceipt "1" -- "*" StockReceiptLine
+  StockReceiptLine "*" -- "1" Ingredient
+  Warehouse "1" -- "*" StockIssue
+  Ingredient "1" -- "*" StockIssue
+  Warehouse "1" -- "*" Stocktake
+  Stocktake "0..1" -- "*" StockAdjustment
+  Warehouse "1" -- "*" StockAdjustment
+  Ingredient "1" -- "*" StockAdjustment
   Recipe "1" -- "*" RecipeItem
   RecipeItem "1" -- "1" Ingredient
   Stock "1" -- "*" StockLedger

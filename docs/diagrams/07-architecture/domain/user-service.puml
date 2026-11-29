@@ -12,6 +12,8 @@ package "User Auth Service" {
     +phone: String
     +password_hash: String
     +full_name: String
+    +date_of_birth: Date
+    +status: String
     +is_active: Boolean
     +role_name: String
     +created_at: DateTime
@@ -21,19 +23,33 @@ package "User Auth Service" {
   class UserRole {
     +role_name: String
     +role_bitmask: Integer
+    +description: String
   }
 
-  class Session {
+  class UserSession {
     +id: UUID
     +user_id: UUID
-    +token_hash: String
+    +session_hash: String
     +expires_at: DateTime
-    +created_at: DateTime
+    +last_seen_at: DateTime
     +revoked_at: DateTime
+    +revoked_reason: String
+    +created_at: DateTime
+  }
+
+  class UserAuditLog {
+    +id: UUID
+    +actor_user_id: UUID
+    +target_user_id: UUID
+    +action: String
+    +reason: String
+    +details: JSON
+    +created_at: DateTime
   }
 
   User "*" -- "1" UserRole : has role
-  User "1" -- "*" Session
+  User "1" -- "*" UserSession
+  User "1" -- "*" UserAuditLog : audit trail
 }
 
 @enduml

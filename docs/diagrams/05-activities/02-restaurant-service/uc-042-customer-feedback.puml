@@ -9,7 +9,7 @@ start
 |Restaurant Service (SYS-02)|
 :Lưu đánh giá gắn với chi nhánh và số bàn;
 
-|Quản lý / HTTT (ACT-03)|
+|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
 :Mở trang Báo cáo -> Tab Phản hồi khách hàng;
 :Lọc đánh giá theo mức sao (Tất cả / 5 sao ... 1 sao);
 :Xem danh sách nhận xét và điểm trung bình chi nhánh;

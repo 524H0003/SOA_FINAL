@@ -2,7 +2,7 @@
 
 title UC-037: Xem báo cáo sử dụng ưu đãi - Sequence Diagram
 
-actor "Quản lý / Quản trị HTTT (ACT-03)" as MarketingManager
+actor "Nhân viên marketing (ACT-04)" as MarketingManager
 participant "API Gateway" as Gateway
 participant "Promotion Service (SYS-06)" as PromotionService
 participant "Campaign Repository" as CampaignRepo

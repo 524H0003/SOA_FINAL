@@ -1,7 +1,7 @@
 @startuml uc026_query_stock
 title Activity - UC-026: Tra cứu tồn kho
 
-|Quản lý (ACT-03) / HTTT (ACT-03)|
+|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
 start
 :Mở màn hình Quản lý Kho -> Tab Tồn kho;
 :Chọn chi nhánh (nếu là HTTT) và nhập từ khóa tìm kiếm;
@@ -12,7 +12,7 @@ start
 :Nhóm nguyên liệu theo danh mục hàng hóa;
 :Trả về bảng tồn kho hiện tại;
 
-|Quản lý (ACT-03) / HTTT (ACT-03)|
+|Quản lý (ACT-03) / Quản trị HTTT (ACT-05)|
 :Xem chi tiết tồn vật lý, đang giữ và khả dụng;
 stop
 @enduml

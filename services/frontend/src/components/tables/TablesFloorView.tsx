@@ -50,13 +50,13 @@ import {
   type TablesController,
 } from "./useTablesController";
 
-/**
- *
- */
-export function TablesFloorView({ ctrl }: { /**
- *
- */
-readonly ctrl: TablesController }): React.JSX.Element {
+/** Dining table floor map, reservation & merge/split management view. */
+export function TablesFloorView({
+  ctrl,
+}: {
+  /** Table controller state and floor action handlers. */
+  readonly ctrl: TablesController;
+}): React.JSX.Element {
   const {
     navigate, state, areaFilter, setAreaFilter,
     qrTable, setQrTable, setAreaModalOpen, setEditingAreaTarget, setNewAreaInput,
@@ -69,7 +69,11 @@ readonly ctrl: TablesController }): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Quản lý Bàn"
-      requiredBit={PERMISSIONS.PAYMENT_MAN}
+      anyOfMask={
+        PERMISSIONS.PAYMENT_MAN |
+        PERMISSIONS.ORDER_CREATE |
+        PERMISSIONS.MENU_MANAGE
+      }
     >
       <PageContainer>
         <Stack gap="lg">
@@ -169,12 +173,12 @@ readonly ctrl: TablesController }): React.JSX.Element {
                         <SurfaceBox>
                           <Stack gap="xs">
                             <InlineRow justify="between">
-                              <MutedText>Mã định danh bàn</MutedText>
-                              <strong>{tbl.id}</strong>
-                            </InlineRow>
-                            <InlineRow justify="between">
                               <MutedText>Khu vực bố trí</MutedText>
                               <span>{tbl.areaName}</span>
+                            </InlineRow>
+                            <InlineRow justify="between">
+                              <MutedText>Trạng thái</MutedText>
+                              <TableStatusBadge status={tbl.status} />
                             </InlineRow>
                           </Stack>
                         </SurfaceBox>
@@ -227,7 +231,9 @@ readonly ctrl: TablesController }): React.JSX.Element {
                             <>
                               <Button
                                 size="sm"
-                                onClick={() => navigate(`/pos?table=${tbl.id}`)}
+                                onClick={() =>
+                                  navigate(`/ops/pos?table=${tbl.id}`)
+                                }
                               >
                                 <CreditCard />
                                 Vào POS thu tiền
@@ -256,7 +262,7 @@ readonly ctrl: TablesController }): React.JSX.Element {
                                   variant="outline"
                                   size="sm"
                                   onClick={() =>
-                                    navigate(`/pos?table=${tbl.id}`)
+                                    navigate(`/ops/pos?table=${tbl.id}`)
                                   }
                                 >
                                   <CreditCard />

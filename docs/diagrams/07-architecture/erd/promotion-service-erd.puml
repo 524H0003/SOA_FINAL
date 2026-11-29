@@ -34,6 +34,9 @@ entity "voucher_holds" as voucher_holds {
   quote_version : INTEGER
   hold_type : VARCHAR(20)
   status : VARCHAR(20)
+  discount_amount : DECIMAL(12,2)
+  customer_id : UUID
+  idempotency_key : VARCHAR(255) <<UK>>
   is_deleted : BOOLEAN
   expires_at : TIMESTAMP
   created_at : TIMESTAMP

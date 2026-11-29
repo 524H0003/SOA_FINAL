@@ -1,7 +1,7 @@
 @startuml uc_010_manage_tables
 title Activity - UC-010: Quản lý bàn
 
-|Quản lý (ACT-03) / Thu ngân (ACT-02)|
+|Quản trị HTTT (ACT-05) / Nhân viên phục vụ (ACT-02)|
 start
 :Gửi yêu cầu quản lý bàn kèm phiên;
 
@@ -12,23 +12,21 @@ if (Có quyền?) then (Có)
 fork
     :Xem sơ đồ bàn và trạng thái (Trống / Đang phục vụ / Đặt trước / Bảo trì);
 fork again
-    :Tạo bàn mới (số bàn, khu vực, sức chứa, chi nhánh);
+    :Tạo / xóa bàn mới (số bàn, khu vực, sức chứa);
 fork again
-    :Cập nhật thông tin bàn;
+    :Cập nhật thông tin bàn hoặc đổi tên khu vực;
 fork again
-    :Thay đổi trạng thái bàn (Bảo trì, mở/đóng phục vụ);
-fork again
-    :Gộp / tách bàn;
+    :Thay đổi trạng thái bàn (Đặt trước / Bảo trì / Sẵn sàng);
 end fork
   :Trả kết quả;
 else (Không)
   :Trả lỗi 403;
-  |Quản lý (ACT-03) / Thu ngân (ACT-02)|
+  |Quản trị HTTT (ACT-05) / Nhân viên phục vụ (ACT-02)|
   :Nhận lỗi;
   stop
 endif
 
-|Quản lý (ACT-03) / Thu ngân (ACT-02)|
+|Quản trị HTTT (ACT-05) / Nhân viên phục vụ (ACT-02)|
 :Nhận kết quả;
 stop
 @enduml

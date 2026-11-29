@@ -3,15 +3,19 @@ title Vòng đời Báo giá (Quote State Machine - Order Service)
 
 hide empty description
 
-state "DRAFT" as QuoteDraft
+state "ACTIVE" as QuoteActive
+state "SUPERSEDED" as QuoteSuperseded
 state "LOCKED" as QuoteLocked
 state "INVALIDATED" as QuoteInvalidated
 state "EXPIRED" as QuoteExpired
 
-[*] --> QuoteDraft : Khởi tạo báo giá (UC-013)
-QuoteDraft --> QuoteLocked : Chốt báo giá (UC-014)
+[*] --> QuoteActive : Khởi tạo báo giá (UC-013)
+QuoteActive --> QuoteSuperseded : Tạo phiên bản báo giá mới (UC-015)
+QuoteActive --> QuoteLocked : Chốt báo giá (UC-014)
+QuoteActive --> QuoteExpired : Hết hạn báo giá chưa chốt
 QuoteLocked --> QuoteInvalidated : Sửa / Hủy trước thanh toán (UC-015 / UC-016)
 QuoteLocked --> QuoteExpired : Hết hạn giữ chỗ chưa thanh toán
+QuoteSuperseded --> [*]
 QuoteInvalidated --> [*]
 QuoteExpired --> [*]
 QuoteLocked --> [*] : Thanh toán thành công (UC-029 / UC-032)

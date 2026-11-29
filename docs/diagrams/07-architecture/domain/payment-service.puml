@@ -68,9 +68,18 @@ package "Payment Service" {
     +recorded_at: DateTime
   }
 
+  class Receipt {
+    +id: UUID
+    +result_id: UUID
+    +receipt_no: String
+    +issued_at: DateTime
+    +template_version: String
+  }
+
   PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
   SessionSettlement "0..1" -- "1..*" PaymentAttempt : settles
   PaymentAttempt "1" -- "0..1" PaymentResult
+  PaymentResult "1" -- "0..1" Receipt
   PaymentAttempt "1" -- "0..1" TipRecord
   SessionSettlement "0..1" -- "0..1" TipRecord
 }

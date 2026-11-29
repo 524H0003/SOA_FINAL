@@ -2,14 +2,14 @@
 
 title UC-010: Quản lý bàn - Sequence Diagram
 
-actor "Nhân viên phục vụ (ACT-02) / Quản trị HTTT (ACT-05)" as Staff
+actor "Nhân viên phục vụ (ACT-02) / Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as Staff
 participant "API Gateway" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Branch Repository" as BranchRepo
 participant "Table Repository" as TableRepo
 participant "TableSession Repository" as SessionRepo
 
-group Xem danh sách bàn
+group Xem danh sách bàn (ORDER_CREATE)
   Staff -> Gateway: GET /api/v1/branches/{branchId}/tables
   Gateway -> RestaurantService: listTables(branchId)
   activate RestaurantService
@@ -28,7 +28,7 @@ group Xem danh sách bàn
   deactivate RestaurantService
 end
 
-group Tạo bàn
+group Tạo bàn (chỉ Quản trị HTTT — MENU_MANAGE)
   Staff -> Gateway: POST /api/v1/tables
   Gateway -> RestaurantService: createTable(branchId, cmd)
   activate RestaurantService
@@ -51,7 +51,7 @@ group Tạo bàn
   deactivate RestaurantService
 end
 
-group Cập nhật bàn
+group Cập nhật bàn (cấu trúc/QR: MENU_MANAGE; trạng thái vận hành: ORDER_CREATE)
   Staff -> Gateway: PATCH /api/v1/tables/{tableId}
   Gateway -> RestaurantService: updateTable(tableId, cmd)
   activate RestaurantService

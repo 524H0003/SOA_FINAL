@@ -18,7 +18,7 @@ function ShelfLifeManagementPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
   const isAdmin = hasBitPermission(
     currentUser?.bitmask ?? 0,
-    PERMISSIONS.USER_WRITE,
+    PERMISSIONS.SHELF_LIFE_CONFIG,
   );
 
   const branchWarehouseIds = new Set(
@@ -33,7 +33,7 @@ function ShelfLifeManagementPage(): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Kiểm soát Date"
-      requiredBit={PERMISSIONS.INVENTORY_MAN}
+      anyOfMask={PERMISSIONS.INVENTORY_MAN | PERMISSIONS.SHELF_LIFE_CONFIG}
     >
       <PageContainer>
         <InventoryShelfLifeSection

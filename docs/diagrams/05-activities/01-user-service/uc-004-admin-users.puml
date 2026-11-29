@@ -1,7 +1,7 @@
 @startuml uc_004_admin_users
 title Activity - UC-004: Quản trị tài khoản nhân sự
 
-|Quản trị HTTT (ACT-03)|
+|Quản trị HTTT (ACT-05)|
 start
 :Mở màn hình Phân quyền RBAC (/admin/users);
 
@@ -9,7 +9,7 @@ start
 :Xác thực quyền USER_WRITE (Quản trị HTTT);
 if (Hợp lệ?) then (Có)
   :Tải danh sách tài khoản nhân sự;
-  |Quản trị HTTT (ACT-03)|
+  |Quản trị HTTT (ACT-05)|
   fork
     :Tìm kiếm theo tên/email hoặc lọc vai trò;
   fork again

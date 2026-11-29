@@ -62,8 +62,8 @@ export function CustomerLayout({
   )
     ? "/admin/users"
     : hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE)
-      ? "/promotions"
-      : "/pos";
+      ? "/ops/promotions"
+      : "/ops/pos";
 
   const headerCls =
     "sticky top-0 z-40 w-full border-b bg-background/95 " +

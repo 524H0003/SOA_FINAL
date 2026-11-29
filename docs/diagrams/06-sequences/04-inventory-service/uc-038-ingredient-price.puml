@@ -2,7 +2,7 @@
 
 title UC-038: Quản lý Bảng giá NVL - Sequence Diagram
 
-actor "Quản lý / HTTT" as User
+actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as User
 participant "API Gateway" as Gateway
 participant "Inventory Service" as InventoryService
 participant "Ingredient Repository" as IngredientRepo

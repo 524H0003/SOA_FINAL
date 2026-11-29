@@ -53,28 +53,54 @@ def test_uc010_tables_branch_scope_areas_and_operations(
         client.post(
             "/api/v1/tables",
             json={"branch_id": b1_id, "table_number": "T01", "capacity": 4},
-            headers={"Cookie": "access_token=manager_b1"},
+            headers={"Cookie": "access_token=it_admin"},
         ).status_code
         == 409
+    )
+
+    assert (
+        client.post(
+            "/api/v1/tables",
+            json={"branch_id": b1_id, "table_number": "T99", "area_name": "Main Hall", "capacity": 2},
+            headers={"Cookie": "access_token=waiter_b1"},
+        ).status_code
+        == 403
     )
 
     t3 = client.post(
         "/api/v1/tables",
         json={"branch_id": b1_id, "table_number": "T03", "area_name": "Main Hall", "capacity": 2},
-        headers={"Cookie": "access_token=manager_b1"},
+        headers={"Cookie": "access_token=it_admin"},
     )
     assert t3.status_code == 201
     t3_id = t3.json()["id"]
     old_qr = t3.json()["qr_token"]
 
+    assert (
+        client.patch(
+            f"/api/v1/tables/{t3_id}",
+            json={"capacity": 4, "regenerate_qr": True},
+            headers={"Cookie": "access_token=waiter_b1"},
+        ).status_code
+        == 403
+    )
+
+    upd_struct = client.patch(
+        f"/api/v1/tables/{t3_id}",
+        json={"capacity": 4, "regenerate_qr": True},
+        headers={"Cookie": "access_token=it_admin"},
+    )
+    assert upd_struct.status_code == 200
+    assert upd_struct.json()["capacity"] == 4
+    assert upd_struct.json()["qr_token"] != old_qr
+
     upd = client.patch(
         f"/api/v1/tables/{t3_id}",
-        json={"status": "RESERVED", "capacity": 4, "regenerate_qr": True},
+        json={"status": "RESERVED"},
         headers={"Cookie": "access_token=waiter_b1"},
     )
     assert upd.status_code == 200
     assert upd.json()["status"] == "RESERVED"
-    assert upd.json()["qr_token"] != old_qr
 
     cancel_res = client.patch(
         f"/api/v1/tables/{t3_id}",
@@ -84,13 +110,30 @@ def test_uc010_tables_branch_scope_areas_and_operations(
     assert cancel_res.status_code == 200
     assert cancel_res.json()["status"] == "AVAILABLE"
 
+    assert (
+        client.patch(
+            f"/api/v1/branches/{b1_id}/table-areas",
+            json={"old_area_name": "Main Hall", "new_area_name": "Ground Floor"},
+            headers={"Cookie": "access_token=waiter_b1"},
+        ).status_code
+        == 403
+    )
+
     rename = client.patch(
         f"/api/v1/branches/{b1_id}/table-areas",
         json={"old_area_name": "Main Hall", "new_area_name": "Ground Floor"},
-        headers={"Cookie": "access_token=manager_b1"},
+        headers={"Cookie": "access_token=it_admin"},
     )
     assert rename.status_code == 200
     assert rename.json()["updated_count"] == 3
+
+    assert (
+        client.delete(
+            f"/api/v1/tables/{t3_id}",
+            headers={"Cookie": "access_token=waiter_b1"},
+        ).status_code
+        == 403
+    )
 
     opened = client.post(
         "/api/v1/table-sessions/open",
@@ -102,14 +145,14 @@ def test_uc010_tables_branch_scope_areas_and_operations(
         client.patch(
             f"/api/v1/tables/{t1_id}",
             json={"table_number": "T99"},
-            headers={"Cookie": "access_token=waiter_b1"},
+            headers={"Cookie": "access_token=it_admin"},
         ).status_code
         == 409
     )
     assert (
         client.delete(
             f"/api/v1/tables/{t1_id}",
-            headers={"Cookie": "access_token=manager_b1"},
+            headers={"Cookie": "access_token=it_admin"},
         ).status_code
         == 409
     )
@@ -149,7 +192,7 @@ def test_uc010_tables_branch_scope_areas_and_operations(
     assert (
         client.delete(
             f"/api/v1/tables/{t3_id}",
-            headers={"Cookie": "access_token=manager_b1"},
+            headers={"Cookie": "access_token=it_admin"},
         ).status_code
         == 204
     )

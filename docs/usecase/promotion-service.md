@@ -18,10 +18,10 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Use Case Name | Quản lý chiến dịch và voucher |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
-| Primary Actor | ACT-04 (Nhân viên marketing), ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Primary Actor | ACT-04 (Nhân viên marketing) |
 | Secondary Actors | SYS-06 (Promotion Service) |
 | Brief Description | Thiết lập, tra cứu, cập nhật hoặc kết thúc chiến dịch khuyến mãi và mã voucher (gồm phạm vi `branch_id`, cờ hiển thị công khai `is_public`, trần giảm giá `max_discount_amount`, ngưỡng đơn và hạn mức lượt), bảo toàn lượt cam kết và lịch sử đã dùng. |
-| Trigger | Người phụ trách tạo, cập nhật hoặc kết thúc chiến dịch/voucher. |
+| Trigger | Nhân viên marketing tạo, cập nhật hoặc kết thúc chiến dịch/voucher. |
 | Preconditions | Tài khoản có quyền `PROMO_MANAGE`; quy tắc giá trị và thời gian hợp lệ. |
 | Postconditions (Success) | Cấu hình chiến dịch/voucher được lưu có phiên bản và audit; lịch sử đã consume không bị thay đổi ngược. |
 | Basic Flow | 1. Người thao tác nhập mã, tên chiến dịch, loại/giá trị giảm, `max_discount_amount`, ngưỡng đơn, `usage_limit`, phạm vi `branch_id`, cờ `is_public` và thời gian hiệu lực (`POST /api/v1/campaigns`, `POST /api/v1/vouchers`).<br>2. Promotion kiểm tra quyền `PROMO_MANAGE`, mã không trùng, khoảng ngày và giá trị hợp lệ.<br>3. Promotion lưu cấu hình kèm phiên bản và audit.<br>4. Promotion trả cấu hình và trạng thái kích hoạt. |
@@ -87,10 +87,10 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Use Case Name | Xem báo cáo sử dụng ưu đãi |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Thấp |
-| Primary Actor | ACT-04 (Nhân viên marketing), ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Primary Actor | ACT-04 (Nhân viên marketing) |
 | Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service), SYS-06 (Promotion Service) |
 | Brief Description | Theo dõi và đối chiếu hiệu quả chiến dịch ưu đãi theo kỳ và phạm vi; phân biệt rõ số lượt đang giữ (`HELD`), đã dùng (`CONSUMED`), đã giải phóng (`RELEASED`) và tổng giá trị giảm giá. |
-| Trigger | Người phụ trách mở báo cáo hiệu quả chiến dịch ưu đãi. |
+| Trigger | Nhân viên marketing mở báo cáo hiệu quả chiến dịch ưu đãi. |
 | Preconditions | Tài khoản có quyền `PROMO_MANAGE`; khoảng ngày hợp lệ theo múi giờ `Asia/Ho_Chi_Minh`. |
 | Postconditions (Success) | Báo cáo phản ánh chính xác số lượt theo từng trạng thái và tổng mức giảm giá trong kỳ mà không sửa đổi dữ liệu. |
 | Basic Flow | 1. Người xem chọn chiến dịch, khoảng ngày và bộ lọc (`GET /api/v1/promotions/usage-report`).<br>2. Promotion kiểm tra quyền `PROMO_MANAGE` và tổng hợp dữ liệu từ `voucher_holds` và `voucher_usages`.<br>3. Promotion trả số lượt `HELD`, `CONSUMED`, `RELEASED` và tổng giảm giá theo từng chiến dịch.<br>4. Người xem đối chiếu số liệu. |

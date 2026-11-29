@@ -27,6 +27,8 @@ package "Restaurant Service" {
       +createServiceCall(CreateServiceCallRequest)
       +listServiceCalls(branchId, resolved)
       +resolveServiceCall(callId)
+      +getPortalConfig()
+      +savePortalConfig(PortalConfigBody)
     }
   }
 
@@ -161,6 +163,31 @@ package "Restaurant Service" {
       +topic: String
       +comment: String
       +createdAt: DateTime
+    }
+
+    entity MenuItemModifier {
+      +id: UUID
+      +menuItemId: UUID
+      +name: String
+      +quantityFactor: Decimal
+      +priceDelta: Money
+      +isActive: Boolean
+    }
+
+    entity TaxConfig {
+      +id: UUID
+      +branchId: UUID
+      +taxRate: Decimal
+      +effectiveFrom: DateTime
+      +effectiveTo: DateTime
+      +isActive: Boolean
+    }
+
+    entity PortalConfig {
+      +id: UUID
+      +config: JSON
+      +updatedBy: UUID
+      +updatedAt: DateTime
     }
 
     class Money {

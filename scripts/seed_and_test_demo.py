@@ -13,7 +13,9 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit
 
-STAFF_EMAILS: tuple[str, ...] = (
+# All 6 demo accounts (admin, manager.q1, waiter.q1, kitchen.q1, marketing, customer) are seeded by
+# app.helper --seed-demo; only these 3 branch-scoped roles need branch_id patched to the Q1 UUID.
+BRANCH_SCOPED_STAFF_EMAILS: tuple[str, ...] = (
     "manager.q1@hotpot.vn",
     "waiter.q1@hotpot.vn",
     "kitchen.q1@hotpot.vn",
@@ -149,7 +151,7 @@ def _seed_restaurant_and_menu(admin: ApiSession) -> tuple[str, str, list[dict[st
     br_id = str(br["id"])
     users = _as_list(admin.json("GET", "/api/v1/admin/users", (200,)))
     uids = {str(u.get("email", "")): str(u.get("user_id") or u.get("id") or "") for u in users}
-    for email in STAFF_EMAILS:
+    for email in BRANCH_SCOPED_STAFF_EMAILS:
         if uids.get(email):
             admin.json("PATCH", f"/api/v1/admin/users/{uids[email]}", (200,), {"branch_id": br_id})
     tables = [
@@ -187,7 +189,7 @@ def _seed_restaurant_and_menu(admin: ApiSession) -> tuple[str, str, list[dict[st
 
 
 def _seed_inventory_and_promo(
-    admin: ApiSession,
+    manager: ApiSession,
     marketing: ApiSession,
     br_id: str,
     dishes: list[dict[str, object]],
@@ -199,11 +201,11 @@ def _seed_inventory_and_promo(
         "storage_type": "COLD",
         "is_default": True,
     }
-    _get_or_create(admin, f"/api/v1/warehouses?branch_id={br_id}", "name", "Kho Tong Q1", wh)
+    _get_or_create(manager, f"/api/v1/warehouses?branch_id={br_id}", "name", "Kho Tong Q1", wh)
     expiry = (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
     ings = [
         _get_or_create(
-            admin,
+            manager,
             "/api/v1/ingredients",
             "name",
             name,
@@ -226,20 +228,20 @@ def _seed_inventory_and_promo(
     ]
     bom_menus = {
         str(r.get("menu_item_id", ""))
-        for r in _as_list(admin.json("GET", "/api/v1/recipes", (200,)))
+        for r in _as_list(manager.json("GET", "/api/v1/recipes", (200,)))
     }
     boms = (("1.000", "lit"), ("0.250", "kg"), ("0.100", "hop"))
     for dish, ing, (qty, unit) in zip(dishes, ings, boms, strict=True):
         if str(dish["id"]) not in bom_menus:
             item = {"ingredient_id": str(ing["id"]), "quantity_per_unit": qty, "unit": unit}
             body: dict[str, object] = {"menu_item_id": str(dish["id"]), "items": [item]}
-            admin.json("POST", "/api/v1/recipes", (201,), body)
+            manager.json("POST", "/api/v1/recipes", (201,), body)
     sup_payload: dict[str, object] = {
         "name": "Nong San Sach Viet",
         "phone": "0909888777",
         "contract_code": "HD-DEMO-01",
     }
-    _get_or_create(admin, "/api/v1/suppliers", "name", "Nong San Sach Viet", sup_payload)
+    _get_or_create(manager, "/api/v1/suppliers", "name", "Nong San Sach Viet", sup_payload)
     now = datetime.now(UTC)
     camp_payload: dict[str, object] = {
         "code": "HOTPOT20",
@@ -278,11 +280,30 @@ def run_functional_tests(base_url: str, password: str, ids: dict[str, str]) -> b
     s2, _ = manager.request("PATCH", f"/api/v1/ingredients/{ids['ing']}/price", {"unit_cost": 1})
     s3, _ = admin.request("DELETE", f"/api/v1/admin/users/{ids['admin']}")
     s4, _ = public.request("POST", "/api/v1/payments/webhooks/sepay", sepay)
+    s5, _ = manager.request("POST", "/api/v1/campaigns", {"code": "BLOCKED", "name": "Blocked"})
+    s6, _ = waiter.request(
+        "POST",
+        "/api/v1/tables",
+        {"branch_id": ids["branch"], "table_number": "X99", "capacity": 4},
+    )
+    s7, _ = admin.request(
+        "GET",
+        f"/api/v1/reports/revenue-cost-matrix?branch_id={ids['branch']}",
+    )
+    s8, _ = admin.request(
+        "POST",
+        "/api/v1/suppliers",
+        {"name": "Blocked", "phone": "0900000000", "contract_code": "BLK-1"},
+    )
     checks = [
         _emit(s1 == 403, "RBAC-01 waiter -> users", str(s1)),
         _emit(s2 == 403, "RBAC-02 manager -> price", str(s2)),
         _emit(s3 == 403, "RBAC-03 self-delete", str(s3)),
         _emit(s4 == 401, "SEC-01 SePay webhook", str(s4)),
+        _emit(s5 == 403, "RBAC-04 manager -> campaigns", str(s5)),
+        _emit(s6 == 403, "RBAC-05 waiter -> create table", str(s6)),
+        _emit(s7 == 403, "RBAC-06 admin -> revenue report", str(s7)),
+        _emit(s8 == 403, "RBAC-07 admin -> suppliers", str(s8)),
     ]
     br_id = ids["branch"]
     sess = waiter.json(
@@ -339,7 +360,9 @@ def main(argv: list[str] | None = None) -> int:
     admin.login("admin@hotpot.vn", args.password)
     marketing.login("marketing@hotpot.vn", args.password)
     branch_id, table_id, dishes, admin_id = _seed_restaurant_and_menu(admin)
-    ing_id = _seed_inventory_and_promo(admin, marketing, branch_id, dishes)
+    manager = ApiSession(args.base_url)
+    manager.login("manager.q1@hotpot.vn", args.password)
+    ing_id = _seed_inventory_and_promo(manager, marketing, branch_id, dishes)
     ids = {"branch": branch_id, "table": table_id, "ing": ing_id, "admin": admin_id}
     ok = True if args.skip_tests else run_functional_tests(args.base_url, args.password, ids)
     sys.stdout.write(f"Demo login password: {args.password} | Branch ID: {branch_id}\n")

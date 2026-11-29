@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch kiểm thử bảo đảm toàn bộ **45 Use Case (`UC-001`–`UC-045`)** và **52 yêu cầu chức năng (`FR-001`–`FR-052`)** có ca kiểm thử tương ứng ở mức đơn vị, API và tích hợp.
+Kế hoạch kiểm thử bảo đảm toàn bộ **44 Use Case (`UC-001`–`UC-005`, `UC-007`–`UC-045`, lược bỏ `UC-006`)** và **51 yêu cầu chức năng hiệu lực (`FR-002`–`FR-052`, lược bỏ `FR-001`)** có ca kiểm thử tương ứng ở mức đơn vị, API và tích hợp.
 
 Nguyên tắc thiết kế kiểm thử:
 
@@ -14,7 +14,7 @@ Nguyên tắc thiết kế kiểm thử:
 
 | FR/UC | Ca kiểm thử | Loại | Kỳ vọng chính |
 | --- | --- | --- | --- |
-| FR-001 / UC-006 | TC-001 đăng ký khách hàng | API | Khách hàng tự đăng ký vai trò `CUSTOMER` (`USER_READ = 1`), mật khẩu tối thiểu 8 ký tự, băm mật khẩu. |
+| FR-001 *(Lược bỏ)* | TC-001 endpoint dự phòng `/auth/register` | API | Endpoint backend dự phòng (nếu bật) tạo tài khoản `CUSTOMER`; luồng giao diện `UC-006` đã lược bỏ vì khách dùng QR bàn ẩn danh. |
 | FR-001 / FR-005 / BR-001 | TC-002 trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
 | FR-002 / UC-001 | TC-003 đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite kèm vai trò, bitmask 16-bit và chi nhánh (với nhân sự). |
 | FR-002 / BR-002 | TC-004 đăng nhập sai | API | Không trả hash/token; trả thông báo lỗi chung an toàn. |
@@ -70,7 +70,7 @@ Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)**
 
 | Mã TC | Tên ca kiểm thử | Loại | Mô tả ngắn |
 | --- | --- | --- | --- |
-| TC-001 | Đăng ký khách hàng | API | Khách hàng tự đăng ký vai trò `CUSTOMER`, mật khẩu tối thiểu 8 ký tự, băm mật khẩu. |
+| TC-001 | Endpoint dự phòng `/auth/register` *(UC-006 đã lược bỏ)* | API | Kiểm tra endpoint backend dự phòng tạo `CUSTOMER`; trên UI khách dùng QR bàn ẩn danh. |
 | TC-002 | Trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
 | TC-003 | Đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite có vai trò, bitmask 16-bit và chi nhánh. |
 | TC-004 | Đăng nhập sai | API | Không trả hash/token; thông báo lỗi chung an toàn. |
