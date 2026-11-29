@@ -26,6 +26,8 @@ export interface ApiOrderItem {
   readonly unit_price: number | string;
   /** Optional kitchen note. */
   readonly item_note?: string | null;
+  /** Line lifecycle: PENDING | READY | DELIVERED. */
+  readonly status?: string;
   /** Whether KDS marked this line ready. */
   readonly is_ready: boolean;
 }
@@ -152,6 +154,18 @@ export const orderApi = {
       `/api/v1/orders/${orderId}/lines/${lineIndex}/ready`,
       { is_ready: isReady },
       { errorPrefix: "Failed to toggle dish ready state" },
+    );
+  },
+
+  /** Marks one ready line (or all ready lines) delivered to the table. */
+  async deliverLines(
+    orderId: string,
+    lineIndex?: number,
+  ): Promise<ApiResult<ApiOrder>> {
+    return apiClient.post<ApiOrder>(
+      `/api/v1/orders/${orderId}/deliver`,
+      lineIndex === undefined ? {} : { line_index: lineIndex },
+      { errorPrefix: "Failed to deliver dishes" },
     );
   },
 

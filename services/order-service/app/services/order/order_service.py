@@ -250,8 +250,71 @@ class OrderService:
                 detail={"code": "LINE_INDEX_NOT_FOUND", "message": "Order line index out of range"},
             )
         target = items[line_index]
+        if target.status == "DELIVERED":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "LINE_ALREADY_DELIVERED", "message": "Dish already delivered"},
+            )
         target.is_ready = is_ready
         target.status = "READY" if is_ready else "PENDING"
+        self.db.commit()
+        self.db.refresh(order)
+        return OrderSerializer.serialize(self.db, order)
+
+    def deliver_lines(self, order_id: str, line_index: int | None = None) -> OrderResponse:
+        """Mark ready dish lines DELIVERED; complete the order once all lines are delivered."""
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if order.status not in (OrderStatus.CONFIRMED, OrderStatus.SERVED):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "INVALID_ORDER_TRANSITION",
+                    "message": f"Order in status {order.status} cannot deliver dishes",
+                },
+            )
+        items = (
+            self.db.query(OrderItem)
+            .filter(OrderItem.order_id == order.id, OrderItem.is_deleted.is_(False))
+            .order_by(OrderItem.created_at.asc(), OrderItem.id.asc())
+            .all()
+        )
+        if line_index is not None and (line_index < 0 or line_index >= len(items)):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "LINE_INDEX_NOT_FOUND", "message": "Order line index out of range"},
+            )
+        targets = items if line_index is None else [items[line_index]]
+        delivered_any = False
+        for item in targets:
+            if item.is_ready and item.status != "DELIVERED":
+                item.status = "DELIVERED"
+                delivered_any = True
+        if not delivered_any:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "NO_READY_LINES", "message": "No ready dish to deliver"},
+            )
+        if all(item.status == "DELIVERED" for item in items):
+            if order.status == OrderStatus.CONFIRMED:
+                self.db.add(
+                    EventOutbox(
+                        aggregate_type="Order",
+                        aggregate_id=order.id,
+                        event_type="OrderReady",
+                        producer="order-service",
+                        payload={
+                            "order_id": order.id,
+                            "branch_id": order.branch_id,
+                            "table_id": order.table_id,
+                        },
+                    )
+                )
+            order.status = OrderStatus.COMPLETED
         self.db.commit()
         self.db.refresh(order)
         return OrderSerializer.serialize(self.db, order)

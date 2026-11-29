@@ -133,6 +133,33 @@ export interface ApiCustomerReview {
 }
 
 /** Restaurant Service HTTP API adapter. */
+/** Storefront banner slide (snake_case wire format). */
+export interface ApiPortalSlide {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly badge_text: string;
+  readonly image_url: string;
+}
+
+/** Storefront event card (snake_case wire format). */
+export interface ApiPortalEvent {
+  readonly id: string;
+  readonly title: string;
+  readonly schedule_text: string;
+  readonly location_text: string;
+  readonly description: string;
+  readonly perk_text: string;
+  readonly image_url: string;
+}
+
+/** Customer home storefront configuration. */
+export interface ApiPortalConfig {
+  readonly slides: readonly ApiPortalSlide[];
+  readonly events: readonly ApiPortalEvent[];
+  readonly announcement_active: boolean;
+  readonly announcement_text: string;
+}
+
 export const restaurantApi = {
   /** Lists active and managed branches. */
   async listBranches(): Promise<ApiResult<readonly ApiBranch[]>> {
@@ -363,6 +390,21 @@ export const restaurantApi = {
   }): Promise<ApiResult<ApiCustomerReview>> {
     return apiClient.post<ApiCustomerReview>("/api/v1/reviews", data, {
       errorPrefix: "Failed to submit review",
+    });
+  },
+  /** Loads the saved home storefront config (null when never customized). */
+  async getPortalConfig(): Promise<ApiResult<ApiPortalConfig | null>> {
+    return apiClient.get<ApiPortalConfig | null>("/api/v1/portal-config", {
+      errorPrefix: "Failed to load portal config",
+    });
+  },
+
+  /** Saves the home storefront config (MENU_MANAGE). */
+  async savePortalConfig(
+    data: ApiPortalConfig,
+  ): Promise<ApiResult<ApiPortalConfig>> {
+    return apiClient.put<ApiPortalConfig>("/api/v1/portal-config", data, {
+      errorPrefix: "Failed to save portal config",
     });
   },
 };

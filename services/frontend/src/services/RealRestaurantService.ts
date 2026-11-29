@@ -37,6 +37,7 @@ import { CalculationService } from "./real-service/CalculationService";
 import { InventoryService } from "./real-service/InventoryService";
 import { MenuService } from "./real-service/MenuService";
 import { OrderService } from "./real-service/OrderService";
+import { PortalConfigService } from "./real-service/PortalConfigService";
 import { PromotionService } from "./real-service/PromotionService";
 import { ShelfLifeService } from "./real-service/ShelfLifeService";
 import { StateLoaderService } from "./real-service/StateLoaderService";
@@ -88,6 +89,7 @@ export class RealRestaurantService {
   private readonly inventoryService = new InventoryService();
   private readonly promotionService = new PromotionService();
   private readonly userService = new UserService();
+  private readonly portalConfigService = new PortalConfigService();
   private readonly shelfLifeService = new ShelfLifeService();
   private readonly branchService = new BranchService();
   private readonly calculationService = new CalculationService();
@@ -610,27 +612,27 @@ export class RealRestaurantService {
     );
   }
 
-  /** Deleting accounts is not exposed by user-auth-service yet. */
-  public async deleteUserAccount(
-    _userId: string,
+  /** Soft-deletes a staff account via user-auth-service. */
+  public deleteUserAccount(
+    userId: string,
     _actorId?: string,
   ): Promise<OperationResult<null>> {
-    return { ok: false, message: "Backend chưa hỗ trợ xóa tài khoản." };
+    return this.userService.deleteUserAccount(userId);
   }
 
-  /** Storefront portal config has no backend endpoint yet. */
-  public async updatePortalConfig(
-    _payload: PortalConfig,
+  /** Saves the customer home storefront config via restaurant-service. */
+  public updatePortalConfig(
+    payload: PortalConfig,
   ): Promise<OperationResult<PortalConfig>> {
-    return { ok: false, message: "Backend chưa hỗ trợ cấu hình trang chủ." };
+    return this.portalConfigService.save(payload);
   }
 
-  /** Per-line delivery has no order-service endpoint yet. */
-  public async deliverOrderLines(
-    _orderId: string,
-    _lineIndex?: number,
+  /** Delivers one ready dish (or all ready dishes) of a ticket to the table. */
+  public deliverOrderLines(
+    orderId: string,
+    lineIndex?: number,
   ): Promise<OperationResult<OrderRecord>> {
-    return { ok: false, message: "Backend chưa hỗ trợ giao từng món." };
+    return this.orderService.deliverOrderLines(orderId, lineIndex);
   }
 }
 

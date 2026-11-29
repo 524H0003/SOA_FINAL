@@ -172,6 +172,22 @@ export class OrderService {
     };
   }
 
+  /** Marks one ready dish (or every ready dish) on a ticket as delivered. */
+  public async deliverOrderLines(
+    orderId: string,
+    lineIndex?: number,
+  ): Promise<OperationResult<OrderRecord>> {
+    const res = await orderApi.deliverLines(orderId, lineIndex);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã giao món ra bàn.",
+      data: convertApiOrder(res.data),
+    };
+  }
+
   /** Pays for a single order via SePay VietQR or counter cash (UC-029/031). */
   public async paySingleOrder(
     orderId: string,

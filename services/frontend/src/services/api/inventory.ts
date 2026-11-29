@@ -83,6 +83,25 @@ export interface ApiStocktake {
 }
 
 /** Inventory core catalog, stock, BOM, and stocktake API adapter. */
+/** One ingredient unit-cost change audit entry (UC-038). */
+export interface ApiIngredientPriceHistory {
+  readonly id: string;
+  readonly ingredient_id: string;
+  readonly old_unit_cost: number | string;
+  readonly new_unit_cost: number | string;
+  readonly updated_by: string;
+  readonly effective_at: string;
+}
+
+/** Ingredient current cost with recent price history (UC-038). */
+export interface ApiIngredientPriceEntry {
+  readonly ingredient_id: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly unit_cost: number | string;
+  readonly history: readonly ApiIngredientPriceHistory[];
+}
+
 export const inventoryApi = {
   /** Lists warehouses for a branch. */
   async listWarehouses(params?: {
@@ -133,6 +152,16 @@ export const inventoryApi = {
     return apiClient.post<ApiIngredient>("/api/v1/ingredients", data, {
       errorPrefix: "Failed to create ingredient",
     });
+  },
+
+  /** Lists ingredient prices with change history (UC-038). */
+  async listPrices(params?: {
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiIngredientPriceEntry[]>> {
+    return apiClient.get<readonly ApiIngredientPriceEntry[]>(
+      "/api/v1/ingredients/prices",
+      { params, errorPrefix: "Failed to list ingredient prices" },
+    );
   },
 
   /** Updates ingredient unit cost with history (UC-038). */

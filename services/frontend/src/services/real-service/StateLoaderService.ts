@@ -14,6 +14,7 @@ import {
   restaurantApi,
   type ApiResult,
 } from "../api";
+import { PortalConfigService } from "./PortalConfigService";
 import {
   convertApiBranch,
   convertApiCampaignToVoucher,
@@ -36,6 +37,7 @@ import {
 } from "./utils";
 
 const ACTIVE_BRANCH_KEY = "activeBranchId";
+const portalConfigService = new PortalConfigService();
 
 /** Extracts successful array payload or falls back to empty array. */
 function unwrapArray<T>(
@@ -163,6 +165,7 @@ export class StateLoaderService {
       inventoryOpsApi.listWasteDisposals(branchParam),
       promotionApi.listCampaigns(branchParam),
       adminApi.listUsers(),
+      inventoryApi.listPrices(branchParam),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -183,6 +186,8 @@ export class StateLoaderService {
     const rawWaste = unwrapArray(results[15]);
     const rawCampaigns = unwrapArray(results[16]);
     const rawUsers = unwrapArray(results[17]);
+    const rawPrices = unwrapArray(results[18]);
+    const portalConfig = await portalConfigService.load();
 
     const warehouses = rawWarehouses.map(convertApiWarehouse);
     const stockByIngredient = new Map(
@@ -239,6 +244,24 @@ export class StateLoaderService {
       warehouses.map((w) => [w.id, w.branchId]),
     );
 
+    const userNameById = new Map(rawUsers.map((u) => [u.id, u.full_name]));
+    const ingredientPriceLogs = rawPrices
+      .flatMap((entry) =>
+        entry.history.map((h) => ({
+          id: h.id,
+          branchId: activeBranchId,
+          ingredientId: h.ingredient_id,
+          ingredientName: entry.name,
+          unit: entry.unit,
+          oldUnitCost: toNum(h.old_unit_cost),
+          newUnitCost: toNum(h.new_unit_cost),
+          reason: "Điều chỉnh đơn giá",
+          updatedBy: userNameById.get(h.updated_by) ?? h.updated_by,
+          updatedAt: h.effective_at,
+        })),
+      )
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
     this.cachedState = {
       branches,
       activeBranchId,
@@ -275,6 +298,8 @@ export class StateLoaderService {
       reviews: rawReviews.map(convertApiReview),
       activities: this.cachedState.activities,
       orderSequence: orders.length,
+      portalConfig,
+      ingredientPriceLogs,
     };
     return this.cachedState;
   }

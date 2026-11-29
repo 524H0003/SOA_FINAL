@@ -17,6 +17,7 @@ export type {
 export { restaurantApi } from "./restaurant";
 export type {
   ApiBranch,
+  ApiPortalConfig,
   ApiCustomerReview,
   ApiMenuItem,
   ApiMenuItemModifier,

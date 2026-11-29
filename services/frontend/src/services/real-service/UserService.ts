@@ -63,4 +63,14 @@ export class UserService {
       data: null,
     };
   }
+  /** Soft-deletes a staff account (UC-004). */
+  public async deleteUserAccount(
+    userId: string,
+  ): Promise<OperationResult<null>> {
+    const res = await adminApi.deleteUser(userId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "Đã xóa tài khoản nhân sự.", data: null };
+  }
 }
