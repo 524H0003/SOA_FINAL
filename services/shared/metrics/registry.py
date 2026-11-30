@@ -66,12 +66,6 @@ def create_metrics_registry() -> CollectorRegistry:
         ["consumer", "event_type"],
         registry=registry,
     )
-    Counter(
-        "email_delivery_total",
-        "Total email delivery attempts",
-        ["status", "template"],
-        registry=registry,
-    )
 
     return registry
 

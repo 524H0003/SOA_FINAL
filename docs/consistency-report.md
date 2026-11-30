@@ -190,5 +190,6 @@
 
 2. All Group A and Group B fixes have been applied. The two unresolved issues (U-001, U-002) are Group C items that require human decisions on project conventions.
 
-3. The sequence and activity diagrams for UC-003 have been updated to include the customer profile edit flow (PUT /api/v1/users/me), making them consistent with the USE_CASE.md and user-service.md specifications. 
+3. The sequence and activity diagrams for UC-003 have been updated to include the customer profile edit flow (PUT /api/v1/users/me), making them consistent with the USE_CASE.md and user-service.md specifications.
+ 
  

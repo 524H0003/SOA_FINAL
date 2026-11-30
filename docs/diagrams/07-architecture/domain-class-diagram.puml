@@ -4,7 +4,7 @@ title Domain Class Diagram - Hệ thống Đặt món & Vận hành Nhà hàng L
 
 hide empty methods
 
-package "User Auth Service" {
+package "User Auth Service (SYS-01)" {
   class User {
     +id: UUID
     +branch_id: UUID
@@ -36,7 +36,7 @@ package "User Auth Service" {
   User "1" -- "*" Session
 }
 
-package "Restaurant Service" {
+package "Restaurant Service (SYS-02)" {
   class Restaurant {
     +id: UUID
     +name: String
@@ -115,7 +115,7 @@ package "Restaurant Service" {
   Branch "1" -- "*" CustomerFeedback
 }
 
-package "Order Service" {
+package "Order Service (SYS-03)" {
   class Order {
     +id: UUID
     +user_id: UUID
@@ -157,7 +157,7 @@ package "Order Service" {
   Order "1" -- "0..1" Quote
 }
 
-package "Inventory Service" {
+package "Inventory Service (SYS-04)" {
   class Ingredient {
     +id: UUID
     +name: String
@@ -284,7 +284,7 @@ package "Inventory Service" {
   WasteDisposal "1" -- "1" StockLedger : records
 }
 
-package "Payment Service" {
+package "Payment Service (SYS-05)" {
   class PaymentGatewayConfig {
     +id: UUID
     +provider: String
@@ -324,7 +324,7 @@ package "Payment Service" {
   PaymentAttempt "1" -- "0..1" PaymentResult
 }
 
-package "Promotion Service" {
+package "Promotion Service (SYS-06)" {
   class Campaign {
     +id: UUID
     +code: String

@@ -3,10 +3,10 @@ title Use Case - Payment Service (UC-029–UC-033)
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Thu ngân (ACT-02)" as Staff
-actor "Order Service (ACT-09)" as OrderService
-actor "Cổng/hệ thống thanh toán ngoài (ACT-13)" as Gateway
-actor "Message Broker (ACT-14)" as Broker
-actor "Promotion Service (ACT-12)" as PromotionService
+actor "Order Service (SYS-03)" as OrderService
+actor "Cổng/hệ thống thanh toán ngoài (SYS-07)" as Gateway
+actor "Message Broker (SYS-08)" as Broker
+actor "Promotion Service (SYS-06)" as PromotionService
 
 rectangle "Payment Service" {
   usecase "UC-029: Thanh toán đơn hàng" as UC029

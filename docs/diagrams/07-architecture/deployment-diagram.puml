@@ -10,16 +10,16 @@ node "Public Access" {
 
 node "Edge" {
   [Nginx Reverse Proxy] as Nginx
-  [Frontend SPA (React/Vite)] as Frontend
+  [Frontend SPA (React/Vite)\nKhách hàng QR (ACT-01) & Nhân sự POS/KDS/Kho/HTTT (ACT-02..ACT-06)] as Frontend
 }
 
 node "Application Services" {
-  [User Auth Service] as UserAuth
-  [Restaurant Service] as Restaurant
-  [Order Service] as Order
-  [Inventory Service] as Inventory
-  [Payment Service] as Payment
-  [Promotion Service] as Promotion
+  [User Auth Service (SYS-01)] as UserAuth
+  [Restaurant Service (SYS-02)] as Restaurant
+  [Order Service (SYS-03)] as Order
+  [Inventory Service (SYS-04)] as Inventory
+  [Payment Service (SYS-05)] as Payment
+  [Promotion Service (SYS-06)] as Promotion
 }
 
 node "Databases" {
@@ -32,14 +32,14 @@ node "Databases" {
 }
 
 node "Infrastructure" {
-  [RabbitMQ] as Broker
+  [RabbitMQ (SYS-08)] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
 }
 
 node "External Services" {
-  [sepay.vn (default)] as Sepay
-  [Other providers (extended)] as OtherProviders
+  [sepay.vn (default) (SYS-07)] as Sepay
+  [Other providers (extended) (SYS-07)] as OtherProviders
 }
 
 Internet --> Tunnel : HTTPS

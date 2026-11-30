@@ -1,0 +1,3183 @@
+{
+  "scope": "docs",
+  "document_count": 141,
+  "facts": [
+    {
+      "path": "docs\\ARCHITECTURE.md",
+      "type": "architecture",
+      "versions": [
+        "4.1",
+        "4.2",
+        "5.1",
+        "5.2",
+        "5.3"
+      ],
+      "headers": [
+        "Kiến trúc hệ thống — SOA_FINAL",
+        "1. Mục đích và phạm vi",
+        "2. Nguyên tắc kiến trúc",
+        "3. Trách nhiệm service và dữ liệu sở hữu",
+        "4. Giao tiếp giữa service",
+        "4.1. Giao tiếp đồng bộ",
+        "4.2. Giao tiếp bất đồng bộ",
+        "5. Luồng nghiệp vụ trọng yếu",
+        "5.1. Chốt đơn và thanh toán",
+        "5.2. Tồn kho vật lý",
+        "5.3. Không hoàn tiền",
+        "6. Nhất quán, retry và bù trừ",
+        "7. RBAC và ranh giới an toàn",
+        "8. Quyết định thiết kế và lý do",
+        "9. Truy vết"
+      ],
+      "requirement_ids": [
+        "BR-003",
+        "BR-004",
+        "BR-014",
+        "BR-017",
+        "BR-021",
+        "FR-044",
+        "UC-002",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-016",
+        "UC-018",
+        "UC-019",
+        "UC-020",
+        "UC-024",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-036",
+        "UC-037",
+        "UC-038",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\assignment_resources\\rubric.md",
+      "type": "general",
+      "versions": [
+        "0.5",
+        "1.0",
+        "1.5",
+        "10.0",
+        "4.0",
+        "5.0",
+        "5.9",
+        "6.0",
+        "6.5",
+        "6.9"
+      ],
+      "headers": [
+        "**TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG KHOA CÔNG NGHỆ THÔNG TIN**",
+        "**I. Thông tin sinh viên**",
+        "**II. Tiêu chí đánh giá**",
+        "**Sinh viên 1 Sinh viên 2 Sinh viên 3 Giảng viên** ………………………… ………………………… ………………………… …………………………",
+        "**III. Mức điểm mục tiêu**",
+        "**IV. Điều kiện giới hạn điểm**"
+      ],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\DEMO_RUNBOOK.md",
+      "type": "general",
+      "versions": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5"
+      ],
+      "headers": [
+        "Runbook demo — SOA_FINAL",
+        "1. Mục đích",
+        "2. Chuẩn bị",
+        "2.1. Điều kiện trước demo",
+        "2.2. Tài khoản mẫu cần có",
+        "2.3. Dữ liệu mẫu tối thiểu",
+        "3. Luồng happy path",
+        "4. Luồng lỗi và bù trừ",
+        "4.1. Thanh toán thất bại rõ ràng",
+        "4.2. Kết quả tiền chưa rõ",
+        "4.3. Voucher không hợp lệ",
+        "4.4. Sự kiện trùng và DLQ",
+        "4.5. Phân quyền và xóa mềm HTTT",
+        "5. Hướng dẫn xem Grafana",
+        "6. Kiểm tra truy cập công khai",
+        "7. Câu hỏi thường gặp trong bảo vệ",
+        "8. Liên kết"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "BR-004",
+        "BR-009",
+        "NFR-001",
+        "UC-002",
+        "UC-004",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-020",
+        "UC-023",
+        "UC-024",
+        "UC-026",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-034",
+        "UC-035",
+        "UC-037",
+        "UC-038",
+        "UC-039",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\DEPLOYMENT_MONITORING.md",
+      "type": "general",
+      "versions": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4"
+      ],
+      "headers": [
+        "Triển khai và giám sát — SOA_FINAL",
+        "1. Phạm vi",
+        "2. Topology baseline",
+        "3. Docker Compose — cấu hình baseline",
+        "3.1. Service và database",
+        "3.2. Biến môi trường",
+        "3.3. Volume và dữ liệu",
+        "3.4. Nginx và public tunnel",
+        "4. Chiến lược quan sát",
+        "4.1. Prometheus",
+        "4.2. Metric catalog",
+        "4.3. Dashboard Grafana",
+        "4.4. Ngưỡng cảnh báo baseline",
+        "5. Kiểm tra triển khai",
+        "6. Liên kết"
+      ],
+      "requirement_ids": [
+        "BR-018",
+        "NFR-001",
+        "UC-002",
+        "UC-005",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\00-system-overview.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "ACT-09",
+        "ACT-11",
+        "ACT-14",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-020",
+        "UC-021",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037",
+        "UC-038",
+        "UC-039",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\01-restaurant-system.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "ACT-09",
+        "ACT-11",
+        "ACT-14",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-020",
+        "UC-021",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\02-user-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\03-restaurant-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-05",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\04-inventory-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-03",
+        "ACT-05",
+        "ACT-06",
+        "ACT-09",
+        "ACT-11",
+        "UC-019",
+        "UC-020",
+        "UC-021",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-038",
+        "UC-039",
+        "UC-040"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\05-order-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-06",
+        "ACT-08",
+        "ACT-10",
+        "ACT-11",
+        "ACT-12",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\06-payment-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-09",
+        "ACT-12",
+        "ACT-13",
+        "ACT-14",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\04-use-cases\\07-promotion-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-04",
+        "ACT-09",
+        "ACT-11",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\01-user-service\\uc-002-login.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-14",
+        "UC-002"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\01-user-service\\uc-003-logout.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-003"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\01-user-service\\uc-004-profile.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-004"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\01-user-service\\uc-005-admin-users.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-005"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\01-user-service\\uc-006-assign-permissions.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-006"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-007-view-menu.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-007"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-008-manage-branches.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-008"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-009-manage-menu.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-009"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-010-manage-tables.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-010"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-011-open-table-session.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-011",
+        "UC-013"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-012-close-table-session.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-012",
+        "UC-029",
+        "UC-031"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\02-restaurant-service\\uc-042-customer-feedback.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\03-order-service\\uc-013-prepare-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-007",
+        "UC-013",
+        "UC-014"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\03-order-service\\uc-014-finalize-quote.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-007",
+        "UC-014",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-035"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\03-order-service\\uc-015-edit-unlocked-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-014",
+        "UC-015",
+        "UC-028"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\03-order-service\\uc-016-cancel-unpaid-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-016",
+        "UC-028",
+        "UC-032",
+        "UC-033",
+        "UC-036"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\03-order-service\\uc-017-track-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-017",
+        "UC-026",
+        "UC-033"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\03-order-service\\uc-018-kitchen-workflow.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-018"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-019-manage-ingredients.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-019"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-020-manage-warehouses.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-020"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-021-set-recipe.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-021"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-022-receive-stock.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-022"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-023-issue-pick.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-023"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-024-stocktake.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-024"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-025-adjust-stock.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-025"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-026-query-stock.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-026"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-027-hold-ingredients.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-014",
+        "UC-021",
+        "UC-027"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-028-confirm-release-hold.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "BR-009",
+        "UC-028",
+        "UC-029"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-038-ingredient-price.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-038"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-039-shelf-life-labels.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-039"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\04-inventory-service\\uc-040-waste-disposal.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-040"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\05-payment-service\\uc-029-pay-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-017",
+        "UC-029",
+        "UC-031"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\05-payment-service\\uc-030-online-payment.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-029",
+        "UC-030"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\05-payment-service\\uc-031-cash-payment.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-031"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\05-payment-service\\uc-032-confirm-payment.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-017",
+        "UC-032"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\05-payment-service\\uc-033-query-transactions.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-033"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\06-promotion-service\\uc-034-manage-campaigns.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-034",
+        "UC-037"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\06-promotion-service\\uc-035-apply-promo.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-014",
+        "UC-035"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\06-promotion-service\\uc-036-hold-confirm-voucher.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-029",
+        "UC-036"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\06-promotion-service\\uc-037-promo-report.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-037"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\05-activities\\06-promotion-service\\uc-041-revenue-cost-matrix.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-041"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\01-user-service\\uc-002-login.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-002"
+      ],
+      "endpoints": [
+        "POST /api/v1/auth/login"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\01-user-service\\uc-003-logout.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-003"
+      ],
+      "endpoints": [
+        "POST /api/v1/auth/logout"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\01-user-service\\uc-004-profile.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-004"
+      ],
+      "endpoints": [
+        "GET /api/v1/users/me"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\01-user-service\\uc-005-admin-users.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-005"
+      ],
+      "endpoints": [
+        "DELETE /api/v1/admin/users/{userId}",
+        "PATCH /api/v1/admin/users/{userId}",
+        "POST /api/v1/admin/users"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\01-user-service\\uc-006-assign-permissions.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-006"
+      ],
+      "endpoints": [
+        "GET /api/v1/admin/permissions/catalog",
+        "POST /api/v1/admin/users/{userId}/role"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-007-view-menu.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-007"
+      ],
+      "endpoints": [
+        "GET /api/v1/menu-items/{itemId}",
+        "GET /api/v1/restaurants",
+        "GET /api/v1/restaurants/{restaurantId}",
+        "GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-008-manage-branches.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-008"
+      ],
+      "endpoints": [
+        "GET /api/v1/branches/{branchId}",
+        "PATCH /api/v1/admin/branches/{branchId}",
+        "POST /api/v1/admin/branches"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-009-manage-menu.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-009"
+      ],
+      "endpoints": [
+        "GET /api/v1/menu-items/{itemId}",
+        "PATCH /api/v1/admin/menu-items/{itemId}",
+        "POST /api/v1/admin/menu-items"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-010-manage-tables.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-010"
+      ],
+      "endpoints": [
+        "GET /api/v1/branches/{branchId}/tables",
+        "PATCH /api/v1/tables/{tableId}",
+        "POST /api/v1/tables"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-011-open-table-session.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-011"
+      ],
+      "endpoints": [
+        "POST /api/v1/table-sessions/open"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-012-close-table-session.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-012"
+      ],
+      "endpoints": [
+        "POST /api/v1/table-sessions/close"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\02-restaurant-service\\uc-042-customer-feedback.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-042"
+      ],
+      "endpoints": [
+        "GET /api/v1/reviews?branch_id={branchId}&rating={star}",
+        "POST /api/v1/reviews"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\03-order-service\\uc-013-prepare-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-013"
+      ],
+      "endpoints": [
+        "DELETE /api/v1/orders/items/{itemId}",
+        "PATCH /api/v1/orders/items/{itemId}",
+        "POST /api/v1/orders/items"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\03-order-service\\uc-014-finalize-quote.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-014"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\03-order-service\\uc-015-edit-unlocked-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-015"
+      ],
+      "endpoints": [
+        "PATCH /api/v1/orders/{orderId}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\03-order-service\\uc-016-cancel-unpaid-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-016"
+      ],
+      "endpoints": [
+        "POST /api/v1/orders/{orderId}/cancel"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\03-order-service\\uc-017-track-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-017"
+      ],
+      "endpoints": [
+        "GET /api/v1/orders/{orderId}",
+        "GET /api/v1/orders?user_id={userId}&status={status}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\03-order-service\\uc-018-kitchen-workflow.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-018"
+      ],
+      "endpoints": [
+        "GET /api/v1/orders/kitchen?branch_id={branchId}",
+        "PATCH /api/v1/orders/{orderId}/lines/{lineIndex}/ready",
+        "POST /api/v1/orders/{orderId}/complete",
+        "POST /api/v1/orders/{orderId}/serve"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-019-manage-ingredients.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-019"
+      ],
+      "endpoints": [
+        "POST /api/v1/ingredients"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-020-manage-warehouses.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-020"
+      ],
+      "endpoints": [
+        "GET /api/v1/warehouses/default?branch_id={branchId}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-021-set-recipe.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-021"
+      ],
+      "endpoints": [
+        "GET /api/v1/recipes?menu_item_id={menuItemId}",
+        "POST /api/v1/recipes"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-022-receive-stock.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-022"
+      ],
+      "endpoints": [
+        "POST /api/v1/receipts"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-023-issue-pick.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-023"
+      ],
+      "endpoints": [
+        "POST /api/v1/stock-issues",
+        "POST /api/v1/stock-issues/{issueId}/confirm"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-024-stocktake.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-024"
+      ],
+      "endpoints": [
+        "POST /api/v1/stocktakes",
+        "POST /api/v1/stocktakes/{stockTakeId}/close",
+        "POST /api/v1/stocktakes/{stockTakeId}/counts"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-025-adjust-stock.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-025"
+      ],
+      "endpoints": [
+        "POST /api/v1/stock-adjustments"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-026-query-stock.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-026"
+      ],
+      "endpoints": [
+        "GET /api/v1/stock?branch_id={branchId}&q={keyword}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-027-hold-ingredients.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-027"
+      ],
+      "endpoints": [
+        "POST /api/v1/holds"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-028-confirm-release-hold.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-028"
+      ],
+      "endpoints": [
+        "POST /api/v1/holds/{id}/consume"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-038-ingredient-price.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-038"
+      ],
+      "endpoints": [
+        "GET /api/v1/ingredients/prices?branch_id={branchId}",
+        "PATCH /api/v1/ingredients/{id}/price"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-039-shelf-life-labels.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-039"
+      ],
+      "endpoints": [
+        "GET /api/v1/shelf-life/items?mode=NVL|BTP",
+        "PUT /api/v1/shelf-life/rules"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\04-inventory-service\\uc-040-waste-disposal.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-040"
+      ],
+      "endpoints": [
+        "POST /api/v1/waste-disposals"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\05-payment-service\\uc-029-pay-order.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-029"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\05-payment-service\\uc-030-online-payment.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-030"
+      ],
+      "endpoints": [
+        "POST /api/v1/payments/online",
+        "POST /api/v1/payments/results?{gateway_params}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\05-payment-service\\uc-031-cash-payment.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-031"
+      ],
+      "endpoints": [
+        "POST /api/v1/payments/cash"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\05-payment-service\\uc-032-confirm-payment.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-032"
+      ],
+      "endpoints": [
+        "POST /api/v1/payments/results"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\05-payment-service\\uc-032-payment-reconciliation.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-032"
+      ],
+      "endpoints": [
+        "GET /api/v1/payments/reconciliation-history?from={date}&to={date}",
+        "GET /api/v1/payments/transactions"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\05-payment-service\\uc-033-query-transactions.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-033"
+      ],
+      "endpoints": [
+        "GET /api/v1/payments/transactions/{attemptId}/receipt",
+        "GET /api/v1/payments/transactions?order_id={oid}&from={date}&to={date}&status={status}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\06-promotion-service\\uc-034-manage-campaigns.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-034"
+      ],
+      "endpoints": [
+        "GET /api/v1/campaigns/{campaignId}",
+        "PATCH /api/v1/campaigns/{campaignId}",
+        "POST /api/v1/campaigns",
+        "POST /api/v1/campaigns/{campaignId}/end"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\06-promotion-service\\uc-035-apply-promo.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-035"
+      ],
+      "endpoints": [
+        "POST /api/v1/promotions/apply"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\06-promotion-service\\uc-036-hold-confirm-voucher.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-036"
+      ],
+      "endpoints": [
+        "POST /api/v1/voucher-holds"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\06-promotion-service\\uc-037-promo-report.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-037"
+      ],
+      "endpoints": [
+        "GET /api/v1/promotions/usage-report?campaign_id={cid}&order_id={oid}",
+        "GET /api/v1/promotions/usage-report?campaign_ids={ids}&from={date}&to={date}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\06-promotion-service\\uc-041-revenue-cost-matrix.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-041"
+      ],
+      "endpoints": [
+        "GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\06-sequences\\checkout_payment_sequence.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-014",
+        "UC-027",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-036"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\choreography-flow.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-024"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\component-diagram.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-005"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\deployment-diagram.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-005"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\email-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "EmailQueue",
+        "EmailTemplate"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\inventory-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Ingredient",
+        "IngredientPriceHistory",
+        "Recipe",
+        "RecipeItem",
+        "ShelfLifeLabel",
+        "ShelfLifeRule",
+        "Stock",
+        "StockHold",
+        "StockLedger",
+        "Warehouse",
+        "WasteDisposal"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\order-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Order",
+        "OrderItem",
+        "Quote"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\payment-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "PaymentAttempt",
+        "PaymentGatewayConfig",
+        "PaymentResult"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\promotion-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Campaign",
+        "VoucherHold",
+        "VoucherUsage"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\restaurant-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Branch",
+        "Category",
+        "CustomerFeedback",
+        "MenuItem",
+        "Restaurant",
+        "Table",
+        "TableSession"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain\\user-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Session",
+        "User",
+        "UserRole"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\domain-class-diagram.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Branch",
+        "Campaign",
+        "Category",
+        "CustomerFeedback",
+        "EmailQueue",
+        "EmailTemplate",
+        "Ingredient",
+        "IngredientPriceHistory",
+        "MenuItem",
+        "Order",
+        "OrderItem",
+        "PaymentAttempt",
+        "PaymentGatewayConfig",
+        "PaymentResult",
+        "Quote",
+        "Recipe",
+        "RecipeItem",
+        "Restaurant",
+        "Session",
+        "ShelfLifeLabel",
+        "ShelfLifeRule",
+        "Stock",
+        "StockHold",
+        "StockLedger",
+        "Table",
+        "TableSession",
+        "User",
+        "UserRole",
+        "VoucherHold",
+        "VoucherUsage",
+        "Warehouse",
+        "WasteDisposal"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\email-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\inventory-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\order-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\payment-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\promotion-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\restaurant-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\erd\\user-service-erd.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\email-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "EmailController",
+        "EmailQueue",
+        "EmailQueueRepository",
+        "EmailService",
+        "EmailTemplate",
+        "EmailTemplateRepository",
+        "RenderedEmail",
+        "SmtpClient",
+        "TemplateEngine"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\inventory-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "HoldService",
+        "Ingredient",
+        "IngredientPriceHistory",
+        "IngredientPriceHistoryRepository",
+        "IngredientRepository",
+        "IngredientService",
+        "InventoryController",
+        "Recipe",
+        "RecipeItem",
+        "RecipeRepository",
+        "RecipeService",
+        "RestaurantClient",
+        "ShelfLifeLabel",
+        "ShelfLifeRepository",
+        "ShelfLifeRule",
+        "ShelfLifeService",
+        "Stock",
+        "StockHold",
+        "StockHoldRepository",
+        "StockLedger",
+        "StockLedgerRepository",
+        "StockRepository",
+        "StockService",
+        "Warehouse",
+        "WarehouseRepository",
+        "WarehouseService",
+        "WasteDisposal",
+        "WasteDisposalRepository",
+        "WasteDisposalService"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\order-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "HoldReferences",
+        "InventoryClient",
+        "Order",
+        "OrderController",
+        "OrderItem",
+        "OrderRepository",
+        "OrderService",
+        "OrderSessionService",
+        "PaymentClient",
+        "PromotionClient",
+        "Quote",
+        "QuoteRepository",
+        "QuoteService",
+        "RestaurantClient"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\payment-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "GatewayClient",
+        "InventoryClient",
+        "Money",
+        "OrderClient",
+        "PaymentAttempt",
+        "PaymentAttemptRepository",
+        "PaymentController",
+        "PaymentGatewayConfig",
+        "PaymentGatewayConfigRepository",
+        "PaymentResult",
+        "PaymentResultRepository",
+        "PaymentService",
+        "PromotionClient"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\promotion-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Campaign",
+        "CampaignRepository",
+        "CampaignService",
+        "OrderClient",
+        "PromotionController",
+        "ReportService",
+        "VoucherHold",
+        "VoucherHoldRepository",
+        "VoucherService",
+        "VoucherUsage",
+        "VoucherUsageRepository"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\restaurant-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "Branch",
+        "BranchRepository",
+        "BranchService",
+        "Category",
+        "CategoryRepository",
+        "CustomerFeedback",
+        "CustomerFeedbackRepository",
+        "FeedbackService",
+        "MenuItem",
+        "MenuItemRepository",
+        "MenuService",
+        "Money",
+        "Restaurant",
+        "RestaurantController",
+        "RestaurantRepository",
+        "RestaurantService",
+        "Table",
+        "TableRepository",
+        "TableService",
+        "TableSession",
+        "TableSessionRepository"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered\\user-service.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "AuthController",
+        "AuthService",
+        "BCryptPasswordHasher",
+        "Email",
+        "JwtTokenGenerator",
+        "PasswordHash",
+        "Phone",
+        "Session",
+        "SessionRepository",
+        "SessionService",
+        "User",
+        "UserRepository",
+        "UserRole",
+        "UserRoleRepository"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\layered-class-diagram.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [],
+      "endpoints": [],
+      "puml_entities": [
+        "AuthController",
+        "AuthService",
+        "BCryptPasswordHasher",
+        "Branch",
+        "BranchRepository",
+        "BranchService",
+        "Campaign",
+        "CampaignRepository",
+        "CampaignService",
+        "Category",
+        "CategoryRepository",
+        "CustomerFeedback",
+        "CustomerFeedbackRepository",
+        "Email",
+        "EmailController",
+        "EmailQueue",
+        "EmailQueueRepository",
+        "EmailService",
+        "EmailTemplate",
+        "EmailTemplateRepository",
+        "FeedbackService",
+        "GatewayClient",
+        "HoldReferences",
+        "HoldService",
+        "Ingredient",
+        "IngredientPriceHistory",
+        "IngredientPriceHistoryRepository",
+        "IngredientRepository",
+        "IngredientService",
+        "InventoryClient",
+        "InventoryController",
+        "JwtTokenGenerator",
+        "MenuItem",
+        "MenuItemRepository",
+        "MenuService",
+        "Money",
+        "Order",
+        "OrderClient",
+        "OrderController",
+        "OrderItem",
+        "OrderRepository",
+        "OrderService",
+        "OrderSessionService",
+        "PasswordHash",
+        "PaymentAttempt",
+        "PaymentAttemptRepository",
+        "PaymentClient",
+        "PaymentController",
+        "PaymentGatewayConfig",
+        "PaymentGatewayConfigRepository",
+        "PaymentResult",
+        "PaymentResultRepository",
+        "PaymentService",
+        "Phone",
+        "PromotionClient",
+        "PromotionController",
+        "Quote",
+        "QuoteRepository",
+        "QuoteService",
+        "Recipe",
+        "RecipeItem",
+        "RecipeRepository",
+        "RecipeService",
+        "RenderedEmail",
+        "ReportService",
+        "Restaurant",
+        "RestaurantClient",
+        "RestaurantController",
+        "RestaurantRepository",
+        "RestaurantService",
+        "Session",
+        "SessionRepository",
+        "SessionService",
+        "ShelfLifeLabel",
+        "ShelfLifeRepository",
+        "ShelfLifeRule",
+        "ShelfLifeService",
+        "SmtpClient",
+        "Stock",
+        "StockHold",
+        "StockHoldRepository",
+        "StockLedger",
+        "StockLedgerRepository",
+        "StockRepository",
+        "StockService",
+        "Table",
+        "TableRepository",
+        "TableService",
+        "TableSession",
+        "TableSessionRepository",
+        "TemplateEngine",
+        "User",
+        "UserRepository",
+        "UserRole",
+        "UserRoleRepository",
+        "VoucherHold",
+        "VoucherHoldRepository",
+        "VoucherService",
+        "VoucherUsage",
+        "VoucherUsageRepository",
+        "Warehouse",
+        "WarehouseRepository",
+        "WarehouseService",
+        "WasteDisposal",
+        "WasteDisposalRepository",
+        "WasteDisposalService"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\order_payment_design_class.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-029"
+      ],
+      "endpoints": [],
+      "puml_entities": [
+        "Order",
+        "OrderItem",
+        "PaymentAttempt",
+        "PaymentGatewayConfig",
+        "PaymentResult",
+        "Quote",
+        "Receipt",
+        "StockHold",
+        "TableSession",
+        "VoucherHold"
+      ],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\email-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-005"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\inventory-hold-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-032"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\menu-item-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-009"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\order-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-016",
+        "UC-018",
+        "UC-029"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\payment-attempt-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\quote-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-029",
+        "UC-032"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\user-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-005"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\diagrams\\07-architecture\\state-machines\\voucher-hold-state.puml",
+      "type": "diagram",
+      "versions": [],
+      "headers": [],
+      "requirement_ids": [
+        "UC-029",
+        "UC-030",
+        "UC-032",
+        "UC-036"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\INTEGRATION_SECURITY.md",
+      "type": "api-spec",
+      "versions": [
+        "2.1",
+        "2.2",
+        "3.1",
+        "3.2",
+        "3.3",
+        "4.1"
+      ],
+      "headers": [
+        "Tích hợp và bảo mật — SOA_FINAL",
+        "1. Phạm vi",
+        "2. REST API catalog",
+        "2.1. Payment gateway resolution",
+        "2.2. Error envelope",
+        "3. Hợp đồng sự kiện",
+        "3.1. Envelope",
+        "3.2. Topic và luồng",
+        "3.3. Retry, DLQ và đối soát",
+        "4. RBAC: Role → Bitmask",
+        "4.1. UC/Endpoint → Permission",
+        "5. Cookie, phiên và truyền tải",
+        "6. Bảo vệ API và dữ liệu",
+        "7. Liên kết"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "BR-009",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-020",
+        "UC-021",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037",
+        "UC-038",
+        "UC-039",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [
+        "DELETE /api/v1/admin/users/{userId}",
+        "DELETE /api/v1/orders/items/{itemId}",
+        "GET /api/v1/admin/feedbacks",
+        "GET /api/v1/admin/permissions/catalog",
+        "GET /api/v1/branches",
+        "GET /api/v1/branches/{branchId}",
+        "GET /api/v1/branches/{branchId}/tables",
+        "GET /api/v1/campaigns/{campaignId}",
+        "GET /api/v1/feedbacks",
+        "GET /api/v1/ingredients/prices?branch_id={branchId}",
+        "GET /api/v1/menu-items/{itemId}",
+        "GET /api/v1/menus",
+        "GET /api/v1/orders/kitchen?branch_id={branchId}",
+        "GET /api/v1/orders/{orderId}",
+        "GET /api/v1/orders?user_id={userId}&status={status}",
+        "GET /api/v1/payments/reconciliation-history",
+        "GET /api/v1/payments/reconciliation-history?from={date}&to={date}",
+        "GET /api/v1/payments/transactions",
+        "GET /api/v1/payments/transactions/{attemptId}/receipt",
+        "GET /api/v1/payments/transactions?order_id={oid}&from={date}&to={date}&status={status}",
+        "GET /api/v1/promotions/usage-report",
+        "GET /api/v1/promotions/usage-report?campaign_id={cid}&order_id={oid}",
+        "GET /api/v1/promotions/usage-report?campaign_ids={ids}&from={date}&to={date}",
+        "GET /api/v1/recipes?menu_item_id={menuItemId}",
+        "GET /api/v1/reports/cogs-matrix",
+        "GET /api/v1/reports/cogs-matrix?branch_id={id}&from={from}&to={to}",
+        "GET /api/v1/reports/revenue-cost-matrix",
+        "GET /api/v1/restaurants",
+        "GET /api/v1/restaurants/{restaurantId}",
+        "GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}",
+        "GET /api/v1/reviews?branch_id={branchId}&rating={star}",
+        "GET /api/v1/shelf-life/items?mode=NVL|BTP",
+        "GET /api/v1/stock?branch_id={branchId}&q={keyword}",
+        "GET /api/v1/users/me",
+        "GET /api/v1/warehouses/default?branch_id={branchId}",
+        "PATCH /api/v1/admin/branches/{branchId}",
+        "PATCH /api/v1/admin/menu-items/{itemId}",
+        "PATCH /api/v1/admin/users/{userId}",
+        "PATCH /api/v1/campaigns/{campaignId}",
+        "PATCH /api/v1/ingredients",
+        "PATCH /api/v1/ingredients/{id}/price",
+        "PATCH /api/v1/orders/items/{itemId}",
+        "PATCH /api/v1/orders/{orderId}",
+        "PATCH /api/v1/orders/{orderId}/lines/{lineIndex}/ready",
+        "PATCH /api/v1/tables/{tableId}",
+        "PATCH /api/v1/vouchers",
+        "POST /api/v1/admin/branches",
+        "POST /api/v1/admin/menu-items",
+        "POST /api/v1/admin/users",
+        "POST /api/v1/admin/users/{userId}/role",
+        "POST /api/v1/auth/login",
+        "POST /api/v1/auth/logout",
+        "POST /api/v1/campaigns",
+        "POST /api/v1/campaigns/{campaignId}/end",
+        "POST /api/v1/email/send",
+        "POST /api/v1/feedbacks",
+        "POST /api/v1/holds",
+        "POST /api/v1/holds/{id}/consume",
+        "POST /api/v1/holds/{id}/release",
+        "POST /api/v1/ingredients",
+        "POST /api/v1/orders/items",
+        "POST /api/v1/orders/quote",
+        "POST /api/v1/orders/{id}/cancel",
+        "POST /api/v1/orders/{id}/requote",
+        "POST /api/v1/orders/{orderId}/cancel",
+        "POST /api/v1/orders/{orderId}/complete",
+        "POST /api/v1/orders/{orderId}/kitchen",
+        "POST /api/v1/orders/{orderId}/serve",
+        "POST /api/v1/payments/attempts",
+        "POST /api/v1/payments/cash",
+        "POST /api/v1/payments/online",
+        "POST /api/v1/payments/results",
+        "POST /api/v1/payments/results?{gateway_params}",
+        "POST /api/v1/promotions/apply",
+        "POST /api/v1/receipts",
+        "POST /api/v1/recipes",
+        "POST /api/v1/reviews",
+        "POST /api/v1/shelf-life/labels",
+        "POST /api/v1/shelf-life/rules",
+        "POST /api/v1/stock-adjustments",
+        "POST /api/v1/stock-issues",
+        "POST /api/v1/stock-issues/{issueId}/confirm",
+        "POST /api/v1/stocktakes",
+        "POST /api/v1/stocktakes/{stockTakeId}/close",
+        "POST /api/v1/stocktakes/{stockTakeId}/counts",
+        "POST /api/v1/table-sessions/close",
+        "POST /api/v1/table-sessions/open",
+        "POST /api/v1/tables",
+        "POST /api/v1/voucher-holds",
+        "POST /api/v1/voucher-holds/{id}/consume",
+        "POST /api/v1/voucher-holds/{id}/release",
+        "POST /api/v1/warehouses",
+        "POST /api/v1/waste-disposals",
+        "PUT /api/v1/shelf-life/rules"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\TEST_PLAN.md",
+      "type": "general",
+      "versions": [
+        "2.1",
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ],
+      "headers": [
+        "Kế hoạch kiểm thử — SOA_FINAL",
+        "1. Mục tiêu và phạm vi",
+        "2. Ma trận truy vết FR/UC → ca kiểm thử",
+        "2.1. Định nghĩa ca kiểm thử (TC)",
+        "3. Phân lớp kiểm thử",
+        "3.1. Unit test",
+        "3.2. Integration test",
+        "3.3. API/functional test",
+        "3.4. Load và SLA",
+        "4. Tiêu chí dừng và báo cáo",
+        "5. Liên kết"
+      ],
+      "requirement_ids": [
+        "BR-001",
+        "BR-002",
+        "BR-004",
+        "BR-008",
+        "BR-009",
+        "BR-010",
+        "BR-011",
+        "BR-017",
+        "BR-018",
+        "BR-019",
+        "BR-020",
+        "BR-021",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015",
+        "FR-016",
+        "FR-017",
+        "FR-018",
+        "FR-020",
+        "FR-023",
+        "FR-024",
+        "FR-025",
+        "FR-026",
+        "FR-027",
+        "FR-028",
+        "FR-029",
+        "FR-030",
+        "FR-031",
+        "FR-032",
+        "FR-033",
+        "FR-034",
+        "FR-035",
+        "FR-036",
+        "FR-037",
+        "FR-038",
+        "FR-039",
+        "FR-040",
+        "FR-041",
+        "FR-042",
+        "FR-043",
+        "FR-044",
+        "FR-045",
+        "FR-046",
+        "FR-047",
+        "FR-048",
+        "FR-049",
+        "NFR-001",
+        "TC-001",
+        "TC-002",
+        "TC-003",
+        "TC-004",
+        "TC-005",
+        "TC-006",
+        "TC-007",
+        "TC-008",
+        "TC-009",
+        "TC-010",
+        "TC-011",
+        "TC-012",
+        "TC-013",
+        "TC-014",
+        "TC-015",
+        "TC-016",
+        "TC-017",
+        "TC-018",
+        "TC-019",
+        "TC-020",
+        "TC-021",
+        "TC-022",
+        "TC-023",
+        "TC-024",
+        "TC-025",
+        "TC-026",
+        "TC-027",
+        "TC-028",
+        "TC-029",
+        "TC-030",
+        "TC-031",
+        "TC-032",
+        "TC-033",
+        "TC-034",
+        "TC-035",
+        "TC-036",
+        "TC-037",
+        "TC-038",
+        "TC-039",
+        "TC-040",
+        "TC-041",
+        "TC-042",
+        "TC-043",
+        "TC-044",
+        "TC-045",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037",
+        "UC-038",
+        "UC-039",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [
+        "GET /api/v1/users/me"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\USE_CASE.md",
+      "type": "use-case",
+      "versions": [
+        "10.0",
+        "2.0",
+        "9.0"
+      ],
+      "headers": [
+        "Đặc tả Use Case — SOA_FINAL",
+        "Mục lục",
+        "1. Thông tin tài liệu",
+        "2. Giới thiệu",
+        "Mục đích",
+        "Phạm vi",
+        "Thuật ngữ và viết tắt",
+        "Tài liệu tham chiếu",
+        "Phạm vi Core MVP và Extended",
+        "Tổng quan hệ thống",
+        "3. Tác nhân",
+        "Quy ước đồng bộ thiết kế",
+        "4. Tổng quan Use Case",
+        "5. Đặc tả Use Case",
+        "6. Ma trận quan hệ",
+        "7. Ma trận truy vết yêu cầu",
+        "8. Tóm tắt quy tắc nghiệp vụ",
+        "9. Kiểm tra chất lượng",
+        "10. Yêu cầu phi chức năng (NFR)"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "ACT-07",
+        "ACT-08",
+        "ACT-09",
+        "ACT-10",
+        "ACT-11",
+        "ACT-12",
+        "ACT-13",
+        "ACT-14",
+        "ACT-15",
+        "BR-001",
+        "BR-002",
+        "BR-003",
+        "BR-004",
+        "BR-005",
+        "BR-006",
+        "BR-007",
+        "BR-008",
+        "BR-009",
+        "BR-010",
+        "BR-011",
+        "BR-012",
+        "BR-013",
+        "BR-014",
+        "BR-015",
+        "BR-016",
+        "BR-017",
+        "BR-018",
+        "BR-019",
+        "BR-020",
+        "BR-021",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010",
+        "FR-011",
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-015",
+        "FR-016",
+        "FR-017",
+        "FR-018",
+        "FR-019",
+        "FR-020",
+        "FR-021",
+        "FR-022",
+        "FR-023",
+        "FR-024",
+        "FR-025",
+        "FR-026",
+        "FR-027",
+        "FR-028",
+        "FR-029",
+        "FR-030",
+        "FR-031",
+        "FR-032",
+        "FR-033",
+        "FR-034",
+        "FR-035",
+        "FR-036",
+        "FR-037",
+        "FR-038",
+        "FR-039",
+        "FR-040",
+        "FR-041",
+        "FR-042",
+        "FR-043",
+        "FR-044",
+        "FR-045",
+        "FR-046",
+        "FR-047",
+        "FR-048",
+        "FR-049",
+        "NFR-001",
+        "NFR-002",
+        "NFR-003",
+        "NFR-004",
+        "NFR-005",
+        "NFR-006",
+        "NFR-007",
+        "NFR-008",
+        "NFR-009",
+        "UC-001",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-020",
+        "UC-021",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037",
+        "UC-038",
+        "UC-039",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [
+        "PUT /api/v1/users/me"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\inventory-service.md",
+      "type": "general",
+      "versions": [
+        "v2.0"
+      ],
+      "headers": [
+        "Đặc tả Use Case — Inventory Service",
+        "UC-019: Quản lý nguyên liệu",
+        "UC-020: Quản lý kho",
+        "UC-021: Thiết lập định mức",
+        "UC-022: Nhận hàng và ghi nguồn nguyên liệu",
+        "UC-023: Xuất và lấy nguyên liệu",
+        "UC-024: Kiểm kê tồn kho",
+        "UC-025: Điều chỉnh sai lệch tồn",
+        "UC-026: Tra cứu tồn kho",
+        "UC-027: Giữ nguyên liệu cho checkout",
+        "UC-028: Chốt hoặc giải phóng giữ nguyên liệu",
+        "UC-038: Quản lý Bảng giá NVL",
+        "UC-039: Kiểm soát Date & In tem Date (NVL / BTP)",
+        "UC-040: Xuất hủy / Hao hụt kho"
+      ],
+      "requirement_ids": [
+        "ACT-03",
+        "ACT-05",
+        "ACT-06",
+        "ACT-08",
+        "ACT-09",
+        "ACT-10",
+        "ACT-11",
+        "ACT-14",
+        "BR-004",
+        "BR-008",
+        "BR-009",
+        "BR-010",
+        "BR-011",
+        "BR-012",
+        "BR-016",
+        "BR-017",
+        "BR-018",
+        "BR-019",
+        "UC-019",
+        "UC-020",
+        "UC-021",
+        "UC-022",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-038",
+        "UC-039",
+        "UC-040"
+      ],
+      "endpoints": [
+        "GET /api/v1/warehouses/default?branch_id={branchId}"
+      ],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\order-service.md",
+      "type": "general",
+      "versions": [
+        "v2.0"
+      ],
+      "headers": [
+        "Đặc tả Use Case — Order Service",
+        "UC-013: Chuẩn bị đơn",
+        "UC-014: Chốt báo giá",
+        "UC-015: Sửa đơn chưa khóa",
+        "UC-016: Hủy đơn",
+        "UC-017: Theo dõi đơn",
+        "UC-018: Xử lý bếp"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-06",
+        "ACT-08",
+        "ACT-10",
+        "ACT-11",
+        "ACT-12",
+        "ACT-14",
+        "BR-004",
+        "BR-005",
+        "BR-007",
+        "BR-008",
+        "BR-009",
+        "BR-010",
+        "BR-011",
+        "BR-012",
+        "BR-014",
+        "BR-018",
+        "BR-020",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-023",
+        "UC-027",
+        "UC-035"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\payment-service.md",
+      "type": "general",
+      "versions": [
+        "v2.0"
+      ],
+      "headers": [
+        "Đặc tả Use Case — Payment Service",
+        "UC-029: Thanh toán đơn hàng",
+        "UC-030: Thanh toán trực tuyến",
+        "UC-031: Ghi nhận thanh toán tiền mặt",
+        "UC-032: Xác nhận kết quả thanh toán",
+        "UC-033: Tra cứu giao dịch và biên nhận"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-09",
+        "ACT-10",
+        "ACT-12",
+        "ACT-13",
+        "ACT-14",
+        "BR-004",
+        "BR-007",
+        "BR-008",
+        "BR-009",
+        "BR-010",
+        "BR-011",
+        "BR-018",
+        "BR-021",
+        "UC-014",
+        "UC-029",
+        "UC-030",
+        "UC-031",
+        "UC-032",
+        "UC-033"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\promotion-service.md",
+      "type": "general",
+      "versions": [
+        "v2.0"
+      ],
+      "headers": [
+        "Đặc tả Use Case — Promotion Service",
+        "UC-034: Quản lý chiến dịch và voucher",
+        "UC-035: Áp dụng mã khuyến mãi",
+        "UC-036: Giữ và chốt lượt voucher",
+        "UC-037: Xem báo cáo sử dụng ưu đãi",
+        "UC-041: Xem Báo cáo Doanh thu & Ma trận Cost theo ngày"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-09",
+        "ACT-10",
+        "ACT-11",
+        "ACT-12",
+        "ACT-14",
+        "BR-004",
+        "BR-007",
+        "BR-009",
+        "BR-010",
+        "BR-014",
+        "BR-015",
+        "BR-017",
+        "BR-018",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037",
+        "UC-041"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\README.md",
+      "type": "general",
+      "versions": [],
+      "headers": [
+        "Mô tả Use Case",
+        "Phạm vi Core MVP và Extended",
+        "Các service",
+        "Thứ tự đọc",
+        "Quy ước",
+        "Kiến trúc và thiết kế",
+        "Sơ đồ lớp miền theo service",
+        "Sơ đồ trạng thái",
+        "Sơ đồ lớp phân tầng theo service",
+        "Sơ đồ thực thể quan hệ",
+        "Sơ đồ hoạt động và trình tự"
+      ],
+      "requirement_ids": [
+        "BR-021",
+        "FR-044",
+        "UC-001",
+        "UC-006",
+        "UC-007",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-013",
+        "UC-014",
+        "UC-015",
+        "UC-016",
+        "UC-017",
+        "UC-018",
+        "UC-019",
+        "UC-023",
+        "UC-024",
+        "UC-025",
+        "UC-026",
+        "UC-027",
+        "UC-028",
+        "UC-029",
+        "UC-032",
+        "UC-033",
+        "UC-034",
+        "UC-035",
+        "UC-036",
+        "UC-037",
+        "UC-038",
+        "UC-040",
+        "UC-041",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\restaurant-service.md",
+      "type": "general",
+      "versions": [
+        "v2.0"
+      ],
+      "headers": [
+        "Đặc tả Use Case — Restaurant Service",
+        "UC-007: Xem thực đơn",
+        "UC-008: Quản lý chi nhánh",
+        "UC-009: Quản lý thực đơn",
+        "UC-010: Quản lý bàn",
+        "UC-011: Mở phiên phục vụ bàn",
+        "UC-012: Đóng phiên phục vụ bàn",
+        "UC-042: Gửi và xem phản hồi khách hàng"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "ACT-09",
+        "ACT-11",
+        "BR-004",
+        "BR-005",
+        "BR-006",
+        "BR-007",
+        "BR-018",
+        "UC-007",
+        "UC-008",
+        "UC-009",
+        "UC-010",
+        "UC-011",
+        "UC-012",
+        "UC-042"
+      ],
+      "endpoints": [],
+      "puml_entities": [],
+      "references": []
+    },
+    {
+      "path": "docs\\usecase\\user-service.md",
+      "type": "general",
+      "versions": [
+        "v1.0",
+        "v2.0",
+        "v2.1"
+      ],
+      "headers": [
+        "Đặc tả Use Case — User Service",
+        "UC-001: Đăng nhập hệ thống",
+        "UC-002: Đăng xuất phiên",
+        "UC-003: Quản lý hồ sơ cá nhân",
+        "UC-004: Quản trị tài khoản nhân sự nhà hàng",
+        "UC-005: Phân quyền người dùng",
+        "UC-006: Đăng ký tài khoản khách hàng"
+      ],
+      "requirement_ids": [
+        "ACT-01",
+        "ACT-02",
+        "ACT-03",
+        "ACT-04",
+        "ACT-05",
+        "ACT-06",
+        "ACT-15",
+        "BR-001",
+        "BR-002",
+        "BR-003",
+        "BR-004",
+        "BR-017",
+        "UC-001",
+        "UC-002",
+        "UC-003",
+        "UC-004",
+        "UC-005",
+        "UC-006"
+      ],
+      "endpoints": [
+        "GET /api/v1/users/me",
+        "PUT /api/v1/users/me"
+      ],
+      "puml_entities": [],
+      "references": []
+    }
+  ]
+}

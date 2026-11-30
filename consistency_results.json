@@ -1,0 +1,45 @@
+{
+  "scope": "docs",
+  "finding_count": 3,
+  "findings": [
+    {
+      "id": "D-endpoint",
+      "category": "D",
+      "severity": "Medium",
+      "document": "docs\\USE_CASE.md",
+      "section": "-",
+      "description": "Endpoint 'PUT /api/v1/users/me' referenced but not declared in API docs",
+      "evidence": [
+        "PUT /api/v1/users/me"
+      ],
+      "group": "B",
+      "seq": 1
+    },
+    {
+      "id": "D-endpoint",
+      "category": "D",
+      "severity": "Medium",
+      "document": "docs\\usecase\\user-service.md",
+      "section": "-",
+      "description": "Endpoint 'PUT /api/v1/users/me' referenced but not declared in API docs",
+      "evidence": [
+        "PUT /api/v1/users/me"
+      ],
+      "group": "B",
+      "seq": 2
+    },
+    {
+      "id": "D-endpoint",
+      "category": "D",
+      "severity": "Medium",
+      "document": "docs\\usecase\\user-service.md",
+      "section": "-",
+      "description": "Endpoint 'PUT /api/v1/users/me' referenced but not declared in API docs",
+      "evidence": [
+        "PUT /api/v1/users/me"
+      ],
+      "group": "B",
+      "seq": 3
+    }
+  ]
+}

@@ -9,9 +9,9 @@ actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
 actor "Quản trị HTTT (ACT-05)" as ITAdmin
 actor "Bếp / KDS (ACT-06)" as KitchenManager
-actor "Order Service (ACT-09)" as OrderService
-actor "Payment Service (ACT-11)" as PaymentService
-actor "Message Broker (ACT-14)" as Broker
+actor "Order Service (SYS-03)" as OrderService
+actor "Payment Service (SYS-05)" as PaymentService
+actor "Message Broker (SYS-08)" as Broker
 
 rectangle "User Service" {
   usecase "UC-002: Đăng nhập hệ thống" as UC002

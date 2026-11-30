@@ -3,7 +3,7 @@
 title Component Diagram - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
 
 package "Client Layer" {
-  [Unified Web App (SPA)\nKhách hàng QR & Nhân sự POS/KDS/Kho/HTTT] as WebApp
+  [Unified Web App (SPA)\nKhách hàng QR (ACT-01) & Nhân sự POS/KDS/Kho/HTTT (ACT-02..ACT-06)] as WebApp
 }
 
 package "Edge Layer" {
@@ -12,12 +12,12 @@ package "Edge Layer" {
 }
 
 package "Core Services" {
-  [User Auth Service] as UserAuth
-  [Restaurant Service] as Restaurant
-  [Order Service] as Order
-  [Inventory Service] as Inventory
-  [Payment Service] as Payment
-  [Promotion Service] as Promotion
+  [User Auth Service (SYS-01)] as UserAuth
+  [Restaurant Service (SYS-02)] as Restaurant
+  [Order Service (SYS-03)] as Order
+  [Inventory Service (SYS-04)] as Inventory
+  [Payment Service (SYS-05)] as Payment
+  [Promotion Service (SYS-06)] as Promotion
 }
 
 package "Data Layer" {
@@ -30,14 +30,14 @@ package "Data Layer" {
 }
 
 package "Infrastructure" {
-  [RabbitMQ] as Broker
+  [RabbitMQ (SYS-08)] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
 }
 
 package "External Systems" {
-  [sepay.vn (default)] as Sepay
-  [Other Payment Providers] as OtherProviders
+  [sepay.vn (default) (SYS-07)] as Sepay
+  [Other Payment Providers (SYS-07)] as OtherProviders
 }
 
 WebApp --> Tunnel : HTTPS

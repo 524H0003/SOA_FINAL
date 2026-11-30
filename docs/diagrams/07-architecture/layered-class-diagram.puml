@@ -4,7 +4,7 @@ title Layered Class Diagram - Service Internal Structure
 
 top to bottom direction
 
-package "User Auth Service" {
+package "User Auth Service (SYS-01)" {
   package "API Layer" as UserApi {
     interface AuthController {
       +login(LoginRequest)
@@ -126,7 +126,7 @@ package "User Auth Service" {
   UserApp ..down..> UserInfra
 }
 
-package "Restaurant Service" {
+package "Restaurant Service (SYS-02)" {
   package "API Layer" as RestApi {
     interface RestaurantController {
       +getRestaurants()
@@ -303,7 +303,7 @@ package "Restaurant Service" {
   RestApp ..down..> RestInfra
 }
 
-package "Order Service" {
+package "Order Service (SYS-03)" {
   package "API Layer" as OrderApi {
     interface OrderController {
       +prepareOrder(sessionId, PrepareOrderRequest)
@@ -429,7 +429,7 @@ package "Order Service" {
   OrderApp ..down..> OrderInfra
 }
 
-package "Inventory Service" {
+package "Inventory Service (SYS-04)" {
   package "API Layer" as InvApi {
     interface InventoryController {
       +createIngredient(CreateIngredientRequest)
@@ -684,7 +684,7 @@ package "Inventory Service" {
   InvApp ..down..> InvInfra
 }
 
-package "Payment Service" {
+package "Payment Service (SYS-05)" {
   package "API Layer" as PayApi {
     interface PaymentController {
       +initiatePayment(InitiatePaymentRequest)
@@ -791,7 +791,7 @@ package "Payment Service" {
   PayApp ..down..> PayInfra
 }
 
-package "Promotion Service" {
+package "Promotion Service (SYS-06)" {
   package "API Layer" as PromoApi {
     interface PromotionController {
       +createCampaign(CreateCampaignRequest)
