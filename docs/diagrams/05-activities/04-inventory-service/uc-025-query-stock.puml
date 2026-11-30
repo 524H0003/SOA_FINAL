@@ -1,0 +1,18 @@
+@startuml uc025_query_stock
+title Hoạt động - UC-025: Tra cứu tồn kho
+
+|Quản lý (ACT-03) / HTTT (ACT-03)|
+start
+:Mở màn hình Quản lý kho -> mục Tồn kho;
+:Chọn chi nhánh (nếu là HTTT) và nhập từ khóa tìm kiếm;
+
+|Inventory Service (SYS-04)|
+:Truy vấn danh sách nguyên liệu thuộc kho chi nhánh;
+:Tính tồn khả dụng = Tồn vật lý - Đang giữ (Hold);
+:Nhóm nguyên liệu theo danh mục hàng hóa;
+:Trả về bảng tồn kho hiện tại;
+
+|Quản lý (ACT-03) / HTTT (ACT-03)|
+:Xem chi tiết tồn vật lý, đang giữ và khả dụng;
+stop
+@enduml

@@ -1,0 +1,37 @@
+@startuml uc-037-ingredient-price
+
+title UC-037: Quản lý Bảng giá NVL - Sơ đồ trình tự
+
+actor "Quản lý / HTTT" as User
+participant "Cổng API" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Kho lưu trữ nguyên liệu" as IngredientRepo
+
+group Xem Bảng giá NVL
+  User -> Gateway: GET /api/v1/ingredients/prices?branch_id={branchId}
+  Gateway -> InventoryService: getEffectiveIngredientPrices(branchId)
+  activate InventoryService
+  InventoryService -> IngredientRepo: findByBranch(branchId)
+  IngredientRepo --> InventoryService: ingredients
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> User: 200 OK
+end
+
+group Điều chỉnh đơn giá chuẩn (Chỉ HTTT)
+  User -> Gateway: PATCH /api/v1/ingredients/{ingredientId}/price
+  Gateway -> InventoryService: updateIngredientPrice(id, cmd)
+  activate InventoryService
+  alt Không phải quyền HTTT hoặc giá <= 0
+    InventoryService --> Gateway: 400 / 403 Error
+    Gateway --> User: Từ chối cập nhật
+  else Hợp lệ
+    InventoryService -> IngredientRepo: updateStandardUnitCost(id, newUnitCost)
+    IngredientRepo --> InventoryService: đã cập nhật
+    InventoryService --> Gateway: 200 OK
+    Gateway --> User: 200 OK
+  end
+  deactivate InventoryService
+end
+
+@enduml

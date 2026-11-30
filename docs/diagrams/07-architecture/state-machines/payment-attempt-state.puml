@@ -12,19 +12,19 @@ state "SUCCEEDED" as Succeeded
 state "FAILED" as Failed
 state "CANCELLED" as Cancelled
 
-[*] --> Created : Khởi tạo thanh toán (UC-029)
-Created --> Pending : Tạo giao dịch trực tuyến (UC-030)
-Created --> PendingCash : Chọn thanh toán tại quầy (UC-031)
+[*] --> Created : Khởi tạo thanh toán (UC-028)
+Created --> Pending : Tạo giao dịch trực tuyến (UC-029)
+Created --> PendingCash : Chọn thanh toán tại quầy (UC-030)
 Pending --> PaymentPending : Nhận callback cổng thanh toán (PaymentEvidenceReceived)
-PendingCash --> PaymentPending : Thu ngân xác nhận thu tiền mặt (UC-031)
-PaymentPending --> Succeeded : Xác nhận thành công (UC-032)
-PaymentPending --> Failed : Xác nhận thất bại (UC-032)
+PendingCash --> PaymentPending : Thu ngân xác nhận thu tiền mặt (UC-030)
+PaymentPending --> Succeeded : Xác nhận thành công (UC-031)
+PaymentPending --> Failed : Xác nhận thất bại (UC-031)
 Pending --> Failed : Cổng thanh toán từ chối / Hết hạn
 Created --> Cancelled : Khách hàng / POS hủy thanh toán
 PaymentPending --> Reconciling : Chưa rõ kết quả / Timeout
 Pending --> Reconciling : Timeout chờ đối soát
-Reconciling --> Succeeded : Đối soát thành công (UC-032)
-Reconciling --> Failed : Đối soát thất bại (UC-032)
+Reconciling --> Succeeded : Đối soát thành công (UC-031)
+Reconciling --> Failed : Đối soát thất bại (UC-031)
 Cancelled --> [*]
 Succeeded --> [*]
 Failed --> [*]

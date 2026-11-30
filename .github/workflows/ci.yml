@@ -42,12 +42,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [user-auth-service, restaurant-service, order-service, inventory-service, payment-service, promotion-service]
+        service: [user-auth-service, restaurant-service, order-service, inventory-service, payment-service, promotion-service, media-service]
     defaults:
       run:
         working-directory: ./services/${{ matrix.service }}
     env:
       MYPYPATH: ${{ github.workspace }}/services/${{ matrix.service }}:${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
+      PYTHONPATH: ${{ github.workspace }}/services/${{ matrix.service }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -124,7 +125,7 @@ jobs:
 
       - name: Build backend services
         run: |
-          for service in user-auth-service restaurant-service order-service inventory-service payment-service promotion-service; do
+          for service in user-auth-service restaurant-service order-service inventory-service payment-service promotion-service media-service; do
             docker build --file services/Dockerfile --build-arg "SERVICE_NAME=$service" --tag "soa-final-$service" services
           done
 

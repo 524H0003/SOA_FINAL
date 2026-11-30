@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch kiểm thử bảo đảm toàn bộ **45 Use Case (`UC-001`–`UC-045`)** và **52 yêu cầu chức năng (`FR-001`–`FR-052`)** có ca kiểm thử tương ứng ở mức đơn vị, API và tích hợp.
+Kế hoạch kiểm thử bảo đảm toàn bộ **44 Use Case (`UC-001`–`UC-044`)** và **52 yêu cầu chức năng (`FR-001`–`FR-052`)** có ca kiểm thử tương ứng ở mức đơn vị, API và tích hợp.
 
 Nguyên tắc thiết kế kiểm thử:
 
@@ -14,55 +14,53 @@ Nguyên tắc thiết kế kiểm thử:
 
 | FR/UC | Ca kiểm thử | Loại | Kỳ vọng chính |
 | --- | --- | --- | --- |
-| FR-001 / UC-006 | TC-001 đăng ký khách hàng | API | Khách hàng tự đăng ký vai trò `CUSTOMER` (`USER_READ = 1`), mật khẩu tối thiểu 8 ký tự, băm mật khẩu. |
-| FR-001 / FR-005 / BR-001 | TC-002 trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
 | FR-002 / UC-001 | TC-003 đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite kèm vai trò, bitmask 16-bit và chi nhánh (với nhân sự). |
 | FR-002 / BR-002 | TC-004 đăng nhập sai | API | Không trả hash/token; trả thông báo lỗi chung an toàn. |
 | FR-003 / UC-002 | TC-005 đăng xuất và refresh | API | Thu hồi phiên qua `revoked_at`; xoay vòng refresh vô hiệu phiên cũ. |
 | FR-004 / UC-003 | TC-006 quản lý hồ sơ cá nhân | API | `GET /api/v1/users/me` trả hồ sơ; `PUT /api/v1/users/me` cho phép `CUSTOMER` cập nhật và trả `403` với nhân sự. |
 | FR-005 / UC-004 | TC-007 quản trị và xóa mềm nhân sự | API | Quản trị HTTT tạo/sửa/khóa/xóa mềm có kiểm toán; chặn tự xóa và chặn xóa Quản trị HTTT cuối cùng. |
 | FR-006 / UC-005 | TC-008 phân quyền RBAC 16-bit | API | Gán `role_name` & `role_bitmask` 16-bit hợp lệ; ghi lịch sử; có hiệu lực ngay trên phiên. |
-| FR-007 / UC-007 | TC-009 xem thực đơn công khai | API | Trả chi nhánh và món công khai (ảnh, nhãn nổi bật, phân khu, tùy chọn món) không cần đăng nhập. |
-| FR-008 / UC-008 | TC-010 quản lý chi nhánh | API | Chỉ Quản trị HTTT tạo/sửa/bật-tắt chi nhánh; kiểm tra ảnh hưởng phiên/đơn. |
-| FR-009 / UC-009 | TC-011 quản lý món và SOP | API | HTTT quản lý món/giá/nhãn nổi bật/phân khu/SOP; Quản lý chỉ bật/tắt trạng thái bán. |
-| FR-010–FR-012 / UC-010–UC-012 | TC-012 vòng đời bàn, khu vực và phiên | Integration | Quản lý bàn, đổi tên khu vực, hủy đặt bàn `RESERVED`, mở/đóng/gộp/chuyển bàn, sinh `qr_token`; một phiên hoạt động/bàn. |
-| FR-013 / UC-013 | TC-013 thêm/sửa/xóa dòng món | API | Ghi đúng `round_number`, tùy chọn món, ghi chú và tổng tạm; từ chối số lượng `< 1`. |
-| FR-014 / UC-014 | TC-014 chốt báo giá | Integration | Bản chụp → giữ chỗ → phiên bản báo giá; chưa thu tiền và chưa trừ physical. |
-| FR-015 / UC-015 | TC-015 báo giá lại | Integration | Tạo giữ chỗ mới trước khi giải phóng giữ chỗ cũ; xác nhận sau cam kết. |
-| FR-016 / UC-016 | TC-016 hủy đơn | Integration | Vô hiệu báo giá; giải phóng giữ chỗ chưa tiêu thụ; không hủy khi tiền chưa rõ. |
-| FR-017 / UC-017 | TC-017 theo dõi đơn | API | Trạng thái tiền/tồn nhất quán; không suy diễn `CONFIRMED` khi thiếu một nhánh. |
-| FR-018 / UC-018 / BR-020 | TC-018 xử lý KDS theo phân khu | Integration | Lọc đơn theo `HOT_POT`/`COLD_PREP`/`BAR`, tick dòng `is_ready`, chuyển `SERVED` → `COMPLETED`; không trừ tồn lần hai. |
-| FR-020–FR-023 / UC-019–UC-022 / BR-019 | TC-019 nhập liệu kho và kho mặc định | API | Tự gán kho mặc định (`is_default`), bắt buộc `primary_expiry_date` khi `physical > 0`, lưu `min_threshold`, BOM và phiếu nhập hợp lệ. |
-| FR-024 / UC-023 | TC-020 xuất và lấy nguyên liệu | Integration | Có truy vết sổ cái; không trừ tồn hai lần sau khi tiêu thụ. |
-| FR-025–FR-026 / UC-024–UC-025 / BR-019 | TC-021 kiểm kê, lịch sử và điều chỉnh | Integration | Kiểm kê lưu lịch sử biên bản; không tự đổi tồn trước duyệt; điều chỉnh có kiểm toán. |
-| FR-027 / UC-026 / BR-013 | TC-022 tra cứu tồn và cảnh báo tồn thấp | API | Phân biệt physical, reserved, available và lọc chính xác mặt hàng có `available <= min_threshold`. |
-| FR-028 / UC-027 / BR-019 | TC-023 giữ nguyên liệu nguyên tử | Integration | Giữ chỗ nguyên tử có khóa cạnh tranh, TTL và chống trùng. |
-| FR-029 / UC-028 / BR-019 | TC-024 tiêu thụ và giải phóng giữ chỗ | Integration | Tiêu thụ giữ chỗ sau tiền rõ; giải phóng chỉ áp dụng với giữ chỗ chưa tiêu thụ. |
+| FR-007 / UC-006 | TC-009 xem thực đơn công khai | API | Trả chi nhánh và món công khai không cần đăng nhập; `image_key` được chuyển thành `image_url` phân phối qua Imgproxy cùng nhãn nổi bật, phân khu và tùy chọn món. |
+| FR-008 / UC-007 | TC-010 quản lý chi nhánh | API | Chỉ Quản trị HTTT tạo/sửa/bật-tắt chi nhánh; kiểm tra ảnh hưởng phiên/đơn. |
+| FR-009 / UC-008 | TC-011 quản lý món và SOP | API | HTTT quản lý món/giá/nhãn nổi bật/phân khu/SOP; upload/delete ảnh qua Media Service với `MENU_MANAGE`, lưu `image_key` và trả `image_url`; Quản lý chỉ bật/tắt trạng thái bán. |
+| FR-010–FR-012 / UC-009–UC-011 | TC-012 vòng đời bàn, khu vực và phiên | Integration | Quản lý bàn, đổi tên khu vực, hủy đặt bàn `RESERVED`, mở/đóng/gộp/chuyển bàn, sinh `qr_token`; một phiên hoạt động/bàn. |
+| FR-013 / UC-012 | TC-013 thêm/sửa/xóa dòng món | API | Ghi đúng `round_number`, tùy chọn món, ghi chú và tổng tạm; từ chối số lượng `< 1`. |
+| FR-014 / UC-013 | TC-014 chốt báo giá | Integration | Bản chụp → giữ chỗ → phiên bản báo giá; chưa thu tiền và chưa trừ physical. |
+| FR-015 / UC-014 | TC-015 báo giá lại | Integration | Tạo giữ chỗ mới trước khi giải phóng giữ chỗ cũ; xác nhận sau cam kết. |
+| FR-016 / UC-015 | TC-016 hủy đơn | Integration | Vô hiệu báo giá; giải phóng giữ chỗ chưa tiêu thụ; không hủy khi tiền chưa rõ. |
+| FR-017 / UC-016 | TC-017 theo dõi đơn | API | Trạng thái tiền/tồn nhất quán; không suy diễn `CONFIRMED` khi thiếu một nhánh. |
+| FR-018 / UC-017 / BR-020 | TC-018 xử lý KDS theo phân khu | Integration | Lọc đơn theo `HOT_POT`/`COLD_PREP`/`BAR`, tick dòng `is_ready`, chuyển `SERVED` → `COMPLETED`; không trừ tồn lần hai. |
+| FR-020–FR-023 / UC-018–UC-021 / BR-019 | TC-019 nhập liệu kho và kho mặc định | API | Tự gán kho mặc định (`is_default`), bắt buộc `primary_expiry_date` khi `physical > 0`, lưu `min_threshold`, BOM và phiếu nhập hợp lệ. |
+| FR-024 / UC-022 | TC-020 xuất và lấy nguyên liệu | Integration | Có truy vết sổ cái; không trừ tồn hai lần sau khi tiêu thụ. |
+| FR-025–FR-026 / UC-023–UC-024 / BR-019 | TC-021 kiểm kê, lịch sử và điều chỉnh | Integration | Kiểm kê lưu lịch sử biên bản; không tự đổi tồn trước duyệt; điều chỉnh có kiểm toán. |
+| FR-027 / UC-025 / BR-013 | TC-022 tra cứu tồn và cảnh báo tồn thấp | API | Phân biệt physical, reserved, available và lọc chính xác mặt hàng có `available <= min_threshold`. |
+| FR-028 / UC-026 / BR-019 | TC-023 giữ nguyên liệu nguyên tử | Integration | Giữ chỗ nguyên tử có khóa cạnh tranh, TTL và chống trùng. |
+| FR-029 / UC-027 / BR-019 | TC-024 tiêu thụ và giải phóng giữ chỗ | Integration | Tiêu thụ giữ chỗ sau tiền rõ; giải phóng chỉ áp dụng với giữ chỗ chưa tiêu thụ. |
 | FR-029 / BR-008 / BR-019 | TC-025 chốt sổ cuối ngày | Integration | Physical stock chỉ giảm khi Quản lý đối soát chốt sổ cuối ngày. |
-| FR-030 / UC-029 | TC-026 khóa attempt thanh toán | Integration | Báo giá khóa, giữ chỗ bảo vệ sang `PAYMENT_PENDING`, idempotency key chống thu trùng. |
-| FR-031 / FR-044 / BR-021 / UC-030 | TC-027 cổng thanh toán `sepay.vn` | Integration | Sinh VietQR, xác thực webhook `Apikey` từ chối mặc định (từ chối khi chưa cấu hình khóa hoặc sai tài khoản) và ghi bằng chứng. |
-| FR-032 / UC-031 | TC-028 thu tiền mặt tại quầy | API | Nhân viên phục vụ có quyền `PAYMENT_MAN` xác nhận tiền mặt thực nhận; chặn xác nhận lặp. |
-| FR-033 / UC-032 | TC-029 xác nhận kết quả thanh toán | Integration | Xác minh nguồn/chữ ký/số tiền; giữ `paid_at` ổn định; ghi outbox trong cùng giao dịch. |
+| FR-030 / UC-028 | TC-026 khóa attempt thanh toán | Integration | Báo giá khóa, giữ chỗ bảo vệ sang `PAYMENT_PENDING`, idempotency key chống thu trùng. |
+| FR-031 / FR-044 / BR-021 / UC-029 | TC-027 cổng thanh toán `sepay.vn` | Integration | Sinh VietQR, xác thực webhook `Apikey` từ chối mặc định (từ chối khi chưa cấu hình khóa hoặc sai tài khoản) và ghi bằng chứng. |
+| FR-032 / UC-030 | TC-028 thu tiền mặt tại quầy | API | Nhân viên phục vụ có quyền `PAYMENT_MAN` xác nhận tiền mặt thực nhận; chặn xác nhận lặp. |
+| FR-033 / UC-031 | TC-029 xác nhận kết quả thanh toán | Integration | Xác minh nguồn/chữ ký/số tiền; giữ `paid_at` ổn định; ghi outbox trong cùng giao dịch. |
 | FR-042 / BR-009 | TC-030 tiền chưa rõ kết quả | Integration | Giữ `PAYMENT_PENDING` / `RECONCILING`; không hết hạn/giải phóng giữ chỗ; phát sự kiện đối soát. |
-| FR-034 / UC-033 | TC-031 tra cứu giao dịch và biên nhận | API | Phân biệt `PENDING_CASH`/`PAYMENT_PENDING`/`FAILED`/`SUCCEEDED`; chỉ cấp biên nhận khi `SUCCEEDED`. |
-| FR-035 / UC-034 | TC-032 quản lý chiến dịch và mã ưu đãi | API | Lưu cấu hình có phiên bản (`is_public`, `branch_id`, trần giảm giá); bảo toàn lịch sử tiêu thụ. |
-| FR-036 / UC-035 | TC-033 áp mã ưu đãi | Integration | Kiểm tra điều kiện, tính mức giảm đúng; ngăn áp giảm giá hai lần. |
-| FR-037 / UC-036 | TC-034 giữ và chốt lượt mã ưu đãi | Integration | Không vượt `usage_limit` dưới tải đồng thời; cộng dồn theo ưu tiên. |
-| FR-038 / UC-037 | TC-035 báo cáo sử dụng ưu đãi | API | Phân biệt `HELD`/`CONSUMED`/`RELEASED` và tổng giảm giá theo kỳ. |
+| FR-034 / UC-032 | TC-031 tra cứu giao dịch và biên nhận | API | Phân biệt `PENDING_CASH`/`PAYMENT_PENDING`/`FAILED`/`SUCCEEDED`; chỉ cấp biên nhận khi `SUCCEEDED`. |
+| FR-035 / UC-033 | TC-032 quản lý chiến dịch và mã ưu đãi | API | Lưu cấu hình có phiên bản (`is_public`, `branch_id`, trần giảm giá); bảo toàn lịch sử tiêu thụ. |
+| FR-036 / UC-034 | TC-033 áp mã ưu đãi | Integration | Kiểm tra điều kiện, tính mức giảm đúng; ngăn áp giảm giá hai lần. |
+| FR-037 / UC-035 | TC-034 giữ và chốt lượt mã ưu đãi | Integration | Không vượt `usage_limit` dưới tải đồng thời; cộng dồn theo ưu tiên. |
+| FR-038 / UC-036 | TC-035 báo cáo sử dụng ưu đãi | API | Phân biệt `HELD`/`CONSUMED`/`RELEASED` và tổng giảm giá theo kỳ. |
 | FR-039 / BR-004 | TC-036 phân quyền RBAC 16-bit và phạm vi | API | Từ chối truy cập thiếu bit quyền hoặc sai chi nhánh (`403`/`404`), không lộ dữ liệu. |
 | FR-040 / BR-011 | TC-037 điều kiện `CONFIRMED` | Integration | Đơn chỉ chuyển `CONFIRMED` khi có đủ `PaymentSucceeded` và `StockConsumed`. |
 | FR-041 / BR-018 | TC-038 cô lập cơ sở dữ liệu riêng cho từng service | Kiến trúc | Không JOIN chéo; HTTP liên service đi qua `BaseClient`; sự kiện qua RabbitMQ. |
 | FR-042 / BR-010 | TC-039 tính idempotent và outbox | Integration | Sự kiện lặp không tạo tác động kép; ghi loại bỏ trùng lặp và outbox cùng giao dịch; xác nhận sau khi cam kết. |
 | FR-043 / BR-017 | TC-040 bảo toàn lịch sử và xóa mềm | API | Xóa mềm `is_deleted = true`; không xóa vật lý dữ liệu lịch sử; ghi kiểm toán đầy đủ. |
-| FR-045 / UC-038 | TC-041 bảng giá NVL | API | HTTT (`INVENTORY_PRICE_WRITE`) sửa giá lưu `IngredientPriceHistory`; Quản lý chỉ đọc (`403` khi sửa). |
-| FR-046 / UC-039 | TC-042 quy chuẩn hạn sử dụng, BTP và in tem nhiệt | API | HTTT (`SHELF_LIFE_CONFIG`) cấu hình `ShelfLifeRule`/`PrepTemplate`/`LabelTemplateConfig`; Bếp in tem tính đúng `min(primary, secondary)`. |
-| FR-047 / UC-040 | TC-043 xuất hủy kho | Integration | Quản lý lập phiếu xuất hủy theo nhóm lý do, trừ `quantity_on_hand`, ghi `StockLedger` và chặn vượt `available`. |
-| FR-048 / UC-041 | TC-044 báo cáo Doanh thu, Giá vốn và quỹ tiền tip | API | Tầng báo cáo (`REPORT_VIEW`) tính chính xác doanh thu thuần, mã ưu đãi, giá vốn BOM, lợi nhuận gộp và quỹ tiền tip tách biệt. |
-| FR-049 / UC-042 | TC-045 đánh giá khách hàng | API | Khách gửi đánh giá 1–5 sao theo chủ đề qua `POST /api/v1/reviews`; Quản lý/HTTT lọc thống kê qua `GET /api/v1/reviews?branch_id={branchId}&rating={star}`. |
-| FR-050 / UC-043 / BR-022 | TC-046 nhà cung cấp và vòng đời PO | Integration | Quản lý/HTTT (`SUPPLIER_MANAGE`) tạo NCC, lập PO (`PENDING`), kiểm đếm nhận hàng (`RECEIVED`) tăng tồn + sổ cái chống trùng, hoặc hủy PO (`CANCELLED`). |
-| FR-051 / UC-044 | TC-047 yêu cầu phục vụ tại bàn | API | Khách hàng gửi yêu cầu từ phiên QR hợp lệ (`POST /api/v1/service-calls`); Nhân viên phục vụ tiếp nhận và đóng yêu cầu. |
-| FR-052 / UC-045 / BR-023 | TC-048 thanh toán gộp phiên bàn và quỹ tiền tip | Integration | Gộp nhiều đợt đơn chưa thanh toán của phiên bàn bằng một `idempotency_key`, hạch toán `tip_amount` tách khỏi doanh thu và tùy chọn đóng phiên bàn. |
-| FR-046 / UC-039 / BR-008 | TC-049 báo hủy và duyệt hủy lô hết hạn | Integration | Bếp báo hủy tem (`ACTIVE` → `PENDING_DISPOSAL`), Quản lý duyệt hủy (`DISPOSED`) trừ physical + ghi sổ cái; HTTT hủy tem in lỗi có kiểm toán. |
+| FR-045 / UC-037 | TC-041 bảng giá NVL | API | HTTT (`INVENTORY_PRICE_WRITE`) sửa giá lưu `IngredientPriceHistory`; Quản lý chỉ đọc (`403` khi sửa). |
+| FR-046 / UC-038 | TC-042 quy chuẩn hạn sử dụng, BTP và in tem nhiệt | API | HTTT (`SHELF_LIFE_CONFIG`) cấu hình `ShelfLifeRule`/`PrepTemplate`/`LabelTemplateConfig`; Bếp in tem tính đúng `min(primary, secondary)`. |
+| FR-047 / UC-039 | TC-043 xuất hủy kho | Integration | Quản lý lập phiếu xuất hủy theo nhóm lý do, trừ `quantity_on_hand`, ghi `StockLedger` và chặn vượt `available`. |
+| FR-048 / UC-040 | TC-044 báo cáo Doanh thu, Giá vốn và quỹ tiền tip | API | Tầng báo cáo (`REPORT_VIEW`) tính chính xác doanh thu thuần, mã ưu đãi, giá vốn BOM, lợi nhuận gộp và quỹ tiền tip tách biệt. |
+| FR-049 / UC-041 | TC-045 đánh giá khách hàng | API | Khách gửi đánh giá 1–5 sao theo chủ đề qua `POST /api/v1/reviews`; Quản lý/HTTT lọc thống kê qua `GET /api/v1/reviews?branch_id={branchId}&rating={star}`. |
+| FR-050 / UC-042 / BR-022 | TC-046 nhà cung cấp và vòng đời PO | Integration | Quản lý/HTTT (`SUPPLIER_MANAGE`) tạo NCC, lập PO (`PENDING`), kiểm đếm nhận hàng (`RECEIVED`) tăng tồn + sổ cái chống trùng, hoặc hủy PO (`CANCELLED`). |
+| FR-051 / UC-043 | TC-047 yêu cầu phục vụ tại bàn | API | Khách hàng gửi yêu cầu từ phiên QR hợp lệ (`POST /api/v1/service-calls`); Nhân viên phục vụ tiếp nhận và đóng yêu cầu. |
+| FR-052 / UC-044 / BR-023 | TC-048 thanh toán gộp phiên bàn và quỹ tiền tip | Integration | Gộp nhiều đợt đơn chưa thanh toán của phiên bàn bằng một `idempotency_key`, hạch toán `tip_amount` tách khỏi doanh thu và tùy chọn đóng phiên bàn. |
+| FR-046 / UC-038 / BR-008 | TC-049 báo hủy và duyệt hủy lô hết hạn | Integration | Bếp báo hủy tem (`ACTIVE` → `PENDING_DISPOSAL`), Quản lý duyệt hủy (`DISPOSED`) trừ physical + ghi sổ cái; HTTT hủy tem in lỗi có kiểm toán. |
 
 ## 2.1. Định nghĩa ca kiểm thử (TC)
 
@@ -70,7 +68,6 @@ Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)**
 
 | Mã TC | Tên ca kiểm thử | Loại | Mô tả ngắn |
 | --- | --- | --- | --- |
-| TC-001 | Đăng ký khách hàng | API | Khách hàng tự đăng ký vai trò `CUSTOMER`, mật khẩu tối thiểu 8 ký tự, băm mật khẩu. |
 | TC-002 | Trùng định danh | API | Từ chối email/SĐT trùng sau chuẩn hóa (`409 Conflict`). |
 | TC-003 | Đăng nhập đúng | API | Cấp phiên cookie HttpOnly/Secure/SameSite có vai trò, bitmask 16-bit và chi nhánh. |
 | TC-004 | Đăng nhập sai | API | Không trả hash/token; thông báo lỗi chung an toàn. |
@@ -78,9 +75,9 @@ Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)**
 | TC-006 | Quản lý hồ sơ cá nhân | API | Khách hàng xem/sửa qua `GET/PUT /api/v1/users/me`; nhân sự chỉ đọc (`403` khi sửa). |
 | TC-007 | Quản trị và xóa mềm nhân sự | API | Tạo/sửa/khóa/xóa mềm có kiểm toán; chặn tự xóa và chặn xóa Quản trị HTTT cuối cùng. |
 | TC-008 | Phân quyền RBAC 16-bit | API | Gán `role_name` & `role_bitmask` 16-bit; ghi lịch sử; có hiệu lực ngay lên phiên. |
-| TC-009 | Xem thực đơn công khai | API | Trả chi nhánh/món công khai không cần đăng nhập. |
+| TC-009 | Xem thực đơn công khai | API | Trả chi nhánh/món công khai không cần đăng nhập; ảnh hiển thị qua `image_url` tạo từ `image_key`. |
 | TC-010 | Quản lý chi nhánh | API | Chỉ Quản trị HTTT tạo/sửa/bật-tắt chi nhánh; kiểm tra ảnh hưởng phiên/đơn. |
-| TC-011 | Quản lý món và SOP | API | HTTT quản lý món/giá/nhãn nổi bật/phân khu/SOP; Quản lý chỉ bật/tắt trạng thái bán. |
+| TC-011 | Quản lý món và SOP | API | HTTT quản lý món/giá/nhãn nổi bật/phân khu/SOP; upload/delete ảnh có kiểm tra định dạng, dung lượng và quyền `MENU_MANAGE`; Quản lý chỉ bật/tắt trạng thái bán. |
 | TC-012 | Vòng đời bàn, khu vực và phiên | Integration | Quản lý bàn, đổi tên khu vực, hủy đặt bàn `RESERVED`, mở/đóng/gộp/chuyển bàn; một phiên hoạt động/bàn. |
 | TC-013 | Thêm/sửa/xóa dòng món | API | Tổng tạm tính và `round_number` đúng; từ chối số lượng `< 1`. |
 | TC-014 | Chốt báo giá | Integration | Bản chụp → giữ chỗ → phiên bản báo giá; không thu tiền. |
@@ -137,22 +134,22 @@ Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)**
 - Mỗi service với cơ sở dữ liệu riêng trong môi trường cô lập.
 - PostgreSQL cho hành vi ràng buộc, khóa cạnh tranh (`SELECT ... FOR UPDATE`) và giao dịch.
 - RabbitMQ thật hoặc mô phỏng có kiểm soát để kiểm tra phát lại và DLQ.
-- Luồng liên service trọng yếu: `UC-014`, `UC-029`–`UC-032`, `UC-024`/`UC-028`, `UC-043`, `UC-045`.
+- Luồng liên service trọng yếu: `UC-013`, `UC-028`–`UC-031`, `UC-023`/`UC-027`, `UC-042`, `UC-044`.
 
 ### 3.3. Kiểm thử API / chức năng
 
 - Luồng thành công theo **49 ca kiểm thử (`TC-001`–`TC-049`)** trong bảng truy vết.
-- Trường hợp biên: số lượng âm, thiếu `primary_expiry_date`, mật khẩu < 8 ký tự, tự xóa HTTT cuối cùng, giữ chỗ hết hạn nhưng tiền chưa rõ, xuất hủy vượt tồn khả dụng, nhận hàng PO trùng lặp, webhook `sepay.vn` thiếu `Apikey` hoặc sai `accountNumber`.
+- Trường hợp biên: số lượng âm, thiếu `primary_expiry_date`, mật khẩu < 8 ký tự, tự xóa HTTT cuối cùng, giữ chỗ hết hạn nhưng tiền chưa rõ, xuất hủy vượt tồn khả dụng, nhận hàng PO trùng lặp, webhook `sepay.vn` thiếu `Apikey` hoặc sai `accountNumber`, ảnh sai định dạng hoặc vượt 5MB, xóa ảnh thiếu `MENU_MANAGE`.
 - Luồng lỗi: `401`/`403`/`404`/`409`/`422` theo bao lỗi chuẩn hóa.
 - Ủy quyền: vai trò, bitmask 16-bit, sở hữu và phạm vi chi nhánh theo [INTEGRATION_SECURITY.md](INTEGRATION_SECURITY.md).
 
 ### 3.4. Kiểm thử giám sát / quan sát
 
-- Prometheus công bố `/metrics` cho 6 API service, 4 tiến trình nền, RabbitMQ → tổng 11 mục tiêu UP.
+- Prometheus công bố `/metrics` cho 7 API service (6 nghiệp vụ + Media), 4 tiến trình nền, RabbitMQ → tổng 12 mục tiêu UP.
 - Sau luồng demo: `orders_confirmed_total > 0`, `payments_succeeded_total > 0`, `stock_consumed_total > 0`, `voucher_consumed_total > 0`, `outbox_pending_total` phản ánh backlog thực tế.
 - Luồng lỗi: `payment_reconciliation_required_total`, `dlq_messages_total`, `dedup_duplicates_total` tăng đúng kỳ vọng.
 - Nguồn dữ liệu Grafana UID `Prometheus` và bảng điều khiển UID `soa-final-overview` đã được thiết lập; các bảng điều khiển trong mục 4.3 của [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) có dữ liệu.
-- Script `scripts/verify_e2e.py` xác minh 11 mục tiêu + mẫu số liệu + thiết lập Grafana.
+- Script `scripts/verify_e2e.py` xác minh 12 mục tiêu + mẫu số liệu + thiết lập Grafana.
 
 ### 3.5. Tải và thỏa thuận mức dịch vụ
 

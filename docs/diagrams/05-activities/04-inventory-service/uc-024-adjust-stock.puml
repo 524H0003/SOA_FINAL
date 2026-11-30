@@ -1,0 +1,32 @@
+@startuml uc_024_adjust_stock
+title Hoạt động - UC-024: Điều chỉnh sai lệch tồn
+
+|Quản lý (ACT-03)|
+start
+:Tạo yêu cầu điều chỉnh (nguyên liệu, kho, vị trí, lô, số lượng +/- , lý do, chứng từ);
+
+|Inventory Service (SYS-04)|
+:Xác thực phiên và quyền INVENTORY_MAN;
+:Kiểm tra nguyên liệu, kho, vị trí, lô tồn tại;
+if (Hợp lệ?) then (Có)
+  :Trong giao dịch database riêng;
+fork
+    :Cập nhật tồn thực tế (+/-);
+fork again
+    :Ghi sổ cái điều chỉnh (ADJUSTMENT+, ADJUSTMENT-);
+fork again
+    :Lưu lý do, chứng từ, người duyệt;
+end fork
+  :Kiểm tra ngưỡng tồn, ghi outbox LowStockDetected nếu cần;
+  :Trả kết quả điều chỉnh;
+else (Không)
+  :Trả lỗi;
+  |Quản lý (ACT-03)|
+  :Nhận lỗi;
+  stop
+endif
+
+|Quản lý (ACT-03)|
+:Nhận xác nhận điều chỉnh;
+stop
+@enduml

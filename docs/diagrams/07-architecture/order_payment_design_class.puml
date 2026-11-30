@@ -136,7 +136,7 @@ package "Promotion Service" {
 }
 
 Order ..> TableSession : session_id
-Order ..> PaymentAttempt : quote_id (UC-029)
+Order ..> PaymentAttempt : quote_id (UC-028)
 PaymentAttempt ..> StockHold : quote_id (qua sự kiện)
 PaymentAttempt ..> VoucherHold : quote_id (qua sự kiện)
 

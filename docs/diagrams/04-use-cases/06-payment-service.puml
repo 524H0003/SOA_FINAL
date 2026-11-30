@@ -1,5 +1,5 @@
 @startuml payment_service_use_cases
-title Use Case - Payment Service (UC-029–UC-033, UC-045)
+title Use Case - Payment Service (UC-028–UC-032, UC-044)
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
@@ -9,34 +9,34 @@ actor "Cổng thanh toán ngoài (SYS-07)" as Gateway
 actor "Bộ trung chuyển thông điệp (SYS-08)" as Broker
 
 rectangle "Payment Service" {
-  usecase "UC-029: Thanh toán đơn hàng" as UC029
-  usecase "UC-030: Thanh toán trực tuyến" as UC030
-  usecase "UC-031: Ghi nhận thanh toán tiền mặt" as UC031
-  usecase "UC-032: Xác nhận kết quả thanh toán" as UC032
-  usecase "UC-033: Tra cứu giao dịch và biên nhận" as UC033
-  usecase "UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip" as UC045
+  usecase "UC-028: Thanh toán đơn hàng" as UC028
+  usecase "UC-029: Thanh toán trực tuyến" as UC029
+  usecase "UC-030: Ghi nhận thanh toán tiền mặt" as UC030
+  usecase "UC-031: Xác nhận kết quả thanh toán" as UC031
+  usecase "UC-032: Tra cứu giao dịch và biên nhận" as UC032
+  usecase "UC-044: Thanh toán gộp phiên bàn và ghi nhận tiền tip" as UC044
 }
 
+Customer --> UC028
 Customer --> UC029
-Customer --> UC030
-Customer --> UC033
-Customer --> UC045
+Customer --> UC032
+Customer --> UC044
+Staff --> UC028
 Staff --> UC029
 Staff --> UC030
 Staff --> UC031
 Staff --> UC032
-Staff --> UC033
-Staff --> UC045
-OrderService --> UC029
-OrderService --> UC045
-Gateway --> UC030
-Gateway --> UC032
-Broker --> UC032
-PromotionService --> UC032
+Staff --> UC044
+OrderService --> UC028
+OrderService --> UC044
+Gateway --> UC029
+Gateway --> UC031
+Broker --> UC031
+PromotionService --> UC031
 
-UC030 --|> UC029
-UC031 --|> UC029
-UC031 ..> UC032 : <<include>>
-UC045 ..> UC029 : <<include>>
+UC029 --|> UC028
+UC030 --|> UC028
+UC030 ..> UC031 : <<include>>
+UC044 ..> UC028 : <<include>>
 
 @enduml

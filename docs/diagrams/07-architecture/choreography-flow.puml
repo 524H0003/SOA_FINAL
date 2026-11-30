@@ -77,7 +77,7 @@ Promo -> Promo : Tiếp tục bảo vệ giữ chỗ voucher
 deactivate Promo
 
 == 5. Chốt sổ vật lý cuối ngày ==
-Manager -> Inventory : Yêu cầu đối soát cuối ngày (UC-024)
+Manager -> Inventory : Yêu cầu đối soát cuối ngày (UC-023)
 activate Inventory
 Inventory -> Inventory : Đối soát tiêu thụ/giữ chỗ, ghi chênh lệch
 Inventory -> Broker : StockReconciled (event_id)

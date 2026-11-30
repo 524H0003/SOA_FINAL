@@ -8,12 +8,12 @@ state "LOCKED" as QuoteLocked
 state "INVALIDATED" as QuoteInvalidated
 state "EXPIRED" as QuoteExpired
 
-[*] --> QuoteDraft : Khởi tạo báo giá (UC-013)
-QuoteDraft --> QuoteLocked : Chốt báo giá (UC-014)
-QuoteLocked --> QuoteInvalidated : Sửa / Hủy trước thanh toán (UC-015 / UC-016)
+[*] --> QuoteDraft : Khởi tạo báo giá (UC-012)
+QuoteDraft --> QuoteLocked : Chốt báo giá (UC-013)
+QuoteLocked --> QuoteInvalidated : Sửa / Hủy trước thanh toán (UC-014 / UC-015)
 QuoteLocked --> QuoteExpired : Hết hạn giữ chỗ chưa thanh toán
 QuoteInvalidated --> [*]
 QuoteExpired --> [*]
-QuoteLocked --> [*] : Thanh toán thành công (UC-029 / UC-032)
+QuoteLocked --> [*] : Thanh toán thành công (UC-028 / UC-031)
 
 @enduml

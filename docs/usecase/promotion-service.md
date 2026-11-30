@@ -6,15 +6,15 @@
 
 ![Vòng đời giữ voucher](../public/07-architecture/state-machines/voucher-hold-state.png)
 
-Phạm vi: `UC-034`–`UC-037`, `UC-041` thuộc Promotion Service (kiêm tầng tổng hợp báo cáo chỉ đọc Reporting Facade). Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
+Phạm vi: `UC-033`–`UC-036`, `UC-040` thuộc Promotion Service (kiêm tầng tổng hợp báo cáo chỉ đọc Reporting Facade). Mỗi Use Case dùng một bảng Markdown có 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
 
 Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_discount_amount`) hoặc số tiền cố định trên tạm tính, cộng dồn theo thứ tự ưu tiên, đơn vị VNĐ không làm tròn, múi giờ `Asia/Ho_Chi_Minh`.
 
-## UC-034: Quản lý chiến dịch và voucher
+## UC-033: Quản lý chiến dịch và voucher
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-034 |
+| Use Case ID | UC-033 |
 | Use Case Name | Quản lý chiến dịch và voucher |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -29,15 +29,15 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Exception Flows | 2a — Mã trùng, ngày đảo ngược hoặc `usage_limit` mới nhỏ hơn tổng lượt đã giữ và đã dùng: từ chối `400`/`409`. |
 | Business Rules (BR) | BR-004, BR-014, BR-015, BR-017 |
 
-![UC-034 Hoạt động](../public/05-activities/06-promotion-service/uc-034-manage-campaigns.png)
+![UC-033 Hoạt động](../public/05-activities/06-promotion-service/uc-033-manage-campaigns.png)
 
-![UC-034 Trình tự](../public/06-sequences/06-promotion-service/uc-034-manage-campaigns.png)
+![UC-033 Trình tự](../public/06-sequences/06-promotion-service/uc-033-manage-campaigns.png)
 
-## UC-035: Áp dụng mã khuyến mãi
+## UC-034: Áp dụng mã khuyến mãi
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-035 |
+| Use Case ID | UC-034 |
 | Use Case Name | Áp dụng mã khuyến mãi |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -47,20 +47,20 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Trigger | Người dùng chọn hoặc nhập mã ưu đãi trước khi chốt quote/thanh toán. |
 | Preconditions | Tồn tại đơn/bản chụp hiện hành chưa khóa thanh toán. |
 | Postconditions (Success) | Quote mới cập nhật số tiền giảm hợp lệ và tham chiếu giữ lượt voucher; không áp dụng giảm giá hai lần. |
-| Basic Flow | 1. Người dùng gửi mã ưu đãi cho quote hiện hành (`POST /api/v1/promotions/apply`).<br>2. Order và Promotion kiểm tra trạng thái kích hoạt, thời hạn, phạm vi chi nhánh và ngưỡng đơn tối thiểu.<br>3. Promotion tính số tiền giảm theo loại giảm và trần `max_discount_amount`.<br>4. Thực hiện `UC-036` giữ lượt voucher và cập nhật tổng quote mới.<br>5. Người dùng xác nhận tổng mới trước khi thanh toán. |
+| Basic Flow | 1. Người dùng gửi mã ưu đãi cho quote hiện hành (`POST /api/v1/promotions/apply`).<br>2. Order và Promotion kiểm tra trạng thái kích hoạt, thời hạn, phạm vi chi nhánh và ngưỡng đơn tối thiểu.<br>3. Promotion tính số tiền giảm theo loại giảm và trần `max_discount_amount`.<br>4. Thực hiện `UC-035` giữ lượt voucher và cập nhật tổng quote mới.<br>5. Người dùng xác nhận tổng mới trước khi thanh toán. |
 | Alternative Flows | 2a — Mã không hợp lệ hoặc không đủ điều kiện: trả lý do cụ thể, giữ nguyên quote không giảm giá để người dùng bỏ mã hoặc chọn mã khác. |
 | Exception Flows | 2b — Hết lượt sử dụng hoặc quote đã khóa thanh toán: từ chối `409 Conflict`. |
 | Business Rules (BR) | BR-007, BR-010, BR-014, BR-015 |
 
-![UC-035 Hoạt động](../public/05-activities/06-promotion-service/uc-035-apply-promo.png)
+![UC-034 Hoạt động](../public/05-activities/06-promotion-service/uc-034-apply-promo.png)
 
-![UC-035 Trình tự](../public/06-sequences/06-promotion-service/uc-035-apply-promo.png)
+![UC-034 Trình tự](../public/06-sequences/06-promotion-service/uc-034-apply-promo.png)
 
-## UC-036: Giữ và chốt lượt voucher
+## UC-035: Giữ và chốt lượt voucher
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-036 |
+| Use Case ID | UC-035 |
 | Use Case Name | Giữ và chốt lượt voucher |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -75,15 +75,15 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Exception Flows | 2a — Cạnh tranh hết lượt cuối: chỉ 1 khâu thanh toán giữ thành công, các yêu cầu còn lại nhận `409 Conflict`.<br>3a — Tiền chưa rõ kết quả: giữ `PAYMENT_PENDING`, không tự hết hạn hoặc giải phóng. |
 | Business Rules (BR) | BR-009, BR-010, BR-014, BR-015 |
 
-![UC-036 Hoạt động](../public/05-activities/06-promotion-service/uc-036-hold-confirm-voucher.png)
+![UC-035 Hoạt động](../public/05-activities/06-promotion-service/uc-035-hold-confirm-voucher.png)
 
-![UC-036 Trình tự](../public/06-sequences/06-promotion-service/uc-036-hold-confirm-voucher.png)
+![UC-035 Trình tự](../public/06-sequences/06-promotion-service/uc-035-hold-confirm-voucher.png)
 
-## UC-037: Xem báo cáo sử dụng ưu đãi
+## UC-036: Xem báo cáo sử dụng ưu đãi
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-037 |
+| Use Case ID | UC-036 |
 | Use Case Name | Xem báo cáo sử dụng ưu đãi |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Thấp |
@@ -98,15 +98,15 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Exception Flows | 2b — Khoảng ngày đảo ngược hoặc thiếu quyền `PROMO_MANAGE`: trả `400`/`403`. |
 | Business Rules (BR) | BR-004, BR-015, BR-017, BR-018 |
 
-![UC-037 Hoạt động](../public/05-activities/06-promotion-service/uc-037-promo-report.png)
+![UC-036 Hoạt động](../public/05-activities/06-promotion-service/uc-036-promo-report.png)
 
-![UC-037 Trình tự](../public/06-sequences/06-promotion-service/uc-037-promo-report.png)
+![UC-036 Trình tự](../public/06-sequences/06-promotion-service/uc-036-promo-report.png)
 
-## UC-041: Xem báo cáo doanh thu, ma trận giá vốn và quỹ tip theo ngày
+## UC-040: Xem báo cáo doanh thu, ma trận giá vốn và quỹ tip theo ngày
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-041 |
+| Use Case ID | UC-040 |
 | Use Case Name | Xem báo cáo doanh thu, ma trận giá vốn và quỹ tip theo ngày |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -121,6 +121,6 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Exception Flows | 2b — Thiếu quyền `REPORT_VIEW` hoặc khoảng ngày đảo ngược: trả `403 Forbidden` hoặc `400 Bad Request`. |
 | Business Rules (BR) | BR-004, BR-018, BR-023 |
 
-![UC-041 Hoạt động](../public/05-activities/06-promotion-service/uc-041-revenue-cost-matrix.png)
+![UC-040 Hoạt động](../public/05-activities/06-promotion-service/uc-040-revenue-cost-matrix.png)
 
-![UC-041 Trình tự](../public/06-sequences/06-promotion-service/uc-041-revenue-cost-matrix.png)
+![UC-040 Trình tự](../public/06-sequences/06-promotion-service/uc-040-revenue-cost-matrix.png)

@@ -9,6 +9,7 @@ package "Restaurant Service" {
     +id: UUID
     +name: String
     +description: String
+    +image_key: String
     +is_active: Boolean
     +created_at: DateTime
     +updated_at: DateTime
@@ -41,7 +42,7 @@ package "Restaurant Service" {
     +station: String
     +price: Decimal
     +prep_time_minutes: Integer
-    +image_url: String
+    +image_key: String
     +badge: String
     +recipe_steps: JSON
     +is_available: Boolean

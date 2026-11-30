@@ -1,0 +1,26 @@
+@startuml uc_010_open_table_session
+title Hoạt động - UC-010: Mở phiên phục vụ bàn
+
+|Thu ngân (ACT-02)|
+start
+:Chọn bàn trống và mở phiên phục vụ;
+
+|Restaurant Service (SYS-02)|
+:Xác thực phiên và quyền;
+:Kiểm tra bàn thuộc chi nhánh và đang Trống;
+if (Bàn hợp lệ?) then (Có)
+  :Tạo phiên phục vụ mới (session_id, bàn, nhân viên, thời gian mở);
+  :Cập nhật trạng thái bàn thành Đang phục vụ;
+  :Trả session_id và thông tin phiên;
+else (Không)
+  :Trả lỗi (bàn không trống, sai chi nhánh, v.v.);
+  |Thu ngân (ACT-02)|
+  :Nhận lỗi;
+  stop
+endif
+
+|Thu ngân (ACT-02)|
+:Nhận session_id;
+:Bắt đầu nhận đơn cho bàn (UC-012);
+stop
+@enduml

@@ -20,6 +20,7 @@ node "Service ứng dụng" {
   [Inventory Service] as Inventory
   [Payment Service] as Payment
   [Promotion Service] as Promotion
+  [Media Service] as Media
 }
 
 node "Cơ sở dữ liệu" {
@@ -35,6 +36,9 @@ node "Hạ tầng" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
+  database "MinIO Object Storage" as MinIO
+  [minio-init] as MinioInit
+  [Imgproxy] as Imgproxy
 }
 
 node "Service bên ngoài" {
@@ -52,6 +56,8 @@ Nginx --> Order : REST
 Nginx --> Inventory : REST
 Nginx --> Payment : REST
 Nginx --> Promotion : REST
+Nginx --> Media : REST
+Nginx --> Imgproxy : /media/public
 
 UserAuth --> UserAuthDB : SQL
 Restaurant --> RestaurantDB : SQL
@@ -59,6 +65,9 @@ Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
+Media --> MinIO : S3 object API
+MinioInit --> MinIO : bucket & policy
+Imgproxy --> MinIO : S3 object API
 
 Payment --> Sepay : HTTPS + webhook Apikey (mặc định)
 Payment --> OtherProviders : HTTPS + webhook HMAC (mở rộng)
@@ -74,6 +83,7 @@ Prometheus --> Order : thu thập /metrics
 Prometheus --> Inventory : thu thập /metrics
 Prometheus --> Payment : thu thập /metrics
 Prometheus --> Promotion : thu thập /metrics
+Prometheus --> Media : thu thập /metrics
 Prometheus --> Broker : thu thập /metrics
 Grafana --> Prometheus : PromQL
 

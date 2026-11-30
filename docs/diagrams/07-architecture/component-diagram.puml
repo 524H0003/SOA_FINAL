@@ -20,6 +20,10 @@ package "Service lõi" {
   [Promotion Service] as Promotion
 }
 
+package "Service hạ tầng" {
+  [Media Service] as Media
+}
+
 package "Lớp dữ liệu" {
   database "Cơ sở dữ liệu User Auth" as UserAuthDB
   database "Cơ sở dữ liệu Restaurant" as RestaurantDB
@@ -33,6 +37,8 @@ package "Hạ tầng" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
+  database "MinIO Object Storage" as MinIO
+  [Imgproxy] as Imgproxy
 }
 
 package "Hệ thống bên ngoài" {
@@ -49,6 +55,8 @@ Nginx --> Order : REST
 Nginx --> Inventory : REST
 Nginx --> Payment : REST
 Nginx --> Promotion : REST
+Nginx --> Media : REST
+Nginx --> Imgproxy : /media/public
 
 UserAuth --> UserAuthDB : SQL
 Restaurant --> RestaurantDB : SQL
@@ -56,6 +64,8 @@ Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
+Media --> MinIO : S3 object API
+Imgproxy --> MinIO : S3 object API
 
 Order --> UserAuth : Xác thực phiên / RBAC 16-bit
 Order --> Restaurant : Xác thực thực đơn / giá / phiên
@@ -63,9 +73,10 @@ Order --> Inventory : Giữ / giải phóng nguyên liệu
 Order --> Promotion : Áp dụng / giữ chỗ voucher
 Payment --> Order : Khóa báo giá / lấy đơn hàng của phiên
 Payment --> Restaurant : Đóng phiên khi thanh toán
-Promotion --> Order : Đọc đơn hoàn tất (UC-041)
-Promotion --> Inventory : Đọc BOM & đơn giá (UC-041)
-Promotion --> Payment : Đọc thanh toán & sổ cái tiền tip (UC-041)
+Promotion --> Order : Đọc đơn hoàn tất (UC-040)
+Promotion --> Inventory : Đọc BOM & đơn giá (UC-040)
+Promotion --> Payment : Đọc thanh toán & sổ cái tiền tip (UC-040)
+Restaurant --> Media : Upload / delete image_key (UC-008)
 
 Payment --> Sepay : Tạo VietQR / truy vấn trạng thái
 Payment --> OtherProviders : Tạo / truy vấn thanh toán
@@ -83,6 +94,7 @@ Prometheus --> Order : thu thập /metrics
 Prometheus --> Inventory : thu thập /metrics
 Prometheus --> Payment : thu thập /metrics
 Prometheus --> Promotion : thu thập /metrics
+Prometheus --> Media : thu thập /metrics
 Prometheus --> Broker : thu thập /metrics
 Grafana --> Prometheus : PromQL
 

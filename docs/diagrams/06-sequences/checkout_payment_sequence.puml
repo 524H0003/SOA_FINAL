@@ -1,5 +1,5 @@
 @startuml checkout_payment_sequence
-title Quy trình Chốt đơn & Thanh toán (UC-014, UC-029, UC-030, UC-031, UC-032)
+title Quy trình Chốt đơn & Thanh toán (UC-013, UC-028, UC-029, UC-030, UC-031)
 
 actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
 participant "Order Service (SYS-03)" as Order
@@ -9,15 +9,15 @@ participant "Payment Service (SYS-05)" as Payment
 participant "Cổng thanh toán (SYS-07)" as Gateway
 participant "Bộ trung chuyển thông điệp (SYS-08)" as Broker
 
-== UC-014: Chốt báo giá ==
+== UC-013: Chốt báo giá ==
 User -> Order: Yêu cầu chốt đơn (món, bàn, mã ưu đãi)
 activate Order
-Order -> Inventory: Giữ tạm nguyên liệu (UC-027)
+Order -> Inventory: Giữ tạm nguyên liệu (UC-026)
 activate Inventory
 Inventory --> Order: Đã giữ tạm (RESERVED)
 deactivate Inventory
 alt Có mã ưu đãi
-    Order -> Promotion: Giữ tạm voucher (UC-036)
+    Order -> Promotion: Giữ tạm voucher (UC-035)
     activate Promotion
     Promotion --> Order: Đã giữ tạm (HELD)
     deactivate Promotion
@@ -26,7 +26,7 @@ Order -> Order: Khóa báo giá (LOCKED)
 Order --> User: Trả báo giá đã chốt (quote_id, version, tổng tiền)
 deactivate Order
 
-== UC-029: Thanh toán đơn hàng ==
+== UC-028: Thanh toán đơn hàng ==
 User -> Payment: Khởi tạo thanh toán (quote_id, phương thức)
 activate Payment
 Payment -> Payment: Tạo lần thử thanh toán (CREATED)
@@ -47,8 +47,8 @@ end
 Payment --> User: Trả thông tin lần thử thu tiền và hướng dẫn thanh toán
 deactivate Payment
 
-== UC-030 & UC-031: Ghi nhận bằng chứng thanh toán ==
-alt Thanh toán trực tuyến (UC-030)
+== UC-029 & UC-030: Ghi nhận bằng chứng thanh toán ==
+alt Thanh toán trực tuyến (UC-029)
     Payment -> Gateway: Yêu cầu tạo giao dịch trực tuyến
     activate Gateway
     Gateway --> Payment: Đường dẫn thanh toán và mã giao dịch
@@ -58,9 +58,9 @@ alt Thanh toán trực tuyến (UC-030)
     activate Payment
     Payment -> Payment: Xác thực chữ ký và lưu bằng chứng thô
     Payment -> Broker: Phát PaymentEvidenceReceived (ONLINE)
-    Payment --> User: Đã tiếp nhận (chờ xác nhận tại UC-032)
+    Payment --> User: Đã tiếp nhận (chờ xác nhận tại UC-031)
     deactivate Payment
-else Thanh toán tiền mặt tại quầy (UC-031)
+else Thanh toán tiền mặt tại quầy (UC-030)
     User -> Payment: Xác nhận thu tiền mặt (attempt_id, số tiền nhận)
     activate Payment
     Payment -> Payment: Kiểm tra số tiền và lưu bằng chứng tiền mặt
@@ -69,7 +69,7 @@ else Thanh toán tiền mặt tại quầy (UC-031)
     deactivate Payment
 end
 
-== UC-032: Xác nhận kết quả thanh toán & Đối soát ==
+== UC-031: Xác nhận kết quả thanh toán & Đối soát ==
 Broker -> Payment: Xử lý sự kiện PaymentEvidenceReceived
 activate Payment
 alt Thanh toán thành công (hoặc tiền mặt hợp lệ)

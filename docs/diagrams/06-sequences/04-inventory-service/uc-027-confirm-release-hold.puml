@@ -1,0 +1,73 @@
+@startuml uc-027-confirm-release-hold
+
+title UC-027: Chốt hoặc giải phóng giữ nguyên liệu - Sơ đồ trình tự
+
+actor "Order Service (SYS-03)" as OrderService
+participant "Cổng API" as Gateway
+participant "Inventory Service (SYS-04)" as InventoryService
+participant "Payment Service (SYS-05)" as PaymentService
+participant "Bộ trung chuyển thông điệp (SYS-08)" as Broker
+participant "Kho lưu trữ giữ chỗ" as HoldRepo
+participant "Kho lưu trữ outbox" as OutboxRepo
+participant "Scheduler" as Scheduler
+
+group Xác nhận hold trước khi thu tiền
+  OrderService -> Gateway: POST /api/v1/holds/{holdId}/consume
+  Gateway -> InventoryService: consumeHold(holdId, cmd)
+  activate InventoryService
+  InventoryService -> HoldRepo: findById(holdId)
+  HoldRepo --> InventoryService: hold
+  alt Hold hết hạn, sai order/quote hoặc đã tiêu thụ/giải phóng
+    InventoryService --> Gateway: 409 Conflict
+    Gateway --> OrderService: 409 Conflict
+  else Hold còn hiệu lực
+    InventoryService -> HoldRepo: updateStatus(holdId, PAYMENT_PENDING)
+  HoldRepo --> InventoryService: hold đã cập nhật
+    InventoryService --> Gateway: 200 OK
+    Gateway --> OrderService: 200 OK
+  end
+  deactivate InventoryService
+end
+
+group Xử lý kết quả thanh toán
+  PaymentService -> Broker: publish(PaymentSucceeded or PaymentFailed, eventId, orderId, holdId)
+  Broker -> InventoryService: consume(PaymentSucceeded/PaymentFailed)
+  activate InventoryService
+  InventoryService -> HoldRepo: findByEventId(eventId)
+  HoldRepo --> InventoryService: đã xử lý
+  alt Sự kiện đã xử lý
+    InventoryService -> Broker: ack(eventId)
+  else PaymentSucceeded
+    InventoryService -> HoldRepo: markConsumed(holdId, reservedQty)
+    InventoryService -> OutboxRepo: save(StockConsumed, eventId, orderId, holdId)
+    InventoryService -> Broker: publishFromOutbox(StockConsumed)
+    InventoryService -> Broker: ack(eventId)
+  else PaymentFailed hoặc hủy được xác nhận
+    InventoryService -> HoldRepo: release(holdId)
+    InventoryService -> OutboxRepo: save(StockHoldReleased, eventId, orderId, holdId)
+    InventoryService -> Broker: publishFromOutbox(StockHoldReleased)
+    InventoryService -> Broker: ack(eventId)
+  else Kết quả chưa rõ
+    InventoryService -> InventoryService: keepStatus(PAYMENT_PENDING)
+    InventoryService -> Broker: nackForReconciliation(eventId)
+  end
+  deactivate InventoryService
+end
+
+group Hết hạn có điều kiện
+  Scheduler -> InventoryService: cleanupExpiredHolds()
+  activate InventoryService
+  InventoryService -> HoldRepo: findExpiredHolds()
+  HoldRepo --> InventoryService: expiredHolds
+  loop Mỗi hold hết hạn
+    InventoryService -> InventoryService: checkPaymentUnclear(orderId)
+    alt Thanh toán chưa rõ
+      InventoryService -> InventoryService: keep(PAYMENT_PENDING)
+    else Không có thanh toán đang xử lý
+      InventoryService -> HoldRepo: release(holdId)
+    end
+  end
+  deactivate InventoryService
+end
+
+@enduml

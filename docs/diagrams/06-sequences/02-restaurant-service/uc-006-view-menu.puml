@@ -1,0 +1,79 @@
+@startuml uc-006-view-menu
+
+title UC-006: Xem nhà hàng và thực đơn - Sơ đồ trình tự
+
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
+participant "Cổng API" as Gateway
+participant "Restaurant Service (SYS-02)" as RestaurantService
+participant "Kho lưu trữ nhà hàng" as RestaurantRepo
+participant "Kho lưu trữ chi nhánh" as BranchRepo
+participant "Kho lưu trữ danh mục" as CategoryRepo
+participant "Kho lưu trữ món" as MenuItemRepo
+
+group Xem danh sách nhà hàng
+  User -> Gateway: GET /api/v1/restaurants
+  Gateway -> RestaurantService: listRestaurants()
+  activate RestaurantService
+  RestaurantService -> RestaurantRepo: findAllActive()
+  RestaurantRepo --> RestaurantService: restaurants
+  RestaurantService -> RestaurantService: formatMediaUrl(image_key)
+  RestaurantService --> Gateway: 200 OK
+  Gateway --> User: 200 OK
+  deactivate RestaurantService
+end
+
+group Xem chi tiết nhà hàng
+  User -> Gateway: GET /api/v1/restaurants/{restaurantId}
+  Gateway -> RestaurantService: getRestaurant(restaurantId)
+  activate RestaurantService
+  RestaurantService -> RestaurantRepo: findById(restaurantId)
+  alt Không tìm thấy
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Tìm thấy
+    RestaurantService -> BranchRepo: findByRestaurantId(restaurantId)
+    BranchRepo --> RestaurantService: branches
+    RestaurantService -> RestaurantService: formatMediaUrl(image_key)
+    RestaurantService --> Gateway: 200 OK
+    Gateway --> User: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+group Xem thực đơn
+  User -> Gateway: GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}
+  Gateway -> RestaurantService: getMenu(restaurantId, branchId)
+  activate RestaurantService
+  RestaurantService -> BranchRepo: findById(branchId)
+  alt Không tìm thấy chi nhánh hoặc chi nhánh không phục vụ
+    RestaurantService --> Gateway: 400 Bad Request
+    Gateway --> User: 400 Bad Request
+  else Chi nhánh hợp lệ
+    RestaurantService -> CategoryRepo: findByRestaurantId(restaurantId)
+    CategoryRepo --> RestaurantService: categories
+    RestaurantService -> MenuItemRepo: findByCategoryIdsAndAvailable(categoryIds)
+    MenuItemRepo --> RestaurantService: menuItems
+    RestaurantService -> RestaurantService: formatMediaUrl(image_key)
+    RestaurantService --> Gateway: 200 OK
+    Gateway --> User: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+group Xem chi tiết món ăn
+  User -> Gateway: GET /api/v1/menu-items/{itemId}
+  Gateway -> RestaurantService: getMenuItem(itemId)
+  activate RestaurantService
+  RestaurantService -> MenuItemRepo: findById(itemId)
+  alt Không tìm thấy
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> User: 404 Not Found
+  else Tìm thấy
+    RestaurantService -> RestaurantService: formatMediaUrl(image_key)
+    RestaurantService --> Gateway: 200 OK
+    Gateway --> User: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+@enduml

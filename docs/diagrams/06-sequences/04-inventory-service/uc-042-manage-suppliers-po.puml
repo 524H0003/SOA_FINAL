@@ -1,0 +1,46 @@
+@startuml uc-042-manage-suppliers-po
+
+title UC-042: Quản lý nhà cung cấp và đơn đặt hàng PO - Sơ đồ trình tự
+
+actor "Quản lý / HTTT" as Manager
+participant "Cổng API" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Kho lưu trữ mua hàng" as ProcRepo
+participant "Kho lưu trữ tồn kho" as StockRepo
+
+group Khai báo nhà cung cấp
+  Manager -> Gateway: POST /api/v1/suppliers
+  Gateway -> InventoryService: createSupplier(cmd)
+  activate InventoryService
+  InventoryService -> ProcRepo: saveSupplier(supplier)
+  ProcRepo --> InventoryService: supplierId
+  InventoryService --> Gateway: 201 Created
+  deactivate InventoryService
+  Gateway --> Manager: 201 Created
+end
+
+group Lập đơn đặt hàng PO
+  Manager -> Gateway: POST /api/v1/purchase-orders
+  Gateway -> InventoryService: createPurchaseOrder(cmd)
+  activate InventoryService
+  InventoryService -> ProcRepo: savePurchaseOrder(po)
+  ProcRepo --> InventoryService: poId
+  InventoryService --> Gateway: 201 Created
+  deactivate InventoryService
+  Gateway --> Manager: 201 Created
+end
+
+group Xác nhận kiểm đếm nhận hàng PO
+  Manager -> Gateway: POST /api/v1/purchase-orders/{poId}/receive
+  Gateway -> InventoryService: receivePurchaseOrder(poId, cmd)
+  activate InventoryService
+  InventoryService -> ProcRepo: lockAndMarkReceived(poId)
+  ProcRepo --> InventoryService: po
+  InventoryService -> StockRepo: recordReceiptAndIncreaseStock(po)
+  StockRepo --> InventoryService: receiptId
+  InventoryService --> Gateway: 200 OK
+  deactivate InventoryService
+  Gateway --> Manager: 200 OK
+end
+
+@enduml

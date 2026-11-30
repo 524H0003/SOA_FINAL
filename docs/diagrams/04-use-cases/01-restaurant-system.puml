@@ -1,5 +1,5 @@
 @startuml restaurant_system_use_cases
-title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-045)
+title Use Case - Hệ thống quản lý nhà hàng (UC-001–UC-044)
 
 left to right direction
 
@@ -19,85 +19,84 @@ rectangle "User Service" {
   usecase "UC-003: Quản lý hồ sơ cá nhân" as UC003
   usecase "UC-004: Quản trị tài khoản nhân sự" as UC004
   usecase "UC-005: Phân quyền người dùng" as UC005
-  usecase "UC-006: Đăng ký tài khoản khách hàng" as UC006
 }
 
 rectangle "Restaurant Service" {
-  usecase "UC-007: Xem thực đơn" as UC007
-  usecase "UC-008: Quản lý chi nhánh" as UC008
-  usecase "UC-009: Quản lý thực đơn" as UC009
-  usecase "UC-010: Quản lý bàn và khu vực bàn" as UC010
-  usecase "UC-011: Mở phiên phục vụ bàn" as UC011
-  usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
-  usecase "UC-042: Gửi và xem đánh giá khách hàng" as UC042
-  usecase "UC-044: Tạo và xử lý yêu cầu phục vụ tại bàn" as UC044
+  usecase "UC-006: Xem thực đơn" as UC006
+  usecase "UC-007: Quản lý chi nhánh" as UC007
+  usecase "UC-008: Quản lý thực đơn" as UC008
+  usecase "UC-009: Quản lý bàn và khu vực bàn" as UC009
+  usecase "UC-010: Mở phiên phục vụ bàn" as UC010
+  usecase "UC-011: Đóng phiên phục vụ bàn" as UC011
+  usecase "UC-041: Gửi và xem đánh giá khách hàng" as UC041
+  usecase "UC-043: Tạo và xử lý yêu cầu phục vụ tại bàn" as UC043
 }
 
 rectangle "Order Service" {
-  usecase "UC-013: Chuẩn bị đơn" as UC013
-  usecase "UC-014: Chốt báo giá" as UC014
-  usecase "UC-015: Sửa đơn chưa khóa" as UC015
-  usecase "UC-016: Hủy đơn" as UC016
-  usecase "UC-017: Theo dõi đơn" as UC017
-  usecase "UC-018: Xử lý bếp (KDS)" as UC018
+  usecase "UC-012: Chuẩn bị đơn" as UC012
+  usecase "UC-013: Chốt báo giá" as UC013
+  usecase "UC-014: Sửa đơn chưa khóa" as UC014
+  usecase "UC-015: Hủy đơn" as UC015
+  usecase "UC-016: Theo dõi đơn" as UC016
+  usecase "UC-017: Xử lý bếp (KDS)" as UC017
 }
 
 rectangle "Inventory Service" {
-  usecase "UC-019: Quản lý nguyên liệu" as UC019
-  usecase "UC-020: Quản lý kho" as UC020
-  usecase "UC-021: Thiết lập định mức món (BOM)" as UC021
-  usecase "UC-022: Nhận hàng và ghi nguồn nguyên liệu" as UC022
-  usecase "UC-023: Xuất và lấy nguyên liệu" as UC023
-  usecase "UC-024: Kiểm kê tồn kho và chốt sổ cuối ngày" as UC024
-  usecase "UC-025: Điều chỉnh sai lệch tồn" as UC025
-  usecase "UC-026: Tra cứu tồn kho và cảnh báo tồn thấp" as UC026
-  usecase "UC-027: Giữ nguyên liệu cho khâu thanh toán" as UC027
-  usecase "UC-028: Chốt hoặc giải phóng giữ nguyên liệu" as UC028
-  usecase "UC-038: Quản lý bảng giá nguyên vật liệu" as UC038
-  usecase "UC-039: Kiểm soát HSD, mẫu sơ chế và in tem hạn sử dụng" as UC039
-  usecase "UC-040: Xuất hủy và ghi nhận hao hụt kho" as UC040
-  usecase "UC-043: Quản lý nhà cung cấp và đơn đặt hàng PO" as UC043
+  usecase "UC-018: Quản lý nguyên liệu" as UC018
+  usecase "UC-019: Quản lý kho" as UC019
+  usecase "UC-020: Thiết lập định mức món (BOM)" as UC020
+  usecase "UC-021: Nhận hàng và ghi nguồn nguyên liệu" as UC021
+  usecase "UC-022: Xuất và lấy nguyên liệu" as UC022
+  usecase "UC-023: Kiểm kê tồn kho và chốt sổ cuối ngày" as UC023
+  usecase "UC-024: Điều chỉnh sai lệch tồn" as UC024
+  usecase "UC-025: Tra cứu tồn kho và cảnh báo tồn thấp" as UC025
+  usecase "UC-026: Giữ nguyên liệu cho khâu thanh toán" as UC026
+  usecase "UC-027: Chốt hoặc giải phóng giữ nguyên liệu" as UC027
+  usecase "UC-037: Quản lý bảng giá nguyên vật liệu" as UC037
+  usecase "UC-038: Kiểm soát HSD, mẫu sơ chế và in tem hạn sử dụng" as UC038
+  usecase "UC-039: Xuất hủy và ghi nhận hao hụt kho" as UC039
+  usecase "UC-042: Quản lý nhà cung cấp và đơn đặt hàng PO" as UC042
 }
 
 rectangle "Payment Service" {
-  usecase "UC-029: Thanh toán đơn hàng" as UC029
-  usecase "UC-030: Thanh toán trực tuyến" as UC030
-  usecase "UC-031: Ghi nhận thanh toán tiền mặt" as UC031
-  usecase "UC-032: Xác nhận kết quả thanh toán" as UC032
-  usecase "UC-033: Tra cứu giao dịch và biên nhận" as UC033
-  usecase "UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip" as UC045
+  usecase "UC-028: Thanh toán đơn hàng" as UC028
+  usecase "UC-029: Thanh toán trực tuyến" as UC029
+  usecase "UC-030: Ghi nhận thanh toán tiền mặt" as UC030
+  usecase "UC-031: Xác nhận kết quả thanh toán" as UC031
+  usecase "UC-032: Tra cứu giao dịch và biên nhận" as UC032
+  usecase "UC-044: Thanh toán gộp phiên bàn và ghi nhận tiền tip" as UC044
 }
 
 rectangle "Promotion Service" {
-  usecase "UC-034: Quản lý chiến dịch và voucher" as UC034
-  usecase "UC-035: Áp dụng mã khuyến mãi" as UC035
-  usecase "UC-036: Giữ và chốt lượt voucher" as UC036
-  usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
-  usecase "UC-041: Xem báo cáo Doanh thu, Giá vốn và quỹ tiền tip" as UC041
+  usecase "UC-033: Quản lý chiến dịch và voucher" as UC033
+  usecase "UC-034: Áp dụng mã khuyến mãi" as UC034
+  usecase "UC-035: Giữ và chốt lượt voucher" as UC035
+  usecase "UC-036: Xem báo cáo sử dụng ưu đãi" as UC036
+  usecase "UC-040: Xem báo cáo Doanh thu, Giá vốn và quỹ tiền tip" as UC040
 }
 
 Customer --> UC001
 Customer --> UC002
 Customer --> UC003
 Customer --> UC006
-Customer --> UC007
+Customer --> UC012
 Customer --> UC013
 Customer --> UC014
 Customer --> UC015
 Customer --> UC016
-Customer --> UC017
+Customer --> UC028
 Customer --> UC029
-Customer --> UC030
-Customer --> UC033
-Customer --> UC035
-Customer --> UC042
+Customer --> UC032
+Customer --> UC034
+Customer --> UC041
+Customer --> UC043
 Customer --> UC044
-Customer --> UC045
 
 Staff --> UC001
 Staff --> UC002
 Staff --> UC003
-Staff --> UC007
+Staff --> UC006
+Staff --> UC009
 Staff --> UC010
 Staff --> UC011
 Staff --> UC012
@@ -105,20 +104,20 @@ Staff --> UC013
 Staff --> UC014
 Staff --> UC015
 Staff --> UC016
-Staff --> UC017
+Staff --> UC028
 Staff --> UC029
 Staff --> UC030
 Staff --> UC031
 Staff --> UC032
-Staff --> UC033
-Staff --> UC035
+Staff --> UC034
+Staff --> UC043
 Staff --> UC044
-Staff --> UC045
 
 Manager --> UC001
 Manager --> UC002
 Manager --> UC003
-Manager --> UC009
+Manager --> UC008
+Manager --> UC018
 Manager --> UC019
 Manager --> UC020
 Manager --> UC021
@@ -126,53 +125,52 @@ Manager --> UC022
 Manager --> UC023
 Manager --> UC024
 Manager --> UC025
-Manager --> UC026
-Manager --> UC034
+Manager --> UC033
+Manager --> UC036
 Manager --> UC037
 Manager --> UC038
 Manager --> UC039
 Manager --> UC040
 Manager --> UC041
 Manager --> UC042
-Manager --> UC043
 
 Marketing --> UC001
 Marketing --> UC002
 Marketing --> UC003
-Marketing --> UC034
-Marketing --> UC037
+Marketing --> UC033
+Marketing --> UC036
 
 ITAdmin --> UC001
 ITAdmin --> UC002
 ITAdmin --> UC003
 ITAdmin --> UC004
 ITAdmin --> UC005
+ITAdmin --> UC007
 ITAdmin --> UC008
 ITAdmin --> UC009
-ITAdmin --> UC010
-ITAdmin --> UC020
-ITAdmin --> UC026
-ITAdmin --> UC034
+ITAdmin --> UC019
+ITAdmin --> UC025
+ITAdmin --> UC033
+ITAdmin --> UC036
 ITAdmin --> UC037
 ITAdmin --> UC038
-ITAdmin --> UC039
+ITAdmin --> UC040
 ITAdmin --> UC041
 ITAdmin --> UC042
-ITAdmin --> UC043
 
 KitchenManager --> UC001
 KitchenManager --> UC002
 KitchenManager --> UC003
-KitchenManager --> UC018
-KitchenManager --> UC023
-KitchenManager --> UC039
+KitchenManager --> UC017
+KitchenManager --> UC022
+KitchenManager --> UC038
 
+OrderService --> UC026
 OrderService --> UC027
-OrderService --> UC028
-OrderService --> UC036
-PaymentService --> UC028
-PaymentService --> UC036
-Broker --> UC017
-Broker --> UC032
+OrderService --> UC035
+PaymentService --> UC027
+PaymentService --> UC035
+Broker --> UC016
+Broker --> UC031
 
 @enduml

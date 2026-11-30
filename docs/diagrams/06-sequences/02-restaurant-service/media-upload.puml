@@ -1,0 +1,35 @@
+@startuml media-upload
+
+title UC-008: Tải ảnh thực đơn lên - Sơ đồ trình tự
+
+actor "Quản trị HTTT (ACT-05)" as Admin
+participant "Cổng API" as Gateway
+participant "Media Service" as MediaService
+participant "Restaurant Service (SYS-02)" as RestaurantService
+participant "User Auth Service" as UserAuth
+participant "MinIO Object Storage" as MinIO
+
+group Tải ảnh lên
+  Admin -> Gateway: POST /api/v1/media/upload
+  Gateway -> MediaService: upload(file, entity_type)
+  activate MediaService
+  MediaService -> UserAuth: verifySessionAndPermission(MENU_MANAGE)
+  UserAuth --> MediaService: authorized
+  MediaService -> MediaService: validateExtensionAndSize()
+  MediaService -> MinIO: putObject(object_key, file)
+  MinIO --> MediaService: stored
+  MediaService --> Gateway: 201 Created
+  Gateway --> Admin: 201 Created
+  deactivate MediaService
+end
+
+group Lưu khóa ảnh vào món
+  Admin -> Gateway: POST /api/v1/menu-items
+  Gateway -> RestaurantService: createMenuItem(image_key)
+  activate RestaurantService
+  RestaurantService --> Gateway: 201 Created
+  Gateway --> Admin: 201 Created
+  deactivate RestaurantService
+end
+
+@enduml

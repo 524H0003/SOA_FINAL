@@ -1,0 +1,33 @@
+@startuml uc-041-customer-feedback
+
+title UC-041: Gửi & Xem phản hồi khách hàng - Sơ đồ trình tự
+
+actor "Khách hàng (ACT-01)" as Customer
+actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as Manager
+participant "Cổng API" as Gateway
+participant "Restaurant Service (SYS-02)" as RestaurantService
+participant "Kho lưu trữ đánh giá" as ReviewRepo
+
+group Khách hàng gửi đánh giá tại bàn
+  Customer -> Gateway: POST /api/v1/reviews
+  Gateway -> RestaurantService: submitReview(cmd)
+  activate RestaurantService
+  RestaurantService -> ReviewRepo: save(review)
+  ReviewRepo --> RestaurantService: reviewId
+  RestaurantService --> Gateway: 201 Created
+  deactivate RestaurantService
+  Gateway --> Customer: 201 Created
+end
+
+group Quản lý / HTTT xem phản hồi theo mức sao
+  Manager -> Gateway: GET /api/v1/reviews?branch_id={branchId}&rating={star}
+  Gateway -> RestaurantService: listReviews(branchId, star)
+  activate RestaurantService
+  RestaurantService -> ReviewRepo: findByBranchAndRating(branchId, star)
+  ReviewRepo --> RestaurantService: reviews
+  RestaurantService --> Gateway: 200 OK
+  deactivate RestaurantService
+  Gateway --> Manager: 200 OK
+end
+
+@enduml

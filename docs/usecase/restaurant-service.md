@@ -6,36 +6,36 @@
 
 ![Vòng đời món thực đơn](../public/07-architecture/state-machines/menu-item-state.png)
 
-Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR. Order sở hữu đơn/quote; Restaurant sở hữu chi nhánh, thực đơn/SOP, bàn/khu vực bàn, phiên bàn, yêu cầu phục vụ tại bàn và đánh giá khách hàng.
+Phạm vi: `UC-006`–`UC-011`, `UC-041`, `UC-043`. Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR. Order sở hữu đơn/quote; Restaurant sở hữu chi nhánh, thực đơn/SOP, bàn/khu vực bàn, phiên bàn, yêu cầu phục vụ tại bàn và đánh giá khách hàng.
 
-## UC-007: Xem thực đơn
+## UC-006: Xem thực đơn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-007 |
+| Use Case ID | UC-006 |
 | Use Case Name | Xem thực đơn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
-| Secondary Actors | SYS-02 (Restaurant Service) |
-| Brief Description | Người dùng xem danh sách chi nhánh, danh mục và món công bố (tên, mô tả, ảnh `image_url`, nhãn nổi bật `badge`, phân khu bếp `station`, tùy chọn món, giá và trạng thái bán) mà không cần đăng nhập. |
+| Secondary Actors | SYS-02 (Restaurant Service), Media Service (hạ tầng phân phối ảnh) |
+| Brief Description | Người dùng xem danh sách chi nhánh, danh mục và món công bố (tên, mô tả, ảnh với `image_key` được phân phối thành `image_url`, nhãn nổi bật `badge`, phân khu bếp `station`, tùy chọn món, giá và trạng thái bán) mà không cần đăng nhập. |
 | Trigger | Người dùng mở thực đơn công khai hoặc quét mã QR tại bàn. |
 | Preconditions | Dữ liệu nhà hàng, chi nhánh và thực đơn công bố đang hoạt động. |
 | Postconditions (Success) | Hiển thị đúng danh mục, món, giá, tùy chọn món và trạng thái bán theo chi nhánh; thao tác đọc không tạo đơn hay giữ tồn. |
-| Basic Flow | 1. Người dùng yêu cầu danh sách chi nhánh và thực đơn theo `branch_id`.<br>2. Hệ thống truy vấn danh mục, món công bố (gồm `price`, `is_available`, `station`, `badge`, `image_url`, `modifiers`) và trả kết quả.<br>3. Người dùng chọn một món để xem chi tiết tùy chọn phần ăn/độ cay.<br>4. Hệ thống trả chi tiết món và danh sách `menu_item_modifiers`. |
+| Basic Flow | 1. Người dùng yêu cầu danh sách chi nhánh và thực đơn theo `branch_id`.<br>2. Hệ thống truy vấn danh mục, món công bố (gồm `price`, `is_available`, `station`, `badge`, `image_key`, `modifiers`) và tạo `image_url` từ `image_key` qua Media Service.<br>3. Người dùng chọn một món để xem chi tiết tùy chọn phần ăn/độ cay.<br>4. Hệ thống trả chi tiết món, `image_url` và danh sách `menu_item_modifiers`. |
 | Alternative Flows | 2a — Chi nhánh chưa có món công bố: hệ thống trả danh sách rỗng, không báo lỗi. |
 | Exception Flows | 4a — Định danh chi nhánh hoặc món không tồn tại: hệ thống trả `404 Not Found`. |
 | Business Rules (BR) | BR-005 |
 
-![UC-007 Hoạt động](../public/05-activities/02-restaurant-service/uc-007-view-menu.png)
+![UC-006 Hoạt động](../public/05-activities/02-restaurant-service/uc-006-view-menu.png)
 
-![UC-007 Trình tự](../public/06-sequences/02-restaurant-service/uc-007-view-menu.png)
+![UC-006 Trình tự](../public/06-sequences/02-restaurant-service/uc-006-view-menu.png)
 
-## UC-008: Quản lý chi nhánh
+## UC-007: Quản lý chi nhánh
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-008 |
+| Use Case ID | UC-007 |
 | Use Case Name | Quản lý chi nhánh |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -50,38 +50,38 @@ Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 tr�
 | Exception Flows | 2a — Thiếu quyền `MENU_MANAGE`, tên rỗng hoặc chi nhánh còn phiên đang mở khi tắt phục vụ: trả `403`/`400`/`409`. |
 | Business Rules (BR) | BR-004, BR-005, BR-017, BR-018 |
 
-![UC-008 Hoạt động](../public/05-activities/02-restaurant-service/uc-008-manage-branches.png)
+![UC-007 Hoạt động](../public/05-activities/02-restaurant-service/uc-007-manage-branches.png)
 
-![UC-008 Trình tự](../public/06-sequences/02-restaurant-service/uc-008-manage-branches.png)
+![UC-007 Trình tự](../public/06-sequences/02-restaurant-service/uc-007-manage-branches.png)
 
-## UC-009: Quản lý thực đơn
+## UC-008: Quản lý thực đơn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-009 |
+| Use Case ID | UC-008 |
 | Use Case Name | Quản lý thực đơn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-05 (Quản trị HTTT) |
-| Secondary Actors | ACT-03 (Quản lý), SYS-02 (Restaurant Service) |
-| Brief Description | Quản trị HTTT thêm/sửa/xóa mềm món ăn, danh mục, giá, tùy chọn món, ảnh `image_url`, nhãn nổi bật (`HOT`/`NEW`/`BEST_SELLER`), phân khu bếp (`HOT_POT`/`COLD_PREP`/`BAR`) và các bước chế biến SOP (`recipe_steps`); Quản lý chỉ được bật/tắt trạng thái bán (`AVAILABLE` ↔ `UNAVAILABLE`). |
+| Secondary Actors | ACT-03 (Quản lý), SYS-02 (Restaurant Service), Media Service (hạ tầng lưu trữ ảnh) |
+| Brief Description | Quản trị HTTT thêm/sửa/xóa mềm món ăn, danh mục, giá, tùy chọn món, ảnh với `image_key` do Media Service quản lý, nhãn nổi bật (`HOT`/`NEW`/`BEST_SELLER`), phân khu bếp (`HOT_POT`/`COLD_PREP`/`BAR`) và các bước chế biến SOP (`recipe_steps`); Quản lý chỉ được bật/tắt trạng thái bán (`AVAILABLE` ↔ `UNAVAILABLE`). |
 | Trigger | Quản trị HTTT cập nhật danh mục/món/SOP hoặc Quản lý bật/tắt trạng thái bán món. |
 | Preconditions | Tài khoản có quyền `MENU_MANAGE` (`ACT-05`) hoặc quyền bật/tắt trạng thái bán chi nhánh (`ACT-03`); danh mục hợp lệ khi tạo món. |
 | Postconditions (Success) | Món, phiên bản giá, tùy chọn món và SOP được lưu; các báo giá đã khóa không bị sửa ngược. |
-| Basic Flow | 1. Quản trị HTTT chọn danh mục, nhập tên, mô tả, giá, phân khu bếp (`station`), nhãn nổi bật (`badge`), `image_url`, tùy chọn món và các bước SOP (`recipe_steps`).<br>2. Hệ thống kiểm tra quyền `MENU_MANAGE`, danh mục tồn tại và giá không âm.<br>3. Hệ thống lưu món với phiên bản mới và công bố trên thực đơn.<br>4. Quản trị HTTT đối chiếu lại thông tin món sau lưu. |
+| Basic Flow | 1. Quản trị HTTT chọn danh mục, nhập tên, mô tả, giá, phân khu bếp (`station`), nhãn nổi bật (`badge`), tải ảnh lên Media Service để nhận `image_key`, tùy chọn món và các bước SOP (`recipe_steps`).<br>2. Hệ thống kiểm tra quyền `MENU_MANAGE`, danh mục tồn tại, định dạng/dung lượng ảnh hợp lệ và giá không âm.<br>3. Hệ thống lưu món với `image_key` và phiên bản mới, rồi công bố trên thực đơn.<br>4. Quản trị HTTT đối chiếu lại thông tin món, `image_key` và `image_url` sau lưu. |
 | Alternative Flows | 1a — Sửa món, giá, SOP hoặc xóa mềm (`PATCH /api/v1/menu-items/{itemId}` / `DELETE /api/v1/menu-items/{itemId}`) — tăng `version`, bảo toàn bản chụp báo giá đã khóa.<br>1b — Bật/tắt trạng thái bán nhanh: Quản lý (`ACT-03`) hoặc Quản trị HTTT chuyển đổi `is_available` cho chi nhánh tương ứng. |
 | Exception Flows | 2a — Danh mục không tồn tại, giá âm, phân khu không hợp lệ hoặc Quản lý cố sửa giá/SOP: trả `400`/`403`/`404`. |
 | Business Rules (BR) | BR-004, BR-005, BR-007, BR-017 |
 
-![UC-009 Hoạt động](../public/05-activities/02-restaurant-service/uc-009-manage-menu.png)
+![UC-008 Hoạt động](../public/05-activities/02-restaurant-service/uc-008-manage-menu.png)
 
-![UC-009 Trình tự](../public/06-sequences/02-restaurant-service/uc-009-manage-menu.png)
+![UC-008 Trình tự](../public/06-sequences/02-restaurant-service/uc-008-manage-menu.png)
 
-## UC-010: Quản lý bàn và khu vực bàn
+## UC-009: Quản lý bàn và khu vực bàn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-010 |
+| Use Case ID | UC-009 |
 | Use Case Name | Quản lý bàn và khu vực bàn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -96,15 +96,15 @@ Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 tr�
 | Exception Flows | 4a — Trùng số bàn hoặc xóa/tắt bàn đang có phiên mở: hệ thống từ chối `409 Conflict`, giữ nguyên liên kết phiên/đơn. |
 | Business Rules (BR) | BR-004, BR-006 |
 
-![UC-010 Hoạt động](../public/05-activities/02-restaurant-service/uc-010-manage-tables.png)
+![UC-009 Hoạt động](../public/05-activities/02-restaurant-service/uc-009-manage-tables.png)
 
-![UC-010 Trình tự](../public/06-sequences/02-restaurant-service/uc-010-manage-tables.png)
+![UC-009 Trình tự](../public/06-sequences/02-restaurant-service/uc-009-manage-tables.png)
 
-## UC-011: Mở phiên phục vụ bàn
+## UC-010: Mở phiên phục vụ bàn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-011 |
+| Use Case ID | UC-010 |
 | Use Case Name | Mở phiên phục vụ bàn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -119,22 +119,22 @@ Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 tr�
 | Exception Flows | 2c — Chi nhánh đóng, bàn đang `OUT_OF_SERVICE` hoặc xung đột đồng thời: từ chối `409 Conflict`, trả trạng thái hiện tại. |
 | Business Rules (BR) | BR-004, BR-006 |
 
-![UC-011 Hoạt động](../public/05-activities/02-restaurant-service/uc-011-open-table-session.png)
+![UC-010 Hoạt động](../public/05-activities/02-restaurant-service/uc-010-open-table-session.png)
 
-![UC-011 Trình tự](../public/06-sequences/02-restaurant-service/uc-011-open-table-session.png)
+![UC-010 Trình tự](../public/06-sequences/02-restaurant-service/uc-010-open-table-session.png)
 
-## UC-012: Đóng phiên phục vụ bàn
+## UC-011: Đóng phiên phục vụ bàn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-012 |
+| Use Case ID | UC-011 |
 | Use Case Name | Đóng phiên phục vụ bàn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-02 (Nhân viên phục vụ) |
 | Secondary Actors | SYS-03 (Order Service), SYS-05 (Payment Service) |
-| Brief Description | Nhân viên phục vụ đóng phiên bàn khi toàn bộ đơn của phiên đã tất toán và bếp hoàn tất phục vụ (hoặc được kích hoạt mở rộng từ `UC-045` sau tất toán gộp). |
-| Trigger | Nhân viên phục vụ kết thúc lượt khách hoặc hệ thống nhận yêu cầu tất toán kèm đóng phiên từ `UC-045`. |
+| Brief Description | Nhân viên phục vụ đóng phiên bàn khi toàn bộ đơn của phiên đã tất toán và bếp hoàn tất phục vụ (hoặc được kích hoạt mở rộng từ `UC-044` sau tất toán gộp). |
+| Trigger | Nhân viên phục vụ kết thúc lượt khách hoặc hệ thống nhận yêu cầu tất toán kèm đóng phiên từ `UC-044`. |
 | Preconditions | Phiên đang mở và tồn tại; người thao tác có quyền `ORDER_CREATE` hoặc `PAYMENT_MAN`. |
 | Postconditions (Success) | Phiên chuyển trạng thái đóng, bàn trở về `AVAILABLE`, thu hồi hiệu lực `qr_token`; lịch sử đơn và thanh toán giữ nguyên. |
 | Basic Flow | 1. Nhân viên phục vụ gửi yêu cầu đóng phiên (`POST /api/v1/table-sessions/close`).<br>2. Hệ thống truy vấn Order Service và Payment Service để xác minh không còn đơn chưa hoàn tất hoặc công nợ chưa thanh toán.<br>3. Hệ thống cập nhật thời điểm đóng phiên, vô hiệu `qr_token` và chuyển trạng thái bàn về `AVAILABLE`.<br>4. Hệ thống trả kết quả đóng phiên. |
@@ -142,15 +142,15 @@ Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 tr�
 | Exception Flows | 2a — Còn đơn chưa thanh toán, đang `PAYMENT_PENDING` hoặc bếp chưa hoàn tất: từ chối `409 Conflict`, nêu rõ các đơn cần xử lý. |
 | Business Rules (BR) | BR-006, BR-018, BR-023 |
 
-![UC-012 Hoạt động](../public/05-activities/02-restaurant-service/uc-012-close-table-session.png)
+![UC-011 Hoạt động](../public/05-activities/02-restaurant-service/uc-011-close-table-session.png)
 
-![UC-012 Trình tự](../public/06-sequences/02-restaurant-service/uc-012-close-table-session.png)
+![UC-011 Trình tự](../public/06-sequences/02-restaurant-service/uc-011-close-table-session.png)
 
-## UC-042: Gửi và xem đánh giá khách hàng
+## UC-041: Gửi và xem đánh giá khách hàng
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-042 |
+| Use Case ID | UC-041 |
 | Use Case Name | Gửi và xem đánh giá khách hàng |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -165,15 +165,15 @@ Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 tr�
 | Exception Flows | 2a — Số sao ngoài khoảng 1–5 hoặc thiếu chi nhánh hợp lệ: trả `400 Bad Request`.<br>4a — Tài khoản thiếu quyền `REPORT_VIEW`: trả `403 Forbidden`. |
 | Business Rules (BR) | BR-004, BR-005, BR-017 |
 
-![UC-042 Hoạt động](../public/05-activities/02-restaurant-service/uc-042-customer-feedback.png)
+![UC-041 Hoạt động](../public/05-activities/02-restaurant-service/uc-041-customer-feedback.png)
 
-![UC-042 Trình tự](../public/06-sequences/02-restaurant-service/uc-042-customer-feedback.png)
+![UC-041 Trình tự](../public/06-sequences/02-restaurant-service/uc-041-customer-feedback.png)
 
-## UC-044: Tạo và xử lý yêu cầu phục vụ tại bàn
+## UC-043: Tạo và xử lý yêu cầu phục vụ tại bàn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-044 |
+| Use Case ID | UC-043 |
 | Use Case Name | Tạo và xử lý yêu cầu phục vụ tại bàn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -188,6 +188,6 @@ Phạm vi: `UC-007`–`UC-012`, `UC-042`, `UC-044`. Mỗi UC dùng bảng 14 tr�
 | Exception Flows | 2a — Phiên bàn QR không tồn tại, đã đóng hoặc loại yêu cầu rỗng: trả `400`/`404`.<br>5a — Nhân viên thiếu quyền `ORDER_CREATE` hoặc khác chi nhánh: trả `403 Forbidden`. |
 | Business Rules (BR) | BR-004, BR-005, BR-006 |
 
-![UC-044 Hoạt động](../public/05-activities/02-restaurant-service/uc-044-table-service-call.png)
+![UC-043 Hoạt động](../public/05-activities/02-restaurant-service/uc-043-table-service-call.png)
 
-![UC-044 Trình tự](../public/06-sequences/02-restaurant-service/uc-044-table-service-call.png)
+![UC-043 Trình tự](../public/06-sequences/02-restaurant-service/uc-043-table-service-call.png)

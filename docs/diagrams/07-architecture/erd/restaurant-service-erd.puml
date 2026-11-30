@@ -9,6 +9,7 @@ entity "restaurants" as restaurants {
   --
   name : VARCHAR(255)
   description : TEXT
+  image_key : TEXT
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
@@ -47,7 +48,7 @@ entity "menu_items" as menu_items {
   station : VARCHAR(20)
   price : DECIMAL(12,2)
   prep_time_minutes : INTEGER
-  image_url : TEXT
+  image_key : TEXT
   badge : VARCHAR(20)
   recipe_steps : JSON
   is_available : BOOLEAN

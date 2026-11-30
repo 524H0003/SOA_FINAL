@@ -6,15 +6,15 @@
 
 ![Vòng đời phiên đơn hàng](../public/07-architecture/state-machines/order-state.png)
 
-Phạm vi: `UC-013`–`UC-018` (đơn theo đợt, báo giá, tiến độ KDS theo phân khu). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
+Phạm vi: `UC-012`–`UC-017` (đơn theo đợt, báo giá, tiến độ KDS theo phân khu). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
 
 Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; Inventory sở hữu tồn/hold; Payment sở hữu giao dịch tiền; Promotion sở hữu điều kiện/lượt ưu đãi. Mỗi service chỉ truy cập DB riêng, trao đổi qua REST Client kế thừa `BaseClient` hoặc RabbitMQ.
 
-## UC-013: Chuẩn bị đơn
+## UC-012: Chuẩn bị đơn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-013 |
+| Use Case ID | UC-012 |
 | Use Case Name | Chuẩn bị đơn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -29,38 +29,38 @@ Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; I
 | Exception Flows | 2a — Số lượng `< 1`, món ngừng bán hoặc đơn đã khóa: từ chối `400`/`409`.<br>2b — Ngoài phạm vi phiên bàn hoặc thiếu quyền: trả `403`/`404`, không lộ dữ liệu người khác. |
 | Business Rules (BR) | BR-004, BR-005, BR-007 |
 
-![UC-013 Hoạt động](../public/05-activities/03-order-service/uc-013-prepare-order.png)
+![UC-012 Hoạt động](../public/05-activities/03-order-service/uc-012-prepare-order.png)
 
-![UC-013 Trình tự](../public/06-sequences/03-order-service/uc-013-prepare-order.png)
+![UC-012 Trình tự](../public/06-sequences/03-order-service/uc-012-prepare-order.png)
 
-## UC-014: Chốt báo giá
+## UC-013: Chốt báo giá
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-014 |
+| Use Case ID | UC-013 |
 | Use Case Name | Chốt báo giá |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | ACT-01 (Khách hàng), ACT-02 (Nhân viên phục vụ) |
 | Secondary Actors | SYS-02 (Restaurant Service), SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-06 (Promotion Service) |
-| Brief Description | Order xác thực món, giá và phiên bàn với Restaurant, giữ nguyên liệu theo BOM qua Inventory (`UC-027`), áp dụng voucher qua Promotion (`UC-035`) và lập bản chụp báo giá có phiên bản trước khi thanh toán. |
+| Brief Description | Order xác thực món, giá và phiên bàn với Restaurant, giữ nguyên liệu theo BOM qua Inventory (`UC-026`), áp dụng voucher qua Promotion (`UC-034`) và lập bản chụp báo giá có phiên bản trước khi thanh toán. |
 | Trigger | Người dùng chọn xác nhận đặt món / thanh toán. |
 | Preconditions | Đơn có ít nhất 1 dòng hợp lệ thuộc quyền thao tác; định mức BOM sẵn có cho món định lượng. |
 | Postconditions (Success) | Đơn và quote có phiên bản mới kèm tham chiếu hold nguyên liệu/voucher và TTL; chưa thu tiền và chưa trừ tồn vật lý. |
-| Basic Flow | 1. Người dùng xác nhận đơn, chi nhánh và phiên bàn.<br>2. Order yêu cầu Restaurant xác nhận chi nhánh, phiên bàn mở, món đang bán và giá hiện tại.<br>3. Order gọi `UC-027` giữ nguyên liệu nguyên tử cho toàn bộ dòng món (có nhân hệ số `quantity_factor` của tùy chọn món).<br>4. Order lập quote phiên bản mới; hỗ trợ điểm mở rộng áp mã ưu đãi `UC-035` trước khi chốt tổng.<br>5. Người dùng xác nhận báo giá và số tiền phải trả.<br>6. Order lưu đơn/quote sẵn sàng thanh toán theo trình tự khóa: (1) Order chốt bản chụp → (2) Inventory giữ chỗ → (3) Payment khóa lần thử thu tiền. |
-| Alternative Flows | 4a — Áp mã ưu đãi: thực hiện `UC-035`, giữ lượt voucher hợp lệ và tính lại tổng quote.<br>5a — Người dùng không chấp nhận giá mới và quay lại: không chốt quote thu tiền, yêu cầu giải phóng hold vừa tạo. |
+| Basic Flow | 1. Người dùng xác nhận đơn, chi nhánh và phiên bàn.<br>2. Order yêu cầu Restaurant xác nhận chi nhánh, phiên bàn mở, món đang bán và giá hiện tại.<br>3. Order gọi `UC-026` giữ nguyên liệu nguyên tử cho toàn bộ dòng món (có nhân hệ số `quantity_factor` của tùy chọn món).<br>4. Order lập quote phiên bản mới; hỗ trợ điểm mở rộng áp mã ưu đãi `UC-034` trước khi chốt tổng.<br>5. Người dùng xác nhận báo giá và số tiền phải trả.<br>6. Order lưu đơn/quote sẵn sàng thanh toán theo trình tự khóa: (1) Order chốt bản chụp → (2) Inventory giữ chỗ → (3) Payment khóa lần thử thu tiền. |
+| Alternative Flows | 4a — Áp mã ưu đãi: thực hiện `UC-034`, giữ lượt voucher hợp lệ và tính lại tổng quote.<br>5a — Người dùng không chấp nhận giá mới và quay lại: không chốt quote thu tiền, yêu cầu giải phóng hold vừa tạo. |
 | Exception Flows | 2a — Món ngừng bán, sai phiên bàn hoặc giá không xác thực: trả `409 Conflict` chỉ rõ dòng cần sửa.<br>3a — Thiếu nguyên liệu khả dụng: không giữ một phần; rollback và trả danh sách món thiếu. |
 | Business Rules (BR) | BR-005, BR-007, BR-008, BR-014, BR-018 |
 
-![UC-014 Hoạt động](../public/05-activities/03-order-service/uc-014-finalize-quote.png)
+![UC-013 Hoạt động](../public/05-activities/03-order-service/uc-013-finalize-quote.png)
 
-![UC-014 Trình tự](../public/06-sequences/03-order-service/uc-014-finalize-quote.png)
+![UC-013 Trình tự](../public/06-sequences/03-order-service/uc-013-finalize-quote.png)
 
-## UC-015: Sửa đơn chưa khóa
+## UC-014: Sửa đơn chưa khóa
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-015 |
+| Use Case ID | UC-014 |
 | Use Case Name | Sửa đơn chưa khóa |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Trung bình |
@@ -70,20 +70,20 @@ Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; I
 | Trigger | Người dùng yêu cầu chỉnh sửa đơn đã chốt báo giá nhưng chưa thu tiền. |
 | Preconditions | Đơn thuộc quyền thao tác, chưa khóa thanh toán và không có giao dịch thanh toán chưa rõ kết quả. |
 | Postconditions (Success) | Quote và hold phiên bản mới được xác nhận; quote cũ bị vô hiệu hóa để không dùng thu tiền. |
-| Basic Flow | 1. Người dùng gửi nội dung thay đổi món/số lượng (`POST /api/v1/orders/{orderId}/requote`).<br>2. Order kiểm tra quyền, trạng thái thanh toán và phiên bản quote hiện tại.<br>3. Order vô hiệu hóa quote cũ, thực hiện `UC-014` để tạo quote và hold mới, sau đó giải phóng hold cũ và xác nhận sau khi cam kết.<br>4. Người dùng xác nhận báo giá mới.<br>5. Order trả đơn cập nhật kèm trạng thái hold mới. |
+| Basic Flow | 1. Người dùng gửi nội dung thay đổi món/số lượng (`POST /api/v1/orders/{orderId}/requote`).<br>2. Order kiểm tra quyền, trạng thái thanh toán và phiên bản quote hiện tại.<br>3. Order vô hiệu hóa quote cũ, thực hiện `UC-013` để tạo quote và hold mới, sau đó giải phóng hold cũ và xác nhận sau khi cam kết.<br>4. Người dùng xác nhận báo giá mới.<br>5. Order trả đơn cập nhật kèm trạng thái hold mới. |
 | Alternative Flows | 4a — Mã voucher cũ không còn đủ điều kiện sau khi đổi món: cho phép bỏ mã hoặc hủy sửa đổi, không giữ mức giảm cũ. |
 | Exception Flows | 2a — Quote đã khóa thanh toán hoặc phiên bản xung đột: trả `409 Conflict`, yêu cầu tải lại.<br>3a — Thiếu tồn kho cho nội dung mới: giữ nguyên đơn hợp lệ cũ, không tạo quote sai. |
 | Business Rules (BR) | BR-007, BR-009, BR-014 |
 
-![UC-015 Hoạt động](../public/05-activities/03-order-service/uc-015-edit-unlocked-order.png)
+![UC-014 Hoạt động](../public/05-activities/03-order-service/uc-014-edit-unlocked-order.png)
 
-![UC-015 Trình tự](../public/06-sequences/03-order-service/uc-015-edit-unlocked-order.png)
+![UC-014 Trình tự](../public/06-sequences/03-order-service/uc-014-edit-unlocked-order.png)
 
-## UC-016: Hủy đơn
+## UC-015: Hủy đơn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-016 |
+| Use Case ID | UC-015 |
 | Use Case Name | Hủy đơn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -98,15 +98,15 @@ Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; I
 | Exception Flows | 2b — Payment đã `SUCCEEDED` hoặc đang `PAYMENT_PENDING`/`RECONCILING`: từ chối `409 Conflict`, không hủy theo luồng này.<br>3a — Service giữ chỗ tạm gián đoạn: lưu outbox bù trừ để thử lại có kiểm soát. |
 | Business Rules (BR) | BR-009, BR-010 |
 
-![UC-016 Hoạt động](../public/05-activities/03-order-service/uc-016-cancel-unpaid-order.png)
+![UC-015 Hoạt động](../public/05-activities/03-order-service/uc-015-cancel-unpaid-order.png)
 
-![UC-016 Trình tự](../public/06-sequences/03-order-service/uc-016-cancel-unpaid-order.png)
+![UC-015 Trình tự](../public/06-sequences/03-order-service/uc-015-cancel-unpaid-order.png)
 
-## UC-017: Theo dõi đơn
+## UC-016: Theo dõi đơn
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-017 |
+| Use Case ID | UC-016 |
 | Use Case Name | Theo dõi đơn |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -121,15 +121,15 @@ Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; I
 | Exception Flows | 2a — Đơn không tồn tại hoặc ngoài phạm vi quyền: trả `404`/`403`.<br>3c — Mới nhận một trong hai sự kiện: giữ trạng thái đang xử lý, không suy diễn `CONFIRMED`. |
 | Business Rules (BR) | BR-004, BR-010, BR-011 |
 
-![UC-017 Hoạt động](../public/05-activities/03-order-service/uc-017-track-order.png)
+![UC-016 Hoạt động](../public/05-activities/03-order-service/uc-016-track-order.png)
 
-![UC-017 Trình tự](../public/06-sequences/03-order-service/uc-017-track-order.png)
+![UC-016 Trình tự](../public/06-sequences/03-order-service/uc-016-track-order.png)
 
-## UC-018: Xử lý bếp (KDS)
+## UC-017: Xử lý bếp (KDS)
 
 | Trường thông tin | Nội dung chi tiết |
 | --- | --- |
-| Use Case ID | UC-018 |
+| Use Case ID | UC-017 |
 | Use Case Name | Xử lý bếp (KDS) |
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
@@ -140,10 +140,10 @@ Order sở hữu đơn và quote; Restaurant sở hữu món/giá/phiên bàn; I
 | Preconditions | Tài khoản Bếp (KDS) có quyền `ORDER_PROCESS` trong chi nhánh tương ứng; đơn đã đạt `CONFIRMED`. |
 | Postconditions (Success) | Trạng thái từng dòng món (`is_ready`) và trạng thái đơn (`CONFIRMED` → `SERVED` → `COMPLETED`) cập nhật chính xác mà không trừ kho lần hai. |
 | Basic Flow | 1. Bếp (KDS) tải danh sách đơn đã xác nhận theo chi nhánh và bộ lọc phân khu `HOT_POT`/`COLD_PREP`/`BAR` (`GET /api/v1/orders/kitchen?branch_id={branchId}&station={station}`).<br>2. Bếp chế biến và đánh dấu hoàn thành từng dòng món (`PATCH /api/v1/orders/{orderId}/lines/{lineIndex}/ready`).<br>3. Khi toàn bộ dòng món đã xong hoặc Bếp chọn hoàn tất toàn đơn, hệ thống chuyển đơn sang `SERVED` (`POST /api/v1/orders/{orderId}/serve`) và phát sự kiện `OrderReady` tới Nhân viên phục vụ.<br>4. Nhân viên phục vụ bưng món lên bàn và xác nhận hoàn tất đơn (`POST /api/v1/orders/{orderId}/complete` → `COMPLETED`). |
-| Alternative Flows | 2a — Bếp cần ghi nhận lấy nguyên liệu bổ sung: thực hiện `UC-023` theo phân quyền, không trừ tồn lần hai sau `StockConsumed`. |
+| Alternative Flows | 2a — Bếp cần ghi nhận lấy nguyên liệu bổ sung: thực hiện `UC-022` theo phân quyền, không trừ tồn lần hai sau `StockConsumed`. |
 | Exception Flows | 2b — Đơn chưa `CONFIRMED`, đã hủy hoặc chuyển trạng thái trái phép: từ chối `409 Conflict`, giữ nguyên tiến độ và không phát sinh xuất kho. |
 | Business Rules (BR) | BR-004, BR-011, BR-012, BR-020 |
 
-![UC-018 Hoạt động](../public/05-activities/03-order-service/uc-018-kitchen-workflow.png)
+![UC-017 Hoạt động](../public/05-activities/03-order-service/uc-017-kitchen-workflow.png)
 
-![UC-018 Trình tự](../public/06-sequences/03-order-service/uc-018-kitchen-workflow.png)
+![UC-017 Trình tự](../public/06-sequences/03-order-service/uc-017-kitchen-workflow.png)

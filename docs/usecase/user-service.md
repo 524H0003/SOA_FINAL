@@ -6,9 +6,10 @@
 
 ![Vòng đời tài khoản người dùng](../public/07-architecture/state-machines/user-state.png)
 
-Phạm vi: `UC-001`–`UC-006`. Hệ thống hỗ trợ hai loại tài khoản:
-- **Khách hàng (`CUSTOMER`)**: Tự đăng ký qua `UC-006`, tự sửa hồ sơ qua `UC-003`.
-- **Nhân sự nhà hàng (Staff)**: Toàn bộ tài khoản do Quản trị HTTT cấp qua `UC-004` (không tự đăng ký).
+Phạm vi: `UC-001`–`UC-005`. Hệ thống hỗ trợ hai loại tài khoản:
+
+- **Khách hàng (`CUSTOMER`)**: Tự sửa hồ sơ qua `UC-003`.
+- **Nhân sự nhà hàng (Staff)**: Toàn bộ tài khoản do Quản trị HTTT cấp qua `UC-004`.
 
 Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR. Phân quyền dùng RBAC Bitmask 16-bit qua bảng tra cứu `user_role(role_name, role_bitmask)`.
 
@@ -24,7 +25,7 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 | Secondary Actors | SYS-01 (User Service) |
 | Brief Description | Người dùng xác thực bằng email hoặc SĐT cùng mật khẩu để bắt đầu phiên cookie có thời hạn, nhận thông tin hồ sơ, chi nhánh (với nhân sự) và quyền RBAC Bitmask 16-bit. |
 | Trigger | Người dùng gửi yêu cầu đăng nhập vào cổng khách hàng hoặc cổng điều hành. |
-| Preconditions | Tài khoản đã tồn tại (`UC-006` với khách hàng; `UC-004` với nhân sự) và ở trạng thái `ACTIVE`. |
+| Preconditions | Tài khoản đã tồn tại (do Quản trị HTTT cấp qua `UC-004`) và ở trạng thái `ACTIVE`. |
 | Postconditions (Success) | Cấp phiên cookie HttpOnly/Secure/SameSite có thời hạn và ghi phiên trong DB; thất bại không cấp phiên mới. |
 | Basic Flow | 1. Người dùng nhập email hoặc SĐT và mật khẩu.<br>2. Hệ thống tìm tài khoản, đối chiếu mật khẩu với giá trị băm và kiểm tra trạng thái `ACTIVE`.<br>3. Hệ thống tạo phiên lưu DB, gán vai trò, `role_bitmask` 16-bit và `branch_id` (với nhân sự).<br>4. Hệ thống trả cookie phiên và thông tin điều hướng đúng phân hệ được cấp quyền. |
 | Alternative Flows | 1a — Dùng SĐT thay email: hệ thống chuẩn hóa SĐT vùng VN, tìm tài khoản và tiếp tục bước 2. |
@@ -127,25 +128,3 @@ Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiế
 
 ![UC-005 Trình tự](../public/06-sequences/01-user-service/uc-005-assign-permissions.png)
 
-## UC-006: Đăng ký tài khoản khách hàng
-
-| Trường thông tin | Nội dung chi tiết |
-| --- | --- |
-| Use Case ID | UC-006 |
-| Use Case Name | Đăng ký tài khoản khách hàng |
-| Version / Status | v3.0 — Đã chốt |
-| Priority | Cao |
-| Primary Actor | ACT-01 (Khách hàng) |
-| Secondary Actors | SYS-01 (User Service) |
-| Brief Description | Khách hàng tự đăng ký tài khoản qua cổng công khai với mật khẩu tối thiểu 8 ký tự; hệ thống tạo tài khoản `CUSTOMER` (`USER_READ = 1`, `branch_id = null`) và trả thông tin tài khoản mới tạo. |
-| Trigger | Khách hàng gửi biểu mẫu đăng ký tài khoản mới. |
-| Preconditions | Email và SĐT (khi cung cấp) chưa tồn tại trong hệ thống; tuân thủ giới hạn rate limit. |
-| Postconditions (Success) | Tài khoản khách hàng được lưu ở trạng thái `ACTIVE` với vai trò `CUSTOMER`, `role_bitmask = 1 (USER_READ)` và `branch_id = null`. |
-| Basic Flow | 1. Khách hàng nhập email, SĐT, mật khẩu (tối thiểu 8 ký tự), họ tên và ngày sinh.<br>2. Hệ thống chuẩn hóa email (lowercase) và SĐT vùng VN, kiểm tra tính duy nhất và độ dài mật khẩu tối thiểu 8 ký tự.<br>3. Hệ thống băm mật khẩu, tạo tài khoản gắn `role_name = 'CUSTOMER'` (`role_bitmask = 1`) và `branch_id = null`.<br>4. Hệ thống trả thông tin tài khoản vừa tạo (không kèm mật khẩu/hash) để chuyển sang bước đăng nhập (`UC-001`). |
-| Alternative Flows | 1a — Khách hàng chỉ cung cấp email (SĐT để trống): hệ thống tạo tài khoản với `phone = null`.<br>1b — Khách hàng cung cấp đầy đủ cả email và SĐT: hệ thống kiểm tra tính duy nhất của cả hai trường trước khi lưu. |
-| Exception Flows | 2a — Email hoặc SĐT đã tồn tại: hệ thống trả `409 Conflict`.<br>2b — Mật khẩu dưới 8 ký tự, email sai định dạng hoặc SĐT sai định dạng VN: hệ thống trả `422 Unprocessable Entity`. |
-| Business Rules (BR) | BR-001, BR-002, BR-017 |
-
-![UC-006 Hoạt động](../public/05-activities/01-user-service/uc-006-customer-register.png)
-
-![UC-006 Trình tự](../public/06-sequences/01-user-service/uc-006-customer-register.png)

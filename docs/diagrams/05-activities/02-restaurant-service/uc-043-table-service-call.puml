@@ -1,0 +1,28 @@
+@startuml uc043_table_service_call
+title Hoạt động - UC-043: Tạo và xử lý yêu cầu phục vụ tại bàn
+
+|Khách hàng|
+start
+:Mở màn hình bàn QR và chọn loại yêu cầu phục vụ;
+:Gửi yêu cầu phục vụ kèm qr_token;
+
+|Restaurant Service|
+:Xác minh phiên bàn QR đang mở;
+if (Phiên hợp lệ và loại yêu cầu không rỗng?) then (Không)
+  :Trả lỗi 400 hoặc 404;
+  stop
+else (Có)
+  :Lưu bản ghi service_calls trạng thái chưa xử lý;
+endif
+
+|Nhân viên phục vụ|
+:Xem hàng đợi yêu cầu phục vụ theo chi nhánh;
+:Thực hiện hỗ trợ tại bàn khách;
+:Bấm xác nhận đã xử lý yêu cầu;
+
+|Restaurant Service|
+:Kiểm tra quyền ORDER_CREATE và phạm vi chi nhánh;
+:Cập nhật resolved = true kèm người và thời điểm xử lý;
+:Trả kết quả cập nhật cho Nhân viên phục vụ;
+stop
+@enduml

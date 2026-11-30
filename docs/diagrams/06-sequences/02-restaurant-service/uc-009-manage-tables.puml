@@ -1,0 +1,88 @@
+@startuml uc-009-manage-tables
+
+title UC-009: Quản lý bàn - Sơ đồ trình tự
+
+actor "Nhân viên phục vụ (ACT-02) / Quản trị HTTT (ACT-05)" as Staff
+participant "Cổng API" as Gateway
+participant "Restaurant Service (SYS-02)" as RestaurantService
+participant "Kho lưu trữ chi nhánh" as BranchRepo
+participant "Kho lưu trữ bàn" as TableRepo
+participant "Kho lưu trữ phiên bàn" as SessionRepo
+
+group Xem danh sách bàn
+  Staff -> Gateway: GET /api/v1/branches/{branchId}/tables
+  Gateway -> RestaurantService: listTables(branchId)
+  activate RestaurantService
+  RestaurantService -> BranchRepo: findById(branchId)
+  alt Không tìm thấy chi nhánh
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Staff: 404 Not Found
+  else Tìm thấy chi nhánh
+    RestaurantService -> TableRepo: findByBranchId(branchId)
+    TableRepo --> RestaurantService: tables
+    RestaurantService -> SessionRepo: findActiveByTableIds(tableIds)
+    SessionRepo --> RestaurantService: activeSessions
+    RestaurantService --> Gateway: 200 OK
+    Gateway --> Staff: 200 OK
+  end
+  deactivate RestaurantService
+end
+
+group Tạo bàn
+  Staff -> Gateway: POST /api/v1/tables
+  Gateway -> RestaurantService: createTable(branchId, cmd)
+  activate RestaurantService
+  RestaurantService -> BranchRepo: findById(branchId)
+  alt Không tìm thấy chi nhánh
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Staff: 404 Not Found
+  else Tìm thấy chi nhánh
+    RestaurantService -> TableRepo: existsByTableNumber(branchId, tableNumber)
+    alt Số bàn đã tồn tại
+      RestaurantService --> Gateway: 409 Conflict
+      Gateway --> Staff: 409 Conflict
+    else Có sẵn
+      RestaurantService -> TableRepo: save(new Table)
+      TableRepo --> RestaurantService: tableId
+      RestaurantService --> Gateway: 201 Created
+      Gateway --> Staff: 201 Created
+    end
+  end
+  deactivate RestaurantService
+end
+
+group Cập nhật bàn
+  Staff -> Gateway: PATCH /api/v1/tables/{tableId}
+  Gateway -> RestaurantService: updateTable(tableId, cmd)
+  activate RestaurantService
+  RestaurantService -> TableRepo: findById(tableId)
+  alt Không tìm thấy bàn
+    RestaurantService --> Gateway: 404 Not Found
+    Gateway --> Staff: 404 Not Found
+  else Tìm thấy bàn
+    alt Thay đổi table_number
+      RestaurantService -> TableRepo: existsByTableNumber(branchId, newNumber)
+      alt Đã tồn tại
+        RestaurantService --> Gateway: 409 Conflict
+        Gateway --> Staff: 409 Conflict
+      else Có sẵn
+        RestaurantService -> SessionRepo: findActiveByTableId(tableId)
+        alt Có phiên đang hoạt động
+          RestaurantService --> Gateway: 409 Conflict
+          Gateway --> Staff: 409 Conflict
+        else Không có phiên đang hoạt động
+          RestaurantService -> TableRepo: save(table)
+          RestaurantService --> Gateway: 200 OK
+          Gateway --> Staff: 200 OK
+        end
+      end
+    else Các cập nhật khác
+      RestaurantService -> TableRepo: save(table)
+      RestaurantService --> Gateway: 200 OK
+      Gateway --> Staff: 200 OK
+    end
+  end
+  deactivate RestaurantService
+end
+
+@enduml

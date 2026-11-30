@@ -1,0 +1,33 @@
+@startuml uc_012_prepare_order
+title Hoạt động - UC-012: Chuẩn bị đơn hàng
+
+|Khách hàng (ACT-01) / Thu ngân (ACT-02)|
+start
+:Thêm / sửa / xóa món trong đơn;
+
+|Order Service (SYS-03)|
+:Xác thực quyền sở hữu đơn / phiên bàn;
+:Kiểm tra đơn chưa khóa thanh toán;
+if (Hợp lệ?) then (Có)
+  :Đọc món, giá từ Restaurant Service (SYS-02);
+  :Kiểm tra món còn bán, số lượng hợp lệ;
+  if (Món hợp lệ?) then (Có)
+    :Lưu dòng đơn, tính tổng tạm tính;
+    :Trả đơn hiện tại với tổng tạm;
+  else (Không)
+    :Trả lỗi món không hợp lệ / hết hàng;
+    |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
+    :Nhận lỗi, chỉnh sửa đơn;
+    stop
+  endif
+else (Không)
+  :Trả lỗi (đơn đã khóa, không có quyền);
+  |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
+  :Nhận lỗi;
+  stop
+endif
+
+|Khách hàng (ACT-01) / Thu ngân (ACT-02)|
+:Xem đơn, tiếp tục chỉnh sửa hoặc khâu thanh toán (UC-013);
+stop
+@enduml

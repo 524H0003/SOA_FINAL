@@ -1,5 +1,5 @@
 @startuml order_service_use_cases
-title Use Case - Order Service (UC-013–UC-018)
+title Use Case - Order Service (UC-012–UC-017)
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Nhân viên phục vụ (ACT-02)" as Staff
@@ -10,29 +10,29 @@ actor "Payment Service (SYS-05)" as PaymentService
 actor "Promotion Service (SYS-06)" as PromotionService
 
 rectangle "Order Service" {
-  usecase "UC-013: Chuẩn bị đơn" as UC013
-  usecase "UC-014: Chốt báo giá" as UC014
-  usecase "UC-015: Sửa đơn chưa khóa" as UC015
-  usecase "UC-016: Hủy đơn" as UC016
-  usecase "UC-017: Theo dõi đơn" as UC017
-  usecase "UC-018: Xử lý bếp (KDS)" as UC018
+  usecase "UC-012: Chuẩn bị đơn" as UC012
+  usecase "UC-013: Chốt báo giá" as UC013
+  usecase "UC-014: Sửa đơn chưa khóa" as UC014
+  usecase "UC-015: Hủy đơn" as UC015
+  usecase "UC-016: Theo dõi đơn" as UC016
+  usecase "UC-017: Xử lý bếp (KDS)" as UC017
 }
 
+Customer --> UC012
 Customer --> UC013
 Customer --> UC014
 Customer --> UC015
 Customer --> UC016
-Customer --> UC017
+Staff --> UC012
 Staff --> UC013
 Staff --> UC014
 Staff --> UC015
 Staff --> UC016
-Staff --> UC017
-KitchenManager --> UC018
-RestaurantService --> UC014
-InventoryService --> UC014
-InventoryService --> UC016
-PromotionService --> UC014
-PaymentService --> UC017
+KitchenManager --> UC017
+RestaurantService --> UC013
+InventoryService --> UC013
+InventoryService --> UC015
+PromotionService --> UC013
+PaymentService --> UC016
 
 @enduml
