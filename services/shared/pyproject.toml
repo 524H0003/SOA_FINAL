@@ -41,6 +41,7 @@ packages = [
     "shared.middleware",
     "shared.metrics",
     "shared.schemas",
+    "shared.workers",
 ]
 package-dir = { shared = "." }
 package-data = { shared = ["py.typed"] }

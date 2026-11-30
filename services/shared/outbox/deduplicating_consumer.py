@@ -3,6 +3,7 @@
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.processed_event import ProcessedEvent
 from shared.outbox.processed_event_mixin import ProcessedEventMixin
@@ -16,11 +17,13 @@ class DeduplicatingConsumer:
         consumer: EventConsumer,
         consumer_name: str,
         model: type[ProcessedEventMixin] = ProcessedEvent,
+        metrics: MetricsBundle | None = None,
     ) -> None:
         """Initialize the deduplicating consumer."""
         self.consumer = consumer
         self.consumer_name = consumer_name
         self.model = model
+        self.metrics = metrics
 
     def process(self, event: EventEnvelope, session: Session) -> bool:
         """Process an event once; return False when event_id was already recorded."""
@@ -34,6 +37,8 @@ class DeduplicatingConsumer:
             .first()
         )
         if existing is not None:
+            if self.metrics is not None:
+                self.metrics.record_dedup_duplicate(self.consumer_name, event.event_type)
             return False
 
         self.consumer.handle(event, session)

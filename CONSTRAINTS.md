@@ -52,6 +52,7 @@ Tài liệu này là chính sách kỹ thuật có thẩm quyền của reposito
 
 - Mọi database được định nghĩa trong `docker-compose.yml` kèm `healthcheck`; service dùng `depends_on` với điều kiện `service_healthy`.
 - Mọi biến môi trường đi qua `pydantic_settings.BaseSettings`; cấm dùng `os.environ` trực tiếp.
+- Mọi giá trị cấu hình runtime do người dùng cung cấp phải được khai báo trong khối `environment:` của `services/docker-compose.yml`. Không tạo/copy file `.env*` cho service, không dùng `env_file:`, không cấu hình biến môi trường trong code, Dockerfile, script hay file cấu hình công cụ. Giá trị mặc định trong `BaseSettings` được phép để dev/test; `ENV` toolchain của Dockerfile và `env:` của CI không phải cấu hình runtime ứng dụng và không thuộc phạm vi quy tắc này. Interpolation `${VAR:-default}` trong Compose được phép vì nơi khai báo vẫn là Compose.
 - Service mặc định `EXPOSE 80` và chạy `uvicorn --port 80`. Database trong container dùng cổng 5432; kết nối qua tên service trong compose (ví dụ `user-auth-db:5432`, `restaurant-db:5432`).
 - Mọi API có endpoint `/health` và được cấu hình `healthcheck` trong `docker-compose.yml`.
 

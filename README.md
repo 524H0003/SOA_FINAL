@@ -154,7 +154,7 @@ Sau khi khởi động qua Docker Compose, truy cập qua cổng gateway và cô
 - Grafana Dashboard (`SOA Final Overview`): <http://localhost:3000>
 - RabbitMQ Management: <http://localhost:15672>
 
-Kiểm tra nhanh toàn bộ gateway, cookie auth và 7 Prometheus targets sau khi stack `healthy`:
+Kiểm tra nhanh toàn bộ gateway, cookie auth và 11 Prometheus targets (6 API service + 4 worker + RabbitMQ) cùng metric samples và Grafana provisioning sau khi stack `healthy`:
 
 ```bash
 python scripts/verify_e2e.py
@@ -277,7 +277,7 @@ service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng ser
 
 1. **Type Hints bắt buộc**: Tất cả hàm, method, attribute phải có type annotation (Mypy strict mode).
 2. **Docstrings bắt buộc**: Mọi module, class, method, function phải có docstring chuẩn Google (Ruff).
-3. **Không dùng `os`**: Cấu hình qua `pydantic_settings.BaseSettings`.
+3. **Không dùng `os`**: Cấu hình qua `pydantic_settings.BaseSettings`. Mọi giá trị cấu hình runtime do người dùng cung cấp phải khai báo trong `environment:` của `services/docker-compose.yml`; không dùng `.env*`, `env_file:`, hay cấu hình env trong code/script/tool config. Default tĩnh trong `BaseSettings` được phép cho dev/test.
 4. **Schemas tách biệt**: Request/Response schemas nằm trong thư mục `schemas/`.
 5. **OOP Controllers**: Endpoints viết bằng class với `fastapi_controllers`.
 6. **Tests với Mock**: Sử dụng `unittest.mock` để mock database, external calls, JWT tokens.

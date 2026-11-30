@@ -129,3 +129,61 @@ class MetricsBundle:
             ["campaign_id"],
             registry=self.registry,
         )
+
+    # --- Typed emit methods for domain/reliability metrics ---
+
+    def record_order_confirmed(self, branch_id: str) -> None:
+        """Increment orders_confirmed_total for a branch."""
+        self.orders_confirmed_total.labels(branch_id=branch_id).inc()
+
+    def record_order_cancelled(self, reason: str) -> None:
+        """Increment orders_cancelled_total for a reason."""
+        self.orders_cancelled_total.labels(reason=reason).inc()
+
+    def record_payment_succeeded(self, method: str, provider: str) -> None:
+        """Increment payments_succeeded_total for a method/provider."""
+        self.payments_succeeded_total.labels(method=method, provider=provider).inc()
+
+    def set_payments_pending(self, status: str, count: int) -> None:
+        """Set payments_pending_total gauge for a status."""
+        self.payments_pending_total.labels(status=status).set(count)
+
+    def record_payment_reconciliation_required(self, reason: str) -> None:
+        """Increment payment_reconciliation_required_total for a reason."""
+        self.payment_reconciliation_required_total.labels(reason=reason).inc()
+
+    def set_stock_holds_active(self, status: str, count: int) -> None:
+        """Set stock_holds_active gauge for a status."""
+        self.stock_holds_active.labels(status=status).set(count)
+
+    def observe_stock_hold_age(self, status: str, age_seconds: float) -> None:
+        """Observe stock_holds_aged_seconds for a status."""
+        self.stock_holds_aged_seconds.labels(status=status).observe(age_seconds)
+
+    def record_stock_consumed(self, branch_id: str) -> None:
+        """Increment stock_consumed_total for a branch."""
+        self.stock_consumed_total.labels(branch_id=branch_id).inc()
+
+    def record_stock_reconciled(self, operation: str) -> None:
+        """Increment stock_reconciled_total for an operation."""
+        self.stock_reconciled_total.labels(operation=operation).inc()
+
+    def set_voucher_holds_active(self, status: str, count: int) -> None:
+        """Set voucher_holds_active gauge for a status."""
+        self.voucher_holds_active.labels(status=status).set(count)
+
+    def record_voucher_consumed(self, campaign_id: str) -> None:
+        """Increment voucher_consumed_total for a campaign."""
+        self.voucher_consumed_total.labels(campaign_id=campaign_id).inc()
+
+    def record_outbox_retry(self, service: str, event_type: str) -> None:
+        """Increment outbox_retry_total for a service/event_type."""
+        self.outbox_retry_total.labels(service=service, event_type=event_type).inc()
+
+    def record_dlq_message(self, service: str, event_type: str, reason: str) -> None:
+        """Increment dlq_messages_total for a service/event_type/reason."""
+        self.dlq_messages_total.labels(service=service, event_type=event_type, reason=reason).inc()
+
+    def record_dedup_duplicate(self, consumer: str, event_type: str) -> None:
+        """Increment dedup_duplicates_total for a consumer/event_type."""
+        self.dedup_duplicates_total.labels(consumer=consumer, event_type=event_type).inc()

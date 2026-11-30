@@ -124,13 +124,13 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Public Access & Edge Traffic Latency",
+      "title": "Service API Traffic by Route",
       "gridPos": { "x": 16, "y": 18, "w": 8, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
       "targets": [
         {
-          "expr": "sum by (path) (rate(http_requests_total[5m]))",
-          "legendFormat": "{{path}}"
+          "expr": "sum by (job, path) (rate(http_requests_total[5m]))",
+          "legendFormat": "{{job}} {{path}}"
         }
       ]
     }

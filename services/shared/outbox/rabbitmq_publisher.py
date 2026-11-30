@@ -6,6 +6,7 @@ import aio_pika
 from aio_pika.abc import AbstractChannel, AbstractRobustConnection
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.publisher import EventPublisher
 
 
@@ -17,11 +18,13 @@ class RabbitMQEventPublisher(EventPublisher):
         rabbitmq_url: str,
         exchange_name: str,
         dlq_exchange_name: str = "dlq.events",
+        metrics: MetricsBundle | None = None,
     ) -> None:
         """Configure RabbitMQ connection and exchange targets."""
         self.rabbitmq_url = rabbitmq_url
         self.exchange_name = exchange_name
         self.dlq_exchange_name = dlq_exchange_name
+        self.metrics = metrics
         self._connection: AbstractRobustConnection | None = None
         self._channel: AbstractChannel | None = None
 
@@ -68,6 +71,8 @@ class RabbitMQEventPublisher(EventPublisher):
             payload={"original_payload": event.payload, "dlq_reason": reason},
         )
         await self.publish_async(dlq_event, exchange_name=self.dlq_exchange_name)
+        if self.metrics is not None:
+            self.metrics.record_dlq_message(event.producer, event.event_type, reason)
 
     def publish(self, event: EventEnvelope) -> None:
         """Synchronously publish an EventEnvelope when invoked from sync workers."""

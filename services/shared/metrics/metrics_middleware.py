@@ -8,6 +8,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
 
+from shared.metrics.context import metrics_context
 from shared.metrics.metrics_bundle import MetricsBundle
 
 
@@ -70,7 +71,8 @@ class MetricsMiddleware(BaseHTTPMiddleware):
         ).inc()
 
         try:
-            response = await call_next(request)
+            with metrics_context(self.bundle):
+                response = await call_next(request)
             status_code = response.status_code
             return response
         finally:

@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.event_outbox import EventOutbox
 from shared.outbox.outbox_mixin import EventOutboxMixin
 from shared.outbox.publisher import EventPublisher
@@ -20,11 +21,13 @@ class OutboxRelay:
         *,
         model: type[EventOutboxMixin] = EventOutbox,
         max_retries: int = 5,
+        metrics: MetricsBundle | None = None,
     ) -> None:
         """Initialize the relay with publisher, ORM model, and retry limit."""
         self.publisher = publisher
         self.model = model
         self.max_retries = max_retries
+        self.metrics = metrics
 
     def relay_pending(self, session: Session, *, batch_size: int = 50) -> tuple[int, int]:
         """Publish a batch of pending outbox records.
@@ -62,5 +65,7 @@ class OutboxRelay:
                 row.retry_count += 1
                 row.last_error = str(exc)
                 failed += 1
+                if self.metrics is not None:
+                    self.metrics.record_outbox_retry(row.producer, row.event_type)
         session.commit()
         return published, failed
