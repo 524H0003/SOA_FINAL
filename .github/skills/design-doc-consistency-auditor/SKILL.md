@@ -28,11 +28,17 @@ Follow the seven steps in order. Detailed checklists per step are in [references
 
 1. **Discover** — Determine scope, list files, classify document type/version, identify the source-of-truth document(s) and dependencies. Use [scripts/scan_docs.py](./scripts/scan_docs.py) to inventory files and extract a first-pass fact base.
 2. **Extract** — Build fact tables: terminology, entities/attributes, requirements, business rules, API endpoints/schemas, components, states/transitions, references/IDs. Record the source location of each fact.
-3. **Analyze** — Compare related facts within and across documents using the dimensions in [references/dimensions.md](./references/dimensions.md). Detect direct and indirect contradictions.
-4. **Classify** — For each finding assign Category, Severity (Critical/High/Medium/Low), affected docs/sections, evidence, and impact. Use the severity rubric in [references/reporting.md](./references/reporting.md).
-5. **Resolve** — Determine the source of truth via the hierarchy. Decide the auto-fix group (A/B/C) per [references/auto-fix-policy.md](./references/auto-fix-policy.md). Group C is never auto-fixed.
-6. **Fix** — Apply only Group A and well-evidenced Group B edits. Record before/after for each change. Use [scripts/check_consistency.py](./scripts/check_consistency.py) to locate mechanical issues (numbering, references, IDs, naming).
-7. **Validate** — Re-run the checks, confirm each fix resolved its finding, check for regressions, and emit the final report.
+3. **Analyze (Mechanical)** — Compare related facts within and across documents using the dimensions in [references/dimensions.md](./references/dimensions.md). Detect direct and indirect contradictions. Run [scripts/check_consistency.py](./scripts/check_consistency.py) for mechanical checks (numbering, cross-references, IDs, naming, endpoints).
+4. **Analyze (Semantic)** — Perform deep semantic consistency audit across all documents per [references/semantic-dimensions.md](./references/semantic-dimensions.md):
+   - **Business Logic & Flows**: Cross-check Use Case narratives, sequence diagrams, activity diagrams, and state machines for step alignment, branching conditions, and state transitions.
+   - **Data & Entities**: Verify field names, types, constraints, enums, and relationships across API specs, architecture docs, database designs, and test plans.
+   - **Business Rules & Constraints**: Ensure thresholds, permissions, roles, error codes, and invariants are identical across all documents.
+   - **Terminology & Definitions**: Detect same-name-different-meaning and different-name-same-meaning; enforce glossary alignment.
+   - **Architecture & Integration**: Validate component responsibilities, communication patterns (sync/async), protocols, and deployment topology consistency.
+5. **Classify** — For each finding assign Category, Severity (Critical/High/Medium/Low), affected docs/sections, evidence, and impact. Use the severity rubric in [references/reporting.md](./references/reporting.md).
+6. **Resolve** — Determine the source of truth via the hierarchy. Decide the auto-fix group (A/B/C) per [references/auto-fix-policy.md](./references/auto-fix-policy.md). Group C is never auto-fixed.
+7. **Fix** — Apply only Group A and well-evidenced Group B edits. Record before/after for each change. Use [scripts/check_consistency.py](./scripts/check_consistency.py) to locate mechanical issues.
+8. **Validate** — Re-run both mechanical and semantic checks, confirm each fix resolved its finding, check for regressions, and emit the final report.
 
 ## Auto-fix Groups (summary)
 
@@ -53,7 +59,8 @@ Do not overwrite originals without permission. Prefer a separate revised copy or
 ## Resources
 
 - [references/workflow.md](./references/workflow.md) — step-by-step checklists and decision points.
-- [references/dimensions.md](./references/dimensions.md) — the consistency dimensions (A–H) with concrete checks.
+- [references/dimensions.md](./references/dimensions.md) — mechanical consistency dimensions (A–H) with concrete checks.
+- [references/semantic-dimensions.md](./references/semantic-dimensions.md) — deep semantic audit dimensions (logic/flows, data/schema, business rules, terminology, architecture, traceability).
 - [references/source-of-truth.md](./references/source-of-truth.md) — source-of-truth hierarchy and conflict handling.
 - [references/auto-fix-policy.md](./references/auto-fix-policy.md) — Group A/B/C criteria and rules.
 - [references/reporting.md](./references/reporting.md) — severity rubric and report templates.
@@ -65,5 +72,5 @@ Do not overwrite originals without permission. Prefer a separate revised copy or
 
 1. Run `python3 .github/skills/design-doc-consistency-auditor/scripts/scan_docs.py <scope>` to inventory and extract facts.
 2. Run `python3 .github/skills/design-doc-consistency-auditor/scripts/check_consistency.py <scope>` for mechanical findings.
-3. Analyze semantically per [references/dimensions.md](./references/dimensions.md); classify and resolve per the references.
-4. Apply Group A/B fixes, re-run the scripts, and write the report.
+3. Analyze semantically per [references/dimensions.md](./references/dimensions.md) and [references/semantic-dimensions.md](./references/semantic-dimensions.md); classify and resolve per the references.
+4. Apply Group A/B fixes, re-run scripts, and write the report.

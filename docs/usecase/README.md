@@ -31,7 +31,7 @@ Phân loại dưới đây xác định mức ưu tiên xây dựng và trình d
 5. [Kiến trúc](../ARCHITECTURE.md) — trách nhiệm service, dữ liệu và giao tiếp.
 6. [Triển khai và giám sát](../DEPLOYMENT_MONITORING.md) — cấu trúc triển khai cơ sở, truy cập Internet, Prometheus và Grafana.
 7. [Tích hợp và bảo mật](../INTEGRATION_SECURITY.md) — REST/event contract, RBAC 16-bit qua `user_role`, xác thực cookie HttpOnly và bảo vệ API.
-8. [Kế hoạch kiểm thử](../TEST_PLAN.md) — truy vết FR/UC sang 49 ca kiểm thử (`TC-001`–`TC-049`).
+8. [Kế hoạch kiểm thử](../TEST_PLAN.md) — truy vết FR/UC sang 48 ca kiểm thử (`TC-002`–`TC-049`).
 9. [Runbook demo](../DEMO_RUNBOOK.md) — luồng chính thành công, luồng lỗi và hướng dẫn xem bảng điều khiển.
 
 ## Quy ước

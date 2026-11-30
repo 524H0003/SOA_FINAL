@@ -1,8 +1,10 @@
 """DeduplicatingConsumer enforcing idempotent event processing per event_id."""
 
+from contextlib import nullcontext
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.context import metrics_context
 from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.processed_event import ProcessedEvent
@@ -41,7 +43,8 @@ class DeduplicatingConsumer:
                 self.metrics.record_dedup_duplicate(self.consumer_name, event.event_type)
             return False
 
-        self.consumer.handle(event, session)
+        with metrics_context(self.metrics) if self.metrics is not None else nullcontext():
+            self.consumer.handle(event, session)
 
         processed = self.model()
         processed.event_id = event_id_str

@@ -75,8 +75,20 @@ class RabbitMQEventPublisher(EventPublisher):
             self.metrics.record_dlq_message(event.producer, event.event_type, reason)
 
     def publish(self, event: EventEnvelope) -> None:
-        """Synchronously publish an EventEnvelope when invoked from sync workers."""
-        asyncio.run(self.publish_async(event))
+        """Synchronously publish an EventEnvelope when invoked from sync workers.
+
+        Detects if an event loop is already running and schedules the async publish
+        accordingly to avoid "asyncio.run() cannot be called from a running event loop".
+        """
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            # No running loop - safe to use asyncio.run()
+            asyncio.run(self.publish_async(event))
+        else:
+            # Running loop exists - schedule and wait for completion
+            future = asyncio.run_coroutine_threadsafe(self.publish_async(event), loop)
+            future.result()
 
     async def close(self) -> None:
         """Close the RabbitMQ channel and connection."""

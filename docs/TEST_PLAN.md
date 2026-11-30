@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Kế hoạch kiểm thử bảo đảm toàn bộ **44 Use Case (`UC-001`–`UC-044`)** và **52 yêu cầu chức năng (`FR-001`–`FR-052`)** có ca kiểm thử tương ứng ở mức đơn vị, API và tích hợp.
+Kế hoạch kiểm thử bảo đảm toàn bộ **44 Use Case (`UC-001`–`UC-044`)** và **51 yêu cầu chức năng (`FR-002`–`FR-052`)** có ca kiểm thử tương ứng ở mức đơn vị, API và tích hợp.
 
 Nguyên tắc thiết kế kiểm thử:
 
@@ -64,7 +64,7 @@ Nguyên tắc thiết kế kiểm thử:
 
 ## 2.1. Định nghĩa ca kiểm thử (TC)
 
-Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)** được truy vết trong ma trận ở mục 2. Mỗi TC là một kịch bản kiểm thử cụ thể thực thi được độc lập.
+Bảng dưới đây định nghĩa **48 ca kiểm thử (`TC-002`–`TC-049`)** được truy vết trong ma trận ở mục 2. Mỗi TC là một kịch bản kiểm thử cụ thể thực thi được độc lập.
 
 | Mã TC | Tên ca kiểm thử | Loại | Mô tả ngắn |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)**
 
 ### 3.3. Kiểm thử API / chức năng
 
-- Luồng thành công theo **49 ca kiểm thử (`TC-001`–`TC-049`)** trong bảng truy vết.
+- Luồng thành công theo **48 ca kiểm thử (`TC-002`–`TC-049`)** trong bảng truy vết.
 - Trường hợp biên: số lượng âm, thiếu `primary_expiry_date`, mật khẩu < 8 ký tự, tự xóa HTTT cuối cùng, giữ chỗ hết hạn nhưng tiền chưa rõ, xuất hủy vượt tồn khả dụng, nhận hàng PO trùng lặp, webhook `sepay.vn` thiếu `Apikey` hoặc sai `accountNumber`, ảnh sai định dạng hoặc vượt 5MB, xóa ảnh thiếu `MENU_MANAGE`.
 - Luồng lỗi: `401`/`403`/`404`/`409`/`422` theo bao lỗi chuẩn hóa.
 - Ủy quyền: vai trò, bitmask 16-bit, sở hữu và phạm vi chi nhánh theo [INTEGRATION_SECURITY.md](INTEGRATION_SECURITY.md).
@@ -162,7 +162,7 @@ Bảng dưới đây định nghĩa **49 ca kiểm thử (`TC-001`–`TC-049`)**
 
 ## 4. Tiêu chí dừng và báo cáo
 
-- Không báo đạt khi còn ca kiểm thử nào trong `TC-001`–`TC-049` chưa được kiểm chứng.
+- Không báo đạt khi còn ca kiểm thử nào trong `TC-002`–`TC-049` chưa được kiểm chứng.
 - Không báo đạt khi hành vi quan sát được khác kỳ vọng thiết kế đã chốt.
 - Báo cáo nêu rõ phạm vi đã kiểm tra, kết quả từng service và giới hạn môi trường (khi có).
 

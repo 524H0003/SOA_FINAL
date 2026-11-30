@@ -131,7 +131,7 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 
 | Chủ đề | Quyết định chốt | Nguồn chốt |
 | --- | --- | --- |
-| Định danh | Sử dụng **44 Use Case (`UC-001`–`UC-044`)**, 6 tác nhân người (`ACT-01`–`ACT-06`), 8 tác nhân hệ thống (`SYS-01`–`SYS-08`), **52 yêu cầu chức năng (`FR-001`–`FR-052`)** và **23 quy tắc nghiệp vụ (`BR-001`–`BR-023`)**. | Tài liệu này, TEST_PLAN.md |
+| Định danh | Sử dụng **44 Use Case (`UC-001`–`UC-044`)**, 6 tác nhân người (`ACT-01`–`ACT-06`), 8 tác nhân hệ thống (`SYS-01`–`SYS-08`), **51 yêu cầu chức năng (`FR-002`–`FR-052`)** và **23 quy tắc nghiệp vụ (`BR-001`–`BR-023`)**. | Tài liệu này, TEST_PLAN.md |
 | Quyền khách hàng | Khách hàng được phép tự sửa hồ sơ (`UC-003`), gọi món qua QR / phiên bàn, gửi yêu cầu phục vụ tại bàn (`UC-043`), chọn tiền tip (`UC-044`) và gửi đánh giá (`UC-041`). | BR-002, INTEGRATION_SECURITY.md |
 | Hồ sơ cá nhân | `UC-003` cho phép khách hàng xem và sửa hồ sơ (họ tên, SĐT, ngày sinh) qua `GET/PUT /api/v1/users/me`; nhân sự chỉ xem, không tự sửa. | FR-004, UC-003 |
 | RBAC Bitmask | Sử dụng RBAC Bitmask **16-bit (bits 0–15)** qua bảng tra cứu `user_role(role_name, role_bitmask)` gồm 12 quyền tường minh và 4 bit dự phòng. | BR-004, INTEGRATION_SECURITY.md |
@@ -297,7 +297,7 @@ Trạng thái bao phủ thể hiện truy vết thiết kế. `Thiết kế` ngh
 | FR-051 | Khách hàng tại phiên bàn QR gửi yêu cầu phục vụ (`ServiceCall`) và Nhân viên phục vụ tiếp nhận, đánh dấu đã xử lý. | UC-043 | Thiết kế |
 | FR-052 | Thanh toán gộp toàn bộ đợt đơn chưa thanh toán trong một phiên bàn, tùy chọn ghi nhận tiền tip tách khỏi doanh thu món ăn và tùy chọn đóng phiên bàn. | UC-044 | Thiết kế |
 
-Có **52 FR** hoạt động liên tục từ `FR-001` đến `FR-052`. Toàn bộ **45 UC (`UC-001`–`UC-044`)** đều được truy vết đầy đủ bởi FR thiết kế.
+Có **51 FR** hoạt động liên tục từ `FR-002` đến `FR-052`. Toàn bộ **44 UC (`UC-001`–`UC-044`)** đều được truy vết đầy đủ bởi FR thiết kế.
 
 ## 8. Tóm tắt quy tắc nghiệp vụ
 
@@ -332,7 +332,7 @@ Có **52 FR** hoạt động liên tục từ `FR-001` đến `FR-052`. Toàn b�
 | Kiểm tra | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
 | Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/báo giá/KDS, Payment quản lý tiền và quỹ tiền tip. | Phần 2 |
-| Định danh | 6 ACT (`ACT-01`–`ACT-06`), 8 SYS (`SYS-01`–`SYS-08`), **45 UC (`UC-001`–`UC-044`)**, **52 FR (`FR-001`–`FR-052`)** và **23 BR (`BR-001`–`BR-023`)** đánh số liên tục, không trùng, không bỏ trống. | Phần 3–4, 7–8 |
+| Định danh | 6 ACT (`ACT-01`–`ACT-06`), 8 SYS (`SYS-01`–`SYS-08`), **44 UC (`UC-001`–`UC-044`)**, **51 FR (`FR-002`–`FR-052`)** và **23 BR (`BR-001`–`BR-023`)** đánh số liên tục, không trùng, không bỏ trống. | Phần 3–4, 7–8 |
 | Điều phối | Tuân thủ máy trạng thái và hợp đồng sự kiện qua RabbitMQ. | [Luồng điều phối](diagrams/07-architecture/choreography-flow.puml) |
 | An toàn | Xóa mềm, bảo vệ giữ chỗ, chặn tự xóa / xóa HTTT cuối cùng, cookie HttpOnly/Secure/SameSite, webhook từ chối mặc định và RBAC Bitmask 16-bit. | BR-003, BR-004, BR-008, BR-017, BR-021 |
 | Hiệu năng | Thỏa thuận mức dịch vụ phản hồi `p95 < 500ms`, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |
