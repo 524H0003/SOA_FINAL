@@ -30,7 +30,7 @@ group Tạo tài khoản nhân viên
   deactivate AuthService
 end
 
-group Phân quyền RBAC (Bitmask 8-bit) & Trạng thái
+group Phân quyền RBAC (Bitmask 16-bit) & Trạng thái
   Admin -> Gateway: PATCH /api/v1/admin/users/{userId}
   Gateway -> AuthService: updateUserRbac(userId, cmd)
   activate AuthService

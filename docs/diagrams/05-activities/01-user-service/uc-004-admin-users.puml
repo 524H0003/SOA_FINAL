@@ -15,7 +15,7 @@ if (Hợp lệ?) then (Có)
   fork again
     :Tạo tài khoản nhân viên mới (Họ tên, Email, SĐT, Vai trò);
   fork again
-    :Mở bảng Phân quyền (chỉnh Bitmask 8-bit & Trạng thái);
+    :Mở bảng Phân quyền (chỉnh Bitmask 16-bit & Trạng thái);
   fork again
     :Xóa tài khoản (chặn tự xóa & giữ tối thiểu 1 HTTT);
   end fork
