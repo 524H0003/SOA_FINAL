@@ -76,11 +76,11 @@ class QuoteService:
         """Supersede active quotes, save new Quote, update Order, and record outbox."""
         prior_quotes = (
             self.db.query(Quote)
-            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.ACTIVE)
+            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.DRAFT)
             .all()
         )
         for prior in prior_quotes:
-            prior.status = QuoteStatus.SUPERSEDED
+            prior.status = QuoteStatus.INVALIDATED
 
         quote = Quote(
             order_id=order.id,
@@ -91,7 +91,7 @@ class QuoteService:
             total_amount=total,
             hold_references=hold_refs,
             expires_at=expires_at,
-            status=QuoteStatus.ACTIVE,
+            status=QuoteStatus.DRAFT,
             is_deleted=False,
         )
         self.db.add(quote)
@@ -223,7 +223,7 @@ class QuoteService:
 
         old_quote = (
             self.db.query(Quote)
-            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.ACTIVE)
+            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.DRAFT)
             .order_by(Quote.version.desc())
             .first()
         )

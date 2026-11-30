@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import HTTPException, status
+from shared.metrics.context import get_metrics_bundle
 from sqlalchemy.orm import Session
 
 from app.clients.restaurant_client import RestaurantClient
@@ -116,6 +117,9 @@ class ResultConfirmationService:
                     },
                 )
             )
+        metrics = get_metrics_bundle()
+        if metrics is not None:
+            metrics.record_payment_succeeded(attempt.method.value, attempt.provider)
 
     def _record_non_success_outbox(
         self,

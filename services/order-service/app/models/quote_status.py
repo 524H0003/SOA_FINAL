@@ -6,8 +6,7 @@ from enum import StrEnum
 class QuoteStatus(StrEnum):
     """Lifecycle states of a checkout quote snapshot."""
 
-    ACTIVE = "ACTIVE"
-    SUPERSEDED = "SUPERSEDED"
+    DRAFT = "DRAFT"
     LOCKED = "LOCKED"
     INVALIDATED = "INVALIDATED"
     EXPIRED = "EXPIRED"

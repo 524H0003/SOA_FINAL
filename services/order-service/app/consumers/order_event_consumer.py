@@ -1,6 +1,7 @@
 """Idempotent OrderEventConsumer enforcing BR-011 dual-branch CONFIRMED choreography."""
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.context import get_metrics_bundle
 from shared.outbox.consumer import EventConsumer
 from sqlalchemy.orm import Session
 
@@ -33,6 +34,10 @@ class OrderEventConsumer(EventConsumer):
                     },
                 )
             )
+            # Emit metric
+            metrics = get_metrics_bundle()
+            if metrics is not None:
+                metrics.record_order_confirmed(order.branch_id)
 
     def handle(self, event: EventEnvelope, session: Session) -> None:
         """Process PaymentSucceeded, StockConsumed, and PaymentFailed idempotently."""
@@ -67,7 +72,7 @@ class OrderEventConsumer(EventConsumer):
                     session.query(Quote)
                     .filter(
                         Quote.order_id == order.id,
-                        Quote.status.in_([QuoteStatus.ACTIVE, QuoteStatus.LOCKED]),
+                        Quote.status.in_([QuoteStatus.DRAFT, QuoteStatus.LOCKED]),
                     )
                     .all()
                 )

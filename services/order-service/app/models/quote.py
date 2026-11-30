@@ -40,7 +40,7 @@ class Quote(Base, BaseEntity):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[QuoteStatus] = mapped_column(
         SQLEnum(QuoteStatus),
-        default=QuoteStatus.ACTIVE,
+        default=QuoteStatus.DRAFT,
         nullable=False,
         index=True,
     )

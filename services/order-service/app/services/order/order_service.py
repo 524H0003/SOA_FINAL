@@ -109,7 +109,7 @@ class OrderService:
         order.status = OrderStatus.PAYMENT_PENDING
         active_quote = (
             self.db.query(Quote)
-            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.ACTIVE)
+            .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.DRAFT)
             .order_by(Quote.version.desc())
             .first()
         )
@@ -161,7 +161,7 @@ class OrderService:
             self.db.query(Quote)
             .filter(
                 Quote.order_id == order.id,
-                Quote.status.in_([QuoteStatus.ACTIVE, QuoteStatus.LOCKED]),
+                Quote.status.in_([QuoteStatus.DRAFT, QuoteStatus.LOCKED]),
             )
             .all()
         )

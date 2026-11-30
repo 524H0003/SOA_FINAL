@@ -102,7 +102,7 @@ class OrderSerializer:
             .filter(
                 Quote.order_id == order.id,
                 Quote.is_deleted.is_(False),
-                Quote.status.in_([QuoteStatus.ACTIVE, QuoteStatus.LOCKED]),
+                Quote.status.in_([QuoteStatus.DRAFT, QuoteStatus.LOCKED]),
             )
             .order_by(Quote.version.desc())
             .first()
