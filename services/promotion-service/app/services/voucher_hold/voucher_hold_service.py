@@ -110,7 +110,7 @@ class VoucherHoldService:
             order_id=data.order_id,
             quote_version=data.quote_version,
             hold_type="VOUCHER",
-            status=VoucherHoldStatus.HELD,
+            status=VoucherHoldStatus.AVAILABLE,
             discount_amount=discount,
             customer_id=data.user_id,
             idempotency_key=idempotency_key,
@@ -222,7 +222,7 @@ class VoucherHoldService:
         hold = self._get_hold_or_404(hold_id)
         if hold.status == VoucherHoldStatus.PAYMENT_PENDING:
             return self._serialize(hold)
-        if hold.status != VoucherHoldStatus.HELD:
+        if hold.status != VoucherHoldStatus.AVAILABLE:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={

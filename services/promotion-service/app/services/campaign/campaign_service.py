@@ -15,6 +15,7 @@ from app.schemas.campaign.campaign_update_request import CampaignUpdateRequest
 from app.services.voucher_hold.discount_calculator import DiscountCalculator
 
 _ACTIVE_HOLD_STATES = [
+    VoucherHoldStatus.AVAILABLE,
     VoucherHoldStatus.HELD,
     VoucherHoldStatus.PAYMENT_PENDING,
     VoucherHoldStatus.RECONCILING,

@@ -13,6 +13,7 @@ from app.models.voucher_usage import VoucherUsage
 from app.services.voucher_hold.discount_calculator import DiscountCalculator
 
 ACTIVE_HOLD_STATES = [
+    VoucherHoldStatus.AVAILABLE,
     VoucherHoldStatus.HELD,
     VoucherHoldStatus.PAYMENT_PENDING,
     VoucherHoldStatus.RECONCILING,

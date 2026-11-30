@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.context import get_metrics_bundle
 from shared.outbox.consumer import EventConsumer
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ from app.models.voucher_hold_status import VoucherHoldStatus
 from app.models.voucher_usage import VoucherUsage
 
 _CONSUMABLE_STATES = [
+    VoucherHoldStatus.AVAILABLE,
     VoucherHoldStatus.HELD,
     VoucherHoldStatus.PAYMENT_PENDING,
     VoucherHoldStatus.RECONCILING,
@@ -33,6 +35,7 @@ class PromotionEventConsumer(EventConsumer):
             .all()
         )
         now = datetime.now(UTC)
+        metrics = get_metrics_bundle()
         for hold in holds:
             hold.status = VoucherHoldStatus.CONSUMED
             hold.consumed_at = now
@@ -60,6 +63,8 @@ class PromotionEventConsumer(EventConsumer):
                     },
                 )
             )
+            if metrics is not None:
+                metrics.record_voucher_consumed(hold.campaign_id)
 
     def _release_for_order(self, order_id: str, reason: str, session: Session) -> None:
         """Mark unconsumed voucher holds RELEASED and record VoucherHoldReleased outbox."""

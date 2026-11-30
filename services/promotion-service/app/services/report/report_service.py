@@ -93,6 +93,7 @@ class ReportService:
                 if from_date <= DiscountCalculator.to_vn_date(h.created_at) <= to_date
                 and h.status
                 in {
+                    VoucherHoldStatus.AVAILABLE,
                     VoucherHoldStatus.HELD,
                     VoucherHoldStatus.PAYMENT_PENDING,
                     VoucherHoldStatus.RECONCILING,

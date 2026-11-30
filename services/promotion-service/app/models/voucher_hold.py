@@ -28,7 +28,7 @@ class VoucherHold(BaseEntity, Base):
     status: Mapped[VoucherHoldStatus] = mapped_column(
         Enum(VoucherHoldStatus, native_enum=False, length=20),
         nullable=False,
-        default=VoucherHoldStatus.HELD,
+        default=VoucherHoldStatus.AVAILABLE,
     )
     discount_amount: Mapped[Decimal] = mapped_column(
         Numeric(12, 2),
