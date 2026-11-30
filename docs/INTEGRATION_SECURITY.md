@@ -173,7 +173,7 @@ Payment chọn cấu hình đang hoạt động theo `payment_method`, `provider
 | --- | --- | --- | --- |
 | `order.events` | Order | Inventory, Promotion, Payment, Restaurant | `OrderQuoteLocked`, `OrderConfirmed`, `OrderCancelled`, `OrderReady` |
 | `inventory.events` | Inventory | Order, Payment | `StockReserved`, `StockConsumed`, `StockHoldReleased`, `StockReconciled` |
-| `payment.events` | Payment | Order, Inventory, Promotion, Restaurant | `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
+| `payment.events` | Payment | Order, Inventory, Promotion, Restaurant | `PaymentEvidenceReceived`, `PaymentPending`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
 | `promotion.events` | Promotion | Order, Payment | `VoucherReserved`, `VoucherConsumed`, `VoucherHoldReleased` |
 | `dlq.events` | Bộ trung chuyển / Bộ tiêu thụ | Nhân viên đối soát | Sự kiện vượt ngưỡng thử lại |
 
@@ -234,7 +234,7 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | UC-028, UC-029, UC-032 | Phiên bàn / Quyền sở hữu | Khách hàng hoặc Nhân viên phục vụ theo phạm vi đơn/phiên. |
 | UC-030, UC-031 | `PAYMENT_MAN` hoặc webhook xác thực | Thu tiền mặt/đối soát yêu cầu `PAYMENT_MAN`; webhook xác thực `Apikey` từ chối mặc định hoặc HMAC. |
 | UC-033, UC-036 | `PROMO_MANAGE` | Marketing, Quản lý hoặc Quản trị HTTT. |
-| UC-034, UC-035 | Phiên khâu thanh toán hợp lệ | Áp mã và giữ lượt mã ưu đãi theo báo giá. |
+| UC-034, UC-035 | Phiên khâu thanh toán hợp lệ | Áp mã và giữ lượt mã ưu đãi theo báo giá; giữ `PAYMENT_PENDING`, không tự hết hạn khi tiền chưa rõ theo `BR-009`. |
 | UC-037 | `INVENTORY_PRICE_WRITE` (`ACT-05`) / `INVENTORY_MAN` đọc (`ACT-03`) | Quản trị HTTT sửa giá NVL; Quản lý xem bảng giá chỉ đọc. |
 | UC-038 | `SHELF_LIFE_CONFIG` (`ACT-05`), `ORDER_PROCESS` in/báo hủy (`ACT-06`), `INVENTORY_MAN` duyệt hủy (`ACT-03`) | Tách bạch cấu hình, thao tác bếp và phê duyệt trừ tồn vật lý. |
 | UC-039 | `INVENTORY_MAN` (`ACT-03`) | Quản lý lập phiếu xuất hủy NVL theo chi nhánh. |
@@ -261,7 +261,7 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | Khóa đồng thời | Khóa bi quan (`SELECT ... FOR UPDATE`) và khóa lạc quan theo `version` cho báo giá, giữ chỗ tồn kho, giữ chỗ mã ưu đãi, nhận hàng PO và chốt thanh toán. |
 | Kiểm tra đầu vào | Xác thực schema chặt chẽ cho mọi yêu cầu; từ chối trường không xác định và số lượng/số tiền âm. |
 | Xử lý bí mật | Secret, API key và thông tin tài khoản ngân hàng chỉ nạp từ secret store hoặc biến môi trường; cấm lưu khóa thật hoặc dữ liệu cá nhân trong repository. |
-| Kiểm toán | Ghi người thao tác, thời điểm, đối tượng và lý do cho `UC-004`, `UC-005`, `UC-024`, `UC-030`, `UC-031`, `UC-037`, `UC-038`, `UC-039`, `UC-042`, `UC-044`. |
+| Kiểm toán | Ghi người thao tác, thời điểm, đối tượng và lý do cho `UC-004`, `UC-005`, `UC-007`, `UC-008`, `UC-018`, `UC-019`, `UC-021`, `UC-022`, `UC-024`, `UC-025`, `UC-030`, `UC-031`, `UC-032`–`UC-034`, `UC-036`, `UC-037`, `UC-039`, `UC-041`, `UC-042`, `UC-044`; đồng thời bảo toàn lịch sử xóa mềm theo `BR-017` ở các UC áp dụng. |
 | Không tiết lộ | Tài nguyên ngoài phạm vi quyền trả `404`/`403`, không tiết lộ dữ liệu người khác. |
 
 ## 7. Liên kết

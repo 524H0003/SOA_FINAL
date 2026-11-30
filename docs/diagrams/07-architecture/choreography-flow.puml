@@ -39,12 +39,16 @@ deactivate Payment
 == 3. Kết quả tiền rõ ==
 Payment -> Broker : PaymentSucceeded / PaymentFailed (event_id)
 activate Broker
-Broker -> Inventory : PaymentSucceeded / PaymentFailed
-activate Inventory
-Broker -> Promo : PaymentSucceeded / PaymentFailed
-activate Promo
-Broker -> Order : PaymentSucceeded / PaymentFailed
-activate Order
+par Phát song song đến bộ tiêu thụ
+  Broker -> Inventory : PaymentSucceeded / PaymentFailed
+  activate Inventory
+else
+  Broker -> Promo : PaymentSucceeded / PaymentFailed
+  activate Promo
+else
+  Broker -> Order : PaymentSucceeded / PaymentFailed
+  activate Order
+end
 deactivate Broker
 Inventory -> Inventory : Tiêu thụ hoặc giải phóng giữ chỗ
 Promo -> Promo : Tiêu thụ hoặc giải phóng giữ chỗ voucher
