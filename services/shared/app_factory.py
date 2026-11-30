@@ -62,9 +62,10 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
         """Run database initialization and service startup hook."""
-        init_db(base_metadata, get_engine())
         if on_startup is not None:
             on_startup()
+        else:
+            init_db(base_metadata, get_engine())
         yield
 
     app = FastAPI(

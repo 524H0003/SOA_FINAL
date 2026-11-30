@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import http.client
 import json
+import os
 import sys
 from dataclasses import dataclass
 from http.cookies import SimpleCookie
@@ -64,6 +66,12 @@ class SmokeSession:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.cookies: dict[str, str] = {}
+        self._auth_header: str | None = None
+
+    def set_basic_auth(self, username: str, password: str) -> None:
+        """Set HTTP Basic Auth header for all requests."""
+        token = base64.b64encode(f"{username}:{password}".encode()).decode()
+        self._auth_header = f"Basic {token}"
 
     def request(
         self,
@@ -83,6 +91,8 @@ class SmokeSession:
             conn = http.client.HTTPConnection(parsed.netloc, timeout=self.timeout)
 
         headers: dict[str, str] = {"Accept": "application/json"}
+        if self._auth_header:
+            headers["Authorization"] = self._auth_header
         if self.cookies:
             headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
 
@@ -115,11 +125,11 @@ def _emit(ok: bool, label: str, detail: str) -> bool:
     return ok
 
 
-def _parse_json(body: str) -> dict[str, object]:
-    """Decode JSON body into a dictionary or raise ValueError."""
+def _parse_json(body: str) -> dict[str, object] | list[object]:
+    """Decode JSON body into a dictionary or list."""
     loaded: object = json.loads(body)
-    if not isinstance(loaded, dict):
-        raise ValueError("Expected JSON object payload")
+    if not isinstance(loaded, (dict, list)):
+        raise ValueError("Expected JSON object or array payload")
     return loaded
 
 
@@ -332,6 +342,9 @@ def check_monitoring(prometheus_url: str, grafana_url: str) -> bool:
     passed = _check_metric_samples(prom) and passed
 
     graf = SmokeSession(grafana_url)
+    graf_user = os.environ.get("GRAFANA_ADMIN_USER", "admin")
+    graf_pass = os.environ.get("GRAFANA_ADMIN_PASSWORD", "change_me_grafana")
+    graf.set_basic_auth(graf_user, graf_pass)
     try:
         res = graf.request("GET", "/api/health")
         payload = _parse_json(res.body)

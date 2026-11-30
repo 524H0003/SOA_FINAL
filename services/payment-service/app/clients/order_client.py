@@ -31,12 +31,15 @@ class OrderClient(BaseClient[OrderSnapshot]):
         order_id: str,
         *,
         cookies: dict[str, str] | None = None,
+        qr_token: str | None = None,
         request_id: str | None = None,
     ) -> OrderSnapshot:
         """Fetch an order snapshot by ID or raise 404/translated error."""
+        headers = {"X-Session-Token": qr_token} if qr_token else None
         response = await self.get(
             f"/api/v1/orders/{order_id}",
             cookies=cookies,
+            headers=headers,
             request_id=request_id,
         )
         if response.status_code == status.HTTP_404_NOT_FOUND:

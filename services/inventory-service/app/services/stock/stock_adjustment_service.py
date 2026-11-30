@@ -7,6 +7,8 @@ from app.models.stock import Stock
 from app.models.stock_adjustment import StockAdjustment
 from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
+from app.models.stocktake import Stocktake
+from app.models.stocktake_status import StocktakeStatus
 from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
 
@@ -34,6 +36,32 @@ class StockAdjustmentService:
         approved_by: str,
     ) -> StockAdjustment:
         """Apply an approved variance checking expected_version and reserved_quantity (UC-024)."""
+        if data.stocktake_id is not None:
+            stocktake = (
+                self.db.query(Stocktake)
+                .filter(
+                    Stocktake.id == data.stocktake_id,
+                    Stocktake.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if stocktake is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "STOCKTAKE_NOT_FOUND",
+                        "message": "Referenced stocktake not found",
+                    },
+                )
+            if stocktake.status != StocktakeStatus.CLOSED:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail={
+                        "code": "STOCKTAKE_NOT_CLOSED",
+                        "message": "Stocktake must be CLOSED before applying adjustments",
+                    },
+                )
+
         warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
         stock = (
             self.db.query(Stock)

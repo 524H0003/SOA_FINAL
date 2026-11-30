@@ -80,6 +80,11 @@ class ApiSession:
         self.cookies.clear()
         self.json("POST", "/api/v1/auth/login", (200,), {"email": email, "password": password})
 
+    def login_by_phone(self, phone: str, password: str) -> None:
+        """Authenticate user by phone number and retain HttpOnly session cookies."""
+        self.cookies.clear()
+        self.json("POST", "/api/v1/auth/login", (200,), {"phone": phone, "password": password})
+
 
 def _emit(ok: bool, label: str, detail: str) -> bool:
     """Print structured PASS/FAIL line to stdout."""
@@ -259,6 +264,122 @@ def _seed_inventory_and_promo(
     return ing_id
 
 
+def run_order_flow(base_url: str, password: str, ids: dict[str, str]) -> bool:
+    """Run full order→payment→confirmation flow to trigger business metrics."""
+    customer = ApiSession(base_url)
+    customer.login("customer@hotpot.vn", password)
+
+    waiter = ApiSession(base_url)
+    waiter.login("waiter.q1@hotpot.vn", password)
+
+    branch_id = ids["branch"]
+    table_id = ids["table"]
+    dishes = _as_list(customer.json("GET", f"/api/v1/menu-items?branch_id={branch_id}", (200,)))
+    if len(dishes) < 3:
+        _emit(False, "Order flow: need 3 dishes", f"found {len(dishes)}")
+        return False
+
+    # 1. Open table session (QR) - waiter has ORDER_CREATE permission
+    sess = waiter.json(
+        "POST",
+        "/api/v1/table-sessions/open",
+        (200, 201),
+        {"table_id": table_id, "branch_id": branch_id, "idempotent": True},
+    )
+    qr_token = str(sess.get("qr_token", "")) if isinstance(sess, dict) else ""
+    if not qr_token:
+        _emit(False, "Order flow: open session", "no qr_token")
+        return False
+    _emit(True, "Order flow: open session", f"qr_token={qr_token[:12]}...")
+
+    # 2. Add 3 items to order (creates order if order_id not provided)
+    # Use waiter (has ORDER_CREATE) with branch_id in body
+    order_id = None
+    for dish in dishes[:3]:
+        item_payload = {
+            "session_id": qr_token,
+            "branch_id": branch_id,
+            "table_id": table_id,
+            "menu_item_id": str(dish["id"]),
+            "quantity": 1,
+        }
+        if order_id:
+            item_payload["order_id"] = order_id
+        item_resp = waiter.json("POST", "/api/v1/orders/items", (200, 201), item_payload)
+        if isinstance(item_resp, dict):
+            order_id = str(item_resp.get("order_id") or item_resp.get("id") or "")
+    if not order_id:
+        _emit(False, "Order flow: add items", "no order_id returned")
+        return False
+    _emit(True, "Order flow: add items", f"order_id={order_id}")
+
+    # 3. Finalize quote (lock inventory/voucher holds) - customer with QR token
+    quote_resp = customer.json(
+        "POST",
+        "/api/v1/orders/quote",
+        (200,),
+        {"order_id": order_id, "voucher_code": "HOTPOT20"},
+    )
+    if not isinstance(quote_resp, dict):
+        _emit(False, "Order flow: quote", "invalid response")
+        return False
+    quote_version = int(quote_resp.get("quote_version", 1))
+    _emit(True, "Order flow: quote", f"version={quote_version}")
+
+    # 4. Create payment attempt (locks order for payment) - customer with QR token
+    pay_resp = customer.json(
+        "POST",
+        "/api/v1/payments/attempts",
+        (200, 201),
+        {"order_id": order_id, "method": "CASH", "tip_amount": "0"},
+    )
+    if not isinstance(pay_resp, dict):
+        _emit(False, "Order flow: create attempt", "invalid response")
+        return False
+    attempt_id = str(pay_resp.get("id") or "")
+    if not attempt_id:
+        _emit(False, "Order flow: create attempt", "no attempt_id")
+        return False
+    _emit(True, "Order flow: create attempt", f"attempt_id={attempt_id}")
+
+    # 5. Confirm cash payment (staff with PAYMENT_MAN permission)
+    cash_resp = waiter.json(
+        "POST",
+        "/api/v1/payments/cash",
+        (200,),
+        {"attempt_id": attempt_id, "cash_received": "500000"},
+    )
+    if not isinstance(cash_resp, dict):
+        _emit(False, "Order flow: confirm cash", "invalid response")
+        return False
+    _emit(True, "Order flow: confirm cash", f"status={cash_resp.get('status')}")
+
+    # 6. Finalize payment result as SUCCEEDED (staff with PAYMENT_MAN)
+    result_resp = waiter.json(
+        "POST",
+        "/api/v1/payments/results",
+        (200,),
+        {
+            "attempt_id": attempt_id,
+            "status": "SUCCEEDED",
+            "gateway_ref": f"demo-{attempt_id}",
+            "amount_received": "500000",
+            "currency": "VND",
+            "verified_by": "staff_manual",
+        },
+    )
+    if not isinstance(result_resp, dict):
+        _emit(False, "Order flow: confirm result", "invalid response")
+        return False
+    _emit(True, "Order flow: confirm result", f"status={result_resp.get('status')}")
+
+    # Give workers time to process events and emit metrics
+    import time
+    time.sleep(3)
+
+    return True
+
+
 def run_functional_tests(base_url: str, password: str, ids: dict[str, str]) -> bool:
     """Run live 16-bit RBAC, fail-closed webhook, and core UC functional tests."""
     waiter, manager, admin, public = (ApiSession(base_url) for _ in range(4))
@@ -331,6 +452,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--compose-file", default=str(compose))
     parser.add_argument("--skip-bootstrap-accounts", action="store_true")
     parser.add_argument("--skip-tests", action="store_true")
+    parser.add_argument("--skip-order-flow", action="store_true")
     args = parser.parse_args(argv)
 
     if not args.skip_bootstrap_accounts:
@@ -341,7 +463,11 @@ def main(argv: list[str] | None = None) -> int:
     branch_id, table_id, dishes, admin_id = _seed_restaurant_and_menu(admin)
     ing_id = _seed_inventory_and_promo(admin, marketing, branch_id, dishes)
     ids = {"branch": branch_id, "table": table_id, "ing": ing_id, "admin": admin_id}
-    ok = True if args.skip_tests else run_functional_tests(args.base_url, args.password, ids)
+    ok = True
+    if not args.skip_order_flow:
+        ok = run_order_flow(args.base_url, args.password, ids) and ok
+    if not args.skip_tests:
+        ok = run_functional_tests(args.base_url, args.password, ids) and ok
     sys.stdout.write(f"Demo login password: {args.password} | Branch ID: {branch_id}\n")
     return 0 if ok else 1
 
