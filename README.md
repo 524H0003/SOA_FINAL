@@ -12,12 +12,12 @@ Mọi lưu lượng client và Swagger UI đi qua cổng duy nhất **`http://lo
 
 | Service | Internal / Gateway Route | Database | Mô tả |
 | :--- | :--- | :--- | :--- |
-| **user-auth-service** | `/api/v1/auth`, `/users`, `/admin` (`/api/docs/user-auth/docs`) | `user_auth_db` | Xác thực HttpOnly cookie JWT, quản lý User/Role (RBAC Bitmask 16-bit) |
-| **restaurant-service** | `/api/v1/restaurants`, `/branches`, `/menu-items`, `/tables`, `/table-sessions`, `/reviews`, `/service-calls` (`/api/docs/restaurant/docs`) | `restaurant_db` | Nhà hàng, chi nhánh, bàn/khu vực, phiên QR, thực đơn/SOP, yêu cầu bàn, đánh giá |
-| **order-service** | `/api/v1/orders`, `/order-items` (`/api/docs/order/docs`) | `order_db` | Đơn hàng theo đợt, chi tiết món, quote, trạng thái và tiến độ bếp KDS |
-| **inventory-service** | `/api/v1/warehouses`, `/ingredients`, `/stock`, `/recipes`, `/receipts`, `/stocktakes`, `/holds`, `/shelf-life`, `/waste-disposals`, `/suppliers`, `/purchase-orders` (`/api/docs/inventory/docs`) | `inventory_db` | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
-| **payment-service** | `/api/v1/payments` (`/api/docs/payment/docs`) | `payment_db` | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
-| **promotion-service** | `/api/v1/vouchers`, `/campaigns`, `/promotions`, `/voucher-holds`, `/reports` (`/api/docs/promotion/docs`) | `promotion_db` | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
+| **user-auth-service** | `/api/v1/auth`, `/users`, `/admin` | `user_auth_db` | Xác thực HttpOnly cookie JWT, quản lý User/Role (RBAC Bitmask 16-bit) |
+| **restaurant-service** | `/api/v1/restaurants`, `/branches`, `/menu-items`, `/tables`, `/table-sessions`, `/reviews`, `/service-calls` | `restaurant_db` | Nhà hàng, chi nhánh, bàn/khu vực, phiên QR, thực đơn/SOP, yêu cầu bàn, đánh giá |
+| **order-service** | `/api/v1/orders`, `/order-items` | `order_db` | Đơn hàng theo đợt, chi tiết món, quote, trạng thái và tiến độ bếp KDS |
+| **inventory-service** | `/api/v1/warehouses`, `/ingredients`, `/stock`, `/recipes`, `/receipts`, `/stocktakes`, `/holds`, `/shelf-life`, `/waste-disposals`, `/suppliers`, `/purchase-orders` | `inventory_db` | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
+| **payment-service** | `/api/v1/payments` | `payment_db` | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
+| **promotion-service** | `/api/v1/vouchers`, `/campaigns`, `/promotions`, `/voucher-holds`, `/reports` | `promotion_db` | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
 
 **Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
 
@@ -143,13 +143,9 @@ docker compose -f services/docker-compose.yml down
 
 Sau khi khởi động qua Docker Compose, truy cập qua cổng gateway và công cụ giám sát:
 
-- Frontend UI & Gateway: <http://localhost/> (Swagger tổng hợp tại <http://localhost/docs>)
-- User & Auth OpenAPI: <http://localhost/api/docs/user-auth/docs>
-- Restaurant OpenAPI: <http://localhost/api/docs/restaurant/docs>
-- Order OpenAPI: <http://localhost/api/docs/order/docs>
-- Inventory OpenAPI: <http://localhost/api/docs/inventory/docs>
-- Payment OpenAPI: <http://localhost/api/docs/payment/docs>
-- Promotion OpenAPI: <http://localhost/api/docs/promotion/docs>
+- Frontend UI & Gateway: <http://localhost/>
+- Tài liệu API thống nhất (Swagger UI cho cả 6 service): <http://localhost/docs>
+- OpenAPI JSON (dùng nội bộ cho Swagger UI và sinh client): `/api/docs/{service}/openapi.json` với `{service}` là `user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`. Các trang Swagger HTML rời rạc không còn được phơi bày.
 - Prometheus Targets & Metrics: <http://localhost:9090>
 - Grafana Dashboard (`SOA Final Overview`): <http://localhost:3000>
 - RabbitMQ Management: <http://localhost:15672>

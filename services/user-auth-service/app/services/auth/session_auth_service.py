@@ -1,10 +1,5 @@
 """SessionAuthService verifying live DB sessions, inactivity timeout, and live 16-bit RBAC."""
 
-from fastapi import HTTPException, Request, status
-from shared.security.bitmask import USER_READ, USER_WRITE, has_permission
-from shared.security.user_claims import UserClaims
-from sqlalchemy.orm import Session
-
 from app.core.config import settings
 from app.models.session import UserSession
 from app.models.user import User
@@ -12,6 +7,10 @@ from app.models.user_status import UserStatus
 from app.services.security.security_service import SecurityService
 from app.services.user.session_service import SessionService
 from app.services.user.user_service import UserService
+from fastapi import HTTPException, Request, status
+from shared.security.bitmask import USER_READ, USER_WRITE, has_permission
+from shared.security.user_claims import UserClaims
+from sqlalchemy.orm import Session
 
 
 class SessionAuthService:

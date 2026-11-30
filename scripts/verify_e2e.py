@@ -144,6 +144,16 @@ def check_gateway_routes(gateway: SmokeSession) -> bool:
             passed = _emit(False, f"OpenAPI {service}", str(exc)) and passed
 
     try:
+        legacy = gateway.request("GET", "/api/docs/user-auth/docs")
+        legacy_json = _parse_json(legacy.body)
+        err = legacy_json.get("error")
+        code = err.get("code") if isinstance(err, dict) else None
+        ok = legacy.status == 404 and code == "ROUTE_NOT_FOUND"
+        passed = _emit(ok, "Legacy per-service docs removed", f"HTTP {legacy.status}") and passed
+    except (OSError, ValueError) as exc:
+        passed = _emit(False, "Legacy per-service docs removed", str(exc)) and passed
+
+    try:
         missing = gateway.request("GET", "/api/v1/__nonexistent__")
         missing_json = _parse_json(missing.body)
         err = missing_json.get("error")

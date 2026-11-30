@@ -2,9 +2,8 @@
 
 from datetime import date
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
-
 from app.helpers.phone_normalizer import PhoneNormalizer
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class AdminCreateUserRequest(BaseModel):

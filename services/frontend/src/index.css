@@ -225,6 +225,108 @@
   }
 }
 
+/* Unified API documentation surface: theme Swagger UI with app tokens. */
+.api-docs-surface {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  overflow: hidden;
+}
+
+.api-docs-surface .swagger-ui {
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+}
+
+.api-docs-surface .swagger-ui .topbar {
+  display: none;
+}
+
+.api-docs-surface .swagger-ui .info {
+  margin: 1.25rem 1.5rem 0.75rem;
+}
+
+.api-docs-surface .swagger-ui .info .title {
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.api-docs-surface .swagger-ui .info .description,
+.api-docs-surface .swagger-ui .info li,
+.api-docs-surface .swagger-ui .info p {
+  color: var(--muted-foreground);
+}
+
+.api-docs-surface .swagger-ui .scheme-container {
+  background: var(--muted);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  padding: 0.75rem 1.5rem;
+}
+
+.api-docs-surface .swagger-ui .opblock-tag {
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+}
+
+.api-docs-surface .swagger-ui .opblock {
+  border-color: var(--border);
+  border-radius: var(--radius-lg);
+  margin: 0.5rem 1.5rem;
+  overflow: hidden;
+}
+
+.api-docs-surface .swagger-ui .opblock .opblock-summary {
+  border-color: var(--border);
+}
+
+.api-docs-surface .swagger-ui .opblock .opblock-summary-path,
+.api-docs-surface .swagger-ui .opblock .opblock-summary-operation-id,
+.api-docs-surface .swagger-ui .opblock .opblock-summary-description {
+  color: var(--foreground);
+}
+
+.api-docs-surface .swagger-ui .opblock .opblock-section-header,
+.api-docs-surface .swagger-ui .responses-inner h4,
+.api-docs-surface .swagger-ui .responses-inner h5 {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.api-docs-surface .swagger-ui .btn,
+.api-docs-surface .swagger-ui button {
+  border-radius: var(--radius-md);
+}
+
+.api-docs-surface .swagger-ui input,
+.api-docs-surface .swagger-ui select,
+.api-docs-surface .swagger-ui textarea {
+  background: var(--background);
+  border-color: var(--border);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+}
+
+.api-docs-surface .swagger-ui .model-box,
+.api-docs-surface .swagger-ui .model,
+.api-docs-surface .swagger-ui .models {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.api-docs-surface .swagger-ui .highlight-code > .microlight {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
 @media print {
   @page {
     size: auto;

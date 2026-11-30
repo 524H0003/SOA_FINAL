@@ -3,10 +3,6 @@
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
-from fastapi import HTTPException
-from pydantic import ValidationError
-from starlette.responses import Response
-
 from app.core.config import settings
 from app.helpers.phone_normalizer import PhoneNormalizer
 from app.helpers.rate_limiter import RateLimiter
@@ -17,6 +13,9 @@ from app.schemas.user.create_user_request import CreateUserRequest
 from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.users import LoginRequest
 from app.services.security.security_service import SecurityService
+from fastapi import HTTPException
+from pydantic import ValidationError
+from starlette.responses import Response
 
 pytestmark = pytest.mark.unit
 

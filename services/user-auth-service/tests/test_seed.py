@@ -1,10 +1,9 @@
 """Integration tests for user-auth-service seed CLI helper."""
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app.helper import create_user, main, seed_demo_accounts
 from app.models.user import User
+from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.integration
 

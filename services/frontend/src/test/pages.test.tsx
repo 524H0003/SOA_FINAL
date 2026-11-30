@@ -135,7 +135,7 @@ describe("pages & upgraded UI", () => {
 
   it("switches the selected service documentation", () => {
     render(<DocumentationPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Order Service" }));
+    fireEvent.click(screen.getByRole("button", { name: "Order" }));
     expect(screen.getByTestId("swagger")).toHaveTextContent(
       "/api/docs/order/openapi.json",
     );

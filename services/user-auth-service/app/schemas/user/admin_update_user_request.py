@@ -2,10 +2,9 @@
 
 from datetime import date
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
-
 from app.helpers.phone_normalizer import PhoneNormalizer
 from app.models.user_status import UserStatus
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class AdminUpdateUserRequest(BaseModel):
