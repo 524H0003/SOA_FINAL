@@ -1,4 +1,4 @@
-"""CampaignService implementing UC-034 campaign and voucher lifecycle management."""
+"""CampaignService implementing UC-033 campaign and voucher lifecycle management."""
 
 from decimal import Decimal
 
@@ -22,7 +22,7 @@ _ACTIVE_HOLD_STATES = [
 
 
 class CampaignService:
-    """Manages campaigns and voucher codes with quota preservation (UC-034)."""
+    """Manages campaigns and voucher codes with quota preservation (UC-033)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize CampaignService with a SQLAlchemy session."""
@@ -96,7 +96,7 @@ class CampaignService:
         return query.order_by(Campaign.priority.asc(), Campaign.created_at.desc()).all()
 
     def create(self, data: CampaignCreateRequest) -> Campaign:
-        """Create a validated campaign/voucher code (UC-034)."""
+        """Create a validated campaign/voucher code (UC-033)."""
         code = data.code.strip().upper()
         if self.db.query(Campaign).filter(Campaign.code == code).first() is not None:
             raise HTTPException(

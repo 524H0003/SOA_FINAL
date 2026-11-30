@@ -283,7 +283,7 @@ export const restaurantApi = {
     });
   },
 
-  /** Opens a table session and returns its anti-IDOR QR token (UC-011). */
+  /** Opens a table session and returns its anti-IDOR QR token (UC-010). */
   async openTableSession(data: {
     readonly table_id: string;
     readonly branch_id: string;
@@ -293,7 +293,7 @@ export const restaurantApi = {
     });
   },
 
-  /** Closes a settled table session (UC-012). */
+  /** Closes a settled table session (UC-011). */
   async closeTableSession(sessionId: string): Promise<ApiResult<ApiTableSession>> {
     return apiClient.post<ApiTableSession>(
       "/api/v1/table-sessions/close",
@@ -302,7 +302,7 @@ export const restaurantApi = {
     );
   },
 
-  /** Lists table service calls for a branch (UC-044). */
+  /** Lists table service calls for a branch (UC-043). */
   async listServiceCalls(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiServiceCall[]>> {
@@ -312,7 +312,7 @@ export const restaurantApi = {
     });
   },
 
-  /** Creates a customer table service call (UC-044). */
+  /** Creates a customer table service call (UC-043). */
   async createServiceCall(data: {
     readonly branch_id: string;
     readonly table_number: string;
@@ -323,7 +323,7 @@ export const restaurantApi = {
     });
   },
 
-  /** Marks a service call resolved (UC-044). */
+  /** Marks a service call resolved (UC-043). */
   async resolveServiceCall(callId: string): Promise<ApiResult<ApiServiceCall>> {
     return apiClient.patch<ApiServiceCall>(
       `/api/v1/service-calls/${callId}/resolve`,
@@ -332,7 +332,7 @@ export const restaurantApi = {
     );
   },
 
-  /** Lists customer reviews for a branch (UC-042), unwrapping ReviewSummaryResponse. */
+  /** Lists customer reviews for a branch (UC-041), unwrapping ReviewSummaryResponse. */
   async listReviews(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiCustomerReview[]>> {
@@ -355,7 +355,7 @@ export const restaurantApi = {
     return { ok: true, data: reviews };
   },
 
-  /** Submits a customer dining review (UC-042). */
+  /** Submits a customer dining review (UC-041). */
   async createReview(data: {
     readonly branch_id: string;
     readonly table_number?: string;

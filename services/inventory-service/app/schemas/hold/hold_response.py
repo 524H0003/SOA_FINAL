@@ -1,4 +1,4 @@
-"""HoldResponse schema for UC-027 and UC-028 hold group operations."""
+"""HoldResponse schema for UC-026 and UC-027 hold group operations."""
 
 from datetime import datetime
 

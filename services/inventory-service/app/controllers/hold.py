@@ -1,4 +1,4 @@
-"""HoldController implementing UC-027 atomic BOM holds and UC-028 lifecycle transitions."""
+"""HoldController implementing UC-026 atomic BOM holds and UC-027 lifecycle transitions."""
 
 from fastapi import Depends, Header, Query, Request, Response, status
 from fastapi_controllers import get, post, router
@@ -14,7 +14,7 @@ from app.services.hold.hold_service import HoldService
 
 @router(prefix="/api/v1/holds")
 class HoldController:
-    """Service-to-service checkout reservation and hold transition endpoints (UC-027, UC-028)."""
+    """Service-to-service checkout reservation and hold transition endpoints (UC-026, UC-027)."""
 
     def __init__(
         self,
@@ -28,7 +28,7 @@ class HoldController:
         "",
         response_model=HoldResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Reserve BOM Ingredients Atomically (UC-027)",
+        summary="Reserve BOM Ingredients Atomically (UC-026)",
     )
     async def create_hold(
         self,
@@ -59,7 +59,7 @@ class HoldController:
     @post(
         "/{hold_id}/protect",
         response_model=HoldResponse,
-        summary="Protect Hold as PAYMENT_PENDING (UC-028)",
+        summary="Protect Hold as PAYMENT_PENDING (UC-027)",
     )
     async def protect_hold(
         self,
@@ -72,7 +72,7 @@ class HoldController:
     @post(
         "/{hold_id}/consume",
         response_model=HoldResponse,
-        summary="Consume Hold After Verified Payment (UC-028)",
+        summary="Consume Hold After Verified Payment (UC-027)",
     )
     async def consume_hold(
         self,
@@ -85,7 +85,7 @@ class HoldController:
     @post(
         "/{hold_id}/release",
         response_model=HoldResponse,
-        summary="Release Unconsumed Hold (UC-028)",
+        summary="Release Unconsumed Hold (UC-027)",
     )
     async def release_hold(
         self,
@@ -98,7 +98,7 @@ class HoldController:
     @post(
         "/expire",
         response_model=dict[str, int],
-        summary="Conditionally Expire Overdue Holds (UC-028)",
+        summary="Conditionally Expire Overdue Holds (UC-027)",
     )
     async def expire_holds(self, request: Request) -> dict[str, int]:
         """Expire overdue RESERVED holds only when Payment Service confirms no unclear payment."""

@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service - Shelf-Life Labeling (UC-039), Waste Disposal
- * (UC-040), and Customer Reviews (UC-042).
+ * Real Restaurant Service - Shelf-Life Labeling (UC-038), Waste Disposal
+ * (UC-039), and Customer Reviews (UC-041).
  */
 
 import { inventoryApi } from "../api/inventory";
@@ -25,7 +25,7 @@ import {
 
 /** Food-safety shelf-life labeling, waste disposal, and dining review service. */
 export class ShelfLifeService {
-  /** Updates ingredient secondary shelf-life hours and primary expiry (UC-039). */
+  /** Updates ingredient secondary shelf-life hours and primary expiry (UC-038). */
   public async updateIngredientShelfLifeRule(
     ingredientId: string,
     openedShelfLifeHours: number,
@@ -52,7 +52,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Saves thermal sticker print layout configuration (UC-039). */
+  /** Saves thermal sticker print layout configuration (UC-038). */
   public async updateLabelTemplateConfig(
     config: LabelTemplateConfig,
   ): Promise<OperationResult<LabelTemplateConfig>> {
@@ -73,7 +73,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Creates or updates a semi-finished prep batch template (UC-039). */
+  /** Creates or updates a semi-finished prep batch template (UC-038). */
   public async upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
@@ -97,7 +97,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Opens a raw package and prints a secondary shelf-life label (UC-039). */
+  /** Opens a raw package and prints a secondary shelf-life label (UC-038). */
   public async openIngredientPackage(
     ingredientId: string,
     batchQtyLabel: string,
@@ -120,7 +120,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Records a semi-finished prep batch and prints a label (UC-039). */
+  /** Records a semi-finished prep batch and prints a label (UC-038). */
   public async createPrepBatchLabel(
     templateId: string,
     batchQtyLabel: string,
@@ -143,7 +143,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Reports an expired label for manager disposal approval (UC-039). */
+  /** Reports an expired label for manager disposal approval (UC-038). */
   public async reportLabelForDisposal(
     labelId: string,
     disposalNote: string,
@@ -162,7 +162,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Approves disposal of a reported shelf-life batch (UC-039/UC-040). */
+  /** Approves disposal of a reported shelf-life batch (UC-038/UC-039). */
   public async approveLabelDisposal(
     labelId: string,
     managerName: string,
@@ -178,7 +178,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Records physical stock waste/spoilage disposal (UC-040). */
+  /** Records physical stock waste/spoilage disposal (UC-039). */
   public async recordWasteDisposal(payload: {
     readonly branchId: string;
     readonly ingredientId: string;
@@ -205,7 +205,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Submits a customer dining review (UC-042). */
+  /** Submits a customer dining review (UC-041). */
   public async submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
@@ -230,7 +230,7 @@ export class ShelfLifeService {
     };
   }
 
-  /** Cancels an erroneously printed label by Admin (UC-039). */
+  /** Cancels an erroneously printed label by Admin (UC-038). */
   public async cancelShelfLifeLabelByAdmin(
     labelId: string,
     adminName: string,

@@ -1,4 +1,4 @@
-"""OrderClient querying completed orders for UC-041 Reporting Facade."""
+"""OrderClient querying completed orders for UC-040 Reporting Facade."""
 
 import httpx
 from shared.clients.base import BaseClient
@@ -32,7 +32,7 @@ class OrderClient(BaseClient[CompletedOrderSummary]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> list[CompletedOrderSummary]:
-        """Fetch COMPLETED orders for a branch from Order Service (UC-041)."""
+        """Fetch COMPLETED orders for a branch from Order Service (UC-040)."""
         response = await self.get(
             "/api/v1/orders",
             params={"branch_id": branch_id, "status": "COMPLETED"},

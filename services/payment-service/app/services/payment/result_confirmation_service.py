@@ -1,4 +1,4 @@
-"""ResultConfirmationService implementing UC-032 confirmation, receipts, tips, and outbox."""
+"""ResultConfirmationService implementing UC-031 confirmation, receipts, tips, and outbox."""
 
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -307,7 +307,7 @@ class ResultConfirmationService:
         *,
         branch_id: str | None = None,
     ) -> list[PaymentAttemptResponse]:
-        """Return payment attempts in RECONCILING or PAYMENT_PENDING status (UC-032 AF 1a)."""
+        """Return payment attempts in RECONCILING or PAYMENT_PENDING status (UC-031 AF 1a)."""
         query = self.db.query(PaymentAttempt).filter(
             PaymentAttempt.is_deleted.is_(False),
             PaymentAttempt.status.in_([PaymentStatus.RECONCILING, PaymentStatus.PAYMENT_PENDING]),

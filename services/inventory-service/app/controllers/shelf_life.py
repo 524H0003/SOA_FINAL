@@ -1,4 +1,4 @@
-"""ShelfLifeController implementing UC-039 rules, prep templates, labels, and disposal."""
+"""ShelfLifeController implementing UC-038 rules, prep templates, labels, and disposal."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, post, put, router
@@ -39,7 +39,7 @@ class ShelfLifeController:
         self.service = ShelfLifeService(db)
         self.auth = AuthGuard(auth_client)
 
-    @put("/rules", response_model=ShelfLifeRuleResponse, summary="Upsert Shelf-Life Rule (UC-039)")
+    @put("/rules", response_model=ShelfLifeRuleResponse, summary="Upsert Shelf-Life Rule (UC-038)")
     async def upsert_rule(
         self,
         body: ShelfLifeRuleUpsertRequest,
@@ -52,7 +52,7 @@ class ShelfLifeController:
     @put(
         "/prep-templates",
         response_model=PrepTemplateResponse,
-        summary="Upsert Prep Batch Template (UC-039)",
+        summary="Upsert Prep Batch Template (UC-038)",
     )
     async def upsert_prep_template(
         self,
@@ -66,7 +66,7 @@ class ShelfLifeController:
     @put(
         "/label-config",
         response_model=LabelTemplateConfigResponse,
-        summary="Update Thermal Label Layout Config (UC-039)",
+        summary="Update Thermal Label Layout Config (UC-038)",
     )
     async def upsert_label_config(
         self,
@@ -82,7 +82,7 @@ class ShelfLifeController:
     @get(
         "/items",
         response_model=ShelfLifeCatalogResponse,
-        summary="List Shelf-Life Rules, Prep Templates, and Labels (UC-039)",
+        summary="List Shelf-Life Rules, Prep Templates, and Labels (UC-038)",
     )
     async def list_items(
         self,
@@ -104,7 +104,7 @@ class ShelfLifeController:
         "/labels",
         response_model=ShelfLifeLabelResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Print Thermal Date Label (UC-039)",
+        summary="Print Thermal Date Label (UC-038)",
     )
     async def create_label(
         self,
@@ -121,7 +121,7 @@ class ShelfLifeController:
     @post(
         "/labels/{label_id}/report-disposal",
         response_model=ShelfLifeLabelResponse,
-        summary="Report Expired Batch for Disposal Approval (UC-039)",
+        summary="Report Expired Batch for Disposal Approval (UC-038)",
     )
     async def report_disposal(
         self,
@@ -143,7 +143,7 @@ class ShelfLifeController:
     @post(
         "/labels/{label_id}/approve-disposal",
         response_model=ShelfLifeLabelResponse,
-        summary="Approve Expired Batch Disposal and Deduct Stock (UC-039)",
+        summary="Approve Expired Batch Disposal and Deduct Stock (UC-038)",
     )
     async def approve_disposal(
         self,
@@ -166,7 +166,7 @@ class ShelfLifeController:
     @delete(
         "/labels/{label_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Void Misprinted Thermal Label (UC-039)",
+        summary="Void Misprinted Thermal Label (UC-038)",
     )
     async def void_label(self, label_id: str, request: Request) -> None:
         """Soft-delete/void a misprinted label without changing stock (SHELF_LIFE_CONFIG)."""

@@ -1,4 +1,4 @@
-"""VoucherHoldReleaseRequest schema for UC-036 hold release."""
+"""VoucherHoldReleaseRequest schema for UC-035 hold release."""
 
 from pydantic import BaseModel
 

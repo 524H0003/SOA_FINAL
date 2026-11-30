@@ -1,4 +1,4 @@
-"""StockAdjustmentCreateRequest schema for POST /api/v1/stock-adjustments (UC-025)."""
+"""StockAdjustmentCreateRequest schema for POST /api/v1/stock-adjustments (UC-024)."""
 
 from decimal import Decimal
 

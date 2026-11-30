@@ -1,4 +1,4 @@
-"""StockReceiptService implementing UC-022 idempotent inbound receiving and lot expiry."""
+"""StockReceiptService implementing UC-021 idempotent inbound receiving and lot expiry."""
 
 from datetime import UTC, datetime
 
@@ -165,7 +165,7 @@ class StockReceiptService:
         received_by: str,
         idempotency_key: str | None = None,
     ) -> tuple[StockReceiptResponse, bool]:
-        """Create an inbound receipt idempotently (UC-022); returns (response, created)."""
+        """Create an inbound receipt idempotently (UC-021); returns (response, created)."""
         if idempotency_key:
             existing = (
                 self.db.query(StockReceipt)

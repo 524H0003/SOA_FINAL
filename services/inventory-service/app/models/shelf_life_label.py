@@ -1,4 +1,4 @@
-"""ShelfLifeLabel ORM model matching inventory-service-erd.puml (UC-039)."""
+"""ShelfLifeLabel ORM model matching inventory-service-erd.puml (UC-038)."""
 
 from datetime import UTC, datetime
 from decimal import Decimal

@@ -1,4 +1,4 @@
-"""Integration tests for /health, /metrics, UC-019, UC-020, UC-021, and UC-038."""
+"""Integration tests for /health, /metrics, UC-018, UC-019, UC-020, and UC-037."""
 
 from datetime import date, timedelta
 
@@ -30,11 +30,11 @@ def test_health_and_metrics_endpoints(
 
 
 @pytest.mark.integration
-def test_uc020_warehouses_default_uniqueness_and_protection(
+def test_uc019_warehouses_default_uniqueness_and_protection(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-020 default warehouse lookup, branch validation, uniqueness, and delete guard."""
+    """Test UC-019 default warehouse lookup, branch validation, uniqueness, and delete guard."""
     b1 = seeded_inv["branch_1_id"]
     b2 = seeded_inv["branch_2_id"]
     wh1 = seeded_inv["warehouse_1_id"]
@@ -125,11 +125,11 @@ def test_uc020_warehouses_default_uniqueness_and_protection(
 
 
 @pytest.mark.integration
-def test_uc019_ingredients_and_uc038_price_history(
+def test_uc018_ingredients_and_uc037_price_history(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-019 expiry rule/CRUD/soft-delete and UC-038 IT_ADMIN price edit + audit."""
+    """Test UC-018 expiry rule/CRUD/soft-delete and UC-037 IT_ADMIN price edit + audit."""
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
@@ -194,7 +194,7 @@ def test_uc019_ingredients_and_uc038_price_history(
         == 200
     )
 
-    # UC-038: MANAGER can read prices, but PATCH price requires INVENTORY_PRICE_WRITE
+    # UC-037: MANAGER can read prices, but PATCH price requires INVENTORY_PRICE_WRITE
     assert (
         client.patch(
             f"/api/v1/ingredients/{beef_id}/price",
@@ -238,11 +238,11 @@ def test_uc019_ingredients_and_uc038_price_history(
 
 
 @pytest.mark.integration
-def test_uc021_versioned_recipes_and_validation(
+def test_uc020_versioned_recipes_and_validation(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-021 version bumping, unit validation, and dish verification via RestaurantClient."""
+    """Test UC-020 version bumping, unit validation, and dish verification via RestaurantClient."""
     beef_id = seeded_inv["beef_id"]
     broth_id = seeded_inv["broth_id"]
 

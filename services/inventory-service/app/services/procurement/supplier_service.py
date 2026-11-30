@@ -1,4 +1,4 @@
-"""SupplierService implementing UC-043 contracted supplier management."""
+"""SupplierService implementing UC-042 contracted supplier management."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session

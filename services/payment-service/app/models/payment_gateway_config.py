@@ -9,7 +9,7 @@ from app.models.payment_method import PaymentMethod
 
 
 class PaymentGatewayConfig(BaseEntity, Base):
-    """Gateway routing and webhook authentication configuration (UC-029, UC-030)."""
+    """Gateway routing and webhook authentication configuration (UC-028, UC-029)."""
 
     __tablename__ = "payment_gateway_configs"
 

@@ -1,4 +1,4 @@
-"""TableSessionSummary DTO returned by RestaurantClient for QR auth and UC-045."""
+"""TableSessionSummary DTO returned by RestaurantClient for QR auth and UC-044."""
 
 from pydantic import BaseModel, ConfigDict
 

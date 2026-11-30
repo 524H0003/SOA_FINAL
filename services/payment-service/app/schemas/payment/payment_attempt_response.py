@@ -1,4 +1,4 @@
-"""PaymentAttemptResponse schema for UC-029..UC-033 and UC-045."""
+"""PaymentAttemptResponse schema for UC-028..UC-032 and UC-044."""
 
 from datetime import datetime
 from decimal import Decimal

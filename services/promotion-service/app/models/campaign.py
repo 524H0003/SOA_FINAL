@@ -12,7 +12,7 @@ from app.models.discount_type import DiscountType
 
 
 class Campaign(BaseEntity, Base):
-    """Promotion campaign and voucher rule configuration (UC-034)."""
+    """Promotion campaign and voucher rule configuration (UC-033)."""
 
     __tablename__ = "campaigns"
 

@@ -1,4 +1,4 @@
-"""TableSessionController implementing UC-011 open and UC-012 verified close."""
+"""TableSessionController implementing UC-010 open and UC-011 verified close."""
 
 from fastapi import Depends, HTTPException, Query, Request, Response, status
 from fastapi_controllers import get, post, router
@@ -25,7 +25,7 @@ def get_payment_client() -> PaymentClient:
 
 @router(prefix="/api/v1/table-sessions")
 class TableSessionController:
-    """Table session open, close, and lookup endpoints (UC-011, UC-012)."""
+    """Table session open, close, and lookup endpoints (UC-010, UC-011)."""
 
     def __init__(
         self,
@@ -46,7 +46,7 @@ class TableSessionController:
         "/open",
         response_model=TableSessionResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Open Table Session (UC-011)",
+        summary="Open Table Session (UC-010)",
     )
     async def open_session(
         self,
@@ -66,7 +66,7 @@ class TableSessionController:
         "/close",
         response_model=TableSessionResponse,
         status_code=status.HTTP_200_OK,
-        summary="Close Table Session After Settlement Verification (UC-012)",
+        summary="Close Table Session After Settlement Verification (UC-011)",
     )
     async def close_session(
         self,

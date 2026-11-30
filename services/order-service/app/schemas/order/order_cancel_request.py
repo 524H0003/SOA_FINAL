@@ -1,4 +1,4 @@
-"""OrderCancelRequest schema for POST /api/v1/orders/{orderId}/cancel (UC-016)."""
+"""OrderCancelRequest schema for POST /api/v1/orders/{orderId}/cancel (UC-015)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 
 class StockItemResponse(BaseModel):
-    """Single stock line returned by UC-026 stock query."""
+    """Single stock line returned by UC-025 stock query."""
 
     stock_id: str
     warehouse_id: str

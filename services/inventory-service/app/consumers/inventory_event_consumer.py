@@ -1,4 +1,4 @@
-"""Idempotent event consumer for payment.events and order.events (UC-028)."""
+"""Idempotent event consumer for payment.events and order.events (UC-027)."""
 
 from datetime import UTC, datetime
 from decimal import Decimal

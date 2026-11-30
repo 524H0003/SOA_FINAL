@@ -26,7 +26,7 @@ import {
 
 /** Inventory stock, warehouse, pricing, supplier, PO, and stocktake service. */
 export class InventoryService {
-  /** Posts a direct stock receipt batch for an ingredient (UC-022). */
+  /** Posts a direct stock receipt batch for an ingredient (UC-021). */
   public async receiveStockBatch(
     ingredientId: string,
     addedQuantity: number,
@@ -57,7 +57,7 @@ export class InventoryService {
     };
   }
 
-  /** Creates a new catalog ingredient with optional opening stock (UC-019). */
+  /** Creates a new catalog ingredient with optional opening stock (UC-018). */
   public async addIngredient(
     payload: AddIngredientPayload,
   ): Promise<OperationResult<Ingredient>> {
@@ -97,7 +97,7 @@ export class InventoryService {
     };
   }
 
-  /** Updates ingredient unit cost with price history (UC-038). */
+  /** Updates ingredient unit cost with price history (UC-037). */
   public async updateIngredientPrice(
     ingredientId: string,
     unitCost: number,
@@ -134,7 +134,7 @@ export class InventoryService {
     };
   }
 
-  /** Registers a new signed food & beverage supplier (UC-043). */
+  /** Registers a new signed food & beverage supplier (UC-042). */
   public async addSupplier(
     payload: AddSupplierPayload,
   ): Promise<OperationResult<Supplier>> {
@@ -154,7 +154,7 @@ export class InventoryService {
     };
   }
 
-  /** Creates a supplier purchase order (UC-043). */
+  /** Creates a supplier purchase order (UC-042). */
   public async createPurchaseOrder(
     payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
@@ -179,7 +179,7 @@ export class InventoryService {
     };
   }
 
-  /** Posts hand-counted purchase order goods into warehouse stock (UC-043). */
+  /** Posts hand-counted purchase order goods into warehouse stock (UC-042). */
   public async receivePurchaseOrder(
     poId: string,
     receivedMap: ReadonlyMap<string, number>,
@@ -201,7 +201,7 @@ export class InventoryService {
     };
   }
 
-  /** Cancels a pending purchase order (UC-043). */
+  /** Cancels a pending purchase order (UC-042). */
   public async cancelPurchaseOrder(
     poId: string,
   ): Promise<OperationResult<null>> {
@@ -212,7 +212,7 @@ export class InventoryService {
     return { ok: true, message: "Đã hủy đơn đặt hàng (PO).", data: null };
   }
 
-  /** Creates and finalizes an end-of-day stocktake session (UC-025). */
+  /** Creates and finalizes an end-of-day stocktake session (UC-024). */
   public async finalizeEndOfDayStocktake(
     countedMap: Map<string, number>,
     branchId?: string,

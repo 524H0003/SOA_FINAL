@@ -1,4 +1,4 @@
-"""ReportService implementing UC-037 promo usage report and UC-041 Reporting Facade."""
+"""ReportService implementing UC-036 promo usage report and UC-040 Reporting Facade."""
 
 from datetime import date, timedelta
 from decimal import Decimal
@@ -23,7 +23,7 @@ from app.services.voucher_hold.discount_calculator import DiscountCalculator
 
 
 class ReportService:
-    """Aggregates promotion effectiveness (UC-037) and Revenue/BOM/Tip Matrix (UC-041)."""
+    """Aggregates promotion effectiveness (UC-036) and Revenue/BOM/Tip Matrix (UC-040)."""
 
     def __init__(
         self,
@@ -59,7 +59,7 @@ class ReportService:
         campaign_id: str | None = None,
         branch_id: str | None = None,
     ) -> PromotionUsageReportResponse:
-        """Compute HELD, CONSUMED, RELEASED counts and total discount per campaign (UC-037)."""
+        """Compute HELD, CONSUMED, RELEASED counts and total discount per campaign (UC-036)."""
         self._validate_range(from_date, to_date)
         camp_query = self.db.query(Campaign).filter(Campaign.is_deleted.is_(False))
         if campaign_id:
@@ -170,7 +170,7 @@ class ReportService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> RevenueCostMatrixResponse:
-        """Build read-only daily Revenue, BOM Cost, Gross Profit, and Tip Pool matrix (UC-041)."""
+        """Build read-only daily Revenue, BOM Cost, Gross Profit, and Tip Pool matrix (UC-040)."""
         self._validate_range(from_date, to_date)
         orders = await self.order_client.get_completed_orders(
             branch_id,

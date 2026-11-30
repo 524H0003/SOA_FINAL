@@ -1,4 +1,4 @@
-"""RestaurantClient verifying branches (UC-020) and menu items (UC-021) via BaseClient."""
+"""RestaurantClient verifying branches (UC-019) and menu items (UC-020) via BaseClient."""
 
 import httpx
 from fastapi import HTTPException, status

@@ -1,4 +1,4 @@
-"""SePay incoming webhook payload schema for UC-030."""
+"""SePay incoming webhook payload schema for UC-029."""
 
 from decimal import Decimal
 

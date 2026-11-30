@@ -1,4 +1,4 @@
-"""Integration tests for UC-027 atomic BOM holds and UC-028 lifecycle & conditional expiry."""
+"""Integration tests for UC-026 atomic BOM holds and UC-027 lifecycle & conditional expiry."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -12,11 +12,11 @@ from tests.mock_peer_state import MockPeerState
 
 
 @pytest.mark.integration
-def test_uc027_atomic_hold_idempotency_and_rollback(
+def test_uc026_atomic_hold_idempotency_and_rollback(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-027 BOM multiplication, idempotent replay, 422 missing BOM, and 409 rollback."""
+    """Test UC-026 BOM multiplication, idempotent replay, 422 missing BOM, and 409 rollback."""
     b1 = seeded_inv["branch_1_id"]
 
     # Missing BOM for dish-2 -> 422
@@ -82,13 +82,13 @@ def test_uc027_atomic_hold_idempotency_and_rollback(
 
 
 @pytest.mark.integration
-def test_uc028_protect_consume_release_and_conditional_expiry(
+def test_uc027_protect_consume_release_and_conditional_expiry(
     client: TestClient,
     db_session: Session,
     seeded_inv: dict[str, str],
     mock_peers: MockPeerState,
 ) -> None:
-    """Test UC-028 protect/consume/release guards and PaymentClient-aware hold expiry."""
+    """Test UC-027 protect/consume/release guards and PaymentClient-aware hold expiry."""
     b1 = seeded_inv["branch_1_id"]
 
     # Hold 1: protect -> consume -> release blocked 409

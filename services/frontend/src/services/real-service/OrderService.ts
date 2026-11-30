@@ -124,7 +124,7 @@ export class OrderService {
     };
   }
 
-  /** Cancels an unpaid order and releases BOM and voucher holds (UC-016). */
+  /** Cancels an unpaid order and releases BOM and voucher holds (UC-015). */
   public async cancelOrder(orderId: string): Promise<OperationResult<null>> {
     const res = await orderApi.cancelOrder(orderId);
     if (!res.ok) {
@@ -137,7 +137,7 @@ export class OrderService {
     };
   }
 
-  /** Advances a KDS order ticket to SERVED or COMPLETED (UC-018). */
+  /** Advances a KDS order ticket to SERVED or COMPLETED (UC-017). */
   public async advanceKitchenOrder(
     orderId: string,
   ): Promise<OperationResult<OrderRecord>> {
@@ -161,7 +161,7 @@ export class OrderService {
     };
   }
 
-  /** Toggles individual dish ready state inside a KDS ticket (UC-018). */
+  /** Toggles individual dish ready state inside a KDS ticket (UC-017). */
   public async toggleOrderLineReady(
     orderId: string,
     lineIndex: number,
@@ -184,7 +184,7 @@ export class OrderService {
     };
   }
 
-  /** Pays for a single order via SePay VietQR or counter cash (UC-029/031). */
+  /** Pays for a single order via SePay VietQR or counter cash (UC-028/031). */
   public async paySingleOrder(
     orderId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -233,7 +233,7 @@ export class OrderService {
     };
   }
 
-  /** Pays consolidated unpaid rounds for a table session (UC-045). */
+  /** Pays consolidated unpaid rounds for a table session (UC-044). */
   public async paySessionOrders(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -249,7 +249,7 @@ export class OrderService {
     );
   }
 
-  /** Settles all unpaid rounds and requests session auto-close (UC-045). */
+  /** Settles all unpaid rounds and requests session auto-close (UC-044). */
   public async settleAndCloseSession(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -265,7 +265,7 @@ export class OrderService {
     );
   }
 
-  /** Shared UC-045 consolidated table session settlement handler. */
+  /** Shared UC-044 consolidated table session settlement handler. */
   private async settleSessionInternal(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -348,7 +348,7 @@ export class OrderService {
     return { ok: true, message: `${baseMsg}${warningMsg}`, data: enriched };
   }
 
-  /** Creates a customer table service call (UC-044). */
+  /** Creates a customer table service call (UC-043). */
   public async createServiceCall(
     branchId: string,
     tableNumber: string,
@@ -369,7 +369,7 @@ export class OrderService {
     };
   }
 
-  /** Marks a customer service call resolved (UC-044). */
+  /** Marks a customer service call resolved (UC-043). */
   public async resolveServiceCall(callId: string): Promise<void> {
     await restaurantApi.resolveServiceCall(callId);
   }

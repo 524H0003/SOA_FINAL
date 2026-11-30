@@ -1,4 +1,4 @@
-"""Integration tests for UC-010 tables, UC-011 session open, and UC-012 settlement close."""
+"""Integration tests for UC-009 tables, UC-010 session open, and UC-011 settlement close."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,11 +7,11 @@ from tests.mock_service_state import MockServiceState
 
 
 @pytest.mark.integration
-def test_uc010_tables_branch_scope_areas_and_operations(
+def test_uc009_tables_branch_scope_areas_and_operations(
     client: TestClient,
     seeded_env: dict[str, str],
 ) -> None:
-    """Test UC-010 table CRUD, BR-004 branch scope, area rename, and TRANSFER/MERGE/SPLIT."""
+    """Test UC-009 table CRUD, BR-004 branch scope, area rename, and TRANSFER/MERGE/SPLIT."""
     b1_id = seeded_env["branch_1_id"]
     t1_id = seeded_env["table_1_id"]
     t2_id = seeded_env["table_2_id"]
@@ -156,12 +156,12 @@ def test_uc010_tables_branch_scope_areas_and_operations(
 
 
 @pytest.mark.integration
-def test_uc011_and_uc012_table_session_open_close_settlement(
+def test_uc010_and_uc011_table_session_open_close_settlement(
     client: TestClient,
     seeded_env: dict[str, str],
     mock_peers: MockServiceState,
 ) -> None:
-    """Test UC-011 open/idempotent/guards and UC-012 Order+Payment settlement gate."""
+    """Test UC-010 open/idempotent/guards and UC-011 Order+Payment settlement gate."""
     b1_id = seeded_env["branch_1_id"]
     b2_id = seeded_env["branch_2_id"]
     t1_id = seeded_env["table_1_id"]

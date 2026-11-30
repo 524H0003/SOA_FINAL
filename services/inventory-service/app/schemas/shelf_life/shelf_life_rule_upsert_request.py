@@ -1,4 +1,4 @@
-"""ShelfLifeRuleUpsertRequest schema for PUT /api/v1/shelf-life/rules (UC-039)."""
+"""ShelfLifeRuleUpsertRequest schema for PUT /api/v1/shelf-life/rules (UC-038)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

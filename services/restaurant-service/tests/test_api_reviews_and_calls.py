@@ -1,15 +1,15 @@
-"""Integration tests for UC-042 customer reviews and UC-044 table service calls."""
+"""Integration tests for UC-041 customer reviews and UC-043 table service calls."""
 
 import pytest
 from fastapi.testclient import TestClient
 
 
 @pytest.mark.integration
-def test_uc042_reviews_submit_and_branch_analytics(
+def test_uc041_reviews_submit_and_branch_analytics(
     client: TestClient,
     seeded_env: dict[str, str],
 ) -> None:
-    """Test UC-042 public review submit, validation, REPORT_VIEW RBAC, and branch scope."""
+    """Test UC-041 public review submit, validation, REPORT_VIEW RBAC, and branch scope."""
     b1_id = seeded_env["branch_1_id"]
     b2_id = seeded_env["branch_2_id"]
 
@@ -63,11 +63,11 @@ def test_uc042_reviews_submit_and_branch_analytics(
 
 
 @pytest.mark.integration
-def test_uc044_service_calls_raise_list_and_resolve(
+def test_uc043_service_calls_raise_list_and_resolve(
     client: TestClient,
     seeded_env: dict[str, str],
 ) -> None:
-    """Test UC-044 QR-authenticated service call raise, list, branch isolation, and resolve."""
+    """Test UC-043 QR-authenticated service call raise, list, branch isolation, and resolve."""
     b1_id = seeded_env["branch_1_id"]
     t1_id = seeded_env["table_1_id"]
 

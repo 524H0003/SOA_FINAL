@@ -1,4 +1,4 @@
-"""CampaignController implementing UC-034 campaign management endpoints."""
+"""CampaignController implementing UC-033 campaign management endpoints."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -16,7 +16,7 @@ from app.services.campaign.campaign_service import CampaignService
 
 @router(prefix="/api/v1/campaigns")
 class CampaignController:
-    """CRUD and end-campaign endpoints for promotion campaigns (UC-034)."""
+    """CRUD and end-campaign endpoints for promotion campaigns (UC-033)."""
 
     def __init__(
         self,
@@ -27,7 +27,7 @@ class CampaignController:
         self.service = CampaignService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[CampaignResponse], summary="List Campaigns (UC-034)")
+    @get("", response_model=list[CampaignResponse], summary="List Campaigns (UC-033)")
     async def list_campaigns(
         self,
         request: Request,
@@ -52,7 +52,7 @@ class CampaignController:
         )
         return [CampaignResponse.model_validate(c) for c in items]
 
-    @get("/{campaign_id}", response_model=CampaignResponse, summary="Get Campaign (UC-034)")
+    @get("/{campaign_id}", response_model=CampaignResponse, summary="Get Campaign (UC-033)")
     async def get_campaign(self, campaign_id: str, request: Request) -> CampaignResponse:
         """Retrieve a single campaign by ID."""
         await self.auth.require_permission(request, PROMO_MANAGE)
@@ -68,7 +68,7 @@ class CampaignController:
         "",
         response_model=CampaignResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Campaign (UC-034)",
+        summary="Create Campaign (UC-033)",
     )
     async def create_campaign(
         self,
@@ -80,7 +80,7 @@ class CampaignController:
         self.auth.enforce_branch_scope(claims, body.branch_id)
         return CampaignResponse.model_validate(self.service.create(body))
 
-    @patch("/{campaign_id}", response_model=CampaignResponse, summary="Update Campaign (UC-034)")
+    @patch("/{campaign_id}", response_model=CampaignResponse, summary="Update Campaign (UC-033)")
     async def update_campaign(
         self,
         campaign_id: str,
@@ -98,7 +98,7 @@ class CampaignController:
         self.auth.enforce_branch_scope(claims, existing.branch_id)
         return CampaignResponse.model_validate(self.service.update(campaign_id, body))
 
-    @post("/{campaign_id}/end", response_model=CampaignResponse, summary="End Campaign (UC-034)")
+    @post("/{campaign_id}/end", response_model=CampaignResponse, summary="End Campaign (UC-033)")
     async def end_campaign(self, campaign_id: str, request: Request) -> CampaignResponse:
         """End a campaign immediately while preserving existing holds and usages."""
         claims = await self.auth.require_permission(request, PROMO_MANAGE)
@@ -114,7 +114,7 @@ class CampaignController:
     @delete(
         "/{campaign_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete Campaign (UC-034)",
+        summary="Soft Delete Campaign (UC-033)",
     )
     async def delete_campaign(self, campaign_id: str, request: Request) -> None:
         """Soft-delete a campaign preserving audit history (BR-017)."""

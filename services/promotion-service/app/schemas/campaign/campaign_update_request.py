@@ -1,4 +1,4 @@
-"""CampaignUpdateRequest schema for UC-034 campaign and voucher updates."""
+"""CampaignUpdateRequest schema for UC-033 campaign and voucher updates."""
 
 from datetime import datetime
 from decimal import Decimal

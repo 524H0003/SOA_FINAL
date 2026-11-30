@@ -1,4 +1,4 @@
-"""StockIssueController implementing UC-023 operational issue and kitchen pick confirmation."""
+"""StockIssueController implementing UC-022 operational issue and kitchen pick confirmation."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import get, post, router
@@ -16,7 +16,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 @router(prefix="/api/v1/stock-issues")
 class StockIssueController:
-    """Two-step stock issue and kitchen pick confirmation endpoints (UC-023)."""
+    """Two-step stock issue and kitchen pick confirmation endpoints (UC-022)."""
 
     def __init__(
         self,
@@ -32,7 +32,7 @@ class StockIssueController:
         "",
         response_model=StockIssueResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Stock Issue / Kitchen Pick (UC-023)",
+        summary="Create Stock Issue / Kitchen Pick (UC-022)",
     )
     async def create_issue(
         self,
@@ -49,7 +49,7 @@ class StockIssueController:
     @post(
         "/{issue_id}/confirm",
         response_model=StockIssueResponse,
-        summary="Confirm Stock Issue / Kitchen Pick (UC-023)",
+        summary="Confirm Stock Issue / Kitchen Pick (UC-022)",
     )
     async def confirm_issue(self, issue_id: str, request: Request) -> StockIssueResponse:
         """Confirm issue/pick without double-deducting already-consumed order holds."""
@@ -67,7 +67,7 @@ class StockIssueController:
             self.service.confirm_issue(issue_id, confirmed_by=claims.sub)
         )
 
-    @get("", response_model=list[StockIssueResponse], summary="List Stock Issues (UC-023)")
+    @get("", response_model=list[StockIssueResponse], summary="List Stock Issues (UC-022)")
     async def list_issues(
         self,
         request: Request,

@@ -1,4 +1,4 @@
-"""QuoteResponse schema for UC-014, UC-015, and UC-017."""
+"""QuoteResponse schema for UC-013, UC-014, and UC-016."""
 
 from datetime import datetime
 from decimal import Decimal

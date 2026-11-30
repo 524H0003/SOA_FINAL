@@ -1,4 +1,4 @@
-"""OrderController implementing UC-014..UC-018 quote, requote, cancel, track, and KDS."""
+"""OrderController implementing UC-013..UC-017 quote, requote, cancel, track, and KDS."""
 
 from fastapi import Depends, Header, HTTPException, Query, Request, status
 from fastapi_controllers import get, patch, post, router
@@ -66,7 +66,7 @@ class OrderController:
             promotion_client=promotion_client,
         )
 
-    @post("/quote", response_model=OrderResponse, summary="Finalize Checkout Quote (UC-014)")
+    @post("/quote", response_model=OrderResponse, summary="Finalize Checkout Quote (UC-013)")
     async def finalize_quote(
         self,
         body: OrderQuoteRequest,
@@ -93,7 +93,7 @@ class OrderController:
     @get(
         "/kitchen",
         response_model=list[OrderResponse],
-        summary="List KDS Kitchen Queue by Branch and Station (UC-018)",
+        summary="List KDS Kitchen Queue by Branch and Station (UC-017)",
     )
     async def list_kitchen_orders(
         self,
@@ -112,7 +112,7 @@ class OrderController:
         self.auth.enforce_branch_scope(claims, effective_branch)
         return self.order_service.list_kitchen_orders(effective_branch, station=station)
 
-    @get("", response_model=list[OrderResponse], summary="List Orders (UC-017)")
+    @get("", response_model=list[OrderResponse], summary="List Orders (UC-016)")
     async def list_orders(
         self,
         request: Request,
@@ -152,7 +152,7 @@ class OrderController:
             order_status=order_status,
         )
 
-    @get("/{order_id}", response_model=OrderResponse, summary="Get Order Detail (UC-017)")
+    @get("/{order_id}", response_model=OrderResponse, summary="Get Order Detail (UC-016)")
     async def get_order(
         self,
         order_id: str,
@@ -174,7 +174,7 @@ class OrderController:
     @post(
         "/{order_id}/requote",
         response_model=OrderResponse,
-        summary="Edit Unlocked Order and Replace Holds Safely (UC-015)",
+        summary="Edit Unlocked Order and Replace Holds Safely (UC-014)",
     )
     async def requote_order(
         self,
@@ -184,7 +184,7 @@ class OrderController:
         qr_token: str | None = Header(default=None, alias="X-Session-Token"),
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> OrderResponse:
-        """Reserve replacement holds before releasing old quote holds (UC-015)."""
+        """Reserve replacement holds before releasing old quote holds (UC-014)."""
         claims, qr_session = await self.access.resolve_caller(request, qr_token, required=True)
         order = self.order_service.get_by_id(order_id)
         if order is None:
@@ -202,7 +202,7 @@ class OrderController:
             request_id=str(request_id) if request_id is not None else None,
         )
 
-    @patch("/{order_id}", response_model=OrderResponse, summary="Update Unlocked Order (UC-015)")
+    @patch("/{order_id}", response_model=OrderResponse, summary="Update Unlocked Order (UC-014)")
     async def update_order(
         self,
         order_id: str,
@@ -232,7 +232,7 @@ class OrderController:
     @post(
         "/{order_id}/lock-payment",
         response_model=OrderResponse,
-        summary="Lock Order Quote for Payment Attempt (UC-029)",
+        summary="Lock Order Quote for Payment Attempt (UC-028)",
     )
     async def lock_for_payment(
         self,
@@ -246,7 +246,7 @@ class OrderController:
         )
 
     @post(
-        "/{order_id}/cancel", response_model=OrderResponse, summary="Cancel Unpaid Order (UC-016)"
+        "/{order_id}/cancel", response_model=OrderResponse, summary="Cancel Unpaid Order (UC-015)"
     )
     async def cancel_order(
         self,
@@ -275,7 +275,7 @@ class OrderController:
     @patch(
         "/{order_id}/lines/{line_index}/ready",
         response_model=OrderResponse,
-        summary="Mark KDS Order Line Ready (UC-018)",
+        summary="Mark KDS Order Line Ready (UC-017)",
     )
     async def mark_line_ready(
         self,
@@ -299,7 +299,7 @@ class OrderController:
             is_ready=body.is_ready if body is not None else True,
         )
 
-    @post("/{order_id}/serve", response_model=OrderResponse, summary="Mark Order SERVED (UC-018)")
+    @post("/{order_id}/serve", response_model=OrderResponse, summary="Mark Order SERVED (UC-017)")
     async def serve_order(self, order_id: str, request: Request) -> OrderResponse:
         """Mark CONFIRMED order SERVED and emit OrderReady (ORDER_PROCESS + branch scope)."""
         claims = await self.auth.require_permission(request, ORDER_PROCESS)
@@ -315,7 +315,7 @@ class OrderController:
     @post(
         "/{order_id}/complete",
         response_model=OrderResponse,
-        summary="Mark Order COMPLETED (UC-018)",
+        summary="Mark Order COMPLETED (UC-017)",
     )
     async def complete_order(self, order_id: str, request: Request) -> OrderResponse:
         """Mark SERVED order COMPLETED after table delivery (ORDER_CREATE + branch scope)."""

@@ -1,4 +1,4 @@
-"""VoucherHoldController implementing UC-036 atomic voucher hold endpoints."""
+"""VoucherHoldController implementing UC-035 atomic voucher hold endpoints."""
 
 from fastapi import Depends, Header, Query, Response, status
 from fastapi_controllers import get, post, router
@@ -14,7 +14,7 @@ from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
 
 @router(prefix="/api/v1/voucher-holds")
 class VoucherHoldController:
-    """Service-to-service checkout voucher hold lifecycle endpoints (UC-036)."""
+    """Service-to-service checkout voucher hold lifecycle endpoints (UC-035)."""
 
     def __init__(self, db: Session = Depends(get_db)) -> None:
         """Initialize VoucherHoldController with VoucherHoldService."""
@@ -24,7 +24,7 @@ class VoucherHoldController:
         "",
         response_model=VoucherHoldResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Reserve Voucher Hold Atomically (UC-036)",
+        summary="Reserve Voucher Hold Atomically (UC-035)",
     )
     async def create_hold(
         self,
@@ -55,7 +55,7 @@ class VoucherHoldController:
     @post(
         "/{hold_id}/protect",
         response_model=VoucherHoldResponse,
-        summary="Protect Voucher Hold as PAYMENT_PENDING (UC-036)",
+        summary="Protect Voucher Hold as PAYMENT_PENDING (UC-035)",
     )
     async def protect_hold(self, hold_id: str) -> VoucherHoldResponse:
         """Protect a HELD voucher reservation during active payment processing."""
@@ -64,7 +64,7 @@ class VoucherHoldController:
     @post(
         "/{hold_id}/consume",
         response_model=VoucherHoldResponse,
-        summary="Consume Voucher Hold (UC-036)",
+        summary="Consume Voucher Hold (UC-035)",
     )
     async def consume_hold(
         self,
@@ -80,7 +80,7 @@ class VoucherHoldController:
     @post(
         "/{hold_id}/release",
         response_model=VoucherHoldResponse,
-        summary="Release Unconsumed Voucher Hold (UC-036)",
+        summary="Release Unconsumed Voucher Hold (UC-035)",
     )
     async def release_hold(
         self,

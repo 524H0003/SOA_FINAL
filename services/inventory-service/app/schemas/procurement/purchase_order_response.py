@@ -1,4 +1,4 @@
-"""PurchaseOrderResponse schema for UC-043."""
+"""PurchaseOrderResponse schema for UC-042."""
 
 from datetime import date, datetime
 

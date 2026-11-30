@@ -1,4 +1,4 @@
-"""IngredientUpdateRequest schema for PATCH /api/v1/ingredients/{id} (UC-019)."""
+"""IngredientUpdateRequest schema for PATCH /api/v1/ingredients/{id} (UC-018)."""
 
 from decimal import Decimal
 
@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class IngredientUpdateRequest(BaseModel):
-    """Partial update payload for ingredient attributes (price uses UC-038 endpoint)."""
+    """Partial update payload for ingredient attributes (price uses UC-037 endpoint)."""
 
     name: str | None = Field(default=None, min_length=1, max_length=255)
     category: str | None = Field(default=None, min_length=1, max_length=100)

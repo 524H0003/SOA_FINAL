@@ -1,15 +1,15 @@
-"""Integration tests for UC-009 menu item management, role split, and branch tax configs."""
+"""Integration tests for UC-008 menu item management, role split, and branch tax configs."""
 
 import pytest
 from fastapi.testclient import TestClient
 
 
 @pytest.mark.integration
-def test_uc009_menu_items_role_split_and_version_bump(
+def test_uc008_menu_items_role_split_and_version_bump(
     client: TestClient,
     seeded_env: dict[str, str],
 ) -> None:
-    """Test UC-009 IT_ADMIN full edits vs MANAGER availability toggle and enum validation."""
+    """Test UC-008 IT_ADMIN full edits vs MANAGER availability toggle and enum validation."""
     item_id = seeded_env["item_id"]
     cat_id = seeded_env["category_id"]
 
@@ -70,6 +70,7 @@ def test_uc009_menu_items_role_split_and_version_bump(
             "description": "Updated",
             "price": "199000.00",
             "prep_time_minutes": 12,
+            "image_key": "menu_items/2026/01/sichuan-mala-v2.jpg",
             "badge": "HOT",
             "recipe_steps": ["Step 1", "Step 2"],
             "modifiers": [
@@ -82,6 +83,7 @@ def test_uc009_menu_items_role_split_and_version_bump(
     body = admin_edit.json()
     assert body["version"] == 2
     assert body["badge"] == "HOT"
+    assert body["image_url"].endswith("menu_items/2026/01/sichuan-mala-v2.jpg")
     assert len(body["modifiers"]) == 1
     assert body["modifiers"][0]["name"] == "Extra Spicy"
 
@@ -139,11 +141,13 @@ def test_menu_item_create_errors_and_tax_configs(
             "station": "BAR",
             "price": "35000.00",
             "prep_time_minutes": 3,
+            "image_key": "menu_items/2026/01/iced-plum-tea.webp",
         },
         headers={"Cookie": "access_token=it_admin"},
     )
     assert created.status_code == 201
     assert created.json()["station"] == "BAR"
+    assert created.json()["image_url"].endswith("menu_items/2026/01/iced-plum-tea.webp")
 
     tax_create = client.post(
         "/api/v1/tax-configs",

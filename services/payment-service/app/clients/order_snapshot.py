@@ -1,4 +1,4 @@
-"""OrderSnapshot DTO returned by OrderClient for UC-029 and UC-045."""
+"""OrderSnapshot DTO returned by OrderClient for UC-028 and UC-044."""
 
 from decimal import Decimal
 

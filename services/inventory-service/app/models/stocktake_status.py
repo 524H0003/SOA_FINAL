@@ -1,4 +1,4 @@
-"""StocktakeStatus enum for UC-024 stocktake and end-of-day closing."""
+"""StocktakeStatus enum for UC-023 stocktake and end-of-day closing."""
 
 from enum import StrEnum
 

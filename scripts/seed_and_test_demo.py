@@ -311,11 +311,11 @@ def run_functional_tests(base_url: str, password: str, ids: dict[str, str]) -> b
     ok_call = isinstance(res_call, dict) and res_call.get("resolved") is True
     ok_rep = s_mat == 200 and s_tip == 200
     checks += [
-        _emit(bool(qr), "UC-011 open session", f"qr_token={qr[:12]}..."),
-        _emit(len(menu) >= 3, "UC-007 public menu", f"count={len(menu)}"),
-        _emit(ok_call, "UC-044 service call", "resolved"),
-        _emit(isinstance(rev, dict) and bool(rev.get("id")), "UC-042 review", "HTTP 201"),
-        _emit(ok_rep, "UC-041 & BR-023", f"{s_mat}/{s_tip}"),
+        _emit(bool(qr), "UC-010 open session", f"qr_token={qr[:12]}..."),
+        _emit(len(menu) >= 3, "UC-006 public menu", f"count={len(menu)}"),
+        _emit(ok_call, "UC-043 service call", "resolved"),
+        _emit(isinstance(rev, dict) and bool(rev.get("id")), "UC-041 review", "HTTP 201"),
+        _emit(ok_rep, "UC-040 & BR-023", f"{s_mat}/{s_tip}"),
     ]
     return all(checks)
 

@@ -1,4 +1,4 @@
-"""RecipeController implementing UC-021 versioned dish BOM endpoints."""
+"""RecipeController implementing UC-020 versioned dish BOM endpoints."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, post, router
@@ -16,7 +16,7 @@ from app.services.recipe.recipe_service import RecipeService
 
 @router(prefix="/api/v1/recipes")
 class RecipeController:
-    """Versioned dish Bill of Materials endpoints (UC-021)."""
+    """Versioned dish Bill of Materials endpoints (UC-020)."""
 
     def __init__(
         self,
@@ -28,7 +28,7 @@ class RecipeController:
         self.service = RecipeService(db, restaurant_client=restaurant_client)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[RecipeResponse], summary="List Dish BOMs (UC-021)")
+    @get("", response_model=list[RecipeResponse], summary="List Dish BOMs (UC-020)")
     async def list_recipes(
         self,
         request: Request,
@@ -42,7 +42,7 @@ class RecipeController:
         )
         return self.service.list_recipes(menu_item_id=menu_item_id, active_only=active_only)
 
-    @get("/{recipe_id}", response_model=RecipeResponse, summary="Get BOM Version (UC-021)")
+    @get("/{recipe_id}", response_model=RecipeResponse, summary="Get BOM Version (UC-020)")
     async def get_recipe(self, recipe_id: str, request: Request) -> RecipeResponse:
         """Retrieve a specific BOM version."""
         await self.auth.require_any_permission(
@@ -61,7 +61,7 @@ class RecipeController:
         "",
         response_model=RecipeResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create New BOM Version (UC-021)",
+        summary="Create New BOM Version (UC-020)",
     )
     async def create_recipe(
         self,
@@ -80,7 +80,7 @@ class RecipeController:
     @delete(
         "/{recipe_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete BOM Version (UC-021)",
+        summary="Soft Delete BOM Version (UC-020)",
     )
     async def delete_recipe(self, recipe_id: str, request: Request) -> None:
         """Soft-delete a BOM version."""

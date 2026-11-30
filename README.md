@@ -2,13 +2,13 @@
 
 Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Frontend chỉ yêu cầu unit test, lint và type check; không yêu cầu coverage frontend. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
 
-> **Trạng thái hoàn thiện (Phase 1–7)**: Cả 6 backend microservice (`user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`), `shared/`, `test-utils/` và `frontend/` (React 19 + TypeScript + Vite + Nginx API Gateway) đều đã hoàn thiện kiểm thử, typing và lint theo [CONSTRAINTS.md](CONSTRAINTS.md).
+> **Trạng thái hoàn thiện (Phase 1–7)**: 6 backend microservice nghiệp vụ (`user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`), `media-service` (hạ tầng lưu trữ/phân phối ảnh), `shared/`, `test-utils/` và `frontend/` (React 19 + TypeScript + Vite + Nginx API Gateway) đều đã hoàn thiện kiểm thử, typing và lint theo [CONSTRAINTS.md](CONSTRAINTS.md).
 
 ---
 
 ## 🏗️ Kiến trúc Microservices
 
-Mọi lưu lượng client và Swagger UI đi qua cổng duy nhất **`http://localhost` (Nginx API Gateway, port `80`)** định tuyến tới 6 microservice nội bộ trên mạng Docker `soa-network`:
+Mọi lưu lượng client và Swagger UI đi qua cổng duy nhất **`http://localhost` (Nginx API Gateway, port `80`)** định tuyến tới 7 service API nội bộ (6 nghiệp vụ + Media) trên mạng Docker `soa-network`:
 
 | Service | Internal / Gateway Route | Database | Mô tả |
 | :--- | :--- | :--- | :--- |
@@ -18,10 +18,11 @@ Mọi lưu lượng client và Swagger UI đi qua cổng duy nhất **`http://lo
 | **inventory-service** | `/api/v1/warehouses`, `/ingredients`, `/stock`, `/recipes`, `/receipts`, `/stocktakes`, `/holds`, `/shelf-life`, `/waste-disposals`, `/suppliers`, `/purchase-orders` | `inventory_db` | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
 | **payment-service** | `/api/v1/payments` | `payment_db` | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
 | **promotion-service** | `/api/v1/vouchers`, `/campaigns`, `/promotions`, `/voucher-holds`, `/reports` | `promotion_db` | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
+| **media-service** | `/api/v1/media`, `/media` (Imgproxy) | MinIO bucket `restaurant-media` | Upload/xóa đối tượng ảnh, cấp `object_key` và phân phối ảnh qua Imgproxy |
 
 **Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
 
-Chi tiết triển khai gateway, RabbitMQ (`15672`), Prometheus (`9090`), Grafana (`3000`) và tunnel HTTPS (`ngrok` profile `public`) đối chiếu tại [services/docker-compose.yml](services/docker-compose.yml). Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
+Chi tiết triển khai gateway, RabbitMQ (`15672`), MinIO (`9000`, console `9001`), Imgproxy (`8085`), Prometheus (`9090`), Grafana (`3000`) và tunnel HTTPS (`ngrok` profile `public`) đối chiếu tại [services/docker-compose.yml](services/docker-compose.yml). Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
 
 ### Sơ đồ kiến trúc và thiết kế
 
@@ -56,7 +57,6 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Choreography Flow](docs/public/07-architecture/choreography-flow.png)
 
 ![Deployment Topology](docs/public/07-architecture/deployment-diagram.png)
-
 
 ### ERD theo service
 
@@ -111,6 +111,7 @@ SOA_FINAL/
     │   │   └── routers/        # Class-based fastapi-controllers
     │   └── tests/              # Unit/Integration tests
     ├── restaurant-service/
+    ├── media-service/
     ├── order-service/
     ├── inventory-service/
     ├── payment-service/
@@ -129,7 +130,7 @@ SOA_FINAL/
 ### Chạy với Docker Compose (Khuyến nghị)
 
 ```bash
-# Build và khởi động topology đề xuất (6 service + database tương ứng; đối chiếu Compose thực tế)
+# Build và khởi động topology đề xuất (6 service nghiệp vụ + database tương ứng, media-service, MinIO và Imgproxy; đối chiếu Compose thực tế)
 docker compose -f services/docker-compose.yml up --build -d
 
 # Xem logs
@@ -144,13 +145,13 @@ docker compose -f services/docker-compose.yml down
 Sau khi khởi động qua Docker Compose, truy cập qua cổng gateway và công cụ giám sát:
 
 - Frontend UI & Gateway: <http://localhost/>
-- Tài liệu API thống nhất (Swagger UI cho cả 6 service): <http://localhost/docs>
-- OpenAPI JSON (dùng nội bộ cho Swagger UI và sinh client): `/api/docs/{service}/openapi.json` với `{service}` là `user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`. Các trang Swagger HTML rời rạc không còn được phơi bày.
+- Tài liệu API thống nhất (Swagger UI cho cả 7 service API): <http://localhost/docs>
+- OpenAPI JSON (dùng nội bộ cho Swagger UI và sinh client): `/api/docs/{service}/openapi.json` với `{service}` là `user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`, `media`. Các trang Swagger HTML rời rạc không còn được phơi bày.
 - Prometheus Targets & Metrics: <http://localhost:9090>
 - Grafana Dashboard (`SOA Final Overview`): <http://localhost:3000>
 - RabbitMQ Management: <http://localhost:15672>
 
-Kiểm tra nhanh toàn bộ gateway, cookie auth và 11 Prometheus targets (6 API service + 4 worker + RabbitMQ) cùng metric samples và Grafana provisioning sau khi stack `healthy`:
+Kiểm tra nhanh toàn bộ gateway, cookie auth và 12 Prometheus targets (7 API service + 4 worker + RabbitMQ) cùng metric samples và Grafana provisioning sau khi stack `healthy`:
 
 ```bash
 python scripts/verify_e2e.py
@@ -228,11 +229,11 @@ Metadata, dependency và cấu hình công cụ Python chỉ được khai báo 
 
 Chạy riêng từ thư mục mỗi service (ví dụ `services/user-auth-service`).
 Thay tên service và chạy lại đầy đủ cho các service bị ảnh hưởng; không chạy
-chung sáu namespace `app` trong cùng một process:
+chung các namespace `app` trong cùng một process:
 
 ```bash
 cd services/user-auth-service
-unset PYTHONPATH
+export PYTHONPATH="$PWD"
 export MYPYPATH="$PWD:$PWD/..:$PWD/../test-utils"
 mypy --config-file ../pyproject.toml app tests
 ruff check --config ../pyproject.toml app tests
@@ -264,7 +265,7 @@ pytest -c services/pyproject.toml services/test-utils/tests --cov=test_utils --c
 
 Không dùng suppression diện rộng, bỏ source khỏi coverage, hạ threshold hoặc
 `--follow-imports=silent` để che lỗi. Báo kết quả thực tế của từng gate;
-chưa chạy hoặc còn lỗi không được xem là đạt. CI backend dùng matrix sáu
+chưa chạy hoặc còn lỗi không được xem là đạt. CI backend dùng matrix bảy
 service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng service.
 
 ---

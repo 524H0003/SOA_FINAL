@@ -1,4 +1,4 @@
-"""PaymentResultResponse schema returned by UC-031 and UC-032 confirmation endpoints."""
+"""PaymentResultResponse schema returned by UC-030 and UC-031 confirmation endpoints."""
 
 from datetime import datetime
 

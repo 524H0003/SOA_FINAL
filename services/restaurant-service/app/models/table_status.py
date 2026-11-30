@@ -1,4 +1,4 @@
-"""TableStatus enumeration matching UC-010/UC-011/UC-012."""
+"""TableStatus enumeration matching UC-009/UC-010/UC-011."""
 
 from __future__ import annotations
 

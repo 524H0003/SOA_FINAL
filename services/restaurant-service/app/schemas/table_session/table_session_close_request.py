@@ -1,4 +1,4 @@
-"""TableSessionCloseRequest schema for POST /api/v1/table-sessions/close (UC-012)."""
+"""TableSessionCloseRequest schema for POST /api/v1/table-sessions/close (UC-011)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

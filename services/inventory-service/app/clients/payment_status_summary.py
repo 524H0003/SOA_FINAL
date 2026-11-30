@@ -1,4 +1,4 @@
-"""PaymentStatusSummary DTO for UC-028 conditional hold expiry."""
+"""PaymentStatusSummary DTO for UC-027 conditional hold expiry."""
 
 from pydantic import BaseModel, ConfigDict
 

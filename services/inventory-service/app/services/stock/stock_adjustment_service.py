@@ -1,4 +1,4 @@
-"""StockAdjustmentService implementing UC-025 version-locked variance adjustments."""
+"""StockAdjustmentService implementing UC-024 version-locked variance adjustments."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -33,7 +33,7 @@ class StockAdjustmentService:
         *,
         approved_by: str,
     ) -> StockAdjustment:
-        """Apply an approved variance checking expected_version and reserved_quantity (UC-025)."""
+        """Apply an approved variance checking expected_version and reserved_quantity (UC-024)."""
         warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
         stock = (
             self.db.query(Stock)

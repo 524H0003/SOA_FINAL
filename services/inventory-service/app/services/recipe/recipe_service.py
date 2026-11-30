@@ -1,4 +1,4 @@
-"""RecipeService implementing UC-021 versioned BOM creation and lookup."""
+"""RecipeService implementing UC-020 versioned BOM creation and lookup."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -132,7 +132,7 @@ class RecipeService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> RecipeResponse:
-        """Verify dish via Restaurant Service and create a new active BOM version (UC-021)."""
+        """Verify dish via Restaurant Service and create a new active BOM version (UC-020)."""
         await self.restaurant_client.get_menu_item(
             data.menu_item_id,
             cookies=cookies,

@@ -50,7 +50,7 @@ export interface PlaceOrderParams {
   readonly sessionId?: string;
   /** Optional anti-IDOR QR token for X-Session-Token header. */
   readonly qrToken?: string;
-  /** Optional customer tip amount (UC-045 / BR-023). */
+  /** Optional customer tip amount (UC-044 / BR-023). */
   readonly tipAmount?: number;
 }
 

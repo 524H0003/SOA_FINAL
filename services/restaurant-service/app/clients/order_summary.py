@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class OrderSummary(BaseModel):
-    """Minimal Order projection used for UC-008 and UC-012 session checks."""
+    """Minimal Order projection used for UC-007 and UC-011 session checks."""
 
     id: str
     status: str

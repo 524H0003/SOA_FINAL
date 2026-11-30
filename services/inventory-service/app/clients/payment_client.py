@@ -1,4 +1,4 @@
-"""PaymentClient for UC-028 conditional hold expiry payment uncertainty check."""
+"""PaymentClient for UC-027 conditional hold expiry payment uncertainty check."""
 
 import httpx
 from shared.clients.base import BaseClient

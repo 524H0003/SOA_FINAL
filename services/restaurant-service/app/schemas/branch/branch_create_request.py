@@ -1,4 +1,4 @@
-"""BranchCreateRequest schema for UC-008."""
+"""BranchCreateRequest schema for UC-007."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

@@ -1,4 +1,4 @@
-"""PaymentClient querying succeeded transactions and tip pool ledger for UC-041."""
+"""PaymentClient querying succeeded transactions and tip pool ledger for UC-040."""
 
 from datetime import date
 

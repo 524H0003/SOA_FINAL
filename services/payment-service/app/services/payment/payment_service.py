@@ -1,4 +1,4 @@
-"""PaymentService implementing UC-029 attempt creation and UC-031 cash confirmation."""
+"""PaymentService implementing UC-028 attempt creation and UC-030 cash confirmation."""
 
 from uuid import uuid4
 
@@ -23,7 +23,7 @@ from app.services.payment.result_confirmation_service import ResultConfirmationS
 
 
 class PaymentService:
-    """Orchestrates single-order payment attempts (UC-029) and cash collection (UC-031)."""
+    """Orchestrates single-order payment attempts (UC-028) and cash collection (UC-030)."""
 
     def __init__(
         self,
@@ -58,7 +58,7 @@ class PaymentService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> tuple[PaymentAttemptResponse, bool]:
-        """Verify quote, protect holds, lock order, and create idempotent attempt (UC-029)."""
+        """Verify quote, protect holds, lock order, and create idempotent attempt (UC-028)."""
         idem_key = idempotency_key or f"att-{uuid4().hex}"
         existing = (
             self.db.query(PaymentAttempt)
@@ -151,7 +151,7 @@ class PaymentService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> PaymentResultResponse:
-        """Confirm counter cash receipt and trigger UC-032 confirmation (UC-031)."""
+        """Confirm counter cash receipt and trigger UC-031 confirmation (UC-030)."""
         attempt = self.resolve_cash_attempt(data)
         if attempt is None:
             raise HTTPException(

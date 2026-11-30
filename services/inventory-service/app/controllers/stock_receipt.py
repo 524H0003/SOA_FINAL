@@ -1,4 +1,4 @@
-"""StockReceiptController implementing UC-022 idempotent inbound receiving."""
+"""StockReceiptController implementing UC-021 idempotent inbound receiving."""
 
 from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi_controllers import get, post, router
@@ -16,7 +16,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 @router(prefix="/api/v1/receipts")
 class StockReceiptController:
-    """Inbound stock receipt endpoints guarded by INVENTORY_MAN and branch scope (UC-022)."""
+    """Inbound stock receipt endpoints guarded by INVENTORY_MAN and branch scope (UC-021)."""
 
     def __init__(
         self,
@@ -32,7 +32,7 @@ class StockReceiptController:
         "",
         response_model=StockReceiptResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Receive Inbound Stock (UC-022)",
+        summary="Receive Inbound Stock (UC-021)",
     )
     async def create_receipt(
         self,
@@ -53,7 +53,7 @@ class StockReceiptController:
             response.status_code = status.HTTP_200_OK
         return receipt
 
-    @get("", response_model=list[StockReceiptResponse], summary="List Stock Receipts (UC-022)")
+    @get("", response_model=list[StockReceiptResponse], summary="List Stock Receipts (UC-021)")
     async def list_receipts(
         self,
         request: Request,

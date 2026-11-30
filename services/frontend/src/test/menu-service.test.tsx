@@ -32,7 +32,7 @@ describe("MenuService", () => {
     expect(result.message).toContain("recipe rejected");
   });
 
-  it("publishes a new active BOM recipe version via inventoryApi (UC-021)", async () => {
+  it("publishes a new active BOM recipe version via inventoryApi (UC-020)", async () => {
     vi.spyOn(inventoryApi, "createRecipe").mockResolvedValue({
       ok: true,
       data: {

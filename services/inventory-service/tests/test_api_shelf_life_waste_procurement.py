@@ -1,4 +1,4 @@
-"""Integration tests for UC-039 shelf-life labels, UC-040 waste, and UC-043 procurement."""
+"""Integration tests for UC-038 shelf-life labels, UC-039 waste, and UC-042 procurement."""
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -8,11 +8,11 @@ from fastapi.testclient import TestClient
 
 
 @pytest.mark.integration
-def test_uc039_shelf_life_config_labels_and_disposal_approval(
+def test_uc038_shelf_life_config_labels_and_disposal_approval(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-039 role separation: IT_ADMIN config, KDS print/report, MANAGER approve."""
+    """Test UC-038 role separation: IT_ADMIN config, KDS print/report, MANAGER approve."""
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
@@ -148,15 +148,15 @@ def test_uc039_shelf_life_config_labels_and_disposal_approval(
 
 
 @pytest.mark.integration
-def test_uc040_waste_disposal_and_uc043_suppliers_and_po(
+def test_uc039_waste_disposal_and_uc042_suppliers_and_po(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-040 waste disposal voucher and UC-043 supplier + PO receive/cancel flow."""
+    """Test UC-039 waste disposal voucher and UC-042 supplier + PO receive/cancel flow."""
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
-    # UC-040 waste disposal deducts 3kg -> 17kg; exceeding available -> 409
+    # UC-039 waste disposal deducts 3kg -> 17kg; exceeding available -> 409
     waste = client.post(
         "/api/v1/waste-disposals",
         json={
@@ -194,7 +194,7 @@ def test_uc040_waste_disposal_and_uc043_suppliers_and_po(
         == 1
     )
 
-    # UC-043 Suppliers CRUD
+    # UC-042 Suppliers CRUD
     sup = client.post(
         "/api/v1/suppliers",
         json={

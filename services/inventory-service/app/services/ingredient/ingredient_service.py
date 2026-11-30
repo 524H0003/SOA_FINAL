@@ -1,4 +1,4 @@
-"""IngredientService implementing UC-019 ingredient CRUD and UC-038 price audit."""
+"""IngredientService implementing UC-018 ingredient CRUD and UC-037 price audit."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -125,7 +125,7 @@ class IngredientService:
         return ingredient
 
     def update(self, ingredient_id: str, data: IngredientUpdateRequest) -> Ingredient:
-        """Update non-price ingredient fields (UC-019 AF 1a)."""
+        """Update non-price ingredient fields (UC-018 AF 1a)."""
         ingredient = self.get_by_id(ingredient_id)
         if ingredient is None:
             raise HTTPException(
@@ -171,7 +171,7 @@ class IngredientService:
         *,
         updated_by: str,
     ) -> IngredientPriceEntryResponse:
-        """Update unit_cost and append IngredientPriceHistory atomically (UC-038)."""
+        """Update unit_cost and append IngredientPriceHistory atomically (UC-037)."""
         ingredient = self.get_by_id(ingredient_id)
         if ingredient is None:
             raise HTTPException(

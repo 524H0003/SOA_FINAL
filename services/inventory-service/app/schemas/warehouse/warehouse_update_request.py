@@ -1,4 +1,4 @@
-"""WarehouseUpdateRequest schema for PATCH /api/v1/warehouses/{id} (UC-020)."""
+"""WarehouseUpdateRequest schema for PATCH /api/v1/warehouses/{id} (UC-019)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

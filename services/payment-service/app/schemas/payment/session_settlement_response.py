@@ -1,4 +1,4 @@
-"""SessionSettlementResponse schema for UC-045 session settlement."""
+"""SessionSettlementResponse schema for UC-044 session settlement."""
 
 from datetime import datetime
 from decimal import Decimal

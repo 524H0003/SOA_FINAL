@@ -1,4 +1,4 @@
-"""StockReceipt header ORM model matching inventory-service-erd.puml (UC-022, UC-043)."""
+"""StockReceipt header ORM model matching inventory-service-erd.puml (UC-021, UC-042)."""
 
 from datetime import UTC, datetime
 

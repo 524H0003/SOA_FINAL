@@ -1,4 +1,4 @@
-"""OrderItemController implementing UC-013 cart item add, update, and remove."""
+"""OrderItemController implementing UC-012 cart item add, update, and remove."""
 
 from fastapi import Depends, Header, Request, status
 from fastapi_controllers import delete, patch, post, router
@@ -18,7 +18,7 @@ from app.services.order_item.order_item_service import OrderItemService
 
 @router(prefix="/api/v1/orders/items")
 class OrderItemController:
-    """Cart line item mutation endpoints for QR customers and waiters (UC-013)."""
+    """Cart line item mutation endpoints for QR customers and waiters (UC-012)."""
 
     def __init__(
         self,
@@ -34,7 +34,7 @@ class OrderItemController:
         "",
         response_model=OrderResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Add Dish Line to Order Round (UC-013)",
+        summary="Add Dish Line to Order Round (UC-012)",
     )
     async def add_item(
         self,
@@ -58,7 +58,7 @@ class OrderItemController:
     @patch(
         "/{item_id}",
         response_model=OrderResponse,
-        summary="Update Cart Line Quantity, Modifier, or Note (UC-013)",
+        summary="Update Cart Line Quantity, Modifier, or Note (UC-012)",
     )
     async def update_item(
         self,
@@ -81,7 +81,7 @@ class OrderItemController:
     @delete(
         "/{item_id}",
         response_model=OrderResponse,
-        summary="Remove Dish Line from Unlocked Order (UC-013)",
+        summary="Remove Dish Line from Unlocked Order (UC-012)",
     )
     async def remove_item(
         self,

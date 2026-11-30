@@ -1,4 +1,4 @@
-"""StockReceiptLine ORM model matching inventory-service-erd.puml (UC-022)."""
+"""StockReceiptLine ORM model matching inventory-service-erd.puml (UC-021)."""
 
 from datetime import date
 from decimal import Decimal

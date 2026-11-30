@@ -1,4 +1,4 @@
-"""StocktakeResponse schema for UC-024 stocktake history and reconciliation."""
+"""StocktakeResponse schema for UC-023 stocktake history and reconciliation."""
 
 from datetime import datetime
 

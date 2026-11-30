@@ -1,4 +1,4 @@
-"""TableSessionOpenRequest schema for POST /api/v1/table-sessions/open (UC-011)."""
+"""TableSessionOpenRequest schema for POST /api/v1/table-sessions/open (UC-010)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

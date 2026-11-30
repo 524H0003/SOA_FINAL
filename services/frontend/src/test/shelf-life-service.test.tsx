@@ -28,7 +28,7 @@ describe("ShelfLifeService", () => {
     vi.restoreAllMocks();
   });
 
-  it("updates shelf-life rules, label layout, and prep templates (UC-039)", async () => {
+  it("updates shelf-life rules, label layout, and prep templates (UC-038)", async () => {
     vi.spyOn(inventoryOpsApi, "updateShelfLifeRule").mockResolvedValue({
       ok: true,
       data: { updated: true },
@@ -84,7 +84,7 @@ describe("ShelfLifeService", () => {
     expect(tplRes.data?.id).toBe("tpl-1");
   });
 
-  it("creates, reports, approves, and cancels shelf-life labels (UC-039)", async () => {
+  it("creates, reports, approves, and cancels shelf-life labels (UC-038)", async () => {
     vi.spyOn(inventoryOpsApi, "openPackageLabel").mockResolvedValue({
       ok: true,
       data: SAMPLE_LABEL,
@@ -139,7 +139,7 @@ describe("ShelfLifeService", () => {
     ).toBe(true);
   });
 
-  it("records waste disposals (UC-040) and customer reviews (UC-042)", async () => {
+  it("records waste disposals (UC-039) and customer reviews (UC-041)", async () => {
     vi.spyOn(inventoryOpsApi, "recordWasteDisposal").mockResolvedValue({
       ok: true,
       data: {

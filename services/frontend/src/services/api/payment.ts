@@ -1,6 +1,6 @@
 /**
  * Payment & Tip Pool API module aligned with Phase 5 `payment-service`
- * (`UC-029`..`UC-033`, `UC-045`).
+ * (`UC-028`..`UC-032`, `UC-044`).
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -49,13 +49,13 @@ export interface ApiPaymentResult {
   readonly status: string;
   /** Issued receipt number e.g. RCP-... */
   readonly receipt_no?: string | null;
-  /** Whether session was auto-closed on UC-045 close_session=true. */
+  /** Whether session was auto-closed on UC-044 close_session=true. */
   readonly session_closed?: boolean | null;
   /** Non-fatal warning e.g. kitchen_incomplete_session_kept_open. */
   readonly warning?: string | null;
 }
 
-/** Consolidated table session settlement response (UC-045). */
+/** Consolidated table session settlement response (UC-044). */
 export interface ApiSessionSettlement {
   /** Settlement UUID. */
   readonly id: string;
@@ -99,7 +99,7 @@ export interface ApiTipPool {
 
 /** Payment Service HTTP API adapter. */
 export const paymentApi = {
-  /** Creates an idempotent single-order payment attempt (UC-029). */
+  /** Creates an idempotent single-order payment attempt (UC-028). */
   async createAttempt(
     data: {
       readonly order_id: string;
@@ -115,7 +115,7 @@ export const paymentApi = {
     );
   },
 
-  /** Confirms counter cash payment with PAYMENT_MAN role (UC-031). */
+  /** Confirms counter cash payment with PAYMENT_MAN role (UC-030). */
   async confirmCashPayment(data: {
     readonly attempt_id?: string;
     readonly order_id?: string;
@@ -126,7 +126,7 @@ export const paymentApi = {
     });
   },
 
-  /** Creates a consolidated table session settlement with optional tip (UC-045). */
+  /** Creates a consolidated table session settlement with optional tip (UC-044). */
   async createSessionSettlement(
     data: {
       readonly session_id: string;
@@ -143,7 +143,7 @@ export const paymentApi = {
     );
   },
 
-  /** Queries payment transactions by order, branch, session, or status (UC-033). */
+  /** Queries payment transactions by order, branch, session, or status (UC-032). */
   async listTransactions(params?: {
     readonly order_id?: string;
     readonly branch_id?: string;
@@ -156,7 +156,7 @@ export const paymentApi = {
     );
   },
 
-  /** Queries the separated Tip Pool ledger (UC-045 / BR-023). */
+  /** Queries the separated Tip Pool ledger (UC-044 / BR-023). */
   async listTips(params?: {
     readonly branch_id?: string;
     readonly from?: string;

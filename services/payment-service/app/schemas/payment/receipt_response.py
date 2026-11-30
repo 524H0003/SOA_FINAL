@@ -1,4 +1,4 @@
-"""ReceiptResponse schema returned by UC-033 receipt lookup."""
+"""ReceiptResponse schema returned by UC-032 receipt lookup."""
 
 from datetime import datetime
 from decimal import Decimal

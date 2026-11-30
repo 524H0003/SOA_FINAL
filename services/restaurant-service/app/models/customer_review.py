@@ -1,4 +1,4 @@
-"""CustomerReview entity implementing UC-042 ratings and feedback."""
+"""CustomerReview entity implementing UC-041 ratings and feedback."""
 
 from __future__ import annotations
 

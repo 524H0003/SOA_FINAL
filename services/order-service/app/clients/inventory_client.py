@@ -1,4 +1,4 @@
-"""InventoryClient orchestrating atomic BOM holds for UC-014, UC-015, UC-016, UC-017."""
+"""InventoryClient orchestrating atomic BOM holds for UC-013, UC-014, UC-015, UC-016."""
 
 import httpx
 from fastapi import HTTPException, status
@@ -36,7 +36,7 @@ class InventoryClient(BaseClient[StockHoldSummary]):
         idempotency_key: str | None = None,
         request_id: str | None = None,
     ) -> StockHoldSummary:
-        """Request atomic BOM ingredient reservation from Inventory Service (UC-027)."""
+        """Request atomic BOM ingredient reservation from Inventory Service (UC-026)."""
         headers: dict[str, str] = {}
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
@@ -73,7 +73,7 @@ class InventoryClient(BaseClient[StockHoldSummary]):
         reason: str = "order_release",
         request_id: str | None = None,
     ) -> StockHoldSummary:
-        """Release an unconsumed inventory hold (UC-028)."""
+        """Release an unconsumed inventory hold (UC-027)."""
         response = await self.post(
             f"/api/v1/holds/{hold_id}/release",
             json={"order_id": order_id, "reason": reason},
@@ -91,7 +91,7 @@ class InventoryClient(BaseClient[StockHoldSummary]):
         *,
         request_id: str | None = None,
     ) -> list[StockHoldSummary]:
-        """List stock holds associated with an order (UC-017)."""
+        """List stock holds associated with an order (UC-016)."""
         response = await self.get(
             "/api/v1/holds",
             params={"order_id": order_id},

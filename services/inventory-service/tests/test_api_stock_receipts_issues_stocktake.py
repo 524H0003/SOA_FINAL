@@ -1,4 +1,4 @@
-"""Integration tests for UC-022 receipts, UC-023 issues, UC-024/025 stocktake, UC-026 stock."""
+"""Integration tests for UC-021 receipts, UC-022 issues, UC-023/025 stocktake, UC-025 stock."""
 
 from datetime import date, timedelta
 from decimal import Decimal
@@ -8,11 +8,11 @@ from fastapi.testclient import TestClient
 
 
 @pytest.mark.integration
-def test_uc026_stock_query_and_uc022_idempotent_receipts(
+def test_uc025_stock_query_and_uc021_idempotent_receipts(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-026 low-stock alert query and UC-022 idempotent inbound receiving."""
+    """Test UC-025 low-stock alert query and UC-021 idempotent inbound receiving."""
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
@@ -27,7 +27,7 @@ def test_uc026_stock_query_and_uc022_idempotent_receipts(
     assert len(stock_resp.json()["items"]) == 1
     assert stock_resp.json()["items"][0]["ingredient_name"] == "Mala Broth Base"
 
-    # UC-022 inbound receipt with Idempotency-Key (adds 5000g = 5kg beef)
+    # UC-021 inbound receipt with Idempotency-Key (adds 5000g = 5kg beef)
     earlier_exp = (date.today() + timedelta(days=5)).isoformat()
     payload = {
         "branch_id": b1,
@@ -105,11 +105,11 @@ def test_uc026_stock_query_and_uc022_idempotent_receipts(
 
 
 @pytest.mark.integration
-def test_uc023_stock_issues_prevent_double_deduction(
+def test_uc022_stock_issues_prevent_double_deduction(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-023 operational issue deduction vs already-consumed order hold pick."""
+    """Test UC-022 operational issue deduction vs already-consumed order hold pick."""
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
@@ -190,11 +190,11 @@ def test_uc023_stock_issues_prevent_double_deduction(
 
 
 @pytest.mark.integration
-def test_uc024_stocktake_close_and_uc025_version_locked_adjustment(
+def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     client: TestClient,
     seeded_inv: dict[str, str],
 ) -> None:
-    """Test UC-024 two-stream end-of-day close and UC-025 version + hold protection."""
+    """Test UC-023 two-stream end-of-day close and UC-024 version + hold protection."""
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
@@ -251,7 +251,7 @@ def test_uc024_stocktake_close_and_uc025_version_locked_adjustment(
     assert Decimal(beef_stock["reserved"]) == Decimal("0.0000")
     current_ver = beef_stock["version"]
 
-    # UC-025: stale expected_version -> 409
+    # UC-024: stale expected_version -> 409
     assert (
         client.post(
             "/api/v1/stock-adjustments",

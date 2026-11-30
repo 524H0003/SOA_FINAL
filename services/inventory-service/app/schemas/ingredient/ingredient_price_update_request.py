@@ -1,4 +1,4 @@
-"""IngredientPriceUpdateRequest schema for PATCH /api/v1/ingredients/{id}/price (UC-038)."""
+"""IngredientPriceUpdateRequest schema for PATCH /api/v1/ingredients/{id}/price (UC-037)."""
 
 from decimal import Decimal
 

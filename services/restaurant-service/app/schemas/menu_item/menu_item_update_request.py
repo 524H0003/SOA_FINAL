@@ -1,4 +1,4 @@
-"""MenuItemUpdateRequest schema for UC-009 (IT_ADMIN full edit; MANAGER availability toggle)."""
+"""MenuItemUpdateRequest schema for UC-008 (IT_ADMIN full edit; MANAGER availability toggle)."""
 
 from decimal import Decimal
 
@@ -19,6 +19,7 @@ class MenuItemUpdateRequest(BaseModel):
     station: KitchenStation | None = Field(default=None)
     price: Decimal | None = Field(default=None, ge=Decimal("0"))
     prep_time_minutes: int | None = Field(default=None, ge=0)
+    image_key: str | None = Field(default=None)
     image_url: str | None = Field(default=None)
     badge: MenuItemBadge | None = Field(default=None)
     recipe_steps: list[str] | None = Field(default=None)

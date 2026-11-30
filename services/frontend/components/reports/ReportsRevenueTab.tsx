@@ -32,7 +32,7 @@ import type { ApiRevenueCostMatrix } from "@/src/services/RealRestaurantService"
 import { toNum } from "@/src/services/real-service/utils";
 import { formatVnd } from "@/src/utils/formatters";
 
-/** Period filter options for UC-041 F&B revenue & BOM cost report. */
+/** Period filter options for UC-040 F&B revenue & BOM cost report. */
 type ReportPeriod = "TODAY" | "WEEK" | "MONTH" | "CUSTOM";
 
 /** Normalized daily financial matrix row for chart and responsive table. */
@@ -50,7 +50,7 @@ interface NormalizedMatrixRow {
 
 /** Props for F&B Revenue & BOM Cost Matrix tab. */
 export interface ReportsRevenueTabProps {
-  /** Active branch UUID for live UC-041 query. */
+  /** Active branch UUID for live UC-040 query. */
   readonly branchId?: string;
   /** Current live shift revenue in VND (fallback when offline). */
   readonly shiftRevenue: number;
@@ -83,7 +83,7 @@ function resolveRange(
 }
 
 /**
- * UC-041 F&B Revenue, BOM Cost Matrix, and separated Tip Pool (BR-023) tab
+ * UC-040 F&B Revenue, BOM Cost Matrix, and separated Tip Pool (BR-023) tab
  * featuring live promotion-service queries, bar chart, and an accessible
  * container-query responsive data table.
  */
@@ -233,7 +233,7 @@ export function ReportsRevenueTab({
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <Stack gap="xs">
                 <InlineRow gap="xs">
-                  <CardTitle>Ma trận Doanh thu & Giá vốn BOM (UC-041)</CardTitle>
+                  <CardTitle>Ma trận Doanh thu & Giá vốn BOM (UC-040)</CardTitle>
                   {isLoading ? (
                     <Badge variant="secondary">Đang đồng bộ...</Badge>
                   ) : null}

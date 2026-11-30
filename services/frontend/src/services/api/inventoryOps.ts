@@ -1,6 +1,6 @@
 /**
- * Inventory Shelf-Life (UC-039), Waste Disposal (UC-040), Suppliers & Purchase
- * Orders (UC-043) API module aligned with Phase 3 `inventory-service`.
+ * Inventory Shelf-Life (UC-038), Waste Disposal (UC-039), Suppliers & Purchase
+ * Orders (UC-042) API module aligned with Phase 3 `inventory-service`.
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -134,14 +134,14 @@ export interface ApiWasteDisposal {
 
 /** Inventory shelf-life, waste, supplier, and purchase order API adapter. */
 export const inventoryOpsApi = {
-  /** Lists signed suppliers (UC-043). */
+  /** Lists signed suppliers (UC-042). */
   async listSuppliers(): Promise<ApiResult<readonly ApiSupplier[]>> {
     return apiClient.get<readonly ApiSupplier[]>("/api/v1/suppliers", {
       errorPrefix: "Failed to list suppliers",
     });
   },
 
-  /** Registers a new supplier (UC-043). */
+  /** Registers a new supplier (UC-042). */
   async createSupplier(data: {
     readonly name: string;
     readonly phone: string;
@@ -153,7 +153,7 @@ export const inventoryOpsApi = {
     });
   },
 
-  /** Lists purchase orders (UC-043). */
+  /** Lists purchase orders (UC-042). */
   async listPurchaseOrders(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiPurchaseOrder[]>> {
@@ -163,7 +163,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Creates a new supplier purchase order (UC-043). */
+  /** Creates a new supplier purchase order (UC-042). */
   async createPurchaseOrder(data: {
     readonly branch_id: string;
     readonly supplier_id: string;
@@ -180,7 +180,7 @@ export const inventoryOpsApi = {
     });
   },
 
-  /** Receives actual hand-counted PO quantities into warehouse stock (UC-043). */
+  /** Receives actual hand-counted PO quantities into warehouse stock (UC-042). */
   async receivePurchaseOrder(
     poId: string,
     items: readonly {
@@ -196,7 +196,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Cancels a pending purchase order (UC-043). */
+  /** Cancels a pending purchase order (UC-042). */
   async cancelPurchaseOrder(poId: string): Promise<ApiResult<ApiPurchaseOrder>> {
     return apiClient.post<ApiPurchaseOrder>(
       `/api/v1/purchase-orders/${poId}/cancel`,
@@ -205,7 +205,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Updates ingredient shelf-life rule (UC-039). */
+  /** Updates ingredient shelf-life rule (UC-038). */
   async updateShelfLifeRule(
     ingredientId: string,
     data: {
@@ -223,7 +223,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Updates thermal sticker layout config (UC-039). */
+  /** Updates thermal sticker layout config (UC-038). */
   async updateLabelTemplateConfig(data: {
     readonly header_title: string;
     readonly show_type_badge: boolean;
@@ -250,7 +250,7 @@ export const inventoryOpsApi = {
     return { ok: true, data: res.data.prep_templates };
   },
 
-  /** Creates or updates a semi-finished prep template (UC-039). */
+  /** Creates or updates a semi-finished prep template (UC-038). */
   async createPrepTemplate(data: {
     readonly template_id?: string;
     readonly name: string;
@@ -279,7 +279,7 @@ export const inventoryOpsApi = {
     return { ok: true, data: res.data.labels };
   },
 
-  /** Opens a raw ingredient package and prints a secondary label (UC-039). */
+  /** Opens a raw ingredient package and prints a secondary label (UC-038). */
   async openPackageLabel(data: {
     readonly branch_id?: string;
     readonly rule_id?: string;
@@ -313,7 +313,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Records a semi-finished prep batch and prints a label (UC-039). */
+  /** Records a semi-finished prep batch and prints a label (UC-038). */
   async createPrepBatchLabel(data: {
     readonly branch_id?: string;
     readonly template_id: string;
@@ -334,7 +334,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Reports an expired label for manager disposal approval (UC-039). */
+  /** Reports an expired label for manager disposal approval (UC-038). */
   async reportLabelForDisposal(
     labelId: string,
     disposalNote: string,
@@ -346,7 +346,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Approves disposal of a reported shelf-life batch (UC-039/UC-040). */
+  /** Approves disposal of a reported shelf-life batch (UC-038/UC-039). */
   async approveLabelDisposal(
     labelId: string,
     managerName: string,
@@ -359,14 +359,14 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Voids/cancels an erroneously printed label by Admin (UC-039). */
+  /** Voids/cancels an erroneously printed label by Admin (UC-038). */
   async cancelLabel(labelId: string): Promise<ApiResult<void>> {
     return apiClient.delete(`/api/v1/shelf-life/labels/${labelId}`, {
       errorPrefix: "Failed to cancel shelf-life label",
     });
   },
 
-  /** Lists physical waste disposal records (UC-040). */
+  /** Lists physical waste disposal records (UC-039). */
   async listWasteDisposals(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiWasteDisposal[]>> {
@@ -376,7 +376,7 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Records physical stock waste/spoilage disposal (UC-040). */
+  /** Records physical stock waste/spoilage disposal (UC-039). */
   async recordWasteDisposal(data: {
     readonly branch_id: string;
     readonly ingredient_id: string;

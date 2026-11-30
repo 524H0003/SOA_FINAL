@@ -1,4 +1,4 @@
-"""CompletedOrderSummary DTO returned by OrderClient for UC-041 Reporting Facade."""
+"""CompletedOrderSummary DTO returned by OrderClient for UC-040 Reporting Facade."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -9,7 +9,7 @@ from app.clients.completed_order_item_summary import CompletedOrderItemSummary
 
 
 class CompletedOrderSummary(BaseModel):
-    """Minimal completed order snapshot consumed by UC-041 Revenue & Cost Matrix."""
+    """Minimal completed order snapshot consumed by UC-040 Revenue & Cost Matrix."""
 
     id: str
     branch_id: str

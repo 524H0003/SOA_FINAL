@@ -1,4 +1,4 @@
-"""WasteDisposalService implementing UC-040 waste/loss vouchers with ledger debit."""
+"""WasteDisposalService implementing UC-039 waste/loss vouchers with ledger debit."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -13,7 +13,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 
 class WasteDisposalService:
-    """Records direct waste/spoilage disposals protecting active checkout holds (UC-040)."""
+    """Records direct waste/spoilage disposals protecting active checkout holds (UC-039)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize WasteDisposalService with DB session."""

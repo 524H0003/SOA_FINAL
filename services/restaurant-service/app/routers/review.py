@@ -1,4 +1,4 @@
-"""ReviewController implementing UC-042 customer review submit and branch analytics."""
+"""ReviewController implementing UC-041 customer review submit and branch analytics."""
 
 from fastapi import Depends, Query, Request, status
 from fastapi_controllers import get, post, router
@@ -16,7 +16,7 @@ from app.services.review.review_service import ReviewService
 
 @router(prefix="/api/v1/reviews")
 class ReviewController:
-    """Unified customer review endpoints at /api/v1/reviews (UC-042)."""
+    """Unified customer review endpoints at /api/v1/reviews (UC-041)."""
 
     def __init__(
         self,
@@ -31,7 +31,7 @@ class ReviewController:
         "",
         response_model=ReviewResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Submit Customer Review (UC-042)",
+        summary="Submit Customer Review (UC-041)",
     )
     async def submit_review(self, body: ReviewCreateRequest) -> ReviewResponse:
         """Publicly accept a 1-5 star customer review for a valid branch."""
@@ -40,7 +40,7 @@ class ReviewController:
     @get(
         "",
         response_model=ReviewSummaryResponse,
-        summary="List and Summarize Customer Reviews (UC-042)",
+        summary="List and Summarize Customer Reviews (UC-041)",
     )
     async def list_reviews(
         self,

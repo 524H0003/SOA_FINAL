@@ -33,7 +33,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 # Each gate selects its own source with --cov (app for a service, test_utils for
-# shared tooling); never combine the six app namespaces.
+# shared tooling); never combine the app namespaces across services.
 branch = true
 
 [tool.coverage.report]

@@ -14,6 +14,7 @@ from starlette.requests import Request
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core.auth_guard import AuthGuard
+from app.core.media_url import format_media_url, resolve_image_key
 from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_state import MenuItemState
 from app.schemas.branch.branch_create_request import BranchCreateRequest
@@ -67,6 +68,31 @@ def test_request_schemas_forbid_extra_and_enforce_bounds() -> None:
         TableCreateRequest(branch_id="b1", table_number="T1", capacity=0)
     with pytest.raises(ValidationError):
         TaxConfigCreateRequest(branch_id="b1", tax_rate=Decimal("1.5000"))
+
+
+@pytest.mark.unit
+def test_media_url_helpers() -> None:
+    """Verify media key precedence and public Imgproxy URL generation."""
+    assert resolve_image_key("menu_items/2026/01/a.jpg", "legacy-url") == (
+        "menu_items/2026/01/a.jpg"
+    )
+    assert resolve_image_key(None, "legacy-url") == "legacy-url"
+    assert resolve_image_key(None, None) is None
+    assert format_media_url(None, "http://localhost/media", "restaurant-media") is None
+    assert format_media_url("  ", "http://localhost/media", "restaurant-media") is None
+    assert format_media_url(
+        "menu_items/2026/01/a.jpg",
+        "http://localhost/media/",
+        "restaurant-media",
+    ) == ("http://localhost/media/insecure/plain/s3://restaurant-media/menu_items/2026/01/a.jpg")
+    assert (
+        format_media_url(
+            "https://cdn.example.test/a.jpg",
+            "http://localhost/media",
+            "restaurant-media",
+        )
+        == "https://cdn.example.test/a.jpg"
+    )
 
 
 @pytest.mark.unit

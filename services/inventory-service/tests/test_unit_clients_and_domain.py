@@ -38,7 +38,7 @@ def _make_request(cookie_header: str | None = None) -> Request:
 
 @pytest.mark.unit
 def test_schemas_forbid_extra_fields_and_negative_values() -> None:
-    """Validate strict schema bounds across UC-019, UC-039, UC-040, UC-043 inputs."""
+    """Validate strict schema bounds across UC-018, UC-038, UC-039, UC-042 inputs."""
     with pytest.raises(ValidationError):
         IngredientCreateRequest.model_validate(
             {"branch_id": "b1", "name": "Salt", "unit": "kg", "unexpected": 1}

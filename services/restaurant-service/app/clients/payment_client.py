@@ -1,4 +1,4 @@
-"""PaymentClient for verifying settled order payments before closing sessions (UC-012)."""
+"""PaymentClient for verifying settled order payments before closing sessions (UC-011)."""
 
 import httpx
 from shared.clients.base import BaseClient
@@ -8,7 +8,7 @@ from app.core.config import settings
 
 
 class PaymentClient(BaseClient[PaymentAttemptSummary]):
-    """HTTP client querying Payment Service for UC-012 close validation."""
+    """HTTP client querying Payment Service for UC-011 close validation."""
 
     def __init__(
         self,

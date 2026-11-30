@@ -1,4 +1,4 @@
-"""OrderResponse schema for UC-013..UC-018 order views and tracking."""
+"""OrderResponse schema for UC-012..UC-017 order views and tracking."""
 
 from datetime import datetime
 from decimal import Decimal

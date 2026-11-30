@@ -1,4 +1,4 @@
-"""WasteDisposalCreateRequest schema for POST /api/v1/waste-disposals (UC-040)."""
+"""WasteDisposalCreateRequest schema for POST /api/v1/waste-disposals (UC-039)."""
 
 from decimal import Decimal
 

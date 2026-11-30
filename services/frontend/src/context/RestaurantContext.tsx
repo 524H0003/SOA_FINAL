@@ -59,6 +59,7 @@ export function RestaurantProvider({
   );
   const [authenticatedUser, setAuthenticatedUser] =
     useState<UserAccount | null>(null);
+  const [isSessionReady, setIsSessionReady] = useState<boolean>(false);
   const [activeQrToken, setActiveQrTokenState] = useState<string>(() => {
     window.localStorage.removeItem(LEGACY_TABLE_STORAGE_KEY);
     return window.localStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "";
@@ -74,21 +75,32 @@ export function RestaurantProvider({
 
   const refreshState = useCallback(() => {
     setState(restaurantService.getState());
-    void restaurantService.syncState().then((live) => {
+    void (async () => {
+      const verified = await restaurantService.verifyCurrentSession();
+      if (mountedRef.current) {
+        setAuthenticatedUser(verified);
+        setIsSessionReady(true);
+      }
+      const live = verified
+        ? await restaurantService.syncState()
+        : await restaurantService.syncPublicState();
       if (mountedRef.current) {
         setState(live);
       }
-    });
+    })();
   }, []);
 
   useEffect(() => {
     mountedRef.current = true;
     void (async () => {
       const verified = await restaurantService.verifyCurrentSession();
-      if (mountedRef.current && verified) {
+      if (mountedRef.current) {
         setAuthenticatedUser(verified);
+        setIsSessionReady(true);
       }
-      const live = await restaurantService.syncState();
+      const live = verified
+        ? await restaurantService.syncState()
+        : await restaurantService.syncPublicState();
       if (mountedRef.current) {
         setState(live);
       }
@@ -180,9 +192,14 @@ export function RestaurantProvider({
     setAuthenticatedUser(null);
     clearActiveQrToken();
     void restaurantService.logout().then(() => {
-      refreshState();
+      setState(restaurantService.getState());
+      void restaurantService.syncPublicState().then((live) => {
+        if (mountedRef.current) {
+          setState(live);
+        }
+      });
     });
-  }, [clearActiveQrToken, refreshState]);
+  }, [clearActiveQrToken]);
 
   const switchDemoRole = useCallback(
     (role: UserRole) => {
@@ -270,6 +287,7 @@ export function RestaurantProvider({
       state,
       currentUser,
       isAuthenticated,
+      isSessionReady,
       activeQrToken,
       selectedTableId,
       cart,
@@ -295,6 +313,7 @@ export function RestaurantProvider({
       state,
       currentUser,
       isAuthenticated,
+      isSessionReady,
       activeQrToken,
       selectedTableId,
       cart,

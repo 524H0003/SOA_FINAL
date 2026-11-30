@@ -1,23 +1,23 @@
-"""RestaurantService implementing UC-007 public menu lookup and brand CRUD."""
+"""RestaurantService implementing UC-006 public menu lookup and brand CRUD."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.media_url import resolve_image_key
+from app.helpers.response_serializers import serialize_menu_item
 from app.models.branch import Branch
 from app.models.category import Category
 from app.models.menu_item import MenuItem
 from app.models.menu_item_state import MenuItemState
 from app.models.restaurant import Restaurant
 from app.schemas.category.category_response import CategoryResponse
-from app.schemas.menu_item.menu_item_modifier_response import MenuItemModifierResponse
-from app.schemas.menu_item.menu_item_response import MenuItemResponse
 from app.schemas.restaurant.public_menu_response import PublicMenuResponse
 from app.schemas.restaurant.restaurant_create_request import RestaurantCreateRequest
 from app.schemas.restaurant.restaurant_update_request import RestaurantUpdateRequest
 
 
 class RestaurantService:
-    """Business logic for Restaurant records and UC-007 public branch menus."""
+    """Business logic for Restaurant records and UC-006 public branch menus."""
 
     def __init__(self, db: Session) -> None:
         """Initialize RestaurantService with an active SQLAlchemy session."""
@@ -50,7 +50,7 @@ class RestaurantService:
         )
 
     def get_public_menu(self, restaurant_id: str, branch_id: str) -> PublicMenuResponse:
-        """Return categories and published available dishes for a serving branch (UC-007)."""
+        """Return categories and published available dishes for a serving branch (UC-006)."""
         restaurant = self.get_by_id(restaurant_id)
         if restaurant is None:
             raise HTTPException(
@@ -100,31 +100,7 @@ class RestaurantService:
                 .order_by(MenuItem.name.asc())
                 .all()
             )
-        item_responses = [
-            MenuItemResponse(
-                id=item.id,
-                category_id=item.category_id,
-                name=item.name,
-                description=item.description,
-                station=item.station,
-                price=item.price,
-                prep_time_minutes=item.prep_time_minutes,
-                image_url=item.image_url,
-                badge=item.badge,
-                recipe_steps=list(item.recipe_steps),
-                state=item.state,
-                is_available=item.is_available,
-                version=item.version,
-                modifiers=[
-                    MenuItemModifierResponse.model_validate(mod)
-                    for mod in item.modifiers
-                    if not mod.is_deleted and mod.is_active
-                ],
-                created_at=item.created_at,
-                updated_at=item.updated_at,
-            )
-            for item in items
-        ]
+        item_responses = [serialize_menu_item(item) for item in items]
         return PublicMenuResponse(
             restaurant_id=restaurant_id,
             branch_id=branch_id,
@@ -137,6 +113,7 @@ class RestaurantService:
         restaurant = Restaurant(
             name=data.name,
             description=data.description,
+            image_key=resolve_image_key(data.image_key, data.image_url),
             is_active=True,
             is_deleted=False,
         )
@@ -157,6 +134,9 @@ class RestaurantService:
             restaurant.name = data.name
         if data.description is not None:
             restaurant.description = data.description
+        image_key = resolve_image_key(data.image_key, data.image_url)
+        if image_key is not None:
+            restaurant.image_key = image_key
         if data.is_active is not None:
             restaurant.is_active = data.is_active
         self.db.commit()

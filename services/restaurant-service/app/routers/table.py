@@ -1,4 +1,4 @@
-"""TableController implementing UC-010 table CRUD and merge/transfer/split operations."""
+"""TableController implementing UC-009 table CRUD and merge/transfer/split operations."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -30,7 +30,7 @@ class TableController:
         self.service = TableService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[TableResponse], summary="List Tables (UC-010)")
+    @get("", response_model=list[TableResponse], summary="List Tables (UC-009)")
     async def list_tables(
         self,
         request: Request,
@@ -49,7 +49,7 @@ class TableController:
             table_status=table_status,
         )
 
-    @get("/{table_id}", response_model=TableResponse, summary="Get Table Detail (UC-010)")
+    @get("/{table_id}", response_model=TableResponse, summary="Get Table Detail (UC-009)")
     async def get_table(self, table_id: str, request: Request) -> TableResponse:
         """Retrieve a single dining table within branch scope."""
         claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
@@ -66,7 +66,7 @@ class TableController:
         "",
         response_model=TableResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Table (UC-010)",
+        summary="Create Table (UC-009)",
     )
     async def create_table(self, body: TableCreateRequest, request: Request) -> TableResponse:
         """Create a table with unique table_number in the target branch."""
@@ -74,7 +74,7 @@ class TableController:
         self.auth.enforce_branch_scope(claims, body.branch_id)
         return self.service.create(body)
 
-    @patch("/{table_id}", response_model=TableResponse, summary="Update Table (UC-010)")
+    @patch("/{table_id}", response_model=TableResponse, summary="Update Table (UC-009)")
     async def update_table(
         self,
         table_id: str,
@@ -96,7 +96,7 @@ class TableController:
         "/operations",
         response_model=TableOperationResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Execute Table Merge/Transfer/Split (UC-010)",
+        summary="Execute Table Merge/Transfer/Split (UC-009)",
     )
     async def execute_operation(
         self,
@@ -118,7 +118,7 @@ class TableController:
     @delete(
         "/{table_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete Table (UC-010)",
+        summary="Soft Delete Table (UC-009)",
     )
     async def delete_table(self, table_id: str, request: Request) -> None:
         """Soft-delete a table with no active dining session."""

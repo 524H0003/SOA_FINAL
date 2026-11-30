@@ -8,7 +8,7 @@ from app.core.config import settings
 
 
 class OrderClient(BaseClient[OrderSummary]):
-    """HTTP client querying Order Service for UC-008 and UC-012 guards."""
+    """HTTP client querying Order Service for UC-007 and UC-011 guards."""
 
     def __init__(
         self,
@@ -32,7 +32,7 @@ class OrderClient(BaseClient[OrderSummary]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> list[OrderSummary]:
-        """Return all orders belonging to a table session (UC-012)."""
+        """Return all orders belonging to a table session (UC-011)."""
         response = await self.get(
             "/api/v1/orders",
             params={"session_id": session_id},
@@ -55,7 +55,7 @@ class OrderClient(BaseClient[OrderSummary]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> bool:
-        """Check whether a branch still has active non-terminal orders (UC-008)."""
+        """Check whether a branch still has active non-terminal orders (UC-007)."""
         response = await self.get(
             "/api/v1/orders",
             params={"branch_id": branch_id},

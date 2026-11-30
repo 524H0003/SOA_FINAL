@@ -1,4 +1,4 @@
-"""TipPoolResponse schema for GET /api/v1/payments/tips (UC-045, UC-041)."""
+"""TipPoolResponse schema for GET /api/v1/payments/tips (UC-044, UC-040)."""
 
 from decimal import Decimal
 

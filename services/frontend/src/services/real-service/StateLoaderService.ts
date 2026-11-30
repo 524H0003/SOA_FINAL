@@ -116,6 +116,44 @@ export class StateLoaderService {
     return this.cachedState;
   }
 
+  /** Fetches only public datasets for anonymous visitors. */
+  public async syncPublicFromBackend(
+    preferredBranchId?: string,
+  ): Promise<RestaurantState> {
+    const branchRes = await restaurantApi.listBranches();
+    const branches = branchRes.ok
+      ? branchRes.data.map(convertApiBranch)
+      : this.cachedState.branches;
+    const savedBranch =
+      preferredBranchId ??
+      (typeof window !== "undefined"
+        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        : "");
+    const activeBranchId =
+      branches.find((b) => b.id === savedBranch)?.id ??
+      branches[0]?.id ??
+      savedBranch;
+    if (activeBranchId && typeof window !== "undefined") {
+      window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranchId);
+    }
+    const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
+    const [menuRes, campaignsRes] = await Promise.all([
+      restaurantApi.listMenuItems(branchParam),
+      promotionApi.listCampaigns(branchParam),
+    ]);
+    const menuItems = menuRes.ok ? menuRes.data.map((m) => convertApiMenuItem(m)) : [];
+    const vouchers = campaignsRes.ok
+      ? campaignsRes.data.map(convertApiCampaignToVoucher)
+      : [];
+    this.cachedState = {
+      ...createEmptyRestaurantState(activeBranchId),
+      branches,
+      menuItems,
+      vouchers,
+    };
+    return this.cachedState;
+  }
+
   /** Fetches live domain datasets in parallel from all 6 microservices. */
   public async syncFromBackend(
     preferredBranchId?: string,

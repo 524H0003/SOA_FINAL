@@ -1,4 +1,4 @@
-"""RecipeBomSummary DTO returned by InventoryClient for UC-041."""
+"""RecipeBomSummary DTO returned by InventoryClient for UC-040."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

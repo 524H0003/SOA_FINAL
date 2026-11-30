@@ -1,4 +1,4 @@
-"""WasteDisposalResponse schema for UC-040."""
+"""WasteDisposalResponse schema for UC-039."""
 
 from datetime import datetime
 from decimal import Decimal

@@ -1,4 +1,4 @@
-"""VoucherController implementing /api/v1/vouchers endpoints for UC-034 and UC-035."""
+"""VoucherController implementing /api/v1/vouchers endpoints for UC-033 and UC-034."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -16,7 +16,7 @@ from app.services.campaign.campaign_service import CampaignService
 
 @router(prefix="/api/v1/vouchers")
 class VoucherController:
-    """Voucher catalog and management endpoints backed by campaigns table (UC-034, UC-035)."""
+    """Voucher catalog and management endpoints backed by campaigns table (UC-033, UC-034)."""
 
     def __init__(
         self,
@@ -56,7 +56,7 @@ class VoucherController:
         "",
         response_model=CampaignResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Voucher (UC-034)",
+        summary="Create Voucher (UC-033)",
     )
     async def create_voucher(
         self,
@@ -68,7 +68,7 @@ class VoucherController:
         self.auth.enforce_branch_scope(claims, body.branch_id)
         return CampaignResponse.model_validate(self.service.create(body))
 
-    @patch("/{voucher_id}", response_model=CampaignResponse, summary="Update Voucher (UC-034)")
+    @patch("/{voucher_id}", response_model=CampaignResponse, summary="Update Voucher (UC-033)")
     async def update_voucher(
         self,
         voucher_id: str,
@@ -89,7 +89,7 @@ class VoucherController:
     @delete(
         "/{voucher_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete Voucher (UC-034)",
+        summary="Soft Delete Voucher (UC-033)",
     )
     async def delete_voucher(self, voucher_id: str, request: Request) -> None:
         """Soft-delete voucher preserving committed history."""

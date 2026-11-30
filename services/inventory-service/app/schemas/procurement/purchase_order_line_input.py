@@ -1,4 +1,4 @@
-"""PurchaseOrderLineInput schema for UC-043 PO line items."""
+"""PurchaseOrderLineInput schema for UC-042 PO line items."""
 
 from decimal import Decimal
 

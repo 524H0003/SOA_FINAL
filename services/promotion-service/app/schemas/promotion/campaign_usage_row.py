@@ -1,4 +1,4 @@
-"""CampaignUsageRow schema for UC-037 per-campaign usage report."""
+"""CampaignUsageRow schema for UC-036 per-campaign usage report."""
 
 from decimal import Decimal
 

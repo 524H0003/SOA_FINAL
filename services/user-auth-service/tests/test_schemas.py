@@ -1,6 +1,6 @@
 """Isolated unit tests for schemas, phone normalization, rate limiting, and security."""
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from app.core.config import settings
@@ -9,7 +9,6 @@ from app.helpers.rate_limiter import RateLimiter
 from app.models.session import UserSession
 from app.schemas.role.role_create_request import RoleCreateRequest
 from app.schemas.user.admin_create_user_request import AdminCreateUserRequest
-from app.schemas.user.create_user_request import CreateUserRequest
 from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.users import LoginRequest
 from app.services.security.security_service import SecurityService
@@ -29,30 +28,6 @@ def test_phone_normalizer_accepts_vn_formats_and_rejects_invalid() -> None:
     assert PhoneNormalizer.normalize(None) is None
     with pytest.raises(ValueError, match="Invalid Vietnam phone"):
         PhoneNormalizer.normalize("12345")
-
-
-def test_create_user_schema_enforces_8_char_password_and_forbids_extras() -> None:
-    """BR-001 requires minimum 8 characters and strict extra field rejection."""
-    with pytest.raises(ValidationError):
-        CreateUserRequest(email="a@hotpot.vn", password="short")  # noqa: S106
-
-    with pytest.raises(ValidationError):
-        CreateUserRequest.model_validate(
-            {
-                "email": "a@hotpot.vn",
-                "password": "ValidPass123",
-                "role_name": "IT_ADMIN",
-            }
-        )
-
-    valid = CreateUserRequest(
-        email="a@hotpot.vn",
-        password="ValidPass123",  # noqa: S106
-        full_name="Nguyen Van A",
-        phone="+84901234567",
-        date_of_birth=date(2000, 1, 15),
-    )
-    assert valid.phone == "0901234567"
 
 
 def test_login_update_admin_and_role_schemas() -> None:

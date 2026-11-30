@@ -1,54 +1,17 @@
-"""Integration tests for UC-001, UC-002, UC-003, UC-006, and /api/v1/auth/verify."""
+"""Integration tests for UC-001, UC-002, UC-003, and /api/v1/auth/verify."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
-from app.models.session import UserSession
-from app.models.user import User
-from app.services.security.security_service import SecurityService
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.models.session import UserSession
+from app.models.user import User
+from app.services.security.security_service import SecurityService
+
 pytestmark = pytest.mark.integration
-
-
-def test_register_customer_success_and_conflicts(client: TestClient, db_session: Session) -> None:
-    """UC-006: Customer self-registers with >=8 char password, USER_READ=1, branch_id=None."""
-    payload = {
-        "email": "NewUser@Hotpot.vn",
-        "password": "SecurePassword123",
-        "full_name": "Nguyen Van A",
-        "phone": "+84901234567",
-    }
-    response = client.post("/api/v1/auth/register", json=payload)
-    assert response.status_code == 201
-    data = response.json()
-    assert data["email"] == "newuser@hotpot.vn"
-    assert data["phone"] == "0901234567"
-    assert data["role_name"] == "CUSTOMER"
-    assert data["permissions_bitmask"] == 1
-    assert data["branch_id"] is None
-    assert UUID(data["user_id"]).version == 4
-
-    user = db_session.get(User, data["user_id"])
-    assert user is not None
-    assert SecurityService.verify_password(payload["password"], user.password_hash)
-
-    dup_email = client.post("/api/v1/auth/register", json=payload)
-    assert dup_email.status_code == 409
-    assert dup_email.json()["error"]["code"] == "EMAIL_EXISTS"
-
-    dup_phone = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": "other@hotpot.vn",
-            "password": "SecurePassword123",
-            "phone": "0901234567",
-        },
-    )
-    assert dup_phone.status_code == 409
-    assert dup_phone.json()["error"]["code"] == "PHONE_EXISTS"
 
 
 @pytest.mark.parametrize("identifier", ["email", "phone"])
@@ -170,3 +133,44 @@ def test_login_invalid_credentials_and_unauthenticated_me(
     assert bad.status_code == 401
     assert bad.json()["error"]["code"] == "INVALID_CREDENTIALS"
     assert client.get("/api/v1/users/me").status_code == 401
+
+
+def test_session_status_public_for_anonymous_and_authenticated(
+    client: TestClient,
+    registered_user: User,
+) -> None:
+    """Public session status reports anonymous guests and live authenticated users."""
+    anonymous = client.get("/api/v1/auth/session-status")
+    assert anonymous.status_code == 200
+    assert anonymous.json()["authenticated"] is False
+
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": registered_user.email, "password": "Password123"},
+    )
+    assert login.status_code == 200
+    authenticated = client.get("/api/v1/auth/session-status")
+    assert authenticated.status_code == 200
+    assert authenticated.json()["authenticated"] is True
+    assert authenticated.json()["user_id"] == registered_user.id
+    assert authenticated.json()["permissions_bitmask"] == 1
+
+
+def test_session_status_accepts_role_without_user_read(
+    client: TestClient,
+    kitchen_user: User,
+) -> None:
+    """Public session status must not require USER_READ for a valid live session."""
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": kitchen_user.email, "password": "KitchenPass123"},
+    )
+    assert login.status_code == 200
+
+    response = client.get("/api/v1/auth/session-status")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["authenticated"] is True
+    assert data["user_id"] == kitchen_user.id
+    assert data["role_name"] == "KITCHEN_KDS"
+    assert data["permissions_bitmask"] == 17

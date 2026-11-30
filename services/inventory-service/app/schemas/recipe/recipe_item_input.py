@@ -1,4 +1,4 @@
-"""RecipeItemInput schema for UC-021 dish BOM lines."""
+"""RecipeItemInput schema for UC-020 dish BOM lines."""
 
 from decimal import Decimal
 

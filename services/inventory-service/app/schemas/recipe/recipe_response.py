@@ -1,4 +1,4 @@
-"""RecipeResponse schema for UC-021 and UC-041 BOM cost calculation."""
+"""RecipeResponse schema for UC-020 and UC-040 BOM cost calculation."""
 
 from datetime import datetime
 

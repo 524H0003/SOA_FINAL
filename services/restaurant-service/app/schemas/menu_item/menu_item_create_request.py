@@ -1,4 +1,4 @@
-"""MenuItemCreateRequest schema for UC-009."""
+"""MenuItemCreateRequest schema for UC-008."""
 
 from decimal import Decimal
 
@@ -19,6 +19,7 @@ class MenuItemCreateRequest(BaseModel):
     station: KitchenStation = Field(default=KitchenStation.HOT_POT)
     price: Decimal = Field(..., ge=Decimal("0"))
     prep_time_minutes: int = Field(default=15, ge=0)
+    image_key: str | None = Field(default=None)
     image_url: str | None = Field(default=None)
     badge: MenuItemBadge | None = Field(default=None)
     recipe_steps: list[str] = Field(default_factory=list)

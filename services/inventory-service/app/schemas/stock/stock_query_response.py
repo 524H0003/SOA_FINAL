@@ -1,4 +1,4 @@
-"""StockQueryResponse schema for GET /api/v1/stock (UC-026)."""
+"""StockQueryResponse schema for GET /api/v1/stock (UC-025)."""
 
 from pydantic import BaseModel
 

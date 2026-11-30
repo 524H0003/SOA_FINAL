@@ -113,7 +113,11 @@ def mock_peers() -> Generator[MockServiceState, None, None]:
 def seeded_env(db_session: Session, mock_peers: MockServiceState) -> dict[str, str]:
     """Seed baseline brand, two branches, category, dish, tables, and RBAC tokens."""
     rest = RestaurantService(db_session).create(
-        RestaurantCreateRequest(name="Haidilao Test", description="Hotpot chain")
+        RestaurantCreateRequest(
+            name="Haidilao Test",
+            description="Hotpot chain",
+            image_key="restaurants/2026/01/haidilao.jpg",
+        )
     )
     b1 = BranchService(db_session).create(
         BranchCreateRequest(
@@ -144,6 +148,7 @@ def seeded_env(db_session: Session, mock_peers: MockServiceState) -> dict[str, s
             station=KitchenStation.HOT_POT,
             price=Decimal("180000.00"),
             prep_time_minutes=10,
+            image_key="menu_items/2026/01/mala-broth.jpg",
             recipe_steps=["Boil stock", "Add mala"],
             modifiers=[
                 MenuItemModifierInput(

@@ -1,4 +1,4 @@
-"""HoldActionRequest schema for protect, consume, and release operations (UC-028)."""
+"""HoldActionRequest schema for protect, consume, and release operations (UC-027)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

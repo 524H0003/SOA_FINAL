@@ -26,7 +26,7 @@ class QuoteValidator:
         *,
         request_id: str | None,
     ) -> tuple[Decimal, list[dict[str, object]]]:
-        """Verify live menu availability and prices for existing cart items (UC-014)."""
+        """Verify live menu availability and prices for existing cart items (UC-013)."""
         changed: list[dict[str, str]] = []
         hold_items: list[dict[str, object]] = []
         subtotal = Decimal("0.00")
@@ -78,7 +78,7 @@ class QuoteValidator:
         *,
         request_id: str | None,
     ) -> tuple[list[ResolvedItem], Decimal, list[dict[str, object]]]:
-        """Validate replacement dish items against Restaurant Service before holding (UC-015)."""
+        """Validate replacement dish items against Restaurant Service before holding (UC-014)."""
         resolved: list[ResolvedItem] = []
         hold_items: list[dict[str, object]] = []
         subtotal = Decimal("0.00")

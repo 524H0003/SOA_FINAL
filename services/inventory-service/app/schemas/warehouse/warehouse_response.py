@@ -1,4 +1,4 @@
-"""WarehouseResponse schema for UC-020."""
+"""WarehouseResponse schema for UC-019."""
 
 from datetime import datetime
 

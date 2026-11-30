@@ -1,6 +1,6 @@
 /**
  * Real Restaurant Service - Promotion, Voucher & Revenue-Cost Matrix Reporting
- * Operations backed by Phase 5 `promotion-service` (`UC-034`..`UC-041`).
+ * Operations backed by Phase 5 `promotion-service` (`UC-033`..`UC-040`).
  */
 
 import { paymentApi } from "../api/payment";
@@ -23,9 +23,9 @@ function toIsoDate(ymd: string | undefined, endOfDay: boolean): string {
   return endOfDay ? `${clean}T23:59:59Z` : `${clean}T00:00:00Z`;
 }
 
-/** Promotion campaign management and UC-041 Revenue/BOM Cost Matrix service. */
+/** Promotion campaign management and UC-040 Revenue/BOM Cost Matrix service. */
 export class PromotionService {
-  /** Creates a new marketing campaign / voucher rule (UC-034). */
+  /** Creates a new marketing campaign / voucher rule (UC-033). */
   public async createVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
@@ -53,7 +53,7 @@ export class PromotionService {
     };
   }
 
-  /** Creates or updates a marketing voucher by originalCode or code (UC-034). */
+  /** Creates or updates a marketing voucher by originalCode or code (UC-033). */
   public async upsertVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
@@ -93,7 +93,7 @@ export class PromotionService {
     };
   }
 
-  /** Soft-deletes a campaign / voucher by code or id (UC-034). */
+  /** Soft-deletes a campaign / voucher by code or id (UC-033). */
   public async deleteVoucher(code: string): Promise<OperationResult<null>> {
     const listRes = await promotionApi.listCampaigns();
     const match = listRes.ok
@@ -133,7 +133,7 @@ export class PromotionService {
     }
   }
 
-  /** Fetches the live UC-041 Revenue, BOM Cost Matrix, and Tip Pool report. */
+  /** Fetches the live UC-040 Revenue, BOM Cost Matrix, and Tip Pool report. */
   public async getRevenueCostMatrix(
     branchId: string,
     from: string,

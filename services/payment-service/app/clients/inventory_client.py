@@ -1,4 +1,4 @@
-"""InventoryClient protecting reserved stock holds as PAYMENT_PENDING (UC-029)."""
+"""InventoryClient protecting reserved stock holds as PAYMENT_PENDING (UC-028)."""
 
 import httpx
 from fastapi import HTTPException, status

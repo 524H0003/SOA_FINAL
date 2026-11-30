@@ -45,13 +45,13 @@ export interface PermissionBits {
   readonly PAYMENT_MAN: number;
   /** Bit 7 (128): Manage marketing campaigns and vouchers. */
   readonly PROMO_MANAGE: number;
-  /** Bit 8 (256): Update ingredient unit cost with price history (UC-038). */
+  /** Bit 8 (256): Update ingredient unit cost with price history (UC-037). */
   readonly INVENTORY_PRICE_WRITE: number;
-  /** Bit 9 (512): Configure shelf-life rules, templates, and label layout (UC-039). */
+  /** Bit 9 (512): Configure shelf-life rules, templates, and label layout (UC-038). */
   readonly SHELF_LIFE_CONFIG: number;
-  /** Bit 10 (1024): View Revenue/BOM Cost Matrix, Tip Pool, and reviews (UC-041). */
+  /** Bit 10 (1024): View Revenue/BOM Cost Matrix, Tip Pool, and reviews (UC-040). */
   readonly REPORT_VIEW: number;
-  /** Bit 11 (2048): Manage food suppliers and purchase orders (UC-043). */
+  /** Bit 11 (2048): Manage food suppliers and purchase orders (UC-042). */
   readonly SUPPLIER_MANAGE: number;
 }
 
@@ -229,7 +229,7 @@ export interface Ingredient extends EntityWithId {
   readonly primaryExpiryDate?: string;
   /** Standard shelf-life hours after opening package (configured by Admin). */
   readonly openedShelfLifeHours?: number;
-  /** Current unit purchase cost in VND for BOM Cost Matrix (UC-038). */
+  /** Current unit purchase cost in VND for BOM Cost Matrix (UC-037). */
   readonly unitCost?: number;
 }
 
@@ -309,7 +309,7 @@ export interface OrderRecord extends TimestampedBranchEntity {
   readonly ingredientsPicked: boolean;
   /** Reference receipt id when paid, otherwise null. */
   readonly receiptId: string | null;
-  /** Optional separated staff tip amount (BR-023 / UC-045). */
+  /** Optional separated staff tip amount (BR-023 / UC-044). */
   readonly tipAmount?: number;
   /** Optional server-generated SePay VietQR URL for online payment. */
   readonly qrUrl?: string | null;

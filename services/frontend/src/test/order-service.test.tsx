@@ -100,7 +100,7 @@ describe("OrderService", () => {
     expect(markSpy).toHaveBeenCalledWith("ord-1", 0, true);
   });
 
-  it("pays table session via UC-045 session settlement with tip_amount", async () => {
+  it("pays table session via UC-044 session settlement with tip_amount", async () => {
     const settleSpy = vi
       .spyOn(paymentApi, "createSessionSettlement")
       .mockResolvedValue({
@@ -157,7 +157,7 @@ describe("OrderService", () => {
     );
   });
 
-  it("settles cash session and confirms counter cash payment (UC-045)", async () => {
+  it("settles cash session and confirms counter cash payment (UC-044)", async () => {
     vi.spyOn(paymentApi, "createSessionSettlement").mockResolvedValue({
       ok: true,
       data: {
@@ -213,7 +213,7 @@ describe("OrderService", () => {
     });
   });
 
-  it("creates and resolves customer table service calls (UC-044)", async () => {
+  it("creates and resolves customer table service calls (UC-043)", async () => {
     vi.spyOn(restaurantApi, "createServiceCall").mockResolvedValue({
       ok: true,
       data: {

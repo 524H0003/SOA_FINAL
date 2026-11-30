@@ -1,4 +1,4 @@
-"""ShelfLifeCatalogResponse schema for GET /api/v1/shelf-life/items (UC-039)."""
+"""ShelfLifeCatalogResponse schema for GET /api/v1/shelf-life/items (UC-038)."""
 
 from pydantic import BaseModel
 

@@ -1,4 +1,4 @@
-"""ReportController implementing UC-041 Revenue, BOM Cost Matrix, and Tip Pool Facade."""
+"""ReportController implementing UC-040 Revenue, BOM Cost Matrix, and Tip Pool Facade."""
 
 from datetime import UTC, date, datetime, timedelta
 
@@ -42,7 +42,7 @@ class ReportController:
     @get(
         "/revenue-cost-matrix",
         response_model=RevenueCostMatrixResponse,
-        summary="Daily Revenue, BOM Cost Matrix, and Tip Pool (UC-041)",
+        summary="Daily Revenue, BOM Cost Matrix, and Tip Pool (UC-040)",
     )
     async def revenue_cost_matrix(
         self,

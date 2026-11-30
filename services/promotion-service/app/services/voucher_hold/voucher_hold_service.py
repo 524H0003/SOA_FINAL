@@ -1,4 +1,4 @@
-"""VoucherHoldService implementing UC-035 promo evaluation and UC-036 atomic holds."""
+"""VoucherHoldService implementing UC-034 promo evaluation and UC-035 atomic holds."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -59,7 +59,7 @@ class VoucherHoldService:
         *,
         idempotency_key: str | None = None,
     ) -> tuple[VoucherHoldResponse, bool]:
-        """Atomically lock campaign row and reserve 1 voucher hold (UC-036)."""
+        """Atomically lock campaign row and reserve 1 voucher hold (UC-035)."""
         if idempotency_key:
             existing = (
                 self.db.query(VoucherHold)
@@ -128,7 +128,7 @@ class VoucherHoldService:
         *,
         idempotency_key: str | None = None,
     ) -> ApplyPromoResponse:
-        """Evaluate promo eligibility & discount, optionally reserving a hold (UC-035)."""
+        """Evaluate promo eligibility & discount, optionally reserving a hold (UC-034)."""
         normalized = data.voucher_code.strip().upper()
         campaign = (
             self.db.query(Campaign)

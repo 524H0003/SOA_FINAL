@@ -1,8 +1,9 @@
-"""MenuItemService implementing UC-009 menu CRUD, state machine, version bump, and role split."""
+"""MenuItemService implementing UC-008 menu CRUD, state machine, version bump, and role split."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.media_url import resolve_image_key
 from app.models.category import Category
 from app.models.kitchen_station import KitchenStation
 from app.models.menu_item import MenuItem
@@ -21,7 +22,7 @@ _ALLOWED_TRANSITIONS: dict[MenuItemState, set[MenuItemState]] = {
 
 
 class MenuItemService:
-    """Menu item lifecycle service enforcing IT_ADMIN vs MANAGER edit boundaries (UC-009)."""
+    """Menu item lifecycle service enforcing IT_ADMIN vs MANAGER edit boundaries (UC-008)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize MenuItemService with DB session."""
@@ -97,7 +98,7 @@ class MenuItemService:
 
     @staticmethod
     def _enforce_manager_toggle_only(data: MenuItemUpdateRequest) -> None:
-        """Reject non-availability field mutations when caller lacks MENU_MANAGE (UC-009)."""
+        """Reject non-availability field mutations when caller lacks MENU_MANAGE (UC-008)."""
         provided = set(data.model_fields_set)
         allowed_for_manager = {"is_available", "state"}
         if not provided.issubset(allowed_for_manager):
@@ -140,7 +141,7 @@ class MenuItemService:
             station=data.station,
             price=data.price,
             prep_time_minutes=data.prep_time_minutes,
-            image_url=data.image_url,
+            image_key=resolve_image_key(data.image_key, data.image_url),
             badge=data.badge,
             recipe_steps=list(data.recipe_steps),
             state=data.state,
@@ -190,8 +191,9 @@ class MenuItemService:
             item.station = data.station
         if data.prep_time_minutes is not None:
             item.prep_time_minutes = data.prep_time_minutes
-        if data.image_url is not None:
-            item.image_url = data.image_url
+        image_key = resolve_image_key(data.image_key, data.image_url)
+        if image_key is not None:
+            item.image_key = image_key
         if "badge" in data.model_fields_set:
             item.badge = data.badge
 

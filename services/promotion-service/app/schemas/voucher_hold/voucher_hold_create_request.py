@@ -1,4 +1,4 @@
-"""VoucherHoldCreateRequest schema for UC-036 atomic voucher hold creation."""
+"""VoucherHoldCreateRequest schema for UC-035 atomic voucher hold creation."""
 
 from decimal import Decimal
 

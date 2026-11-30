@@ -107,6 +107,7 @@ vi.mock("@/src/services/RealRestaurantService", () => {
       getState: vi.fn().mockReturnValue(mockState),
       syncState: vi.fn().mockResolvedValue(mockState),
       verifyCurrentSession: vi.fn().mockResolvedValue(null),
+      syncPublicState: vi.fn().mockResolvedValue(mockState),
       login: (...args: unknown[]) => loginMock(...args),
       logout: vi.fn().mockResolvedValue(undefined),
       resetDemoData: vi.fn().mockReturnValue(mockState),
@@ -169,7 +170,7 @@ describe("pages & upgraded UI", () => {
     });
   });
 
-  it("renders UC-041 Revenue Matrix with Tip Pool and responsive table", async () => {
+  it("renders UC-040 Revenue Matrix with Tip Pool and responsive table", async () => {
     render(
       <Tabs defaultValue="revenue">
         <ReportsRevenueTab

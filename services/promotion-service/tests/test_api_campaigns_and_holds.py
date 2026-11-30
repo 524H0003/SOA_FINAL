@@ -1,4 +1,4 @@
-"""Integration tests for /health, /metrics, UC-034 campaigns, UC-035 apply, and UC-036 holds."""
+"""Integration tests for /health, /metrics, UC-033 campaigns, UC-034 apply, and UC-035 holds."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 
 @pytest.mark.integration
-def test_health_metrics_and_uc034_campaign_voucher_lifecycle(client: TestClient) -> None:
+def test_health_metrics_and_uc033_campaign_voucher_lifecycle(client: TestClient) -> None:
     """Verify /health, /metrics, RBAC guards, campaign CRUD, validation, end, and soft delete."""
     assert client.get("/health").status_code == 200
     assert "http_requests_total" in client.get("/metrics").text
@@ -83,7 +83,7 @@ def test_health_metrics_and_uc034_campaign_voucher_lifecycle(client: TestClient)
 
 
 @pytest.mark.integration
-def test_uc035_apply_and_uc036_atomic_voucher_hold_lifecycle(client: TestClient) -> None:
+def test_uc034_apply_and_uc035_atomic_voucher_hold_lifecycle(client: TestClient) -> None:
     """Verify promo apply, atomic quota limit 409, idempotency, protect, consume, and release."""
     now = datetime.now(UTC)
     mkt = {"Cookie": "access_token=tok_marketing"}

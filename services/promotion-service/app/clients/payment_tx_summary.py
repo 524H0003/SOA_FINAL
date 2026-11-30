@@ -1,4 +1,4 @@
-"""PaymentTxSummary DTO returned by PaymentClient for UC-041."""
+"""PaymentTxSummary DTO returned by PaymentClient for UC-040."""
 
 from datetime import datetime
 from decimal import Decimal

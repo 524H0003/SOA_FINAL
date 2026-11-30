@@ -1,4 +1,4 @@
-"""OrderItemService implementing UC-013 multi-round cart item add/update/delete."""
+"""OrderItemService implementing UC-012 multi-round cart item add/update/delete."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -15,7 +15,7 @@ from app.services.order.order_serializer import OrderSerializer
 
 
 class OrderItemService:
-    """Manages provisional cart line items prior to quote locking (UC-013)."""
+    """Manages provisional cart line items prior to quote locking (UC-012)."""
 
     def __init__(
         self,
@@ -175,7 +175,7 @@ class OrderItemService:
         *,
         request_id: str | None = None,
     ) -> OrderResponse:
-        """Update item quantity/modifier/note or delete when quantity == 0 (UC-013 AF 1a)."""
+        """Update item quantity/modifier/note or delete when quantity == 0 (UC-012 AF 1a)."""
         item, order = self.get_item_and_order(item_id)
         if order.status != OrderStatus.PENDING:
             raise HTTPException(

@@ -1,4 +1,4 @@
-"""PrepTemplate ORM model matching inventory-service-erd.puml (UC-039)."""
+"""PrepTemplate ORM model matching inventory-service-erd.puml (UC-038)."""
 
 from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, ForeignKey, Integer, String

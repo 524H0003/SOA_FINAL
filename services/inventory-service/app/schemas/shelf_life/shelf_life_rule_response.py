@@ -1,4 +1,4 @@
-"""ShelfLifeRuleResponse schema for UC-039."""
+"""ShelfLifeRuleResponse schema for UC-038."""
 
 from datetime import datetime
 

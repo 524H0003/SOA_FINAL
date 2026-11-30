@@ -1,4 +1,4 @@
-"""VoucherHoldConsumeRequest schema for UC-036 hold consumption."""
+"""VoucherHoldConsumeRequest schema for UC-035 hold consumption."""
 
 from pydantic import BaseModel
 

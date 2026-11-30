@@ -1,4 +1,4 @@
-"""RevenueCostMatrixResponse schema for UC-041 Reporting Facade."""
+"""RevenueCostMatrixResponse schema for UC-040 Reporting Facade."""
 
 from datetime import date
 from decimal import Decimal

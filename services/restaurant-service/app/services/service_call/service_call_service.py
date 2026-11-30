@@ -1,4 +1,4 @@
-"""ServiceCallService implementing UC-044 QR customer table calls and waiter resolution."""
+"""ServiceCallService implementing UC-043 QR customer table calls and waiter resolution."""
 
 from datetime import UTC, datetime
 
@@ -77,7 +77,7 @@ class ServiceCallService:
         return self.db.query(ServiceCall).filter(ServiceCall.id == call_id).first()
 
     def resolve_call(self, call_id: str, *, resolved_by: str) -> ServiceCall:
-        """Mark a service call resolved idempotently (UC-044 AF 4a)."""
+        """Mark a service call resolved idempotently (UC-043 AF 4a)."""
         call = self.get_by_id(call_id)
         if call is None:
             raise HTTPException(

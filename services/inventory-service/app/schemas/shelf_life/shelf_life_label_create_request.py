@@ -1,4 +1,4 @@
-"""ShelfLifeLabelCreateRequest schema for POST /api/v1/shelf-life/labels (UC-039)."""
+"""ShelfLifeLabelCreateRequest schema for POST /api/v1/shelf-life/labels (UC-038)."""
 
 from datetime import datetime
 from decimal import Decimal

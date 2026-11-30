@@ -1,4 +1,4 @@
-"""OrderRequoteRequest schema for POST /api/v1/orders/{orderId}/requote (UC-015)."""
+"""OrderRequoteRequest schema for POST /api/v1/orders/{orderId}/requote (UC-014)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

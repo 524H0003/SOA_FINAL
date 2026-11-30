@@ -1,4 +1,4 @@
-"""KitchenStation enum partitioning KDS orders by preparation station (UC-018)."""
+"""KitchenStation enum partitioning KDS orders by preparation station (UC-017)."""
 
 from enum import StrEnum
 

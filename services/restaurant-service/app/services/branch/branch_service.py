@@ -1,4 +1,4 @@
-"""BranchService implementing UC-008 branch lifecycle with active session/order guards."""
+"""BranchService implementing UC-007 branch lifecycle with active session/order guards."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -50,7 +50,7 @@ class BranchService:
         )
 
     def create(self, data: BranchCreateRequest) -> Branch:
-        """Create a branch under an existing non-deleted restaurant (UC-008)."""
+        """Create a branch under an existing non-deleted restaurant (UC-007)."""
         restaurant = (
             self.db.query(Restaurant)
             .filter(Restaurant.id == data.restaurant_id, Restaurant.is_deleted.is_(False))
@@ -149,7 +149,7 @@ class BranchService:
         old_area_name: str,
         new_area_name: str,
     ) -> int:
-        """Bulk rename area_name across all non-deleted tables in a branch (UC-010)."""
+        """Bulk rename area_name across all non-deleted tables in a branch (UC-009)."""
         branch = self.get_by_id(branch_id)
         if branch is None:
             raise HTTPException(

@@ -1,4 +1,4 @@
-"""StockController implementing UC-026 stock visibility, low-stock alerts, and ledger."""
+"""StockController implementing UC-025 stock visibility, low-stock alerts, and ledger."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import get, router
@@ -15,7 +15,7 @@ from app.services.stock.stock_query_service import StockQueryService
 
 @router(prefix="/api/v1/stock")
 class StockController:
-    """Read-only branch stock balance, low-stock alert, and ledger endpoints (UC-026)."""
+    """Read-only branch stock balance, low-stock alert, and ledger endpoints (UC-025)."""
 
     def __init__(
         self,
@@ -29,7 +29,7 @@ class StockController:
     @get(
         "",
         response_model=StockQueryResponse,
-        summary="Query Branch Stock and Low-Stock Alerts (UC-026)",
+        summary="Query Branch Stock and Low-Stock Alerts (UC-025)",
     )
     async def query_stock(
         self,
@@ -56,7 +56,7 @@ class StockController:
     @get(
         "/ledger",
         response_model=list[StockLedgerResponse],
-        summary="Query Immutable Stock Ledger (UC-026)",
+        summary="Query Immutable Stock Ledger (UC-025)",
     )
     async def list_ledger(
         self,

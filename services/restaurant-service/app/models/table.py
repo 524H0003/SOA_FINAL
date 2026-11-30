@@ -1,4 +1,4 @@
-"""Table entity matching restaurant-service-erd.puml and UC-010."""
+"""Table entity matching restaurant-service-erd.puml and UC-009."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""StockHoldSummary DTO returned by InventoryClient for UC-014..017."""
+"""StockHoldSummary DTO returned by InventoryClient for UC-013..017."""
 
 from datetime import datetime
 

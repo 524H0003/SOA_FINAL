@@ -1,20 +1,21 @@
-"""AuthController implementing UC-001, UC-002, UC-006, and internal cookie session verification."""
+"""AuthController implementing UC-001, UC-002, and internal cookie session verification."""
+
+from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi_controllers import get, post, router
+from shared.security.user_claims import UserClaims
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
 from app.helpers.rate_limiter import auth_rate_limiter
 from app.models.user_status import UserStatus
-from app.schemas.user.create_user_request import CreateUserRequest
+from app.schemas.auth.session_status_response import SessionStatusResponse
 from app.schemas.user.user_response import UserResponse
 from app.schemas.user.users import LoginRequest
 from app.services.auth.session_auth_service import SessionAuthService
 from app.services.security.security_service import SecurityService
 from app.services.user.session_service import SessionService
 from app.services.user.user_service import UserService
-from fastapi import Depends, HTTPException, Request, Response, status
-from fastapi_controllers import get, post, router
-from shared.security.user_claims import UserClaims
-from sqlalchemy.orm import Session
 
 
 def _client_key(request: Request, identifier: str = "") -> str:
@@ -25,25 +26,13 @@ def _client_key(request: Request, identifier: str = "") -> str:
 
 @router(prefix="/api/v1/auth")
 class AuthController:
-    """Authentication endpoints for customer registration, login, refresh, logout, and verify."""
+    """Authentication endpoints for login, refresh, logout, and verify."""
 
     def __init__(self, db: Session = Depends(get_db)) -> None:
         """Initialize AuthController with database-bound services."""
         self.user_service = UserService(db)
         self.session_service = SessionService(db)
         self.auth_service = SessionAuthService(db)
-
-    @post(
-        "/register",
-        response_model=UserResponse,
-        status_code=status.HTTP_201_CREATED,
-        summary="Customer Self-Registration (UC-006)",
-    )
-    async def register(self, body: CreateUserRequest, request: Request) -> UserResponse:
-        """Register a new CUSTOMER account (password >= 8 chars, branch_id=None, USER_READ=1)."""
-        auth_rate_limiter.check("register", _client_key(request, str(body.email)))
-        user = self.user_service.register_customer(body)
-        return UserResponse.model_validate(user)
 
     @post(
         "/login",
@@ -188,6 +177,29 @@ class AuthController:
 
         SecurityService.clear_auth_cookies(response)
         return {"message": "Logged out successfully"}
+
+    @get(
+        "/session-status",
+        response_model=SessionStatusResponse,
+        status_code=status.HTTP_200_OK,
+        summary="Inspect Current Session Status (Public)",
+    )
+    async def session_status(self, request: Request) -> SessionStatusResponse:
+        """Return non-sensitive session status so anonymous pages avoid protected probes."""
+        resolved = self.auth_service.get_optional_session(request)
+        if resolved is None:
+            return SessionStatusResponse(authenticated=False)
+        user, claims = resolved
+        return SessionStatusResponse(
+            authenticated=True,
+            user_id=user.id,
+            email=user.email,
+            full_name=user.full_name,
+            phone=user.phone,
+            role_name=claims.role_name,
+            permissions_bitmask=claims.permissions_bitmask,
+            branch_id=claims.branch_id,
+        )
 
     @get(
         "/verify",

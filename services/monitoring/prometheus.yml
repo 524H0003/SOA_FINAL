@@ -34,6 +34,11 @@ scrape_configs:
     static_configs:
       - targets: ["promotion-service:80"]
 
+  - job_name: "media-service"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["media-service:80"]
+
   - job_name: "order-worker"
     metrics_path: /metrics
     static_configs:

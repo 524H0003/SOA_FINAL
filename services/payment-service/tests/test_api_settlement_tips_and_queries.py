@@ -1,4 +1,4 @@
-"""Integration tests for UC-045 session settlement + tip pool, UC-033 queries, and helper."""
+"""Integration tests for UC-044 session settlement + tip pool, UC-032 queries, and helper."""
 
 from decimal import Decimal
 
@@ -13,12 +13,12 @@ from tests.mock_peer_state import MockPeerState
 
 
 @pytest.mark.integration
-def test_uc045_session_settlement_tip_pool_and_close_session(
+def test_uc044_session_settlement_tip_pool_and_close_session(
     client: TestClient,
     db_session: Session,
     peer_state: MockPeerState,
 ) -> None:
-    """Verify UC-045 consolidated settlement, separated TipRecord, multi-order outbox, close."""
+    """Verify UC-044 consolidated settlement, separated TipRecord, multi-order outbox, close."""
     waiter = {"Cookie": "access_token=tok_waiter"}
     # Settle s1 (ord-1: 200k + ord-2: 150k = 350k food + 35k tip = 385k payable) with close_session
     res = client.post(
@@ -52,7 +52,7 @@ def test_uc045_session_settlement_tip_pool_and_close_session(
     )
     assert replay.status_code == 200 and replay.json()["id"] == data["id"]
 
-    # Simulate UC-045 Exception 5b: kitchen incomplete (Restaurant returns 409 on close)
+    # Simulate UC-044 Exception 5b: kitchen incomplete (Restaurant returns 409 on close)
     peer_state.close_session_status = 409
     paid = client.post(
         "/api/v1/payments/cash",
@@ -78,7 +78,7 @@ def test_uc045_session_settlement_tip_pool_and_close_session(
     assert Decimal(tips_resp.json()["total_tips"]) == Decimal("35000.00")
     assert tips_resp.json()["count"] == 1
 
-    # UC-033: S2S lookup by ord-2 matches consolidated settlement attempt!
+    # UC-032: S2S lookup by ord-2 matches consolidated settlement attempt!
     s2s_txs = client.get("/api/v1/payments/transactions?order_id=ord-2")
     assert s2s_txs.status_code == 200 and len(s2s_txs.json()) == 1
     assert s2s_txs.json()[0]["status"] == "SUCCEEDED"
@@ -90,7 +90,7 @@ def test_uc045_session_settlement_tip_pool_and_close_session(
 
 
 @pytest.mark.integration
-def test_uc045_zero_tip_close_success_gateways_and_helper(
+def test_uc044_zero_tip_close_success_gateways_and_helper(
     client: TestClient,
     db_session: Session,
     peer_state: MockPeerState,
@@ -128,7 +128,7 @@ def test_uc045_zero_tip_close_success_gateways_and_helper(
     assert paid.status_code == 200
     assert paid.json()["session_closed"] is True
     assert "s1" in peer_state.closed_session_ids
-    # tip_amount=0 MUST NOT create any TipRecord (UC-045 AF 1a)
+    # tip_amount=0 MUST NOT create any TipRecord (UC-044 AF 1a)
     assert db_session.query(TipRecord).count() == 0
 
     # Gateway config endpoints

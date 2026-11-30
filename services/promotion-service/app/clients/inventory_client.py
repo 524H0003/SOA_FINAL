@@ -1,4 +1,4 @@
-"""InventoryClient querying ingredient prices and active BOMs for UC-041."""
+"""InventoryClient querying ingredient prices and active BOMs for UC-040."""
 
 import httpx
 from shared.clients.base import BaseClient
@@ -33,7 +33,7 @@ class InventoryClient(BaseClient[IngredientPriceSummary]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> list[IngredientPriceSummary]:
-        """Fetch current ingredient unit costs from Inventory Service (UC-041)."""
+        """Fetch current ingredient unit costs from Inventory Service (UC-040)."""
         response = await self.get(
             "/api/v1/ingredients/prices",
             params={"branch_id": branch_id},
@@ -55,7 +55,7 @@ class InventoryClient(BaseClient[IngredientPriceSummary]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> list[RecipeBomSummary]:
-        """Fetch active dish BOM recipes from Inventory Service (UC-041)."""
+        """Fetch active dish BOM recipes from Inventory Service (UC-040)."""
         response = await self.get(
             "/api/v1/recipes",
             params={"active_only": "true"},

@@ -1,4 +1,4 @@
-"""RestaurantController implementing UC-007 public menu and brand CRUD."""
+"""RestaurantController implementing UC-006 public menu and brand CRUD."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
-from app.schemas.branch.branch_response import BranchResponse
+from app.helpers.response_serializers import serialize_restaurant, serialize_restaurant_detail
 from app.schemas.restaurant.public_menu_response import PublicMenuResponse
 from app.schemas.restaurant.restaurant_create_request import RestaurantCreateRequest
 from app.schemas.restaurant.restaurant_detail_response import RestaurantDetailResponse
@@ -19,7 +19,7 @@ from app.services.restaurant.restaurant_service import RestaurantService
 
 @router(prefix="/api/v1/restaurants")
 class RestaurantController:
-    """Restaurant and public branch menu endpoints (UC-007)."""
+    """Restaurant and public branch menu endpoints (UC-006)."""
 
     def __init__(
         self,
@@ -30,15 +30,15 @@ class RestaurantController:
         self.service = RestaurantService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[RestaurantResponse], summary="List Active Restaurants (UC-007)")
+    @get("", response_model=list[RestaurantResponse], summary="List Active Restaurants (UC-006)")
     async def list_restaurants(self) -> list[RestaurantResponse]:
         """Publicly list all active restaurants."""
-        return [RestaurantResponse.model_validate(r) for r in self.service.list_active()]
+        return [serialize_restaurant(r) for r in self.service.list_active()]
 
     @get(
         "/{restaurant_id}",
         response_model=RestaurantDetailResponse,
-        summary="Get Restaurant Detail with Branches (UC-007)",
+        summary="Get Restaurant Detail with Branches (UC-006)",
     )
     async def get_restaurant(self, restaurant_id: str) -> RestaurantDetailResponse:
         """Publicly retrieve a restaurant alongside its branches."""
@@ -49,20 +49,12 @@ class RestaurantController:
                 detail={"code": "RESTAURANT_NOT_FOUND", "message": "Restaurant not found"},
             )
         branches = self.service.get_active_branches(restaurant_id)
-        return RestaurantDetailResponse(
-            id=restaurant.id,
-            name=restaurant.name,
-            description=restaurant.description,
-            is_active=restaurant.is_active,
-            created_at=restaurant.created_at,
-            updated_at=restaurant.updated_at,
-            branches=[BranchResponse.model_validate(b) for b in branches],
-        )
+        return serialize_restaurant_detail(restaurant, branches)
 
     @get(
         "/{restaurant_id}/menu",
         response_model=PublicMenuResponse,
-        summary="Get Public Branch Menu (UC-007)",
+        summary="Get Public Branch Menu (UC-006)",
     )
     async def get_menu(
         self,
@@ -85,7 +77,7 @@ class RestaurantController:
     ) -> RestaurantResponse:
         """Create a restaurant brand (MENU_MANAGE)."""
         await self.auth.require_permission(request, MENU_MANAGE)
-        return RestaurantResponse.model_validate(self.service.create(body))
+        return serialize_restaurant(self.service.create(body))
 
     @patch(
         "/{restaurant_id}",
@@ -100,7 +92,7 @@ class RestaurantController:
     ) -> RestaurantResponse:
         """Partially update a restaurant brand (MENU_MANAGE)."""
         await self.auth.require_permission(request, MENU_MANAGE)
-        return RestaurantResponse.model_validate(self.service.update(restaurant_id, body))
+        return serialize_restaurant(self.service.update(restaurant_id, body))
 
     @delete(
         "/{restaurant_id}",

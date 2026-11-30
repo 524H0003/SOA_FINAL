@@ -1,4 +1,4 @@
-"""SessionSettlementRequest schema for UC-045 consolidated session checkout & tip."""
+"""SessionSettlementRequest schema for UC-044 consolidated session checkout & tip."""
 
 from decimal import Decimal
 
@@ -8,7 +8,7 @@ from app.models.payment_method import PaymentMethod
 
 
 class SessionSettlementRequest(BaseModel):
-    """Payload to settle all unpaid orders of a table session with optional tip (UC-045)."""
+    """Payload to settle all unpaid orders of a table session with optional tip (UC-044)."""
 
     session_id: str = Field(..., min_length=1, max_length=36)
     method: PaymentMethod = PaymentMethod.ONLINE_SEPAY

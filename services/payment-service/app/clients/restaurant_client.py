@@ -1,4 +1,4 @@
-"""RestaurantClient validating QR sessions and closing sessions after UC-045 settlement."""
+"""RestaurantClient validating QR sessions and closing sessions after UC-044 settlement."""
 
 import httpx
 from fastapi import HTTPException, status
@@ -54,7 +54,7 @@ class RestaurantClient(BaseClient[TableSessionSummary]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> tuple[bool, str | None]:
-        """Attempt UC-012 close_session after UC-045 settlement; return (closed, warning)."""
+        """Attempt UC-011 close_session after UC-044 settlement; return (closed, warning)."""
         try:
             response = await self.post(
                 "/api/v1/table-sessions/close",

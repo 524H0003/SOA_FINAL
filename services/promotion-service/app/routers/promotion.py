@@ -1,4 +1,4 @@
-"""PromotionController implementing UC-035 promo apply and UC-037 usage report."""
+"""PromotionController implementing UC-034 promo apply and UC-036 usage report."""
 
 from datetime import UTC, date, datetime, timedelta
 
@@ -20,7 +20,7 @@ from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
 
 @router(prefix="/api/v1/promotions")
 class PromotionController:
-    """Promo evaluation (UC-035) and promotion usage reporting (UC-037)."""
+    """Promo evaluation (UC-034) and promotion usage reporting (UC-036)."""
 
     def __init__(
         self,
@@ -32,7 +32,7 @@ class PromotionController:
         self.report_service = ReportService(db)
         self.auth = AuthGuard(auth_client)
 
-    @post("/apply", response_model=ApplyPromoResponse, summary="Apply Promo Code (UC-035)")
+    @post("/apply", response_model=ApplyPromoResponse, summary="Apply Promo Code (UC-034)")
     async def apply_promo(
         self,
         body: ApplyPromoRequest,
@@ -44,7 +44,7 @@ class PromotionController:
     @get(
         "/usage-report",
         response_model=PromotionUsageReportResponse,
-        summary="Promotion Usage Report (UC-037)",
+        summary="Promotion Usage Report (UC-036)",
     )
     async def usage_report(
         self,

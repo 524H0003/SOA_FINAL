@@ -7,10 +7,8 @@ from datetime import date
 from app.core.database import get_db, init_database
 from app.models.user import User
 from app.models.user_status import UserStatus
-from app.schemas.user.create_user_request import CreateUserRequest
 from app.schemas.user.user_response import UserResponse
 from app.services.security.security_service import SecurityService
-from app.services.user.user_service import UserService
 
 DEMO_ACCOUNTS: tuple[dict[str, str | None], ...] = (
     {
@@ -66,20 +64,25 @@ def create_user(
     phone: str | None = None,
     date_of_birth: str | None = None,
 ) -> UserResponse:
-    """Register one customer account and close the database session cleanly."""
+    """Create one customer account and close the database session cleanly."""
     birthdate = date.fromisoformat(date_of_birth) if date_of_birth else None
     with closing(get_db()) as sessions:
         db = next(sessions)
-        service = UserService(db)
-        user = service.register_customer(
-            CreateUserRequest(
-                email=email,
-                password=password,
-                full_name=full_name,
-                phone=phone,
-                date_of_birth=birthdate,
-            )
+        user = User(
+            email=email.lower(),
+            phone=phone,
+            password_hash=SecurityService.hash_password(password),
+            full_name=full_name,
+            date_of_birth=birthdate,
+            role_name="CUSTOMER",
+            branch_id=None,
+            status=UserStatus.ACTIVE,
+            is_active=True,
+            is_deleted=False,
         )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
         return UserResponse.model_validate(user)
 
 

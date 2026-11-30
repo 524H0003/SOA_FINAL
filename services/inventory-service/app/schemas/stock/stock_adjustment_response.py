@@ -1,4 +1,4 @@
-"""StockAdjustmentResponse schema for UC-025."""
+"""StockAdjustmentResponse schema for UC-024."""
 
 from datetime import datetime
 from decimal import Decimal

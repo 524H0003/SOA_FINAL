@@ -1,4 +1,4 @@
-"""ShelfLifeDisposalReportRequest schema for report-disposal endpoint (UC-039)."""
+"""ShelfLifeDisposalReportRequest schema for report-disposal endpoint (UC-038)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

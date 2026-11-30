@@ -1,4 +1,4 @@
-"""Integration tests for UC-029 attempt, UC-030 SePay webhook, UC-031 cash, UC-032 results."""
+"""Integration tests for UC-028 attempt, UC-029 SePay webhook, UC-030 cash, UC-031 results."""
 
 from decimal import Decimal
 
@@ -12,13 +12,13 @@ from tests.mock_peer_state import MockPeerState
 
 
 @pytest.mark.integration
-def test_uc029_attempt_uc030_sepay_fail_closed_webhook_and_receipt(
+def test_uc028_attempt_uc029_sepay_fail_closed_webhook_and_receipt(
     client: TestClient,
     db_session: Session,
     peer_state: MockPeerState,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify /health, /metrics, UC-029 idempotency, hold protection, and UC-030 webhook."""
+    """Verify /health, /metrics, UC-028 idempotency, hold protection, and UC-029 webhook."""
     assert client.get("/health").status_code == 200
     assert "http_requests_total" in client.get("/metrics").text
 
@@ -63,7 +63,7 @@ def test_uc029_attempt_uc030_sepay_fail_closed_webhook_and_receipt(
     )
     assert replay.status_code == 200 and replay.json()["id"] == attempt_id
 
-    # UC-030 POST /online generates VietQR from locked server-side amount
+    # UC-029 POST /online generates VietQR from locked server-side amount
     qr_resp = client.post(
         "/api/v1/payments/online",
         json={"attempt_id": attempt_id},
@@ -144,12 +144,12 @@ def test_uc029_attempt_uc030_sepay_fail_closed_webhook_and_receipt(
 
 
 @pytest.mark.integration
-def test_uc031_cash_confirmation_and_uc032_reconciliation(
+def test_uc030_cash_confirmation_and_uc031_reconciliation(
     client: TestClient,
     db_session: Session,
     peer_state: MockPeerState,
 ) -> None:
-    """Verify UC-031 cash payment RBAC/amount checks and UC-032 RECONCILING -> FAILED flow."""
+    """Verify UC-030 cash payment RBAC/amount checks and UC-031 RECONCILING -> FAILED flow."""
     waiter = {"Cookie": "access_token=tok_waiter"}
     cust = {"Cookie": "access_token=tok_customer"}
 
@@ -192,7 +192,7 @@ def test_uc031_cash_confirmation_and_uc032_reconciliation(
     assert paid.json()["receipt_no"].startswith("RCP-")
     assert Decimal(paid.json()["gateway_response"]["change_given"]) == Decimal("50000.00")
 
-    # UC-032: Create online attempt on ord-2, mark RECONCILING, check history, then mark FAILED
+    # UC-031: Create online attempt on ord-2, mark RECONCILING, check history, then mark FAILED
     online_att = client.post(
         "/api/v1/payments/online",
         json={"order_id": "ord-2"},

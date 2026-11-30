@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class TableAreaRenameRequest(BaseModel):
-    """Bulk rename dining area across all non-deleted tables in a branch (UC-010)."""
+    """Bulk rename dining area across all non-deleted tables in a branch (UC-009)."""
 
     old_area_name: str = Field(..., min_length=1, max_length=100)
     new_area_name: str = Field(..., min_length=1, max_length=100)

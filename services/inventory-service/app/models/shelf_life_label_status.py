@@ -1,4 +1,4 @@
-"""ShelfLifeLabelStatus enum for UC-039 label and disposal approval lifecycle."""
+"""ShelfLifeLabelStatus enum for UC-038 label and disposal approval lifecycle."""
 
 from enum import StrEnum
 

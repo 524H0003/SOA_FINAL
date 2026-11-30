@@ -24,12 +24,20 @@ from app.services.table.table_service import TableService
 from app.services.tax_config.tax_config_service import TaxConfigService
 
 
-def create_restaurant(name: str, description: str | None = None) -> RestaurantResponse:
+def create_restaurant(
+    name: str,
+    description: str | None = None,
+    image_key: str | None = None,
+) -> RestaurantResponse:
     """Create a restaurant and close the database session cleanly."""
     with closing(get_db()) as sessions:
         db = next(sessions)
         record = RestaurantService(db).create(
-            RestaurantCreateRequest(name=name, description=description)
+            RestaurantCreateRequest(
+                name=name,
+                description=description,
+                image_key=image_key,
+            )
         )
         return RestaurantResponse.model_validate(record)
 
@@ -51,6 +59,7 @@ def seed_demo_restaurant() -> bool:
             RestaurantCreateRequest(
                 name="Haidilao Demo Hotpot",
                 description="Authentic multi-branch hotpot dining experience",
+                image_key="restaurants/2026/01/demo-restaurant.jpg",
             )
         )
         branch = BranchService(db).create(
@@ -86,6 +95,7 @@ def seed_demo_restaurant() -> bool:
                 station=KitchenStation.HOT_POT,
                 price=Decimal("189000.00"),
                 prep_time_minutes=10,
+                image_key="menu_items/2026/01/demo-mala-broth.jpg",
                 badge=MenuItemBadge.BEST_SELLER,
                 recipe_steps=["Boil base stock", "Add mala chili oil", "Garnish with scallions"],
                 modifiers=[

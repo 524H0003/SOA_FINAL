@@ -1,4 +1,4 @@
-"""OrderItemResponse schema for UC-013, UC-017, and UC-018 KDS lines."""
+"""OrderItemResponse schema for UC-012, UC-016, and UC-017 KDS lines."""
 
 from datetime import datetime
 from decimal import Decimal

@@ -1,4 +1,4 @@
-"""CompletedOrderItemSummary DTO returned by OrderClient for UC-041 BOM cost calculation."""
+"""CompletedOrderItemSummary DTO returned by OrderClient for UC-040 BOM cost calculation."""
 
 from decimal import Decimal
 

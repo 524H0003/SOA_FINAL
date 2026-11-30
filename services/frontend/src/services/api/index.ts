@@ -10,7 +10,7 @@ export type {
   ApiPermissionEntry,
   ApiUserProfile,
   LoginRequest,
-  RegisterRequest,
+  SessionStatusResponse,
   VerifiedSessionClaims,
 } from "./auth";
 

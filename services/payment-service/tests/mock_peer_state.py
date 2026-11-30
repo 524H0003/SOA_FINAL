@@ -147,7 +147,7 @@ class MockPeerState:
         return httpx.Response(404, json={"detail": "Not found"})
 
     def restaurant_handler(self, request: httpx.Request) -> httpx.Response:
-        """Simulate Restaurant Service QR lookup and UC-012 close_session."""
+        """Simulate Restaurant Service QR lookup and UC-011 close_session."""
         if request.method == "GET" and request.url.path == "/api/v1/table-sessions":
             qr = request.url.params.get("qr_token", "")
             session = self.sessions_by_qr.get(qr)

@@ -1,4 +1,4 @@
-"""TableService implementing UC-010 table CRUD, QR tokens, area views, and operations."""
+"""TableService implementing UC-009 table CRUD, QR tokens, area views, and operations."""
 
 import secrets
 
@@ -217,7 +217,7 @@ class TableService:
         *,
         operated_by: str,
     ) -> TableOperation:
-        """Execute and audit MERGE, TRANSFER, or SPLIT on dining tables (UC-010)."""
+        """Execute and audit MERGE, TRANSFER, or SPLIT on dining tables (UC-009)."""
         source = self.get_by_id(data.table_id)
         if source is None:
             raise HTTPException(

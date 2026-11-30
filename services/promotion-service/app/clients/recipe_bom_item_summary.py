@@ -1,4 +1,4 @@
-"""RecipeBomItemSummary DTO returned by InventoryClient for UC-041."""
+"""RecipeBomItemSummary DTO returned by InventoryClient for UC-040."""
 
 from decimal import Decimal
 

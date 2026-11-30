@@ -8,6 +8,8 @@ class RestaurantUpdateRequest(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=255)
     description: str | None = Field(default=None)
+    image_key: str | None = Field(default=None)
+    image_url: str | None = Field(default=None)
     is_active: bool | None = Field(default=None)
 
     model_config = ConfigDict(extra="forbid")

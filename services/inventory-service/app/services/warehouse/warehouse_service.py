@@ -1,4 +1,4 @@
-"""WarehouseService implementing UC-020 (1 branch = 1 default warehouse)."""
+"""WarehouseService implementing UC-019 (1 branch = 1 default warehouse)."""
 
 from decimal import Decimal
 
@@ -118,7 +118,7 @@ class WarehouseService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> Warehouse:
-        """Verify branch via Restaurant Service and create a branch warehouse (UC-020)."""
+        """Verify branch via Restaurant Service and create a branch warehouse (UC-019)."""
         await self.restaurant_client.get_branch(
             data.branch_id,
             cookies=cookies,

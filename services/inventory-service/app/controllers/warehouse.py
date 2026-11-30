@@ -1,4 +1,4 @@
-"""WarehouseController implementing UC-020 default branch warehouse endpoints."""
+"""WarehouseController implementing UC-019 default branch warehouse endpoints."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -17,7 +17,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 @router(prefix="/api/v1/warehouses")
 class WarehouseController:
-    """Warehouse endpoints enforcing 1 branch = 1 default warehouse (UC-020)."""
+    """Warehouse endpoints enforcing 1 branch = 1 default warehouse (UC-019)."""
 
     def __init__(
         self,
@@ -32,7 +32,7 @@ class WarehouseController:
     @get(
         "/default",
         response_model=WarehouseResponse,
-        summary="Get Default Branch Warehouse (UC-020)",
+        summary="Get Default Branch Warehouse (UC-019)",
     )
     async def get_default_warehouse(
         self,
@@ -44,7 +44,7 @@ class WarehouseController:
         self.auth.enforce_branch_scope(claims, branch_id)
         return WarehouseResponse.model_validate(self.service.get_default_for_branch(branch_id))
 
-    @get("", response_model=list[WarehouseResponse], summary="List Warehouses (UC-020)")
+    @get("", response_model=list[WarehouseResponse], summary="List Warehouses (UC-019)")
     async def list_warehouses(
         self,
         request: Request,
@@ -60,7 +60,7 @@ class WarehouseController:
             for w in self.service.list_warehouses(branch_id=effective_branch)
         ]
 
-    @get("/{warehouse_id}", response_model=WarehouseResponse, summary="Get Warehouse (UC-020)")
+    @get("/{warehouse_id}", response_model=WarehouseResponse, summary="Get Warehouse (UC-019)")
     async def get_warehouse(self, warehouse_id: str, request: Request) -> WarehouseResponse:
         """Retrieve a warehouse by UUID within caller branch scope."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
@@ -77,7 +77,7 @@ class WarehouseController:
         "",
         response_model=WarehouseResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Branch Warehouse (UC-020)",
+        summary="Create Branch Warehouse (UC-019)",
     )
     async def create_warehouse(
         self,
@@ -95,7 +95,7 @@ class WarehouseController:
         )
         return WarehouseResponse.model_validate(created)
 
-    @patch("/{warehouse_id}", response_model=WarehouseResponse, summary="Update Warehouse (UC-020)")
+    @patch("/{warehouse_id}", response_model=WarehouseResponse, summary="Update Warehouse (UC-019)")
     async def update_warehouse(
         self,
         warehouse_id: str,
@@ -116,7 +116,7 @@ class WarehouseController:
     @delete(
         "/{warehouse_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete Warehouse (UC-020)",
+        summary="Soft Delete Warehouse (UC-019)",
     )
     async def delete_warehouse(self, warehouse_id: str, request: Request) -> None:
         """Soft-delete a warehouse when empty and hold-free."""

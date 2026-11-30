@@ -1,4 +1,4 @@
-"""TableSessionService implementing UC-011 open and UC-012 verified close."""
+"""TableSessionService implementing UC-010 open and UC-011 verified close."""
 
 import secrets
 from datetime import UTC, datetime
@@ -77,7 +77,7 @@ class TableSessionService:
         *,
         opened_by: str,
     ) -> tuple[TableSession, bool]:
-        """Open a table session (UC-011), set table OCCUPIED, and generate qr_token.
+        """Open a table session (UC-010), set table OCCUPIED, and generate qr_token.
 
         Returns:
             Tuple of (session, created_new) where created_new=False on idempotent AF 2b hit.
@@ -193,7 +193,7 @@ class TableSessionService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> TableSession:
-        """Close an open session (UC-012), revoke qr_token, and return table to AVAILABLE."""
+        """Close an open session (UC-011), revoke qr_token, and return table to AVAILABLE."""
         session = self.get_by_id(session_id)
         if session is None:
             raise HTTPException(

@@ -98,14 +98,14 @@ export interface RestaurantOperations {
     method: "PAID_ONLINE" | "PAID_CASH",
     tipAmount?: number,
   ) => Promise<OperationResult<OrderRecord>>;
-  /** Pays all unpaid orders in a session with optional tip (UC-045). */
+  /** Pays all unpaid orders in a session with optional tip (UC-044). */
   readonly paySessionOrders: (
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null,
     tipAmount?: number,
   ) => Promise<OperationResult<OrderRecord>>;
-  /** Settles all session orders and closes table session (UC-045). */
+  /** Settles all session orders and closes table session (UC-044). */
   readonly settleAndCloseSession: (
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -154,7 +154,7 @@ export interface RestaurantOperations {
   readonly addIngredient: (
     payload: AddIngredientPayload,
   ) => Promise<OperationResult<Ingredient>>;
-  /** Updates ingredient unit cost with history (UC-038). */
+  /** Updates ingredient unit cost with history (UC-037). */
   readonly updateIngredientPrice: (
     ingredientId: string,
     unitCost: number,
@@ -165,23 +165,23 @@ export interface RestaurantOperations {
     name: string,
     storageType: string,
   ) => Promise<OperationResult<Warehouse>>;
-  /** Adds a signed supplier (UC-043). */
+  /** Adds a signed supplier (UC-042). */
   readonly addSupplier: (
     payload: AddSupplierPayload,
   ) => Promise<OperationResult<Supplier>>;
-  /** Creates a purchase order (UC-043). */
+  /** Creates a purchase order (UC-042). */
   readonly createPurchaseOrder: (
     payload: CreatePurchaseOrderPayload,
   ) => Promise<OperationResult<PurchaseOrder>>;
-  /** Receives a purchase order (UC-043). */
+  /** Receives a purchase order (UC-042). */
   readonly receivePurchaseOrder: (
     poId: string,
     receivedMap: ReadonlyMap<string, number>,
     expiryDatesMap?: ReadonlyMap<string, string>,
   ) => Promise<OperationResult<PurchaseOrder>>;
-  /** Cancels a purchase order (UC-043). */
+  /** Cancels a purchase order (UC-042). */
   readonly cancelPurchaseOrder: (poId: string) => Promise<OperationResult<null>>;
-  /** Finalizes end-of-day stocktake (UC-025). */
+  /** Finalizes end-of-day stocktake (UC-024). */
   readonly finalizeEndOfDayStocktake: (
     countedMap: Map<string, number>,
     branchId?: string,
@@ -199,7 +199,7 @@ export interface RestaurantOperations {
   readonly deleteVoucher: (code: string) => Promise<OperationResult<null>>;
   /** Toggles voucher campaign active status. */
   readonly toggleVoucher: (code: string) => Promise<void>;
-  /** Loads the live UC-041 Revenue/BOM Cost Matrix report. */
+  /** Loads the live UC-040 Revenue/BOM Cost Matrix report. */
   readonly getRevenueCostMatrix: (
     branchId: string,
     from: string,
@@ -296,6 +296,8 @@ export interface RestaurantContextValue extends RestaurantOperations {
   readonly currentUser: UserAccount;
   /** Whether user holds an active authenticated cookie session. */
   readonly isAuthenticated: boolean;
+  /** Whether the initial public session-status check has completed. */
+  readonly isSessionReady: boolean;
   /** Validated opaque QR session token bound to the seated table. */
   readonly activeQrToken: string;
   /** Active seated table id derived strictly from activeQrToken (or empty). */

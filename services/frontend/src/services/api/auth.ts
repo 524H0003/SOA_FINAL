@@ -13,16 +13,24 @@ export interface LoginRequest {
   readonly password: string;
 }
 
-/** Customer self-registration payload sent to POST /api/v1/auth/register. */
-export interface RegisterRequest {
-  /** Email address. */
-  readonly email: string;
-  /** Account password. */
-  readonly password: string;
-  /** Display full name. */
-  readonly full_name: string;
-  /** Optional contact phone. */
-  readonly phone?: string;
+/** Public session status returned by GET /api/v1/auth/session-status. */
+export interface SessionStatusResponse {
+  /** Whether an active HttpOnly session exists. */
+  readonly authenticated: boolean;
+  /** Authenticated user UUID when available. */
+  readonly user_id?: string | null;
+  /** Authenticated user email when available. */
+  readonly email?: string | null;
+  /** Authenticated user display name when available. */
+  readonly full_name?: string | null;
+  /** Authenticated user phone when available. */
+  readonly phone?: string | null;
+  /** Canonical backend role name. */
+  readonly role_name?: string | null;
+  /** Live 16-bit RBAC permission bitmask. */
+  readonly permissions_bitmask: number;
+  /** Assigned branch UUID or null. */
+  readonly branch_id?: string | null;
 }
 
 /** Live verified claims returned by GET /api/v1/auth/verify. */
@@ -118,13 +126,11 @@ export const authApi = {
     );
   },
 
-  /** Registers a new customer account with HttpOnly cookies. */
-  async register(
-    data: RegisterRequest,
-  ): Promise<ApiResult<ApiUserProfile>> {
-    return apiClient.post<ApiUserProfile>("/api/v1/auth/register", data, {
+  /** Reads public session status without triggering 401 probes for guests. */
+  async sessionStatus(): Promise<ApiResult<SessionStatusResponse>> {
+    return apiClient.get<SessionStatusResponse>("/api/v1/auth/session-status", {
       skipAuthRefresh: true,
-      errorPrefix: "Registration failed",
+      errorPrefix: "Session status failed",
     });
   },
 

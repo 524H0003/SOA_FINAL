@@ -1,4 +1,4 @@
-"""Integration tests for /health, /metrics, UC-007 restaurants/public menu, and UC-008 branches."""
+"""Integration tests for /health, /metrics, UC-006 restaurants/public menu, and UC-007 branches."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -26,11 +26,11 @@ def test_health_and_metrics_endpoints(
 
 
 @pytest.mark.integration
-def test_uc007_public_restaurants_and_branch_menu(
+def test_uc006_public_restaurants_and_branch_menu(
     client: TestClient,
     seeded_env: dict[str, str],
 ) -> None:
-    """Test UC-007 public restaurant listing, detail, menu retrieval, and closed-branch guard."""
+    """Test UC-006 public restaurant listing, detail, menu retrieval, and closed-branch guard."""
     rest_id = seeded_env["restaurant_id"]
     b1_id = seeded_env["branch_1_id"]
 
@@ -41,6 +41,10 @@ def test_uc007_public_restaurants_and_branch_menu(
     detail = client.get(f"/api/v1/restaurants/{rest_id}")
     assert detail.status_code == 200
     assert len(detail.json()["branches"]) == 2
+    assert detail.json()["image_url"] == (
+        "http://localhost/media/insecure/plain/s3://restaurant-media/"
+        "restaurants/2026/01/haidilao.jpg"
+    )
     assert client.get("/api/v1/restaurants/missing-id").status_code == 404
 
     menu = client.get(f"/api/v1/restaurants/{rest_id}/menu", params={"branch_id": b1_id})
@@ -49,6 +53,10 @@ def test_uc007_public_restaurants_and_branch_menu(
     assert payload["branch_id"] == b1_id
     assert len(payload["categories"]) == 1
     assert len(payload["items"]) == 1
+    assert payload["items"][0]["image_url"] == (
+        "http://localhost/media/insecure/plain/s3://restaurant-media/"
+        "menu_items/2026/01/mala-broth.jpg"
+    )
     assert len(payload["items"][0]["modifiers"]) == 1
 
     patch_resp = client.patch(
@@ -87,19 +95,29 @@ def test_restaurant_and_category_crud_rbac(
 
     created = client.post(
         "/api/v1/restaurants",
-        json={"name": "Second Brand", "description": "Hotpot II"},
+        json={
+            "name": "Second Brand",
+            "description": "Hotpot II",
+            "image_key": "restaurants/2026/01/second-brand.png",
+        },
         headers={"Cookie": "access_token=it_admin"},
     )
     assert created.status_code == 201
+    assert created.json()["image_url"].endswith("restaurants/2026/01/second-brand.png")
     new_id = created.json()["id"]
 
     updated = client.patch(
         f"/api/v1/restaurants/{new_id}",
-        json={"name": "Second Brand V2", "is_active": False},
+        json={
+            "name": "Second Brand V2",
+            "image_key": "restaurants/2026/01/second-brand-v2.png",
+            "is_active": False,
+        },
         headers={"Cookie": "access_token=it_admin"},
     )
     assert updated.status_code == 200
     assert updated.json()["name"] == "Second Brand V2"
+    assert updated.json()["image_url"].endswith("restaurants/2026/01/second-brand-v2.png")
 
     deleted = client.delete(
         f"/api/v1/restaurants/{new_id}",
@@ -150,12 +168,12 @@ def test_restaurant_and_category_crud_rbac(
 
 
 @pytest.mark.integration
-def test_uc008_branch_lifecycle_and_active_guards(
+def test_uc007_branch_lifecycle_and_active_guards(
     client: TestClient,
     seeded_env: dict[str, str],
     mock_peers: MockServiceState,
 ) -> None:
-    """Test UC-008 branch CRUD plus 409 guards for open table sessions and active orders."""
+    """Test UC-007 branch CRUD plus 409 guards for open table sessions and active orders."""
     rest_id = seeded_env["restaurant_id"]
     b1_id = seeded_env["branch_1_id"]
     t1_id = seeded_env["table_1_id"]

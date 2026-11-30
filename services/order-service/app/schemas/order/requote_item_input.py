@@ -1,4 +1,4 @@
-"""RequoteItemInput schema representing replacement items in UC-015."""
+"""RequoteItemInput schema representing replacement items in UC-014."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

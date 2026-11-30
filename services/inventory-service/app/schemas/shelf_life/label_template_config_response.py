@@ -1,4 +1,4 @@
-"""LabelTemplateConfigResponse schema for UC-039."""
+"""LabelTemplateConfigResponse schema for UC-038."""
 
 from datetime import datetime
 

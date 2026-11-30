@@ -1,4 +1,4 @@
-"""StocktakeCreateRequest schema for POST /api/v1/stocktakes (UC-024)."""
+"""StocktakeCreateRequest schema for POST /api/v1/stocktakes (UC-023)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

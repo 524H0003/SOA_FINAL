@@ -1,4 +1,4 @@
-"""PaymentResultConfirmRequest schema for UC-032 result verification & reconciliation."""
+"""PaymentResultConfirmRequest schema for UC-031 result verification & reconciliation."""
 
 from decimal import Decimal
 

@@ -1,4 +1,4 @@
-"""IngredientPriceEntryResponse schema for GET /api/v1/ingredients/prices (UC-038)."""
+"""IngredientPriceEntryResponse schema for GET /api/v1/ingredients/prices (UC-037)."""
 
 from decimal import Decimal
 

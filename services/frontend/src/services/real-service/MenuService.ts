@@ -53,7 +53,7 @@ export class MenuService {
     };
   }
 
-  /** Publishes a new active BOM recipe version for a dish (UC-021). */
+  /** Publishes a new active BOM recipe version for a dish (UC-020). */
   public async updateMenuBom(
     menuId: string,
     bom: readonly BomItem[],

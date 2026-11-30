@@ -1,4 +1,4 @@
-"""OrderClient fetching order snapshots and locking quotes for UC-029 and UC-045."""
+"""OrderClient fetching order snapshots and locking quotes for UC-028 and UC-044."""
 
 import httpx
 from fastapi import HTTPException, status
@@ -57,7 +57,7 @@ class OrderClient(BaseClient[OrderSnapshot]):
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> list[OrderSnapshot]:
-        """List all orders belonging to a table session for UC-045 settlement."""
+        """List all orders belonging to a table session for UC-044 settlement."""
         response = await self.get(
             "/api/v1/orders",
             params={"session_id": session_id},

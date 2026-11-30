@@ -1,4 +1,4 @@
-"""TableCreateRequest schema for UC-010."""
+"""TableCreateRequest schema for UC-009."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

@@ -1,5 +1,5 @@
 /**
- * Order & KDS Service API module aligned with Phase 4 endpoints (`UC-013`..`UC-018`).
+ * Order & KDS Service API module aligned with Phase 4 endpoints (`UC-012`..`UC-017`).
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -66,7 +66,7 @@ export interface ApiOrder {
 
 /** Order & KDS HTTP API adapter. */
 export const orderApi = {
-  /** Lists orders filtered by branch, session, or status (UC-017). */
+  /** Lists orders filtered by branch, session, or status (UC-016). */
   async listOrders(params?: {
     readonly branch_id?: string;
     readonly session_id?: string;
@@ -78,14 +78,14 @@ export const orderApi = {
     });
   },
 
-  /** Fetches a single order round detail (UC-017). */
+  /** Fetches a single order round detail (UC-016). */
   async getOrder(orderId: string): Promise<ApiResult<ApiOrder>> {
     return apiClient.get<ApiOrder>(`/api/v1/orders/${orderId}`, {
       errorPrefix: "Failed to get order",
     });
   },
 
-  /** Adds a dish line into the active pending round or opens a new round (UC-013). */
+  /** Adds a dish line into the active pending round or opens a new round (UC-012). */
   async addOrderItem(
     data: {
       readonly order_id?: string;
@@ -106,7 +106,7 @@ export const orderApi = {
     });
   },
 
-  /** Locks prices, reserves BOM stock & optional voucher, and saves quote (UC-014). */
+  /** Locks prices, reserves BOM stock & optional voucher, and saves quote (UC-013). */
   async finalizeQuote(
     data: { readonly order_id: string; readonly voucher_code?: string | null },
     idempotencyKey?: string,
@@ -119,7 +119,7 @@ export const orderApi = {
     });
   },
 
-  /** Cancels an unpaid order and releases unconsumed holds (UC-016). */
+  /** Cancels an unpaid order and releases unconsumed holds (UC-015). */
   async cancelOrder(
     orderId: string,
     reason?: string,
@@ -131,7 +131,7 @@ export const orderApi = {
     );
   },
 
-  /** Lists KDS kitchen queue orders by branch and station (UC-018). */
+  /** Lists KDS kitchen queue orders by branch and station (UC-017). */
   async listKitchenOrders(params?: {
     readonly branch_id?: string;
     readonly station?: string;
@@ -142,7 +142,7 @@ export const orderApi = {
     });
   },
 
-  /** Toggles individual KDS dish line ready state (UC-018). */
+  /** Toggles individual KDS dish line ready state (UC-017). */
   async markLineReady(
     orderId: string,
     lineIndex: number,
@@ -155,7 +155,7 @@ export const orderApi = {
     );
   },
 
-  /** Marks a CONFIRMED kitchen ticket SERVED and emits OrderReady (UC-018). */
+  /** Marks a CONFIRMED kitchen ticket SERVED and emits OrderReady (UC-017). */
   async serveOrder(orderId: string): Promise<ApiResult<ApiOrder>> {
     return apiClient.post<ApiOrder>(
       `/api/v1/orders/${orderId}/serve`,
@@ -164,7 +164,7 @@ export const orderApi = {
     );
   },
 
-  /** Marks a SERVED order COMPLETED after table delivery (UC-018). */
+  /** Marks a SERVED order COMPLETED after table delivery (UC-017). */
   async completeOrder(orderId: string): Promise<ApiResult<ApiOrder>> {
     return apiClient.post<ApiOrder>(
       `/api/v1/orders/${orderId}/complete`,

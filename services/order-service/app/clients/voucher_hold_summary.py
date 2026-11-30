@@ -1,4 +1,4 @@
-"""VoucherHoldSummary DTO returned by PromotionClient for UC-014..017."""
+"""VoucherHoldSummary DTO returned by PromotionClient for UC-013..017."""
 
 from decimal import Decimal
 

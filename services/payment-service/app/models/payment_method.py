@@ -1,4 +1,4 @@
-"""PaymentMethod enumeration for Payment Service (UC-029..UC-031, UC-045)."""
+"""PaymentMethod enumeration for Payment Service (UC-028..UC-030, UC-044)."""
 
 from enum import StrEnum
 

@@ -13,7 +13,7 @@ from app.core.config import settings
 
 
 class RestaurantClient(BaseClient[MenuItemDetail]):
-    """HTTP client querying Restaurant Service for UC-013, UC-014, and UC-015."""
+    """HTTP client querying Restaurant Service for UC-012, UC-013, and UC-014."""
 
     def __init__(
         self,

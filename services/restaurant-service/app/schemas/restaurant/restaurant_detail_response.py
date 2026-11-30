@@ -1,4 +1,4 @@
-"""RestaurantDetailResponse schema including branch list (UC-007)."""
+"""RestaurantDetailResponse schema including branch list (UC-006)."""
 
 from datetime import datetime
 
@@ -13,6 +13,7 @@ class RestaurantDetailResponse(BaseModel):
     id: str
     name: str
     description: str | None = None
+    image_url: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

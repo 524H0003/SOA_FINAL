@@ -1,4 +1,4 @@
-"""StockAdjustment ORM model matching inventory-service-erd.puml (UC-025)."""
+"""StockAdjustment ORM model matching inventory-service-erd.puml (UC-024)."""
 
 from decimal import Decimal
 

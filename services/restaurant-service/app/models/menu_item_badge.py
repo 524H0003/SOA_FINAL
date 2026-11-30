@@ -1,4 +1,4 @@
-"""MenuItemBadge enumeration for featured menu labels (UC-007, UC-009)."""
+"""MenuItemBadge enumeration for featured menu labels (UC-006, UC-008)."""
 
 from __future__ import annotations
 

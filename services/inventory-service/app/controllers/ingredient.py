@@ -1,4 +1,4 @@
-"""IngredientController implementing UC-019 ingredient CRUD and UC-038 price management."""
+"""IngredientController implementing UC-018 ingredient CRUD and UC-037 price management."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -27,7 +27,7 @@ from app.services.ingredient.ingredient_service import IngredientService
 
 @router(prefix="/api/v1/ingredients")
 class IngredientController:
-    """Ingredient catalog and unit-cost audit endpoints (UC-019, UC-038)."""
+    """Ingredient catalog and unit-cost audit endpoints (UC-018, UC-037)."""
 
     def __init__(
         self,
@@ -41,7 +41,7 @@ class IngredientController:
     @get(
         "/prices",
         response_model=list[IngredientPriceEntryResponse],
-        summary="List Ingredient Price List and History (UC-038)",
+        summary="List Ingredient Price List and History (UC-037)",
     )
     async def list_prices(
         self,
@@ -58,7 +58,7 @@ class IngredientController:
             self.auth.enforce_branch_scope(claims, effective_branch)
         return self.service.list_prices(branch_id=effective_branch)
 
-    @get("", response_model=list[IngredientResponse], summary="List Ingredients (UC-019)")
+    @get("", response_model=list[IngredientResponse], summary="List Ingredients (UC-018)")
     async def list_ingredients(
         self,
         request: Request,
@@ -75,7 +75,7 @@ class IngredientController:
             for i in self.service.list_ingredients(category=category, keyword=q)
         ]
 
-    @get("/{ingredient_id}", response_model=IngredientResponse, summary="Get Ingredient (UC-019)")
+    @get("/{ingredient_id}", response_model=IngredientResponse, summary="Get Ingredient (UC-018)")
     async def get_ingredient(self, ingredient_id: str, request: Request) -> IngredientResponse:
         """Retrieve a catalog ingredient by UUID."""
         await self.auth.require_any_permission(
@@ -94,7 +94,7 @@ class IngredientController:
         "",
         response_model=IngredientResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Ingredient with Opening Stock (UC-019)",
+        summary="Create Ingredient with Opening Stock (UC-018)",
     )
     async def create_ingredient(
         self,
@@ -109,7 +109,7 @@ class IngredientController:
     @patch(
         "/{ingredient_id}",
         response_model=IngredientResponse,
-        summary="Update Ingredient Metadata (UC-019)",
+        summary="Update Ingredient Metadata (UC-018)",
     )
     async def update_ingredient(
         self,
@@ -124,7 +124,7 @@ class IngredientController:
     @patch(
         "/{ingredient_id}/price",
         response_model=IngredientPriceEntryResponse,
-        summary="Update Ingredient Unit Cost with History (UC-038)",
+        summary="Update Ingredient Unit Cost with History (UC-037)",
     )
     async def update_ingredient_price(
         self,
@@ -139,7 +139,7 @@ class IngredientController:
     @delete(
         "/{ingredient_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete Ingredient (UC-019)",
+        summary="Soft Delete Ingredient (UC-018)",
     )
     async def delete_ingredient(self, ingredient_id: str, request: Request) -> None:
         """Soft-delete ingredient preserving BOM and stock ledger history (BR-017)."""

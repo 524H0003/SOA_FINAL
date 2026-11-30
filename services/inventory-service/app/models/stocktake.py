@@ -1,4 +1,4 @@
-"""Stocktake ORM model matching inventory-service-erd.puml (UC-024)."""
+"""Stocktake ORM model matching inventory-service-erd.puml (UC-023)."""
 
 from datetime import UTC, datetime
 

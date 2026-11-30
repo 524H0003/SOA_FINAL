@@ -19,7 +19,7 @@ from app.services.payment.sepay_service import SepayService
 
 @pytest.mark.unit
 def test_sepay_verify_webhook_auth_strictly_fail_closed(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify webhook auth rejects blank config, missing header, and wrong key (UC-030 4a)."""
+    """Verify webhook auth rejects blank config, missing header, and wrong key (UC-029 4a)."""
     monkeypatch.setattr(settings, "SEPAY_WEBHOOK_API_KEY", "")
     assert SepayService.verify_webhook_auth("Apikey anything") is False
     assert SepayService.verify_webhook_auth(None) is False

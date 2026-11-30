@@ -1,4 +1,4 @@
-"""Integration tests for UC-016 cancel, UC-017 tracking, and UC-018 KDS workflow."""
+"""Integration tests for UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,12 +11,12 @@ from tests.mock_peer_state import MockPeerState
 
 
 @pytest.mark.integration
-def test_uc016_payment_lock_cancel_and_compensation_outbox(
+def test_uc015_payment_lock_cancel_and_compensation_outbox(
     client: TestClient,
     db_session: Session,
     seeded_peers: MockPeerState,
 ) -> None:
-    """Test UC-029 payment lock, UC-016 payment guard, idempotent cancel, and compensation."""
+    """Test UC-028 payment lock, UC-015 payment guard, idempotent cancel, and compensation."""
     added = client.post(
         "/api/v1/orders/items",
         json={"menu_item_id": "dish-mala", "quantity": 1},
@@ -83,12 +83,12 @@ def test_uc016_payment_lock_cancel_and_compensation_outbox(
 
 
 @pytest.mark.integration
-def test_uc017_tracking_scopes_and_uc018_kds_workflow(
+def test_uc016_tracking_scopes_and_uc017_kds_workflow(
     client: TestClient,
     db_session: Session,
     seeded_peers: MockPeerState,
 ) -> None:
-    """Test UC-017 customer/staff/S2S tracking and UC-018 KDS station filter, ready, serve."""
+    """Test UC-016 customer/staff/S2S tracking and UC-017 KDS station filter, ready, serve."""
     # Logged-in customer_1 places a multi-station order on branch-1
     add1 = client.post(
         "/api/v1/orders/items",

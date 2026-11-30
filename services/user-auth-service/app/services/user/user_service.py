@@ -1,8 +1,7 @@
-"""UserService for customer registration, login authentication, queries, and profile edits."""
+"""UserService for login authentication, queries, and profile edits."""
 
 from app.models.user import User
 from app.models.user_status import UserStatus
-from app.schemas.user.create_user_request import CreateUserRequest
 from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.users import LoginRequest
 from app.services.security.security_service import SecurityService
@@ -12,7 +11,7 @@ from sqlalchemy.orm import Session
 
 
 class UserService:
-    """Core user queries, authentication (UC-001), profile (UC-003), and signup (UC-006)."""
+    """Core user queries, authentication (UC-001), and profile (UC-003)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize UserService with an active SQLAlchemy session."""
@@ -94,26 +93,6 @@ class UserService:
             return None
         if not SecurityService.verify_password(credentials.password, user.password_hash):
             return None
-        return user
-
-    def register_customer(self, data: CreateUserRequest) -> User:
-        """Register a CUSTOMER account with branch_id=None and USER_READ bitmask (UC-006)."""
-        self.ensure_unique_identity(email=str(data.email), phone=data.phone)
-        user = User(
-            branch_id=None,
-            email=str(data.email).lower(),
-            phone=data.phone,
-            password_hash=SecurityService.hash_password(data.password),
-            full_name=data.full_name,
-            date_of_birth=data.date_of_birth,
-            role_name="CUSTOMER",
-            status=UserStatus.ACTIVE,
-            is_active=True,
-            is_deleted=False,
-        )
-        self.db.add(user)
-        self.db.commit()
-        self.db.refresh(user)
         return user
 
     def update_customer_profile(self, user: User, data: UpdateUserRequest) -> User:

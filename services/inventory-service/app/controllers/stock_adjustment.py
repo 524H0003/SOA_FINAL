@@ -1,4 +1,4 @@
-"""StockAdjustmentController implementing UC-025 approved variance adjustments."""
+"""StockAdjustmentController implementing UC-024 approved variance adjustments."""
 
 from fastapi import Depends, Query, Request, status
 from fastapi_controllers import get, post, router
@@ -15,7 +15,7 @@ from app.services.stock.stock_adjustment_service import StockAdjustmentService
 
 @router(prefix="/api/v1/stock-adjustments")
 class StockAdjustmentController:
-    """Approved variance adjustment endpoints with optimistic lock and hold check (UC-025)."""
+    """Approved variance adjustment endpoints with optimistic lock and hold check (UC-024)."""
 
     def __init__(
         self,
@@ -46,7 +46,7 @@ class StockAdjustmentController:
         "",
         response_model=StockAdjustmentResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Apply Approved Stock Variance Adjustment (UC-025)",
+        summary="Apply Approved Stock Variance Adjustment (UC-024)",
     )
     async def create_adjustment(
         self,

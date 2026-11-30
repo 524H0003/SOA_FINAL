@@ -1,4 +1,4 @@
-"""PurchaseOrder ORM model matching inventory-service-erd.puml (UC-043)."""
+"""PurchaseOrder ORM model matching inventory-service-erd.puml (UC-042)."""
 
 from datetime import date, datetime
 

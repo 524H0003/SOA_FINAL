@@ -1,10 +1,10 @@
-"""ReviewCreateRequest schema for POST /api/v1/reviews (UC-042)."""
+"""ReviewCreateRequest schema for POST /api/v1/reviews (UC-041)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class ReviewCreateRequest(BaseModel):
-    """Customer dining feedback payload validated against UC-042 constraints."""
+    """Customer dining feedback payload validated against UC-041 constraints."""
 
     branch_id: str = Field(..., min_length=1, max_length=36)
     table_number: str | None = Field(default=None, max_length=20)

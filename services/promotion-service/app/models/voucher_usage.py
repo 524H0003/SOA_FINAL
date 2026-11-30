@@ -11,7 +11,7 @@ from app.core.database import Base
 
 
 class VoucherUsage(BaseEntity, Base):
-    """Immutable audit record of a consumed voucher discount (UC-036, UC-037, UC-041)."""
+    """Immutable audit record of a consumed voucher discount (UC-035, UC-036, UC-040)."""
 
     __tablename__ = "voucher_usages"
 

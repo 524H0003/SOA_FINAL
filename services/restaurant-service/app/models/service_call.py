@@ -1,4 +1,4 @@
-"""ServiceCall entity implementing UC-044 customer table assistance calls."""
+"""ServiceCall entity implementing UC-043 customer table assistance calls."""
 
 from __future__ import annotations
 

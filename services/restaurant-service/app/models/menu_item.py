@@ -41,7 +41,7 @@ class MenuItem(Base, BaseEntity):
     )
     price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     prep_time_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=15)
-    image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    image_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     badge: Mapped[MenuItemBadge | None] = mapped_column(SQLEnum(MenuItemBadge), nullable=True)
     recipe_steps: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     state: Mapped[MenuItemState] = mapped_column(

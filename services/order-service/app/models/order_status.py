@@ -4,7 +4,7 @@ from enum import StrEnum
 
 
 class OrderStatus(StrEnum):
-    """Order lifecycle states enforced across UC-013..UC-018."""
+    """Order lifecycle states enforced across UC-012..UC-017."""
 
     PENDING = "PENDING"
     INVENTORY_RESERVED = "INVENTORY_RESERVED"

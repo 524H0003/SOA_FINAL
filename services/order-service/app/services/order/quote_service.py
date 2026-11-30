@@ -1,4 +1,4 @@
-"""QuoteService implementing UC-014 checkout quote lock and UC-015 safe requote."""
+"""QuoteService implementing UC-013 checkout quote lock and UC-014 safe requote."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -303,7 +303,7 @@ class QuoteService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> OrderResponse:
-        """Update priority or trigger safe requote on an unlocked order (UC-015)."""
+        """Update priority or trigger safe requote on an unlocked order (UC-014)."""
         order = self._get_order(order_id)
         if order.status not in {OrderStatus.PENDING, OrderStatus.INVENTORY_RESERVED}:
             raise HTTPException(

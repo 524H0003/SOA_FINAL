@@ -1,4 +1,4 @@
-"""StockReceiptLineInput schema for UC-022 inbound receipt lines."""
+"""StockReceiptLineInput schema for UC-021 inbound receipt lines."""
 
 from datetime import date
 from decimal import Decimal

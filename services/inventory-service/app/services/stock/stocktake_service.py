@@ -1,4 +1,4 @@
-"""StocktakeService implementing UC-024 snapshot, count, and two-stream end-of-day close."""
+"""StocktakeService implementing UC-023 snapshot, count, and two-stream end-of-day close."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -21,7 +21,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 
 class StocktakeService:
-    """Manages warehouse stocktakes and end-of-day physical reconciliation (UC-024)."""
+    """Manages warehouse stocktakes and end-of-day physical reconciliation (UC-023)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize StocktakeService with DB session."""

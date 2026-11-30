@@ -1,4 +1,4 @@
-"""StockQueryService implementing UC-026 stock visibility, low-stock alerts, and ledger."""
+"""StockQueryService implementing UC-025 stock visibility, low-stock alerts, and ledger."""
 
 from datetime import date
 from decimal import Decimal
@@ -47,7 +47,7 @@ def get_or_create_stock(
 
 
 class StockQueryService:
-    """Read-only stock balance and immutable ledger queries (UC-026)."""
+    """Read-only stock balance and immutable ledger queries (UC-025)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize StockQueryService with DB session."""

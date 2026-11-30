@@ -1,4 +1,4 @@
-"""MenuItemDetail DTO returned by RestaurantClient for UC-013 and UC-014."""
+"""MenuItemDetail DTO returned by RestaurantClient for UC-012 and UC-013."""
 
 from decimal import Decimal
 

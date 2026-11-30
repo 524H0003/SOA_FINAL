@@ -96,7 +96,7 @@ class PaymentHelper:
         *,
         request_id: str | None = None,
     ) -> None:
-        """Protect stock and voucher holds referenced by an order's active quote (UC-029)."""
+        """Protect stock and voucher holds referenced by an order's active quote (UC-028)."""
         if order.active_quote is None:
             return
         refs = order.active_quote.hold_references

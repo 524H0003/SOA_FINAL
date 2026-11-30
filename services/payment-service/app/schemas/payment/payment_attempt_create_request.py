@@ -1,4 +1,4 @@
-"""PaymentAttemptCreateRequest schema for UC-029 payment attempt creation."""
+"""PaymentAttemptCreateRequest schema for UC-028 payment attempt creation."""
 
 from decimal import Decimal
 

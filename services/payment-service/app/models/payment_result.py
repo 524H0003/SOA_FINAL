@@ -11,7 +11,7 @@ from app.models.payment_status import PaymentStatus
 
 
 class PaymentResult(BaseEntity, Base):
-    """Verified payment confirmation or reconciliation record (UC-032)."""
+    """Verified payment confirmation or reconciliation record (UC-031)."""
 
     __tablename__ = "payment_results"
 

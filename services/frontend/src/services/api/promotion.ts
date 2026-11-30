@@ -1,6 +1,6 @@
 /**
  * Promotion & Reporting Facade API module aligned with Phase 5
- * `promotion-service` (`UC-034`..`UC-037`, `UC-041`).
+ * `promotion-service` (`UC-033`..`UC-036`, `UC-040`).
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -35,7 +35,7 @@ export interface ApiCampaign {
   readonly is_active: boolean;
 }
 
-/** Daily row returned by UC-041 GET /api/v1/reports/revenue-cost-matrix. */
+/** Daily row returned by UC-040 GET /api/v1/reports/revenue-cost-matrix. */
 export interface ApiDailyMatrixRow {
   /** Calendar date YYYY-MM-DD in Asia/Ho_Chi_Minh. */
   readonly report_date: string;
@@ -57,7 +57,7 @@ export interface ApiDailyMatrixRow {
   readonly tip_pool_total: number | string;
 }
 
-/** Full UC-041 Revenue, BOM Cost Matrix, and separated Tip Pool payload. */
+/** Full UC-040 Revenue, BOM Cost Matrix, and separated Tip Pool payload. */
 export interface ApiRevenueCostMatrix {
   /** Branch UUID. */
   readonly branch_id: string;
@@ -87,7 +87,7 @@ export interface ApiRevenueCostMatrix {
 
 /** Promotion & Reporting Facade HTTP API adapter. */
 export const promotionApi = {
-  /** Lists campaigns or public vouchers (UC-034). */
+  /** Lists campaigns or public vouchers (UC-033). */
   async listCampaigns(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiCampaign[]>> {
@@ -97,7 +97,7 @@ export const promotionApi = {
     });
   },
 
-  /** Creates a campaign / voucher rule (UC-034). */
+  /** Creates a campaign / voucher rule (UC-033). */
   async createCampaign(data: {
     readonly code: string;
     readonly name: string;
@@ -116,7 +116,7 @@ export const promotionApi = {
     });
   },
 
-  /** Updates a campaign / voucher rule (UC-034). */
+  /** Updates a campaign / voucher rule (UC-033). */
   async updateCampaign(
     id: string,
     data: {
@@ -137,7 +137,7 @@ export const promotionApi = {
     });
   },
 
-  /** Ends a campaign immediately while preserving hold/usage history (UC-034). */
+  /** Ends a campaign immediately while preserving hold/usage history (UC-033). */
   async endCampaign(id: string): Promise<ApiResult<ApiCampaign>> {
     return apiClient.post<ApiCampaign>(
       `/api/v1/campaigns/${id}/end`,
@@ -146,14 +146,14 @@ export const promotionApi = {
     );
   },
 
-  /** Soft-deletes a campaign (UC-034). */
+  /** Soft-deletes a campaign (UC-033). */
   async deleteCampaign(id: string): Promise<ApiResult<void>> {
     return apiClient.delete(`/api/v1/campaigns/${id}`, {
       errorPrefix: "Failed to delete campaign",
     });
   },
 
-  /** Evaluates a voucher code against an order subtotal (UC-035). */
+  /** Evaluates a voucher code against an order subtotal (UC-034). */
   async applyPromotion(data: {
     readonly voucher_code: string;
     readonly order_subtotal: number;
@@ -175,7 +175,7 @@ export const promotionApi = {
     });
   },
 
-  /** Fetches the UC-041 daily Revenue, BOM Cost Matrix, and Tip Pool report. */
+  /** Fetches the UC-040 daily Revenue, BOM Cost Matrix, and Tip Pool report. */
   async getRevenueCostMatrix(params: {
     readonly branch_id: string;
     readonly from: string;

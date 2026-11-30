@@ -13,7 +13,7 @@ describe("InventoryService", () => {
     vi.restoreAllMocks();
   });
 
-  it("creates a signed supplier via UC-043 inventoryOpsApi", async () => {
+  it("creates a signed supplier via UC-042 inventoryOpsApi", async () => {
     vi.spyOn(inventoryOpsApi, "createSupplier").mockResolvedValue({
       ok: true,
       data: {
@@ -37,7 +37,7 @@ describe("InventoryService", () => {
     expect(result.data?.id).toBe("sup-1");
   });
 
-  it("creates, receives, and cancels purchase orders (UC-043)", async () => {
+  it("creates, receives, and cancels purchase orders (UC-042)", async () => {
     vi.spyOn(inventoryOpsApi, "createPurchaseOrder").mockResolvedValue({
       ok: true,
       data: {
@@ -92,7 +92,7 @@ describe("InventoryService", () => {
     expect(cancelled.ok).toBe(true);
   });
 
-  it("updates ingredient unit cost via UC-038 endpoint", async () => {
+  it("updates ingredient unit cost via UC-037 endpoint", async () => {
     vi.spyOn(inventoryApi, "updateIngredientPrice").mockResolvedValue({
       ok: true,
       data: {

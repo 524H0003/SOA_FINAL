@@ -1,4 +1,4 @@
-"""BranchController implementing UC-008 branch lifecycle and UC-010 branch tables/areas."""
+"""BranchController implementing UC-007 branch lifecycle and UC-009 branch tables/areas."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
@@ -25,7 +25,7 @@ def get_order_client() -> OrderClient:
 
 @router(prefix="/api/v1/branches")
 class BranchController:
-    """Branch CRUD (UC-008) plus branch-scoped table listing and area rename (UC-010)."""
+    """Branch CRUD (UC-007) plus branch-scoped table listing and area rename (UC-009)."""
 
     def __init__(
         self,
@@ -38,7 +38,7 @@ class BranchController:
         self.table_service = TableService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[BranchResponse], summary="List Branches (UC-007)")
+    @get("", response_model=list[BranchResponse], summary="List Branches (UC-006)")
     async def list_branches(
         self,
         restaurant_id: str | None = Query(None),
@@ -49,7 +49,7 @@ class BranchController:
             for b in self.service.list_branches(restaurant_id=restaurant_id)
         ]
 
-    @get("/{branch_id}", response_model=BranchResponse, summary="Get Branch Detail (UC-008)")
+    @get("/{branch_id}", response_model=BranchResponse, summary="Get Branch Detail (UC-007)")
     async def get_branch(self, branch_id: str) -> BranchResponse:
         """Return branch detail or 404."""
         branch = self.service.get_by_id(branch_id)
@@ -64,7 +64,7 @@ class BranchController:
         "",
         response_model=BranchResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Branch (UC-008)",
+        summary="Create Branch (UC-007)",
     )
     async def create_branch(
         self,
@@ -75,7 +75,7 @@ class BranchController:
         await self.auth.require_permission(request, MENU_MANAGE)
         return BranchResponse.model_validate(self.service.create(body))
 
-    @patch("/{branch_id}", response_model=BranchResponse, summary="Update Branch (UC-008)")
+    @patch("/{branch_id}", response_model=BranchResponse, summary="Update Branch (UC-007)")
     async def update_branch(
         self,
         branch_id: str,
@@ -96,7 +96,7 @@ class BranchController:
     @delete(
         "/{branch_id}",
         status_code=status.HTTP_204_NO_CONTENT,
-        summary="Soft Delete Branch (UC-008)",
+        summary="Soft Delete Branch (UC-007)",
     )
     async def delete_branch(self, branch_id: str, request: Request) -> None:
         """Soft-delete a branch when no active sessions exist (MENU_MANAGE)."""
@@ -106,7 +106,7 @@ class BranchController:
     @get(
         "/{branch_id}/tables",
         response_model=list[TableResponse],
-        summary="List Branch Tables and Active Sessions (UC-010)",
+        summary="List Branch Tables and Active Sessions (UC-009)",
     )
     async def list_branch_tables(
         self,
@@ -126,7 +126,7 @@ class BranchController:
 
     @patch(
         "/{branch_id}/table-areas",
-        summary="Rename Dining Area Across Branch Tables (UC-010)",
+        summary="Rename Dining Area Across Branch Tables (UC-009)",
     )
     async def rename_table_areas(
         self,

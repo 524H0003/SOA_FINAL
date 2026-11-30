@@ -1,4 +1,4 @@
-"""SepayService implementing UC-030 fail-closed SePay webhook and VietQR generation."""
+"""SepayService implementing UC-029 fail-closed SePay webhook and VietQR generation."""
 
 import hmac
 import re
@@ -36,7 +36,7 @@ class SepayService:
 
     @staticmethod
     def verify_webhook_auth(authorization: str | None) -> bool:
-        """Verify Authorization: Apikey <key> strictly fail-closed (UC-030 Exception 4a)."""
+        """Verify Authorization: Apikey <key> strictly fail-closed (UC-029 Exception 4a)."""
         expected_key = settings.SEPAY_WEBHOOK_API_KEY.strip()
         if not expected_key or not authorization:
             return False

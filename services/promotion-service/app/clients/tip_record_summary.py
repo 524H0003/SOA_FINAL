@@ -1,4 +1,4 @@
-"""TipRecordSummary DTO returned by PaymentClient for UC-041 Tip Pool aggregation."""
+"""TipRecordSummary DTO returned by PaymentClient for UC-040 Tip Pool aggregation."""
 
 from datetime import datetime
 from decimal import Decimal

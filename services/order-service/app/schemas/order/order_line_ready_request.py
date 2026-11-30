@@ -1,4 +1,4 @@
-"""OrderLineReadyRequest schema for PATCH /api/v1/orders/{id}/lines/{idx}/ready (UC-018)."""
+"""OrderLineReadyRequest schema for PATCH /api/v1/orders/{id}/lines/{idx}/ready (UC-017)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

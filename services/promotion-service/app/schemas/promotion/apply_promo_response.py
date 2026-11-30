@@ -1,4 +1,4 @@
-"""ApplyPromoResponse schema for UC-035 promo code evaluation."""
+"""ApplyPromoResponse schema for UC-034 promo code evaluation."""
 
 from decimal import Decimal
 

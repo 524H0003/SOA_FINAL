@@ -1,4 +1,4 @@
-"""RecipeItemResponse schema for UC-021."""
+"""RecipeItemResponse schema for UC-020."""
 
 from decimal import Decimal
 

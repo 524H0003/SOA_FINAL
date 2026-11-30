@@ -1,4 +1,4 @@
-"""OrderPaymentLockRequest schema for Payment Service UC-029 order locking."""
+"""OrderPaymentLockRequest schema for Payment Service UC-028 order locking."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

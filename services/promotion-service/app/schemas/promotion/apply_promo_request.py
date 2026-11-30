@@ -1,4 +1,4 @@
-"""ApplyPromoRequest schema for UC-035 promo validation and optional hold."""
+"""ApplyPromoRequest schema for UC-034 promo validation and optional hold."""
 
 from decimal import Decimal
 

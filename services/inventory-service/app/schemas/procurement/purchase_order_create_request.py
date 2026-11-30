@@ -1,4 +1,4 @@
-"""PurchaseOrderCreateRequest schema for POST /api/v1/purchase-orders (UC-043)."""
+"""PurchaseOrderCreateRequest schema for POST /api/v1/purchase-orders (UC-042)."""
 
 from datetime import date
 

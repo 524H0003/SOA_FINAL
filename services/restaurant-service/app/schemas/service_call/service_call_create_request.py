@@ -1,4 +1,4 @@
-"""ServiceCallCreateRequest schema for POST /api/v1/service-calls (UC-044)."""
+"""ServiceCallCreateRequest schema for POST /api/v1/service-calls (UC-043)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

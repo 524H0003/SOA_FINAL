@@ -1,4 +1,4 @@
-"""PaymentClient checking blocking payments for UC-015 edit and UC-016 cancel."""
+"""PaymentClient checking blocking payments for UC-014 edit and UC-015 cancel."""
 
 import httpx
 from shared.clients.base import BaseClient

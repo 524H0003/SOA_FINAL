@@ -10,7 +10,7 @@ from app.core.database import Base
 
 
 class Receipt(BaseEntity, Base):
-    """Issued receipt tied 1-to-1 to a SUCCEEDED PaymentResult (UC-032, UC-033)."""
+    """Issued receipt tied 1-to-1 to a SUCCEEDED PaymentResult (UC-031, UC-032)."""
 
     __tablename__ = "receipts"
 

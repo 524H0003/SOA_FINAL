@@ -1,4 +1,4 @@
-"""IngredientCreateRequest schema for POST /api/v1/ingredients (UC-019)."""
+"""IngredientCreateRequest schema for POST /api/v1/ingredients (UC-018)."""
 
 from datetime import date
 from decimal import Decimal

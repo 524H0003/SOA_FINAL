@@ -98,6 +98,11 @@ export class RealRestaurantService {
     return this.stateLoader.syncFromBackend(branchId);
   }
 
+  /** Synchronizes only public datasets for anonymous visitors. */
+  public async syncPublicState(branchId?: string): Promise<RestaurantState> {
+    return this.stateLoader.syncPublicFromBackend(branchId);
+  }
+
   /** Clears cached state and activeBranchId preference. */
   public resetDemoData(): RestaurantState {
     return this.stateLoader.resetState();
@@ -125,25 +130,22 @@ export class RealRestaurantService {
     };
   }
 
-  /** Verifies active HttpOnly cookie session via GET /api/v1/auth/verify. */
+  /** Reads public session status via GET /api/v1/auth/session-status. */
   public async verifyCurrentSession(): Promise<UserAccount | null> {
-    const verifyRes = await authApi.verifySession();
-    if (!verifyRes.ok) {
+    const statusRes = await authApi.sessionStatus();
+    if (!statusRes.ok || !statusRes.data.authenticated) {
       return null;
     }
-    const meRes = await authApi.getMe();
-    if (meRes.ok) {
-      return convertApiUserToAccount(meRes.data);
-    }
+    const status = statusRes.data;
     return {
-      id: verifyRes.data.sub,
-      email: verifyRes.data.email,
-      phone: "",
-      fullName: verifyRes.data.email.split("@")[0] ?? "Nhân viên",
-      role: backendRoleToFrontend(verifyRes.data.role_name),
-      bitmask: verifyRes.data.permissions_bitmask,
+      id: status.user_id ?? "USR-SESSION",
+      email: status.email ?? "",
+      phone: status.phone ?? "",
+      fullName: status.full_name ?? status.email?.split("@")[0] ?? "Nhân viên",
+      role: backendRoleToFrontend(status.role_name),
+      bitmask: status.permissions_bitmask,
       status: "ACTIVE",
-      branchId: verifyRes.data.branch_id,
+      branchId: status.branch_id,
     };
   }
 
@@ -255,7 +257,7 @@ export class RealRestaurantService {
     return this.orderService.paySingleOrder(orderId, method, tipAmount);
   }
 
-  /** Pays consolidated unpaid orders in a session with optional tip (UC-045). */
+  /** Pays consolidated unpaid orders in a session with optional tip (UC-044). */
   public paySessionOrders(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -265,7 +267,7 @@ export class RealRestaurantService {
     return this.orderService.paySessionOrders(sessionId, method, voucherCode, tipAmount);
   }
 
-  /** Settles all session orders and requests table auto-close (UC-045). */
+  /** Settles all session orders and requests table auto-close (UC-044). */
   public settleAndCloseSession(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -275,7 +277,7 @@ export class RealRestaurantService {
     return this.orderService.settleAndCloseSession(sessionId, method, voucherCode, tipAmount);
   }
 
-  /** Creates a customer table service call (UC-044). */
+  /** Creates a customer table service call (UC-043). */
   public createServiceCall(
     branchId: string,
     tableNumber: string,
@@ -284,7 +286,7 @@ export class RealRestaurantService {
     return this.orderService.createServiceCall(branchId, tableNumber, requestType);
   }
 
-  /** Resolves a customer service call (UC-044). */
+  /** Resolves a customer service call (UC-043). */
   public resolveServiceCall(callId: string): Promise<void> {
     return this.orderService.resolveServiceCall(callId);
   }
@@ -326,7 +328,7 @@ export class RealRestaurantService {
     return this.inventoryService.addIngredient(payload);
   }
 
-  /** Updates ingredient unit cost with history (UC-038). */
+  /** Updates ingredient unit cost with history (UC-037). */
   public updateIngredientPrice(
     ingredientId: string,
     unitCost: number,
@@ -343,21 +345,21 @@ export class RealRestaurantService {
     return this.inventoryService.addWarehouse(branchId, name, storageType);
   }
 
-  /** Adds a new signed supplier (UC-043). */
+  /** Adds a new signed supplier (UC-042). */
   public addSupplier(
     payload: AddSupplierPayload,
   ): Promise<OperationResult<Supplier>> {
     return this.inventoryService.addSupplier(payload);
   }
 
-  /** Creates a supplier purchase order (UC-043). */
+  /** Creates a supplier purchase order (UC-042). */
   public createPurchaseOrder(
     payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
     return this.inventoryService.createPurchaseOrder(payload);
   }
 
-  /** Receives actual hand-counted PO quantities (UC-043). */
+  /** Receives actual hand-counted PO quantities (UC-042). */
   public receivePurchaseOrder(
     poId: string,
     receivedMap: ReadonlyMap<string, number>,
@@ -366,12 +368,12 @@ export class RealRestaurantService {
     return this.inventoryService.receivePurchaseOrder(poId, receivedMap, expiryDatesMap);
   }
 
-  /** Cancels a pending purchase order (UC-043). */
+  /** Cancels a pending purchase order (UC-042). */
   public cancelPurchaseOrder(poId: string): Promise<OperationResult<null>> {
     return this.inventoryService.cancelPurchaseOrder(poId);
   }
 
-  /** Finalizes end-of-day stocktake (UC-025). */
+  /** Finalizes end-of-day stocktake (UC-024). */
   public finalizeEndOfDayStocktake(
     countedMap: Map<string, number>,
     branchId?: string,
@@ -380,14 +382,14 @@ export class RealRestaurantService {
     return this.inventoryService.finalizeEndOfDayStocktake(countedMap, branchId, closedBy);
   }
 
-  /** Creates a promotional voucher campaign (UC-034). */
+  /** Creates a promotional voucher campaign (UC-033). */
   public createVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
     return this.promotionService.createVoucher(payload);
   }
 
-  /** Updates or creates a voucher campaign (UC-034). */
+  /** Updates or creates a voucher campaign (UC-033). */
   public upsertVoucher(
     payload: CreateVoucherPayload,
   ): Promise<OperationResult<Voucher>> {
@@ -404,7 +406,7 @@ export class RealRestaurantService {
     return this.promotionService.toggleVoucher(code);
   }
 
-  /** Fetches the live UC-041 Revenue, BOM Cost Matrix, and Tip Pool report. */
+  /** Fetches the live UC-040 Revenue, BOM Cost Matrix, and Tip Pool report. */
   public getRevenueCostMatrix(
     branchId: string,
     from: string,
@@ -439,7 +441,7 @@ export class RealRestaurantService {
     return this.userService.updateUserRbac(userId, role, bitmask, status);
   }
 
-  /** Updates ingredient shelf life rule (UC-039). */
+  /** Updates ingredient shelf life rule (UC-038). */
   public updateIngredientShelfLifeRule(
     ingredientId: string,
     openedShelfLifeHours: number,
@@ -452,14 +454,14 @@ export class RealRestaurantService {
     );
   }
 
-  /** Updates thermal label template configuration (UC-039). */
+  /** Updates thermal label template configuration (UC-038). */
   public updateLabelTemplateConfig(
     config: LabelTemplateConfig,
   ): Promise<OperationResult<LabelTemplateConfig>> {
     return this.shelfLifeService.updateLabelTemplateConfig(config);
   }
 
-  /** Creates or updates a prep batch template (UC-039). */
+  /** Creates or updates a prep batch template (UC-038). */
   public upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
@@ -470,7 +472,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.upsertPrepTemplate(payload);
   }
 
-  /** Opens an ingredient package and prints a label (UC-039). */
+  /** Opens an ingredient package and prints a label (UC-038). */
   public openIngredientPackage(
     ingredientId: string,
     batchQtyLabel: string,
@@ -485,7 +487,7 @@ export class RealRestaurantService {
     );
   }
 
-  /** Creates a prep batch label (UC-039). */
+  /** Creates a prep batch label (UC-038). */
   public createPrepBatchLabel(
     templateId: string,
     batchQtyLabel: string,
@@ -500,7 +502,7 @@ export class RealRestaurantService {
     );
   }
 
-  /** Reports a shelf-life label for disposal (UC-039). */
+  /** Reports a shelf-life label for disposal (UC-038). */
   public reportLabelForDisposal(
     labelId: string,
     disposalNote: string,
@@ -508,7 +510,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.reportLabelForDisposal(labelId, disposalNote);
   }
 
-  /** Approves disposal of a shelf-life label (UC-039/UC-040). */
+  /** Approves disposal of a shelf-life label (UC-038/UC-039). */
   public approveLabelDisposal(
     labelId: string,
     managerName: string,
@@ -516,7 +518,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.approveLabelDisposal(labelId, managerName);
   }
 
-  /** Records physical stock waste/spoilage disposal (UC-040). */
+  /** Records physical stock waste/spoilage disposal (UC-039). */
   public recordWasteDisposal(payload: {
     readonly branchId: string;
     readonly ingredientId: string;
@@ -528,7 +530,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.recordWasteDisposal(payload);
   }
 
-  /** Submits a customer dining review (UC-042). */
+  /** Submits a customer dining review (UC-041). */
   public submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
@@ -539,7 +541,7 @@ export class RealRestaurantService {
     return this.shelfLifeService.submitCustomerReview(payload);
   }
 
-  /** Cancels an erroneously printed label by Admin (UC-039). */
+  /** Cancels an erroneously printed label by Admin (UC-038). */
   public cancelShelfLifeLabelByAdmin(
     labelId: string,
     adminName: string,

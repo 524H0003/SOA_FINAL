@@ -1,4 +1,4 @@
-"""BranchSummary DTO returned by RestaurantClient for UC-020 verification."""
+"""BranchSummary DTO returned by RestaurantClient for UC-019 verification."""
 
 from pydantic import BaseModel, ConfigDict
 

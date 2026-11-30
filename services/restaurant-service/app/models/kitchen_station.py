@@ -1,4 +1,4 @@
-"""KitchenStation enumeration for KDS station routing (UC-009, UC-018)."""
+"""KitchenStation enumeration for KDS station routing (UC-008, UC-017)."""
 
 from __future__ import annotations
 

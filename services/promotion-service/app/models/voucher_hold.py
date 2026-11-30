@@ -12,7 +12,7 @@ from app.models.voucher_hold_status import VoucherHoldStatus
 
 
 class VoucherHold(BaseEntity, Base):
-    """Atomic voucher quota reservation linked to an order quote version (UC-036)."""
+    """Atomic voucher quota reservation linked to an order quote version (UC-035)."""
 
     __tablename__ = "voucher_holds"
 

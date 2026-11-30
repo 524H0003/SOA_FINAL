@@ -1,4 +1,4 @@
-"""StockIssue ORM model supporting UC-023 issue and kitchen pick confirmation."""
+"""StockIssue ORM model supporting UC-022 issue and kitchen pick confirmation."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -13,7 +13,7 @@ from app.models.stock_issue_status import StockIssueStatus
 
 
 class StockIssue(Base, BaseEntity):
-    """Outgoing stock issue or kitchen pick verification record (UC-023)."""
+    """Outgoing stock issue or kitchen pick verification record (UC-022)."""
 
     __tablename__ = "stock_issues"
 

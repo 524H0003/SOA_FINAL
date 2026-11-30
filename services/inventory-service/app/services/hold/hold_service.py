@@ -1,4 +1,4 @@
-"""HoldService implementing UC-027 atomic BOM holds and UC-028 lifecycle transitions."""
+"""HoldService implementing UC-026 atomic BOM holds and UC-027 lifecycle transitions."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -118,7 +118,7 @@ class HoldService:
         *,
         idempotency_key: str | None = None,
     ) -> tuple[HoldResponse, bool]:
-        """Atomically reserve BOM ingredients for checkout (UC-027); returns (resp, created)."""
+        """Atomically reserve BOM ingredients for checkout (UC-026); returns (resp, created)."""
         payload_hash = HoldCalculator.compute_payload_hash(data)
         if idempotency_key:
             existing = (
@@ -185,7 +185,7 @@ class HoldService:
         return HoldCalculator.serialize_group(created_holds), True
 
     def protect_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
-        """Protect an active hold as PAYMENT_PENDING before charging customer (UC-028)."""
+        """Protect an active hold as PAYMENT_PENDING before charging customer (UC-027)."""
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
         for hold in holds:
@@ -208,7 +208,7 @@ class HoldService:
         return HoldCalculator.serialize_group(holds)
 
     def consume_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
-        """Mark hold CONSUMED after verified payment and emit StockConsumed outbox (UC-028)."""
+        """Mark hold CONSUMED after verified payment and emit StockConsumed outbox (UC-027)."""
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
         consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}

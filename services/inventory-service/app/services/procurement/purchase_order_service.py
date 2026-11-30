@@ -1,4 +1,4 @@
-"""PurchaseOrderService implementing UC-043 PO create, atomic receive (UC-022), and cancel."""
+"""PurchaseOrderService implementing UC-042 PO create, atomic receive (UC-021), and cancel."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -97,7 +97,7 @@ class PurchaseOrderService:
         *,
         idempotency_key: str | None = None,
     ) -> tuple[PurchaseOrderResponse, bool]:
-        """Create a PENDING purchase order idempotently for an active supplier (UC-043)."""
+        """Create a PENDING purchase order idempotently for an active supplier (UC-042)."""
         if idempotency_key:
             existing = (
                 self.db.query(PurchaseOrder)
@@ -178,7 +178,7 @@ class PurchaseOrderService:
         *,
         received_by: str,
     ) -> PurchaseOrderResponse:
-        """Lock PENDING PO, record actual received counts via UC-022, and mark RECEIVED."""
+        """Lock PENDING PO, record actual received counts via UC-021, and mark RECEIVED."""
         po = (
             self.db.query(PurchaseOrder)
             .filter(PurchaseOrder.id == po_id, PurchaseOrder.is_deleted.is_(False))
@@ -246,7 +246,7 @@ class PurchaseOrderService:
         return self._serialize(po)
 
     def cancel(self, po_id: str) -> PurchaseOrderResponse:
-        """Cancel a PENDING purchase order without changing stock (UC-043 AF 4a)."""
+        """Cancel a PENDING purchase order without changing stock (UC-042 AF 4a)."""
         po = self.get_by_id(po_id)
         if po is None:
             raise HTTPException(

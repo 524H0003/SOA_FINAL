@@ -1,4 +1,4 @@
-"""PurchaseOrderReceiveLineInput schema for UC-043 receiving count per ingredient."""
+"""PurchaseOrderReceiveLineInput schema for UC-042 receiving count per ingredient."""
 
 from datetime import date
 from decimal import Decimal

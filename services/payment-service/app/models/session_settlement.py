@@ -12,7 +12,7 @@ from app.models.payment_status import PaymentStatus
 
 
 class SessionSettlement(BaseEntity, Base):
-    """Consolidated table session settlement separating food_total and tip_amount (UC-045)."""
+    """Consolidated table session settlement separating food_total and tip_amount (UC-044)."""
 
     __tablename__ = "session_settlements"
 

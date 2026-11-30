@@ -1,4 +1,4 @@
-"""OrderItem ORM model matching order-service-erd.puml (UC-013, UC-018)."""
+"""OrderItem ORM model matching order-service-erd.puml (UC-012, UC-017)."""
 
 from decimal import Decimal
 

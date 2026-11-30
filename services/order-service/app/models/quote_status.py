@@ -1,4 +1,4 @@
-"""QuoteStatus enum tracking versioned checkout quote lifecycle (UC-014..016)."""
+"""QuoteStatus enum tracking versioned checkout quote lifecycle (UC-013..016)."""
 
 from enum import StrEnum
 

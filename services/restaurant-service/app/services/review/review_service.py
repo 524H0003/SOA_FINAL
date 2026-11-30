@@ -1,4 +1,4 @@
-"""ReviewService implementing UC-042 customer review submission and branch analytics."""
+"""ReviewService implementing UC-041 customer review submission and branch analytics."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session

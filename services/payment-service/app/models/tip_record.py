@@ -11,7 +11,7 @@ from app.core.database import Base
 
 
 class TipRecord(BaseEntity, Base):
-    """Separated Tip Pool ledger entry strictly isolated from food revenue (UC-045, BR-023)."""
+    """Separated Tip Pool ledger entry strictly isolated from food revenue (UC-044, BR-023)."""
 
     __tablename__ = "tip_records"
 

@@ -209,6 +209,7 @@ export function BackofficeLayout({
     state,
     currentUser,
     isAuthenticated,
+    isSessionReady,
     isSwitchingBranch,
     switchingBranchName,
     switchDemoRole,
@@ -231,17 +232,22 @@ export function BackofficeLayout({
     : hasBitPermission(currentUser.bitmask, requiredBit);
 
   const isAuthorized =
+    isSessionReady &&
     isAuthenticated &&
     currentUser.status === "ACTIVE" &&
     currentUser.role !== "CUSTOMER" &&
     bitAuthorized;
 
   useEffect(() => {
-    if (!isAuthenticated || currentUser.role === "CUSTOMER") {
+    if (
+      isSessionReady &&
+      (!isAuthenticated || currentUser.role === "CUSTOMER")
+    ) {
       const target = encodeURIComponent(location.pathname + location.search);
       navigate(`/login?redirect=${target}`, { replace: true });
     }
   }, [
+    isSessionReady,
     isAuthenticated,
     currentUser.role,
     navigate,
@@ -249,7 +255,11 @@ export function BackofficeLayout({
     location.search,
   ]);
 
-  if (!isAuthenticated || currentUser.role === "CUSTOMER") {
+  if (
+    !isSessionReady ||
+    !isAuthenticated ||
+    currentUser.role === "CUSTOMER"
+  ) {
     return <div className="bg-background min-h-screen" />;
   }
 

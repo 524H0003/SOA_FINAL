@@ -1,4 +1,4 @@
-"""PromotionClient reserving and releasing voucher holds for UC-014, UC-015, UC-016."""
+"""PromotionClient reserving and releasing voucher holds for UC-013, UC-014, UC-015."""
 
 from decimal import Decimal
 
@@ -40,7 +40,7 @@ class PromotionClient(BaseClient[VoucherHoldSummary]):
         idempotency_key: str | None = None,
         request_id: str | None = None,
     ) -> VoucherHoldSummary:
-        """Validate voucher eligibility and create an atomic voucher hold (UC-035/036)."""
+        """Validate voucher eligibility and create an atomic voucher hold (UC-034/036)."""
         headers: dict[str, str] = {}
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
@@ -80,7 +80,7 @@ class PromotionClient(BaseClient[VoucherHoldSummary]):
         order_id: str,
         request_id: str | None = None,
     ) -> VoucherHoldSummary:
-        """Release an unconsumed voucher hold (UC-036)."""
+        """Release an unconsumed voucher hold (UC-035)."""
         response = await self.post(
             f"/api/v1/voucher-holds/{voucher_hold_id}/release",
             json={"order_id": order_id},

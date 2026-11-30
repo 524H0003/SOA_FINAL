@@ -1,4 +1,4 @@
-"""ReviewSummaryResponse schema for GET /api/v1/reviews (UC-042)."""
+"""ReviewSummaryResponse schema for GET /api/v1/reviews (UC-041)."""
 
 from pydantic import BaseModel
 

@@ -1,4 +1,4 @@
-"""StockHold ORM model matching inventory-service-erd.puml (UC-027, UC-028)."""
+"""StockHold ORM model matching inventory-service-erd.puml (UC-026, UC-027)."""
 
 from datetime import datetime
 from decimal import Decimal

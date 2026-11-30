@@ -1,4 +1,4 @@
-"""WasteDisposalController implementing UC-040 waste and spoilage vouchers."""
+"""WasteDisposalController implementing UC-039 waste and spoilage vouchers."""
 
 from fastapi import Depends, Query, Request, status
 from fastapi_controllers import get, post, router
@@ -15,7 +15,7 @@ from app.services.waste.waste_disposal_service import WasteDisposalService
 
 @router(prefix="/api/v1/waste-disposals")
 class WasteDisposalController:
-    """Direct waste/spoilage disposal endpoints guarded by INVENTORY_MAN (UC-040)."""
+    """Direct waste/spoilage disposal endpoints guarded by INVENTORY_MAN (UC-039)."""
 
     def __init__(
         self,
@@ -26,7 +26,7 @@ class WasteDisposalController:
         self.service = WasteDisposalService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[WasteDisposalResponse], summary="List Waste Disposals (UC-040)")
+    @get("", response_model=list[WasteDisposalResponse], summary="List Waste Disposals (UC-039)")
     async def list_disposals(
         self,
         request: Request,
@@ -46,7 +46,7 @@ class WasteDisposalController:
         "",
         response_model=WasteDisposalResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Waste Disposal Voucher (UC-040)",
+        summary="Create Waste Disposal Voucher (UC-039)",
     )
     async def create_disposal(
         self,

@@ -1,4 +1,4 @@
-"""WasteDisposal ORM model matching inventory-service-erd.puml (UC-040)."""
+"""WasteDisposal ORM model matching inventory-service-erd.puml (UC-039)."""
 
 from decimal import Decimal
 

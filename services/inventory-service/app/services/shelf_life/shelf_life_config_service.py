@@ -1,4 +1,4 @@
-"""ShelfLifeConfigService managing UC-039 rules, prep templates, layout, and catalog."""
+"""ShelfLifeConfigService managing UC-038 rules, prep templates, layout, and catalog."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session

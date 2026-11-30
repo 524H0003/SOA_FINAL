@@ -1,4 +1,4 @@
-"""Integration tests for UC-037 usage report, UC-041 Reporting Facade, consumer, and helper."""
+"""Integration tests for UC-036 usage report, UC-040 Reporting Facade, consumer, and helper."""
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -23,12 +23,12 @@ from tests.mock_peer_state import MockPeerState
 
 
 @pytest.mark.integration
-def test_uc037_usage_report_and_uc041_revenue_cost_tip_matrix(
+def test_uc036_usage_report_and_uc040_revenue_cost_tip_matrix(
     client: TestClient,
     db_session: Session,
     peer_state: MockPeerState,
 ) -> None:
-    """Verify UC-037 report and UC-041 BOM cost, net revenue, gross profit, and separated tips."""
+    """Verify UC-036 report and UC-040 BOM cost, net revenue, gross profit, and separated tips."""
     now = datetime(2026, 5, 10, 5, 0, 0, tzinfo=UTC)  # 2026-05-10 12:00 VN
     camp = Campaign(
         code="MAT10",
@@ -75,7 +75,7 @@ def test_uc037_usage_report_and_uc041_revenue_cost_tip_matrix(
     )
     db_session.commit()
 
-    # UC-037: customer forbidden -> 403; reversed range -> 400; marketing gets exact counts
+    # UC-036: customer forbidden -> 403; reversed range -> 400; marketing gets exact counts
     assert (
         client.get(
             "/api/v1/promotions/usage-report?from=2026-05-10&to=2026-05-10",
@@ -101,7 +101,7 @@ def test_uc037_usage_report_and_uc041_revenue_cost_tip_matrix(
     assert rep.json()["total_released"] == 1
     assert Decimal(rep.json()["total_discount_applied"]) == Decimal("20000.00")
 
-    # UC-041: 1 completed order: 2x dish-mala * 1.5 factor -> BOM cost = 150,000 VND
+    # UC-040: 1 completed order: 2x dish-mala * 1.5 factor -> BOM cost = 150,000 VND
     peer_state.completed_orders = [
         {
             "id": "ord-done",

@@ -1,4 +1,4 @@
-"""PurchaseOrderLine ORM model matching inventory-service-erd.puml (UC-043)."""
+"""PurchaseOrderLine ORM model matching inventory-service-erd.puml (UC-042)."""
 
 from decimal import Decimal
 

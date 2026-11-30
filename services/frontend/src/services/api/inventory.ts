@@ -119,7 +119,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Creates an ingredient with optional opening stock (UC-019). */
+  /** Creates an ingredient with optional opening stock (UC-018). */
   async createIngredient(data: {
     readonly branch_id: string;
     readonly warehouse_id?: string;
@@ -135,7 +135,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Updates ingredient unit cost with history (UC-038). */
+  /** Updates ingredient unit cost with history (UC-037). */
   async updateIngredientPrice(
     id: string,
     unitCost: number,
@@ -147,7 +147,7 @@ export const inventoryApi = {
     );
   },
 
-  /** Lists live warehouse stock balances (UC-020). */
+  /** Lists live warehouse stock balances (UC-019). */
   async listStock(params?: {
     readonly warehouse_id?: string;
     readonly branch_id?: string;
@@ -158,7 +158,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Posts a direct stock receipt batch (UC-022). */
+  /** Posts a direct stock receipt batch (UC-021). */
   async createStockReceipt(data: {
     readonly warehouse_id: string;
     readonly notes?: string;
@@ -175,7 +175,7 @@ export const inventoryApi = {
     );
   },
 
-  /** Lists active dish BOM recipes (UC-021). */
+  /** Lists active dish BOM recipes (UC-020). */
   async listRecipes(params?: {
     readonly menu_item_id?: string;
   }): Promise<ApiResult<readonly ApiRecipe[]>> {
@@ -185,7 +185,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Publishes a new active BOM version for a menu item (UC-021). */
+  /** Publishes a new active BOM version for a menu item (UC-020). */
   async createRecipe(data: {
     readonly menu_item_id: string;
     readonly items: readonly {
@@ -199,7 +199,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Lists stocktake sessions (UC-025). */
+  /** Lists stocktake sessions (UC-024). */
   async listStocktakes(params?: {
     readonly warehouse_id?: string;
   }): Promise<ApiResult<readonly ApiStocktake[]>> {
@@ -209,7 +209,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Creates a stocktake count session (UC-025). */
+  /** Creates a stocktake count session (UC-024). */
   async createStocktake(data: {
     readonly warehouse_id: string;
     readonly notes?: string;
@@ -223,7 +223,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Finalizes a stocktake session (UC-025). */
+  /** Finalizes a stocktake session (UC-024). */
   async finalizeStocktake(id: string): Promise<ApiResult<ApiStocktake>> {
     return apiClient.post<ApiStocktake>(
       `/api/v1/stocktakes/${id}/finalize`,

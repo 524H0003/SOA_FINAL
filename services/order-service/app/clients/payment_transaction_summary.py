@@ -1,4 +1,4 @@
-"""PaymentTransactionSummary DTO returned by PaymentClient for UC-015..017."""
+"""PaymentTransactionSummary DTO returned by PaymentClient for UC-014..017."""
 
 from pydantic import BaseModel, ConfigDict
 

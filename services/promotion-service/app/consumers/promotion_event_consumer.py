@@ -19,7 +19,7 @@ _CONSUMABLE_STATES = [
 
 
 class PromotionEventConsumer(EventConsumer):
-    """Consumes payment/order lifecycle events to finalize or release voucher holds (UC-036)."""
+    """Consumes payment/order lifecycle events to finalize or release voucher holds (UC-035)."""
 
     def _consume_for_order(self, order_id: str, session: Session) -> None:
         """Mark active voucher holds CONSUMED, log VoucherUsage, and record outbox."""

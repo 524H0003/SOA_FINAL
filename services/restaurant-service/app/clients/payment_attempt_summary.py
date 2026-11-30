@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class PaymentAttemptSummary(BaseModel):
-    """Minimal Payment attempt projection used for UC-012 close validation."""
+    """Minimal Payment attempt projection used for UC-011 close validation."""
 
     id: str
     status: str

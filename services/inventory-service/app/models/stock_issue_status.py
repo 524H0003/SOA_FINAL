@@ -1,4 +1,4 @@
-"""StockIssueStatus enum for UC-023 two-step issue/pick confirmation."""
+"""StockIssueStatus enum for UC-022 two-step issue/pick confirmation."""
 
 from enum import StrEnum
 

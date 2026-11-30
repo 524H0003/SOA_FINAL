@@ -1,4 +1,4 @@
-"""HoldDishItemInput schema for UC-027 BOM checkout reservation."""
+"""HoldDishItemInput schema for UC-026 BOM checkout reservation."""
 
 from decimal import Decimal
 

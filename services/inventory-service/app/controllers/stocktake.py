@@ -1,4 +1,4 @@
-"""StocktakeController implementing UC-024 stocktake counting and end-of-day closing."""
+"""StocktakeController implementing UC-023 stocktake counting and end-of-day closing."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import get, post, router
@@ -18,7 +18,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 @router(prefix="/api/v1/stocktakes")
 class StocktakeController:
-    """Warehouse stocktake and end-of-day reconciliation endpoints (UC-024)."""
+    """Warehouse stocktake and end-of-day reconciliation endpoints (UC-023)."""
 
     def __init__(
         self,
@@ -30,7 +30,7 @@ class StocktakeController:
         self.warehouse_service = WarehouseService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[StocktakeResponse], summary="List Stocktake History (UC-024)")
+    @get("", response_model=list[StocktakeResponse], summary="List Stocktake History (UC-023)")
     async def list_stocktakes(
         self,
         request: Request,
@@ -46,7 +46,7 @@ class StocktakeController:
             for s in self.service.list_stocktakes(branch_id=effective_branch)
         ]
 
-    @get("/{stocktake_id}", response_model=StocktakeResponse, summary="Get Stocktake (UC-024)")
+    @get("/{stocktake_id}", response_model=StocktakeResponse, summary="Get Stocktake (UC-023)")
     async def get_stocktake(self, stocktake_id: str, request: Request) -> StocktakeResponse:
         """Retrieve a single stocktake session within branch scope."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
@@ -65,7 +65,7 @@ class StocktakeController:
         "",
         response_model=StocktakeResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Open Stocktake Snapshot (UC-024)",
+        summary="Open Stocktake Snapshot (UC-023)",
     )
     async def create_stocktake(
         self,
@@ -82,7 +82,7 @@ class StocktakeController:
     @post(
         "/{stocktake_id}/counts",
         response_model=StocktakeResponse,
-        summary="Record Physical Stocktake Counts (UC-024)",
+        summary="Record Physical Stocktake Counts (UC-023)",
     )
     async def record_counts(
         self,
@@ -106,7 +106,7 @@ class StocktakeController:
     @post(
         "/{stocktake_id}/close",
         response_model=StocktakeResponse,
-        summary="Close End-of-Day Stocktake (UC-024)",
+        summary="Close End-of-Day Stocktake (UC-023)",
     )
     async def close_stocktake(
         self,

@@ -1,4 +1,4 @@
-"""SePay webhook reconciliation result schema for UC-030 and UC-032."""
+"""SePay webhook reconciliation result schema for UC-029 and UC-031."""
 
 from pydantic import BaseModel
 

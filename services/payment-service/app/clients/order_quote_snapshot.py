@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class OrderQuoteSnapshot(BaseModel):
-    """Minimal locked/active quote data including hold_references for UC-029."""
+    """Minimal locked/active quote data including hold_references for UC-028."""
 
     id: str
     version: int

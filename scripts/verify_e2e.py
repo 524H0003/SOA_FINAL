@@ -6,7 +6,6 @@ import argparse
 import http.client
 import json
 import sys
-import uuid
 from dataclasses import dataclass
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
@@ -18,6 +17,7 @@ SERVICES: tuple[str, ...] = (
     "inventory",
     "payment",
     "promotion",
+    "media",
 )
 
 PROMETHEUS_JOBS: tuple[str, ...] = (
@@ -28,6 +28,7 @@ PROMETHEUS_JOBS: tuple[str, ...] = (
     "inventory-service",
     "payment-service",
     "promotion-service",
+    "media-service",
     "order-worker",
     "payment-worker",
     "inventory-worker",
@@ -123,7 +124,7 @@ def _parse_json(body: str) -> dict[str, object]:
 
 
 def check_gateway_routes(gateway: SmokeSession) -> bool:
-    """Verify gateway /health, 6 OpenAPI endpoints, and JSON 404 fallback."""
+    """Verify gateway /health, 7 OpenAPI endpoints, and JSON 404 fallback."""
     passed = True
     try:
         health = gateway.request("GET", "/health")
@@ -167,23 +168,12 @@ def check_gateway_routes(gateway: SmokeSession) -> bool:
 
 
 def check_auth_lifecycle(gateway: SmokeSession) -> bool:
-    """Verify UC-006 register, UC-001 login cookie, verify, UC-003 update, UC-002 logout."""
-    smoke_email = f"smoke.{uuid.uuid4().hex[:10]}@hotpot.vn"
-    password = f"SmokePass!{uuid.uuid4().hex[:6]}"
+    """Verify UC-001 login cookie, verify, UC-003 update, UC-002 logout."""
+    smoke_email = "customer@hotpot.vn"
+    password = "DemoPass123!"
     passed = True
 
     try:
-        reg = gateway.request(
-            "POST",
-            "/api/v1/auth/register",
-            {
-                "email": smoke_email,
-                "password": password,
-                "full_name": "E2E Smoke Customer",
-            },
-        )
-        passed = _emit(reg.status == 201, "UC-006 register", f"HTTP {reg.status}") and passed
-
         login = gateway.request(
             "POST",
             "/api/v1/auth/login",
@@ -320,7 +310,7 @@ def _check_grafana_provisioning(graf: SmokeSession) -> bool:
 
 
 def check_monitoring(prometheus_url: str, grafana_url: str) -> bool:
-    """Verify Prometheus targets across all 11 jobs, metric samples, and Grafana provisioning."""
+    """Verify Prometheus targets across all 12 jobs, metric samples, and Grafana provisioning."""
     passed = True
     prom = SmokeSession(prometheus_url)
     try:
@@ -330,13 +320,13 @@ def check_monitoring(prometheus_url: str, grafana_url: str) -> bool:
         passed = (
             _emit(
                 res.status == 200 and not missing_jobs,
-                "Prometheus 11 targets",
+                "Prometheus 12 targets",
                 "all UP" if not missing_jobs else f"missing/down={missing_jobs}",
             )
             and passed
         )
     except (OSError, ValueError) as exc:
-        passed = _emit(False, "Prometheus 11 targets", str(exc)) and passed
+        passed = _emit(False, "Prometheus 12 targets", str(exc)) and passed
 
     # Check metric samples
     passed = _check_metric_samples(prom) and passed

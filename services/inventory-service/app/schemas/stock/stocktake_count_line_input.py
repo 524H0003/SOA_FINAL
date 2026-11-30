@@ -1,4 +1,4 @@
-"""StocktakeCountLineInput schema for UC-024 physical counting."""
+"""StocktakeCountLineInput schema for UC-023 physical counting."""
 
 from decimal import Decimal
 

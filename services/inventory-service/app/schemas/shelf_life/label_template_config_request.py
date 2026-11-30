@@ -1,4 +1,4 @@
-"""LabelTemplateConfigRequest schema for PUT /api/v1/shelf-life/label-config (UC-039)."""
+"""LabelTemplateConfigRequest schema for PUT /api/v1/shelf-life/label-config (UC-038)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

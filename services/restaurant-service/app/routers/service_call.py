@@ -1,4 +1,4 @@
-"""ServiceCallController implementing UC-044 QR customer table calls and waiter resolution."""
+"""ServiceCallController implementing UC-043 QR customer table calls and waiter resolution."""
 
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import get, patch, post, router
@@ -15,7 +15,7 @@ from app.services.service_call.service_call_service import ServiceCallService
 
 @router(prefix="/api/v1/service-calls")
 class ServiceCallController:
-    """Table assistance request endpoints (UC-044)."""
+    """Table assistance request endpoints (UC-043)."""
 
     def __init__(
         self,
@@ -30,7 +30,7 @@ class ServiceCallController:
         "",
         response_model=ServiceCallResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Raise Table Service Call via QR Session (UC-044)",
+        summary="Raise Table Service Call via QR Session (UC-043)",
     )
     async def create_service_call(self, body: ServiceCallCreateRequest) -> ServiceCallResponse:
         """Accept a customer table assistance request authenticated by active qr_token."""
@@ -39,7 +39,7 @@ class ServiceCallController:
     @get(
         "",
         response_model=list[ServiceCallResponse],
-        summary="List Branch Service Calls (UC-044)",
+        summary="List Branch Service Calls (UC-043)",
     )
     async def list_service_calls(
         self,
@@ -58,7 +58,7 @@ class ServiceCallController:
     @patch(
         "/{call_id}/resolve",
         response_model=ServiceCallResponse,
-        summary="Resolve Table Service Call (UC-044)",
+        summary="Resolve Table Service Call (UC-043)",
     )
     async def resolve_service_call(self, call_id: str, request: Request) -> ServiceCallResponse:
         """Mark a service call resolved idempotently within branch scope (ORDER_CREATE)."""

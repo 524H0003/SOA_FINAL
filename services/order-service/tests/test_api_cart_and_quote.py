@@ -1,4 +1,4 @@
-"""Integration tests for /health, /metrics, UC-013 cart, UC-014 quote, and UC-015 requote."""
+"""Integration tests for /health, /metrics, UC-012 cart, UC-013 quote, and UC-014 requote."""
 
 from decimal import Decimal
 
@@ -36,11 +36,11 @@ def test_health_and_metrics_endpoints(
 
 
 @pytest.mark.integration
-def test_uc013_cart_rounds_modifiers_and_access_guards(
+def test_uc012_cart_rounds_modifiers_and_access_guards(
     client: TestClient,
     seeded_peers: MockPeerState,
 ) -> None:
-    """Test UC-013 add/update/delete items, quantity=0 delete, round_number, and guards."""
+    """Test UC-012 add/update/delete items, quantity=0 delete, round_number, and guards."""
     # Anonymous without cookie or QR -> 401
     assert (
         client.post(
@@ -134,11 +134,11 @@ def test_uc013_cart_rounds_modifiers_and_access_guards(
 
 
 @pytest.mark.integration
-def test_uc014_quote_with_voucher_compensation_and_uc015_safe_requote(
+def test_uc013_quote_with_voucher_compensation_and_uc014_safe_requote(
     client: TestClient,
     seeded_peers: MockPeerState,
 ) -> None:
-    """Test UC-014 quote lock, price drift 409, voucher rollback, and UC-015 safe requote."""
+    """Test UC-013 quote lock, price drift 409, voucher rollback, and UC-014 safe requote."""
     added = client.post(
         "/api/v1/orders/items",
         json={"menu_item_id": "dish-mala", "quantity": 1, "modifier_name": "Large Pot"},
@@ -193,7 +193,7 @@ def test_uc014_quote_with_voucher_compensation_and_uc015_safe_requote(
         == 409
     )
 
-    # UC-015: stale expected_quote_version -> 409; blocking payment -> 409
+    # UC-014: stale expected_quote_version -> 409; blocking payment -> 409
     assert (
         client.post(
             f"/api/v1/orders/{order_id}/requote",

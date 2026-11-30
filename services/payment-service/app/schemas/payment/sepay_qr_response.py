@@ -1,4 +1,4 @@
-"""SepayQrResponse schema returned by UC-030 POST /api/v1/payments/online."""
+"""SepayQrResponse schema returned by UC-029 POST /api/v1/payments/online."""
 
 from decimal import Decimal
 

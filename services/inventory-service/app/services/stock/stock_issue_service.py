@@ -1,4 +1,4 @@
-"""StockIssueService implementing UC-023 operational issue and double-deduction guard."""
+"""StockIssueService implementing UC-022 operational issue and double-deduction guard."""
 
 from datetime import UTC, datetime
 
@@ -75,7 +75,7 @@ class StockIssueService:
         return issue
 
     def confirm_issue(self, issue_id: str, *, confirmed_by: str) -> StockIssue:
-        """Confirm issue/pick; skip second deduction if ORDER hold already CONSUMED (UC-023)."""
+        """Confirm issue/pick; skip second deduction if ORDER hold already CONSUMED (UC-022)."""
         issue = self.get_by_id(issue_id)
         if issue is None:
             raise HTTPException(

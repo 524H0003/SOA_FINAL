@@ -1,4 +1,4 @@
-"""ShelfLifeLabelResponse schema for UC-039 thermal Date labels."""
+"""ShelfLifeLabelResponse schema for UC-038 thermal Date labels."""
 
 from datetime import datetime
 from decimal import Decimal

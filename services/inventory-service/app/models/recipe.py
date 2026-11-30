@@ -1,4 +1,4 @@
-"""Recipe (versioned BOM header) ORM model matching inventory-service-erd.puml (UC-021)."""
+"""Recipe (versioned BOM header) ORM model matching inventory-service-erd.puml (UC-020)."""
 
 from datetime import UTC, datetime
 

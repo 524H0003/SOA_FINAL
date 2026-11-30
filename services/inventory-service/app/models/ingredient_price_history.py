@@ -1,4 +1,4 @@
-"""IngredientPriceHistory ORM model matching inventory-service-erd.puml (UC-038)."""
+"""IngredientPriceHistory ORM model matching inventory-service-erd.puml (UC-037)."""
 
 from datetime import UTC, datetime
 from decimal import Decimal

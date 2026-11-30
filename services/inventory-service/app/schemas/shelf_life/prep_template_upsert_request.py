@@ -1,4 +1,4 @@
-"""PrepTemplateUpsertRequest schema for PUT /api/v1/shelf-life/prep-templates (UC-039)."""
+"""PrepTemplateUpsertRequest schema for PUT /api/v1/shelf-life/prep-templates (UC-038)."""
 
 from pydantic import BaseModel, ConfigDict, Field
 

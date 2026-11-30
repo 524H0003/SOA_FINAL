@@ -1,4 +1,4 @@
-"""SettlementQueryService implementing UC-045 settlement/tips and UC-033 queries/receipts."""
+"""SettlementQueryService implementing UC-044 settlement/tips and UC-032 queries/receipts."""
 
 from datetime import date
 from decimal import Decimal
@@ -74,7 +74,7 @@ class SettlementQueryService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> tuple[SessionSettlementResponse, bool]:
-        """Consolidate all unpaid orders in a table session with optional tip (UC-045)."""
+        """Consolidate all unpaid orders in a table session with optional tip (UC-044)."""
         idem_key = idempotency_key or f"settle-{uuid4().hex}"
         existing = (
             self.db.query(SessionSettlement)
@@ -206,7 +206,7 @@ class SettlementQueryService:
         from_date: date | None = None,
         to_date: date | None = None,
     ) -> list[PaymentAttemptResponse]:
-        """Query payment attempts with flexible filters (UC-033 and S2S checks)."""
+        """Query payment attempts with flexible filters (UC-032 and S2S checks)."""
         query = self.db.query(PaymentAttempt).filter(PaymentAttempt.is_deleted.is_(False))
         if branch_id:
             query = query.filter(PaymentAttempt.branch_id == branch_id)
@@ -231,7 +231,7 @@ class SettlementQueryService:
         return [PaymentHelper.serialize_attempt(a) for a in filtered]
 
     def get_receipt(self, attempt_id: str) -> ReceiptResponse:
-        """Return issued receipt for a SUCCEEDED payment attempt (UC-033)."""
+        """Return issued receipt for a SUCCEEDED payment attempt (UC-032)."""
         attempt = (
             self.db.query(PaymentAttempt)
             .filter(PaymentAttempt.id == attempt_id, PaymentAttempt.is_deleted.is_(False))
@@ -285,7 +285,7 @@ class SettlementQueryService:
         from_date: date | None = None,
         to_date: date | None = None,
     ) -> TipPoolResponse:
-        """Return separated Tip Pool ledger filtered by branch and VN date range (UC-045/041)."""
+        """Return separated Tip Pool ledger filtered by branch and VN date range (UC-044/041)."""
         query = self.db.query(TipRecord).filter(TipRecord.is_deleted.is_(False))
         if branch_id:
             query = query.filter(TipRecord.branch_id == branch_id)

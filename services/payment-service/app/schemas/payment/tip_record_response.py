@@ -1,4 +1,4 @@
-"""TipRecordResponse schema for UC-045 and UC-041 Tip Pool ledger."""
+"""TipRecordResponse schema for UC-044 and UC-040 Tip Pool ledger."""
 
 from datetime import datetime
 from decimal import Decimal

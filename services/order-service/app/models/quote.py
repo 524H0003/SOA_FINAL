@@ -1,4 +1,4 @@
-"""Quote ORM model matching order-service-erd.puml (UC-014, UC-015, UC-016)."""
+"""Quote ORM model matching order-service-erd.puml (UC-013, UC-014, UC-015)."""
 
 from datetime import datetime
 from decimal import Decimal

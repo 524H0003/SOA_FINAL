@@ -1,4 +1,4 @@
-"""OnlinePaymentRequest schema for UC-030 SePay VietQR payment initiation."""
+"""OnlinePaymentRequest schema for UC-029 SePay VietQR payment initiation."""
 
 from decimal import Decimal
 

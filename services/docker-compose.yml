@@ -116,6 +116,115 @@ services:
       start_period: 15s
 
   # ===========================================
+  # MEDIA STORAGE & DISTRIBUTION
+  # ===========================================
+  minio:
+    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
+    container_name: minio_storage
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-soa_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:RELEASE.2024-11-05T09-51-32Z
+    container_name: minio_bucket_init
+    restart: "no"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-soa_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+      MINIO_BUCKET: ${MINIO_BUCKET:-restaurant-media}
+    entrypoint: >
+      /bin/sh -c "
+      until /usr/bin/mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD; do sleep 2; done;
+      /usr/bin/mc mb --ignore-existing local/$$MINIO_BUCKET;
+      /usr/bin/mc anonymous set download local/$$MINIO_BUCKET;
+      exit 0;
+      "
+    networks:
+      - soa-network
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  imgproxy:
+    image: darthsim/imgproxy:v3.27.2
+    container_name: imgproxy_server
+    restart: unless-stopped
+    environment:
+      IMGPROXY_BIND: ":8080"
+      IMGPROXY_USE_S3: "true"
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-soa_minio}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+      IMGPROXY_S3_REGION: ${MINIO_REGION:-us-east-1}
+      IMGPROXY_S3_ENDPOINT: http://minio:9000
+      IMGPROXY_ALLOWED_SOURCES: s3://
+      IMGPROXY_MAX_SRC_RESOLUTION: ${IMGPROXY_MAX_SRC_RESOLUTION:-20}
+    ports:
+      - "8085:8080"
+    networks:
+      - soa-network
+    depends_on:
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  media-service:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: media-service
+    container_name: media_service_api
+    restart: unless-stopped
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-soa_minio}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+      MINIO_BUCKET: ${MINIO_BUCKET:-restaurant-media}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost/media}
+      IMGPROXY_BASE_URL: ${MEDIA_BASE_URL:-http://localhost/media}
+      USER_AUTH_SERVICE_URL: http://user-auth-service
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+    networks:
+      - soa-network
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      user-auth-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
   # RESTAURANT SERVICE + DATABASE
   # ===========================================
   restaurant-db:
@@ -146,6 +255,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg://${RESTAURANT_DB_USER:-restaurant}:${RESTAURANT_DB_PASSWORD:-change_me_restaurant}@restaurant-db:5432/${RESTAURANT_DB_NAME:-restaurant}
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost/media}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
@@ -558,6 +668,10 @@ services:
         condition: service_healthy
       promotion-service:
         condition: service_healthy
+      media-service:
+        condition: service_healthy
+      imgproxy:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
       interval: 10s
@@ -592,6 +706,7 @@ volumes:
   payment_db_data:
   promotion_db_data:
   broker_data:
+  minio_data:
   prometheus_data:
   grafana_data:
 

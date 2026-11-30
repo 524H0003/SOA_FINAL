@@ -1,4 +1,4 @@
-"""PaymentController implementing UC-029..UC-032 attempt, online, webhook, cash, and results."""
+"""PaymentController implementing UC-028..UC-031 attempt, online, webhook, cash, and results."""
 
 from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi_controllers import get, post, router
@@ -59,7 +59,7 @@ class PaymentController:
         "/attempts",
         response_model=PaymentAttemptResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Create Idempotent Payment Attempt (UC-029)",
+        summary="Create Idempotent Payment Attempt (UC-028)",
     )
     async def create_attempt(
         self,
@@ -99,7 +99,7 @@ class PaymentController:
         "/online",
         response_model=SepayQrResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Initiate Online VietQR Payment via SePay (UC-030)",
+        summary="Initiate Online VietQR Payment via SePay (UC-029)",
     )
     async def initiate_online_payment(
         self,
@@ -171,7 +171,7 @@ class PaymentController:
     @post(
         "/webhooks/sepay",
         response_model=SepayWebhookResult,
-        summary="Receive Fail-Closed SePay Bank Transfer Webhook (UC-030)",
+        summary="Receive Fail-Closed SePay Bank Transfer Webhook (UC-029)",
     )
     async def handle_sepay_webhook(
         self,
@@ -197,7 +197,7 @@ class PaymentController:
     @post(
         "/cash",
         response_model=PaymentResultResponse,
-        summary="Confirm Counter Cash Payment (UC-031)",
+        summary="Confirm Counter Cash Payment (UC-030)",
     )
     async def confirm_cash_payment(
         self,
@@ -224,7 +224,7 @@ class PaymentController:
     @post(
         "/results",
         response_model=PaymentResultResponse,
-        summary="Confirm Final Payment Result or Reconciliation (UC-032)",
+        summary="Confirm Final Payment Result or Reconciliation (UC-031)",
     )
     async def confirm_result(
         self,
@@ -250,7 +250,7 @@ class PaymentController:
     @get(
         "/reconciliation-history",
         response_model=list[PaymentAttemptResponse],
-        summary="List Pending and Reconciling Payments (UC-032 AF 1a)",
+        summary="List Pending and Reconciling Payments (UC-031 AF 1a)",
     )
     async def reconciliation_history(
         self,

@@ -1,4 +1,4 @@
-"""OrderService implementing UC-016 cancel, UC-017 tracking, and UC-018 KDS workflow."""
+"""OrderService implementing UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -48,7 +48,7 @@ class OrderService:
         )
 
     def get_detail(self, order_id: str) -> OrderResponse:
-        """Return full serialized order detail or raise 404 (UC-017)."""
+        """Return full serialized order detail or raise 404 (UC-016)."""
         order = self.get_by_id(order_id)
         if order is None:
             raise HTTPException(
@@ -65,7 +65,7 @@ class OrderService:
         branch_id: str | None = None,
         order_status: OrderStatus | None = None,
     ) -> list[OrderResponse]:
-        """List non-deleted orders filtered by user, session, branch, or status (UC-017)."""
+        """List non-deleted orders filtered by user, session, branch, or status (UC-016)."""
         query = self.db.query(Order).filter(Order.is_deleted.is_(False))
         if user_id:
             query = query.filter(Order.user_id == user_id)
@@ -127,7 +127,7 @@ class OrderService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> OrderResponse:
-        """Cancel an unpaid order after Payment verification and release holds (UC-016)."""
+        """Cancel an unpaid order after Payment verification and release holds (UC-015)."""
         order = self.get_by_id(order_id)
         if order is None:
             raise HTTPException(
@@ -223,7 +223,7 @@ class OrderService:
         *,
         is_ready: bool = True,
     ) -> OrderResponse:
-        """Toggle KDS line ready state on a CONFIRMED order (UC-018)."""
+        """Toggle KDS line ready state on a CONFIRMED order (UC-017)."""
         order = self.get_by_id(order_id)
         if order is None:
             raise HTTPException(
@@ -257,7 +257,7 @@ class OrderService:
         return OrderSerializer.serialize(self.db, order)
 
     def serve_order(self, order_id: str) -> OrderResponse:
-        """Transition CONFIRMED -> SERVED, mark lines ready, and emit OrderReady (UC-018)."""
+        """Transition CONFIRMED -> SERVED, mark lines ready, and emit OrderReady (UC-017)."""
         order = self.get_by_id(order_id)
         if order is None:
             raise HTTPException(
@@ -299,7 +299,7 @@ class OrderService:
         return OrderSerializer.serialize(self.db, order)
 
     def complete_order(self, order_id: str) -> OrderResponse:
-        """Transition SERVED -> COMPLETED when waiter delivers dishes to table (UC-018)."""
+        """Transition SERVED -> COMPLETED when waiter delivers dishes to table (UC-017)."""
         order = self.get_by_id(order_id)
         if order is None:
             raise HTTPException(

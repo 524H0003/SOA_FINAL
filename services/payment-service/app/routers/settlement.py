@@ -1,4 +1,4 @@
-"""SettlementController implementing UC-045 settlement/tips and UC-033 queries/receipts."""
+"""SettlementController implementing UC-044 settlement/tips and UC-032 queries/receipts."""
 
 from datetime import date
 
@@ -31,7 +31,7 @@ _STAFF_READ_BITS = [PAYMENT_MAN, ORDER_CREATE, REPORT_VIEW]
 
 @router(prefix="/api/v1/payments")
 class SettlementController:
-    """Session settlement (UC-045), Tip Pool, transaction queries/receipts (UC-033), gateways."""
+    """Session settlement (UC-044), Tip Pool, transaction queries/receipts (UC-032), gateways."""
 
     def __init__(
         self,
@@ -63,7 +63,7 @@ class SettlementController:
         "/session-settlement",
         response_model=SessionSettlementResponse,
         status_code=status.HTTP_201_CREATED,
-        summary="Consolidated Table Session Settlement & Tip (UC-045)",
+        summary="Consolidated Table Session Settlement & Tip (UC-044)",
     )
     async def create_session_settlement(
         self,
@@ -103,7 +103,7 @@ class SettlementController:
     @get(
         "/tips",
         response_model=TipPoolResponse,
-        summary="Query Separated Tip Pool Ledger (UC-045, UC-041)",
+        summary="Query Separated Tip Pool Ledger (UC-044, UC-040)",
     )
     async def list_tips(
         self,
@@ -112,7 +112,7 @@ class SettlementController:
         from_date: date | None = Query(default=None, alias="from"),
         to_date: date | None = Query(default=None, alias="to"),
     ) -> TipPoolResponse:
-        """List separated tip_records for Tip Pool distribution & UC-041 reporting."""
+        """List separated tip_records for Tip Pool distribution & UC-040 reporting."""
         claims = await self.auth.require_any_permission(request, [PAYMENT_MAN, REPORT_VIEW])
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
@@ -126,7 +126,7 @@ class SettlementController:
     @get(
         "/transactions",
         response_model=list[PaymentAttemptResponse],
-        summary="Query Payment Transactions (UC-033)",
+        summary="Query Payment Transactions (UC-032)",
     )
     async def list_transactions(
         self,
@@ -179,7 +179,7 @@ class SettlementController:
     @get(
         "/transactions/{attempt_id}/receipt",
         response_model=ReceiptResponse,
-        summary="Get Payment Receipt (UC-033)",
+        summary="Get Payment Receipt (UC-032)",
     )
     async def get_receipt(
         self,

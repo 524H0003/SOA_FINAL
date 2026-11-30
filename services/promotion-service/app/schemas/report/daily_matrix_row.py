@@ -1,4 +1,4 @@
-"""DailyMatrixRow schema for UC-041 daily revenue, BOM cost, and tip pool matrix."""
+"""DailyMatrixRow schema for UC-040 daily revenue, BOM cost, and tip pool matrix."""
 
 from datetime import date
 from decimal import Decimal

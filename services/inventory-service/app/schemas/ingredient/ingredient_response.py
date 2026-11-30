@@ -1,4 +1,4 @@
-"""IngredientResponse schema for UC-019."""
+"""IngredientResponse schema for UC-018."""
 
 from datetime import datetime
 from decimal import Decimal

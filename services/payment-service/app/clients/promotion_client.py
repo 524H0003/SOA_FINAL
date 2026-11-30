@@ -1,4 +1,4 @@
-"""PromotionClient protecting reserved voucher holds as PAYMENT_PENDING (UC-029)."""
+"""PromotionClient protecting reserved voucher holds as PAYMENT_PENDING (UC-028)."""
 
 import httpx
 from fastapi import HTTPException, status

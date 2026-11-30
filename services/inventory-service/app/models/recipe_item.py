@@ -1,4 +1,4 @@
-"""RecipeItem ORM model matching inventory-service-erd.puml (UC-021)."""
+"""RecipeItem ORM model matching inventory-service-erd.puml (UC-020)."""
 
 from decimal import Decimal
 

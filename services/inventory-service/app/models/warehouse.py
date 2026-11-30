@@ -1,4 +1,4 @@
-"""Warehouse ORM model matching inventory-service-erd.puml (UC-020)."""
+"""Warehouse ORM model matching inventory-service-erd.puml (UC-019)."""
 
 from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, String, Text

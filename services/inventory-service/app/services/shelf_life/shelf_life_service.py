@@ -1,4 +1,4 @@
-"""ShelfLifeService implementing UC-039 Date label printing, disposal, and voiding."""
+"""ShelfLifeService implementing UC-038 Date label printing, disposal, and voiding."""
 
 from datetime import UTC, datetime, time, timedelta
 
@@ -21,7 +21,7 @@ from app.services.warehouse.warehouse_service import WarehouseService
 
 
 class ShelfLifeService:
-    """Manages thermal Date label lifecycle ACTIVE -> PENDING_DISPOSAL -> DISPOSED (UC-039)."""
+    """Manages thermal Date label lifecycle ACTIVE -> PENDING_DISPOSAL -> DISPOSED (UC-038)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize ShelfLifeService with DB session."""
@@ -223,7 +223,7 @@ class ShelfLifeService:
         return label
 
     def void_label(self, label_id: str) -> None:
-        """Void a misprinted label before approval without changing stock (UC-039 AF 4a)."""
+        """Void a misprinted label before approval without changing stock (UC-038 AF 4a)."""
         label = self.get_label_by_id(label_id)
         if label is None:
             raise HTTPException(

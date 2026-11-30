@@ -1,4 +1,4 @@
-"""PromotionUsageReportResponse schema for UC-037 usage summary."""
+"""PromotionUsageReportResponse schema for UC-036 usage summary."""
 
 from datetime import date
 from decimal import Decimal
