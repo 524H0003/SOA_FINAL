@@ -1,5 +1,5 @@
 @startuml uc_008_manage_branches
-title Activity - UC-008: Quản lý chi nhánh
+title Hoạt động - UC-008: Quản lý chi nhánh
 
 |Quản lý (ACT-03)|
 start

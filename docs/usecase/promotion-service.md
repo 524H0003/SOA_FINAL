@@ -23,8 +23,8 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Brief Description | Thiết lập, tra cứu, cập nhật hoặc kết thúc chiến dịch khuyến mãi và mã voucher (gồm phạm vi `branch_id`, cờ hiển thị công khai `is_public`, trần giảm giá `max_discount_amount`, ngưỡng đơn và hạn mức lượt), bảo toàn lượt cam kết và lịch sử đã dùng. |
 | Trigger | Người phụ trách tạo, cập nhật hoặc kết thúc chiến dịch/voucher. |
 | Preconditions | Tài khoản có quyền `PROMO_MANAGE`; quy tắc giá trị và thời gian hợp lệ. |
-| Postconditions (Success) | Cấu hình chiến dịch/voucher được lưu có phiên bản và audit; lịch sử đã consume không bị thay đổi ngược. |
-| Basic Flow | 1. Người thao tác nhập mã, tên chiến dịch, loại/giá trị giảm, `max_discount_amount`, ngưỡng đơn, `usage_limit`, phạm vi `branch_id`, cờ `is_public` và thời gian hiệu lực (`POST /api/v1/campaigns`, `POST /api/v1/vouchers`).<br>2. Promotion kiểm tra quyền `PROMO_MANAGE`, mã không trùng, khoảng ngày và giá trị hợp lệ.<br>3. Promotion lưu cấu hình kèm phiên bản và audit.<br>4. Promotion trả cấu hình và trạng thái kích hoạt. |
+| Postconditions (Success) | Cấu hình chiến dịch/voucher được lưu có phiên bản và kiểm toán; lịch sử đã tiêu thụ không bị thay đổi ngược. |
+| Basic Flow | 1. Người thao tác nhập mã, tên chiến dịch, loại/giá trị giảm, `max_discount_amount`, ngưỡng đơn, `usage_limit`, phạm vi `branch_id`, cờ `is_public` và thời gian hiệu lực (`POST /api/v1/campaigns`, `POST /api/v1/vouchers`).<br>2. Promotion kiểm tra quyền `PROMO_MANAGE`, mã không trùng, khoảng ngày và giá trị hợp lệ.<br>3. Promotion lưu cấu hình kèm phiên bản và kiểm toán.<br>4. Promotion trả cấu hình và trạng thái kích hoạt. |
 | Alternative Flows | 1a — Cập nhật (`PATCH /api/v1/campaigns/{campaignId}`, `PATCH /api/v1/vouchers/{voucherId}`), kết thúc (`POST /api/v1/campaigns/{campaignId}/end`) hoặc xóa mềm: kiểm tra cam kết đang giữ và bảo toàn lịch sử. |
 | Exception Flows | 2a — Mã trùng, ngày đảo ngược hoặc `usage_limit` mới nhỏ hơn tổng lượt đã giữ và đã dùng: từ chối `400`/`409`. |
 | Business Rules (BR) | BR-004, BR-014, BR-015, BR-017 |
@@ -45,7 +45,7 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Secondary Actors | SYS-03 (Order Service), SYS-06 (Promotion Service) |
 | Brief Description | Cho phép khách hàng hoặc nhân viên phục vụ chọn voucher công khai (`is_public = true`) hoặc nhập mã riêng tư để áp dụng vào quote chưa khóa và giữ lượt voucher trước thanh toán. |
 | Trigger | Người dùng chọn hoặc nhập mã ưu đãi trước khi chốt quote/thanh toán. |
-| Preconditions | Tồn tại đơn/snapshot hiện hành chưa khóa thanh toán. |
+| Preconditions | Tồn tại đơn/bản chụp hiện hành chưa khóa thanh toán. |
 | Postconditions (Success) | Quote mới cập nhật số tiền giảm hợp lệ và tham chiếu giữ lượt voucher; không áp dụng giảm giá hai lần. |
 | Basic Flow | 1. Người dùng gửi mã ưu đãi cho quote hiện hành (`POST /api/v1/promotions/apply`).<br>2. Order và Promotion kiểm tra trạng thái kích hoạt, thời hạn, phạm vi chi nhánh và ngưỡng đơn tối thiểu.<br>3. Promotion tính số tiền giảm theo loại giảm và trần `max_discount_amount`.<br>4. Thực hiện `UC-036` giữ lượt voucher và cập nhật tổng quote mới.<br>5. Người dùng xác nhận tổng mới trước khi thanh toán. |
 | Alternative Flows | 2a — Mã không hợp lệ hoặc không đủ điều kiện: trả lý do cụ thể, giữ nguyên quote không giảm giá để người dùng bỏ mã hoặc chọn mã khác. |
@@ -65,14 +65,14 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Version / Status | v3.0 — Đã chốt |
 | Priority | Cao |
 | Primary Actor | SYS-03 (Order Service), SYS-05 (Payment Service) |
-| Secondary Actors | SYS-06 (Promotion Service), SYS-08 (Message Broker) |
-| Brief Description | Bảo đảm lượt voucher cho checkout: giữ có khóa cạnh tranh (`SELECT ... FOR UPDATE`), bảo vệ sang `PAYMENT_PENDING` trước thu tiền, tiêu thụ (`CONSUMED`) hoặc giải phóng (`RELEASED`) qua sự kiện tin cậy. |
+| Secondary Actors | SYS-06 (Promotion Service), SYS-08 (Bộ trung chuyển thông điệp) |
+| Brief Description | Bảo đảm lượt voucher cho khâu thanh toán: giữ có khóa cạnh tranh (`SELECT ... FOR UPDATE`), bảo vệ sang `PAYMENT_PENDING` trước thu tiền, tiêu thụ (`CONSUMED`) hoặc giải phóng (`RELEASED`) qua sự kiện tin cậy. |
 | Trigger | Áp mã ưu đãi, chuẩn bị thanh toán, nhận sự kiện kết quả thanh toán cuối hoặc hết hạn TTL hợp lệ. |
 | Preconditions | Cấu hình chiến dịch/voucher hợp lệ; định danh quote và `Idempotency-Key` ổn định. |
-| Postconditions (Success) | Mỗi lượt chỉ reserve, consume hoặc release đúng một lần; trạng thái `PAYMENT_PENDING` không tự release khi tiền chưa rõ. |
+| Postconditions (Success) | Mỗi lượt chỉ giữ, tiêu thụ hoặc giải phóng đúng một lần; trạng thái `PAYMENT_PENDING` không tự giải phóng khi tiền chưa rõ. |
 | Basic Flow | 1. Order yêu cầu giữ lượt cho mã ưu đãi và `quote_version` (`POST /api/v1/voucher-holds`).<br>2. Promotion khóa dòng voucher, kiểm tra `reserved + consumed < usage_limit` và tạo hold nguyên tử.<br>3. Trước thu tiền, Promotion chuyển hold sang trạng thái bảo vệ `PAYMENT_PENDING`.<br>4. Payment phát `PaymentSucceeded` có `event_id` qua RabbitMQ.<br>5. Promotion chống trùng theo `processed_events`, chuyển hold sang `CONSUMED`, ghi `voucher_usages` và `event_outbox` trong cùng giao dịch. |
 | Alternative Flows | 4a — Nhận `PaymentFailed` hoặc `OrderCancelled`: giải phóng hold (`RELEASED`), không tính vào lượt đã dùng. |
-| Exception Flows | 2a — Cạnh tranh hết lượt cuối: chỉ 1 checkout giữ thành công, các yêu cầu còn lại nhận `409 Conflict`.<br>3a — Tiền chưa rõ kết quả: giữ `PAYMENT_PENDING`, không tự expire hoặc release. |
+| Exception Flows | 2a — Cạnh tranh hết lượt cuối: chỉ 1 khâu thanh toán giữ thành công, các yêu cầu còn lại nhận `409 Conflict`.<br>3a — Tiền chưa rõ kết quả: giữ `PAYMENT_PENDING`, không tự hết hạn hoặc giải phóng. |
 | Business Rules (BR) | BR-009, BR-010, BR-014, BR-015 |
 
 ![UC-036 Hoạt động](../public/05-activities/06-promotion-service/uc-036-hold-confirm-voucher.png)
@@ -93,7 +93,7 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Trigger | Người phụ trách mở báo cáo hiệu quả chiến dịch ưu đãi. |
 | Preconditions | Tài khoản có quyền `PROMO_MANAGE`; khoảng ngày hợp lệ theo múi giờ `Asia/Ho_Chi_Minh`. |
 | Postconditions (Success) | Báo cáo phản ánh chính xác số lượt theo từng trạng thái và tổng mức giảm giá trong kỳ mà không sửa đổi dữ liệu. |
-| Basic Flow | 1. Người xem chọn chiến dịch, khoảng ngày và bộ lọc (`GET /api/v1/promotions/usage-report`).<br>2. Promotion kiểm tra quyền `PROMO_MANAGE` và tổng hợp dữ liệu từ `voucher_holds` và `voucher_usages`.<br>3. Promotion trả số lượt `HELD`, `CONSUMED`, `RELEASED` và tổng giảm giá theo từng chiến dịch.<br>4. Người xem đối chiếu số liệu. |
+| Basic Flow | 1. Người xem chọn chiến dịch, khoảng ngày và bộ lọc (`GET /api/v1/promotions/usage-report?campaign_ids={ids}&order_id={oid}&from={date}&to={date}`).<br>2. Promotion kiểm tra quyền `PROMO_MANAGE` và tổng hợp dữ liệu từ `voucher_holds` và `voucher_usages`.<br>3. Promotion trả số lượt `HELD`, `CONSUMED`, `RELEASED` và tổng giảm giá theo từng chiến dịch.<br>4. Người xem đối chiếu số liệu. |
 | Alternative Flows | 2a — Chưa phát sinh lượt sử dụng trong kỳ: trả số liệu `0`, không coi là lỗi. |
 | Exception Flows | 2b — Khoảng ngày đảo ngược hoặc thiếu quyền `PROMO_MANAGE`: trả `400`/`403`. |
 | Business Rules (BR) | BR-004, BR-015, BR-017, BR-018 |
@@ -112,10 +112,10 @@ Loại ưu đãi: giảm theo `%` (có tùy chọn trần giảm giá `max_disco
 | Priority | Trung bình |
 | Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
 | Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service), SYS-05 (Payment Service), SYS-06 (Promotion Service) |
-| Brief Description | Tầng tổng hợp báo cáo chỉ đọc (Reporting Facade tại Promotion Service) tổng hợp theo ngày và chi nhánh: doanh thu món ăn đã thanh toán, chi phí giảm giá voucher, giá vốn nguyên liệu theo định mức BOM (`unit_cost`), lợi nhuận gộp và tổng Quỹ Tip Pool tách biệt doanh thu. |
+| Brief Description | Tầng tổng hợp báo cáo chỉ đọc (Reporting Facade tại Promotion Service) tổng hợp theo ngày và chi nhánh: doanh thu món ăn đã thanh toán, chi phí giảm giá voucher, giá vốn nguyên liệu theo định mức BOM (`unit_cost`), lợi nhuận gộp và tổng quỹ tiền tip tách biệt doanh thu. |
 | Trigger | Quản lý hoặc Quản trị HTTT mở màn hình Báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip. |
 | Preconditions | Tài khoản có quyền `REPORT_VIEW`; tham số chi nhánh và khoảng ngày hợp lệ. |
-| Postconditions (Success) | Trả bảng ma trận doanh thu thuần, chi phí voucher, giá vốn BOM, tỷ lệ `% Cost`, lợi nhuận gộp và tổng Quỹ Tip Pool theo từng ngày; thao tác đọc không ghi chéo hay sửa đổi dữ liệu nguồn. |
+| Postconditions (Success) | Trả bảng ma trận doanh thu thuần, chi phí voucher, giá vốn BOM, tỷ lệ `% Cost`, lợi nhuận gộp và tổng quỹ tiền tip theo từng ngày; thao tác đọc không ghi chéo hay sửa đổi dữ liệu nguồn. |
 | Basic Flow | 1. Quản lý hoặc Quản trị HTTT chọn chi nhánh và khoảng thời gian báo cáo (`GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={date}&to={date}`).<br>2. Hệ thống kiểm tra quyền `REPORT_VIEW` và truy vấn REST chỉ đọc qua `BaseClient` từ Order Service (đơn đã hoàn tất), Inventory Service (BOM & `unit_cost`), Payment Service (giao dịch `SUCCEEDED` & sổ cái `tip_records`) và dữ liệu `voucher_usages` nội bộ.<br>3. Hệ thống tính toán Ma trận Doanh thu thuần, Giá vốn NVL, `% Cost`, Lợi nhuận gộp và tổng Quỹ Tip Pool tách biệt theo từng ngày.<br>4. Hệ thống trả dữ liệu bảng ma trận và số liệu biểu đồ theo kỳ. |
 | Alternative Flows | 2a — Ngày trong khoảng lọc chưa có giao dịch thanh toán: trả giá trị `0` cho ngày đó. |
 | Exception Flows | 2b — Thiếu quyền `REPORT_VIEW` hoặc khoảng ngày đảo ngược: trả `403 Forbidden` hoặc `400 Bad Request`. |

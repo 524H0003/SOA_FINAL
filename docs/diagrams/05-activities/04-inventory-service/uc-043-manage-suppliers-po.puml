@@ -1,5 +1,5 @@
 @startuml uc043_manage_suppliers_po
-title Activity - UC-043: Quản lý nhà cung cấp và đơn đặt hàng nhập kho (PO)
+title Hoạt động - UC-043: Quản lý nhà cung cấp và đơn đặt hàng nhập kho (PO)
 
 |Quản lý / HTTT|
 start

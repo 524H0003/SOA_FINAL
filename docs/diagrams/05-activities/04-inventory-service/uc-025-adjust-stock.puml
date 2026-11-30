@@ -1,5 +1,5 @@
 @startuml uc_025_adjust_stock
-title Activity - UC-025: Điều chỉnh sai lệch tồn
+title Hoạt động - UC-025: Điều chỉnh sai lệch tồn
 
 |Quản lý (ACT-03)|
 start
@@ -13,7 +13,7 @@ if (Hợp lệ?) then (Có)
 fork
     :Cập nhật tồn thực tế (+/-);
 fork again
-    :Ghi ledger điều chỉnh (ADJUSTMENT+, ADJUSTMENT-);
+    :Ghi sổ cái điều chỉnh (ADJUSTMENT+, ADJUSTMENT-);
 fork again
     :Lưu lý do, chứng từ, người duyệt;
 end fork

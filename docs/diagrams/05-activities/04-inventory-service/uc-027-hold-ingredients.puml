@@ -1,5 +1,5 @@
 @startuml uc_027_hold_ingredients
-title Activity - UC-027: Giữ nguyên liệu cho checkout
+title Hoạt động - UC-027: Giữ nguyên liệu cho khâu thanh toán
 
 |Order Service (SYS-03)|
 start
@@ -28,6 +28,6 @@ endif
 
 |Order Service (SYS-03)|
 :Nhận reservationId, lưu vào đơn;
-:Tiếp tục checkout (UC-014);
+:Tiếp tục khâu thanh toán (UC-014);
 stop
 @enduml

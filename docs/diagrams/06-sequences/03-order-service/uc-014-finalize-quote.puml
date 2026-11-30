@@ -1,9 +1,9 @@
 @startuml uc-014-finalize-quote
 
-title UC-014: Chốt đơn và báo giá - Sequence Diagram
+title UC-014: Chốt đơn và báo giá - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Order Service (SYS-03)" as OrderService
 participant "Restaurant Service (SYS-02)" as RestaurantService
 participant "Inventory Service (SYS-04)" as InventoryService

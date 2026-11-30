@@ -4,18 +4,18 @@
 
 Tài liệu định nghĩa hợp đồng REST, hợp đồng sự kiện và chính sách bảo mật ở mức thiết kế cho toàn bộ **45 Use Case (`UC-001`–`UC-045`)** trên sáu service nghiệp vụ.
 
-## 2. REST API catalog
+## 2. Danh mục REST API
 
 Quy ước chung:
 
-- Prefix phiên bản thống nhất: `/api/v1` cho tất cả sáu service.
+- Tiền tố phiên bản thống nhất: `/api/v1` cho tất cả sáu service.
 - Định danh tài nguyên là UUID dạng chuỗi.
-- Request và response dùng JSON; thời gian dùng ISO-8601 UTC.
+- Yêu cầu và phản hồi dùng JSON; thời gian dùng ISO-8601 UTC.
 - Thao tác cập nhật một phần dùng `PATCH`; tạo mới dùng `POST`; xóa mềm dùng `DELETE`.
-- Idempotency key gửi ở header `Idempotency-Key` cho thao tác tạo attempt, thanh toán gộp phiên bàn, giữ hold, nhận hàng PO và chốt kết quả.
-- Correlation ID gửi ở header `X-Request-ID` và lan truyền qua log, event và metric.
+- Khóa idempotency gửi ở header `Idempotency-Key` cho thao tác tạo attempt, thanh toán gộp phiên bàn, giữ chỗ, nhận hàng PO và chốt kết quả.
+- Mã tương quan gửi ở header `X-Request-ID` và lan truyền qua log, sự kiện và số liệu.
 
-| Service | Endpoint | UC | Mục đích |
+| Dịch vụ | Endpoint | UC | Mục đích |
 | --- | --- | --- | --- |
 | User Auth | `POST /api/v1/auth/register` | UC-006 | Khách hàng tự đăng ký tài khoản (`CUSTOMER`, mật khẩu tối thiểu 8 ký tự). |
 | User Auth | `POST /api/v1/auth/login` | UC-001 | Đăng nhập khách hàng hoặc nhân sự và cấp phiên cookie HttpOnly. |
@@ -39,6 +39,7 @@ Quy ước chung:
 | Restaurant | `GET /api/v1/menu-items/{itemId}` | UC-007, UC-009 | Xem chi tiết món (gồm modifiers và hướng dẫn SOP). |
 | Restaurant | `POST /api/v1/menu-items` | UC-009 | Quản trị HTTT tạo món, giá, nhãn nổi bật, phân khu bếp và SOP. |
 | Restaurant | `PATCH /api/v1/menu-items/{itemId}` | UC-009 | Quản trị HTTT sửa món/giá/SOP; Quản lý bật/tắt trạng thái bán. |
+| Restaurant | `DELETE /api/v1/menu-items/{itemId}` | UC-009 | Quản trị HTTT xóa mềm món, tăng `version` và bảo toàn bản chụp báo giá đã khóa. |
 | Restaurant | `GET /api/v1/branches/{branchId}/tables` | UC-010 | Xem danh sách bàn, khu vực bàn và trạng thái phiên theo chi nhánh. |
 | Restaurant | `POST /api/v1/tables` | UC-010 | Tạo bàn, khu vực bàn (`area_name`) và mã QR. |
 | Restaurant | `PATCH /api/v1/tables/{tableId}` | UC-010 | Sửa thông tin bàn, mã QR hoặc hủy trạng thái đặt bàn `RESERVED`. |
@@ -50,13 +51,13 @@ Quy ước chung:
 | Restaurant | `POST /api/v1/service-calls` | UC-044 | Khách hàng tại phiên QR gửi yêu cầu phục vụ tại bàn. |
 | Restaurant | `GET /api/v1/service-calls?branch_id={branchId}&resolved={bool}` | UC-044 | Nhân viên phục vụ xem danh sách yêu cầu phục vụ theo chi nhánh. |
 | Restaurant | `PATCH /api/v1/service-calls/{callId}/resolve` | UC-044 | Nhân viên phục vụ đánh dấu đã xử lý yêu cầu phục vụ tại bàn. |
-| Order | `POST /api/v1/orders/items` | UC-013 | Thêm dòng món vào đơn theo đợt (`round_number`), kèm modifier và ghi chú. |
-| Order | `PATCH /api/v1/orders/items/{itemId}` | UC-013 | Sửa số lượng, modifier hoặc ghi chú dòng món khi đơn chưa khóa. |
+| Order | `POST /api/v1/orders/items` | UC-013 | Thêm dòng món vào đơn theo đợt (`round_number`), kèm tùy chọn món và ghi chú. |
+| Order | `PATCH /api/v1/orders/items/{itemId}` | UC-013 | Sửa số lượng, tùy chọn món hoặc ghi chú dòng món khi đơn chưa khóa. |
 | Order | `DELETE /api/v1/orders/items/{itemId}` | UC-013 | Xóa dòng món khỏi đơn chưa khóa. |
-| Order | `POST /api/v1/orders/quote` | UC-014 | Chốt snapshot món/giá và lập báo giá có phiên bản. |
-| Order | `POST /api/v1/orders/{orderId}/requote` | UC-015 | Chỉnh sửa đơn chưa khóa và báo giá lại kèm thay thế hold an toàn. |
+| Order | `POST /api/v1/orders/quote` | UC-014 | Chốt bản chụp món/giá và lập báo giá có phiên bản. |
+| Order | `POST /api/v1/orders/{orderId}/requote` | UC-015 | Chỉnh sửa đơn chưa khóa và báo giá lại kèm thay thế giữ chỗ an toàn. |
 | Order | `PATCH /api/v1/orders/{orderId}` | UC-015 | Cập nhật thông tin đơn khi chưa khóa thanh toán. |
-| Order | `POST /api/v1/orders/{orderId}/cancel` | UC-016 | Hủy đơn chưa thu tiền và yêu cầu giải phóng hold chưa tiêu thụ. |
+| Order | `POST /api/v1/orders/{orderId}/cancel` | UC-016 | Hủy đơn chưa thu tiền và yêu cầu giải phóng giữ chỗ chưa tiêu thụ. |
 | Order | `GET /api/v1/orders/{orderId}` | UC-017 | Xem chi tiết đơn, đợt gọi món và trạng thái tiền/tồn. |
 | Order | `GET /api/v1/orders?user_id={userId}&session_id={sessionId}&status={status}` | UC-017 | Lọc đơn theo người dùng, phiên bàn hoặc trạng thái. |
 | Order | `GET /api/v1/orders/kitchen?branch_id={branchId}&station={station}` | UC-018 | Bếp KDS lấy danh sách đơn cần chế biến lọc theo chi nhánh và phân khu (`HOT_POT`, `COLD_PREP`, `BAR`). |
@@ -79,18 +80,18 @@ Quy ước chung:
 | Inventory | `POST /api/v1/stock-adjustments` | UC-025 | Lập và áp dụng điều chỉnh sai lệch tồn đã duyệt. |
 | Inventory | `GET /api/v1/stock?branch_id={branchId}&q={keyword}&low_stock_only={bool}` | UC-026 | Tra cứu tồn vật lý, đang giữ, khả dụng và lọc cảnh báo tồn thấp (`available <= min_threshold`). |
 | Inventory | `POST /api/v1/holds` | UC-027 | Giữ nguyên liệu theo BOM nguyên tử, có TTL và chống trùng. |
-| Inventory | `POST /api/v1/holds/{holdId}/consume` | UC-028 | Tiêu thụ hold sau khi thanh toán thành công đáng tin cậy. |
-| Inventory | `POST /api/v1/holds/{holdId}/release` | UC-028 | Giải phóng hold chưa tiêu thụ khi thanh toán thất bại hoặc hủy đơn. |
+| Inventory | `POST /api/v1/holds/{holdId}/consume` | UC-028 | Tiêu thụ giữ chỗ sau khi thanh toán thành công đáng tin cậy. |
+| Inventory | `POST /api/v1/holds/{holdId}/release` | UC-028 | Giải phóng giữ chỗ chưa tiêu thụ khi thanh toán thất bại hoặc hủy đơn. |
 | Inventory | `PATCH /api/v1/ingredients/{ingredientId}/price` | UC-038 | Quản trị HTTT điều chỉnh đơn giá NVL và ghi `IngredientPriceHistory`. |
 | Inventory | `GET /api/v1/ingredients/prices?branch_id={branchId}` | UC-038 | Quản lý và Quản trị HTTT xem bảng giá NVL và lịch sử biến động giá. |
-| Inventory | `PUT /api/v1/shelf-life/rules` | UC-039 | Quản trị HTTT cấu hình quy chuẩn Date NVL (`ShelfLifeRule`). |
+| Inventory | `PUT /api/v1/shelf-life/rules` | UC-039 | Quản trị HTTT cấu hình quy chuẩn hạn sử dụng NVL (`ShelfLifeRule`). |
 | Inventory | `PUT /api/v1/shelf-life/prep-templates` | UC-039 | Quản trị HTTT tạo hoặc cập nhật mẫu bán thành phẩm sơ chế (`PrepTemplate`). |
 | Inventory | `PUT /api/v1/shelf-life/label-config` | UC-039 | Quản trị HTTT cấu hình bố cục mẫu tem nhiệt (`LabelTemplateConfig`). |
-| Inventory | `GET /api/v1/shelf-life/items?branch_id={branchId}&mode={mode}` | UC-039 | Tra cứu danh mục NVL/BTP và tem Date đang theo dõi. |
-| Inventory | `POST /api/v1/shelf-life/labels` | UC-039 | Bếp KDS tạo và in tem Date (`RAW_OPENED` hoặc `PREP_BATCH`). |
+| Inventory | `GET /api/v1/shelf-life/items?branch_id={branchId}&mode={mode}` | UC-039 | Tra cứu danh mục NVL/BTP và tem hạn sử dụng đang theo dõi. |
+| Inventory | `POST /api/v1/shelf-life/labels` | UC-039 | Bếp KDS tạo và in tem hạn sử dụng (`RAW_OPENED` hoặc `PREP_BATCH`). |
 | Inventory | `POST /api/v1/shelf-life/labels/{labelId}/report-disposal` | UC-039 | Bếp KDS báo hủy lô hết hạn (`ACTIVE` → `PENDING_DISPOSAL`). |
-| Inventory | `POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` | UC-039 | Quản lý duyệt hủy lô hết hạn (`PENDING_DISPOSAL` → `DISPOSED`), trừ physical stock và ghi ledger. |
-| Inventory | `DELETE /api/v1/shelf-life/labels/{labelId}` | UC-039 | Quản trị HTTT hủy tem in nhầm có ghi audit. |
+| Inventory | `POST /api/v1/shelf-life/labels/{labelId}/approve-disposal` | UC-039 | Quản lý duyệt hủy lô hết hạn (`PENDING_DISPOSAL` → `DISPOSED`), trừ physical stock và ghi sổ cái. |
+| Inventory | `DELETE /api/v1/shelf-life/labels/{labelId}` | UC-039 | Quản trị HTTT hủy tem in nhầm có ghi kiểm toán. |
 | Inventory | `POST /api/v1/waste-disposals` | UC-040 | Quản lý lập phiếu xuất hủy / hao hụt kho theo nhóm lý do. |
 | Inventory | `GET /api/v1/suppliers` | UC-043 | Xem danh sách nhà cung cấp ký hợp đồng. |
 | Inventory | `POST /api/v1/suppliers` | UC-043 | Tạo hoặc cập nhật hồ sơ nhà cung cấp. |
@@ -100,34 +101,34 @@ Quy ước chung:
 | Inventory | `POST /api/v1/purchase-orders/{poId}/cancel` | UC-043 | Hủy đơn đặt hàng PO đang chờ (`PENDING` → `CANCELLED`). |
 | Payment | `POST /api/v1/payments/attempts` | UC-029 | Tạo lần thử thu đơn lẻ; body gồm `order_id`, `payment_method` và `provider` tùy chọn. |
 | Payment | `POST /api/v1/payments/online` | UC-030 | Khởi tạo thanh toán trực tuyến qua cổng cấu hình (`sepay.vn` sinh VietQR và mã tham chiếu). |
-| Payment | `POST /api/v1/payments/webhooks/sepay` | UC-030, UC-032 | Nhận webhook chuyển khoản `sepay.vn` xác thực `Authorization: Apikey <key>` (fail-closed). |
+| Payment | `POST /api/v1/payments/webhooks/sepay` | UC-030, UC-032 | Nhận webhook chuyển khoản `sepay.vn` xác thực `Authorization: Apikey <key>` (từ chối mặc định). |
 | Payment | `POST /api/v1/payments/cash` | UC-031 | Nhân viên phục vụ xác nhận thu tiền mặt tại quầy. |
-| Payment | `POST /api/v1/payments/results` | UC-032 | Ghi nhận bằng chứng đối soát thủ công hoặc callback provider dùng HMAC và chốt kết quả cuối. |
+| Payment | `POST /api/v1/payments/results` | UC-032 | Ghi nhận bằng chứng đối soát thủ công hoặc callback cổng thanh toán dùng HMAC và chốt kết quả cuối. |
 | Payment | `GET /api/v1/payments/transactions?order_id={oid}&from={date}&to={date}&status={status}` | UC-033 | Tra cứu giao dịch theo đơn, khoảng ngày và trạng thái. |
 | Payment | `GET /api/v1/payments/transactions/{attemptId}/receipt` | UC-033 | Xem biên nhận chi tiết của giao dịch đã `SUCCEEDED`. |
 | Payment | `GET /api/v1/payments/reconciliation-history?from={date}&to={date}` | UC-032 | Xem lịch sử đối soát các giao dịch kết quả trễ/chưa rõ. |
 | Payment | `POST /api/v1/payments/session-settlement` | UC-045 | Thanh toán gộp toàn bộ đợt đơn chưa thanh toán của một phiên bàn, tùy chọn `tip_amount >= 0` và `close_session`. |
-| Payment | `GET /api/v1/payments/tips?branch_id={branchId}&from={date}&to={date}` | UC-045, UC-041 | Tra cứu sổ cái tiền tip tách biệt doanh thu phục vụ Quỹ Tip Pool. |
+| Payment | `GET /api/v1/payments/tips?branch_id={branchId}&from={date}&to={date}` | UC-045, UC-041 | Tra cứu sổ cái tiền tip tách biệt doanh thu phục vụ quỹ tiền tip. |
 | Promotion | `POST /api/v1/campaigns` | UC-034 | Tạo chiến dịch ưu đãi. |
 | Promotion | `PATCH /api/v1/campaigns/{campaignId}` | UC-034 | Cập nhật cấu hình chiến dịch. |
 | Promotion | `GET /api/v1/campaigns/{campaignId}` | UC-034 | Xem chi tiết chiến dịch. |
 | Promotion | `POST /api/v1/campaigns/{campaignId}/end` | UC-034 | Kết thúc chiến dịch ưu đãi. |
-| Promotion | `POST /api/v1/vouchers` | UC-034 | Tạo mã voucher mới (kèm `is_public`, `branch_id`, `max_discount_amount`). |
-| Promotion | `PATCH /api/v1/vouchers/{voucherId}` | UC-034 | Cập nhật hoặc bật/tắt mã voucher. |
+| Promotion | `POST /api/v1/vouchers` | UC-034 | Tạo mã ưu đãi mới (kèm `is_public`, `branch_id`, `max_discount_amount`). |
+| Promotion | `PATCH /api/v1/vouchers/{voucherId}` | UC-034 | Cập nhật hoặc bật/tắt mã ưu đãi. |
 | Promotion | `POST /api/v1/promotions/apply` | UC-035 | Áp mã ưu đãi vào báo giá (kiểm tra điều kiện, không giảm hai lần). |
-| Promotion | `POST /api/v1/voucher-holds` | UC-036 | Giữ lượt voucher nguyên tử theo `quote_version`. |
-| Promotion | `POST /api/v1/voucher-holds/{holdId}/consume` | UC-036 | Chốt tiêu thụ lượt voucher sau khi thanh toán thành công. |
-| Promotion | `POST /api/v1/voucher-holds/{holdId}/release` | UC-036 | Giải phóng lượt voucher chưa tiêu thụ. |
+| Promotion | `POST /api/v1/voucher-holds` | UC-036 | Giữ lượt mã ưu đãi nguyên tử theo `quote_version`. |
+| Promotion | `POST /api/v1/voucher-holds/{holdId}/consume` | UC-036 | Chốt tiêu thụ lượt mã ưu đãi sau khi thanh toán thành công. |
+| Promotion | `POST /api/v1/voucher-holds/{holdId}/release` | UC-036 | Giải phóng lượt mã ưu đãi chưa tiêu thụ. |
 | Promotion | `GET /api/v1/promotions/usage-report?campaign_ids={ids}&order_id={oid}&from={date}&to={date}` | UC-037 | Báo cáo số lượt `HELD`, `CONSUMED`, `RELEASED` và tổng giảm giá theo kỳ. |
-| Promotion | `GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={date}&to={date}` | UC-041 | Tầng báo cáo chỉ đọc tổng hợp Doanh thu thuần, giảm giá voucher, Giá vốn BOM, Lợi nhuận gộp và Quỹ Tip Pool theo ngày. |
+| Promotion | `GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={date}&to={date}` | UC-041 | Tầng báo cáo chỉ đọc tổng hợp Doanh thu thuần, giảm giá mã ưu đãi, Giá vốn BOM, Lợi nhuận gộp và quỹ tiền tip theo ngày. |
 
-> **Lưu ý định tuyến gateway:** Toàn bộ `/api/v1/admin/*` thuộc độc quyền `user-auth-service`; các thao tác quản trị chi nhánh và thực đơn của `restaurant-service` dùng trực tiếp `/api/v1/branches` và `/api/v1/menu-items` kèm kiểm tra quyền `MENU_MANAGE` để tránh xung đột định tuyến giữa các service.
+> **Lưu ý định tuyến cổng:** Toàn bộ `/api/v1/admin/*` thuộc độc quyền `user-auth-service`; các thao tác quản trị chi nhánh và thực đơn của `restaurant-service` dùng trực tiếp `/api/v1/branches` và `/api/v1/menu-items` kèm kiểm tra quyền `MENU_MANAGE` để tránh xung đột định tuyến giữa các service.
 
-### 2.1. Payment gateway resolution
+### 2.1. Xác định cổng thanh toán
 
-Payment chọn cấu hình active theo `payment_method`, `provider` (khi được chỉ định) và `priority`; `sepay.vn` là mặc định demo. Mỗi cấu hình gồm `gateway_config_id`, `provider`, `payment_method`, `supported_currency`, `webhook_secret_ref`, `auth_scheme` (`API_KEY` cho `sepay.vn` hoặc `HMAC_SHA256` cho provider hỗ trợ chữ ký body), `priority` và `active`. Không trả secret trong API.
+Payment chọn cấu hình đang hoạt động theo `payment_method`, `provider` (khi được chỉ định) và `priority`; `sepay.vn` là mặc định demo. Mỗi cấu hình gồm `gateway_config_id`, `provider`, `payment_method`, `supported_currency`, `webhook_secret_ref`, `auth_scheme` (`API_KEY` cho `sepay.vn` hoặc `HMAC_SHA256` cho cổng thanh toán hỗ trợ chữ ký body), `priority` và `active`. Không trả secret trong API.
 
-### 2.2. Error envelope
+### 2.2. Bao lỗi
 
 ```json
 {
@@ -141,13 +142,13 @@ Payment chọn cấu hình active theo `payment_method`, `provider` (khi đượ
 ```
 
 - `code` là mã máy ổn định, không chứa dữ liệu nhạy cảm.
-- `message` an toàn để hiển thị; lỗi hệ thống không trả stack trace.
-- `request_id` trùng `X-Request-ID` để correlate log và metric.
+- `message` an toàn để hiển thị; lỗi hệ thống không trả dấu vết ngăn xếp.
+- `request_id` trùng `X-Request-ID` để đối chiếu log và số liệu.
 - Vi phạm ràng buộc duy nhất (email/SĐT/mã trùng) trả `409 Conflict`.
 
 ## 3. Hợp đồng sự kiện
 
-### 3.1. Envelope
+### 3.1. Bao tin
 
 ```json
 {
@@ -162,23 +163,23 @@ Payment chọn cấu hình active theo `payment_method`, `provider` (khi đượ
 }
 ```
 
-- `event_id` là định danh idempotency của sự kiện.
-- Consumer ghi `processed_events` trong cùng giao dịch với thay đổi nghiệp vụ; ack sau commit.
+- `event_id` là định danh tính idempotent của sự kiện.
+- Bộ tiêu thụ ghi `processed_events` trong cùng giao dịch với thay đổi nghiệp vụ; xác nhận sau khi cam kết.
 
-### 3.2. Topic và luồng
+### 3.2. Chủ đề và luồng
 
-| Topic / Exchange | Producer | Consumer chính | Sự kiện |
+| Chủ đề / Trao đổi | Nhà sản xuất | Bộ tiêu thụ chính | Sự kiện |
 | --- | --- | --- | --- |
 | `order.events` | Order | Inventory, Promotion, Payment, Restaurant | `OrderQuoteLocked`, `OrderConfirmed`, `OrderCancelled`, `OrderReady` |
 | `inventory.events` | Inventory | Order, Payment | `StockReserved`, `StockConsumed`, `StockHoldReleased`, `StockReconciled` |
 | `payment.events` | Payment | Order, Inventory, Promotion, Restaurant | `PaymentEvidenceReceived`, `PaymentSucceeded`, `PaymentFailed`, `PaymentReconciliationRequired` |
 | `promotion.events` | Promotion | Order, Payment | `VoucherReserved`, `VoucherConsumed`, `VoucherHoldReleased` |
-| `dlq.events` | Broker / Consumer | Operator đối soát | Sự kiện vượt ngưỡng retry |
+| `dlq.events` | Bộ trung chuyển / Bộ tiêu thụ | Nhân viên đối soát | Sự kiện vượt ngưỡng thử lại |
 
-### 3.3. Retry, DLQ và đối soát
+### 3.3. Thử lại, DLQ và đối soát
 
-- Retry theo backoff có jitter; giới hạn số lần thử và tổng thời gian.
-- Sự kiện vượt ngưỡng retry vào DLQ kèm lý do và số lần thử.
+- Thử lại theo lùi lại có nhiễu; giới hạn số lần thử và tổng thời gian.
+- Sự kiện vượt ngưỡng thử lại vào DLQ kèm lý do và số lần thử.
 - Không tự phát lại DLQ khi tiền chưa rõ; bắt buộc đối soát theo `BR-009`.
 
 ## 4. RBAC: Bitmask 16-bit và ánh xạ vai trò
@@ -193,13 +194,13 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | `1 << 1` | `2` | `USER_WRITE` | Tạo, sửa, khóa, xóa mềm tài khoản nhân sự và gán vai trò. |
 | `1 << 2` | `4` | `MENU_MANAGE` | Quản lý chi nhánh, danh mục, món, giá, nhãn nổi bật và SOP. |
 | `1 << 3` | `8` | `ORDER_CREATE` | Quản lý bàn/khu vực, mở/đóng phiên, tạo đơn và xử lý yêu cầu bàn. |
-| `1 << 4` | `16` | `ORDER_PROCESS` | Xử lý đơn trên KDS theo phân khu, tick dòng món và in tem Date bếp. |
-| `1 << 5` | `32` | `INVENTORY_MAN` | Quản lý nguyên liệu, kho mặc định, BOM, nhập/xuất, kiểm kê, duyệt hủy Date và xuất hủy. |
+| `1 << 4` | `16` | `ORDER_PROCESS` | Xử lý đơn trên KDS theo phân khu, đánh dấu dòng món và in tem hạn sử dụng tại bếp. |
+| `1 << 5` | `32` | `INVENTORY_MAN` | Quản lý nguyên liệu, kho mặc định, BOM, nhập/xuất, kiểm kê, duyệt hủy hạn sử dụng và xuất hủy. |
 | `1 << 6` | `64` | `PAYMENT_MAN` | Xác nhận thu tiền mặt, thanh toán gộp phiên bàn và đối soát giao dịch. |
-| `1 << 7` | `128` | `PROMO_MANAGE` | Quản lý chiến dịch, voucher và xem báo cáo sử dụng ưu đãi. |
+| `1 << 7` | `128` | `PROMO_MANAGE` | Quản lý chiến dịch, mã ưu đãi và xem báo cáo sử dụng ưu đãi. |
 | `1 << 8` | `256` | `INVENTORY_PRICE_WRITE` | Điều chỉnh đơn giá nguyên vật liệu và ghi lịch sử giá (`UC-038`). |
-| `1 << 9` | `512` | `SHELF_LIFE_CONFIG` | Cấu hình quy chuẩn Date, mẫu BTP sơ chế, mẫu tem nhiệt và hủy tem lỗi (`UC-039`). |
-| `1 << 10` | `1024` | `REPORT_VIEW` | Xem Báo cáo Doanh thu, Ma trận Giá vốn, Quỹ Tip Pool (`UC-041`) và đánh giá khách hàng (`UC-042`). |
+| `1 << 9` | `512` | `SHELF_LIFE_CONFIG` | Cấu hình quy chuẩn hạn sử dụng, mẫu BTP sơ chế, mẫu tem nhiệt và hủy tem lỗi (`UC-039`). |
+| `1 << 10` | `1024` | `REPORT_VIEW` | Xem Báo cáo Doanh thu, Ma trận Giá vốn, quỹ tiền tip (`UC-041`) và đánh giá khách hàng (`UC-042`). |
 | `1 << 11` | `2048` | `SUPPLIER_MANAGE` | Quản lý nhà cung cấp và đơn đặt hàng nhập kho PO (`UC-043`). |
 | `12–15` | — | *(Dự phòng)* | Dành cho mở rộng phân quyền tương lai. |
 
@@ -209,18 +210,18 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | --- | --- | :---: | --- |
 | `CUSTOMER` | Khách hàng (`ACT-01`) | `1` (`USER_READ`) | Tự đăng ký (`UC-006`), tự sửa hồ sơ (`UC-003`), xem thực đơn, gọi món QR, gửi yêu cầu bàn (`UC-044`), thanh toán kèm tip (`UC-045`) và gửi đánh giá (`UC-042`). |
 | `WAITER_CASHIER` | Nhân viên phục vụ (`ACT-02`) | `73` (`1\|8\|64`) | Quản lý bàn/khu vực, mở/đóng phiên bàn, xử lý yêu cầu bàn (`UC-044`), hỗ trợ đơn, thu tiền mặt và tất toán gộp phiên bàn (`UC-010`–`UC-017`, `UC-031`, `UC-045`). |
-| `KITCHEN_KDS` | Bếp / KDS (`ACT-06`) | `17` (`1\|16`) | Xử lý đơn KDS theo phân khu (`UC-018`), lấy nguyên liệu (`UC-023`), in tem Date và báo hủy lô hết hạn (`UC-039`). |
-| `MARKETING` | Nhân viên marketing (`ACT-04`) | `129` (`1\|128`) | Quản lý chiến dịch, voucher công khai/riêng tư và xem báo cáo sử dụng ưu đãi (`UC-034`, `UC-037`). |
-| `MANAGER` | Quản lý (`ACT-03`) | `3305` (`1\|8\|32\|64\|128\|1024\|2048`) | Bật/tắt trạng thái bán món chi nhánh (`UC-009`), quản lý kho/NVL/BOM/kiểm kê/duyệt hủy Date/xuất hủy (`UC-019`–`UC-026`, `UC-039`, `UC-040`), nhà cung cấp & PO (`UC-043`), xem bảng giá (`UC-038`), ưu đãi (`UC-034`, `UC-037`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
-| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `4007` (`1\|2\|4\|32\|128\|256\|512\|1024\|2048`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn Date/BTP/mẫu tem & hủy tem lỗi (`UC-039`), quản lý NCC/PO, tồn kho, ưu đãi, báo cáo và đánh giá. |
+| `KITCHEN_KDS` | Bếp / KDS (`ACT-06`) | `17` (`1\|16`) | Xử lý đơn KDS theo phân khu (`UC-018`), lấy nguyên liệu (`UC-023`), in tem hạn sử dụng và báo hủy lô hết hạn (`UC-039`). |
+| `MARKETING` | Nhân viên marketing (`ACT-04`) | `129` (`1\|128`) | Quản lý chiến dịch, mã ưu đãi công khai/riêng tư và xem báo cáo sử dụng ưu đãi (`UC-034`, `UC-037`). |
+| `MANAGER` | Quản lý (`ACT-03`) | `3305` (`1\|8\|32\|64\|128\|1024\|2048`) | Bật/tắt trạng thái bán món chi nhánh (`UC-009`), quản lý kho/NVL/BOM/kiểm kê/duyệt hủy hạn sử dụng/xuất hủy (`UC-019`–`UC-026`, `UC-039`, `UC-040`), nhà cung cấp & PO (`UC-043`), xem bảng giá (`UC-038`), ưu đãi (`UC-034`, `UC-037`), báo cáo & đánh giá (`UC-041`, `UC-042`). |
+| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `4007` (`1\|2\|4\|32\|128\|256\|512\|1024\|2048`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh (`UC-008`), thực đơn & SOP (`UC-009`), điều chỉnh bảng giá NVL (`UC-038`), cấu hình quy chuẩn hạn sử dụng/BTP/mẫu tem & hủy tem lỗi (`UC-039`), quản lý NCC/PO, tồn kho, ưu đãi, báo cáo và đánh giá. |
 
-### 4.3. UC / Endpoint → Permission
+### 4.3. UC / Endpoint → Quyền
 
-| UC | Permission tối thiểu | Phạm vi bổ sung |
+| UC | Quyền tối thiểu | Phạm vi bổ sung |
 | --- | --- | --- |
 | UC-001, UC-006 | Công khai | Chịu giới hạn rate limit theo IP và tài khoản. |
 | UC-002, UC-003 | Phiên hợp lệ + `USER_READ` | `UC-003` cho phép `CUSTOMER` tự sửa hồ sơ; nhân sự chỉ đọc (`403` khi gọi `PUT`). |
-| UC-004, UC-005 | `USER_WRITE` (`ACT-05`) | Chặn tự xóa, chặn xóa Quản trị HTTT cuối cùng, chặn tự nâng quyền; ghi audit. |
+| UC-004, UC-005 | `USER_WRITE` (`ACT-05`) | Chặn tự xóa, chặn xóa Quản trị HTTT cuối cùng, chặn tự nâng quyền; ghi kiểm toán. |
 | UC-007 | Không yêu cầu | Thực đơn công khai theo chi nhánh. |
 | UC-008 | `MENU_MANAGE` (`ACT-05`) | Quản trị HTTT tạo/sửa/bật-tắt chi nhánh. |
 | UC-009 | `MENU_MANAGE` (`ACT-05`) / bật-tắt bán (`ACT-03`) | HTTT quản lý món/giá/SOP; Quản lý chỉ bật/tắt trạng thái bán chi nhánh mình. |
@@ -228,15 +229,15 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | UC-013–UC-017 | Phiên bàn QR (`qr_token`) hoặc `ORDER_CREATE` | Khách gọi món theo phiên bàn hợp lệ; Nhân viên phục vụ hỗ trợ theo chi nhánh. |
 | UC-018 | `ORDER_PROCESS` (`ACT-06`) | Bếp KDS lọc và xử lý đơn theo chi nhánh và phân khu. |
 | UC-019–UC-026 | `INVENTORY_MAN` | Theo kho mặc định của chi nhánh được phép. |
-| UC-027, UC-028 | Service-to-service | Order Service / Payment Service gọi giữ và chốt hold. |
-| UC-029, UC-030, UC-033 | Phiên bàn / Ownership | Khách hàng hoặc Nhân viên phục vụ theo phạm vi đơn/phiên. |
-| UC-031, UC-032 | `PAYMENT_MAN` hoặc webhook xác thực | Thu tiền mặt/đối soát yêu cầu `PAYMENT_MAN`; webhook xác thực `Apikey` fail-closed hoặc HMAC. |
+| UC-027, UC-028 | Giữa các service | Order Service / Payment Service gọi giữ và chốt giữ chỗ. |
+| UC-029, UC-030, UC-033 | Phiên bàn / Quyền sở hữu | Khách hàng hoặc Nhân viên phục vụ theo phạm vi đơn/phiên. |
+| UC-031, UC-032 | `PAYMENT_MAN` hoặc webhook xác thực | Thu tiền mặt/đối soát yêu cầu `PAYMENT_MAN`; webhook xác thực `Apikey` từ chối mặc định hoặc HMAC. |
 | UC-034, UC-037 | `PROMO_MANAGE` | Marketing, Quản lý hoặc Quản trị HTTT. |
-| UC-035, UC-036 | Phiên checkout hợp lệ | Áp mã và giữ lượt voucher theo quote. |
+| UC-035, UC-036 | Phiên khâu thanh toán hợp lệ | Áp mã và giữ lượt mã ưu đãi theo báo giá. |
 | UC-038 | `INVENTORY_PRICE_WRITE` (`ACT-05`) / `INVENTORY_MAN` đọc (`ACT-03`) | Quản trị HTTT sửa giá NVL; Quản lý xem bảng giá chỉ đọc. |
 | UC-039 | `SHELF_LIFE_CONFIG` (`ACT-05`), `ORDER_PROCESS` in/báo hủy (`ACT-06`), `INVENTORY_MAN` duyệt hủy (`ACT-03`) | Tách bạch cấu hình, thao tác bếp và phê duyệt trừ tồn vật lý. |
 | UC-040 | `INVENTORY_MAN` (`ACT-03`) | Quản lý lập phiếu xuất hủy NVL theo chi nhánh. |
-| UC-041 | `REPORT_VIEW` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị HTTT xem Báo cáo Doanh thu, Ma trận Giá vốn & Quỹ Tip Pool. |
+| UC-041 | `REPORT_VIEW` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị HTTT xem Báo cáo Doanh thu, Ma trận Giá vốn & quỹ tiền tip. |
 | UC-042 | Công khai khi gửi (`ACT-01`) / `REPORT_VIEW` khi xem (`ACT-03`, `ACT-05`) | Khách gửi đánh giá tại `/api/v1/reviews`; Quản lý và HTTT xem tổng hợp. |
 | UC-043 | `SUPPLIER_MANAGE` (`ACT-03`, `ACT-05`) | Quản lý và Quản trị HTTT quản lý nhà cung cấp và đơn đặt hàng PO. |
 | UC-044 | Phiên bàn QR (`ACT-01`) / `ORDER_CREATE` xử lý (`ACT-02`) | Khách gửi yêu cầu theo phiên QR hợp lệ; Nhân viên phục vụ tiếp nhận và đóng yêu cầu. |
@@ -245,22 +246,22 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 ## 5. Cookie, phiên và truyền tải
 
 - Cookie HttpOnly/Secure/SameSite là cơ chế xác thực duy nhất cho người dùng đăng nhập và giao tiếp nội bộ. Không dùng Bearer token trong `localStorage`.
-- Refresh rotation: mỗi lần refresh tại `POST /api/v1/auth/refresh` phát cookie phiên mới và vô hiệu phiên cũ.
-- Phiên lưu trong DB với `last_seen_at` cho sliding inactivity (5 phút không hoạt động) và `revoked_at` cho thu hồi ngay (khi logout, khóa hoặc xóa mềm tài khoản).
+- Xoay vòng refresh: mỗi lần refresh tại `POST /api/v1/auth/refresh` phát cookie phiên mới và vô hiệu phiên cũ.
+- Phiên lưu trong DB với `last_seen_at` cho thời gian không hoạt động trượt (5 phút không hoạt động) và `revoked_at` cho thu hồi ngay (khi logout, khóa hoặc xóa mềm tài khoản).
 - Thay đổi vai trò tại `UC-005` có hiệu lực ngay trên các phiên hiện hành của người dùng.
 
 ## 6. Bảo vệ API và dữ liệu
 
 | Cơ chế | Thiết kế |
 | --- | --- |
-| CORS | Danh sách origin được phê duyệt tường minh; cấm wildcard (`*`) cho request kèm credential/cookie. |
-| Rate limit | Giới hạn theo IP và tài khoản cho đăng ký, đăng nhập, refresh và thanh toán. |
-| Xác thực webhook | `sepay.vn` xác thực header `Authorization: Apikey <key>` bằng `hmac.compare_digest` theo chế độ **fail-closed** (từ chối mọi request khi khóa chưa cấu hình), đối chiếu `accountNumber` và chống replay theo `transaction_id`; các provider khác hỗ trợ chữ ký HMAC-SHA256 trên raw body và timestamp. |
-| Concurrency locking | Khóa bi quan (`SELECT ... FOR UPDATE`) và optimistic lock theo `version` cho quote, stock hold, voucher hold, nhận hàng PO và chốt thanh toán. |
-| Input validation | Schema validation chặt chẽ cho mọi request; từ chối field không xác định và số lượng/số tiền âm. |
-| Secret handling | Secret, API key và thông tin tài khoản ngân hàng chỉ nạp từ secret store hoặc biến môi trường; cấm lưu khóa thật hoặc dữ liệu cá nhân trong repository. |
-| Audit | Ghi người thao tác, thời điểm, đối tượng và lý do cho `UC-004`, `UC-005`, `UC-025`, `UC-031`, `UC-032`, `UC-038`, `UC-039`, `UC-040`, `UC-043`, `UC-045`. |
-| Non-disclosure | Tài nguyên ngoài phạm vi quyền trả `404`/`403`, không tiết lộ dữ liệu người khác. |
+| CORS | Danh sách nguồn gốc được phê duyệt tường minh; cấm wildcard (`*`) cho yêu cầu kèm thông tin xác thực/cookie. |
+| Giới hạn tốc độ | Giới hạn theo IP và tài khoản cho đăng ký, đăng nhập, refresh và thanh toán. |
+| Xác thực webhook | `sepay.vn` xác thực header `Authorization: Apikey <key>` bằng `hmac.compare_digest` theo chế độ **từ chối mặc định** (từ chối mọi yêu cầu khi khóa chưa cấu hình), đối chiếu `accountNumber` và chống phát lại theo `transaction_id`; các cổng thanh toán khác hỗ trợ chữ ký HMAC-SHA256 trên nội dung thô và timestamp. |
+| Khóa đồng thời | Khóa bi quan (`SELECT ... FOR UPDATE`) và khóa lạc quan theo `version` cho báo giá, giữ chỗ tồn kho, giữ chỗ mã ưu đãi, nhận hàng PO và chốt thanh toán. |
+| Kiểm tra đầu vào | Xác thực schema chặt chẽ cho mọi yêu cầu; từ chối trường không xác định và số lượng/số tiền âm. |
+| Xử lý bí mật | Secret, API key và thông tin tài khoản ngân hàng chỉ nạp từ secret store hoặc biến môi trường; cấm lưu khóa thật hoặc dữ liệu cá nhân trong repository. |
+| Kiểm toán | Ghi người thao tác, thời điểm, đối tượng và lý do cho `UC-004`, `UC-005`, `UC-025`, `UC-031`, `UC-032`, `UC-038`, `UC-039`, `UC-040`, `UC-043`, `UC-045`. |
+| Không tiết lộ | Tài nguyên ngoài phạm vi quyền trả `404`/`403`, không tiết lộ dữ liệu người khác. |
 
 ## 7. Liên kết
 

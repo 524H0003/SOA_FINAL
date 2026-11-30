@@ -1,5 +1,5 @@
 @startuml uc041_revenue_cost_matrix
-title Activity - UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip
+title Hoạt động - UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và quỹ tiền tip
 
 |Quản lý / HTTT|
 start
@@ -13,9 +13,9 @@ if (Hợp lệ?) then (Không)
 else (Có)
   :Truy vấn chỉ đọc đơn hoàn tất từ Order Service;
   :Truy vấn chỉ đọc BOM và đơn giá NVL từ Inventory Service;
-  :Truy vấn chỉ đọc giao dịch SUCCEEDED và Quỹ Tip Pool từ Payment Service;
+  :Truy vấn chỉ đọc giao dịch SUCCEEDED và quỹ tiền tip từ Payment Service;
   :Tổng hợp giảm giá voucher nội bộ;
-  :Tính doanh thu thuần, giá vốn BOM, % Cost, lợi nhuận gộp và tổng Tip Pool theo ngày;
+  :Tính doanh thu thuần, giá vốn BOM, % Cost, lợi nhuận gộp và tổng quỹ tiền tip theo ngày;
 endif
 
 |Quản lý / HTTT|

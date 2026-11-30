@@ -1,14 +1,14 @@
 @startuml uc-024-stocktake
 
-title UC-024: Kiểm kê tồn kho - Sequence Diagram
+title UC-024: Kiểm kê tồn kho - Sơ đồ trình tự
 
 actor "Quản lý" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Stock Repository" as StockRepo
-participant "StockLedger Repository" as LedgerRepo
-participant "StockTake Repository" as StockTakeRepo
-participant "Message Broker" as Broker
+participant "Kho lưu trữ tồn kho" as StockRepo
+participant "Kho lưu trữ sổ cái tồn kho" as LedgerRepo
+participant "Kho lưu trữ kiểm kê" as StockTakeRepo
+participant "Bộ trung chuyển thông điệp" as Broker
 
 group Mở phiên kiểm kê và ghi mốc đối chiếu
   Manager -> Gateway: POST /api/v1/stocktakes
@@ -28,7 +28,7 @@ group Nhập số đếm và đối soát
   Gateway -> InventoryService: recordCounts(stockTakeId, lines)
   activate InventoryService
   InventoryService -> StockTakeRepo: saveCounts(lines, variance)
-  StockTakeRepo --> InventoryService: saved
+  StockTakeRepo --> InventoryService: đã lưu
   InventoryService --> Gateway: 200 OK
   Gateway --> Manager: 200 OK
   deactivate InventoryService

@@ -1,6 +1,6 @@
 @startuml inventory-service-erd
 
-title ERD - Inventory Service Database
+title ERD - Cơ sở dữ liệu Inventory Service
 
 hide circle
 
@@ -286,30 +286,30 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-ingredients ||--o{ stock : "stocked in"
-warehouses ||--o{ stock : "holds"
-suppliers ||--o{ purchase_orders : "supplies"
-warehouses ||--o{ purchase_orders : "orders into"
-purchase_orders ||--o{ purchase_order_lines : "contains"
-ingredients ||--o{ purchase_order_lines : "ordered in"
-purchase_orders |o--o{ stock_receipts : "fulfilled by"
-recipes ||--o{ recipe_items : "contains"
-recipe_items }o--|| ingredients : "uses"
-stock ||--o{ stock_ledger : "audit trail"
-stock ||--o{ stock_holds : "has holds"
-warehouses ||--o{ stock_receipts : "receives"
-stock_receipts ||--o{ stock_receipt_lines : "contains"
-ingredients ||--o{ stock_receipt_lines : "listed in"
-warehouses ||--o{ stocktakes : "counted in"
-stocktakes ||--o{ stock_adjustments : "produces"
-ingredients ||--o{ stock_adjustments : "adjusted in"
-ingredients ||--o{ ingredient_price_histories : "price history"
-ingredients ||--o| shelf_life_rules : "has rule"
-ingredients ||--o{ prep_templates : "source for"
-shelf_life_rules ||--o{ shelf_life_labels : "prints"
-prep_templates |o--o{ shelf_life_labels : "batches"
-warehouses ||--o{ waste_disposals : "disposes"
-ingredients ||--o{ waste_disposals : "wasted in"
-waste_disposals ||--|| stock_ledger : "records"
+ingredients ||--o{ stock : "được lưu trong"
+warehouses ||--o{ stock : "chứa"
+suppliers ||--o{ purchase_orders : "cung cấp"
+warehouses ||--o{ purchase_orders : "đặt tại"
+purchase_orders ||--o{ purchase_order_lines : "chứa"
+ingredients ||--o{ purchase_order_lines : "được đặt trong"
+purchase_orders |o--o{ stock_receipts : "được thực hiện bởi"
+recipes ||--o{ recipe_items : "chứa"
+recipe_items }o--|| ingredients : "sử dụng"
+stock ||--o{ stock_ledger : "nhật ký kiểm toán"
+stock ||--o{ stock_holds : "có giữ chỗ"
+warehouses ||--o{ stock_receipts : "nhận"
+stock_receipts ||--o{ stock_receipt_lines : "chứa"
+ingredients ||--o{ stock_receipt_lines : "được liệt kê trong"
+warehouses ||--o{ stocktakes : "được kiểm đếm trong"
+stocktakes ||--o{ stock_adjustments : "tạo ra"
+ingredients ||--o{ stock_adjustments : "được điều chỉnh trong"
+ingredients ||--o{ ingredient_price_histories : "lịch sử giá"
+ingredients ||--o| shelf_life_rules : "có quy tắc"
+ingredients ||--o{ prep_templates : "nguồn cho"
+shelf_life_rules ||--o{ shelf_life_labels : "in"
+prep_templates |o--o{ shelf_life_labels : "theo lô"
+warehouses ||--o{ waste_disposals : "xử lý"
+ingredients ||--o{ waste_disposals : "được hủy trong"
+waste_disposals ||--|| stock_ledger : "ghi nhận"
 
 @enduml

@@ -1,6 +1,6 @@
 @startuml inventory-service-domain
 
-title Domain Class Diagram - Inventory Service
+title Sơ đồ lớp miền - Inventory Service
 
 hide empty methods
 
@@ -192,7 +192,7 @@ package "Inventory Service" {
   PrepTemplate "0..1" -- "*" ShelfLifeLabel
   Warehouse "1" -- "*" WasteDisposal
   Ingredient "1" -- "*" WasteDisposal
-  WasteDisposal "1" -- "1" StockLedger : records
+  WasteDisposal "1" -- "1" StockLedger : ghi nhận
 }
 
 @enduml

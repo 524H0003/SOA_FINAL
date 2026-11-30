@@ -1,5 +1,5 @@
 @startuml order_payment_design_class
-title Order & Payment Design Class Diagram
+title Sơ đồ lớp thiết kế Đơn hàng & Thanh toán
 
 package "Restaurant Service" {
   class TableSession {
@@ -100,7 +100,7 @@ package "Payment Service" {
     +generate()
   }
 
-  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : định tuyến
   PaymentAttempt "1" --> "0..1" PaymentResult
   PaymentResult "1" --> "0..1" Receipt
 }
@@ -137,7 +137,7 @@ package "Promotion Service" {
 
 Order ..> TableSession : session_id
 Order ..> PaymentAttempt : quote_id (UC-029)
-PaymentAttempt ..> StockHold : quote_id (via events)
-PaymentAttempt ..> VoucherHold : quote_id (via events)
+PaymentAttempt ..> StockHold : quote_id (qua sự kiện)
+PaymentAttempt ..> VoucherHold : quote_id (qua sự kiện)
 
 @enduml

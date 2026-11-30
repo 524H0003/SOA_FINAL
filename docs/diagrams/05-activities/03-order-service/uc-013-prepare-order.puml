@@ -1,5 +1,5 @@
 @startuml uc_013_prepare_order
-title Activity - UC-013: Chuẩn bị đơn hàng
+title Hoạt động - UC-013: Chuẩn bị đơn hàng
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start
@@ -28,6 +28,6 @@ else (Không)
 endif
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
-:Xem đơn, tiếp tục chỉnh sửa hoặc checkout (UC-014);
+:Xem đơn, tiếp tục chỉnh sửa hoặc khâu thanh toán (UC-014);
 stop
 @enduml

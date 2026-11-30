@@ -1,11 +1,11 @@
 @startuml promotion-service-layered
 
-title Layered Class Diagram - Promotion Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Promotion Service
 
 top to bottom direction
 
 package "Promotion Service" {
-  package "API Layer" as PromoApi {
+  package "Lớp API" as PromoApi {
     interface PromotionController {
       +createCampaign(CreateCampaignRequest)
       +updateCampaign(id, UpdateCampaignRequest)
@@ -18,7 +18,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Application Layer" as PromoApp {
+  package "Lớp ứng dụng" as PromoApp {
     class CampaignService {
       +createCampaign(cmd)
       +updateCampaign(id, cmd)
@@ -43,7 +43,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Domain Layer" as PromoDomain {
+  package "Lớp miền" as PromoDomain {
     entity Campaign {
       +id: UUID
       +code: String
@@ -86,7 +86,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Infrastructure Layer" as PromoInfra {
+  package "Lớp hạ tầng" as PromoInfra {
     interface CampaignRepository {
       +save()
       +findById()

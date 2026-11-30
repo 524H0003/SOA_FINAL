@@ -1,9 +1,9 @@
 @startuml uc_023_issue_pick
-title Activity - UC-023: Xuất và lấy nguyên liệu
+title Hoạt động - UC-023: Xuất và lấy nguyên liệu
 
 |Quản lý (ACT-03)|
 start
-:Yêu cầu xuất kho (đơn nội bộ, chuyển kho, hoặc pick cho bếp);
+:Yêu cầu xuất kho (đơn nội bộ, chuyển kho, hoặc lấy hàng cho bếp);
 
 |Inventory Service (SYS-04)|
 :Xác thực phiên và quyền;
@@ -14,9 +14,9 @@ if (Hợp lệ?) then (Có)
 fork
     :Kiểm tra tồn khả dụng theo lô/vị trí;
 fork again
-    :Giảm tồn thực tế, ghi ledger xuất (OUTBOUND/INTERNAL/TRANSFER);
+    :Giảm tồn thực tế, ghi sổ cái xuất (OUTBOUND/INTERNAL/TRANSFER);
 fork again
-    :Nếu chuyển kho: tăng tồn kho đích, ghi ledger INBOUND;
+    :Nếu chuyển kho: tăng tồn kho đích, ghi sổ cái INBOUND;
 end fork
   :Kiểm tra ngưỡng tồn, ghi outbox LowStockDetected nếu cần;
   :Trả phiếu xuất đã xác nhận;

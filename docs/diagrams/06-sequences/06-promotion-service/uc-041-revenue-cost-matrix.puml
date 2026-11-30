@@ -1,25 +1,25 @@
 @startuml uc-041-revenue-cost-matrix
 
-title UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và Quỹ Tip - Sequence Diagram
+title UC-041: Xem báo cáo Doanh thu, Ma trận Giá vốn và quỹ tiền tip - Sơ đồ trình tự
 
 actor "Quản lý / HTTT" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Promotion Service" as PromotionService
 participant "Order Service" as OrderService
 participant "Inventory Service" as InventoryService
 participant "Payment Service" as PaymentService
 
-Manager -> Gateway: GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={from}&to={to}
+Manager -> Gateway: GET /api/v1/reports/revenue-cost-matrix?branch_id={branchId}&from={date}&to={date}
 Gateway -> PromotionService: getRevenueCostMatrix(branchId, from, to)
 activate PromotionService
 
-PromotionService -> OrderService: GET /api/v1/orders?status=COMPLETED
+PromotionService -> OrderService: GET /api/v1/orders?user_id={userId}&session_id={sessionId}&status={status}
 OrderService --> PromotionService: completedOrders
 
 PromotionService -> InventoryService: GET /api/v1/ingredients/prices?branch_id={branchId}
 InventoryService --> PromotionService: ingredientPrices
 
-PromotionService -> PaymentService: GET /api/v1/payments/tips?branch_id={branchId}&from={from}&to={to}
+PromotionService -> PaymentService: GET /api/v1/payments/tips?branch_id={branchId}&from={date}&to={date}
 PaymentService --> PromotionService: tipLedger
 
 PromotionService -> PromotionService: aggregateMatrixAndTipPool()

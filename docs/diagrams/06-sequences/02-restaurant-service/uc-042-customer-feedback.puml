@@ -1,12 +1,12 @@
 @startuml uc-042-customer-feedback
 
-title UC-042: Gửi & Xem phản hồi khách hàng - Sequence Diagram
+title UC-042: Gửi & Xem phản hồi khách hàng - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01)" as Customer
 actor "Quản lý (ACT-03) / Quản trị HTTT (ACT-05)" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
-participant "Review Repository" as ReviewRepo
+participant "Kho lưu trữ đánh giá" as ReviewRepo
 
 group Khách hàng gửi đánh giá tại bàn
   Customer -> Gateway: POST /api/v1/reviews

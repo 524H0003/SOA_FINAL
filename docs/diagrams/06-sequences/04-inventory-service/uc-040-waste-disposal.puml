@@ -1,12 +1,12 @@
 @startuml uc-040-waste-disposal
 
-title UC-040: Xuất hủy / Hao hụt kho - Sequence Diagram
+title UC-040: Xuất hủy / Hao hụt kho - Sơ đồ trình tự
 
 actor "Quản lý" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Ingredient Repository" as IngredientRepo
-participant "Waste Repository" as WasteRepo
+participant "Kho lưu trữ nguyên liệu" as IngredientRepo
+participant "Kho lưu trữ xuất hủy" as WasteRepo
 
 Manager -> Gateway: POST /api/v1/waste-disposals
 Gateway -> InventoryService: recordWasteDisposal(cmd)

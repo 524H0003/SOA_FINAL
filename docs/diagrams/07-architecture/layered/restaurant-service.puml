@@ -1,11 +1,11 @@
 @startuml restaurant-service-layered
 
-title Layered Class Diagram - Restaurant Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Restaurant Service
 
 top to bottom direction
 
 package "Restaurant Service" {
-  package "API Layer" as RestApi {
+  package "Lớp API" as RestApi {
     interface RestaurantController {
       +getRestaurants()
       +getRestaurant(id)
@@ -30,7 +30,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Application Layer" as RestApp {
+  package "Lớp ứng dụng" as RestApp {
     class RestaurantService {
       +createRestaurant(cmd)
       +updateRestaurant(id, cmd)
@@ -76,7 +76,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Domain Layer" as RestDomain {
+  package "Lớp miền" as RestDomain {
     entity Restaurant {
       +id: UUID
       +name: String
@@ -169,7 +169,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Infrastructure Layer" as RestInfra {
+  package "Lớp hạ tầng" as RestInfra {
     interface RestaurantRepository {
       +save()
       +findById()

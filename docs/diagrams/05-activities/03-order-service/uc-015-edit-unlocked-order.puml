@@ -1,5 +1,5 @@
 @startuml uc_015_edit_unlocked_order
-title Activity - UC-015: Chỉnh sửa đơn chưa khóa
+title Hoạt động - UC-015: Chỉnh sửa đơn chưa khóa
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start

@@ -1,27 +1,27 @@
 @startuml uc-034-manage-campaigns
 
-title UC-034: Quản lý chiến dịch và voucher - Sequence Diagram
+title UC-034: Quản lý chiến dịch và voucher - Sơ đồ trình tự
 
 actor "Quản lý / Quản trị HTTT (ACT-03)" as MarketingManager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Promotion Service (SYS-06)" as PromotionService
-participant "Campaign Repository" as CampaignRepo
-participant "VoucherHold Repository" as VoucherHoldRepo
+participant "Kho lưu trữ chiến dịch" as CampaignRepo
+participant "Kho lưu trữ giữ voucher" as VoucherHoldRepo
 
 group Tạo chiến dịch
   MarketingManager -> Gateway: POST /api/v1/campaigns
   Gateway -> PromotionService: createCampaign(cmd)
   activate PromotionService
   PromotionService -> PromotionService: validateCampaign(cmd)
-  alt Invalid
+  alt Không hợp lệ
     PromotionService --> Gateway: 400 Bad Request
     Gateway --> MarketingManager: 400 Bad Request
-  else Valid
+  else Hợp lệ
     PromotionService -> CampaignRepo: save(new Campaign)
     CampaignRepo --> PromotionService: campaignId
 
-    alt Has voucher codes
-      loop For each code
+    alt Có mã voucher
+      loop Với mỗi mã
         PromotionService -> VoucherHoldRepo: save(new VoucherHold)
       end
     end
@@ -37,21 +37,21 @@ group Cập nhật chiến dịch
   Gateway -> PromotionService: updateCampaign(campaignId, cmd)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
-  alt Not found
+  alt Không tìm thấy
     PromotionService --> Gateway: 404 Not Found
     Gateway --> MarketingManager: 404 Not Found
-  else Found
-    alt Campaign has active vouchers/usage
+  else Tìm thấy
+    alt Chiến dịch có voucher/lượt dùng đang hoạt động
       PromotionService -> PromotionService: checkModificationAllowed(campaign, cmd)
-      alt Not allowed
+      alt Không được phép
         PromotionService --> Gateway: 409 Conflict
         Gateway --> MarketingManager: 409 Conflict
-      else Allowed
+      else Được phép
         PromotionService -> CampaignRepo: save(campaign)
         PromotionService --> Gateway: 200 OK
         Gateway --> MarketingManager: 200 OK
       end
-    else No active usage
+    else Không có lượt dùng đang hoạt động
       PromotionService -> CampaignRepo: save(campaign)
       PromotionService --> Gateway: 200 OK
       Gateway --> MarketingManager: 200 OK
@@ -65,10 +65,10 @@ group Xem chiến dịch
   Gateway -> PromotionService: getCampaign(campaignId)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
-  alt Not found
+  alt Không tìm thấy
     PromotionService --> Gateway: 404 Not Found
     Gateway --> MarketingManager: 404 Not Found
-  else Found
+  else Tìm thấy
     PromotionService -> VoucherHoldRepo: countByCampaign(campaignId)
     VoucherHoldRepo --> PromotionService: counts
     PromotionService --> Gateway: 200 OK
@@ -82,10 +82,10 @@ group Kết thúc chiến dịch
   Gateway -> PromotionService: endCampaign(campaignId)
   activate PromotionService
   PromotionService -> CampaignRepo: findById(campaignId)
-  alt Not found
+  alt Không tìm thấy
     PromotionService --> Gateway: 404 Not Found
     Gateway --> MarketingManager: 404 Not Found
-  else Found
+  else Tìm thấy
     PromotionService -> VoucherHoldRepo: findUnusedByCampaign(campaignId)
     VoucherHoldRepo --> PromotionService: unusedVouchers
     PromotionService -> VoucherHoldRepo: markExpired(unusedVouchers)

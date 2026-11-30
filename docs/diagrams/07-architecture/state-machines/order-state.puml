@@ -1,5 +1,5 @@
 @startuml order-state
-title Vòng đời Đơn hàng (Order Service - Choreography)
+title Vòng đời Đơn hàng (Order Service - Điều phối)
 
 hide empty description
 

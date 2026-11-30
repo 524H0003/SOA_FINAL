@@ -1,9 +1,9 @@
 @startuml uc-029-pay-order
 
-title UC-029: Thanh toán đơn hàng - Sequence Diagram
+title UC-029: Thanh toán đơn hàng - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as Customer
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Order Service (SYS-03)" as OrderService
 participant "Payment Service (SYS-05)" as PaymentService
 participant "Inventory Service (SYS-04)" as InventoryService
@@ -28,7 +28,7 @@ group Kiểm tra điều kiện thanh toán
 
     Gateway -> PaymentService: Tạo lần thử thanh toán
     activate PaymentService
-    PaymentService -> PaymentService: Chọn gateway_config active theo method/provider/priority
+    PaymentService -> PaymentService: Chọn gateway_config đang hoạt động theo method/provider/priority
     PaymentService -> PaymentService: Ghi nhận attempt có khóa idempotency, provider, gateway_config_id
 
     alt Thanh toán tại quầy

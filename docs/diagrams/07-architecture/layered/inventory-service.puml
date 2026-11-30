@@ -1,11 +1,11 @@
 @startuml inventory-service-layered
 
-title Layered Class Diagram - Inventory Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Inventory Service
 
 top to bottom direction
 
 package "Inventory Service" {
-  package "API Layer" as InvApi {
+  package "Lớp API" as InvApi {
     interface InventoryController {
       +createIngredient(CreateIngredientRequest)
       +updateIngredient(id, UpdateIngredientRequest)
@@ -40,7 +40,7 @@ package "Inventory Service" {
     }
   }
 
-  package "Application Layer" as InvApp {
+  package "Lớp ứng dụng" as InvApp {
     class IngredientService {
       +createIngredient(cmd)
       +updateIngredient(id, cmd)
@@ -98,7 +98,7 @@ package "Inventory Service" {
     }
   }
 
-  package "Domain Layer" as InvDomain {
+  package "Lớp miền" as InvDomain {
     entity Ingredient {
       +id: UUID
       +name: String
@@ -216,7 +216,7 @@ package "Inventory Service" {
     }
   }
 
-  package "Infrastructure Layer" as InvInfra {
+  package "Lớp hạ tầng" as InvInfra {
     interface IngredientRepository {
       +save()
       +findById()

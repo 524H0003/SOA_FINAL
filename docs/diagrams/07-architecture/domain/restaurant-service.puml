@@ -1,6 +1,6 @@
 @startuml restaurant-service-domain
 
-title Domain Class Diagram - Restaurant Service
+title Sơ đồ lớp miền - Restaurant Service
 
 hide empty methods
 

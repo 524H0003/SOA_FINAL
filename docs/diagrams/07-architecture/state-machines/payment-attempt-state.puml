@@ -1,5 +1,5 @@
 @startuml payment-attempt-state
-title Vòng đời Lần thử Thanh toán (Payment Attempt Lifecycle)
+title Vòng đời Lần thử Thanh toán (chu trình thử thanh toán)
 
 hide empty description
 

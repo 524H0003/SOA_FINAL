@@ -1,6 +1,6 @@
 @startuml order-service-domain
 
-title Domain Class Diagram - Order Service
+title Sơ đồ lớp miền - Order Service
 
 hide empty methods
 

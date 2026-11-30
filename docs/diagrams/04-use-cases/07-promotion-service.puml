@@ -15,7 +15,7 @@ rectangle "Promotion Service" {
   usecase "UC-035: Áp dụng mã khuyến mãi" as UC035
   usecase "UC-036: Giữ và chốt lượt voucher" as UC036
   usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
-  usecase "UC-041: Xem báo cáo Doanh thu, Giá vốn và Quỹ Tip" as UC041
+  usecase "UC-041: Xem báo cáo Doanh thu, Giá vốn và quỹ tiền tip" as UC041
 }
 
 Customer --> UC035

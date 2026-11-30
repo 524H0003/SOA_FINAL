@@ -1,14 +1,14 @@
 @startuml uc-007-view-menu
 
-title UC-007: Xem nhà hàng và thực đơn - Sequence Diagram
+title UC-007: Xem nhà hàng và thực đơn - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
-participant "Restaurant Repository" as RestaurantRepo
-participant "Branch Repository" as BranchRepo
-participant "Category Repository" as CategoryRepo
-participant "MenuItem Repository" as MenuItemRepo
+participant "Kho lưu trữ nhà hàng" as RestaurantRepo
+participant "Kho lưu trữ chi nhánh" as BranchRepo
+participant "Kho lưu trữ danh mục" as CategoryRepo
+participant "Kho lưu trữ món" as MenuItemRepo
 
 group Xem danh sách nhà hàng
   User -> Gateway: GET /api/v1/restaurants
@@ -26,10 +26,10 @@ group Xem chi tiết nhà hàng
   Gateway -> RestaurantService: getRestaurant(restaurantId)
   activate RestaurantService
   RestaurantService -> RestaurantRepo: findById(restaurantId)
-  alt Not found
+  alt Không tìm thấy
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> User: 404 Not Found
-  else Found
+  else Tìm thấy
     RestaurantService -> BranchRepo: findByRestaurantId(restaurantId)
     BranchRepo --> RestaurantService: branches
     RestaurantService --> Gateway: 200 OK
@@ -43,10 +43,10 @@ group Xem thực đơn
   Gateway -> RestaurantService: getMenu(restaurantId, branchId)
   activate RestaurantService
   RestaurantService -> BranchRepo: findById(branchId)
-  alt Branch not found or not serving
+  alt Không tìm thấy chi nhánh hoặc chi nhánh không phục vụ
     RestaurantService --> Gateway: 400 Bad Request
     Gateway --> User: 400 Bad Request
-  else Branch valid
+  else Chi nhánh hợp lệ
     RestaurantService -> CategoryRepo: findByRestaurantId(restaurantId)
     CategoryRepo --> RestaurantService: categories
     RestaurantService -> MenuItemRepo: findByCategoryIdsAndAvailable(categoryIds)
@@ -62,10 +62,10 @@ group Xem chi tiết món ăn
   Gateway -> RestaurantService: getMenuItem(itemId)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)
-  alt Not found
+  alt Không tìm thấy
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> User: 404 Not Found
-  else Found
+  else Tìm thấy
     RestaurantService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end

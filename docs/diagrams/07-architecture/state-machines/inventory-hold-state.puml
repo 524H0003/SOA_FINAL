@@ -1,5 +1,5 @@
 @startuml inventory-hold-state
-title Vòng đời Giữ chỗ Kho (Inventory Hold Lifecycle)
+title Vòng đời Giữ chỗ kho (giữ chỗ tồn kho)
 
 hide empty description
 

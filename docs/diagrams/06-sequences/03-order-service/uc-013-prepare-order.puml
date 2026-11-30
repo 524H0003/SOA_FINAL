@@ -1,11 +1,11 @@
 @startuml uc-013-prepare-order
 
-title UC-013: Chuẩn bị đơn hàng - Sequence Diagram
+title UC-013: Chuẩn bị đơn hàng - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Order Service (SYS-03)" as OrderService
-participant "Order Session Repository" as OrderRepo
+participant "Kho lưu trữ phiên đơn" as OrderRepo
 participant "Restaurant Service (SYS-02)" as RestaurantService
 
 group Thêm món vào đơn
@@ -13,20 +13,20 @@ group Thêm món vào đơn
   Gateway -> OrderService: addItem(orderId, cmd)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
-  alt Order not found
+  alt Không tìm thấy đơn hàng
     OrderService --> Gateway: 404 Not Found
     Gateway --> User: 404 Not Found
-  else Order found
-    alt Order locked
+  else Tìm thấy đơn hàng
+    alt Đơn hàng đã khóa
       OrderService --> Gateway: 409 Conflict
       Gateway --> User: 409 Conflict
-    else Order active
+    else Đơn hàng đang hoạt động
       OrderService -> RestaurantService: getMenuItem(menuItemId)
       RestaurantService --> OrderService: menuItem
-      alt Item not available
+      alt Món ăn không có sẵn
         OrderService --> Gateway: 400 Bad Request
         Gateway --> User: 400 Bad Request
-      else Item available
+      else Món ăn có sẵn
         OrderService -> OrderRepo: save(new OrderItem)
         OrderRepo --> OrderService: itemId
         OrderService -> OrderRepo: updateOrderSubtotal(orderId)
@@ -44,15 +44,15 @@ group Cập nhật số lượng
   Gateway -> OrderService: updateItem(orderId, itemId, cmd)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
-  alt Order not found or locked
+  alt Không tìm thấy đơn hàng hoặc đơn đã khóa
     OrderService --> Gateway: 404/409
     Gateway --> User: 404/409
-  else Order active
+  else Đơn hàng đang hoạt động
     OrderService -> OrderRepo: findItemById(itemId)
-    alt Item not found
+    alt Không tìm thấy món ăn
       OrderService --> Gateway: 404 Not Found
       Gateway --> User: 404 Not Found
-    else Item found
+    else Tìm thấy món ăn
       alt Quantity < 1
         OrderService -> OrderRepo: deleteItem(itemId)
       else Quantity >= 1
@@ -74,10 +74,10 @@ group Xóa món
   Gateway -> OrderService: removeItem(orderId, itemId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
-  alt Order not found or locked
+  alt Không tìm thấy đơn hàng hoặc đơn đã khóa
     OrderService --> Gateway: 404/409
     Gateway --> User: 404/409
-  else Order active
+  else Đơn hàng đang hoạt động
     OrderService -> OrderRepo: deleteItem(itemId)
     OrderService -> OrderRepo: updateOrderSubtotal(orderId)
     OrderRepo --> OrderService: updated

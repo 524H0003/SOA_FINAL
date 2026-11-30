@@ -1,6 +1,6 @@
 @startuml restaurant-service-erd
 
-title ERD - Restaurant Service Database
+title ERD - Cơ sở dữ liệu Restaurant Service
 
 hide circle
 
@@ -162,19 +162,19 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-restaurants ||--o{ branches : "has"
-restaurants ||--o{ categories : "has"
-categories ||--o{ menu_items : "contains"
-menu_items ||--o{ menu_item_modifiers : "has modifiers"
-branches ||--o{ tax_configs : "configures"
-branches ||--o{ tables : "has"
-branches ||--o{ table_sessions : "hosts"
-branches ||--o{ service_calls : "handles"
-branches ||--o{ customer_reviews : "receives"
-tables ||--o{ table_sessions : "has sessions"
-table_sessions ||--o{ service_calls : "raises"
-tables ||--o{ table_operations : "source table"
-tables |o--o{ table_operations : "target table"
-table_sessions |o--o{ table_operations : "logs"
+restaurants ||--o{ branches : "có"
+restaurants ||--o{ categories : "có"
+categories ||--o{ menu_items : "chứa"
+menu_items ||--o{ menu_item_modifiers : "có tùy chọn bổ sung"
+branches ||--o{ tax_configs : "cấu hình"
+branches ||--o{ tables : "có"
+branches ||--o{ table_sessions : "chứa"
+branches ||--o{ service_calls : "xử lý"
+branches ||--o{ customer_reviews : "nhận"
+tables ||--o{ table_sessions : "có phiên"
+table_sessions ||--o{ service_calls : "phát sinh"
+tables ||--o{ table_operations : "bàn nguồn"
+tables |o--o{ table_operations : "bàn đích"
+table_sessions |o--o{ table_operations : "ghi nhật ký"
 
 @enduml

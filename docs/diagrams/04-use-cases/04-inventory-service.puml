@@ -16,10 +16,10 @@ rectangle "Inventory Service" {
   usecase "UC-024: Kiểm kê tồn kho và chốt sổ cuối ngày" as UC024
   usecase "UC-025: Điều chỉnh sai lệch tồn" as UC025
   usecase "UC-026: Tra cứu tồn kho và cảnh báo tồn thấp" as UC026
-  usecase "UC-027: Giữ nguyên liệu cho checkout" as UC027
+  usecase "UC-027: Giữ nguyên liệu cho khâu thanh toán" as UC027
   usecase "UC-028: Chốt hoặc giải phóng giữ nguyên liệu" as UC028
   usecase "UC-038: Quản lý bảng giá nguyên vật liệu" as UC038
-  usecase "UC-039: Kiểm soát HSD, mẫu sơ chế và in tem Date" as UC039
+  usecase "UC-039: Kiểm soát HSD, mẫu sơ chế và in tem hạn sử dụng" as UC039
   usecase "UC-040: Xuất hủy và ghi nhận hao hụt kho" as UC040
   usecase "UC-043: Quản lý nhà cung cấp và đơn đặt hàng PO" as UC043
 }

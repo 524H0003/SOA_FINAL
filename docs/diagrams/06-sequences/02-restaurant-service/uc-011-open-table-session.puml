@@ -1,12 +1,12 @@
 @startuml uc-011-open-table-session
 
-title UC-011: Mở phiên phục vụ bàn - Sequence Diagram
+title UC-011: Mở phiên phục vụ bàn - Sơ đồ trình tự
 
 actor "Nhân viên phục vụ (ACT-02)" as Staff
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
-participant "Table Repository" as TableRepo
-participant "TableSession Repository" as SessionRepo
+participant "Kho lưu trữ bàn" as TableRepo
+participant "Kho lưu trữ phiên bàn" as SessionRepo
 participant "Order Service (SYS-03)" as OrderService
 
 Staff -> Gateway: POST /api/v1/table-sessions/open
@@ -14,19 +14,19 @@ Gateway -> RestaurantService: openTableSession(tableId, branchId, staffId)
 activate RestaurantService
 
 RestaurantService -> TableRepo: findById(tableId)
-alt Table not found
+alt Không tìm thấy bàn
   RestaurantService --> Gateway: 404 Not Found
   Gateway --> Staff: 404 Not Found
-else Table found
-  alt Table not in branch
+else Tìm thấy bàn
+  alt Bàn không thuộc chi nhánh
     RestaurantService --> Gateway: 400 Bad Request
     Gateway --> Staff: 400 Bad Request
-  else Table in branch
+  else Bàn thuộc chi nhánh
     RestaurantService -> SessionRepo: findActiveByTableId(tableId)
-    alt Active session exists
+    alt Đã có phiên đang hoạt động
       RestaurantService --> Gateway: 409 Conflict
       Gateway --> Staff: 409 Conflict
-    else No active session
+    else Không có phiên đang hoạt động
       RestaurantService -> SessionRepo: save(new TableSession)
       SessionRepo --> RestaurantService: sessionId
 

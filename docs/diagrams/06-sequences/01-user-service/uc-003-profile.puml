@@ -1,11 +1,11 @@
 @startuml uc-003-profile
 
-title UC-003: Quản lý hồ sơ cá nhân - Sequence Diagram
+title UC-003: Quản lý hồ sơ cá nhân - Sơ đồ trình tự
 
 actor "Người dùng (ACT-01/ACT-02/ACT-03/ACT-04/ACT-05/ACT-06)" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "User Service (SYS-01)" as AuthService
-participant "User Repository" as UserRepo
+participant "Kho lưu trữ người dùng" as UserRepo
 
 group Xem hồ sơ (GET)
   User -> Gateway: GET /api/v1/users/me
@@ -27,7 +27,7 @@ group Sửa hồ sơ (PUT) — Chỉ Khách hàng
     UserRepo --> AuthService: user
     alt SĐT không trùng
       AuthService -> UserRepo: save(user with updated profile)
-      UserRepo --> AuthService: updated user
+      UserRepo --> AuthService: hồ sơ đã cập nhật
       AuthService --> Gateway: 200 OK
       deactivate AuthService
       Gateway --> User: 200 OK (hồ sơ mới)

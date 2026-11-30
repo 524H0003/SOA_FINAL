@@ -1,11 +1,11 @@
 @startuml uc-012-close-table-session
 
-title UC-012: Đóng phiên phục vụ bàn - Sequence Diagram
+title UC-012: Đóng phiên phục vụ bàn - Sơ đồ trình tự
 
 actor "Nhân viên phục vụ (ACT-02)" as Staff
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
-participant "TableSession Repository" as SessionRepo
+participant "Kho lưu trữ phiên bàn" as SessionRepo
 participant "Order Service (SYS-03)" as OrderService
 participant "Payment Service (SYS-05)" as PaymentService
 
@@ -14,32 +14,32 @@ Gateway -> RestaurantService: closeTableSession(sessionId)
 activate RestaurantService
 
 RestaurantService -> SessionRepo: findById(sessionId)
-alt Session not found
+alt Không tìm thấy phiên
   RestaurantService --> Gateway: 404 Not Found
   Gateway --> Staff: 404 Not Found
-else Session found
-  alt Session already closed
+else Tìm thấy phiên
+  alt Phiên đã được đóng
     RestaurantService --> Gateway: 409 Conflict
     Gateway --> Staff: 409 Conflict
-  else Session open
+  else Phiên đang mở
     RestaurantService -> OrderService: getOrderBySession(sessionId)
     OrderService --> RestaurantService: order
 
-    alt Order has unpaid order
+    alt Đơn hàng chưa thanh toán
       RestaurantService -> PaymentService: getPaymentStatus(order.orderId)
       PaymentService --> RestaurantService: paymentStatus
-      alt Payment pending or failed
+      alt Thanh toán đang chờ hoặc thất bại
         RestaurantService --> Gateway: 409 Conflict
         Gateway --> Staff: 409 Conflict
-      else Payment succeeded
+      else Thanh toán thành công
         RestaurantService -> SessionRepo: close(sessionId)
-        SessionRepo --> RestaurantService: closed
+        SessionRepo --> RestaurantService: đã đóng
         RestaurantService --> Gateway: 200 OK
         Gateway --> Staff: 200 OK
       end
-    else Order empty or no order
+    else Đơn trống hoặc không có đơn
       RestaurantService -> SessionRepo: close(sessionId)
-      SessionRepo --> RestaurantService: closed
+      SessionRepo --> RestaurantService: đã đóng
       RestaurantService --> Gateway: 200 OK
       Gateway --> Staff: 200 OK
     end

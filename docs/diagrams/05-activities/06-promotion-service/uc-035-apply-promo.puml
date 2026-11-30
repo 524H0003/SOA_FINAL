@@ -1,9 +1,9 @@
 @startuml uc_035_apply_promo
-title Activity - UC-035: Áp dụng mã khuyến mãi
+title Hoạt động - UC-035: Áp dụng mã khuyến mãi
 
 |Khách hàng / Thu ngân|
 start
-:Nhập mã voucher tại checkout (UC-014);
+:Nhập mã voucher tại khâu thanh toán (UC-014);
 
 |Order Service|
 :Gọi Promotion API (mã, orderId, khách hàng, chi nhánh, lines, total, idempotency_key);

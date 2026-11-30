@@ -1,13 +1,13 @@
 @startuml uc-023-issue-pick
 
-title UC-023: Xuất và lấy nguyên liệu - Sequence Diagram
+title UC-023: Xuất và lấy nguyên liệu - Sơ đồ trình tự
 
 actor "Quản lý" as Operator
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Stock Repository" as StockRepo
-participant "Hold Repository" as HoldRepo
-participant "StockLedger Repository" as LedgerRepo
+participant "Kho lưu trữ tồn kho" as StockRepo
+participant "Kho lưu trữ giữ chỗ" as HoldRepo
+participant "Kho lưu trữ sổ cái tồn kho" as LedgerRepo
 participant "Pick Repository" as PickRepo
 
 group Yêu cầu xuất hoặc lấy nguyên liệu
@@ -24,7 +24,7 @@ group Yêu cầu xuất hoặc lấy nguyên liệu
   else Đủ khả dụng
     Operator -> Gateway: POST /api/v1/stock-issues/{issueId}/confirm
     Gateway -> InventoryService: confirmIssue(issueId, actualLines)
-    alt Đơn đã có PaymentSucceeded và hold đã consume
+    alt Đơn đã có PaymentSucceeded và hold đã tiêu thụ
       InventoryService -> PickRepo: savePhysicalPick(issueId, orderId, actualLines)
       PickRepo --> InventoryService: pickId
       InventoryService -> InventoryService: markNoSecondDeduction(issueId)

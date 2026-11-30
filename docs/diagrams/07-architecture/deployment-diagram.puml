@@ -1,19 +1,19 @@
 @startuml deployment-diagram
 
-title Deployment Diagram - Kiến trúc Triển khai Hệ thống
+title Sơ đồ triển khai - Kiến trúc Triển khai Hệ thống
 
 node "Internet" as Internet
 
-node "Public Access" {
+node "Truy cập công khai" {
   [ngrok] as Tunnel
 }
 
-node "Edge" {
-  [Nginx Reverse Proxy] as Nginx
-  [Frontend SPA (React/Vite)] as Frontend
+node "Lớp biên" {
+  [Nginx proxy ngược] as Nginx
+  [Ứng dụng SPA (React/Vite)] as Frontend
 }
 
-node "Application Services" {
+node "Service ứng dụng" {
   [User Auth Service] as UserAuth
   [Restaurant Service] as Restaurant
   [Order Service] as Order
@@ -22,29 +22,29 @@ node "Application Services" {
   [Promotion Service] as Promotion
 }
 
-node "Databases" {
-  database "User Auth DB" as UserAuthDB
-  database "Restaurant DB" as RestaurantDB
-  database "Order DB" as OrderDB
-  database "Inventory DB" as InventoryDB
-  database "Payment DB" as PaymentDB
-  database "Promotion DB" as PromotionDB
+node "Cơ sở dữ liệu" {
+  database "Cơ sở dữ liệu User Auth" as UserAuthDB
+  database "Cơ sở dữ liệu Restaurant" as RestaurantDB
+  database "Cơ sở dữ liệu Order" as OrderDB
+  database "Cơ sở dữ liệu Inventory" as InventoryDB
+  database "Cơ sở dữ liệu Payment" as PaymentDB
+  database "Cơ sở dữ liệu Promotion" as PromotionDB
 }
 
-node "Infrastructure" {
+node "Hạ tầng" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
 }
 
-node "External Services" {
-  [sepay.vn (default)] as Sepay
-  [Other providers (extended)] as OtherProviders
+node "Service bên ngoài" {
+  [sepay.vn (mặc định)] as Sepay
+  [Cổng thanh toán khác (mở rộng)] as OtherProviders
 }
 
 Internet --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
-Nginx --> Frontend : Static SPA
+Nginx --> Frontend : SPA tĩnh
 
 Nginx --> UserAuth : REST
 Nginx --> Restaurant : REST
@@ -60,21 +60,21 @@ Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 
-Payment --> Sepay : HTTPS + Apikey webhook (default)
-Payment --> OtherProviders : HTTPS + HMAC webhook (extended)
+Payment --> Sepay : HTTPS + webhook Apikey (mặc định)
+Payment --> OtherProviders : HTTPS + webhook HMAC (mở rộng)
 
-Order --> Broker : Order events
-Inventory --> Broker : Stock events
-Payment --> Broker : Payment events
-Promotion --> Broker : Voucher events
+Order --> Broker : sự kiện đơn hàng
+Inventory --> Broker : sự kiện tồn kho
+Payment --> Broker : sự kiện thanh toán
+Promotion --> Broker : sự kiện voucher
 
-Prometheus --> UserAuth : scrape /metrics
-Prometheus --> Restaurant : scrape /metrics
-Prometheus --> Order : scrape /metrics
-Prometheus --> Inventory : scrape /metrics
-Prometheus --> Payment : scrape /metrics
-Prometheus --> Promotion : scrape /metrics
-Prometheus --> Broker : scrape /metrics
+Prometheus --> UserAuth : thu thập /metrics
+Prometheus --> Restaurant : thu thập /metrics
+Prometheus --> Order : thu thập /metrics
+Prometheus --> Inventory : thu thập /metrics
+Prometheus --> Payment : thu thập /metrics
+Prometheus --> Promotion : thu thập /metrics
+Prometheus --> Broker : thu thập /metrics
 Grafana --> Prometheus : PromQL
 
 @enduml

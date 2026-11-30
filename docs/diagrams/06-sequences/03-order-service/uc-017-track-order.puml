@@ -1,17 +1,17 @@
 @startuml uc-017-track-order
 
-title UC-017: Theo dõi đơn hàng - Sequence Diagram
+title UC-017: Theo dõi đơn hàng - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Order Service (SYS-03)" as OrderService
-participant "Order Repository" as OrderRepo
+participant "Kho lưu trữ đơn" as OrderRepo
 participant "Payment Service (SYS-05)" as PaymentService
 participant "Inventory Service (SYS-04)" as InventoryService
 participant "Promotion Service (SYS-06)" as PromotionService
 
 group Xem danh sách đơn
-  User -> Gateway: GET /api/v1/orders?user_id={userId}&status={status}
+  User -> Gateway: GET /api/v1/orders?user_id={userId}&session_id={sessionId}&status={status}
   Gateway -> OrderService: listOrders(userId, filters)
   activate OrderService
   OrderService -> OrderRepo: findByUserId(userId, filters)
@@ -26,10 +26,10 @@ group Xem chi tiết đơn
   Gateway -> OrderService: getOrder(orderId)
   activate OrderService
   OrderService -> OrderRepo: findById(orderId)
-  alt Order not found
+  alt Không tìm thấy đơn hàng
     OrderService --> Gateway: 404 Not Found
     Gateway --> User: 404 Not Found
-  else Order found
+  else Tìm thấy đơn hàng
     OrderService -> PaymentService: getPaymentStatus(orderId)
     PaymentService --> OrderService: paymentStatus
     OrderService -> InventoryService: getHoldStatuses(orderId)
@@ -44,7 +44,7 @@ group Xem chi tiết đơn
 end
 
 group Đồng bộ trạng thái (Event-driven)
-  participant "Message Broker" as Broker
+  participant "Bộ trung chuyển thông điệp" as Broker
 
   Broker -> OrderService: PaymentSucceeded(orderId)
   activate OrderService

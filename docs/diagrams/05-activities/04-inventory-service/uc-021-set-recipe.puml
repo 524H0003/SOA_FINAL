@@ -1,5 +1,5 @@
 @startuml uc_021_set_recipe
-title Activity - UC-021: Thiết lập định mức món
+title Hoạt động - UC-021: Thiết lập định mức món
 
 |Quản lý (ACT-03)|
 start

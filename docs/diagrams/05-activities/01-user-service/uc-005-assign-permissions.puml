@@ -1,5 +1,5 @@
 @startuml uc_005_assign_permissions
-title Activity - UC-005: Phân quyền người dùng
+title Hoạt động - UC-005: Phân quyền người dùng
 
 |Quản trị HTTT (ACT-03)|
 start

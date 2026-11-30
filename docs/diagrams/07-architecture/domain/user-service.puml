@@ -1,6 +1,6 @@
 @startuml user-service-domain
 
-title Domain Class Diagram - User Auth Service
+title Sơ đồ lớp miền - User Auth Service
 
 hide empty methods
 
@@ -32,7 +32,7 @@ package "User Auth Service" {
     +revoked_at: DateTime
   }
 
-  User "*" -- "1" UserRole : has role
+  User "*" -- "1" UserRole : có vai trò
   User "1" -- "*" Session
 }
 

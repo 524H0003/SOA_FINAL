@@ -6,7 +6,7 @@ actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Order Service (SYS-03)" as OrderService
 actor "Promotion Service (SYS-06)" as PromotionService
 actor "Cổng thanh toán ngoài (SYS-07)" as Gateway
-actor "Message Broker (SYS-08)" as Broker
+actor "Bộ trung chuyển thông điệp (SYS-08)" as Broker
 
 rectangle "Payment Service" {
   usecase "UC-029: Thanh toán đơn hàng" as UC029

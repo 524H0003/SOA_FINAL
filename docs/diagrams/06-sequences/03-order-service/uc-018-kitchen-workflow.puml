@@ -1,14 +1,14 @@
 @startuml uc-018-kitchen-workflow
 
-title UC-018: Xử lý bếp (KDS) - Sequence Diagram
+title UC-018: Xử lý bếp (KDS) - Sơ đồ trình tự
 
 actor "Bếp / KDS (ACT-06)" as KitchenStaff
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Order Service (SYS-03)" as OrderService
-participant "Order Repository" as OrderRepo
+participant "Kho lưu trữ đơn" as OrderRepo
 
 group Xem phiếu bếp theo trạm
-  KitchenStaff -> Gateway: GET /api/v1/orders/kitchen?branch_id={branchId}
+  KitchenStaff -> Gateway: GET /api/v1/orders/kitchen?branch_id={branchId}&station={station}
   Gateway -> OrderService: getKitchenOrders(branchId)
   activate OrderService
   OrderService -> OrderRepo: findActiveAndServedByBranch(branchId)

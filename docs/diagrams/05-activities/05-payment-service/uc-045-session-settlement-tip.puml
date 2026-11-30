@@ -1,5 +1,5 @@
 @startuml uc045_session_settlement_tip
-title Activity - UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip
+title Hoạt động - UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip
 
 |Khách hàng / Nhân viên phục vụ|
 start

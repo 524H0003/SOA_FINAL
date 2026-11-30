@@ -1,5 +1,5 @@
 @startuml menu-item-state
-title Vòng đời Món ăn (MenuItem Lifecycle - Restaurant Service)
+title Vòng đời Món ăn (Vòng đời MenuItem - Restaurant Service)
 
 hide empty description
 

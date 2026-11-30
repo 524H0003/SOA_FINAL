@@ -1,6 +1,6 @@
 @startuml order-service-erd
 
-title ERD - Order Service Database
+title ERD - Cơ sở dữ liệu Order Service
 
 hide circle
 
@@ -77,7 +77,7 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-orders ||--o{ order_items : "contains"
-orders ||--o{ quotes : "has versions"
+orders ||--o{ order_items : "chứa"
+orders ||--o{ quotes : "có các phiên bản"
 
 @enduml

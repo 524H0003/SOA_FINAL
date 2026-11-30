@@ -1,31 +1,31 @@
 @startuml uc-031-cash-payment
 
-title UC-031: Ghi nhận thanh toán tiền mặt - Sequence Diagram
+title UC-031: Ghi nhận thanh toán tiền mặt - Sơ đồ trình tự
 
 actor "Nhân viên phục vụ (ACT-02)" as Cashier
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Payment Service (SYS-05)" as PaymentService
-participant "PaymentAttempt Repository" as AttemptRepo
-participant "Message Broker (SYS-08)" as Broker
+participant "Kho lưu trữ lần thử thu tiền" as AttemptRepo
+participant "Bộ trung chuyển thông điệp (SYS-08)" as Broker
 
 Cashier -> Gateway: POST /api/v1/payments/cash
 Gateway -> PaymentService: confirmCashPayment(attemptId, cmd)
 activate PaymentService
 
 PaymentService -> AttemptRepo: findById(attemptId)
-alt Not found
+alt Không tìm thấy
   PaymentService --> Gateway: 404 Not Found
   Gateway --> Cashier: 404 Not Found
-else Found
+else Tìm thấy
   alt Status != PENDING_CASH
     PaymentService --> Gateway: 409 Conflict
     Gateway --> Cashier: 409 Conflict
   else Status = PENDING_CASH
     PaymentService -> PaymentService: validateAmount(received_amount, attempt.amount)
-    alt Amount mismatch
+    alt Số tiền không khớp
       PaymentService --> Gateway: 400 Bad Request
       Gateway --> Cashier: 400 Bad Request
-    else Amount valid
+    else Số tiền hợp lệ
       PaymentService -> PaymentService: createCashEvidence(attemptId, received_amount, cashier_token)
       PaymentService -> AttemptRepo: saveEvidence(attemptId, evidenceId, status: PAYMENT_PENDING)
       PaymentService -> Broker: publish(PaymentEvidenceReceived, eventId, attemptId, evidenceId, provider: CASH, gateway_config_id)

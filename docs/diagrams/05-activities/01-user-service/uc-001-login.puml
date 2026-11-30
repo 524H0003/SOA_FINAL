@@ -1,5 +1,5 @@
 @startuml uc_001_login
-title Activity - UC-001: Đăng nhập hệ thống
+title Hoạt động - UC-001: Đăng nhập hệ thống
 
 |Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
 start
@@ -9,7 +9,7 @@ start
 :Kiểm tra tài khoản tồn tại và hoạt động;
 :Xác minh mật khẩu;
 if (Xác thực thành công?) then (Có)
-  :Tạo phiên / Token có thời hạn;
+  :Tạo phiên / mã truy cập có thời hạn;
   :Trả thông tin phiên, danh tính và quyền (ACT-01..ACT-06);
 else (Không)
   :Trả lỗi xác thực chung (không tiết lộ tài khoản tồn tại);

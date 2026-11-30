@@ -1,17 +1,17 @@
 @startuml component-diagram
 
-title Component Diagram - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
+title Sơ đồ thành phần - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
 
-package "Client Layer" {
-  [Unified Web App (SPA)\nKhách hàng QR & Nhân sự POS/KDS/Kho/HTTT] as WebApp
+package "Lớp khách hàng" {
+  [Ứng dụng web thống nhất (SPA)\nKhách hàng QR & Nhân sự POS/KDS/kho/HTTT] as WebApp
 }
 
-package "Edge Layer" {
-  [Nginx / Reverse Proxy] as Nginx
-  [Public Tunnel\n(ngrok)] as Tunnel
+package "Lớp biên" {
+  [Nginx / proxy ngược] as Nginx
+  [Đường hầm công khai\n(ngrok)] as Tunnel
 }
 
-package "Core Services" {
+package "Service lõi" {
   [User Auth Service] as UserAuth
   [Restaurant Service] as Restaurant
   [Order Service] as Order
@@ -20,24 +20,24 @@ package "Core Services" {
   [Promotion Service] as Promotion
 }
 
-package "Data Layer" {
-  database "User Auth DB" as UserAuthDB
-  database "Restaurant DB" as RestaurantDB
-  database "Order DB" as OrderDB
-  database "Inventory DB" as InventoryDB
-  database "Payment DB" as PaymentDB
-  database "Promotion DB" as PromotionDB
+package "Lớp dữ liệu" {
+  database "Cơ sở dữ liệu User Auth" as UserAuthDB
+  database "Cơ sở dữ liệu Restaurant" as RestaurantDB
+  database "Cơ sở dữ liệu Order" as OrderDB
+  database "Cơ sở dữ liệu Inventory" as InventoryDB
+  database "Cơ sở dữ liệu Payment" as PaymentDB
+  database "Cơ sở dữ liệu Promotion" as PromotionDB
 }
 
-package "Infrastructure" {
+package "Hạ tầng" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
 }
 
-package "External Systems" {
-  [sepay.vn (default)] as Sepay
-  [Other Payment Providers] as OtherProviders
+package "Hệ thống bên ngoài" {
+  [sepay.vn (mặc định)] as Sepay
+  [Cổng thanh toán khác] as OtherProviders
 }
 
 WebApp --> Tunnel : HTTPS
@@ -57,33 +57,33 @@ Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
 
-Order --> UserAuth : Validate session / RBAC 16-bit
-Order --> Restaurant : Validate menu / price / session
-Order --> Inventory : Hold / release ingredients
-Order --> Promotion : Apply / reserve vouchers
-Payment --> Order : Lock quote / fetch session orders
-Payment --> Restaurant : Close session on settlement
-Promotion --> Order : Read completed orders (UC-041)
-Promotion --> Inventory : Read BOM & unit cost (UC-041)
-Promotion --> Payment : Read payments & tip ledger (UC-041)
+Order --> UserAuth : Xác thực phiên / RBAC 16-bit
+Order --> Restaurant : Xác thực thực đơn / giá / phiên
+Order --> Inventory : Giữ / giải phóng nguyên liệu
+Order --> Promotion : Áp dụng / giữ chỗ voucher
+Payment --> Order : Khóa báo giá / lấy đơn hàng của phiên
+Payment --> Restaurant : Đóng phiên khi thanh toán
+Promotion --> Order : Đọc đơn hoàn tất (UC-041)
+Promotion --> Inventory : Đọc BOM & đơn giá (UC-041)
+Promotion --> Payment : Đọc thanh toán & sổ cái tiền tip (UC-041)
 
-Payment --> Sepay : Create VietQR / query status
-Payment --> OtherProviders : Create / query payment
-Sepay --> Payment : Apikey webhook (fail-closed)
-OtherProviders --> Payment : HMAC signed webhook
+Payment --> Sepay : Tạo VietQR / truy vấn trạng thái
+Payment --> OtherProviders : Tạo / truy vấn thanh toán
+Sepay --> Payment : webhook Apikey (từ chối mặc định)
+OtherProviders --> Payment : webhook được ký HMAC
 
-Payment --> Broker : Payment result events
-Inventory --> Broker : Stock events
-Promotion --> Broker : Voucher events
-Order --> Broker : Order & KDS events
+Payment --> Broker : sự kiện kết quả thanh toán
+Inventory --> Broker : sự kiện tồn kho
+Promotion --> Broker : sự kiện voucher
+Order --> Broker : sự kiện đơn hàng & KDS
 
-Prometheus --> UserAuth : scrape /metrics
-Prometheus --> Restaurant : scrape /metrics
-Prometheus --> Order : scrape /metrics
-Prometheus --> Inventory : scrape /metrics
-Prometheus --> Payment : scrape /metrics
-Prometheus --> Promotion : scrape /metrics
-Prometheus --> Broker : scrape /metrics
+Prometheus --> UserAuth : thu thập /metrics
+Prometheus --> Restaurant : thu thập /metrics
+Prometheus --> Order : thu thập /metrics
+Prometheus --> Inventory : thu thập /metrics
+Prometheus --> Payment : thu thập /metrics
+Prometheus --> Promotion : thu thập /metrics
+Prometheus --> Broker : thu thập /metrics
 Grafana --> Prometheus : PromQL
 
 @enduml

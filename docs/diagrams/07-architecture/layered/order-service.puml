@@ -1,11 +1,11 @@
 @startuml order-service-layered
 
-title Layered Class Diagram - Order Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Order Service
 
 top to bottom direction
 
 package "Order Service" {
-  package "API Layer" as OrderApi {
+  package "Lớp API" as OrderApi {
     interface OrderController {
       +prepareOrder(sessionId, PrepareOrderRequest)
       +addItem(orderId, AddItemRequest)
@@ -22,7 +22,7 @@ package "Order Service" {
     }
   }
 
-  package "Application Layer" as OrderApp {
+  package "Lớp ứng dụng" as OrderApp {
     class OrderSessionService {
       +getOrCreateOrder(userId, sessionId, branchId)
       +addItem(orderId, menuItemId, quantity)
@@ -50,7 +50,7 @@ package "Order Service" {
     }
   }
 
-  package "Domain Layer" as OrderDomain {
+  package "Lớp miền" as OrderDomain {
     entity Order {
       +id: UUID
       +userId: UUID
@@ -94,7 +94,7 @@ package "Order Service" {
     }
   }
 
-  package "Infrastructure Layer" as OrderInfra {
+  package "Lớp hạ tầng" as OrderInfra {
     interface OrderRepository {
       +save()
       +findById()

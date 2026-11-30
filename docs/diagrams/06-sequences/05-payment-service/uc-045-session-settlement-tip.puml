@@ -1,19 +1,19 @@
 @startuml uc-045-session-settlement-tip
 
-title UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip - Sequence Diagram
+title UC-045: Thanh toán gộp phiên bàn và ghi nhận tiền tip - Sơ đồ trình tự
 
 actor "Khách hàng / Phục vụ" as Actor
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Payment Service" as PaymentService
 participant "Order Service" as OrderService
 participant "Restaurant Service" as RestaurantService
-participant "Message Broker" as Broker
+participant "Bộ trung chuyển thông điệp" as Broker
 
 Actor -> Gateway: POST /api/v1/payments/session-settlement
 Gateway -> PaymentService: settleSession(cmd)
 activate PaymentService
 
-PaymentService -> OrderService: GET /api/v1/orders?session_id={sessionId}&status=UNPAID
+PaymentService -> OrderService: GET /api/v1/orders?user_id={userId}&session_id={sessionId}&status={status}
 OrderService --> PaymentService: unpaidOrders
 
 PaymentService -> PaymentService: createSettlementAndTipRecord(unpaidOrders, tipAmount)

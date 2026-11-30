@@ -1,6 +1,6 @@
 @startuml domain-class-diagram
 
-title Domain Class Diagram - Hệ thống Đặt món & Vận hành Nhà hàng Lẩu À la carte
+title Sơ đồ lớp miền - Hệ thống Đặt món & Vận hành Nhà hàng Lẩu À la carte
 
 hide empty methods
 
@@ -32,7 +32,7 @@ package "User Auth Service" {
     +revoked_at: DateTime
   }
 
-  User "*" -- "1" UserRole : has role
+  User "*" -- "1" UserRole : có vai trò
   User "1" -- "*" Session
 }
 
@@ -295,7 +295,7 @@ package "Inventory Service" {
   ShelfLifeRule "1" -- "*" ShelfLifeLabel
   Warehouse "1" -- "*" WasteDisposal
   Ingredient "1" -- "*" WasteDisposal
-  WasteDisposal "1" -- "1" StockLedger : records
+  WasteDisposal "1" -- "1" StockLedger : ghi nhận
 }
 
 package "Payment Service" {
@@ -334,7 +334,7 @@ package "Payment Service" {
     +verified_by: String
   }
 
-  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : định tuyến
   PaymentAttempt "1" -- "0..1" PaymentResult
 }
 

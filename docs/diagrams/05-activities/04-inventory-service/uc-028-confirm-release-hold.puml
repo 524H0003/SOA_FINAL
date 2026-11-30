@@ -1,12 +1,12 @@
 @startuml uc_028_confirm_release_hold
-title Activity - UC-028: Chốt hoặc giải phóng giữ nguyên liệu
+title Hoạt động - UC-028: Chốt hoặc giải phóng giữ nguyên liệu
 
 |Order Service (SYS-03)|
 start
 fork
   :Trước thanh toán: Gọi API xác nhận hold (orderId, reservationId);
 fork again
-  :Hủy checkout / sửa đơn: Gọi API release hold (orderId, reservationId, reason);
+  :Hủy khâu thanh toán / sửa đơn: Gọi API giải phóng hold (orderId, reservationId, reason);
 end fork
 
 |Inventory Service (SYS-04)|
@@ -21,19 +21,19 @@ if (Yêu cầu xác nhận?) then (Có)
     :Trả lỗi (hold hết hạn, không tồn tại, đã CONSUMED);
     stop
   endif
-else (Yêu cầu release)
+else (Yêu cầu giải phóng)
   :Kiểm tra hold tồn tại, status IN (HELD, PAYMENT_PENDING);
-  if (Hold có thể release?) then (Có)
+  if (Hold có thể giải phóng?) then (Có)
     :Trong giao dịch database riêng;
     fork
       :Nếu status=HELD: xóa hold, không trừ tồn;
     fork again
       :Nếu status=PAYMENT_PENDING: kiểm tra payment unclear (BR-009);
-      :Nếu payment unclear: từ chối release, trả lỗi;
+      :Nếu payment unclear: từ chối giải phóng, trả lỗi;
       :Nếu payment failed/cancelled: xóa hold, không trừ tồn;
     end fork
     :Ghi eventId cho idempotency;
-    :Trả kết quả release;
+    :Trả kết quả giải phóng;
   else (Không)
     :Trả lỗi (hold đã CONSUMED, payment unclear);
     stop
@@ -44,9 +44,9 @@ endif
 :Nhận kết quả;
 if (Xác nhận thành công?) then (Có)
   :Tiếp tục tạo thanh toán (UC-029);
-else (Release thành công)
+else (Giải phóng thành công)
   :Đánh dấu đơn EXPIRED/CANCELLED;
-  :Yêu cầu checkout lại;
+  :Yêu cầu thực hiện lại khâu thanh toán;
 endif
 stop
 @enduml

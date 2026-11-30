@@ -1,28 +1,28 @@
 @startuml uc-028-confirm-release-hold
 
-title UC-028: Chốt hoặc giải phóng giữ nguyên liệu - Sequence Diagram
+title UC-028: Chốt hoặc giải phóng giữ nguyên liệu - Sơ đồ trình tự
 
 actor "Order Service (SYS-03)" as OrderService
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service (SYS-04)" as InventoryService
 participant "Payment Service (SYS-05)" as PaymentService
-participant "Message Broker (SYS-08)" as Broker
-participant "Hold Repository" as HoldRepo
-participant "Outbox Repository" as OutboxRepo
+participant "Bộ trung chuyển thông điệp (SYS-08)" as Broker
+participant "Kho lưu trữ giữ chỗ" as HoldRepo
+participant "Kho lưu trữ outbox" as OutboxRepo
 participant "Scheduler" as Scheduler
 
 group Xác nhận hold trước khi thu tiền
-  OrderService -> Gateway: POST /api/v1/holds/{id}/consume
+  OrderService -> Gateway: POST /api/v1/holds/{holdId}/consume
   Gateway -> InventoryService: consumeHold(holdId, cmd)
   activate InventoryService
   InventoryService -> HoldRepo: findById(holdId)
   HoldRepo --> InventoryService: hold
-  alt Hold hết hạn, sai order/quote hoặc đã consume/release
+  alt Hold hết hạn, sai order/quote hoặc đã tiêu thụ/giải phóng
     InventoryService --> Gateway: 409 Conflict
     Gateway --> OrderService: 409 Conflict
   else Hold còn hiệu lực
     InventoryService -> HoldRepo: updateStatus(holdId, PAYMENT_PENDING)
-    HoldRepo --> InventoryService: updatedHold
+  HoldRepo --> InventoryService: hold đã cập nhật
     InventoryService --> Gateway: 200 OK
     Gateway --> OrderService: 200 OK
   end
@@ -34,7 +34,7 @@ group Xử lý kết quả thanh toán
   Broker -> InventoryService: consume(PaymentSucceeded/PaymentFailed)
   activate InventoryService
   InventoryService -> HoldRepo: findByEventId(eventId)
-  HoldRepo --> InventoryService: processed
+  HoldRepo --> InventoryService: đã xử lý
   alt Sự kiện đã xử lý
     InventoryService -> Broker: ack(eventId)
   else PaymentSucceeded
@@ -61,9 +61,9 @@ group Hết hạn có điều kiện
   HoldRepo --> InventoryService: expiredHolds
   loop Mỗi hold hết hạn
     InventoryService -> InventoryService: checkPaymentUnclear(orderId)
-    alt Payment unclear
+    alt Thanh toán chưa rõ
       InventoryService -> InventoryService: keep(PAYMENT_PENDING)
-    else Không có payment đang xử lý
+    else Không có thanh toán đang xử lý
       InventoryService -> HoldRepo: release(holdId)
     end
   end

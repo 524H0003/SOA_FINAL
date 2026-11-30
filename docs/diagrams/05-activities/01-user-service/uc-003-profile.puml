@@ -1,9 +1,9 @@
 @startuml uc_003_profile
-title Activity - UC-003: Quản lý hồ sơ cá nhân
+title Hoạt động - UC-003: Quản lý hồ sơ cá nhân
 
 |Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
 start
-:Bấm vào Avatar ở góc trên bên phải;
+:Bấm vào ảnh đại diện ở góc trên bên phải;
 
 |User Service (SYS-01)|
 :Đọc thông tin phiên hiện tại (Họ tên, Email, SĐT, Ngày sinh, Vai trò, Chi nhánh, Trạng thái);
@@ -26,13 +26,13 @@ if (Là Khách hàng?) then (Có)
       :Nhận thông báo lỗi;
     endif
   elseif (Đổi giao diện)
-    :Chuyển chế độ Sáng / Tối (Light / Dark);
+    :Chuyển chế độ Sáng / Tối;
   elseif (Đăng xuất)
     :Đăng xuất ca trực và quay về màn hình đăng nhập;
   endif
 else (Không - Là Nhân sự)
   if (Chọn thao tác?) then (Đổi giao diện)
-    :Chuyển chế độ Sáng / Tối (Light / Dark);
+    :Chuyển chế độ Sáng / Tối;
   elseif (Đăng xuất)
     :Đăng xuất ca trực và quay về màn hình đăng nhập;
   endif

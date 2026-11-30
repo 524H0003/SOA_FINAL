@@ -1,12 +1,12 @@
 @startuml uc-030-online-payment
 
-title UC-030: Thanh toán trực tuyến (sepay.vn) - Sequence Diagram
+title UC-030: Thanh toán trực tuyến (sepay.vn) - Sơ đồ trình tự
 
 actor "Khách hàng / Phục vụ" as Customer
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Payment Service" as PaymentService
-participant "sepay.vn Gateway" as Sepay
-participant "Message Broker" as Broker
+participant "Cổng thanh toán sepay.vn" as Sepay
+participant "Bộ trung chuyển thông điệp" as Broker
 
 Customer -> Gateway: POST /api/v1/payments/online
 Gateway -> PaymentService: initiateOnlinePayment(cmd)

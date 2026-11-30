@@ -1,11 +1,11 @@
 @startuml user-service-layered
 
-title Layered Class Diagram - User Auth Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ User Auth Service
 
 top to bottom direction
 
 package "User Auth Service" {
-  package "API Layer" as UserApi {
+  package "Lớp API" as UserApi {
     interface AuthController {
       +login(LoginRequest)
       +logout(LogoutRequest)
@@ -18,7 +18,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Application Layer" as UserApp {
+  package "Lớp ứng dụng" as UserApp {
     class AuthService {
       +authenticate(cmd)
       +revokeSession(cmd)
@@ -39,7 +39,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Domain Layer" as UserDomain {
+  package "Lớp miền" as UserDomain {
     entity User {
       +id: UUID
       +branchId: UUID
@@ -87,7 +87,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Infrastructure Layer" as UserInfra {
+  package "Lớp hạ tầng" as UserInfra {
     interface UserRepository {
       +save(user)
       +findById(id)

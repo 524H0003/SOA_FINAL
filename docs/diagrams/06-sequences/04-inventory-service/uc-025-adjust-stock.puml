@@ -1,13 +1,13 @@
 @startuml uc-025-adjust-stock
 
-title UC-025: Điều chỉnh sai lệch tồn - Sequence Diagram
+title UC-025: Điều chỉnh sai lệch tồn - Sơ đồ trình tự
 
 actor "Quản lý" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "StockTake Repository" as StockTakeRepo
-participant "Stock Repository" as StockRepo
-participant "Hold Repository" as HoldRepo
+participant "Kho lưu trữ kiểm kê" as StockTakeRepo
+participant "Kho lưu trữ tồn kho" as StockRepo
+participant "Kho lưu trữ giữ chỗ" as HoldRepo
 participant "StockLedger Repository" as LedgerRepo
 
 group Áp dụng sai lệch đã được phê duyệt
@@ -27,7 +27,7 @@ group Áp dụng sai lệch đã được phê duyệt
     InventoryService -> StockRepo: applyAdjustment(stockId, deltaQty, stockVersion)
     StockRepo --> InventoryService: updatedStock
     InventoryService -> LedgerRepo: save(ADJUSTMENT, reference=approvalRef, before, after, reason)
-    LedgerRepo --> InventoryService: ledgerEntry
+    LedgerRepo --> InventoryService: bản ghi nhật ký
     InventoryService -> StockTakeRepo: markVarianceApplied(stockTakeId, ingredientId)
     InventoryService -> InventoryService: evaluateReorderLevel(warehouseId, ingredientId)
     InventoryService --> Gateway: 200 OK

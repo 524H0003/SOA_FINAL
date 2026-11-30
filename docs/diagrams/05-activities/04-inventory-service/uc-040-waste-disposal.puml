@@ -1,9 +1,9 @@
 @startuml uc040_waste_disposal
-title Activity - UC-040: Xuất hủy / Hao hụt kho
+title Hoạt động - UC-040: Xuất hủy / Hao hụt kho
 
 |Quản lý (ACT-03)|
 start
-:Mở Quản lý Kho -> Tab Xuất hủy / Hao hụt;
+:Mở Quản lý kho -> mục Xuất hủy / Hao hụt;
 :Bấm "Lập phiếu hủy hàng";
 :Chọn nguyên liệu (hệ thống hiển thị Tồn hiện tại);
 :Nhập số lượng hủy, nhóm lý do và chi tiết lý do;

@@ -1,5 +1,5 @@
 @startuml uc_037_promo_report
-title Activity - UC-037: Xem báo cáo sử dụng ưu đãi
+title Hoạt động - UC-037: Xem báo cáo sử dụng ưu đãi
 
 |Quản trị marketing / Quản trị|
 start
@@ -18,7 +18,7 @@ if (Có quyền?) then (Có)
   fork again
     :Phân bố theo chi nhánh, nhóm khách hàng;
   fork again
-    :Top voucher hiệu quả nhất;
+    :Voucher hiệu quả nhất;
   fork again
     :Danh sách lượt chi tiết (orderId, khách, giảm, thời gian, trạng thái);
   end fork

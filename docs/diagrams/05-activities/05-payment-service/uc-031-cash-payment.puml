@@ -1,5 +1,5 @@
 @startuml uc_031_cash_payment
-title Activity - UC-031: Ghi nhận thanh toán tiền mặt
+title Hoạt động - UC-031: Ghi nhận thanh toán tiền mặt
 
 |Thu ngân|
 start

@@ -1,11 +1,11 @@
 @startuml uc-038-ingredient-price
 
-title UC-038: Quản lý Bảng giá NVL - Sequence Diagram
+title UC-038: Quản lý Bảng giá NVL - Sơ đồ trình tự
 
 actor "Quản lý / HTTT" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Ingredient Repository" as IngredientRepo
+participant "Kho lưu trữ nguyên liệu" as IngredientRepo
 
 group Xem Bảng giá NVL
   User -> Gateway: GET /api/v1/ingredients/prices?branch_id={branchId}
@@ -19,7 +19,7 @@ group Xem Bảng giá NVL
 end
 
 group Điều chỉnh đơn giá chuẩn (Chỉ HTTT)
-  User -> Gateway: PATCH /api/v1/ingredients/{id}/price
+  User -> Gateway: PATCH /api/v1/ingredients/{ingredientId}/price
   Gateway -> InventoryService: updateIngredientPrice(id, cmd)
   activate InventoryService
   alt Không phải quyền HTTT hoặc giá <= 0
@@ -27,7 +27,7 @@ group Điều chỉnh đơn giá chuẩn (Chỉ HTTT)
     Gateway --> User: Từ chối cập nhật
   else Hợp lệ
     InventoryService -> IngredientRepo: updateStandardUnitCost(id, newUnitCost)
-    IngredientRepo --> InventoryService: updated
+    IngredientRepo --> InventoryService: đã cập nhật
     InventoryService --> Gateway: 200 OK
     Gateway --> User: 200 OK
   end

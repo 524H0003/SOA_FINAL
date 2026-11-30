@@ -1,12 +1,12 @@
 @startuml uc-009-manage-menu
 
-title UC-009: Quản lý thực đơn và trạng thái bán - Sequence Diagram
+title UC-009: Quản lý thực đơn và trạng thái bán - Sơ đồ trình tự
 
 actor "Quản trị HTTT (ACT-05)" as Admin
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Restaurant Service (SYS-02)" as RestaurantService
-participant "Category Repository" as CategoryRepo
-participant "MenuItem Repository" as MenuItemRepo
+participant "Kho lưu trữ danh mục" as CategoryRepo
+participant "Kho lưu trữ món" as MenuItemRepo
 participant "Order Service (SYS-03)" as OrderService
 
 group Tạo món ăn
@@ -14,10 +14,10 @@ group Tạo món ăn
   Gateway -> RestaurantService: createMenuItem(categoryId, cmd)
   activate RestaurantService
   RestaurantService -> CategoryRepo: findById(categoryId)
-  alt Category not found
+  alt Không tìm thấy danh mục
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> Admin: 404 Not Found
-  else Category found
+  else Tìm thấy danh mục
     RestaurantService -> MenuItemRepo: save(new MenuItem)
     MenuItemRepo --> RestaurantService: itemId
     RestaurantService --> Gateway: 201 Created
@@ -31,24 +31,24 @@ group Cập nhật món ăn
   Gateway -> RestaurantService: updateMenuItem(itemId, cmd)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)
-  alt Item not found
+  alt Không tìm thấy món ăn
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> Admin: 404 Not Found
-  else Item found
-    alt Price changed
+  else Tìm thấy món ăn
+    alt Giá thay đổi
       RestaurantService -> MenuItemRepo: save(item with new version)
-      MenuItemRepo --> RestaurantService: saved
+      MenuItemRepo --> RestaurantService: đã lưu
       RestaurantService -> OrderService: notifyPriceChange(itemId, newPrice, newVersion)
-      OrderService --> RestaurantService: acknowledged
+      OrderService --> RestaurantService: đã xác nhận
       RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
-    else Availability changed
+    else Trạng thái bán thay đổi
       RestaurantService -> MenuItemRepo: save(item)
       RestaurantService -> OrderService: notifyAvailabilityChange(itemId, isAvailable)
-      OrderService --> RestaurantService: acknowledged
+      OrderService --> RestaurantService: đã xác nhận
       RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
-    else Other updates
+    else Các cập nhật khác
       RestaurantService -> MenuItemRepo: save(item)
       RestaurantService --> Gateway: 200 OK
       Gateway --> Admin: 200 OK
@@ -62,10 +62,10 @@ group Xem món ăn
   Gateway -> RestaurantService: getMenuItem(itemId)
   activate RestaurantService
   RestaurantService -> MenuItemRepo: findById(itemId)
-  alt Not found
+  alt Không tìm thấy
     RestaurantService --> Gateway: 404 Not Found
     Gateway --> Admin: 404 Not Found
-  else Found
+  else Tìm thấy
     RestaurantService --> Gateway: 200 OK
     Gateway --> Admin: 200 OK
   end

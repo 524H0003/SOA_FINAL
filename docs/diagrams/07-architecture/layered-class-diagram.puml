@@ -1,11 +1,11 @@
 @startuml layered-class-diagram
 
-title Layered Class Diagram - Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Service
 
 top to bottom direction
 
 package "User Auth Service" {
-  package "API Layer" as UserApi {
+  package "Lớp API" as UserApi {
     interface AuthController {
       +login(LoginRequest)
       +logout(LogoutRequest)
@@ -18,7 +18,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Application Layer" as UserApp {
+  package "Lớp ứng dụng" as UserApp {
     class AuthService {
       +authenticate(cmd)
       +revokeSession(cmd)
@@ -39,7 +39,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Domain Layer" as UserDomain {
+  package "Lớp miền" as UserDomain {
     entity User {
       +id: UUID
       +branchId: UUID
@@ -87,7 +87,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Infrastructure Layer" as UserInfra {
+  package "Lớp hạ tầng" as UserInfra {
     interface UserRepository {
       +save(user)
       +findById(id)
@@ -127,7 +127,7 @@ package "User Auth Service" {
 }
 
 package "Restaurant Service" {
-  package "API Layer" as RestApi {
+  package "Lớp API" as RestApi {
     interface RestaurantController {
       +getRestaurants()
       +getRestaurant(id)
@@ -150,7 +150,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Application Layer" as RestApp {
+  package "Lớp ứng dụng" as RestApp {
     class RestaurantService {
       +createRestaurant(cmd)
       +updateRestaurant(id, cmd)
@@ -194,7 +194,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Domain Layer" as RestDomain {
+  package "Lớp miền" as RestDomain {
     entity Restaurant {
       +id: UUID
       +name: String
@@ -280,7 +280,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Infrastructure Layer" as RestInfra {
+  package "Lớp hạ tầng" as RestInfra {
     interface RestaurantRepository {
       +save()
       +findById()
@@ -327,7 +327,7 @@ package "Restaurant Service" {
 }
 
 package "Order Service" {
-  package "API Layer" as OrderApi {
+  package "Lớp API" as OrderApi {
     interface OrderController {
       +prepareOrder(sessionId, PrepareOrderRequest)
       +addItem(orderId, AddItemRequest)
@@ -344,7 +344,7 @@ package "Order Service" {
     }
   }
 
-  package "Application Layer" as OrderApp {
+  package "Lớp ứng dụng" as OrderApp {
     class OrderSessionService {
       +getOrCreateOrder(userId, sessionId, branchId)
       +addItem(orderId, menuItemId, quantity)
@@ -372,7 +372,7 @@ package "Order Service" {
     }
   }
 
-  package "Domain Layer" as OrderDomain {
+  package "Lớp miền" as OrderDomain {
     entity Order {
       +id: UUID
       +userId: UUID
@@ -416,7 +416,7 @@ package "Order Service" {
     }
   }
 
-  package "Infrastructure Layer" as OrderInfra {
+  package "Lớp hạ tầng" as OrderInfra {
     interface OrderRepository {
       +save()
       +findById()
@@ -453,7 +453,7 @@ package "Order Service" {
 }
 
 package "Inventory Service" {
-  package "API Layer" as InvApi {
+  package "Lớp API" as InvApi {
     interface InventoryController {
       +createIngredient(CreateIngredientRequest)
       +updateIngredient(id, UpdateIngredientRequest)
@@ -482,7 +482,7 @@ package "Inventory Service" {
     }
   }
 
-  package "Application Layer" as InvApp {
+  package "Lớp ứng dụng" as InvApp {
     class IngredientService {
       +createIngredient(cmd)
       +updateIngredient(id, cmd)
@@ -536,7 +536,7 @@ package "Inventory Service" {
     }
   }
 
-  package "Domain Layer" as InvDomain {
+  package "Lớp miền" as InvDomain {
     entity Ingredient {
       +id: UUID
       +name: String
@@ -651,7 +651,7 @@ package "Inventory Service" {
     }
   }
 
-  package "Infrastructure Layer" as InvInfra {
+  package "Lớp hạ tầng" as InvInfra {
     interface IngredientRepository {
       +save()
       +findById()
@@ -708,7 +708,7 @@ package "Inventory Service" {
 }
 
 package "Payment Service" {
-  package "API Layer" as PayApi {
+  package "Lớp API" as PayApi {
     interface PaymentController {
       +initiatePayment(InitiatePaymentRequest)
       +processOnlinePayment(ProcessOnlineRequest)
@@ -720,7 +720,7 @@ package "Payment Service" {
     }
   }
 
-  package "Application Layer" as PayApp {
+  package "Lớp ứng dụng" as PayApp {
     class PaymentService {
       +initiatePayment(cmd)
       +processOnlinePayment(cmd)
@@ -731,7 +731,7 @@ package "Payment Service" {
     }
   }
 
-  package "Domain Layer" as PayDomain {
+  package "Lớp miền" as PayDomain {
     entity PaymentGatewayConfig {
       +id: UUID
       +provider: String
@@ -775,7 +775,7 @@ package "Payment Service" {
     }
   }
 
-  package "Infrastructure Layer" as PayInfra {
+  package "Lớp hạ tầng" as PayInfra {
     interface PaymentGatewayConfigRepository {
       +findActiveByMethodAndProvider()
       +findDefault()
@@ -815,7 +815,7 @@ package "Payment Service" {
 }
 
 package "Promotion Service" {
-  package "API Layer" as PromoApi {
+  package "Lớp API" as PromoApi {
     interface PromotionController {
       +createCampaign(CreateCampaignRequest)
       +updateCampaign(id, UpdateCampaignRequest)
@@ -828,7 +828,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Application Layer" as PromoApp {
+  package "Lớp ứng dụng" as PromoApp {
     class CampaignService {
       +createCampaign(cmd)
       +updateCampaign(id, cmd)
@@ -853,7 +853,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Domain Layer" as PromoDomain {
+  package "Lớp miền" as PromoDomain {
     entity Campaign {
       +id: UUID
       +code: String
@@ -896,7 +896,7 @@ package "Promotion Service" {
     }
   }
 
-  package "Infrastructure Layer" as PromoInfra {
+  package "Lớp hạ tầng" as PromoInfra {
     interface CampaignRepository {
       +save()
       +findById()

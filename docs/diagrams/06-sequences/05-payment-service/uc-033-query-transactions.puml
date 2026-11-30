@@ -1,13 +1,13 @@
 @startuml uc-033-query-transactions
 
-title UC-033: Tra cứu giao dịch và biên nhận - Sequence Diagram
+title UC-033: Tra cứu giao dịch và biên nhận - Sơ đồ trình tự
 
 actor "Khách hàng (ACT-01) / Quản lý (ACT-03)" as Requester
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Payment Service (SYS-05)" as PaymentService
-participant "PaymentAttempt Repository" as AttemptRepo
-participant "PaymentResult Repository" as ResultRepo
-participant "Receipt Repository" as ReceiptRepo
+participant "Kho lưu trữ lần thử thu tiền" as AttemptRepo
+participant "Kho lưu trữ kết quả thanh toán" as ResultRepo
+participant "Kho lưu trữ biên nhận" as ReceiptRepo
 
 group Tra cứu giao dịch
   Requester -> Gateway: GET /api/v1/payments/transactions?order_id={oid}&from={date}&to={date}&status={status}

@@ -1,5 +1,5 @@
 @startuml uc_033_query_transactions
-title Activity - UC-033: Tra cứu giao dịch và biên nhận
+title Hoạt động - UC-033: Tra cứu giao dịch và biên nhận
 
 |Khách hàng / Thu ngân / Quản trị|
 start

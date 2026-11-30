@@ -1,12 +1,12 @@
 @startuml uc-043-manage-suppliers-po
 
-title UC-043: Quản lý nhà cung cấp và đơn đặt hàng PO - Sequence Diagram
+title UC-043: Quản lý nhà cung cấp và đơn đặt hàng PO - Sơ đồ trình tự
 
 actor "Quản lý / HTTT" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Procurement Repository" as ProcRepo
-participant "Stock Repository" as StockRepo
+participant "Kho lưu trữ mua hàng" as ProcRepo
+participant "Kho lưu trữ tồn kho" as StockRepo
 
 group Khai báo nhà cung cấp
   Manager -> Gateway: POST /api/v1/suppliers

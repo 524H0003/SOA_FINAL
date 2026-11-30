@@ -1,9 +1,9 @@
 @startuml uc_014_finalize_quote
-title Activity - UC-014: Chốt đơn và báo giá
+title Hoạt động - UC-014: Chốt đơn và báo giá
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start
-:Xác nhận đơn, chọn checkout;
+:Xác nhận đơn, chọn khâu thanh toán;
 
 |Order Service (SYS-03)|
 :Xác thực quyền, đơn có món, chưa khóa;
@@ -40,7 +40,7 @@ if (Có mã giảm giá?) then (Có)
     if (Tiếp tục không giảm giá?) then (Có)
       :Đặt giảm giá = 0;
     else (Không)
-      :Hủy checkout, giải phóng hold nguyên liệu (UC-028);
+      :Hủy khâu thanh toán, giải phóng hold nguyên liệu (UC-028);
       stop
     endif
   endif
@@ -57,7 +57,7 @@ if (Hold vẫn hợp lệ?) then (Có)
   :Chuyển sang thanh toán (UC-029);
 else (Không)
   :Đánh dấu EXPIRED, giải phóng hold/voucher;
-  :Yêu cầu checkout lại;
+  :Yêu cầu thực hiện lại khâu thanh toán;
   stop
 endif
 stop

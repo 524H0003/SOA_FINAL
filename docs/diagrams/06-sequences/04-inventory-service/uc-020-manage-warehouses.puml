@@ -1,17 +1,17 @@
 @startuml uc-020-manage-warehouses
 
-title UC-020: Quản lý kho chi nhánh - Sequence Diagram
+title UC-020: Quản lý kho chi nhánh - Sơ đồ trình tự
 
 actor "Quản lý / HTTT" as User
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Warehouse Repository" as WarehouseRepo
+participant "Kho lưu trữ kho" as WarehouseRepo
 
 User -> Gateway: GET /api/v1/warehouses/default?branch_id={branchId}
 Gateway -> InventoryService: getBranchWarehouse(branchId)
 activate InventoryService
 InventoryService -> WarehouseRepo: findDefaultByBranchId(branchId)
-WarehouseRepo --> InventoryService: warehouse (1 chi nhánh = 1 kho)
+WarehouseRepo --> InventoryService: kho (1 chi nhánh = 1 kho)
 InventoryService --> Gateway: 200 OK
 deactivate InventoryService
 Gateway --> User: 200 OK

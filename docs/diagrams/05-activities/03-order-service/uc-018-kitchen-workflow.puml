@@ -1,5 +1,5 @@
 @startuml uc_018_kitchen_workflow
-title Activity - UC-018: Xử lý bếp (KDS)
+title Hoạt động - UC-018: Xử lý bếp (KDS)
 
 |Bếp / KDS (ACT-06)|
 start
@@ -19,7 +19,7 @@ elseif (Xong tất cả món)
   |Order Service (SYS-03)|
   :Chuyển đơn sang trạng thái SERVED (Chờ mang ra bàn);
 else (Đã mang lên bàn)
-  :Chuyển sang tab "Chờ mang ra bàn" và bấm "Đã mang lên bàn";
+  :Chuyển sang mục "Chờ mang ra bàn" và bấm "Đã mang lên bàn";
   |Order Service (SYS-03)|
   :Hoàn tất phục vụ đơn (COMPLETED);
 endif

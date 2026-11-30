@@ -1,5 +1,5 @@
 @startuml uc_010_manage_tables
-title Activity - UC-010: Quản lý bàn
+title Hoạt động - UC-010: Quản lý bàn
 
 |Quản lý (ACT-03) / Thu ngân (ACT-02)|
 start

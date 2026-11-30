@@ -1,11 +1,11 @@
 @startuml payment-service-layered
 
-title Layered Class Diagram - Payment Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Payment Service
 
 top to bottom direction
 
 package "Payment Service" {
-  package "API Layer" as PayApi {
+  package "Lớp API" as PayApi {
     interface PaymentController {
       +initiatePayment(InitiatePaymentRequest)
       +processOnlinePayment(ProcessOnlineRequest)
@@ -20,7 +20,7 @@ package "Payment Service" {
     }
   }
 
-  package "Application Layer" as PayApp {
+  package "Lớp ứng dụng" as PayApp {
     class PaymentService {
       +initiatePayment(cmd)
       +processOnlinePayment(cmd)
@@ -33,7 +33,7 @@ package "Payment Service" {
     }
   }
 
-  package "Domain Layer" as PayDomain {
+  package "Lớp miền" as PayDomain {
     entity PaymentGatewayConfig {
       +id: UUID
       +provider: String
@@ -98,7 +98,7 @@ package "Payment Service" {
     }
   }
 
-  package "Infrastructure Layer" as PayInfra {
+  package "Lớp hạ tầng" as PayInfra {
     interface PaymentGatewayConfigRepository {
       +findActiveByMethodAndProvider()
       +findDefault()

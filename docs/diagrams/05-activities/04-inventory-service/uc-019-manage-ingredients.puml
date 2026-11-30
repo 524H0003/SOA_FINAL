@@ -1,9 +1,9 @@
 @startuml uc_019_manage_ingredients
-title Activity - UC-019: Quản lý nguyên liệu
+title Hoạt động - UC-019: Quản lý nguyên liệu
 
 |Quản lý (ACT-03)|
 start
-:Mở Quản lý Kho -> Tab Tồn kho -> Bấm "Thêm nguyên liệu mới";
+:Mở Quản lý kho -> mục Tồn kho -> Bấm "Thêm nguyên liệu mới";
 :Nhập Tên, Nhóm hàng, ĐVT (PAK/KG), Hạn dùng sau mở bao bì;
 :Nhập Tồn đầu thực tế, Ngưỡng cảnh báo và HSD gốc NCC;
 

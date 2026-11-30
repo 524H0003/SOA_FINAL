@@ -1,5 +1,5 @@
 @startuml quote-state
-title Vòng đời Báo giá (Quote State Machine - Order Service)
+title Vòng đời Báo giá (Máy trạng thái Quote - Order Service)
 
 hide empty description
 

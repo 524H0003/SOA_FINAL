@@ -1,5 +1,5 @@
 @startuml uc_034_manage_campaigns
-title Activity - UC-034: Quản lý chiến dịch và voucher
+title Hoạt động - UC-034: Quản lý chiến dịch và voucher
 
 |Quản trị marketing|
 start

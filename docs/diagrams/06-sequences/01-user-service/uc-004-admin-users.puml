@@ -1,12 +1,12 @@
 @startuml uc-004-admin-users
 
-title UC-004: Quản trị tài khoản nhân sự - Sequence Diagram
+title UC-004: Quản trị tài khoản nhân sự - Sơ đồ trình tự
 
 actor "Quản trị HTTT (ACT-05)" as Admin
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "User Service (SYS-01)" as AuthService
-participant "User Repository" as UserRepo
-participant "User Role Lookup" as RoleLookup
+participant "Kho lưu trữ người dùng" as UserRepo
+participant "Tra cứu vai trò người dùng" as RoleLookup
 
 group Tạo tài khoản nhân viên
   Admin -> Gateway: POST /api/v1/admin/users
@@ -35,7 +35,7 @@ group Phân quyền RBAC (Bitmask 8-bit) & Trạng thái
   Gateway -> AuthService: updateUserRbac(userId, cmd)
   activate AuthService
   AuthService -> UserRepo: updateRbacAndStatus(userId, role_name, bitmask, status)
-  UserRepo --> AuthService: updated
+  UserRepo --> AuthService: đã cập nhật
   AuthService --> Gateway: 200 OK
   deactivate AuthService
   Gateway --> Admin: 200 OK
@@ -50,7 +50,7 @@ group Xóa tài khoản nhân viên
     Gateway --> Admin: Từ chối xóa tài khoản
   else Hợp lệ
     AuthService -> UserRepo: deleteById(userId)
-    UserRepo --> AuthService: deleted
+    UserRepo --> AuthService: đã xóa
     AuthService --> Gateway: 200 OK
     Gateway --> Admin: 200 OK
   end

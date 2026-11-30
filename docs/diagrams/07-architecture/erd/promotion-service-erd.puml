@@ -1,6 +1,6 @@
 @startuml promotion-service-erd
 
-title ERD - Promotion Service Database
+title ERD - Cơ sở dữ liệu Promotion Service
 
 hide circle
 
@@ -71,7 +71,7 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-campaigns ||--o{ voucher_holds : "has holds"
-campaigns ||--o{ voucher_usages : "tracks usage"
+campaigns ||--o{ voucher_holds : "có giữ chỗ"
+campaigns ||--o{ voucher_usages : "theo dõi lượt dùng"
 
 @enduml

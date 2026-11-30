@@ -1,5 +1,5 @@
 @startuml uc_029_pay_order
-title Activity - UC-029: Thanh toán đơn hàng
+title Hoạt động - UC-029: Thanh toán đơn hàng
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start
@@ -7,7 +7,7 @@ start
 
 |Payment Service (SYS-05)|
 :Xác thực quyền;
-:Chọn gateway_config active theo method/provider/priority;
+:Chọn gateway_config đang hoạt động theo method/provider/priority;
 :Kiểm tra idempotency_key đã có giao dịch?;
 if (Đã có?) then (Có)
   :Trả giao dịch hiện có, không thu tiền lại;
@@ -29,7 +29,7 @@ endif
 if (Thanh toán trực tuyến?) then (Có)
   :Gọi cổng thanh toán (SYS-07) đã chọn với mã giao dịch duy nhất;
   |Cổng thanh toán (SYS-07)|
-  :Xử lý, trả callback / kết quả truy vấn;
+  :Xử lý, trả phản hồi gọi lại / kết quả truy vấn;
   |Payment Service (SYS-05)|
   :Xác minh chữ ký, orderId, amount, currency;
   while (Kết quả chưa xác định?) is (Có)
@@ -48,7 +48,7 @@ fork
 fork again
     :Ghi outbox PaymentSucceeded (eventId, orderId, amount);
 end fork
-  :Phát outbox qua Message Broker (SYS-08) (retry nếu lỗi);
+  :Phát outbox qua Message Broker (SYS-08) (thử lại nếu lỗi);
 else (Thất bại / Hủy)
   :Trong giao dịch database riêng;
 fork

@@ -1,5 +1,5 @@
 @startuml uc_022_receive_stock
-title Activity - UC-022: Nhận hàng và ghi nguồn nguyên liệu
+title Hoạt động - UC-022: Nhận hàng và ghi nguồn nguyên liệu
 
 |Quản lý (ACT-03)|
 start
@@ -14,7 +14,7 @@ if (Hợp lệ?) then (Có)
 fork
     :Tăng tồn thực tế theo kho, vị trí, lô;
 fork again
-    :Ghi ledger nhập (INBOUND, reference=phiếu nhập);
+    :Ghi sổ cái nhập (INBOUND, reference=phiếu nhập);
 fork again
     :Lưu thông tin nguồn gốc (nhà cung cấp, lô, ngày nhập, chứng từ);
 end fork

@@ -1,5 +1,5 @@
 @startuml uc_006_customer_register
-title Activity - UC-006: Đăng ký tài khoản khách hàng
+title Hoạt động - UC-006: Đăng ký tài khoản khách hàng
 
 |Khách hàng (ACT-01)|
 start

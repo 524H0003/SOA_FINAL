@@ -1,11 +1,11 @@
 @startuml uc-019-manage-ingredients
 
-title UC-019: Quản lý nguyên liệu - Sequence Diagram
+title UC-019: Quản lý nguyên liệu - Sơ đồ trình tự
 
 actor "Quản lý" as WarehouseManager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "Ingredient Repository" as IngredientRepo
+participant "Kho lưu trữ nguyên liệu" as IngredientRepo
 
 WarehouseManager -> Gateway: POST /api/v1/ingredients
 Gateway -> InventoryService: addIngredient(branchId, cmd)

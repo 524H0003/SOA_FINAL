@@ -1,12 +1,12 @@
 @startuml uc-005-assign-permissions
 
-title UC-005: Phân quyền người dùng - Sequence Diagram
+title UC-005: Phân quyền người dùng - Sơ đồ trình tự
 
 actor "Quản trị HTTT (ACT-05)" as Admin
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "User Service (SYS-01)" as AuthService
-participant "User Repository" as UserRepo
-participant "User Role Lookup" as RoleLookup
+participant "Kho lưu trữ người dùng" as UserRepo
+participant "Tra cứu vai trò người dùng" as RoleLookup
 
 group Xem vai trò và quyền hiện có
   Admin -> Gateway: GET /api/v1/admin/permissions/catalog

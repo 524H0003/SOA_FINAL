@@ -1,5 +1,5 @@
 @startuml uc_032_confirm_payment
-title Activity - UC-032: Xác nhận kết quả thanh toán
+title Hoạt động - UC-032: Xác nhận kết quả thanh toán
 
 |Hệ thống / Quản trị|
 start
@@ -7,19 +7,19 @@ start
 
 |Inventory Service|
 :Nhận PaymentSucceeded:
-  :Kiểm tra eventId đã xử lý (dedup);
+  :Kiểm tra eventId đã xử lý (loại bỏ trùng lặp);
   :Trong giao dịch database riêng;
 fork
-    :Chuyển reserved hold sang CONSUMED_RESERVED;
+    :Chuyển hold đã giữ chỗ sang CONSUMED_RESERVED;
 fork again
     :Ghi outbox StockConsumed, LowStockDetected nếu cần;
 end fork
-  :Phát sự kiện, ack sau commit;
+  :Phát sự kiện, xác nhận sau cam kết;
 
 :Nhận PaymentFailed:
   :Kiểm tra eventId đã xử lý;
-  :Trong giao dịch database riêng: release hold chưa tiêu thụ;
-  :Ack sự kiện;
+  :Trong giao dịch database riêng: giải phóng hold chưa tiêu thụ;
+  :Xác nhận sự kiện;
 
 :Nhận PaymentReconciliationRequired:
   :Giữ trạng thái PAYMENT_PENDING;
@@ -30,12 +30,12 @@ end fork
 :Nhận PaymentSucceeded:
   :Kiểm tra eventId, tra cứu hold voucher theo orderId;
   :Trong giao dịch database riêng: chuyển hold USED, ghi lịch sử;
-  :Ack sự kiện;
+  :Xác nhận sự kiện;
 
 :Nhận PaymentFailed:
   :Kiểm tra eventId, tra cứu hold voucher;
-  :Trong giao dịch database riêng: release hold voucher;
-  :Ack sự kiện;
+  :Trong giao dịch database riêng: giải phóng hold voucher;
+  :Xác nhận sự kiện;
 
 |Order Service|
 :Nhận PaymentSucceeded và StockConsumed (thứ tự bất kỳ):
@@ -55,7 +55,7 @@ end fork
 
 |Quản lý|
 :Nhận đối soát cuối ngày;
-:Chốt sổ tồn vật lý theo consumed/reserved;
+:Chốt sổ tồn vật lý theo đã tiêu thụ/đã giữ chỗ;
 :Ghi chênh lệch và phát StockReconciled;
 
 |Hệ thống / Quản trị|

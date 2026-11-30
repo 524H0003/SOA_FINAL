@@ -1,5 +1,5 @@
 @startuml uc_017_track_order
-title Activity - UC-017: Theo dõi đơn hàng
+title Hoạt động - UC-017: Theo dõi đơn hàng
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start
@@ -8,7 +8,7 @@ start
 |Order Service (SYS-03)|
 :Xác thực quyền truy cập đơn;
 :Đọc trạng thái đơn từ database riêng;
-:Trả trạng thái đơn, timeline, quote, payment, hold;
+:Trả trạng thái đơn, tiến trình, quote, payment, hold;
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 :Nhận thông tin trạng thái;

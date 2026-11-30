@@ -1,6 +1,6 @@
 @startuml payment-service-domain
 
-title Domain Class Diagram - Payment Service
+title Sơ đồ lớp miền - Payment Service
 
 hide empty methods
 
@@ -68,8 +68,8 @@ package "Payment Service" {
     +recorded_at: DateTime
   }
 
-  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : routes
-  SessionSettlement "0..1" -- "1..*" PaymentAttempt : settles
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : định tuyến
+  SessionSettlement "0..1" -- "1..*" PaymentAttempt : thanh toán
   PaymentAttempt "1" -- "0..1" PaymentResult
   PaymentAttempt "1" -- "0..1" TipRecord
   SessionSettlement "0..1" -- "0..1" TipRecord

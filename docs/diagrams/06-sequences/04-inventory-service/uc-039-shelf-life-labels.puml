@@ -1,15 +1,15 @@
 @startuml uc-039-shelf-life-labels
 
-title UC-039: Kiểm soát HSD, mẫu sơ chế BTP và in tem Date - Sequence Diagram
+title UC-039: Kiểm soát HSD, mẫu sơ chế BTP và in tem hạn sử dụng - Sơ đồ trình tự
 
 actor "Quản trị HTTT" as ITAdmin
 actor "Bếp / KDS" as Kitchen
 actor "Quản lý" as Manager
-participant "API Gateway" as Gateway
+participant "Cổng API" as Gateway
 participant "Inventory Service" as InventoryService
-participant "ShelfLife Repository" as ShelfRepo
+participant "Kho lưu trữ hạn sử dụng" as ShelfRepo
 
-group Cấu hình quy chuẩn Date, BTP và mẫu tem nhiệt
+group Cấu hình quy chuẩn hạn sử dụng, BTP và mẫu tem nhiệt
   ITAdmin -> Gateway: PUT /api/v1/shelf-life/rules
   Gateway -> InventoryService: saveShelfLifeRule(cmd)
   activate InventoryService

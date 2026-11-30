@@ -1,5 +1,5 @@
 @startuml uc_007_view_menu
-title Activity - UC-007: Xem nhà hàng và thực đơn
+title Hoạt động - UC-007: Xem nhà hàng và thực đơn
 
 |Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
 start

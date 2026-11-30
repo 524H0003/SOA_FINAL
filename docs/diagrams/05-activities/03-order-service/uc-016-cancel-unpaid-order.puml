@@ -1,5 +1,5 @@
 @startuml uc_016_cancel_unpaid_order
-title Activity - UC-016: Hủy đơn chưa thanh toán
+title Hoạt động - UC-016: Hủy đơn chưa thanh toán
 
 |Khách hàng (ACT-01) / Thu ngân (ACT-02)|
 start
@@ -11,8 +11,8 @@ start
 if (Đơn chưa thanh toán thành công, payment không unclear?) then (Có)
   :Đánh dấu đơn CANCELLED;
   :Vô hiệu hóa quote;
-  :Gọi Inventory Service (SYS-04) release hold chưa tiêu thụ (UC-028);
-  :Gọi Promotion Service (SYS-06) release voucher hold nếu có (UC-036);
+  :Gọi Inventory Service (SYS-04) giải phóng hold chưa tiêu thụ (UC-028);
+  :Gọi Promotion Service (SYS-06) giải phóng hold voucher nếu có (UC-036);
   :Theo dõi bù trừ nếu service tạm lỗi;
   :Trả kết quả hủy và tình trạng bù trừ;
 else (Không)

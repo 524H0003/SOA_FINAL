@@ -1,5 +1,5 @@
 @startuml uc044_table_service_call
-title Activity - UC-044: Tạo và xử lý yêu cầu phục vụ tại bàn
+title Hoạt động - UC-044: Tạo và xử lý yêu cầu phục vụ tại bàn
 
 |Khách hàng|
 start
