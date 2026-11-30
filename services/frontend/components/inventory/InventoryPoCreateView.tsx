@@ -38,7 +38,7 @@ import {
   Stack,
   SurfaceBox,
 } from "@/components/layout/LayoutPrimitives";
-import { computeAvailableStock } from "@/src/services/RealRestaurantService";
+import { computeAvailableStock } from "@/src/services/real-service/utils";
 import { type Ingredient, type Supplier } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 

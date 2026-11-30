@@ -28,6 +28,21 @@ PROMETHEUS_JOBS: tuple[str, ...] = (
     "inventory-service",
     "payment-service",
     "promotion-service",
+    "order-worker",
+    "payment-worker",
+    "inventory-worker",
+    "promotion-worker",
+)
+
+# Key metrics that should have samples after demo flow
+KEY_METRICS: tuple[str, ...] = (
+    "http_requests_total",
+    "orders_confirmed_total",
+    "payments_succeeded_total",
+    "stock_consumed_total",
+    "voucher_consumed_total",
+    "outbox_pending_total",
+    "dedup_duplicates_total",
 )
 
 
@@ -240,8 +255,62 @@ def _extract_up_jobs(payload: dict[str, object]) -> set[str]:
     return up_jobs
 
 
+def _check_metric_samples(prom: SmokeSession) -> bool:
+    """Verify that key metrics have samples in Prometheus."""
+    passed = True
+    for metric in KEY_METRICS:
+        try:
+            res = prom.request("GET", f"/api/v1/query?query={metric}")
+            payload = _parse_json(res.body)
+            data = payload.get("data", {})
+            result = data.get("result", [])
+            has_samples = len(result) > 0
+            passed = _emit(
+                has_samples,
+                f"Metric sample: {metric}",
+                f"{len(result)} series" if has_samples else "no samples",
+            ) and passed
+        except (OSError, ValueError) as exc:
+            passed = _emit(False, f"Metric sample: {metric}", str(exc)) and passed
+    return passed
+
+
+def _check_grafana_provisioning(graf: SmokeSession) -> bool:
+    """Verify Grafana datasource and dashboard provisioning."""
+    passed = True
+    # Check datasource
+    try:
+        res = graf.request("GET", "/api/datasources")
+        datasources = _parse_json(res.body)
+        if isinstance(datasources, list):
+            prom_ds = next((ds for ds in datasources if ds.get("uid") == "Prometheus"), None)
+            passed = _emit(
+                prom_ds is not None,
+                "Grafana datasource Prometheus",
+                f"UID={prom_ds.get('uid')}" if prom_ds else "not found",
+            ) and passed
+        else:
+            passed = _emit(False, "Grafana datasource Prometheus", "invalid response") and passed
+    except (OSError, ValueError) as exc:
+        passed = _emit(False, "Grafana datasource Prometheus", str(exc)) and passed
+
+    # Check dashboard
+    try:
+        res = graf.request("GET", "/api/dashboards/uid/soa-final-overview")
+        dashboard = _parse_json(res.body)
+        passed = _emit(
+            res.status == 200 and dashboard.get("dashboard", {}).get("uid") == "soa-final-overview",
+            "Grafana dashboard soa-final-overview",
+            "found" if res.status == 200 else f"HTTP {res.status}",
+        ) and passed
+    except (OSError, ValueError) as exc:
+        passed = _emit(False, "Grafana dashboard soa-final-overview", str(exc)) and passed
+
+    return passed
+
+
 def check_monitoring(prometheus_url: str, grafana_url: str) -> bool:
-    """Verify Prometheus targets across all 7 jobs and Grafana health API."""
+    """Verify Prometheus targets across all 11 jobs, metric samples, and Grafana provisioning."""
     passed = True
     prom = SmokeSession(prometheus_url)
     try:
@@ -251,13 +320,16 @@ def check_monitoring(prometheus_url: str, grafana_url: str) -> bool:
         passed = (
             _emit(
                 res.status == 200 and not missing_jobs,
-                "Prometheus 7 targets",
+                "Prometheus 11 targets",
                 "all UP" if not missing_jobs else f"missing/down={missing_jobs}",
             )
             and passed
         )
     except (OSError, ValueError) as exc:
-        passed = _emit(False, "Prometheus 7 targets", str(exc)) and passed
+        passed = _emit(False, "Prometheus 11 targets", str(exc)) and passed
+
+    # Check metric samples
+    passed = _check_metric_samples(prom) and passed
 
     graf = SmokeSession(grafana_url)
     try:
@@ -267,6 +339,9 @@ def check_monitoring(prometheus_url: str, grafana_url: str) -> bool:
         passed = _emit(ok, "Grafana /api/health", f"HTTP {res.status}") and passed
     except (OSError, ValueError) as exc:
         passed = _emit(False, "Grafana /api/health", str(exc)) and passed
+
+    # Check Grafana provisioning
+    passed = _check_grafana_provisioning(graf) and passed
 
     return passed
 

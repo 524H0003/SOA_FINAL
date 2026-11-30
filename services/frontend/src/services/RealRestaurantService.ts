@@ -75,9 +75,6 @@ export type {
   VoucherEvalResult,
 };
 
-/** Re-export computeAvailableStock for backward compatibility. */
-export { computeAvailableStock } from "./real-service/utils";
-
 /** Real service facade coordinating all backend microservice adapters. */
 export class RealRestaurantService {
   private readonly stateLoader = new StateLoaderService();
@@ -99,11 +96,6 @@ export class RealRestaurantService {
   /** Synchronizes state from all 6 backend microservices into cache. */
   public async syncState(branchId?: string): Promise<RestaurantState> {
     return this.stateLoader.syncFromBackend(branchId);
-  }
-
-  /** No-op persistence hook retained for compatibility. */
-  public saveState(): void {
-    // State is persisted server-side in PostgreSQL microservices.
   }
 
   /** Clears cached state and activeBranchId preference. */

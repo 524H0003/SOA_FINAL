@@ -4,10 +4,8 @@ import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import { PageContainer } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import {
-  computeAvailableStock,
-  restaurantService,
-} from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
+import { computeAvailableStock } from "@/src/services/real-service/utils";
 import {
   type BomItem,
   type Ingredient,

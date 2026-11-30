@@ -22,10 +22,8 @@ import {
   SurfaceBox,
 } from "@/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import {
-  computeAvailableStock,
-  restaurantService,
-} from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/RealRestaurantService";
+import { computeAvailableStock } from "@/src/services/real-service/utils";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import {
   formatTimeShort,
