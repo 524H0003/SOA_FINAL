@@ -173,7 +173,7 @@ def test_uc027_protect_consume_release_and_conditional_expiry(
 
     exp_resp = client.post("/api/v1/holds/expire")
     assert exp_resp.status_code == 200
-    assert exp_resp.json() == {"expired_count": 1, "protected_count": 1}
+    assert exp_resp.json() == {"released_count": 1, "protected_count": 1}
 
     assert client.get(f"/api/v1/holds/{h3['hold_id']}").json()["status"] == "PAYMENT_PENDING"
-    assert client.get(f"/api/v1/holds/{h4['hold_id']}").json()["status"] == "EXPIRED"
+    assert client.get(f"/api/v1/holds/{h4['hold_id']}").json()["status"] == "RELEASED"

@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.context import get_metrics_bundle
 from shared.outbox.consumer import EventConsumer
 from sqlalchemy.orm import Session
 
@@ -11,6 +12,7 @@ from app.models.event_outbox import EventOutbox
 from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
 from app.models.stock_hold import StockHold
+from app.models.warehouse import Warehouse
 
 
 class InventoryEventConsumer(EventConsumer):
@@ -40,11 +42,17 @@ class InventoryEventConsumer(EventConsumer):
         now = datetime.now(UTC)
         consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
         updated_groups: set[str] = set()
+        group_branch: dict[str, str] = {}
         for hold in holds:
             if hold.status in consumable:
                 hold.status = HoldStatus.CONSUMED
                 hold.consumed_at = now
                 updated_groups.add(hold.hold_group_id)
+                if hold.hold_group_id not in group_branch:
+                    warehouse = session.get(Warehouse, hold.warehouse_id)
+                    if warehouse is not None:
+                        group_branch[hold.hold_group_id] = warehouse.branch_id
+        metrics = get_metrics_bundle()
         for group_id in updated_groups:
             session.add(
                 EventOutbox(
@@ -58,6 +66,8 @@ class InventoryEventConsumer(EventConsumer):
                     },
                 )
             )
+            if metrics is not None and group_id in group_branch:
+                metrics.record_stock_consumed(group_branch[group_id])
 
     def _handle_release(
         self,

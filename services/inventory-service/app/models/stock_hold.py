@@ -45,7 +45,7 @@ class StockHold(Base, BaseEntity):
     quote_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     status: Mapped[HoldStatus] = mapped_column(
         SQLEnum(HoldStatus),
-        default=HoldStatus.RESERVED,
+        default=HoldStatus.ON_HAND,
         nullable=False,
         index=True,
     )

@@ -267,7 +267,7 @@ class HoldService:
                         "message": "Hold cannot be released after consumption",
                     },
                 )
-            if hold.status in {HoldStatus.RELEASED, HoldStatus.EXPIRED}:
+            if hold.status == HoldStatus.RELEASED:
                 continue
             stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
             if stock is not None:
@@ -297,7 +297,7 @@ class HoldService:
         cookies: dict[str, str] | None = None,
         request_id: str | None = None,
     ) -> dict[str, int]:
-        """Conditionally expire overdue RESERVED holds, protecting unclear payments (BR-009)."""
+        """Conditionally release overdue RESERVED holds, protecting unclear payments (BR-009)."""
         now = datetime.now(UTC)
         candidates = (
             self.db.query(StockHold)
@@ -309,7 +309,7 @@ class HoldService:
             if HoldCalculator.ensure_utc(row.expires_at) <= now:
                 grouped.setdefault(row.hold_group_id, []).append(row)
 
-        expired_count = 0
+        released_count = 0
         protected_count = 0
         for group_holds in grouped.values():
             unclear = await self.payment_client.is_payment_unclear(
@@ -329,8 +329,8 @@ class HoldService:
                             Decimal("0"),
                             stock.reserved_quantity - hold.quantity,
                         )
-                    hold.status = HoldStatus.EXPIRED
+                    hold.status = HoldStatus.RELEASED
                     hold.released_at = now
-                expired_count += 1
+                released_count += 1
         self.db.commit()
-        return {"expired_count": expired_count, "protected_count": protected_count}
+        return {"released_count": released_count, "protected_count": protected_count}
