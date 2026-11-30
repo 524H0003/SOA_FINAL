@@ -9,6 +9,11 @@ import {
   restaurantApi,
 } from "@/src/services/api";
 import { RealRestaurantService } from "@/src/services/RealRestaurantService";
+import {
+  convertApiServiceCall,
+  toOrderStatus,
+} from "@/src/services/real-service/utils";
+import { backendRoleToFrontend } from "@/src/utils/formatters";
 
 describe("RealRestaurantService", () => {
   afterEach(() => {
@@ -229,6 +234,23 @@ describe("RealRestaurantService", () => {
     });
     expect(receiptRes.ok).toBe(true);
     expect(String(fetchSpy.mock.calls[0]?.[0])).toContain("/api/v1/receipts");
+  });
+
+  it("converts backend payloads with missing enum fields without throwing", () => {
+    const call = convertApiServiceCall({
+      id: "call-1",
+      branch_id: "br-1",
+      table_number: "B01",
+      request_type: "REFILL",
+      resolved: true,
+      created_at: "2026-11-30T00:00:00Z",
+    });
+
+    expect(call.resolved).toBe(true);
+    expect(toOrderStatus(undefined)).toBe("AWAITING_CONFIRMATION");
+    expect(toOrderStatus("INVENTORY_RESERVED")).toBe("AWAITING_CONFIRMATION");
+    expect(toOrderStatus("CONFIRMED")).toBe("PENDING_KITCHEN");
+    expect(backendRoleToFrontend(undefined)).toBe("CUSTOMER");
   });
 
   it("unwraps ReviewSummaryResponse object returned by GET /api/v1/reviews", async () => {

@@ -36,8 +36,10 @@ export function getElapsedMinutes(isoString: string): number {
 }
 
 /** Maps canonical backend role names to frontend UserRole identifiers. */
-export function backendRoleToFrontend(roleName: string): UserRole {
-  switch (roleName.trim().toUpperCase()) {
+export function backendRoleToFrontend(
+  roleName: string | null | undefined,
+): UserRole {
+  switch ((roleName ?? "").trim().toUpperCase()) {
     case "WAITER_CASHIER":
     case "CASHIER":
       return "CASHIER";
@@ -109,6 +111,8 @@ export function getTableStatusLabel(status: TableStatus): string {
 /** Returns natural Vietnamese label for an order workflow status. */
 export function getOrderStatusLabel(status: OrderStatus): string {
   switch (status) {
+    case "AWAITING_CONFIRMATION":
+      return "Chờ xác nhận thanh toán";
     case "PENDING_KITCHEN":
       return "Chờ bếp nhận";
     case "PREPARING":

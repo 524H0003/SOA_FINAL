@@ -45,6 +45,42 @@ describe("OrderService", () => {
     vi.restoreAllMocks();
   });
 
+  it("omits default modifier labels when adding order items", async () => {
+    const addSpy = vi.spyOn(orderApi, "addOrderItem").mockResolvedValue({
+      ok: true,
+      data: SAMPLE_API_ORDER,
+    });
+    vi.spyOn(orderApi, "finalizeQuote").mockResolvedValue({
+      ok: true,
+      data: SAMPLE_API_ORDER,
+    });
+
+    const result = await orderService.placeOrder({
+      tableId: "tbl-1",
+      branchId: "br-1",
+      sessionId: "sess-1",
+      voucherCode: null,
+      payOnlineNow: false,
+      items: [
+        {
+          lineKey: "menu-1::DEF::",
+          menuItemId: "menu-1",
+          name: "Lẩu Thái",
+          station: "HOT_POT",
+          modifierId: "DEF",
+          modifierName: "Tiêu chuẩn",
+          quantityFactor: 1,
+          unitPrice: 200000,
+          quantity: 1,
+          note: "",
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(addSpy.mock.calls[0]?.[0].modifier_name).toBeUndefined();
+  });
+
   it("toggles individual KDS dish line ready state via orderApi", async () => {
     vi.spyOn(orderApi, "getOrder").mockResolvedValue({
       ok: true,

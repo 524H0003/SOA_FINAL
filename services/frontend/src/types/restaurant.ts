@@ -11,7 +11,12 @@ export type TableStatus =
 
 /** Order lifecycle status matching kitchen progression. */
 export type OrderStatus =
-  "PENDING_KITCHEN" | "PREPARING" | "SERVED" | "COMPLETED" | "CANCELLED";
+  | "AWAITING_CONFIRMATION"
+  | "PENDING_KITCHEN"
+  | "PREPARING"
+  | "SERVED"
+  | "COMPLETED"
+  | "CANCELLED";
 
 /** Payment status of a placed order. */
 export type PaymentStatus = "UNPAID" | "PAID_ONLINE" | "PAID_CASH";

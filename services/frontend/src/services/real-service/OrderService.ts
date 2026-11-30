@@ -18,6 +18,18 @@ function makeIdempotencyKey(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
+/** Returns the backend modifier name only for a real selected modifier. */
+function toBackendModifierName(item: {
+  readonly modifierId: string;
+  readonly modifierName: string;
+}): string | undefined {
+  const isDefaultModifier =
+    item.modifierId === "DEFAULT" ||
+    item.modifierId === "DEF" ||
+    item.modifierName.trim() === "Tiêu chuẩn";
+  return isDefaultModifier ? undefined : item.modifierName;
+}
+
 /** Order placement, KDS progression, payment settlement, and service calls. */
 export class OrderService {
   /** Submits a hotpot order round, locks quote, and optionally starts online pay. */
@@ -59,7 +71,7 @@ export class OrderService {
           session_id: sessionId || undefined,
           menu_item_id: item.menuItemId,
           quantity: item.quantity,
-          modifier_name: item.modifierName,
+          modifier_name: toBackendModifierName(item),
           item_note: item.note || undefined,
           new_round: idx === 0,
         },

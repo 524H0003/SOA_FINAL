@@ -444,7 +444,7 @@ function OrdersPage(): React.JSX.Element {
                       </Stack>
                     </CardContent>
 
-                    {order.status === "PENDING_KITCHEN" ? (
+                    {order.status === "AWAITING_CONFIRMATION" ? (
                       <CardFooter>
                         <InlineRow justify="end">
                           <Button

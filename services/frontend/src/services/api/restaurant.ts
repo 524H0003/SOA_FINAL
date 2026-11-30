@@ -108,8 +108,10 @@ export interface ApiServiceCall {
   readonly table_number?: string | null;
   /** Request description. */
   readonly request_type: string;
-  /** Status OPEN / RESOLVED. */
-  readonly status: string;
+  /** Backend resolution flag returned by GET /api/v1/service-calls. */
+  readonly resolved?: boolean;
+  /** Legacy status OPEN / RESOLVED used by create/resolve responses. */
+  readonly status?: string;
   /** Creation timestamp. */
   readonly created_at: string;
 }

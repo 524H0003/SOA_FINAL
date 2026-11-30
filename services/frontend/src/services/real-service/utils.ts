@@ -106,9 +106,10 @@ export function toTableStatus(value: string | undefined): TableStatus {
 }
 
 /** Maps Phase 4 Order Service states into frontend KDS OrderStatus values. */
-export function toOrderStatus(value: string): OrderStatus {
-  switch (value.toUpperCase()) {
+export function toOrderStatus(value: string | null | undefined): OrderStatus {
+  switch ((value ?? "").toUpperCase()) {
     case "CONFIRMED":
+      return "PENDING_KITCHEN";
     case "PREPARING":
       return "PREPARING";
     case "SERVED":
@@ -118,8 +119,12 @@ export function toOrderStatus(value: string): OrderStatus {
     case "CANCELLED":
     case "FAILED":
       return "CANCELLED";
+    case "PENDING":
+    case "INVENTORY_RESERVED":
+    case "PAYMENT_PENDING":
+      return "AWAITING_CONFIRMATION";
     default:
-      return "PENDING_KITCHEN";
+      return "AWAITING_CONFIRMATION";
   }
 }
 
@@ -132,8 +137,8 @@ export function toPaymentStatus(order: ApiOrder): PaymentStatus {
 }
 
 /** Narrows backend purchase order status string. */
-function toPoStatus(value: string): PurchaseOrderStatus {
-  switch (value.toUpperCase()) {
+function toPoStatus(value: string | null | undefined): PurchaseOrderStatus {
+  switch ((value ?? "").toUpperCase()) {
     case "RECEIVED":
       return "RECEIVED";
     case "CANCELLED":
@@ -144,13 +149,15 @@ function toPoStatus(value: string): PurchaseOrderStatus {
 }
 
 /** Narrows backend shelf-life label type string. */
-function toLabelType(value: string): ShelfLifeLabelType {
-  return value.toUpperCase() === "PREP_BATCH" ? "PREP_BATCH" : "RAW_OPENED";
+function toLabelType(value: string | null | undefined): ShelfLifeLabelType {
+  return (value ?? "").toUpperCase() === "PREP_BATCH"
+    ? "PREP_BATCH"
+    : "RAW_OPENED";
 }
 
 /** Narrows backend shelf-life label lifecycle state. */
-function toLabelStatus(value: string): ShelfLifeLabelStatus {
-  switch (value.toUpperCase()) {
+function toLabelStatus(value: string | null | undefined): ShelfLifeLabelStatus {
+  switch ((value ?? "").toUpperCase()) {
     case "PENDING_DISPOSAL":
       return "PENDING_DISPOSAL";
     case "DISPOSED":
@@ -325,7 +332,8 @@ export function convertApiPurchaseOrder(
     supplierName: supplierName || api.supplier_id,
     orderDate: api.created_at.slice(0, 10),
     expectedDate: api.expected_date ?? api.created_at.slice(0, 10),
-    receivedAt: api.status.toUpperCase() === "RECEIVED" ? api.created_at : null,
+    receivedAt:
+      (api.status ?? "").toUpperCase() === "RECEIVED" ? api.created_at : null,
     status: toPoStatus(api.status),
     note: api.note ?? "",
     lines: [],
@@ -448,7 +456,8 @@ export function convertApiServiceCall(api: ApiServiceCall): ServiceCall {
     branchId: api.branch_id,
     tableNumber: api.table_number ?? "",
     requestType: api.request_type,
-    resolved: api.status.toUpperCase() === "RESOLVED",
+    resolved:
+      api.resolved === true || (api.status ?? "").toUpperCase() === "RESOLVED",
     createdAt: api.created_at,
   };
 }
