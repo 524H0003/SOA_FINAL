@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
 import { KitchenRecipeCardGrid } from "./KitchenRecipeCardGrid";
+import { KitchenRecipeEditor } from "./KitchenRecipeEditor";
 import { Button } from "@/components/ui/button";
 import { InlineRow, Stack } from "@/components/layout/LayoutPrimitives";
 import type {
@@ -130,6 +130,8 @@ function KitchenRecipeSection({
     "ALL",
   );
   const [page, setPage] = useState<number>(1);
+  const [editorOpen, setEditorOpen] = useState<boolean>(false);
+  const [editingDish, setEditingDish] = useState<MenuItem | undefined>();
 
   const cleanQuery = submittedQuery.trim().toLowerCase();
   const filteredDishes = menuItems.filter((item) => {
@@ -144,8 +146,7 @@ function KitchenRecipeSection({
   const totalPages = Math.max(1, Math.ceil(totalItems / RECIPES_PER_PAGE));
   const safePage = Math.min(page, totalPages);
 
-  void onUpsertDishRecipe;
-  void ingredientPool;
+  const canEdit = isAdmin && onUpsertDishRecipe !== undefined;
 
   /** Submits typed keyword to filter recipes. */
   function handleSubmitSearch(): void {
@@ -160,18 +161,40 @@ function KitchenRecipeSection({
     setPage(1);
   }
 
+  function closeEditor(): void {
+    setEditorOpen(false);
+    setEditingDish(undefined);
+  }
+
+  if (editorOpen && onUpsertDishRecipe) {
+    return (
+      <KitchenRecipeEditor
+        isEditing={editingDish !== undefined}
+        editingDish={editingDish}
+        ingredientPool={ingredientPool}
+        onUpsertDishRecipe={onUpsertDishRecipe}
+        onClose={closeEditor}
+      />
+    );
+  }
+
   return (
     <Stack gap="lg">
-      <InlineRow justify="between">
-        <Button variant="outline" onClick={() => {}}>
-          <ArrowLeft />
-          Quay lại danh sách
-        </Button>
-        <Button onClick={() => {}}>Lưu công thức & BOM</Button>
+      <InlineRow justify="end">
+        {canEdit ? (
+          <Button
+            onClick={() => {
+              setEditingDish(undefined);
+              setEditorOpen(true);
+            }}
+          >
+            Tạo công thức mới
+          </Button>
+        ) : null}
       </InlineRow>
 
       <KitchenRecipeCardGrid
-        dishes={menuItems}
+        dishes={filteredDishes}
         stationFilter={stationFilter}
         onStationFilterChange={setStationFilter}
         onClearSearch={handleClearSearch}
@@ -179,7 +202,11 @@ function KitchenRecipeSection({
         ingredientPool={ingredientPool}
         resolveEffectiveSopSteps={resolveEffectiveSopSteps}
         getStationText={getStationText}
-        isAdmin={isAdmin}
+        isAdmin={canEdit}
+        onEditDish={(dish) => {
+          setEditingDish(dish);
+          setEditorOpen(true);
+        }}
         setPage={setPage}
         totalPages={totalPages}
         safePage={safePage}

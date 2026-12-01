@@ -172,6 +172,7 @@ function toLabelStatus(value: string | null | undefined): ShelfLifeLabelStatus {
 export function convertApiBranch(api: ApiBranch): Branch {
   return {
     id: api.id,
+    restaurantId: api.restaurant_id,
     name: api.name,
     address: api.address,
     phone: api.phone ?? "",

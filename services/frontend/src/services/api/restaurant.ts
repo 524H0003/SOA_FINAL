@@ -145,6 +145,7 @@ export const restaurantApi = {
 
   /** Creates a new branch. */
   async createBranch(data: {
+    readonly restaurant_id: string;
     readonly name: string;
     readonly address: string;
     readonly phone?: string;

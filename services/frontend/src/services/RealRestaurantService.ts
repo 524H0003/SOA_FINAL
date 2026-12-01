@@ -555,7 +555,22 @@ export class RealRestaurantService {
     address: string,
     phone: string,
   ): Promise<OperationResult<Branch>> {
-    return this.branchService.addBranch(name, address, phone);
+    const state = this.stateLoader.getCachedState();
+    const activeBranch = state.branches.find(
+      (branch) => branch.id === state.activeBranchId,
+    );
+    if (!activeBranch) {
+      return Promise.resolve({
+        ok: false,
+        message: "Không tìm thấy nhà hàng của chi nhánh đang chọn.",
+      });
+    }
+    return this.branchService.addBranch(
+      name,
+      address,
+      phone,
+      activeBranch.restaurantId,
+    );
   }
 
   /** Toggles branch active status. */

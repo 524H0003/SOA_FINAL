@@ -306,9 +306,9 @@ function TablesPage(): React.JSX.Element {
       toast.error("Cần mở phiên phục vụ trước khi tạo mã QR bảo mật cho bàn.");
       return;
     }
+    navigate(qrLink);
     switchDemoRole("CUSTOMER");
     setQrTable(null);
-    navigate(qrLink);
   }
 
   return (

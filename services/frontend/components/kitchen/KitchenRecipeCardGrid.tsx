@@ -43,6 +43,8 @@ interface KitchenRecipeCardGridProps {
   readonly getStationText: (station: KitchenStation) => string;
   /** Whether user has admin permissions for edit actions. */
   readonly isAdmin: boolean;
+  /** Callback to edit a dish recipe. */
+  readonly onEditDish: (dish: MenuItem) => void;
   /** Current page number (1-based). */
   readonly safePage: number;
   /** Total number of pages. */
@@ -58,6 +60,7 @@ function KitchenRecipeCardGrid({
   resolveEffectiveSopSteps,
   getStationText,
   isAdmin,
+  onEditDish,
   setPage,
   totalPages,
   safePage,
@@ -143,7 +146,7 @@ function KitchenRecipeCardGrid({
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => {}}
+                              onClick={() => onEditDish(dish)}
                             >
                               <Pencil className="size-3.5" />
                               Sửa

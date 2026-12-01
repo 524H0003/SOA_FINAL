@@ -34,6 +34,7 @@ const { mockState, loginMock, matrixMock } = vi.hoisted(() => {
     branches: [
       {
         id: "br-1",
+        restaurantId: "rest-1",
         name: "Chi nhánh Quận 1",
         address: "123 Lê Lợi",
         phone: "0900000000",

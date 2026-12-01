@@ -14,8 +14,14 @@ export class BranchService {
     name: string,
     address: string,
     phone: string,
+    restaurantId: string,
   ): Promise<OperationResult<Branch>> {
-    const res = await restaurantApi.createBranch({ name, address, phone });
+    const res = await restaurantApi.createBranch({
+      restaurant_id: restaurantId,
+      name,
+      address,
+      phone,
+    });
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }

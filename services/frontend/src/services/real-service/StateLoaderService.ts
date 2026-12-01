@@ -43,16 +43,32 @@ const ACTIVE_BRANCH_KEY = "activeBranchId";
 
 /** Extracts successful array payload or falls back to empty array. */
 function unwrapArray<T>(
-  settled: PromiseSettledResult<ApiResult<readonly T[]>>,
+  settled: PromiseSettledResult<ApiResult<readonly T[]> | null>,
 ): readonly T[] {
   if (
     settled.status === "fulfilled" &&
+    settled.value !== null &&
     settled.value.ok &&
     Array.isArray(settled.value.data)
   ) {
     return settled.value.data;
   }
   return [];
+}
+
+/** Skips protected reads unless the current user holds one of their permissions. */
+function loadIfAuthorized<T>(
+  userBitmask: number | undefined,
+  permissionMask: number,
+  load: () => Promise<ApiResult<readonly T[]>>,
+): Promise<ApiResult<readonly T[]> | null> {
+  if (
+    userBitmask === undefined ||
+    (userBitmask & permissionMask) !== 0
+  ) {
+    return load();
+  }
+  return Promise.resolve(null);
 }
 
 /** Creates an empty RestaurantState shell bound to an active branch id. */
@@ -189,42 +205,99 @@ export class StateLoaderService {
     const branchParam = activeBranchId
       ? { branch_id: activeBranchId }
       : undefined;
-    const serviceCallsResultPromise =
-      userBitmask === undefined ||
-      (userBitmask & PERMISSIONS.ORDER_CREATE) !== 0
-        ? Promise.allSettled([restaurantApi.listServiceCalls(branchParam)])
-        : undefined;
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
-      restaurantApi.listTables(branchParam),
-      restaurantApi.listTableSessions(
-        activeBranchId
-          ? { branch_id: activeBranchId, status: "OPEN" }
-          : { status: "OPEN" },
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.ORDER_CREATE | PERMISSIONS.MENU_MANAGE,
+        () => restaurantApi.listTables(branchParam),
       ),
-      restaurantApi.listReviews(branchParam),
-      orderApi.listOrders(branchParam),
-      inventoryApi.listWarehouses(branchParam),
-      inventoryApi.listIngredients(),
-      inventoryApi.listStock(branchParam),
-      inventoryApi.listRecipes(),
-      inventoryApi.listStocktakes(),
-      inventoryOpsApi.listSuppliers(),
-      inventoryOpsApi.listPurchaseOrders(branchParam),
-      inventoryOpsApi.listPrepTemplates(),
-      inventoryOpsApi.listShelfLifeLabels(branchParam),
-      inventoryOpsApi.listWasteDisposals(branchParam),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.PAYMENT_MAN |
+          PERMISSIONS.MENU_MANAGE,
+        () =>
+          restaurantApi.listTableSessions(
+            activeBranchId
+              ? { branch_id: activeBranchId, status: "OPEN" }
+              : { status: "OPEN" },
+          ),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.REPORT_VIEW, () =>
+        restaurantApi.listReviews(branchParam),
+      ),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.PAYMENT_MAN |
+          PERMISSIONS.MENU_MANAGE |
+          PERMISSIONS.REPORT_VIEW,
+        () => orderApi.listOrders(branchParam),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listWarehouses(branchParam),
+      ),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.INVENTORY_PRICE_WRITE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listIngredients(),
+      ),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN | PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listStock(branchParam),
+      ),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listRecipes(),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listStocktakes(),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
+        inventoryOpsApi.listSuppliers(),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
+        inventoryOpsApi.listPurchaseOrders(branchParam),
+      ),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.SHELF_LIFE_CONFIG,
+        () => inventoryOpsApi.listPrepTemplates(),
+      ),
+      loadIfAuthorized(
+        userBitmask,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.SHELF_LIFE_CONFIG,
+        () => inventoryOpsApi.listShelfLifeLabels(branchParam),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryOpsApi.listWasteDisposals(branchParam),
+      ),
       promotionApi.listCampaigns(branchParam),
-      adminApi.listUsers(),
+      loadIfAuthorized(userBitmask, PERMISSIONS.USER_WRITE, () =>
+        adminApi.listUsers(),
+      ),
+      loadIfAuthorized(userBitmask, PERMISSIONS.ORDER_CREATE, () =>
+        restaurantApi.listServiceCalls(branchParam),
+      ),
     ]);
-    const serviceCallsResult = serviceCallsResultPromise
-      ? (await serviceCallsResultPromise)[0]
-      : undefined;
 
     const rawMenu = unwrapArray(results[0]);
     const rawTables = unwrapArray(results[1]);
     const rawSessions = unwrapArray(results[2]);
-    const rawCalls = serviceCallsResult ? unwrapArray(serviceCallsResult) : [];
+    const rawCalls = unwrapArray(results[17]);
     const rawReviews = unwrapArray(results[3]);
     const rawOrders = unwrapArray(results[4]);
     const rawWarehouses = unwrapArray(results[5]);

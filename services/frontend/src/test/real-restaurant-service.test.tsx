@@ -20,7 +20,7 @@ describe("RealRestaurantService", () => {
     vi.restoreAllMocks();
   });
 
-  it("skips branch service calls when the active user lacks order-create permission", async () => {
+  it("creates branches under the active restaurant and respects endpoint permissions", async () => {
     vi.spyOn(restaurantApi, "listBranches").mockResolvedValue({
       ok: true,
       data: [
@@ -49,6 +49,19 @@ describe("RealRestaurantService", () => {
       ok: true,
       data: [],
     });
+    const createBranchSpy = vi
+      .spyOn(restaurantApi, "createBranch")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "br-2",
+          restaurant_id: "rest-1",
+          name: "AUTO_TEST_branch",
+          address: "456 Lê Lợi",
+          phone: "0900000001",
+          is_active: true,
+        },
+      });
     vi.spyOn(restaurantApi, "listReviews").mockResolvedValue({
       ok: true,
       data: [],
@@ -111,6 +124,31 @@ describe("RealRestaurantService", () => {
     expect(service.getState().activeBranchId).toBe("br-1");
     expect(state.users).toEqual([]);
     expect(restaurantApi.listServiceCalls).not.toHaveBeenCalled();
+
+    const createdBranch = await service.addBranch(
+      "AUTO_TEST_branch",
+      "456 Lê Lợi",
+      "0900000001",
+    );
+    expect(createdBranch.ok).toBe(true);
+    expect(createBranchSpy).toHaveBeenCalledWith({
+      restaurant_id: "rest-1",
+      name: "AUTO_TEST_branch",
+      address: "456 Lê Lợi",
+      phone: "0900000001",
+    });
+
+    await service.syncState(undefined, 73);
+    expect(restaurantApi.listTables).toHaveBeenCalledTimes(2);
+    expect(restaurantApi.listTableSessions).toHaveBeenCalledTimes(2);
+    expect(orderApi.listOrders).toHaveBeenCalledTimes(2);
+    expect(restaurantApi.listServiceCalls).toHaveBeenCalledTimes(1);
+    expect(restaurantApi.listReviews).toHaveBeenCalledTimes(1);
+    expect(inventoryApi.listWarehouses).toHaveBeenCalledTimes(1);
+    expect(inventoryApi.listIngredients).toHaveBeenCalledTimes(1);
+    expect(inventoryApi.listStock).toHaveBeenCalledTimes(1);
+    expect(inventoryOpsApi.listSuppliers).toHaveBeenCalledTimes(1);
+    expect(adminApi.listUsers).toHaveBeenCalledTimes(1);
   });
 
   it("authenticates via HttpOnly cookie login endpoint", async () => {

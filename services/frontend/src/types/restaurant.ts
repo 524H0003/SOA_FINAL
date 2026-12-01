@@ -115,6 +115,8 @@ export interface PermissionMeta {
 
 /** Restaurant branch entity. */
 export interface Branch extends EntityWithId {
+  /** Parent restaurant identifier used when creating sibling branches. */
+  readonly restaurantId: string;
   /** Display name of the branch. */
   readonly name: string;
   /** Street address of the branch. */
