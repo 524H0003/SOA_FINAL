@@ -1,6 +1,7 @@
 """DeduplicatingConsumer enforcing idempotent event processing per event_id."""
 
 from contextlib import nullcontext
+
 from sqlalchemy.orm import Session
 
 from shared.events.envelope import EventEnvelope
