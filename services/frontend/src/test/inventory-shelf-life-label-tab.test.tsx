@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { render } from "@/components/layout/test-utils";
-import { LabelTemplateTab } from "@/components/inventory/InventoryShelfLifeLabelTab";
+import { render } from "@testing-library/react";
+import { LabelTemplateTab } from "@/src/components/inventory/InventoryShelfLifeLabelTab";
 
 describe("thermal label preview", () => {
   it("shows an empty state instead of fabricated ingredient data", () => {

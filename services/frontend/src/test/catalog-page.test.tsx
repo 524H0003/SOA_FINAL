@@ -10,13 +10,13 @@ vi.mock("@/src/context/RestaurantContext", () => ({
   useRestaurant: () => mockUseRestaurant(),
 }));
 
-vi.mock("@/components/layout/BackofficeLayout", () => ({
+vi.mock("@/src/components/layout/BackofficeLayout", () => ({
   BackofficeLayout: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
 }));
 
-import CatalogPage from "@/src/pages/catalog";
+import CatalogPage from "@/src/pages/ops/catalog";
 
 describe("CatalogPage", () => {
   it("shows a clear empty state when a search has no matching dishes", () => {

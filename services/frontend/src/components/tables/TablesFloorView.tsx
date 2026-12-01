@@ -64,7 +64,7 @@ export function TablesFloorView({
     occupiedCount, availableCount, reservedCount,
     handleOpenSession, handleCancelReservation, handleCloseSession,
     openTableDialog, handleDeleteTable, getQrUrlForTable,
-    handleCopyQrLink,
+    handleCopyQrLink, handlePreviewCustomerQr,
   } = ctrl;
   return (
     <BackofficeLayout
@@ -335,13 +335,22 @@ export function TablesFloorView({
         guideText="Quét mã để xem thực đơn & gọi món"
         actions={
           qrTable ? (
-            <Button
-              disabled={getQrUrlForTable(qrTable) === null}
-              onClick={() => handleCopyQrLink(qrTable)}
-            >
-              <Copy />
-              Sao chép link
-            </Button>
+            <InlineRow>
+              <Button
+                disabled={getQrUrlForTable(qrTable) === null}
+                onClick={() => handlePreviewCustomerQr(qrTable)}
+              >
+                <QrCode />
+                Mở menu khách
+              </Button>
+              <Button
+                disabled={getQrUrlForTable(qrTable) === null}
+                onClick={() => handleCopyQrLink(qrTable)}
+              >
+                <Copy />
+                Sao chép link
+              </Button>
+            </InlineRow>
           ) : null
         }
       />

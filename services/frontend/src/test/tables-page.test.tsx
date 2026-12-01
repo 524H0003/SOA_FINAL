@@ -25,7 +25,7 @@ vi.mock("@/src/context/RestaurantContext", () => ({
     state: {
       activeBranchId: "branch-1",
       branches: [{ id: "branch-1", name: "Chi nhánh Quận 1" }],
-      tables: [],
+      tables: [mockTable],
       sessions: [
         {
           id: "session-1",
@@ -43,23 +43,13 @@ vi.mock("@/src/context/RestaurantContext", () => ({
   }),
 }));
 
-vi.mock("@/components/layout/BackofficeLayout", () => ({
+vi.mock("@/src/components/layout/BackofficeLayout", () => ({
   BackofficeLayout: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
 }));
 
-vi.mock("@/components/tables/TableManagementDialogs", () => ({
-  TableManagementDialogs: ({
-    onPreviewCustomerQr,
-  }: {
-    onPreviewCustomerQr: (table: typeof mockTable) => void;
-  }) => (
-    <button onClick={() => onPreviewCustomerQr(mockTable)}>Preview QR</button>
-  ),
-}));
-
-import TablesPage from "@/src/pages/tables";
+import TablesPage from "@/src/pages/ops/tables";
 
 describe("TablesPage", () => {
   beforeEach(() => {
@@ -70,7 +60,8 @@ describe("TablesPage", () => {
   it("opens the public QR menu in a new tab without changing the staff session", () => {
     render(<TablesPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Preview QR" }));
+    fireEvent.click(screen.getByRole("button", { name: "QR bàn" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mở menu khách" }));
 
     expect(window.open).toHaveBeenCalledWith(
       "/menu?t=QR-VALID",

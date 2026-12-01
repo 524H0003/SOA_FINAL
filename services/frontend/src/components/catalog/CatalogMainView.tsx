@@ -349,7 +349,17 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {filteredMenu.map((dish) => (
+                          {filteredMenu.length === 0 ? (
+                            <TableRow>
+                              <TableCell colSpan={canEditCatalog ? 7 : 6}>
+                                <strong>Không tìm thấy món ăn phù hợp</strong>
+                                <p>
+                                  Thử đổi từ khóa tìm kiếm hoặc xóa bộ lọc.
+                                </p>
+                              </TableCell>
+                            </TableRow>
+                          ) : (
+                            filteredMenu.map((dish) => (
                             <TableRow key={dish.id}>
                               <TableCell>
                                 <DishThumbnailCell
@@ -414,7 +424,8 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
                                 </TableCell>
                               ) : null}
                             </TableRow>
-                          ))}
+                            ))
+                          )}
                         </TableBody>
                       </Table>
                     </LargeTableBox>

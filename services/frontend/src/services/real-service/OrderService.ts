@@ -59,7 +59,8 @@ export class OrderService {
           session_id: sessionId || undefined,
           menu_item_id: item.menuItemId,
           quantity: item.quantity,
-          modifier_name: item.modifierName,
+          modifier_name:
+            item.modifierId === "DEF" ? undefined : item.modifierName,
           item_note: item.note || undefined,
           new_round: idx === 0,
         },
@@ -221,8 +222,18 @@ export class OrderService {
     }
     const record: OrderRecord = {
       ...convertApiOrder(ordRes.data),
-      paymentStatus: method === "PAID_CASH" ? "PAID_CASH" : "PAID_ONLINE",
-      receiptId: receiptNo ?? `RCP-${attemptRes.data.reference_code}`,
+      paymentStatus:
+        method === "PAID_CASH"
+          ? "PAID_CASH"
+          : ordRes.data.payment_succeeded
+            ? "PAID_ONLINE"
+            : "UNPAID",
+      receiptId:
+        method === "PAID_CASH"
+          ? receiptNo
+          : ordRes.data.payment_succeeded
+            ? `RCP-${attemptRes.data.reference_code}`
+            : null,
       tipAmount: toNum(attemptRes.data.tip_amount),
       qrUrl: attemptRes.data.qr_url ?? null,
       paymentReference: attemptRes.data.reference_code,
@@ -337,8 +348,20 @@ export class OrderService {
 
     const enriched: OrderRecord = {
       ...baseRecord,
-      paymentStatus: method === "PAID_CASH" ? "PAID_CASH" : "PAID_ONLINE",
-      receiptId: receiptNo ?? `RCP-${settlement.attempt.reference_code}`,
+      paymentStatus:
+        method === "PAID_CASH"
+          ? "PAID_CASH"
+          : settlement.attempt.status.toUpperCase() === "SUCCEEDED" ||
+              baseRecord.paymentStatus === "PAID_ONLINE"
+            ? "PAID_ONLINE"
+            : "UNPAID",
+      receiptId:
+        method === "PAID_CASH"
+          ? receiptNo
+          : settlement.attempt.status.toUpperCase() === "SUCCEEDED" ||
+              baseRecord.paymentStatus === "PAID_ONLINE"
+            ? `RCP-${settlement.attempt.reference_code}`
+            : null,
       tipAmount: toNum(settlement.tip_amount),
       qrUrl: settlement.attempt.qr_url ?? null,
       paymentReference: settlement.attempt.reference_code,

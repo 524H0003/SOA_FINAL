@@ -3,9 +3,9 @@ import { useState } from "react";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import {
-  computeAvailableStock,
   restaurantService,
 } from "@/src/services/RealRestaurantService";
+import { computeAvailableStock } from "@/src/services/real-service/utils";
 import {
   type BomItem,
   type Ingredient,

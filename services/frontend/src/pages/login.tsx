@@ -16,9 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   AuthBrandHeader,
-  AuthDemoChip,
   AuthScreenShell,
-  InlineRow,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
@@ -101,40 +99,6 @@ class AuthNavigationHelper {
   }
 }
 
-/** Pre-configured demo accounts seeded in user-auth-service PostgreSQL. */
-const DEMO_ACCOUNTS = [
-  {
-    label: "Nhân viên phục vụ",
-    roleName: "POS",
-    email: "waiter.q1@hotpot.vn",
-    password: "DemoPass123!",
-  },
-  {
-    label: "Bếp trưởng",
-    roleName: "KDS",
-    email: "kitchen.q1@hotpot.vn",
-    password: "DemoPass123!",
-  },
-  {
-    label: "Quản lý",
-    roleName: "Kho & BOM",
-    email: "manager.q1@hotpot.vn",
-    password: "DemoPass123!",
-  },
-  {
-    label: "Marketing",
-    roleName: "Voucher",
-    email: "marketing@hotpot.vn",
-    password: "DemoPass123!",
-  },
-  {
-    label: "Quản trị Hệ thống",
-    roleName: "Admin",
-    email: "admin@hotpot.vn",
-    password: "DemoPass123!",
-  },
-] as const;
-
 /** Authentication page offering Login and Quick Shift Access. */
 function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -186,18 +150,6 @@ function LoginPage(): React.JSX.Element {
     }
   }
 
-  /** Auto-fills credentials for selected test role. */
-  function handleSelectDemo(
-    email: string,
-    password: string,
-    label: string,
-  ): void {
-    setLoginEmail(email);
-    setLoginPassword(password);
-    setErrorMsg(null);
-    toast.info(`Đã chọn tài khoản mẫu: ${label}`);
-  }
-
   return (
     <AuthScreenShell>
       <AuthBrandHeader />
@@ -242,23 +194,6 @@ function LoginPage(): React.JSX.Element {
                 />
               </Stack>
 
-              <Stack gap="xs">
-                <CardDescription>
-                  Tài khoản mẫu (1-click điền nhanh):
-                </CardDescription>
-                <InlineRow gap="xs">
-                  {DEMO_ACCOUNTS.map((demo) => (
-                    <AuthDemoChip
-                      key={demo.email}
-                      label={demo.label}
-                      roleName={demo.roleName}
-                      onClick={() =>
-                        handleSelectDemo(demo.email, demo.password, demo.label)
-                      }
-                    />
-                  ))}
-                </InlineRow>
-              </Stack>
             </Stack>
           </CardContent>
 

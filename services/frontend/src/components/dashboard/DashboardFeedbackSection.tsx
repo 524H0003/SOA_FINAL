@@ -19,8 +19,8 @@ import {
   InlineRow,
   MutedText,
   Stack,
-} from "@/components/layout/LayoutPrimitives";
-import { formatDateTimeVn } from "@/components/inventory/inventoryHelpers";
+} from "@/src/components/layout/LayoutPrimitives";
+import { formatDateTimeVn } from "@/src/components/inventory/inventoryHelpers";
 import type { CustomerReview } from "@/src/types/restaurant";
 
 /** Props for the live customer feedback summary on the dashboard. */

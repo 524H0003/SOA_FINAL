@@ -21,7 +21,6 @@ import type {
   RestaurantState,
   ThemeMode,
   UserAccount,
-  UserRole,
 } from "@/src/types/restaurant";
 import type { RestaurantContextValue } from "./RestaurantContextTypes";
 import { useRestaurantOperations } from "./useRestaurantOperations";
@@ -180,15 +179,6 @@ export function RestaurantProvider({
     [],
   );
 
-  const signInUser = useCallback((userId: string) => {
-    const found = restaurantService
-      .getState()
-      .users.find((u) => u.id === userId);
-    if (found) {
-      setAuthenticatedUser(found);
-    }
-  }, []);
-
   const signOutUser = useCallback(() => {
     setAuthenticatedUser(null);
     clearActiveQrToken();
@@ -201,22 +191,6 @@ export function RestaurantProvider({
       });
     });
   }, [clearActiveQrToken]);
-
-  const switchDemoRole = useCallback(
-    (role: UserRole) => {
-      if (role === "CUSTOMER") {
-        signOutUser();
-        return;
-      }
-      const matched = restaurantService
-        .getState()
-        .users.find((u) => u.role === role && u.status === "ACTIVE");
-      if (matched) {
-        setAuthenticatedUser(matched);
-      }
-    },
-    [signOutUser],
-  );
 
   const addToCart = useCallback((item: CartItem) => {
     setCart((prev) => {
@@ -299,8 +273,6 @@ export function RestaurantProvider({
       switchingBranchName,
       refreshState,
       loginWithCredentials,
-      switchDemoRole,
-      signInUser,
       signOutUser,
       setActiveQrToken,
       clearActiveQrToken,
@@ -325,8 +297,6 @@ export function RestaurantProvider({
       switchingBranchName,
       refreshState,
       loginWithCredentials,
-      switchDemoRole,
-      signInUser,
       signOutUser,
       setActiveQrToken,
       clearActiveQrToken,

@@ -317,10 +317,6 @@ export interface RestaurantContextValue extends RestaurantOperations {
     email: string,
     password: string,
   ) => Promise<OperationResult<UserAccount>>;
-  /** Switches active user by role when cached user exists. */
-  readonly switchDemoRole: (role: UserRole) => void;
-  /** Signs in by cached user identifier. */
-  readonly signInUser: (userId: string) => void;
   /** Terminates active cookie session and reverts to customer identity. */
   readonly signOutUser: () => void;
   /** Binds this device to a verified table session QR token. */

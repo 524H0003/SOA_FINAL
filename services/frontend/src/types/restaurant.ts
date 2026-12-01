@@ -1,4 +1,4 @@
-/** Role identifier for system users and quick-demo switcher. */
+/** Role identifier for system users. */
 export type UserRole =
   "CUSTOMER" | "CASHIER" | "KITCHEN" | "MANAGER" | "MARKETING" | "ADMIN";
 
@@ -573,8 +573,6 @@ export interface CustomerReview extends TimestampedBranchEntity {
 
 /** Entire synchronized state persisted in browser storage. */
 export interface RestaurantState {
-  /** Customer home storefront configuration. */
-  readonly portalConfig?: PortalConfig;
   /** Ingredient unit price adjustment history. */
   readonly ingredientPriceLogs?: readonly IngredientPriceLog[];
   /** Restaurant branches. */
@@ -631,48 +629,6 @@ export interface OperationResult<T> {
   readonly data?: T;
   /** Optional server-side validation messages keyed by form field. */
   readonly fieldErrors?: Readonly<Record<string, string>>;
-}
-
-/** One promotional slide shown in the customer home banner carousel. */
-export interface PortalBannerSlide {
-  /** Main slide headline. */
-  readonly title: string;
-  /** Subtitle description. */
-  readonly subtitle: string;
-  /** Highlight badge text. */
-  readonly badgeText: string;
-  /** Background image URL. */
-  readonly imageUrl: string;
-}
-
-/** One upcoming event card shown on the customer home page. */
-export interface PortalEventItem {
-  /** Unique event identifier. */
-  readonly id: string;
-  /** Event title. */
-  readonly title: string;
-  /** Schedule window text. */
-  readonly scheduleText: string;
-  /** Applicable branch or location text. */
-  readonly locationText: string;
-  /** Short event description. */
-  readonly description: string;
-  /** Highlight perk text. */
-  readonly perkText: string;
-  /** Event card image URL. */
-  readonly imageUrl: string;
-}
-
-/** Configurable storefront banner carousel, events, and announcement on customer home. */
-export interface PortalConfig {
-  /** Carousel slides displayed on customer home. */
-  readonly slides: readonly PortalBannerSlide[];
-  /** Upcoming events displayed on customer home. */
-  readonly events: readonly PortalEventItem[];
-  /** Whether top announcement strip is active. */
-  readonly announcementActive: boolean;
-  /** Announcement message displayed to diners. */
-  readonly announcementText: string;
 }
 
 /** Audit record whenever Admin/HTTT adjusts standard ingredient cost. */

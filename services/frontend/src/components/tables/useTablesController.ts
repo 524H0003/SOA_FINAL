@@ -323,7 +323,7 @@ export function useTablesController() {
   }
 
   return {
-    navigate, state, currentUser, refreshState, switchDemoRole,
+    navigate, state, currentUser, refreshState,
     areaFilter, setAreaFilter, customAreasByBranch, setCustomAreasByBranch,
     qrTable, setQrTable, addSheetOpen, setAddSheetOpen, editingTableId, setEditingTableId,
     newCode, setNewCode, newArea, setNewArea, newCap, setNewCap, tableErrors, setTableErrors,

@@ -34,7 +34,7 @@ export function UserProfileMenu(): React.JSX.Element {
   const navigate = useNavigate();
   const {
     currentUser,
-    switchDemoRole,
+    signOutUser,
     theme,
     toggleTheme,
   } = useRestaurant();
@@ -78,7 +78,7 @@ export function UserProfileMenu(): React.JSX.Element {
 
   /** Logs staff out of active shift and redirects to login portal. */
   function handleLogout(): void {
-    switchDemoRole("CUSTOMER");
+    signOutUser();
     setIsOpen(false);
     navigate("/login");
     toast.info("Đã kết thúc ca làm việc và đăng xuất thành công");

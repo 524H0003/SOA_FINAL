@@ -200,7 +200,7 @@ export function BackofficeLayout({
     isAuthenticated,
     isSwitchingBranch,
     switchingBranchName,
-    switchDemoRole,
+    signOutUser,
   } = useRestaurant();
 
   const firstAllowedNav = BACKOFFICE_NAV.find((item) => {
@@ -367,7 +367,7 @@ export function BackofficeLayout({
                   "hover:bg-destructive/10"
                 }
                 onClick={() => {
-                  switchDemoRole("CUSTOMER");
+                  signOutUser();
                   navigate("/");
                 }}
               >

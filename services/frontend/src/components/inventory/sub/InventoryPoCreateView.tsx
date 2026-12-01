@@ -42,7 +42,7 @@ import {
   Stack,
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
-import { computeAvailableStock } from "@/src/services/RealRestaurantService";
+import { computeAvailableStock } from "@/src/services/real-service/utils";
 import {
   type Ingredient,
   type Supplier,

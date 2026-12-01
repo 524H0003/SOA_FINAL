@@ -19,7 +19,7 @@ vi.mock("@/src/context/RestaurantContext", () => ({
   }),
 }));
 
-vi.mock("@/components/layout/BackofficeLayout", () => ({
+vi.mock("@/src/components/layout/BackofficeLayout", () => ({
   BackofficeLayout: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
@@ -33,7 +33,7 @@ vi.mock("@/src/services/RealRestaurantService", () => ({
   },
 }));
 
-import BranchesPage from "@/src/pages/branches";
+import BranchesPage from "@/src/pages/ops/branches";
 
 describe("BranchesPage", () => {
   it("shows backend validation details under the matching field", async () => {

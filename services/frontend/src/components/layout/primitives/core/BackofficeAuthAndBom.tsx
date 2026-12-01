@@ -12,32 +12,6 @@ import {
 
 
 
-/** Quick demo credential chip button. */
-export function AuthDemoChip({
-  label,
-  roleName,
-  onClick,
-}: {
-  /** Human friendly role label. */
-  readonly label: string;
-  /** Role acronym or name. */
-  readonly roleName: string;
-  /** Click callback. */
-  readonly onClick: () => void;
-}): React.JSX.Element {
-  const chipCls =
-    "inline-flex items-center gap-1.5 rounded-full border " +
-    "border-border bg-muted/60 px-2.5 py-1 text-xs font-semibold " +
-    "hover:bg-muted hover:border-foreground/20 transition-colors " +
-    "cursor-pointer";
-  return (
-    <button type="button" onClick={onClick} className={chipCls}>
-      <span>{label}</span>
-      <span className="text-[10px] text-muted-foreground">({roleName})</span>
-    </button>
-  );
-}
-
 /** Standalone full-screen centered authentication page shell. */
 export function AuthScreenShell({
   children,

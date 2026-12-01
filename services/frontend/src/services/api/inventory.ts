@@ -76,10 +76,26 @@ export interface ApiStocktake {
   readonly id: string;
   /** Warehouse UUID. */
   readonly warehouse_id: string;
-  /** Status e.g. OPEN, FINALIZED. */
+  /** User who started the stocktake. */
+  readonly counted_by: string;
+  /** Stocktake start timestamp. */
+  readonly counted_at: string;
+  /** Number of items included in the snapshot. */
+  readonly total_items: number;
+  /** Number of items with a counted variance. */
+  readonly discrepancy_count: number;
+  /** Optional audit summary. */
+  readonly summary: string | null;
+  /** Stock values captured when the stocktake started. */
+  readonly snapshot_json: readonly Record<string, unknown>[];
+  /** Physical counts recorded for this stocktake. */
+  readonly counts_json: readonly Record<string, unknown>[];
+  /** User who closed the stocktake, if closed. */
+  readonly closed_by: string | null;
+  /** Stocktake close timestamp, if closed. */
+  readonly closed_at: string | null;
+  /** Lifecycle status, OPEN or CLOSED. */
   readonly status: string;
-  /** Creation timestamp. */
-  readonly created_at: string;
 }
 
 /** Inventory core catalog, stock, BOM, and stocktake API adapter. */
@@ -230,7 +246,7 @@ export const inventoryApi = {
 
   /** Lists stocktake sessions (UC-025). */
   async listStocktakes(params?: {
-    readonly warehouse_id?: string;
+    readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiStocktake[]>> {
     return apiClient.get<readonly ApiStocktake[]>("/api/v1/stocktakes", {
       params,
@@ -238,26 +254,43 @@ export const inventoryApi = {
     });
   },
 
-  /** Creates a stocktake count session (UC-025). */
+  /** Opens a branch stocktake and snapshots current stock balances (UC-023). */
   async createStocktake(data: {
-    readonly warehouse_id: string;
-    readonly notes?: string;
-    readonly items: readonly {
-      readonly ingredient_id: string;
-      readonly actual_quantity: number;
-    }[];
+    readonly branch_id: string;
+    readonly summary?: string;
   }): Promise<ApiResult<ApiStocktake>> {
     return apiClient.post<ApiStocktake>("/api/v1/stocktakes", data, {
       errorPrefix: "Failed to create stocktake",
     });
   },
 
-  /** Finalizes a stocktake session (UC-025). */
-  async finalizeStocktake(id: string): Promise<ApiResult<ApiStocktake>> {
+  /** Records physical counts for an open stocktake (UC-023). */
+  async recordStocktakeCounts(
+    id: string,
+    data: {
+      readonly counts: readonly {
+        readonly ingredient_id: string;
+        readonly counted_quantity: number;
+        readonly manual_loss_quantity?: number;
+      }[];
+    },
+  ): Promise<ApiResult<ApiStocktake>> {
     return apiClient.post<ApiStocktake>(
-      `/api/v1/stocktakes/${id}/finalize`,
-      {},
-      { errorPrefix: "Failed to finalize stocktake" },
+      `/api/v1/stocktakes/${id}/counts`,
+      data,
+      { errorPrefix: "Failed to record stocktake counts" },
+    );
+  },
+
+  /** Closes an open stocktake and reconciles final inventory (UC-023). */
+  async closeStocktake(
+    id: string,
+    data: { readonly summary?: string },
+  ): Promise<ApiResult<ApiStocktake>> {
+    return apiClient.post<ApiStocktake>(
+      `/api/v1/stocktakes/${id}/close`,
+      data,
+      { errorPrefix: "Failed to close stocktake" },
     );
   },
 };

@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 
 import { SwaggerViewer } from "@/components/docs/SwaggerViewer";
-import { PageContainer } from "@/components/layout/LayoutPrimitives";
+import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -103,6 +103,7 @@ function DocumentationPage(): React.JSX.Element {
               {services.map((service) => (
                 <Button
                   key={service.url}
+                  aria-label={service.name}
                   type="button"
                   variant={selectedService.url === service.url ? "default" : "outline"}
                   size="sm"

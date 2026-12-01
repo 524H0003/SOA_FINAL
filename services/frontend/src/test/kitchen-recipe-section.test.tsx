@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import KitchenRecipeSection from "@/components/kitchen/KitchenRecipeSection";
-import { render } from "@/components/layout/test-utils";
+import { KitchenRecipeSection } from "@/src/components/kitchen/KitchenRecipeSection";
+import { render } from "@testing-library/react";
 import type { MenuItem } from "@/src/types/restaurant";
 
 const dish: MenuItem = {

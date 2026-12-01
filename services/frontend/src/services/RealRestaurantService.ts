@@ -14,7 +14,6 @@ import type {
   LabelTemplateConfig,
   MenuItem,
   OperationResult,
-  PortalConfig,
   OrderLine,
   OrderRecord,
   PrepTemplate,
@@ -37,7 +36,6 @@ import { CalculationService } from "./real-service/CalculationService";
 import { InventoryService } from "./real-service/InventoryService";
 import { MenuService } from "./real-service/MenuService";
 import { OrderService } from "./real-service/OrderService";
-import { PortalConfigService } from "./real-service/PortalConfigService";
 import { PromotionService } from "./real-service/PromotionService";
 import { ShelfLifeService } from "./real-service/ShelfLifeService";
 import { StateLoaderService } from "./real-service/StateLoaderService";
@@ -86,7 +84,6 @@ export class RealRestaurantService {
   private readonly inventoryService = new InventoryService();
   private readonly promotionService = new PromotionService();
   private readonly userService = new UserService();
-  private readonly portalConfigService = new PortalConfigService();
   private readonly shelfLifeService = new ShelfLifeService();
   private readonly branchService = new BranchService();
   private readonly calculationService = new CalculationService();
@@ -104,11 +101,6 @@ export class RealRestaurantService {
   /** Synchronizes only public datasets for anonymous visitors. */
   public async syncPublicState(branchId?: string): Promise<RestaurantState> {
     return this.stateLoader.syncPublicFromBackend(branchId);
-  }
-
-  /** Clears cached state and activeBranchId preference. */
-  public resetDemoData(): RestaurantState {
-    return this.stateLoader.resetState();
   }
 
   /** Switches active branch id and updates cached snapshot. */
@@ -627,13 +619,6 @@ export class RealRestaurantService {
     _actorId?: string,
   ): Promise<OperationResult<null>> {
     return this.userService.deleteUserAccount(userId);
-  }
-
-  /** Saves the customer home storefront config via restaurant-service. */
-  public updatePortalConfig(
-    payload: PortalConfig,
-  ): Promise<OperationResult<PortalConfig>> {
-    return this.portalConfigService.save(payload);
   }
 
   /** Delivers one ready dish (or all ready dishes) of a ticket to the table. */

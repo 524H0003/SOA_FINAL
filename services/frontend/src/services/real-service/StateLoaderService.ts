@@ -4,7 +4,11 @@
  * endpoints gracefully.
  */
 
-import type { BomItem, RestaurantState } from "@/src/types/restaurant";
+import {
+  PERMISSIONS,
+  type BomItem,
+  type RestaurantState,
+} from "@/src/types/restaurant";
 import {
   adminApi,
   inventoryApi,
@@ -14,7 +18,6 @@ import {
   restaurantApi,
   type ApiResult,
 } from "../api";
-import { PortalConfigService } from "./PortalConfigService";
 import {
   convertApiBranch,
   convertApiCampaignToVoucher,
@@ -37,7 +40,6 @@ import {
 } from "./utils";
 
 const ACTIVE_BRANCH_KEY = "activeBranchId";
-const portalConfigService = new PortalConfigService();
 
 /** Extracts successful array payload or falls back to empty array. */
 function unwrapArray<T>(
@@ -51,6 +53,16 @@ function unwrapArray<T>(
     return settled.value.data;
   }
   return [];
+}
+
+function requestArray<T>(
+  userBitmask: number,
+  requiredPermission: number,
+  request: () => Promise<ApiResult<readonly T[]>>,
+): Promise<ApiResult<readonly T[]>> {
+  return userBitmask & requiredPermission
+    ? request()
+    : Promise.resolve({ ok: true, data: [] });
 }
 
 /** Creates an empty RestaurantState shell bound to an active branch id. */
@@ -109,18 +121,10 @@ export class StateLoaderService {
     return this.cachedState;
   }
 
-  /** Clears cached state and active branch preference. */
-  public resetState(): RestaurantState {
-    if (typeof window !== "undefined") {
-      window.localStorage.removeItem(ACTIVE_BRANCH_KEY);
-    }
-    this.cachedState = createEmptyRestaurantState("");
-    return this.cachedState;
-  }
-
   /** Fetches live domain datasets in parallel from all 6 microservices. */
   public async syncFromBackend(
     preferredBranchId?: string,
+    userBitmask: number = 0,
   ): Promise<RestaurantState> {
     const branchRes = await restaurantApi.listBranches();
     const branches = branchRes.ok
@@ -150,22 +154,54 @@ export class StateLoaderService {
           ? { branch_id: activeBranchId, status: "OPEN" }
           : { status: "OPEN" },
       ),
-      restaurantApi.listServiceCalls(branchParam),
-      restaurantApi.listReviews(branchParam),
+      requestArray(userBitmask, PERMISSIONS.ORDER_CREATE, () =>
+        restaurantApi.listServiceCalls(branchParam),
+      ),
+      requestArray(userBitmask, PERMISSIONS.REPORT_VIEW, () =>
+        restaurantApi.listReviews(branchParam),
+      ),
       orderApi.listOrders(branchParam),
-      inventoryApi.listWarehouses(branchParam),
-      inventoryApi.listIngredients(),
-      inventoryApi.listStock(branchParam),
-      inventoryApi.listRecipes(),
-      inventoryApi.listStocktakes(),
-      inventoryOpsApi.listSuppliers(),
-      inventoryOpsApi.listPurchaseOrders(branchParam),
-      inventoryOpsApi.listPrepTemplates(),
-      inventoryOpsApi.listShelfLifeLabels(branchParam),
-      inventoryOpsApi.listWasteDisposals(branchParam),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listWarehouses(branchParam),
+      ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listIngredients(),
+      ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listStock(branchParam),
+      ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listRecipes(),
+      ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listStocktakes({ branch_id: activeBranchId }),
+      ),
+      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
+        inventoryOpsApi.listSuppliers(),
+      ),
+      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
+        inventoryOpsApi.listPurchaseOrders(branchParam),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        () => inventoryOpsApi.listPrepTemplates(),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        () => inventoryOpsApi.listShelfLifeLabels(branchParam),
+      ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryOpsApi.listWasteDisposals(branchParam),
+      ),
       promotionApi.listCampaigns(branchParam),
-      adminApi.listUsers(),
-      inventoryApi.listPrices(branchParam),
+      requestArray(userBitmask, PERMISSIONS.USER_WRITE, () =>
+        adminApi.listUsers(),
+      ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_PRICE_WRITE, () =>
+        inventoryApi.listPrices(branchParam),
+      ),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -187,8 +223,6 @@ export class StateLoaderService {
     const rawCampaigns = unwrapArray(results[16]);
     const rawUsers = unwrapArray(results[17]);
     const rawPrices = unwrapArray(results[18]);
-    const portalConfig = await portalConfigService.load();
-
     const warehouses = rawWarehouses.map(convertApiWarehouse);
     const stockByIngredient = new Map(
       rawStock.map((s) => [s.ingredient_id, s]),
@@ -282,12 +316,14 @@ export class StateLoaderService {
       purchaseOrders: rawPos.map((po) =>
         convertApiPurchaseOrder(po, supplierNameMap.get(po.supplier_id) ?? ""),
       ),
-      stocktakeHistory: rawStocktakes.map((st) =>
-        convertApiStocktake(
-          st,
-          warehouseBranchMap.get(st.warehouse_id) ?? activeBranchId,
+      stocktakeHistory: rawStocktakes
+        .filter((stocktake) => stocktake.status === "CLOSED" || stocktake.total_items > 0)
+        .map((stocktake) =>
+          convertApiStocktake(
+            stocktake,
+            warehouseBranchMap.get(stocktake.warehouse_id) ?? activeBranchId,
+          ),
         ),
-      ),
       wasteRecords: rawWaste.map((w) =>
         convertApiWasteDisposal(w, ingredientMap.get(w.ingredient_id)),
       ),
@@ -298,9 +334,15 @@ export class StateLoaderService {
       reviews: rawReviews.map(convertApiReview),
       activities: this.cachedState.activities,
       orderSequence: orders.length,
-      portalConfig,
       ingredientPriceLogs,
     };
     return this.cachedState;
+  }
+
+  /** Loads state using the public customer permission set. */
+  public async syncPublicFromBackend(
+    preferredBranchId?: string,
+  ): Promise<RestaurantState> {
+    return this.syncFromBackend(preferredBranchId, PERMISSIONS.USER_READ);
   }
 }

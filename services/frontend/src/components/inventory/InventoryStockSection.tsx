@@ -34,9 +34,7 @@ import {
   Stack,
   StocktakeGroupRow,
 } from "@/src/components/layout/LayoutPrimitives";
-import {
-  computeAvailableStock,
-} from "@/src/services/RealRestaurantService";
+import { computeAvailableStock } from "@/src/services/real-service/utils";
 
 
 

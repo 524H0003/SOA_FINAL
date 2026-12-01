@@ -31,6 +31,8 @@ describe("RealRestaurantService", () => {
           id: "st-1",
           warehouse_id: "wh-1",
           status: "OPEN",
+          snapshot_json: [],
+          counts_json: [],
           counted_by: "u-1",
           counted_at: "2026-11-30T10:00:00Z",
           total_items: 2,
@@ -48,6 +50,8 @@ describe("RealRestaurantService", () => {
           id: "st-1",
           warehouse_id: "wh-1",
           status: "OPEN",
+          snapshot_json: [],
+          counts_json: [],
           counted_by: "u-1",
           counted_at: "2026-11-30T10:00:00Z",
           total_items: 2,
@@ -65,6 +69,8 @@ describe("RealRestaurantService", () => {
           id: "st-1",
           warehouse_id: "wh-1",
           status: "CLOSED",
+          snapshot_json: [],
+          counts_json: [],
           counted_by: "u-1",
           counted_at: "2026-11-30T10:00:00Z",
           total_items: 2,
@@ -111,6 +117,8 @@ describe("RealRestaurantService", () => {
           id: "st-1",
           warehouse_id: "wh-1",
           status: "CLOSED",
+          snapshot_json: [],
+          counts_json: [],
           counted_by: "u-1",
           counted_at: "2026-11-30T10:00:00Z",
           total_items: 2,
@@ -217,6 +225,8 @@ describe("RealRestaurantService", () => {
           id: "st-closed",
           warehouse_id: "wh-1",
           status: "CLOSED",
+          snapshot_json: [],
+          counts_json: [],
           counted_by: "u-1",
           counted_at: "2026-11-29T10:00:00Z",
           total_items: 3,
@@ -229,6 +239,8 @@ describe("RealRestaurantService", () => {
           id: "st-open",
           warehouse_id: "wh-1",
           status: "OPEN",
+          snapshot_json: [],
+          counts_json: [],
           counted_by: "u-1",
           counted_at: "2026-11-30T10:00:00Z",
           total_items: 0,
@@ -437,22 +449,26 @@ describe("RealRestaurantService", () => {
       ],
     });
 
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        new Response(JSON.stringify({ id: "rcpt-1" }), { status: 201 }),
-      );
-
     const service = new RealRestaurantService();
     const state = await service.syncState(undefined, 4007);
     expect(state.users[0]?.id).toBe("u-list-1");
 
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ id: "rcpt-1" }), {
+          status: 201,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
     const receiptRes = await inventoryApi.createStockReceipt({
       warehouse_id: "wh-1",
       items: [{ ingredient_id: "ing-1", quantity: 5 }],
     });
-    expect(receiptRes.ok).toBe(true);
-    expect(String(fetchSpy.mock.calls[0]?.[0])).toContain("/api/v1/receipts");
+    expect(receiptRes).toEqual({ ok: true, data: { id: "rcpt-1" } });
+    const receiptCall = fetchSpy.mock.calls.some(([url]) =>
+      String(url).includes("/api/v1/receipts"),
+    );
+    expect(receiptCall).toBe(true);
   });
 
   it("converts backend payloads with missing enum fields without throwing", () => {
