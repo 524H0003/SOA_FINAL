@@ -62,9 +62,29 @@ function BranchesPage(): React.JSX.Element {
       setBranchErrors(new Map([["name", "Vui lòng nhập tên chi nhánh."]]));
       return;
     }
+    if (brPhone.length > 20) {
+      setBranchErrors(
+        new Map([["phone", "Số điện thoại không được vượt quá 20 ký tự."]]),
+      );
+      return;
+    }
     const res = await restaurantService.addBranch(brName, brAddr, brPhone);
     if (!res.ok) {
-      setBranchErrors(new Map([["name", res.message]]));
+      const fieldErrors = new Map<string, string>();
+      const formErrors: string[] = [];
+      for (const [field, message] of Object.entries(res.fieldErrors ?? {})) {
+        if (field === "name" || field === "address" || field === "phone") {
+          fieldErrors.set(field, message);
+        } else {
+          formErrors.push(`${field}: ${message}`);
+        }
+      }
+      if (formErrors.length > 0) {
+        fieldErrors.set("form", formErrors.join("; "));
+      } else if (fieldErrors.size === 0) {
+        fieldErrors.set("form", res.message);
+      }
+      setBranchErrors(fieldErrors);
       return;
     }
     setBranchModalOpen(false);
@@ -225,6 +245,7 @@ function BranchesPage(): React.JSX.Element {
         footer={<Button onClick={handleCreateBranch}>Lưu chi nhánh</Button>}
       >
         <Stack gap="md">
+          <FormFieldError message={branchErrors.get("form")} />
           <Stack gap="xs">
             <Label htmlFor="br-name">Tên chi nhánh</Label>
             <Input
@@ -234,7 +255,12 @@ function BranchesPage(): React.JSX.Element {
               value={brName}
               onChange={(e) => {
                 setBrName(e.target.value);
-                setBranchErrors(new Map<string, string>());
+                setBranchErrors((previous) => {
+                  const next = new Map(previous);
+                  next.delete("name");
+                  next.delete("form");
+                  return next;
+                });
               }}
             />
             <FormFieldError message={branchErrors.get("name")} />
@@ -243,19 +269,39 @@ function BranchesPage(): React.JSX.Element {
             <Label htmlFor="br-addr">Địa chỉ</Label>
             <Input
               id="br-addr"
+              aria-invalid={Boolean(branchErrors.get("address"))}
               placeholder="Nhập địa chỉ chi nhánh..."
               value={brAddr}
-              onChange={(e) => setBrAddr(e.target.value)}
+              onChange={(e) => {
+                setBrAddr(e.target.value);
+                setBranchErrors((previous) => {
+                  const next = new Map(previous);
+                  next.delete("address");
+                  next.delete("form");
+                  return next;
+                });
+              }}
             />
+            <FormFieldError message={branchErrors.get("address")} />
           </Stack>
           <Stack gap="xs">
             <Label htmlFor="br-phone">Số điện thoại</Label>
             <Input
               id="br-phone"
+              aria-invalid={Boolean(branchErrors.get("phone"))}
               placeholder="Nhập số điện thoại..."
               value={brPhone}
-              onChange={(e) => setBrPhone(e.target.value)}
+              onChange={(e) => {
+                setBrPhone(e.target.value);
+                setBranchErrors((previous) => {
+                  const next = new Map(previous);
+                  next.delete("phone");
+                  next.delete("form");
+                  return next;
+                });
+              }}
             />
+            <FormFieldError message={branchErrors.get("phone")} />
           </Stack>
         </Stack>
       </CenteredFormDialog>

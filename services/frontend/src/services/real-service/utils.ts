@@ -1,7 +1,7 @@
 /**
- * Real Restaurant Service - Utilities & DTO Converters. Strictly typed
- * mappers transforming backend microservice snake_case responses into frontend
- * domain models without type assertions or `any`.
+ * Real Restaurant Service - Utilities & DTO Converters. Strictly typed mappers
+ * transforming backend microservice snake_case responses into frontend domain
+ * models without type assertions or `any`.
  */
 
 import type {
@@ -349,11 +349,11 @@ export function convertApiStocktake(
   return {
     id: api.id,
     branchId,
-    closedAt: api.created_at,
-    closedBy: "Quản lý chi nhánh",
-    totalItems: 0,
-    discrepancyCount: 0,
-    summary: `Kiểm kê kho (${api.status})`,
+    closedAt: api.closed_at ?? api.counted_at,
+    closedBy: api.closed_by ?? "Quản lý chi nhánh",
+    totalItems: api.total_items,
+    discrepancyCount: api.discrepancy_count,
+    summary: api.summary ?? `Kiểm kê kho (${api.status})`,
   };
 }
 

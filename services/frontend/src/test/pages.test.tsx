@@ -172,6 +172,37 @@ describe("pages & upgraded UI", () => {
     });
   });
 
+  it("does not send a KDS-only account to a dashboard redirect", async () => {
+    window.history.replaceState({}, "", "/login?redirect=%2Fdashboard");
+    loginMock.mockResolvedValueOnce({
+      ok: true,
+      message: "OK",
+      data: {
+        id: "USR-KDS",
+        email: "kitchen@hotpot.vn",
+        phone: "0900000001",
+        fullName: "Bếp trưởng",
+        role: "KITCHEN",
+        bitmask: 17,
+        status: "ACTIVE",
+      },
+    });
+
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText("Email nhân sự"), {
+      target: { value: "kitchen@hotpot.vn" },
+    });
+    fireEvent.change(screen.getByLabelText("Mật khẩu"), {
+      target: { value: "KitchenPassword123!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Đăng nhập ca trực/i }));
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe("/kitchen");
+    });
+    window.history.replaceState({}, "", "/");
+  });
+
   it("renders UC-040 Revenue Matrix with Tip Pool and responsive table", async () => {
     render(
       <Tabs defaultValue="revenue">

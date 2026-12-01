@@ -46,7 +46,7 @@ function formatElapsedDining(openedAt: string): string {
  */
 function TablesPage(): React.JSX.Element {
   const navigate = useNavigate();
-  const { state, currentUser, refreshState, switchDemoRole } = useRestaurant();
+  const { state, currentUser, refreshState } = useRestaurant();
 
   const [areaFilter, setAreaFilter] = useState<string>("ALL");
   const [customAreasByBranch, setCustomAreasByBranch] = useState<
@@ -299,15 +299,14 @@ function TablesPage(): React.JSX.Element {
     toast.success(`Đã sao chép link QR bàn ${tbl.tableNumber}.`);
   }
 
-  /** Navigates directly to customer QR menu URL using signed session token. */
+  /** Opens customer QR menu preview without ending the staff session. */
   function handlePreviewCustomerQr(tbl: DiningTable): void {
     const qrLink = getQrUrlForTable(tbl);
     if (!qrLink) {
       toast.error("Cần mở phiên phục vụ trước khi tạo mã QR bảo mật cho bàn.");
       return;
     }
-    navigate(qrLink);
-    switchDemoRole("CUSTOMER");
+    window.open(qrLink, "_blank", "noopener,noreferrer");
     setQrTable(null);
   }
 

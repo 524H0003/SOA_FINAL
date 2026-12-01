@@ -90,7 +90,13 @@ class AuthNavigationHelper {
       case "/admin/users":
         return hasBitPermission(bitmask, PERMISSIONS.USER_WRITE);
       case "/dashboard":
-        return true;
+        return (
+          (bitmask &
+            (PERMISSIONS.USER_WRITE |
+              PERMISSIONS.INVENTORY_MAN |
+              PERMISSIONS.PAYMENT_MAN)) !==
+          0
+        );
       default:
         return false;
     }

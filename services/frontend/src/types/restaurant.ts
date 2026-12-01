@@ -27,7 +27,10 @@ export type AccountStatus = "ACTIVE" | "LOCKED";
 /** UI theme mode supported by Tailwind CSS variables. */
 export type ThemeMode = "light" | "dark";
 
-/** Permission bitmask definitions aligned with backend 16-bit RBAC specification. */
+/**
+ * Permission bitmask definitions aligned with backend 16-bit RBAC
+ * specification.
+ */
 export interface PermissionBits {
   /** Bit 0 (1): Read personal profile. */
   readonly USER_READ: number;
@@ -47,9 +50,15 @@ export interface PermissionBits {
   readonly PROMO_MANAGE: number;
   /** Bit 8 (256): Update ingredient unit cost with price history (UC-037). */
   readonly INVENTORY_PRICE_WRITE: number;
-  /** Bit 9 (512): Configure shelf-life rules, templates, and label layout (UC-038). */
+  /**
+   * Bit 9 (512): Configure shelf-life rules, templates, and label layout
+   * (UC-038).
+   */
   readonly SHELF_LIFE_CONFIG: number;
-  /** Bit 10 (1024): View Revenue/BOM Cost Matrix, Tip Pool, and reviews (UC-040). */
+  /**
+   * Bit 10 (1024): View Revenue/BOM Cost Matrix, Tip Pool, and reviews
+   * (UC-040).
+   */
   readonly REPORT_VIEW: number;
   /** Bit 11 (2048): Manage food suppliers and purchase orders (UC-042). */
   readonly SUPPLIER_MANAGE: number;
@@ -610,4 +619,6 @@ export interface OperationResult<T> {
   readonly message: string;
   /** Optional returned payload on success. */
   readonly data?: T;
+  /** Optional server-side validation messages keyed by form field. */
+  readonly fieldErrors?: Readonly<Record<string, string>>;
 }

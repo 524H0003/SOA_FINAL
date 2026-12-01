@@ -33,7 +33,8 @@ export class InventoryService {
   ): Promise<OperationResult<null>> {
     const stockRes = await inventoryApi.listStock();
     let warehouseId = stockRes.ok
-      ? stockRes.data.find((s) => s.ingredient_id === ingredientId)?.warehouse_id
+      ? stockRes.data.find((s) => s.ingredient_id === ingredientId)
+          ?.warehouse_id
       : undefined;
     if (!warehouseId) {
       const whRes = await inventoryApi.listWarehouses();
@@ -68,7 +69,7 @@ export class InventoryService {
     const branchId =
       matchedWh?.branch_id ??
       (typeof window !== "undefined"
-        ? window.localStorage.getItem("activeBranchId") ?? ""
+        ? (window.localStorage.getItem("activeBranchId") ?? "")
         : "");
 
     const res = await inventoryApi.createIngredient({
@@ -102,7 +103,10 @@ export class InventoryService {
     ingredientId: string,
     unitCost: number,
   ): Promise<OperationResult<Ingredient>> {
-    const res = await inventoryApi.updateIngredientPrice(ingredientId, unitCost);
+    const res = await inventoryApi.updateIngredientPrice(
+      ingredientId,
+      unitCost,
+    );
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
@@ -218,36 +222,56 @@ export class InventoryService {
     branchId?: string,
     closedBy?: string,
   ): Promise<OperationResult<StocktakeRecord | null>> {
-    const whRes = await inventoryApi.listWarehouses(
-      branchId ? { branch_id: branchId } : undefined,
-    );
-    const warehouse = whRes.ok ? whRes.data[0] : undefined;
-    if (!warehouse) {
-      return { ok: false, message: "Không tìm thấy kho để chốt kiểm kê." };
+    if (countedMap.size === 0) {
+      return {
+        ok: false,
+        message: "Nhập số đếm thực tế trước khi bắt đầu chốt kiểm kê.",
+      };
     }
-    const items = Array.from(countedMap.entries()).map(([id, qty]) => ({
-      ingredient_id: id,
-      actual_quantity: qty,
-    }));
+    if (!branchId) {
+      return {
+        ok: false,
+        message: "Không tìm thấy chi nhánh để chốt kiểm kê.",
+      };
+    }
+
     const createRes = await inventoryApi.createStocktake({
-      warehouse_id: warehouse.id,
-      notes: closedBy ? `Kiểm kê chốt ca bởi ${closedBy}` : "Kiểm kê cuối ngày",
-      items,
+      branch_id: branchId,
+      summary: closedBy
+        ? `Kiểm kê chốt ca bởi ${closedBy}`
+        : "Kiểm kê cuối ngày",
     });
     if (!createRes.ok) {
       return { ok: false, message: createRes.error.message };
     }
-    const finalRes = await inventoryApi.finalizeStocktake(createRes.data.id);
-    if (!finalRes.ok) {
-      return { ok: false, message: finalRes.error.message };
+
+    const countsRes = await inventoryApi.recordStocktakeCounts(
+      createRes.data.id,
+      {
+        counts: Array.from(countedMap.entries()).map(([ingredientId, qty]) => ({
+          ingredient_id: ingredientId,
+          counted_quantity: qty,
+        })),
+      },
+    );
+    if (!countsRes.ok) {
+      return { ok: false, message: countsRes.error.message };
+    }
+
+    const closeRes = await inventoryApi.closeStocktake(createRes.data.id, {
+      summary: closedBy
+        ? `Kiểm kê chốt ca bởi ${closedBy}`
+        : "Kiểm kê cuối ngày",
+    });
+    if (!closeRes.ok) {
+      return { ok: false, message: closeRes.error.message };
     }
     return {
       ok: true,
-      message: `Đã chốt kiểm kê cuối ngày (${items.length} nguyên liệu).`,
+      message: `Đã chốt kiểm kê cuối ngày (${countedMap.size} nguyên liệu).`,
       data: {
-        ...convertApiStocktake(finalRes.data, branchId ?? warehouse.branch_id),
+        ...convertApiStocktake(closeRes.data, branchId),
         closedBy: closedBy ?? "Quản lý chi nhánh",
-        totalItems: items.length,
       },
     };
   }

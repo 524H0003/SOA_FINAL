@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockNavigate, mockSwitchDemoRole, mockTable } = vi.hoisted(() => ({
+const { mockNavigate, mockTable } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
-  mockSwitchDemoRole: vi.fn(),
   mockTable: {
     id: "table-1",
     branchId: "branch-1",
@@ -41,7 +40,6 @@ vi.mock("@/src/context/RestaurantContext", () => ({
     },
     currentUser: { role: "CASHIER", bitmask: 73 },
     refreshState: vi.fn(),
-    switchDemoRole: mockSwitchDemoRole,
   }),
 }));
 
@@ -66,18 +64,19 @@ import TablesPage from "@/src/pages/tables";
 describe("TablesPage", () => {
   beforeEach(() => {
     mockNavigate.mockClear();
-    mockSwitchDemoRole.mockClear();
+    vi.spyOn(window, "open").mockImplementation(() => null);
   });
 
-  it("navigates to the public QR menu before signing out the staff user", () => {
+  it("opens the public QR menu in a new tab without changing the staff session", () => {
     render(<TablesPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Preview QR" }));
 
-    expect(mockNavigate).toHaveBeenCalledWith("/menu?t=QR-VALID");
-    expect(mockSwitchDemoRole).toHaveBeenCalledWith("CUSTOMER");
-    expect(mockNavigate.mock.invocationCallOrder[0]).toBeLessThan(
-      mockSwitchDemoRole.mock.invocationCallOrder[0],
+    expect(window.open).toHaveBeenCalledWith(
+      "/menu?t=QR-VALID",
+      "_blank",
+      "noopener,noreferrer",
     );
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

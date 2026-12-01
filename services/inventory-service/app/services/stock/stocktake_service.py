@@ -38,11 +38,14 @@ class StocktakeService:
 
     def list_stocktakes(self, branch_id: str | None = None) -> list[Stocktake]:
         """List stocktake history records optionally filtered by branch."""
-        query = self.db.query(Stocktake).filter(Stocktake.is_deleted.is_(False))
+        query = self.db.query(Stocktake).filter(
+            Stocktake.is_deleted.is_(False),
+            (Stocktake.status == StocktakeStatus.CLOSED) | (Stocktake.total_items > 0),
+        )
         if branch_id:
             warehouse = self.warehouse_service.get_default_for_branch(branch_id)
             query = query.filter(Stocktake.warehouse_id == warehouse.id)
-        return query.order_by(Stocktake.counted_at.desc()).all()
+        return query.order_by(Stocktake.closed_at.desc()).all()
 
     def create_stocktake(self, data: StocktakeCreateRequest, *, counted_by: str) -> Stocktake:
         """Open a stocktake session and snapshot current book quantities and versions."""
@@ -52,6 +55,14 @@ class StocktakeService:
             .filter(Stock.warehouse_id == warehouse.id, Stock.is_deleted.is_(False))
             .all()
         )
+        if not stocks:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "STOCKTAKE_EMPTY_SNAPSHOT",
+                    "message": "Cannot start a stocktake without stock items",
+                },
+            )
         snapshot: list[dict[str, object]] = [
             {
                 "stock_id": s.id,

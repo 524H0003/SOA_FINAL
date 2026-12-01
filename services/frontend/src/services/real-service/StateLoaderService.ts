@@ -62,10 +62,7 @@ function loadIfAuthorized<T>(
   permissionMask: number,
   load: () => Promise<ApiResult<readonly T[]>>,
 ): Promise<ApiResult<readonly T[]> | null> {
-  if (
-    userBitmask === undefined ||
-    (userBitmask & permissionMask) !== 0
-  ) {
+  if (userBitmask !== undefined && (userBitmask & permissionMask) !== 0) {
     return load();
   }
   return Promise.resolve(null);
@@ -260,7 +257,7 @@ export class StateLoaderService {
         () => inventoryApi.listRecipes(),
       ),
       loadIfAuthorized(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listStocktakes(),
+        inventoryApi.listStocktakes(branchParam),
       ),
       loadIfAuthorized(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
         inventoryOpsApi.listSuppliers(),
@@ -391,12 +388,14 @@ export class StateLoaderService {
       purchaseOrders: rawPos.map((po) =>
         convertApiPurchaseOrder(po, supplierNameMap.get(po.supplier_id) ?? ""),
       ),
-      stocktakeHistory: rawStocktakes.map((st) =>
-        convertApiStocktake(
-          st,
-          warehouseBranchMap.get(st.warehouse_id) ?? activeBranchId,
+      stocktakeHistory: rawStocktakes
+        .filter((st) => st.status === "CLOSED" || st.total_items > 0)
+        .map((st) =>
+          convertApiStocktake(
+            st,
+            warehouseBranchMap.get(st.warehouse_id) ?? activeBranchId,
+          ),
         ),
-      ),
       wasteRecords: rawWaste.map((w) =>
         convertApiWasteDisposal(w, ingredientMap.get(w.ingredient_id)),
       ),

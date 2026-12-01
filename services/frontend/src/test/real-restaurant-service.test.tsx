@@ -11,6 +11,7 @@ import {
 import { RealRestaurantService } from "@/src/services/RealRestaurantService";
 import {
   convertApiServiceCall,
+  convertApiStocktake,
   toOrderStatus,
 } from "@/src/services/real-service/utils";
 import { backendRoleToFrontend } from "@/src/utils/formatters";
@@ -18,6 +19,113 @@ import { backendRoleToFrontend } from "@/src/utils/formatters";
 describe("RealRestaurantService", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("does not create empty stocktake sessions and uses backend stocktake fields", async () => {
+    const service = new RealRestaurantService();
+    const createSpy = vi
+      .spyOn(inventoryApi, "createStocktake")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "st-1",
+          warehouse_id: "wh-1",
+          status: "OPEN",
+          counted_by: "u-1",
+          counted_at: "2026-11-30T10:00:00Z",
+          total_items: 2,
+          discrepancy_count: 0,
+          summary: "End of day",
+          closed_by: null,
+          closed_at: null,
+        },
+      });
+    const countsSpy = vi
+      .spyOn(inventoryApi, "recordStocktakeCounts")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "st-1",
+          warehouse_id: "wh-1",
+          status: "OPEN",
+          counted_by: "u-1",
+          counted_at: "2026-11-30T10:00:00Z",
+          total_items: 2,
+          discrepancy_count: 1,
+          summary: "End of day",
+          closed_by: null,
+          closed_at: null,
+        },
+      });
+    const closeSpy = vi
+      .spyOn(inventoryApi, "closeStocktake")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "st-1",
+          warehouse_id: "wh-1",
+          status: "CLOSED",
+          counted_by: "u-1",
+          counted_at: "2026-11-30T10:00:00Z",
+          total_items: 2,
+          discrepancy_count: 1,
+          summary: "End of day",
+          closed_by: "u-1",
+          closed_at: "2026-11-30T11:00:00Z",
+        },
+      });
+
+    const emptyResult = await service.finalizeEndOfDayStocktake(
+      new Map(),
+      "br-1",
+    );
+    expect(emptyResult.ok).toBe(false);
+    expect(createSpy).not.toHaveBeenCalled();
+
+    const result = await service.finalizeEndOfDayStocktake(
+      new Map([["ing-1", 4]]),
+      "br-1",
+      "Quản lý",
+    );
+    expect(createSpy).toHaveBeenCalledWith({
+      branch_id: "br-1",
+      summary: "Kiểm kê chốt ca bởi Quản lý",
+    });
+    expect(countsSpy).toHaveBeenCalledWith("st-1", {
+      counts: [{ ingredient_id: "ing-1", counted_quantity: 4 }],
+    });
+    expect(closeSpy).toHaveBeenCalledWith("st-1", {
+      summary: "Kiểm kê chốt ca bởi Quản lý",
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        closedAt: "2026-11-30T11:00:00Z",
+        totalItems: 2,
+        discrepancyCount: 1,
+      },
+    });
+    expect(
+      convertApiStocktake(
+        {
+          id: "st-1",
+          warehouse_id: "wh-1",
+          status: "CLOSED",
+          counted_by: "u-1",
+          counted_at: "2026-11-30T10:00:00Z",
+          total_items: 2,
+          discrepancy_count: 1,
+          summary: null,
+          closed_by: null,
+          closed_at: null,
+        },
+        "br-1",
+      ),
+    ).toMatchObject({
+      closedAt: "2026-11-30T10:00:00Z",
+      totalItems: 2,
+      discrepancyCount: 1,
+    });
   });
 
   it("creates branches under the active restaurant and respects endpoint permissions", async () => {
@@ -51,7 +159,7 @@ describe("RealRestaurantService", () => {
     });
     const createBranchSpy = vi
       .spyOn(restaurantApi, "createBranch")
-      .mockResolvedValue({
+      .mockResolvedValueOnce({
         ok: true,
         data: {
           id: "br-2",
@@ -60,6 +168,25 @@ describe("RealRestaurantService", () => {
           address: "456 Lê Lợi",
           phone: "0900000001",
           is_active: true,
+        },
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        error: {
+          status: 422,
+          message: "Request validation failed",
+          details: {
+            error: {
+              details: {
+                fields: [
+                  {
+                    field: "body.phone",
+                    message: "String should have at most 20 characters",
+                  },
+                ],
+              },
+            },
+          },
         },
       });
     vi.spyOn(restaurantApi, "listReviews").mockResolvedValue({
@@ -85,7 +212,32 @@ describe("RealRestaurantService", () => {
     });
     vi.spyOn(inventoryApi, "listStocktakes").mockResolvedValue({
       ok: true,
-      data: [],
+      data: [
+        {
+          id: "st-closed",
+          warehouse_id: "wh-1",
+          status: "CLOSED",
+          counted_by: "u-1",
+          counted_at: "2026-11-29T10:00:00Z",
+          total_items: 3,
+          discrepancy_count: 1,
+          summary: "End of day",
+          closed_by: "u-1",
+          closed_at: "2026-11-29T11:00:00Z",
+        },
+        {
+          id: "st-open",
+          warehouse_id: "wh-1",
+          status: "OPEN",
+          counted_by: "u-1",
+          counted_at: "2026-11-30T10:00:00Z",
+          total_items: 0,
+          discrepancy_count: 0,
+          summary: null,
+          closed_by: null,
+          closed_at: null,
+        },
+      ],
     });
     vi.spyOn(inventoryOpsApi, "listSuppliers").mockResolvedValue({
       ok: true,
@@ -121,6 +273,17 @@ describe("RealRestaurantService", () => {
 
     expect(state.branches).toHaveLength(1);
     expect(state.activeBranchId).toBe("br-1");
+    expect(state.stocktakeHistory).toEqual([
+      {
+        id: "st-closed",
+        branchId: "br-1",
+        closedAt: "2026-11-29T11:00:00Z",
+        closedBy: "u-1",
+        totalItems: 3,
+        discrepancyCount: 1,
+        summary: "End of day",
+      },
+    ]);
     expect(service.getState().activeBranchId).toBe("br-1");
     expect(state.users).toEqual([]);
     expect(restaurantApi.listServiceCalls).not.toHaveBeenCalled();
@@ -137,6 +300,17 @@ describe("RealRestaurantService", () => {
       address: "456 Lê Lợi",
       phone: "0900000001",
     });
+    const invalidBranch = await service.addBranch(
+      "AUTO_TEST_branch",
+      "456 Lê Lợi",
+      "0".repeat(21),
+    );
+    expect(invalidBranch).toMatchObject({
+      ok: false,
+      fieldErrors: {
+        phone: "String should have at most 20 characters",
+      },
+    });
 
     await service.syncState(undefined, 73);
     expect(restaurantApi.listTables).toHaveBeenCalledTimes(2);
@@ -147,6 +321,12 @@ describe("RealRestaurantService", () => {
     expect(inventoryApi.listWarehouses).toHaveBeenCalledTimes(1);
     expect(inventoryApi.listIngredients).toHaveBeenCalledTimes(1);
     expect(inventoryApi.listStock).toHaveBeenCalledTimes(1);
+    expect(inventoryOpsApi.listSuppliers).toHaveBeenCalledTimes(1);
+    expect(adminApi.listUsers).toHaveBeenCalledTimes(1);
+
+    await service.syncState(undefined, 17);
+    await service.syncState();
+    expect(inventoryApi.listStocktakes).toHaveBeenCalledTimes(1);
     expect(inventoryOpsApi.listSuppliers).toHaveBeenCalledTimes(1);
     expect(adminApi.listUsers).toHaveBeenCalledTimes(1);
   });
@@ -264,7 +444,7 @@ describe("RealRestaurantService", () => {
       );
 
     const service = new RealRestaurantService();
-    const state = await service.syncState();
+    const state = await service.syncState(undefined, 4007);
     expect(state.users[0]?.id).toBe("u-list-1");
 
     const receiptRes = await inventoryApi.createStockReceipt({
