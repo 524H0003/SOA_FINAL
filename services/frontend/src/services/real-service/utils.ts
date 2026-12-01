@@ -250,6 +250,7 @@ export function convertApiOrderItem(item: ApiOrderItem): OrderLine {
     quantity: item.quantity,
     note: item.item_note ?? "",
     isReady: item.is_ready,
+    isDelivered: item.status === "DELIVERED",
   };
 }
 
@@ -306,6 +307,7 @@ export function convertApiIngredient(
     primaryExpiryDate: api.primary_expiry_date ?? undefined,
     openedShelfLifeHours: api.opened_shelf_life_hours ?? undefined,
     unitCost: toNum(api.unit_cost),
+    standardUnitCost: toNum(api.unit_cost),
   };
 }
 

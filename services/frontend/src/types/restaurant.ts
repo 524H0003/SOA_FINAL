@@ -86,8 +86,8 @@ export const ROLE_DEFAULT_BITMASKS: Record<UserRole, number> = {
   CASHIER: 73,
   KITCHEN: 17,
   MARKETING: 129,
-  MANAGER: 3305,
-  ADMIN: 4007,
+  MANAGER: 3177,
+  ADMIN: 775,
 };
 
 /** Minimal entity with only an identifier. */
@@ -220,6 +220,8 @@ export interface Warehouse extends BranchEntity {
 
 /** Inventory ingredient tracking physical, held, consumed, and available stock. */
 export interface Ingredient extends EntityWithId {
+  /** Standard unit cost in VND used by COGS reports. */
+  readonly standardUnitCost?: number;
   /** Warehouse identifier storing this ingredient. */
   readonly warehouseId: string;
   /** Ingredient display name. */
@@ -272,6 +274,8 @@ export interface CartItem {
 
 /** Persisted order line inside an OrderRecord. */
 export interface OrderLine {
+  /** True once this line has been delivered to the table. */
+  readonly isDelivered?: boolean;
   /** Referenced menu item id. */
   readonly menuItemId: string;
   /** Snapshot dish name. */
@@ -294,6 +298,8 @@ export interface OrderLine {
 
 /** Order round record tied to a table session. */
 export interface OrderRecord extends TimestampedBranchEntity {
+  /** ISO timestamp when the order was paid. */
+  readonly paidAt?: string;
   /** Table identifier. */
   readonly tableId: string;
   /** Table display number e.g. B02. */
@@ -567,6 +573,10 @@ export interface CustomerReview extends TimestampedBranchEntity {
 
 /** Entire synchronized state persisted in browser storage. */
 export interface RestaurantState {
+  /** Customer home storefront configuration. */
+  readonly portalConfig?: PortalConfig;
+  /** Ingredient unit price adjustment history. */
+  readonly ingredientPriceLogs?: readonly IngredientPriceLog[];
   /** Restaurant branches. */
   readonly branches: readonly Branch[];
   /** Currently selected active branch id. */
@@ -621,4 +631,70 @@ export interface OperationResult<T> {
   readonly data?: T;
   /** Optional server-side validation messages keyed by form field. */
   readonly fieldErrors?: Readonly<Record<string, string>>;
+}
+
+/** One promotional slide shown in the customer home banner carousel. */
+export interface PortalBannerSlide {
+  /** Main slide headline. */
+  readonly title: string;
+  /** Subtitle description. */
+  readonly subtitle: string;
+  /** Highlight badge text. */
+  readonly badgeText: string;
+  /** Background image URL. */
+  readonly imageUrl: string;
+}
+
+/** One upcoming event card shown on the customer home page. */
+export interface PortalEventItem {
+  /** Unique event identifier. */
+  readonly id: string;
+  /** Event title. */
+  readonly title: string;
+  /** Schedule window text. */
+  readonly scheduleText: string;
+  /** Applicable branch or location text. */
+  readonly locationText: string;
+  /** Short event description. */
+  readonly description: string;
+  /** Highlight perk text. */
+  readonly perkText: string;
+  /** Event card image URL. */
+  readonly imageUrl: string;
+}
+
+/** Configurable storefront banner carousel, events, and announcement on customer home. */
+export interface PortalConfig {
+  /** Carousel slides displayed on customer home. */
+  readonly slides: readonly PortalBannerSlide[];
+  /** Upcoming events displayed on customer home. */
+  readonly events: readonly PortalEventItem[];
+  /** Whether top announcement strip is active. */
+  readonly announcementActive: boolean;
+  /** Announcement message displayed to diners. */
+  readonly announcementText: string;
+}
+
+/** Audit record whenever Admin/HTTT adjusts standard ingredient cost. */
+export interface IngredientPriceLog {
+  /** Unique price log identifier. */
+  readonly id: string;
+  /** Branch identifier where adjustment was recorded. */
+  readonly branchId: string;
+  /** Adjusted ingredient identifier. */
+  readonly ingredientId: string;
+  /** Ingredient display name. */
+  readonly ingredientName: string;
+  /** Ingredient unit e.g. KG, PAK. */
+  readonly unit: string;
+  /** Previous unit cost in VND. */
+  readonly oldUnitCost: number;
+  /** New unit cost in VND. */
+  readonly newUnitCost: number;
+  /** Reason for price adjustment. */
+  readonly reason: string;
+  /** Full name of Admin/HTTT user who updated the price. */
+  readonly updatedBy: string;
+  /** ISO timestamp of adjustment. */
+  readonly updatedAt: string;
 }

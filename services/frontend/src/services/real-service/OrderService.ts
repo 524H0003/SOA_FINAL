@@ -18,24 +18,9 @@ function makeIdempotencyKey(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
-/** Returns the backend modifier name only for a real selected modifier. */
-function toBackendModifierName(item: {
-  readonly modifierId: string;
-  readonly modifierName: string;
-}): string | undefined {
-  const isDefaultModifier =
-    item.modifierId === "DEFAULT" ||
-    item.modifierId === "DEF" ||
-    item.modifierName.trim() === "Tiêu chuẩn";
-  return isDefaultModifier ? undefined : item.modifierName;
-}
-
 /** Order placement, KDS progression, payment settlement, and service calls. */
 export class OrderService {
-  /**
-   * Submits a hotpot order round, locks quote, and optionally starts online
-   * pay.
-   */
+  /** Submits a hotpot order round, locks quote, and optionally starts online pay. */
   public async placeOrder(
     params: PlaceOrderParams,
   ): Promise<OperationResult<OrderRecord>> {
@@ -74,7 +59,7 @@ export class OrderService {
           session_id: sessionId || undefined,
           menu_item_id: item.menuItemId,
           quantity: item.quantity,
-          modifier_name: toBackendModifierName(item),
+          modifier_name: item.modifierName,
           item_note: item.note || undefined,
           new_round: idx === 0,
         },
@@ -127,7 +112,7 @@ export class OrderService {
     };
   }
 
-  /** Cancels an unpaid order and releases BOM and voucher holds (UC-015). */
+  /** Cancels an unpaid order and releases BOM and voucher holds (UC-016). */
   public async cancelOrder(orderId: string): Promise<OperationResult<null>> {
     const res = await orderApi.cancelOrder(orderId);
     if (!res.ok) {
@@ -140,7 +125,7 @@ export class OrderService {
     };
   }
 
-  /** Advances a KDS order ticket to SERVED or COMPLETED (UC-017). */
+  /** Advances a KDS order ticket to SERVED or COMPLETED (UC-018). */
   public async advanceKitchenOrder(
     orderId: string,
   ): Promise<OperationResult<OrderRecord>> {
@@ -164,7 +149,7 @@ export class OrderService {
     };
   }
 
-  /** Toggles individual dish ready state inside a KDS ticket (UC-017). */
+  /** Toggles individual dish ready state inside a KDS ticket (UC-018). */
   public async toggleOrderLineReady(
     orderId: string,
     lineIndex: number,
@@ -187,7 +172,23 @@ export class OrderService {
     };
   }
 
-  /** Pays for a single order via SePay VietQR or counter cash (UC-028/031). */
+  /** Marks one ready dish (or every ready dish) on a ticket as delivered. */
+  public async deliverOrderLines(
+    orderId: string,
+    lineIndex?: number,
+  ): Promise<OperationResult<OrderRecord>> {
+    const res = await orderApi.deliverLines(orderId, lineIndex);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã giao món ra bàn.",
+      data: convertApiOrder(res.data),
+    };
+  }
+
+  /** Pays for a single order via SePay VietQR or counter cash (UC-029/031). */
   public async paySingleOrder(
     orderId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -220,15 +221,8 @@ export class OrderService {
     }
     const record: OrderRecord = {
       ...convertApiOrder(ordRes.data),
-      paymentStatus:
-        method === "PAID_CASH" || attemptRes.data.status === "SUCCEEDED"
-          ? method
-          : "UNPAID",
-      receiptId:
-        receiptNo ??
-        (attemptRes.data.status === "SUCCEEDED"
-          ? `RCP-${attemptRes.data.reference_code}`
-          : null),
+      paymentStatus: method === "PAID_CASH" ? "PAID_CASH" : "PAID_ONLINE",
+      receiptId: receiptNo ?? `RCP-${attemptRes.data.reference_code}`,
       tipAmount: toNum(attemptRes.data.tip_amount),
       qrUrl: attemptRes.data.qr_url ?? null,
       paymentReference: attemptRes.data.reference_code,
@@ -243,7 +237,7 @@ export class OrderService {
     };
   }
 
-  /** Pays consolidated unpaid rounds for a table session (UC-044). */
+  /** Pays consolidated unpaid rounds for a table session (UC-045). */
   public async paySessionOrders(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -259,7 +253,7 @@ export class OrderService {
     );
   }
 
-  /** Settles all unpaid rounds and requests session auto-close (UC-044). */
+  /** Settles all unpaid rounds and requests session auto-close (UC-045). */
   public async settleAndCloseSession(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -275,7 +269,7 @@ export class OrderService {
     );
   }
 
-  /** Shared UC-044 consolidated table session settlement handler. */
+  /** Shared UC-045 consolidated table session settlement handler. */
   private async settleSessionInternal(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
@@ -335,38 +329,30 @@ export class OrderService {
             discountAmount: 0,
             finalTotal: toNum(settlement.food_total),
             status: "COMPLETED",
-            paymentStatus: "UNPAID",
+            paymentStatus: method,
             ingredientsPicked: true,
             receiptId: receiptNo ?? `RCP-${settlement.attempt.reference_code}`,
             createdAt: settlement.attempt.created_at,
           };
 
-    const paymentSucceeded =
-      method === "PAID_CASH" || settlement.attempt.status === "SUCCEEDED";
     const enriched: OrderRecord = {
       ...baseRecord,
-      paymentStatus: paymentSucceeded ? method : "UNPAID",
-      receiptId:
-        receiptNo ??
-        (paymentSucceeded ? `RCP-${settlement.attempt.reference_code}` : null),
+      paymentStatus: method === "PAID_CASH" ? "PAID_CASH" : "PAID_ONLINE",
+      receiptId: receiptNo ?? `RCP-${settlement.attempt.reference_code}`,
       tipAmount: toNum(settlement.tip_amount),
       qrUrl: settlement.attempt.qr_url ?? null,
       paymentReference: settlement.attempt.reference_code,
     };
 
-    const baseMsg =
-      method === "PAID_ONLINE"
-        ? closeSession
-          ? `Đã tạo mã VietQR (${settlement.attempt.reference_code}). ` +
-            "Phiên bàn chỉ đóng sau khi thanh toán thành công."
-          : `Đã tạo mã VietQR quyết toán (${settlement.attempt.reference_code}).`
-        : closeSession
-          ? "Đã quyết toán và yêu cầu đóng phiên bàn."
-          : "Đã thu tiền mặt cho toàn bộ phiên bàn.";
+    const baseMsg = closeSession
+      ? "Đã quyết toán và yêu cầu đóng phiên bàn."
+      : method === "PAID_CASH"
+        ? "Đã thu tiền mặt cho toàn bộ phiên bàn."
+        : `Đã tạo mã VietQR quyết toán (${settlement.attempt.reference_code}).`;
     return { ok: true, message: `${baseMsg}${warningMsg}`, data: enriched };
   }
 
-  /** Creates a customer table service call (UC-043). */
+  /** Creates a customer table service call (UC-044). */
   public async createServiceCall(
     branchId: string,
     tableNumber: string,
@@ -387,7 +373,7 @@ export class OrderService {
     };
   }
 
-  /** Marks a customer service call resolved (UC-043). */
+  /** Marks a customer service call resolved (UC-044). */
   public async resolveServiceCall(callId: string): Promise<void> {
     await restaurantApi.resolveServiceCall(callId);
   }

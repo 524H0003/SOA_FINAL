@@ -76,25 +76,32 @@ export interface ApiStocktake {
   readonly id: string;
   /** Warehouse UUID. */
   readonly warehouse_id: string;
-  /** Stocktake status. */
+  /** Status e.g. OPEN, FINALIZED. */
   readonly status: string;
-  /** User who started the stocktake. */
-  readonly counted_by: string;
-  /** Start timestamp. */
-  readonly counted_at: string;
-  /** Number of stock rows included in the snapshot. */
-  readonly total_items: number;
-  /** Number of counted rows with a variance. */
-  readonly discrepancy_count: number;
-  /** Optional audit summary. */
-  readonly summary: string | null;
-  /** User who closed the stocktake. */
-  readonly closed_by: string | null;
-  /** Close timestamp, null while the stocktake is open. */
-  readonly closed_at: string | null;
+  /** Creation timestamp. */
+  readonly created_at: string;
 }
 
 /** Inventory core catalog, stock, BOM, and stocktake API adapter. */
+/** One ingredient unit-cost change audit entry (UC-038). */
+export interface ApiIngredientPriceHistory {
+  readonly id: string;
+  readonly ingredient_id: string;
+  readonly old_unit_cost: number | string;
+  readonly new_unit_cost: number | string;
+  readonly updated_by: string;
+  readonly effective_at: string;
+}
+
+/** Ingredient current cost with recent price history (UC-038). */
+export interface ApiIngredientPriceEntry {
+  readonly ingredient_id: string;
+  readonly name: string;
+  readonly unit: string;
+  readonly unit_cost: number | string;
+  readonly history: readonly ApiIngredientPriceHistory[];
+}
+
 export const inventoryApi = {
   /** Lists warehouses for a branch. */
   async listWarehouses(params?: {
@@ -131,7 +138,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Creates an ingredient with optional opening stock (UC-018). */
+  /** Creates an ingredient with optional opening stock (UC-019). */
   async createIngredient(data: {
     readonly branch_id: string;
     readonly warehouse_id?: string;
@@ -147,7 +154,17 @@ export const inventoryApi = {
     });
   },
 
-  /** Updates ingredient unit cost with history (UC-037). */
+  /** Lists ingredient prices with change history (UC-038). */
+  async listPrices(params?: {
+    readonly branch_id?: string;
+  }): Promise<ApiResult<readonly ApiIngredientPriceEntry[]>> {
+    return apiClient.get<readonly ApiIngredientPriceEntry[]>(
+      "/api/v1/ingredients/prices",
+      { params, errorPrefix: "Failed to list ingredient prices" },
+    );
+  },
+
+  /** Updates ingredient unit cost with history (UC-038). */
   async updateIngredientPrice(
     id: string,
     unitCost: number,
@@ -159,7 +176,7 @@ export const inventoryApi = {
     );
   },
 
-  /** Lists live warehouse stock balances (UC-019). */
+  /** Lists live warehouse stock balances (UC-020). */
   async listStock(params?: {
     readonly warehouse_id?: string;
     readonly branch_id?: string;
@@ -170,7 +187,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Posts a direct stock receipt batch (UC-021). */
+  /** Posts a direct stock receipt batch (UC-022). */
   async createStockReceipt(data: {
     readonly warehouse_id: string;
     readonly notes?: string;
@@ -180,12 +197,14 @@ export const inventoryApi = {
       readonly unit_cost?: number;
     }[];
   }): Promise<ApiResult<{ readonly id: string }>> {
-    return apiClient.post<{ readonly id: string }>("/api/v1/receipts", data, {
-      errorPrefix: "Failed to post stock receipt",
-    });
+    return apiClient.post<{ readonly id: string }>(
+      "/api/v1/receipts",
+      data,
+      { errorPrefix: "Failed to post stock receipt" },
+    );
   },
 
-  /** Lists active dish BOM recipes (UC-020). */
+  /** Lists active dish BOM recipes (UC-021). */
   async listRecipes(params?: {
     readonly menu_item_id?: string;
   }): Promise<ApiResult<readonly ApiRecipe[]>> {
@@ -195,7 +214,7 @@ export const inventoryApi = {
     });
   },
 
-  /** Publishes a new active BOM version for a menu item (UC-020). */
+  /** Publishes a new active BOM version for a menu item (UC-021). */
   async createRecipe(data: {
     readonly menu_item_id: string;
     readonly items: readonly {
@@ -209,9 +228,9 @@ export const inventoryApi = {
     });
   },
 
-  /** Lists stocktake sessions (UC-024). */
+  /** Lists stocktake sessions (UC-025). */
   async listStocktakes(params?: {
-    readonly branch_id?: string;
+    readonly warehouse_id?: string;
   }): Promise<ApiResult<readonly ApiStocktake[]>> {
     return apiClient.get<readonly ApiStocktake[]>("/api/v1/stocktakes", {
       params,
@@ -219,43 +238,26 @@ export const inventoryApi = {
     });
   },
 
-  /** Creates a branch stocktake snapshot (UC-023). */
+  /** Creates a stocktake count session (UC-025). */
   async createStocktake(data: {
-    readonly branch_id: string;
-    readonly summary?: string;
+    readonly warehouse_id: string;
+    readonly notes?: string;
+    readonly items: readonly {
+      readonly ingredient_id: string;
+      readonly actual_quantity: number;
+    }[];
   }): Promise<ApiResult<ApiStocktake>> {
     return apiClient.post<ApiStocktake>("/api/v1/stocktakes", data, {
       errorPrefix: "Failed to create stocktake",
     });
   },
 
-  /** Records physical counts for an open stocktake (UC-023). */
-  async recordStocktakeCounts(
-    id: string,
-    data: {
-      readonly counts: readonly {
-        readonly ingredient_id: string;
-        readonly counted_quantity: number;
-        readonly manual_loss_quantity?: number;
-      }[];
-    },
-  ): Promise<ApiResult<ApiStocktake>> {
+  /** Finalizes a stocktake session (UC-025). */
+  async finalizeStocktake(id: string): Promise<ApiResult<ApiStocktake>> {
     return apiClient.post<ApiStocktake>(
-      `/api/v1/stocktakes/${id}/counts`,
-      data,
-      { errorPrefix: "Failed to record stocktake counts" },
-    );
-  },
-
-  /** Closes an open stocktake and saves its audit record (UC-023). */
-  async closeStocktake(
-    id: string,
-    data: { readonly summary?: string },
-  ): Promise<ApiResult<ApiStocktake>> {
-    return apiClient.post<ApiStocktake>(
-      `/api/v1/stocktakes/${id}/close`,
-      data,
-      { errorPrefix: "Failed to close stocktake" },
+      `/api/v1/stocktakes/${id}/finalize`,
+      {},
+      { errorPrefix: "Failed to finalize stocktake" },
     );
   },
 };

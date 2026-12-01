@@ -14,6 +14,7 @@ import type {
   LabelTemplateConfig,
   MenuItem,
   OperationResult,
+  PortalConfig,
   OrderLine,
   OrderRecord,
   PrepTemplate,
@@ -36,6 +37,7 @@ import { CalculationService } from "./real-service/CalculationService";
 import { InventoryService } from "./real-service/InventoryService";
 import { MenuService } from "./real-service/MenuService";
 import { OrderService } from "./real-service/OrderService";
+import { PortalConfigService } from "./real-service/PortalConfigService";
 import { PromotionService } from "./real-service/PromotionService";
 import { ShelfLifeService } from "./real-service/ShelfLifeService";
 import { StateLoaderService } from "./real-service/StateLoaderService";
@@ -84,6 +86,7 @@ export class RealRestaurantService {
   private readonly inventoryService = new InventoryService();
   private readonly promotionService = new PromotionService();
   private readonly userService = new UserService();
+  private readonly portalConfigService = new PortalConfigService();
   private readonly shelfLifeService = new ShelfLifeService();
   private readonly branchService = new BranchService();
   private readonly calculationService = new CalculationService();
@@ -616,6 +619,29 @@ export class RealRestaurantService {
       ingredients,
       warehouses,
     );
+  }
+
+  /** Soft-deletes a staff account via user-auth-service. */
+  public deleteUserAccount(
+    userId: string,
+    _actorId?: string,
+  ): Promise<OperationResult<null>> {
+    return this.userService.deleteUserAccount(userId);
+  }
+
+  /** Saves the customer home storefront config via restaurant-service. */
+  public updatePortalConfig(
+    payload: PortalConfig,
+  ): Promise<OperationResult<PortalConfig>> {
+    return this.portalConfigService.save(payload);
+  }
+
+  /** Delivers one ready dish (or all ready dishes) of a ticket to the table. */
+  public deliverOrderLines(
+    orderId: string,
+    lineIndex?: number,
+  ): Promise<OperationResult<OrderRecord>> {
+    return this.orderService.deliverOrderLines(orderId, lineIndex);
   }
 }
 

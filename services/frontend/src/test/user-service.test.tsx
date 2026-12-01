@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adminApi } from "@/src/services/api";
 import { UserService } from "@/src/services/real-service/UserService";
 import { ROLE_DEFAULT_BITMASKS } from "@/src/types/restaurant";
+import { backendRoleToFrontend, getRoleLabel } from "@/src/utils/formatters";
 
 describe("UserService (16-bit RBAC)", () => {
   let userService: UserService;
@@ -70,8 +71,13 @@ describe("UserService (16-bit RBAC)", () => {
     expect(result.ok).toBe(true);
     expect(spy).toHaveBeenCalledWith("usr-2", {
       role_name: "IT_ADMIN",
-      permissions_bitmask: 4007,
+      permissions_bitmask: 775,
       is_active: false,
     });
+  });
+
+  it("maps SUPER_ADMIN to ADMIN and renders KITCHEN as Nhân viên bếp", () => {
+    expect(backendRoleToFrontend("SUPER_ADMIN")).toBe("ADMIN");
+    expect(getRoleLabel("KITCHEN")).toBe("Nhân viên bếp");
   });
 });

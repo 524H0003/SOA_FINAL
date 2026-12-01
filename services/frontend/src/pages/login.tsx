@@ -1,5 +1,5 @@
 import { LogIn, UtensilsCrossed } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -18,11 +18,10 @@ import {
   AuthBrandHeader,
   AuthDemoChip,
   AuthScreenShell,
-  FormFieldError,
   InlineRow,
   Stack,
-} from "@/components/layout/LayoutPrimitives";
-import { toast } from "@/components/layout/PillToaster";
+} from "@/src/components/layout/LayoutPrimitives";
+import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS, type UserRole } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
@@ -35,25 +34,33 @@ class AuthNavigationHelper {
       case "CUSTOMER":
         return "/menu";
       case "CASHIER":
-        return "/pos";
+        return "/ops/pos";
       case "KITCHEN":
         return "/kitchen";
       case "MANAGER":
-        return "/inventory";
+        return "/ops/inventory";
       case "MARKETING":
-        return "/promotions";
+        return "/ops/promotions";
       case "ADMIN":
         return "/admin/users";
     }
   }
 
-  /** Checks whether a user's 16-bit RBAC bitmask permits opening the route. */
+  /** Checks whether a user's RBAC bitmask permits opening the requested route. */
   public canAccessRoute(bitmask: number, fullPath: string): boolean {
     const pathname = fullPath.split("?").at(0) ?? "";
     switch (pathname) {
-      case "/pos":
-      case "/tables":
-        return hasBitPermission(bitmask, PERMISSIONS.PAYMENT_MAN);
+      case "/ops/pos":
+        return (
+          hasBitPermission(bitmask, PERMISSIONS.PAYMENT_MAN) ||
+          hasBitPermission(bitmask, PERMISSIONS.ORDER_CREATE)
+        );
+      case "/ops/tables":
+        return (
+          hasBitPermission(bitmask, PERMISSIONS.PAYMENT_MAN) ||
+          hasBitPermission(bitmask, PERMISSIONS.ORDER_CREATE) ||
+          hasBitPermission(bitmask, PERMISSIONS.MENU_MANAGE)
+        );
       case "/kitchen":
         return (
           hasBitPermission(bitmask, PERMISSIONS.ORDER_PROCESS) ||
@@ -65,51 +72,37 @@ class AuthNavigationHelper {
           hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN)
         );
       case "/kitchen/shelf-life":
+        return hasBitPermission(bitmask, PERMISSIONS.ORDER_PROCESS);
+      case "/ops/inventory":
         return (
-          hasBitPermission(bitmask, PERMISSIONS.ORDER_PROCESS) ||
+          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN) ||
+          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_PRICE_WRITE)
+        );
+      case "/ops/shelf-life":
+        return (
+          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN) ||
           hasBitPermission(bitmask, PERMISSIONS.SHELF_LIFE_CONFIG)
         );
-      case "/inventory":
+      case "/ops/bom":
         return hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN);
-      case "/bom":
-        return (
-          hasBitPermission(bitmask, PERMISSIONS.USER_WRITE) ||
-          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN)
-        );
-      case "/catalog":
-      case "/branches":
+      case "/ops/catalog":
         return hasBitPermission(bitmask, PERMISSIONS.MENU_MANAGE);
-      case "/promotions":
+      case "/ops/promotions":
         return hasBitPermission(bitmask, PERMISSIONS.PROMO_MANAGE);
-      case "/reports":
-        return (
-          hasBitPermission(bitmask, PERMISSIONS.REPORT_VIEW) ||
-          hasBitPermission(bitmask, PERMISSIONS.INVENTORY_MAN) ||
-          hasBitPermission(bitmask, PERMISSIONS.USER_WRITE)
-        );
+      case "/ops/reports":
+        return hasBitPermission(bitmask, PERMISSIONS.REPORT_VIEW);
       case "/admin/users":
         return hasBitPermission(bitmask, PERMISSIONS.USER_WRITE);
-      case "/dashboard":
-        return (
-          (bitmask &
-            (PERMISSIONS.USER_WRITE |
-              PERMISSIONS.INVENTORY_MAN |
-              PERMISSIONS.PAYMENT_MAN)) !==
-          0
-        );
+      case "/ops/dashboard":
+        return true;
       default:
         return false;
     }
   }
 }
 
-/** Seeded staff accounts aligned with Phase 1 user-auth-service fixtures. */
-const DEMO_ACCOUNTS: readonly {
-  readonly label: string;
-  readonly roleName: string;
-  readonly email: string;
-  readonly password: string;
-}[] = [
+/** Pre-configured demo accounts seeded in user-auth-service PostgreSQL. */
+const DEMO_ACCOUNTS = [
   {
     label: "Nhân viên phục vụ",
     roleName: "POS",
@@ -135,58 +128,36 @@ const DEMO_ACCOUNTS: readonly {
     password: "DemoPass123!",
   },
   {
-    label: "Quản trị HTTT",
+    label: "Quản trị Hệ thống",
     roleName: "Admin",
     email: "admin@hotpot.vn",
     password: "DemoPass123!",
   },
-];
+] as const;
 
-/** Authentication page using HttpOnly cookie login and accessible validation. */
+/** Authentication page offering Login and Quick Shift Access. */
 function LoginPage(): React.JSX.Element {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const navHelper = useMemo(() => new AuthNavigationHelper(), []);
   const { loginWithCredentials } = useRestaurant();
 
-  const emailRef = useRef<HTMLInputElement | null>(null);
-  const passwordRef = useRef<HTMLInputElement | null>(null);
-
   const [loginEmail, setLoginEmail] = useState<string>("");
   const [loginPassword, setLoginPassword] = useState<string>("");
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  /** Validates fields, announces errors accessibly, and signs in via API. */
+  /** Handles email login against live user-auth-service credentials. */
   async function handleLoginSubmit(
     event: React.FormEvent<HTMLFormElement>,
   ): Promise<void> {
     event.preventDefault();
-    setServerError(null);
+    setErrorMsg(null);
     const cleanEmail = loginEmail.trim().toLowerCase();
-    const nextEmailError =
-      cleanEmail.length === 0
-        ? "Vui lòng nhập email tài khoản ca trực."
-        : !cleanEmail.includes("@")
-          ? "Địa chỉ email không đúng định dạng."
-          : null;
-    const nextPasswordError =
-      loginPassword.length === 0 ? "Vui lòng nhập mật khẩu ca trực." : null;
-
-    setEmailError(nextEmailError);
-    setPasswordError(nextPasswordError);
-
-    if (nextEmailError) {
-      emailRef.current?.focus();
+    if (cleanEmail.length === 0 || loginPassword.length === 0) {
+      setErrorMsg("Vui lòng nhập đầy đủ email và mật khẩu.");
       return;
     }
-    if (nextPasswordError) {
-      passwordRef.current?.focus();
-      return;
-    }
-
     setIsSubmitting(true);
     let result: Awaited<ReturnType<typeof loginWithCredentials>>;
     try {
@@ -194,31 +165,28 @@ function LoginPage(): React.JSX.Element {
     } finally {
       setIsSubmitting(false);
     }
-
     if (!result.ok || !result.data) {
-      setServerError(result.message);
-      emailRef.current?.focus();
+      setErrorMsg(result.message);
       return;
     }
-
-    const signedIn = result.data;
-    toast.success(`Chào mừng ${signedIn.fullName}`);
+    const loggedInUser = result.data;
+    toast.success(`Chào mừng ${loggedInUser.fullName}`);
     const redirectParam = searchParams.get("redirect");
     const decodedRedirect = redirectParam
       ? decodeURIComponent(redirectParam)
       : "";
     if (
       decodedRedirect &&
-      signedIn.role !== "CUSTOMER" &&
-      navHelper.canAccessRoute(signedIn.bitmask, decodedRedirect)
+      loggedInUser.role !== "CUSTOMER" &&
+      navHelper.canAccessRoute(loggedInUser.bitmask, decodedRedirect)
     ) {
       navigate(decodedRedirect, { replace: true });
     } else {
-      navigate(navHelper.getDefaultRoute(signedIn.role));
+      navigate(navHelper.getDefaultRoute(loggedInUser.role));
     }
   }
 
-  /** Auto-fills seeded credentials for selected staff role. */
+  /** Auto-fills credentials for selected test role. */
   function handleSelectDemo(
     email: string,
     password: string,
@@ -226,9 +194,7 @@ function LoginPage(): React.JSX.Element {
   ): void {
     setLoginEmail(email);
     setLoginPassword(password);
-    setEmailError(null);
-    setPasswordError(null);
-    setServerError(null);
+    setErrorMsg(null);
     toast.info(`Đã chọn tài khoản mẫu: ${label}`);
   }
 
@@ -240,74 +206,40 @@ function LoginPage(): React.JSX.Element {
         <CardHeader>
           <CardTitle>Đăng nhập Cổng Vận hành</CardTitle>
           <CardDescription>
-            Xác thực bảo mật qua HttpOnly Cookie theo phân quyền 16-bit RBAC.
+            Nhập tài khoản ca trực để truy cập theo đúng phân quyền vai trò.
           </CardDescription>
         </CardHeader>
 
-        {serverError ? (
+        {errorMsg ? (
           <CardContent>
-            <Alert variant="destructive" role="alert">
-              <AlertTitle>Không thể đăng nhập</AlertTitle>
-              <AlertDescription>{serverError}</AlertDescription>
+            <Alert variant="destructive">
+              <AlertTitle>Không thể thực hiện</AlertTitle>
+              <AlertDescription>{errorMsg}</AlertDescription>
             </Alert>
           </CardContent>
         ) : null}
 
-        <form noValidate onSubmit={(e) => void handleLoginSubmit(e)}>
+        <form onSubmit={(e) => void handleLoginSubmit(e)}>
           <CardContent>
             <Stack gap="md">
               <Stack gap="xs">
-                <Label htmlFor="login-email">Email nhân sự</Label>
+                <Label htmlFor="login-email">Email / Số điện thoại</Label>
                 <Input
-                  ref={emailRef}
                   id="login-email"
-                  type="email"
-                  autoComplete="username"
-                  aria-invalid={emailError ? "true" : "false"}
-                  aria-describedby={
-                    emailError ? "login-email-error" : undefined
-                  }
-                  placeholder="Nhập email tài khoản..."
+                  placeholder="Nhập email hoặc số điện thoại..."
                   value={loginEmail}
-                  onChange={(e) => {
-                    setLoginEmail(e.target.value);
-                    if (emailError) {
-                      setEmailError(null);
-                    }
-                  }}
+                  onChange={(e) => setLoginEmail(e.target.value)}
                 />
-                {emailError ? (
-                  <div id="login-email-error">
-                    <FormFieldError message={emailError} />
-                  </div>
-                ) : null}
               </Stack>
-
               <Stack gap="xs">
                 <Label htmlFor="login-pass">Mật khẩu</Label>
                 <Input
-                  ref={passwordRef}
                   id="login-pass"
                   type="password"
-                  autoComplete="current-password"
-                  aria-invalid={passwordError ? "true" : "false"}
-                  aria-describedby={
-                    passwordError ? "login-pass-error" : undefined
-                  }
                   placeholder="Nhập mật khẩu ca trực"
                   value={loginPassword}
-                  onChange={(e) => {
-                    setLoginPassword(e.target.value);
-                    if (passwordError) {
-                      setPasswordError(null);
-                    }
-                  }}
+                  onChange={(e) => setLoginPassword(e.target.value)}
                 />
-                {passwordError ? (
-                  <div id="login-pass-error">
-                    <FormFieldError message={passwordError} />
-                  </div>
-                ) : null}
               </Stack>
 
               <Stack gap="xs">
@@ -334,20 +266,24 @@ function LoginPage(): React.JSX.Element {
             <Stack gap="md">
               <Button type="submit" disabled={isSubmitting}>
                 <LogIn />
-                {isSubmitting ? "Đang xác thực..." : "Đăng nhập ca trực"}
+                {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập ca trực"}
               </Button>
               <CardDescription>
                 * Quên mật khẩu? Vui lòng liên hệ Quản lý ca trực hoặc Quản trị
-                HTTT để cấp lại mật khẩu trong Cổng Quản trị.
+                HTTT để cấp lại mật khẩu/mã PIN trong Cổng Quản trị.
               </CardDescription>
             </Stack>
           </CardFooter>
         </form>
       </Card>
 
-      <Button variant="ghost" size="sm" onClick={() => navigate("/menu")}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => navigate("/")}
+      >
         <UtensilsCrossed />
-        <span>Quay về Cổng Thực đơn dành cho Khách hàng</span>
+        <span>Quay về Trang chủ Khách hàng</span>
       </Button>
     </AuthScreenShell>
   );

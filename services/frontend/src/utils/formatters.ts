@@ -50,6 +50,7 @@ export function backendRoleToFrontend(
       return "MANAGER";
     case "MARKETING":
       return "MARKETING";
+    case "SUPER_ADMIN":
     case "IT_ADMIN":
     case "ADMIN":
       return "ADMIN";
@@ -84,13 +85,13 @@ export function getRoleLabel(role: UserRole): string {
     case "CASHIER":
       return "Nhân viên phục vụ";
     case "KITCHEN":
-      return "Bếp (Đơn hàng)";
+      return "Nhân viên bếp";
     case "MANAGER":
       return "Quản lý";
     case "MARKETING":
       return "Marketing";
     case "ADMIN":
-      return "Quản trị HTTT";
+      return "Quản trị Hệ thống";
   }
 }
 

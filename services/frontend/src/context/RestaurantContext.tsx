@@ -13,7 +13,7 @@ import {
   useState,
 } from "react";
 
-import { toast } from "@/components/layout/PillToaster";
+import { toast } from "@/src/components/layout/PillToaster";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import type {
   CartItem,
