@@ -82,7 +82,7 @@ export function RestaurantProvider({
         setIsSessionReady(true);
       }
       const live = verified
-        ? await restaurantService.syncState()
+        ? await restaurantService.syncState(undefined, verified.bitmask)
         : await restaurantService.syncPublicState();
       if (mountedRef.current) {
         setState(live);
@@ -99,7 +99,7 @@ export function RestaurantProvider({
         setIsSessionReady(true);
       }
       const live = verified
-        ? await restaurantService.syncState()
+        ? await restaurantService.syncState(undefined, verified.bitmask)
         : await restaurantService.syncPublicState();
       if (mountedRef.current) {
         setState(live);
@@ -166,6 +166,7 @@ export function RestaurantProvider({
         try {
           const live = await restaurantService.syncState(
             res.data.branchId ?? undefined,
+            res.data.bitmask,
           );
           if (mountedRef.current) {
             setState(live);
@@ -259,19 +260,21 @@ export function RestaurantProvider({
       setIsSwitchingBranch(true);
       const optimistic = restaurantService.setActiveBranch(branchId);
       setState(optimistic);
-      void restaurantService.syncState(branchId).then((live) => {
-        if (!mountedRef.current) {
-          return;
-        }
-        setState(live);
-        setIsSwitchingBranch(false);
-        setSwitchingBranchName("");
-        if (targetBranch) {
-          toast.success(`Đã chuyển sang ${targetBranch.name}.`);
-        }
-      });
+      void restaurantService
+        .syncState(branchId, authenticatedUser?.bitmask ?? 0)
+        .then((live) => {
+          if (!mountedRef.current) {
+            return;
+          }
+          setState(live);
+          setIsSwitchingBranch(false);
+          setSwitchingBranchName("");
+          if (targetBranch) {
+            toast.success(`Đã chuyển sang ${targetBranch.name}.`);
+          }
+        });
     },
-    [state.activeBranchId, state.branches],
+    [authenticatedUser?.bitmask, state.activeBranchId, state.branches],
   );
 
   const toggleTheme = useCallback(() => {

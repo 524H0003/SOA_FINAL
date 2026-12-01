@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Image } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
 /** Slide item format for hero banner carousel. */
 export interface HeroSlideItem {
@@ -13,79 +13,24 @@ export interface HeroSlideItem {
   readonly imageUrl: string;
 }
 
-/** Pre-curated hotpot promotional campaign slides. */
-const DEFAULT_HOTPOT_SLIDES: readonly HeroSlideItem[] = [
-  {
-    title: "Đại tiệc Nhúng Lẩu Thượng Hạng",
-    subtitle:
-      "Thưởng thức 5 vị nước lẩu truyền thống, " +
-      "thịt bò Wagyu mềm tan " +
-      "và hải sản tươi sống mỗi ngày. Gọi món " +
-      "tại bàn tức thì qua mã QR.",
-    badgeText: "Ưu đãi độc quyền hôm nay",
-    imageUrl:
-      "https://images.unsplash.com/photo-1547928576-a4a33237cbc3?" +
-      "auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    title: "Khung Giờ Vàng · Tặng Set Rau Nấm Tươi",
-    subtitle:
-      "Thưởng thức set rau nhúng và nấm tươi không " +
-      "giới hạn cho mọi bàn " +
-      "đặt trước hoặc dùng bữa trong khung giờ 11h - 14h hàng ngày.",
-    badgeText: "Sự kiện nổi bật trong tuần",
-    imageUrl:
-      "https://images.unsplash.com/photo-1569058242252-623df46b5025?" +
-      "auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    title: "Đặc Quyền Hội Viên · Giảm Ngay 50.000 đ",
-    subtitle:
-      "Áp dụng trực tiếp mã ưu đãi GIAM50K cho hóa đơn từ 400.000 đ. " +
-      "Tích lũy điểm thưởng và nhận quà sinh nhật đặc sắc tại bàn.",
-    badgeText: "Chương trình tri ân thành viên",
-    imageUrl:
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?" +
-      "auto=format&fit=crop&w=1600&q=80",
-  },
-];
-
-/** Visual hero promotional showcase with background photo & image switcher. */
+/**
+ * Visual hero banner sourced from live campaign data or its neutral empty
+ * state.
+ */
 export function HeroShowcase({
-  title,
-  subtitle,
-  badgeText,
-  imageUrl,
+  slides,
   actions,
-  onChangeBackground,
 }: {
-  /** Main hero headline. */
-  readonly title: string;
-  /** Subtitle narrative. */
-  readonly subtitle: string;
-  /** Accent pill badge text. */
-  readonly badgeText: string;
-  /** Full background photo URL. */
-  readonly imageUrl: string;
+  /** Live campaign slides, or a neutral empty-state slide. */
+  readonly slides: readonly HeroSlideItem[];
   /** Call to action buttons. */
   readonly actions?: React.ReactNode;
-  /** Handler to open image background switcher. */
-  readonly onChangeBackground?: () => void;
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const [slideIdx, setSlideIdx] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
 
-  const slides: readonly HeroSlideItem[] = useMemo(
-    () => [
-      { title, subtitle, badgeText, imageUrl },
-      DEFAULT_HOTPOT_SLIDES[1]!,
-      DEFAULT_HOTPOT_SLIDES[2]!,
-    ],
-    [title, subtitle, badgeText, imageUrl],
-  );
-
   useEffect(() => {
-    if (isPaused) {
+    if (isPaused || slides.length < 2) {
       return;
     }
     const timer = setInterval(() => {
@@ -94,7 +39,11 @@ export function HeroShowcase({
     return () => clearInterval(timer);
   }, [isPaused, slides.length]);
 
-  const currentSlide = slides.at(slideIdx) ?? slides[0]!;
+  const currentSlide =
+    slides.length > 0 ? slides.at(slideIdx % slides.length) : undefined;
+  if (!currentSlide) {
+    return null;
+  }
 
   const outerCls =
     "relative overflow-hidden rounded-3xl border border-border/70 " +
@@ -112,11 +61,6 @@ export function HeroShowcase({
     "inline-flex items-center gap-1.5 rounded-full " +
     "bg-orange-500/25 border border-orange-500/40 text-orange-200 " +
     "px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md";
-  const btnChangeCls =
-    "flex items-center gap-1.5 rounded-full bg-black/60 " +
-    "hover:bg-black/80 text-white/90 backdrop-blur-md px-3.5 py-1.5 " +
-    "text-xs font-medium border border-white/20 transition-colors shadow-sm";
-
   const titleCls =
     "text-2xl sm:text-4xl md:text-5xl font-extrabold " +
     "tracking-tight text-white leading-tight";
@@ -138,42 +82,33 @@ export function HeroShowcase({
       />
       <div className={overlayCls} />
 
-      {/* Slide Navigation Arrows */}
-      <div className="absolute top-1/2 left-3 z-20 -translate-y-1/2 sm:left-4">
-        <button
-          type="button"
-          onClick={() =>
-            setSlideIdx((prev) => (prev - 1 + slides.length) % slides.length)
-          }
-          className={arrowBtnCls}
-          aria-label="Slide trước"
-        >
-          <ChevronLeft className="size-5" />
-        </button>
-      </div>
-
-      <div className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sm:right-4">
-        <button
-          type="button"
-          onClick={() => setSlideIdx((prev) => (prev + 1) % slides.length)}
-          className={arrowBtnCls}
-          aria-label="Slide tiếp theo"
-        >
-          <ChevronRight className="size-5" />
-        </button>
-      </div>
-
-      {onChangeBackground ? (
-        <div className="absolute top-4 right-4 z-20">
-          <button
-            type="button"
-            onClick={onChangeBackground}
-            className={btnChangeCls}
-          >
-            <Image className="size-3.5" />
-            <span>Đổi ảnh bìa lẩu</span>
-          </button>
-        </div>
+      {slides.length > 1 ? (
+        <>
+          <div className="absolute top-1/2 left-3 z-20 -translate-y-1/2 sm:left-4">
+            <button
+              type="button"
+              onClick={() =>
+                setSlideIdx(
+                  (prev) => (prev - 1 + slides.length) % slides.length,
+                )
+              }
+              className={arrowBtnCls}
+              aria-label="Slide trước"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+          </div>
+          <div className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sm:right-4">
+            <button
+              type="button"
+              onClick={() => setSlideIdx((prev) => (prev + 1) % slides.length)}
+              className={arrowBtnCls}
+              aria-label="Slide tiếp theo"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+          </div>
+        </>
       ) : null}
 
       <div className="relative z-20 flex max-w-2xl flex-col gap-3">
@@ -192,22 +127,24 @@ export function HeroShowcase({
       </div>
 
       {/* Slide Dots Indicator */}
-      <div className="absolute right-6 bottom-5 z-20 flex items-center gap-2">
-        {slides.map((_, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => setSlideIdx(idx)}
-            aria-label={`Chuyển tới slide ${idx + 1}`}
-            className={
-              "h-2 cursor-pointer rounded-full transition-all " +
-              (idx === slideIdx
-                ? "w-7 bg-white"
-                : "w-2 bg-white/40 hover:bg-white/70")
-            }
-          />
-        ))}
-      </div>
+      {slides.length > 1 ? (
+        <div className="absolute right-6 bottom-5 z-20 flex items-center gap-2">
+          {slides.map((slide, idx) => (
+            <button
+              key={`${slide.title}-${idx}`}
+              type="button"
+              onClick={() => setSlideIdx(idx)}
+              aria-label={`Chuyển tới slide ${idx + 1}`}
+              className={
+                "h-2 cursor-pointer rounded-full transition-all " +
+                (idx === slideIdx
+                  ? "w-7 bg-white"
+                  : "w-2 bg-white/40 hover:bg-white/70")
+              }
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

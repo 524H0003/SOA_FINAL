@@ -90,6 +90,7 @@ class PaymentController:
             body,
             idempotency_key=idempotency_key,
             cookies=dict(request.cookies) or None,
+            qr_token=qr_token,
             request_id=req_id_str,
         )
         if not created:

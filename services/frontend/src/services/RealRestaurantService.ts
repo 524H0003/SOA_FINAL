@@ -94,8 +94,8 @@ export class RealRestaurantService {
   }
 
   /** Synchronizes state from all 6 backend microservices into cache. */
-  public async syncState(branchId?: string): Promise<RestaurantState> {
-    return this.stateLoader.syncFromBackend(branchId);
+  public async syncState(branchId?: string, userBitmask?: number): Promise<RestaurantState> {
+    return this.stateLoader.syncFromBackend(branchId, userBitmask);
   }
 
   /** Synchronizes only public datasets for anonymous visitors. */

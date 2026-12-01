@@ -382,9 +382,9 @@ function PromotionsPage(): React.JSX.Element {
                                   <TableCell>
                                     <CenteredCell>
                                       <span>
-                                        {formatDateVn(
-                                          v.validFrom ?? "2026-01-01",
-                                        )}{" "}
+                                        {v.validFrom
+                                          ? formatDateVn(v.validFrom)
+                                          : "Không giới hạn"}{" "}
                                         → {formatDateVn(v.validUntil)}
                                       </span>
                                     </CenteredCell>

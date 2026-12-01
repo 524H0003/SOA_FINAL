@@ -34,7 +34,7 @@ import type {
   PrepTemplate,
 } from "@/src/types/restaurant";
 
-import { formatDateTimeVn, formatDateVn } from "./inventoryHelpers";
+import { formatDateVn } from "./inventoryHelpers";
 
 const DEFAULT_LABEL_CONFIG: LabelTemplateConfig = {
   headerTitle: "LẨU À LA CARTE",
@@ -243,7 +243,7 @@ interface LabelTemplateTabProps {
   readonly labelTemplateConfig?: LabelTemplateConfig;
   /** Admin saves updated label template config. */
   readonly onSaveLabelTemplateConfig?: (config: LabelTemplateConfig) => void;
-  /** Branch ingredients for preview sample. */
+  /** Branch ingredients available for the label preview. */
   readonly branchIngredients: readonly Ingredient[];
 }
 
@@ -271,11 +271,7 @@ function LabelTemplateTab({
     activeConfig.storageNote,
   );
 
-  const sampleIng = branchIngredients[0];
-  const sampleStartedIso = new Date().toISOString();
-  const sampleExpiryIso = new Date(
-    Date.now() + (sampleIng?.openedShelfLifeHours ?? 24) * 3600000,
-  ).toISOString();
+  const previewIngredient = branchIngredients[0];
 
   /** Saves Admin thermal label layout & content settings. */
   function handleSaveLabelTemplate(): void {
@@ -328,42 +324,54 @@ function LabelTemplateTab({
                 ) : null}
               </div>
 
-              <strong className="text-foreground text-base font-extrabold">
-                {sampleIng?.name ?? "Tôm sú tươi sống"}
-              </strong>
-
-              <div
-                className={
-                  "border-border/80 flex flex-col gap-1 border-t pt-2.5"
-                }
-              >
-                {tplShowStarted ? (
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Mở / Làm:</span>
-                    <span className="font-medium tabular-nums">
-                      {formatDateTimeVn(sampleStartedIso)}
-                    </span>
-                  </div>
-                ) : null}
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-foreground font-bold">HSD:</span>
-                  <strong
-                    className={"text-destructive font-extrabold tabular-nums"}
-                  >
-                    {formatDateTimeVn(sampleExpiryIso)}
+              {previewIngredient ? (
+                <>
+                  <strong className="text-foreground text-base font-extrabold">
+                    {previewIngredient.name}
                   </strong>
-                </div>
-                {tplShowCreator ? (
-                  <span className="text-muted-foreground pt-0.5 text-[11px]">
-                    Người in: Trần Thanh Tâm (Bếp trưởng)
-                  </span>
-                ) : null}
-                {tplStorageNote.trim().length > 0 ? (
-                  <span className="text-muted-foreground text-[11px]">
-                    {tplStorageNote}
-                  </span>
-                ) : null}
-              </div>
+
+                  <div
+                    className={
+                      "border-border/80 flex flex-col gap-1 border-t pt-2.5"
+                    }
+                  >
+                    {tplShowStarted ? (
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">Mở / Làm:</span>
+                        <span className="font-medium tabular-nums">
+                          Chưa ghi nhận
+                        </span>
+                      </div>
+                    ) : null}
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-foreground font-bold">HSD:</span>
+                      <strong
+                        className={
+                          "text-destructive font-extrabold tabular-nums"
+                        }
+                      >
+                        {previewIngredient.primaryExpiryDate
+                          ? formatDateVn(previewIngredient.primaryExpiryDate)
+                          : "Chưa thiết lập"}
+                      </strong>
+                    </div>
+                    {tplShowCreator ? (
+                      <span className="text-muted-foreground pt-0.5 text-[11px]">
+                        Người in: —
+                      </span>
+                    ) : null}
+                    {tplStorageNote.trim().length > 0 ? (
+                      <span className="text-muted-foreground text-[11px]">
+                        {tplStorageNote}
+                      </span>
+                    ) : null}
+                  </div>
+                </>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  Chưa có nguyên liệu tại chi nhánh để xem trước tem.
+                </p>
+              )}
             </div>
           </div>
 

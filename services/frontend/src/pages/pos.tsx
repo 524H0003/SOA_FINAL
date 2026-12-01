@@ -1,5 +1,5 @@
 import { UtensilsCrossed } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import {
@@ -26,12 +26,13 @@ import {
   filterPosDishes,
   PosMenuCatalogCard,
 } from "@/components/pos/PosMenuCatalogCard";
+import { usePosPaymentStatus } from "@/components/pos/usePosPaymentStatus";
 import {
   aggregateOrderLines,
-  buildPosReceiptSummary,
   PosModalsGroup,
 } from "@/components/pos/PosModalsGroup";
 import { PosSideTicketPanel } from "@/components/pos/PosSideTicketPanel";
+import { usePosReceiptSummary } from "@/components/pos/usePosReceiptSummary";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
@@ -76,7 +77,9 @@ function PosPage(): React.JSX.Element {
   const [payMethodTab, setPayMethodTab] = useState<"CASH" | "QR">("CASH");
   const [qrOpen, setQrOpen] = useState<boolean>(false);
   const [isConfirmingSePay, setIsConfirmingSePay] = useState<boolean>(false);
-  const sepayTimerRef = useRef<number | null>(null);
+  const [paymentQrUrl, setPaymentQrUrl] = useState<string>("");
+  const [paymentSessionId, setPaymentSessionId] = useState<string | null>(null);
+  const [paymentTableNumber, setPaymentTableNumber] = useState<string>("");
   const [receiptTarget, setReceiptTarget] = useState<ReceiptTarget | null>(
     null,
   );
@@ -85,23 +88,6 @@ function PosPage(): React.JSX.Element {
   const [selectedModId, setSelectedModId] = useState<string>("");
   const [dishNote, setDishNote] = useState<string>("");
   const [dishQty, setDishQty] = useState<number>(1);
-
-  /** Cancels any active simulated SePay webhook polling timer. */
-  function cancelSePaySimulation(): void {
-    if (sepayTimerRef.current !== null) {
-      window.clearTimeout(sepayTimerRef.current);
-      sepayTimerRef.current = null;
-    }
-    setIsConfirmingSePay(false);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (sepayTimerRef.current !== null) {
-        window.clearTimeout(sepayTimerRef.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (
@@ -135,6 +121,27 @@ function PosPage(): React.JSX.Element {
         : [],
     [sessionId, state.orders],
   );
+
+  const confirmedPaymentOrder = usePosPaymentStatus(
+    paymentQrUrl,
+    paymentSessionId,
+    state.orders,
+    refreshState,
+  );
+  useEffect(() => {
+    if (!paymentQrUrl || !paymentSessionId || !confirmedPaymentOrder) {
+      return;
+    }
+    setQrOpen(false);
+    setPaymentQrUrl("");
+    setPaymentSessionId(null);
+    setPaymentTableNumber("");
+    setReceiptTarget({
+      receiptId: confirmedPaymentOrder.receiptId ?? "",
+      sessionId: paymentSessionId,
+    });
+    toast.success("Thanh toán đã được hệ thống xác nhận.");
+  }, [paymentQrUrl, paymentSessionId, confirmedPaymentOrder]);
   const unpaidOrders = sessionOrders.filter(
     (o) => o.paymentStatus === "UNPAID",
   );
@@ -162,7 +169,10 @@ function PosPage(): React.JSX.Element {
     [sessionOrders],
   );
   const categories = useMemo(
-    () => ["Tất cả", ...Array.from(new Set(state.menuItems.map((m) => m.category)))],
+    () => [
+      "Tất cả",
+      ...Array.from(new Set(state.menuItems.map((m) => m.category))),
+    ],
     [state.menuItems],
   );
   const filteredDishes = useMemo(
@@ -288,6 +298,12 @@ function PosPage(): React.JSX.Element {
     if (!sessionId) {
       return;
     }
+    if (paymentQrUrl && paymentSessionId !== sessionId) {
+      toast.error(
+        "Hoàn tất hoặc đóng mã thanh toán đang chờ trước khi thu bàn khác.",
+      );
+      return;
+    }
     if (posDraft.length > 0) {
       toast.error(
         "Còn món trong phiếu tạm chưa gửi bếp. Vui lòng gửi bếp " +
@@ -310,13 +326,26 @@ function PosPage(): React.JSX.Element {
       method,
       posVoucherCode,
     );
-    cancelSePaySimulation();
-    setQrOpen(false);
     refreshState();
     if (!res.ok) {
       toast.error(res.message);
       return;
     }
+    if (method === "PAID_ONLINE") {
+      if (!res.data?.qrUrl) {
+        toast.error("Máy chủ chưa trả về mã QR thanh toán.");
+        return;
+      }
+      setPaymentQrUrl(res.data.qrUrl);
+      setPaymentSessionId(sessionId);
+      setPaymentTableNumber(activeTable?.tableNumber ?? "");
+      toast.info(res.message);
+      return;
+    }
+    setQrOpen(false);
+    setPaymentQrUrl("");
+    setPaymentSessionId(null);
+    setPaymentTableNumber("");
     toast.success(res.message);
     if (res.data) {
       setReceiptTarget({
@@ -331,16 +360,21 @@ function PosPage(): React.JSX.Element {
     setPosVoucherInput("");
   }
 
-  /** Simulates SePay webhook bank-transfer confirmation with double-tap guard. */
-  function handleSimulateSePayWebhook(): void {
+  /** Creates an online payment attempt; only backend confirmation marks it paid. */
+  async function handleCreateSePayPayment(): Promise<void> {
     if (isConfirmingSePay || !sessionId) {
       return;
     }
+    if (paymentQrUrl) {
+      refreshState();
+      return;
+    }
     setIsConfirmingSePay(true);
-    sepayTimerRef.current = window.setTimeout(() => {
-      sepayTimerRef.current = null;
-      handleBatchPay("PAID_ONLINE");
-    }, 900);
+    try {
+      await handleBatchPay("PAID_ONLINE");
+    } finally {
+      setIsConfirmingSePay(false);
+    }
   }
 
   /** Closes active table session after verifying settlement and empty draft. */
@@ -370,16 +404,12 @@ function PosPage(): React.JSX.Element {
   const draftTotal = posDraft.reduce((s, d) => s + d.unitPrice * d.quantity, 0);
   const activeBranchName =
     state.branches.find((b) => b.id === state.activeBranchId)?.name ??
-    "Lẩu À la carte — Quận 1";
-  const receiptSummary = useMemo(
-    () =>
-      buildPosReceiptSummary(
-        receiptTarget?.sessionId ?? null,
-        state.orders,
-        state.branches,
-        activeBranchName,
-      ),
-    [receiptTarget, state.orders, state.branches, activeBranchName],
+    "Chi nhánh hiện tại";
+  const receiptSummary = usePosReceiptSummary(
+    receiptTarget?.sessionId ?? null,
+    state.orders,
+    state.branches,
+    activeBranchName,
   );
 
   return (
@@ -394,6 +424,12 @@ function PosPage(): React.JSX.Element {
               tables={tableTabs}
               activeTableId={activeTable.id}
               onSelectTable={(id) => {
+                if (paymentQrUrl || isConfirmingSePay) {
+                  toast.error(
+                    "Chờ xác nhận thanh toán đang chờ trước khi đổi bàn.",
+                  );
+                  return;
+                }
                 setSelectedTableId(id);
                 setPosDraft([]);
                 setCashTendered("");
@@ -484,20 +520,14 @@ function PosPage(): React.JSX.Element {
         onConfirmCustomize={handleConfirmCustomizeDish}
         qrOpen={qrOpen}
         onCloseQr={() => {
-          cancelSePaySimulation();
           setQrOpen(false);
         }}
         activeBranchName={activeBranchName}
-        activeTableNumber={activeTable?.tableNumber ?? ""}
-        qrValue={
-          activeTable
-            ? `SEPAY://VIETINBANK/102874639201/${netUnpaidTotal}/` +
-              `BAN${activeTable.tableNumber}`
-            : ""
-        }
+        activeTableNumber={paymentTableNumber || activeTable?.tableNumber || ""}
+        qrValue={paymentQrUrl}
         netUnpaidTotal={netUnpaidTotal}
         isConfirmingSePay={isConfirmingSePay}
-        onConfirmSePay={handleSimulateSePayWebhook}
+        onConfirmSePay={() => void handleCreateSePayPayment()}
         receiptOpen={receiptTarget !== null && receiptSummary.orders.length > 0}
         onCloseReceipt={() => setReceiptTarget(null)}
         receiptId={receiptTarget?.receiptId ?? ""}

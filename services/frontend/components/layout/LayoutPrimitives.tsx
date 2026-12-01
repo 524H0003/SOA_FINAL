@@ -64,7 +64,5 @@ export {
   ServiceRequestDialog,
   SpaciousCustomDialogContent,
   StepTracker,
-  UpcomingEventsShowcase,
   VoucherPromoCard,
 } from "./primitives/CustomerMenuUi/index";
-export type { UpcomingEventItem } from "./primitives/CustomerMenuUi/index";

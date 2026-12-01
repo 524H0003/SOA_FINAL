@@ -148,9 +148,9 @@ export interface PosModalsGroupProps {
   readonly qrValue: string;
   /** Net unpaid total in VND. */
   readonly netUnpaidTotal: number;
-  /** True while simulating / confirming SePay webhook. */
+  /** True while creating the SePay payment attempt. */
   readonly isConfirmingSePay: boolean;
-  /** Triggers SePay settlement confirmation. */
+  /** Creates a SePay attempt or refreshes its current status. */
   readonly onConfirmSePay: () => void;
   /** Receipt modal open flag. */
   readonly receiptOpen: boolean;
@@ -285,11 +285,17 @@ export function PosModalsGroup({
         tableNumber={activeTableNumber}
         qrValue={qrValue}
         amountText={formatVnd(netUnpaidTotal)}
-        guideText="Quét mã ngân hàng để thanh toán hóa đơn"
+        guideText={
+          qrValue
+            ? "Quét mã bằng ứng dụng ngân hàng để thanh toán hóa đơn."
+            : "Tạo yêu cầu thanh toán để nhận mã QR từ máy chủ."
+        }
         waitingText={
           isConfirmingSePay
-            ? "Đang đối soát giao dịch từ SePay..."
-            : "Đang chờ SePay xác nhận chuyển khoản..."
+            ? "Đang tạo yêu cầu thanh toán..."
+            : qrValue
+              ? "Đang chờ hệ thống xác nhận giao dịch..."
+              : undefined
         }
         actions={
           <>
@@ -302,8 +308,10 @@ export function PosModalsGroup({
             </Button>
             <Button disabled={isConfirmingSePay} onClick={onConfirmSePay}>
               {isConfirmingSePay
-                ? "Đang xác nhận..."
-                : "Xác nhận thanh toán SePay"}
+                ? "Đang tạo yêu cầu..."
+                : qrValue
+                  ? "Kiểm tra trạng thái thanh toán"
+                  : "Tạo mã QR thanh toán"}
             </Button>
           </>
         }

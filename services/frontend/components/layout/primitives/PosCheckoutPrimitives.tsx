@@ -6,7 +6,6 @@ import {
   Receipt,
   Ticket,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -259,7 +258,7 @@ export function PaymentReceiptDialog({
   );
 }
 
-/** Customer-ready QR display dialog rendering a scannable 280x280px SVG QR. */
+/** Customer-ready QR display dialog rendering the QR image returned by SePay. */
 export function QrDisplayModal({
   open,
   onOpenChange,
@@ -312,12 +311,10 @@ export function QrDisplayModal({
           }
         >
           {qrValue.length > 0 ? (
-            <QRCodeSVG
-              value={qrValue}
-              size={280}
-              level="M"
-              bgColor="#ffffff"
-              fgColor="#000000"
+            <img
+              src={qrValue}
+              alt={`Mã QR thanh toán bàn ${tableNumber}`}
+              className="size-70 object-contain"
             />
           ) : (
             <div className="text-muted-foreground flex size-70 items-center justify-center">

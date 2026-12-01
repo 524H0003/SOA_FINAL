@@ -32,7 +32,10 @@ function toBackendModifierName(item: {
 
 /** Order placement, KDS progression, payment settlement, and service calls. */
 export class OrderService {
-  /** Submits a hotpot order round, locks quote, and optionally starts online pay. */
+  /**
+   * Submits a hotpot order round, locks quote, and optionally starts online
+   * pay.
+   */
   public async placeOrder(
     params: PlaceOrderParams,
   ): Promise<OperationResult<OrderRecord>> {
@@ -217,8 +220,15 @@ export class OrderService {
     }
     const record: OrderRecord = {
       ...convertApiOrder(ordRes.data),
-      paymentStatus: method === "PAID_CASH" ? "PAID_CASH" : "PAID_ONLINE",
-      receiptId: receiptNo ?? `RCP-${attemptRes.data.reference_code}`,
+      paymentStatus:
+        method === "PAID_CASH" || attemptRes.data.status === "SUCCEEDED"
+          ? method
+          : "UNPAID",
+      receiptId:
+        receiptNo ??
+        (attemptRes.data.status === "SUCCEEDED"
+          ? `RCP-${attemptRes.data.reference_code}`
+          : null),
       tipAmount: toNum(attemptRes.data.tip_amount),
       qrUrl: attemptRes.data.qr_url ?? null,
       paymentReference: attemptRes.data.reference_code,
@@ -325,26 +335,34 @@ export class OrderService {
             discountAmount: 0,
             finalTotal: toNum(settlement.food_total),
             status: "COMPLETED",
-            paymentStatus: method,
+            paymentStatus: "UNPAID",
             ingredientsPicked: true,
             receiptId: receiptNo ?? `RCP-${settlement.attempt.reference_code}`,
             createdAt: settlement.attempt.created_at,
           };
 
+    const paymentSucceeded =
+      method === "PAID_CASH" || settlement.attempt.status === "SUCCEEDED";
     const enriched: OrderRecord = {
       ...baseRecord,
-      paymentStatus: method === "PAID_CASH" ? "PAID_CASH" : "PAID_ONLINE",
-      receiptId: receiptNo ?? `RCP-${settlement.attempt.reference_code}`,
+      paymentStatus: paymentSucceeded ? method : "UNPAID",
+      receiptId:
+        receiptNo ??
+        (paymentSucceeded ? `RCP-${settlement.attempt.reference_code}` : null),
       tipAmount: toNum(settlement.tip_amount),
       qrUrl: settlement.attempt.qr_url ?? null,
       paymentReference: settlement.attempt.reference_code,
     };
 
-    const baseMsg = closeSession
-      ? "Đã quyết toán và yêu cầu đóng phiên bàn."
-      : method === "PAID_CASH"
-        ? "Đã thu tiền mặt cho toàn bộ phiên bàn."
-        : `Đã tạo mã VietQR quyết toán (${settlement.attempt.reference_code}).`;
+    const baseMsg =
+      method === "PAID_ONLINE"
+        ? closeSession
+          ? `Đã tạo mã VietQR (${settlement.attempt.reference_code}). ` +
+            "Phiên bàn chỉ đóng sau khi thanh toán thành công."
+          : `Đã tạo mã VietQR quyết toán (${settlement.attempt.reference_code}).`
+        : closeSession
+          ? "Đã quyết toán và yêu cầu đóng phiên bàn."
+          : "Đã thu tiền mặt cho toàn bộ phiên bàn.";
     return { ok: true, message: `${baseMsg}${warningMsg}`, data: enriched };
   }
 

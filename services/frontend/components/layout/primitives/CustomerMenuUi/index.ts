@@ -9,7 +9,5 @@ export { ModifierChoiceCard } from "./ModifierChoiceCard";
 export { LargeTouchStepper } from "./LargeTouchStepper";
 export { ModalStickyFooter } from "./ModalStickyFooter";
 export { ServiceRequestDialog } from "./ServiceRequestDialog";
-export { UpcomingEventsShowcase } from "./UpcomingEventsShowcase";
-export type { UpcomingEventItem } from "./UpcomingEventsShowcase";
 export { DineInStepsStrip } from "./DineInStepsStrip";
 export { ReadOnlyPreviewBanner } from "./ReadOnlyPreviewBanner";

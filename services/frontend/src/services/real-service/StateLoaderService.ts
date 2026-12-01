@@ -4,7 +4,11 @@
  * endpoints gracefully.
  */
 
-import type { BomItem, RestaurantState } from "@/src/types/restaurant";
+import {
+  PERMISSIONS,
+  type BomItem,
+  type RestaurantState,
+} from "@/src/types/restaurant";
 import {
   adminApi,
   inventoryApi,
@@ -88,7 +92,7 @@ export class StateLoaderService {
   constructor() {
     const savedBranch =
       typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "";
     this.cachedState = createEmptyRestaurantState(savedBranch);
   }
@@ -127,7 +131,7 @@ export class StateLoaderService {
     const savedBranch =
       preferredBranchId ??
       (typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "");
     const activeBranchId =
       branches.find((b) => b.id === savedBranch)?.id ??
@@ -136,12 +140,16 @@ export class StateLoaderService {
     if (activeBranchId && typeof window !== "undefined") {
       window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranchId);
     }
-    const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
+    const branchParam = activeBranchId
+      ? { branch_id: activeBranchId }
+      : undefined;
     const [menuRes, campaignsRes] = await Promise.all([
       restaurantApi.listMenuItems(branchParam),
       promotionApi.listCampaigns(branchParam),
     ]);
-    const menuItems = menuRes.ok ? menuRes.data.map((m) => convertApiMenuItem(m)) : [];
+    const menuItems = menuRes.ok
+      ? menuRes.data.map((m) => convertApiMenuItem(m))
+      : [];
     const vouchers = campaignsRes.ok
       ? campaignsRes.data.map(convertApiCampaignToVoucher)
       : [];
@@ -157,6 +165,7 @@ export class StateLoaderService {
   /** Fetches live domain datasets in parallel from all 6 microservices. */
   public async syncFromBackend(
     preferredBranchId?: string,
+    userBitmask?: number,
   ): Promise<RestaurantState> {
     const branchRes = await restaurantApi.listBranches();
     const branches = branchRes.ok
@@ -166,7 +175,7 @@ export class StateLoaderService {
     const savedBranch =
       preferredBranchId ??
       (typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "");
     const activeBranchId =
       branches.find((b) => b.id === savedBranch)?.id ??
@@ -177,7 +186,14 @@ export class StateLoaderService {
       window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranchId);
     }
 
-    const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
+    const branchParam = activeBranchId
+      ? { branch_id: activeBranchId }
+      : undefined;
+    const serviceCallsResultPromise =
+      userBitmask === undefined ||
+      (userBitmask & PERMISSIONS.ORDER_CREATE) !== 0
+        ? Promise.allSettled([restaurantApi.listServiceCalls(branchParam)])
+        : undefined;
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
       restaurantApi.listTables(branchParam),
@@ -186,7 +202,6 @@ export class StateLoaderService {
           ? { branch_id: activeBranchId, status: "OPEN" }
           : { status: "OPEN" },
       ),
-      restaurantApi.listServiceCalls(branchParam),
       restaurantApi.listReviews(branchParam),
       orderApi.listOrders(branchParam),
       inventoryApi.listWarehouses(branchParam),
@@ -202,25 +217,28 @@ export class StateLoaderService {
       promotionApi.listCampaigns(branchParam),
       adminApi.listUsers(),
     ]);
+    const serviceCallsResult = serviceCallsResultPromise
+      ? (await serviceCallsResultPromise)[0]
+      : undefined;
 
     const rawMenu = unwrapArray(results[0]);
     const rawTables = unwrapArray(results[1]);
     const rawSessions = unwrapArray(results[2]);
-    const rawCalls = unwrapArray(results[3]);
-    const rawReviews = unwrapArray(results[4]);
-    const rawOrders = unwrapArray(results[5]);
-    const rawWarehouses = unwrapArray(results[6]);
-    const rawIngredients = unwrapArray(results[7]);
-    const rawStock = unwrapArray(results[8]);
-    const rawRecipes = unwrapArray(results[9]);
-    const rawStocktakes = unwrapArray(results[10]);
-    const rawSuppliers = unwrapArray(results[11]);
-    const rawPos = unwrapArray(results[12]);
-    const rawPrepTemplates = unwrapArray(results[13]);
-    const rawLabels = unwrapArray(results[14]);
-    const rawWaste = unwrapArray(results[15]);
-    const rawCampaigns = unwrapArray(results[16]);
-    const rawUsers = unwrapArray(results[17]);
+    const rawCalls = serviceCallsResult ? unwrapArray(serviceCallsResult) : [];
+    const rawReviews = unwrapArray(results[3]);
+    const rawOrders = unwrapArray(results[4]);
+    const rawWarehouses = unwrapArray(results[5]);
+    const rawIngredients = unwrapArray(results[6]);
+    const rawStock = unwrapArray(results[7]);
+    const rawRecipes = unwrapArray(results[8]);
+    const rawStocktakes = unwrapArray(results[9]);
+    const rawSuppliers = unwrapArray(results[10]);
+    const rawPos = unwrapArray(results[11]);
+    const rawPrepTemplates = unwrapArray(results[12]);
+    const rawLabels = unwrapArray(results[13]);
+    const rawWaste = unwrapArray(results[14]);
+    const rawCampaigns = unwrapArray(results[15]);
+    const rawUsers = unwrapArray(results[16]);
 
     const warehouses = rawWarehouses.map(convertApiWarehouse);
     const stockByIngredient = new Map(
@@ -269,7 +287,10 @@ export class StateLoaderService {
       convertApiTableSession(s, roundCountBySession.get(s.id) ?? 0),
     );
     const orders = rawOrders.map((o) =>
-      convertApiOrder(o, o.table_id ? (tableNumById.get(o.table_id) ?? "") : ""),
+      convertApiOrder(
+        o,
+        o.table_id ? (tableNumById.get(o.table_id) ?? "") : "",
+      ),
     );
     const suppliers = rawSuppliers.map(convertApiSupplier);
     const supplierNameMap = new Map(suppliers.map((s) => [s.id, s.name]));

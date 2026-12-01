@@ -67,7 +67,7 @@ function OrdersPage(): React.JSX.Element {
   const [voucherModalOpen, setVoucherModalOpen] = useState<boolean>(false);
   const [voucherInput, setVoucherInput] = useState<string>("");
 
-  const [rating, setRating] = useState<number>(5);
+  const [rating, setRating] = useState<number>(0);
   const [feedback, setFeedback] = useState<string>("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedTip, setSelectedTip] = useState<number>(0);
@@ -147,10 +147,7 @@ function OrdersPage(): React.JSX.Element {
   const sessionTotal = Math.max(0, sessionSubtotal - sessionDiscount);
   const totalWithTip = sessionTotal + selectedTip;
 
-  const qrPayload =
-    serverQrUrl ??
-    `SEPAY://VIETINBANK/102874639201/${totalWithTip}/` +
-      `BAN${activeTable?.tableNumber ?? "01"}`;
+  const qrPayload = serverQrUrl ?? "";
 
   const isSessionPaid =
     activeOrders.length > 0 &&
@@ -200,6 +197,10 @@ function OrdersPage(): React.JSX.Element {
     if (!activeSessionId) {
       return;
     }
+    if (serverQrUrl) {
+      refreshState();
+      return;
+    }
     const res = await restaurantService.paySessionOrders(
       activeSessionId,
       "PAID_ONLINE",
@@ -210,10 +211,12 @@ function OrdersPage(): React.JSX.Element {
     if (res.ok) {
       if (res.data?.qrUrl) {
         setServerQrUrl(res.data.qrUrl);
+        toast.info(
+          "Đã tạo yêu cầu thanh toán. Quét mã QR và chờ hệ thống xác nhận giao dịch.",
+        );
+      } else {
+        toast.error("Máy chủ chưa trả về mã QR thanh toán.");
       }
-      toast.success(
-        `Thanh toán ${formatVnd(totalWithTip)} thành công qua SePay VietQR!`,
-      );
     } else {
       toast.error(res.message);
     }
@@ -244,11 +247,17 @@ function OrdersPage(): React.JSX.Element {
     if (!activeTable) {
       return;
     }
-    if (rating > 0 || feedback.trim().length > 0 || selectedTags.length > 0) {
+    const hasReviewDetails =
+      feedback.trim().length > 0 || selectedTags.length > 0;
+    if (rating > 0 || hasReviewDetails) {
+      if (rating === 0) {
+        toast.error("Chọn số sao để gửi góp ý hoặc xóa nội dung đánh giá.");
+        return;
+      }
       await restaurantService.submitCustomerReview({
         branchId: activeTable.branchId,
         tableNumber: activeTable.tableNumber,
-        rating: rating > 0 ? rating : 5,
+        rating,
         topic: selectedTags[0] ?? "Trải nghiệm chung",
         comment: feedback,
       });

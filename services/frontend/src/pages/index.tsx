@@ -2,13 +2,11 @@ import {
   ArrowRight,
   ChefHat,
   CreditCard,
-  Image,
   Package,
   ShieldCheck,
   TicketPercent,
   UtensilsCrossed,
 } from "lucide-react";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
@@ -28,11 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  BANNER_PRESETS,
-  HomeBannerCustomizerDialog,
-  UPCOMING_EVENTS,
-} from "@/components/customer/HomeShowcaseConfig";
 import { CustomerLayout } from "@/components/layout/CustomerLayout";
 import {
   DineInStepsStrip,
@@ -47,7 +40,6 @@ import {
   StaffPersonaBanner,
   SurfaceBox,
   TableStatusBadge,
-  UpcomingEventsShowcase,
   VoucherPromoCard,
 } from "@/components/layout/LayoutPrimitives";
 import { toast } from "@/components/layout/PillToaster";
@@ -128,9 +120,13 @@ const ROLE_SHORTCUTS: readonly RoleShortcut[] = [
   },
 ];
 
+const HERO_IMAGE_URL =
+  "https://images.unsplash.com/photo-1547928576-a4a33237cbc3?" +
+  "auto=format&fit=crop&w=1600&q=80";
+
 /**
- * Modern hotpot culinary portal showcasing upcoming restaurant events,
- * promotional vouchers, dine-in instructions, and 16-bit RBAC workspaces.
+ * Customer home page showcasing live campaigns, dine-in instructions, and
+ * permission-filtered staff workspaces.
  */
 function HomePage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -143,17 +139,38 @@ function HomePage(): React.JSX.Element {
     refreshState,
   } = useRestaurant();
 
-  const [bannerImg, setBannerImg] = useState<string>(
-    BANNER_PRESETS[0]?.url ?? "",
-  );
-  const [bgDialogOpen, setBgDialogOpen] = useState<boolean>(false);
-  const [customUrl, setCustomUrl] = useState<string>("");
-
   const currentBranch = state.branches.find(
     (b) => b.id === state.activeBranchId,
   );
 
   const activeVouchers = state.vouchers.filter((v) => v.isActive);
+  const heroSlides =
+    activeVouchers.length > 0
+      ? activeVouchers.map((voucher) => {
+          const discount =
+            voucher.discountType === "PERCENT"
+              ? `Giảm ${voucher.discountValue}%`
+              : `Giảm ${formatVnd(voucher.discountValue)}`;
+          const minimum =
+            voucher.minOrderAmount > 0
+              ? ` cho đơn từ ${formatVnd(voucher.minOrderAmount)}`
+              : "";
+          return {
+            title: voucher.campaignName,
+            subtitle: `${discount}${minimum}. Mã ưu đãi: ${voucher.code}.`,
+            badgeText: `Ưu đãi ${voucher.code}`,
+            imageUrl: HERO_IMAGE_URL,
+          };
+        })
+      : [
+          {
+            title: "Khám phá thực đơn",
+            subtitle:
+              "Xem các món ăn đang được phục vụ tại chi nhánh nhà hàng.",
+            badgeText: "Lẩu À la carte",
+            imageUrl: HERO_IMAGE_URL,
+          },
+        ];
 
   // Check if customer is currently seated via verified active QR token
   const seatedTable = state.tables.find(
@@ -188,17 +205,6 @@ function HomePage(): React.JSX.Element {
     );
   }
 
-  /** Applies a new custom background URL to hero showcase banner. */
-  function handleApplyCustomBackground(): void {
-    const clean = customUrl.trim();
-    if (clean.length > 0) {
-      setBannerImg(clean);
-      setBgDialogOpen(false);
-      setCustomUrl("");
-      toast.success("Đã cập nhật ảnh nền bìa lẩu mới thành công!");
-    }
-  }
-
   /** Restores initial seed dataset for clean operational state. */
   function handleResetSeed(): void {
     restaurantService.resetDemoData();
@@ -207,13 +213,6 @@ function HomePage(): React.JSX.Element {
   }
 
   const isCustomer = currentUser.role === "CUSTOMER";
-  const canManageBanner =
-    !isCustomer &&
-    (hasBitPermission(currentUser.bitmask, PERMISSIONS.PROMO_MANAGE) ||
-      currentUser.role === "ADMIN" ||
-      currentUser.role === "MANAGER" ||
-      currentUser.role === "MARKETING");
-
   // Filter staff shortcuts according to active staff permissions
   const authorizedStaffShortcuts = ROLE_SHORTCUTS.filter(
     (item) =>
@@ -286,16 +285,7 @@ function HomePage(): React.JSX.Element {
 
           {/* Hero Promotional Showcase Banner */}
           <HeroShowcase
-            title="Đại tiệc Nhúng Lẩu Thượng Hạng"
-            subtitle={
-              "Thưởng thức 5 vị nước lẩu truyền thống, thịt bò Wagyu mềm tan " +
-              "và hải sản tươi sống mỗi ngày. Gọi món tại bàn tức thì qua mã QR."
-            }
-            badgeText="Ưu đãi độc quyền hôm nay"
-            imageUrl={bannerImg}
-            onChangeBackground={
-              canManageBanner ? () => setBgDialogOpen(true) : undefined
-            }
+            slides={heroSlides}
             actions={
               <InlineRow>
                 <HeroActionButton
@@ -315,15 +305,6 @@ function HomePage(): React.JSX.Element {
                       : "Khám phá Thực đơn tham khảo"}
                   </span>
                 </HeroActionButton>
-                {canManageBanner ? (
-                  <HeroActionButton
-                    variant="glass"
-                    onClick={() => setBgDialogOpen(true)}
-                  >
-                    <Image />
-                    <span>Cấu hình Banner (Marketing/IT)</span>
-                  </HeroActionButton>
-                ) : null}
               </InlineRow>
             }
           />
@@ -415,17 +396,6 @@ function HomePage(): React.JSX.Element {
           {/* Customer View: Upcoming Events & Dine-in Guide (No public table map) */}
           {isCustomer ? (
             <>
-              <UpcomingEventsShowcase
-                heading="Sự kiện & Trải nghiệm sắp tới tại Lẩu À la carte"
-                subtitle={
-                  "Ghé thăm nhà hàng cùng gia đình và bạn bè để trải nghiệm " +
-                  "ẩm thực lẩu đỉnh cao cùng các ưu đãi đặc biệt trong tháng."
-                }
-                events={UPCOMING_EVENTS}
-                actionLabel="Xem thực đơn tham khảo"
-                onAction={() => navigate("/menu")}
-              />
-
               <DineInStepsStrip />
             </>
           ) : (
@@ -476,25 +446,6 @@ function HomePage(): React.JSX.Element {
           )}
         </Stack>
       </PageContainer>
-
-      <HomeBannerCustomizerDialog
-        open={bgDialogOpen}
-        onOpenChange={setBgDialogOpen}
-        bannerImg={bannerImg}
-        customUrl={customUrl}
-        onCustomUrlChange={setCustomUrl}
-        onApplyCustomUrl={handleApplyCustomBackground}
-        onSelectPreset={(preset) => {
-          setBannerImg(preset.url);
-          setBgDialogOpen(false);
-          toast.success(`Đã áp dụng ảnh banner: ${preset.name}`);
-        }}
-        onResetDefault={() => {
-          setBannerImg(BANNER_PRESETS[0]?.url ?? "");
-          setBgDialogOpen(false);
-          toast.info("Đã đặt lại ảnh bìa mặc định");
-        }}
-      />
     </CustomerLayout>
   );
 }

@@ -20,7 +20,7 @@ describe("RealRestaurantService", () => {
     vi.restoreAllMocks();
   });
 
-  it("instantiates and hydrates live state across services while tolerating 403", async () => {
+  it("skips branch service calls when the active user lacks order-create permission", async () => {
     vi.spyOn(restaurantApi, "listBranches").mockResolvedValue({
       ok: true,
       data: [
@@ -104,12 +104,13 @@ describe("RealRestaurantService", () => {
     });
 
     const service = new RealRestaurantService();
-    const state = await service.syncState();
+    const state = await service.syncState(undefined, 4007);
 
     expect(state.branches).toHaveLength(1);
     expect(state.activeBranchId).toBe("br-1");
     expect(service.getState().activeBranchId).toBe("br-1");
     expect(state.users).toEqual([]);
+    expect(restaurantApi.listServiceCalls).not.toHaveBeenCalled();
   });
 
   it("authenticates via HttpOnly cookie login endpoint", async () => {

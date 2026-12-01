@@ -146,6 +146,8 @@ describe("OrderService", () => {
     expect(result.ok).toBe(true);
     expect(result.data?.tipAmount).toBe(20000);
     expect(result.data?.qrUrl).toContain("qr.sepay.vn");
+    expect(result.data?.paymentStatus).toBe("UNPAID");
+    expect(result.data?.receiptId).toBeNull();
     expect(settleSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         session_id: "sess-1",
@@ -185,16 +187,18 @@ describe("OrderService", () => {
         },
       },
     });
-    const cashSpy = vi.spyOn(paymentApi, "confirmCashPayment").mockResolvedValue({
-      ok: true,
-      data: {
-        id: "res-1",
-        attempt_id: "att-2",
-        status: "SUCCEEDED",
-        receipt_no: "RCP-001",
-        session_closed: true,
-      },
-    });
+    const cashSpy = vi
+      .spyOn(paymentApi, "confirmCashPayment")
+      .mockResolvedValue({
+        ok: true,
+        data: {
+          id: "res-1",
+          attempt_id: "att-2",
+          status: "SUCCEEDED",
+          receipt_no: "RCP-001",
+          session_closed: true,
+        },
+      });
     vi.spyOn(orderApi, "getOrder").mockResolvedValue({
       ok: true,
       data: { ...SAMPLE_API_ORDER, payment_succeeded: true },

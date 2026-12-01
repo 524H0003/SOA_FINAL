@@ -56,6 +56,7 @@ class PaymentService:
         *,
         idempotency_key: str | None = None,
         cookies: dict[str, str] | None = None,
+        qr_token: str | None = None,
         request_id: str | None = None,
     ) -> tuple[PaymentAttemptResponse, bool]:
         """Verify quote, protect holds, lock order, and create idempotent attempt (UC-028)."""
@@ -74,6 +75,7 @@ class PaymentService:
         order = await self.order_client.get_order(
             data.order_id,
             cookies=cookies,
+            qr_token=qr_token,
             request_id=request_id,
         )
         if order.status not in {"INVENTORY_RESERVED", "PAYMENT_PENDING"}:

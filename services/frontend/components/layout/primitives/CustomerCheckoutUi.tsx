@@ -69,7 +69,7 @@ export function RestaurantRatingSection({
 }): React.JSX.Element {
   const availableTags = [
     "Nước lẩu chuẩn vị",
-    "Bò Wagyu tươi mềm",
+    "Chất lượng món ăn",
     "Phục vụ chu đáo",
     "Nước chấm đa dạng",
     "Không gian sạch sẽ",
@@ -450,28 +450,27 @@ export function CheckoutPaymentSection({
                     "items-center justify-center gap-1.5"
                   }
                 >
-                  <QrCode className="size-28 text-neutral-900 sm:size-32" />
-                  <span
-                    className={
-                      "text-[9px] font-bold text-neutral-500 " +
-                      "font-mono tracking-wider"
-                    }
-                  >
-                    VIETQR · SEPAY
-                  </span>
+                  {qrPayload ? (
+                    <img
+                      src={qrPayload}
+                      alt={`Mã QR thanh toán bàn ${tableNumber}`}
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 text-center">
+                      <QrCode className="text-muted-foreground size-12" />
+                      <span className="text-muted-foreground text-xs">
+                        Tạo yêu cầu thanh toán để tải mã QR
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <p className="text-muted-foreground max-w-xs text-xs">
-                  Mã QR đã tự động tích hợp số tiền và nội dung chuyển khoản.
-                  Quý khách quét bằng bất kỳ ứng dụng ngân hàng nào.
+                  {qrPayload
+                    ? "Quét mã bằng ứng dụng ngân hàng. " +
+                      "Trạng thái sẽ cập nhật sau khi hệ thống xác nhận giao dịch."
+                    : "Mã QR thanh toán sẽ hiển thị sau khi tạo yêu cầu thanh toán."}
                 </p>
-                <code
-                  className={
-                    "text-muted-foreground/70 font-mono text-[10px] " +
-                    "bg-muted/50 max-w-sm rounded px-2 py-0.5 break-all"
-                  }
-                >
-                  {qrPayload}
-                </code>
               </div>
             ) : (
               <div
@@ -499,7 +498,9 @@ export function CheckoutPaymentSection({
             {paymentMethod === "QR" ? (
               <Button size="lg" onClick={onConfirmPayment}>
                 <CheckCircle2 />
-                Xác nhận đã chuyển khoản thành công
+                {qrPayload
+                  ? "Cập nhật trạng thái thanh toán"
+                  : "Tạo mã QR thanh toán"}
               </Button>
             ) : (
               <Button size="lg" onClick={onRequestCash}>

@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { DashboardAnalyticsSection } from "@/components/dashboard/DashboardAnalyticsSection";
+import { DashboardFeedbackSection } from "@/components/dashboard/DashboardFeedbackSection";
 import { BackofficeLayout } from "@/components/layout/BackofficeLayout";
 import {
   GridLayout,
@@ -52,6 +52,9 @@ function DashboardPage(): React.JSX.Element {
   const shiftRevenue = branchOrders
     .filter((o) => o.paymentStatus !== "UNPAID")
     .reduce((sum, o) => sum + o.finalTotal, 0);
+  const branchReviews = state.reviews.filter(
+    (review) => review.branchId === state.activeBranchId,
+  );
 
   const unpaidOrders = branchOrders.filter((o) => o.paymentStatus === "UNPAID");
   const unpaidTotal = unpaidOrders.reduce((sum, o) => sum + o.finalTotal, 0);
@@ -94,6 +97,10 @@ function DashboardPage(): React.JSX.Element {
   const canProcessOrders = hasBitPermission(
     currentUser.bitmask,
     PERMISSIONS.ORDER_PROCESS,
+  );
+  const canViewServiceCalls = hasBitPermission(
+    currentUser.bitmask,
+    PERMISSIONS.ORDER_CREATE,
   );
 
   /** Marks a customer table request as attended by staff. */
@@ -230,10 +237,10 @@ function DashboardPage(): React.JSX.Element {
           </GridLayout>
 
           {!isServiceStaff && !isKitchenStaff ? (
-            <DashboardAnalyticsSection shiftRevenue={shiftRevenue} />
+            <DashboardFeedbackSection reviews={branchReviews} />
           ) : null}
 
-          {!isKitchenStaff ? (
+          {canViewServiceCalls ? (
             <Card>
               <CardHeader>
                 <CardTitle>

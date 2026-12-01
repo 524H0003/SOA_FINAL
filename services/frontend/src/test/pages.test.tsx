@@ -120,11 +120,12 @@ vi.mock("@/src/services/RealRestaurantService", () => {
 });
 
 describe("pages & upgraded UI", () => {
-  it("renders the home page", () => {
+  it("renders a neutral home hero when no live campaigns exist", () => {
     render(<HomePage />);
     expect(
-      screen.getByRole("heading", { name: "Đại tiệc Nhúng Lẩu Thượng Hạng" }),
+      screen.getByRole("heading", { name: "Khám phá thực đơn" }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Sự kiện sắp diễn ra/i)).not.toBeInTheDocument();
   });
 
   it("renders the default service documentation", () => {
