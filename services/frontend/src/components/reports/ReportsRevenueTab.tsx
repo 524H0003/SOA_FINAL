@@ -247,13 +247,21 @@ export function ReportsRevenueTab({
           />
           <KpiTile
             label="Tổng giá vốn (Cost)"
-            value={formatVnd(matrix.grandCost)}
-            hint="Tính theo định lượng BOM & bảng giá NVL"
+            value={
+              matrix.grandCost === null
+                ? "Chưa đủ dữ liệu"
+                : formatVnd(matrix.grandCost)
+            }
+            hint="Chỉ tính khi có đủ định lượng BOM và giá nguyên liệu"
             action={<UtensilsCrossed className="size-4 text-muted-foreground" />}
           />
           <KpiTile
             label="% Cost trung bình"
-            value={`${matrix.grandCostPct.toFixed(1)}%`}
+            value={
+              matrix.grandCostPct === null
+                ? "—"
+                : `${matrix.grandCostPct.toFixed(1)}%`
+            }
             hint="Tỷ lệ giá vốn trên tổng doanh thu"
             action={<Percent className="size-4 text-muted-foreground" />}
           />

@@ -29,43 +29,6 @@ export interface HeroSlideItem {
   readonly imageUrl: string;
 }
 
-/** Pre-curated hotpot promotional campaign slides. */
-const DEFAULT_HOTPOT_SLIDES: readonly HeroSlideItem[] = [
-  {
-    title: "Đại tiệc Nhúng Lẩu Thượng Hạng",
-    subtitle:
-      "Thưởng thức 5 vị nước lẩu truyền thống, " +
-      "thịt bò Wagyu mềm tan " +
-      "và hải sản tươi sống mỗi ngày. Gọi món " +
-      "tại bàn tức thì qua mã QR.",
-    badgeText: "Ưu đãi độc quyền hôm nay",
-    imageUrl:
-      "https://images.unsplash.com/photo-1547928576-a4a33237cbc3?" +
-      "auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    title: "Khung Giờ Vàng · Tặng Set Rau Nấm Tươi",
-    subtitle:
-      "Thưởng thức set rau nhúng và nấm tươi không " +
-      "giới hạn cho mọi bàn " +
-      "đặt trước hoặc dùng bữa trong khung giờ 11h - 14h hàng ngày.",
-    badgeText: "Sự kiện nổi bật trong tuần",
-    imageUrl:
-      "https://images.unsplash.com/photo-1569058242252-623df46b5025?" +
-      "auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    title: "Đặc Quyền Hội Viên · Giảm Ngay 50.000 đ",
-    subtitle:
-      "Áp dụng trực tiếp mã ưu đãi GIAM50K cho hóa đơn từ 400.000 đ. " +
-      "Tích lũy điểm thưởng và nhận quà sinh nhật đặc sắc tại bàn.",
-    badgeText: "Chương trình tri ân thành viên",
-    imageUrl:
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?" +
-      "auto=format&fit=crop&w=1600&q=80",
-  },
-];
-
 /** Visual hero promotional showcase with background photo & image switcher. */
 export function HeroShowcase({
   title,
@@ -98,11 +61,7 @@ export function HeroShowcase({
     if (customSlides && customSlides.length > 0) {
       return customSlides;
     }
-    return [
-      { title, subtitle, badgeText, imageUrl },
-      DEFAULT_HOTPOT_SLIDES[1]!,
-      DEFAULT_HOTPOT_SLIDES[2]!,
-    ];
+    return [{ title, subtitle, badgeText, imageUrl }];
   }, [customSlides, title, subtitle, badgeText, imageUrl]);
 
   useEffect(() => {

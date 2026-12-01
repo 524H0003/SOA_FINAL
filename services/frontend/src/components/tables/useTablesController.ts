@@ -336,7 +336,5 @@ export function useTablesController() {
     handleDeleteArea, getQrUrlForTable, handleCopyQrLink, handlePreviewCustomerQr,
   };
 }
-/**
- *
- */
+/** Controller state and actions used by the tables floor view. */
 export type TablesController = ReturnType<typeof useTablesController>;

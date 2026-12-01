@@ -28,6 +28,9 @@ describe("pages", () => {
     expect(
       screen.getByRole("heading", { name: "Nhà hàng Lẩu À la carte" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Đêm nhạc Acoustic & Múa mì trực tiếp"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders the default service documentation", () => {

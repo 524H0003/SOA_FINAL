@@ -7,7 +7,8 @@ import {
 type CogsMatrix = ReturnType<typeof buildMonthlyCogsMatrix>;
 
 /** Formats compact VND for daily matrix cells (e.g. 1.250k). */
-function formatCompactMoney(amount: number): string {
+function formatCompactMoney(amount: number | null): string {
+  if (amount === null) return "—";
   if (amount <= 0) return "0";
   return `${Math.round(amount / 1000).toLocaleString("vi-VN")}k`;
 }
@@ -124,7 +125,7 @@ export function ReportsCogsMatrixTable({
                                 "border-b border-r border-border"
                               }
                             >
-                              {row.totalCost.toLocaleString("vi-VN")}
+                              {row.totalCost?.toLocaleString("vi-VN") ?? "—"}
                             </td>
                             <td
                               className={
@@ -132,7 +133,9 @@ export function ReportsCogsMatrixTable({
                                 "border-b border-border"
                               }
                             >
-                              {row.totalCostPct.toFixed(1)}%
+                              {row.totalCostPct === null
+                                ? "—"
+                                : `${row.totalCostPct.toFixed(1)}%`}
                             </td>
                           </tr>
                         ))}
@@ -162,7 +165,7 @@ export function ReportsCogsMatrixTable({
                               "border-r border-stone-300"
                             }
                           >
-                            {matrix.grandCost.toLocaleString("vi-VN")}
+                            {matrix.grandCost?.toLocaleString("vi-VN") ?? "—"}
                           </td>
                           <td
                             className={
@@ -170,7 +173,9 @@ export function ReportsCogsMatrixTable({
                               "border-stone-300"
                             }
                           >
-                            {matrix.grandCostPct.toFixed(1)}%
+                            {matrix.grandCostPct === null
+                              ? "—"
+                              : `${matrix.grandCostPct.toFixed(1)}%`}
                           </td>
                         </tr>
                       </tfoot>
@@ -286,7 +291,9 @@ function DayDataCells({ cell }: DayDataCellsProps): React.JSX.Element {
     <>
       <td className={cellCls}>{cell.qty}</td>
       <td className={cellCls}>{formatCompactMoney(cell.cost)}</td>
-      <td className={`${cellCls} font-medium`}>{cell.costPct.toFixed(1)}%</td>
+      <td className={`${cellCls} font-medium`}>
+        {cell.costPct === null ? "—" : `${cell.costPct.toFixed(1)}%`}
+      </td>
     </>
   );
 }
@@ -316,7 +323,9 @@ function DayTotalCells({ total }: DayTotalCellsProps): React.JSX.Element {
     <>
       <td className={cellCls}>{total.qty}</td>
       <td className={cellCls}>{formatCompactMoney(total.cost)}</td>
-      <td className={cellCls}>{total.costPct.toFixed(1)}%</td>
+      <td className={cellCls}>
+        {total.costPct === null ? "—" : `${total.costPct.toFixed(1)}%`}
+      </td>
     </>
   );
 }

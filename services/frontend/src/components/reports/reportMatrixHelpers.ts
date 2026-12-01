@@ -15,10 +15,10 @@ export interface DailyDishCell {
   readonly qty: number;
   /** Revenue in VND (`qty * price`). */
   readonly revenue: number;
-  /** Cost of goods sold in VND (`qty * unitCost`). */
-  readonly cost: number;
-  /** Cost percentage (`cost / revenue * 100`), or 0 when no sales. */
-  readonly costPct: number;
+  /** Cost of goods sold in VND, or null when source costs are missing. */
+  readonly cost: number | null;
+  /** Cost percentage, or null when source costs are missing. */
+  readonly costPct: number | null;
 }
 
 /** Aggregated row in the COGS & usage matrix for a single dish. */
@@ -29,20 +29,20 @@ export interface DishMatrixRow {
   readonly name: string;
   /** Dish category. */
   readonly category: string;
-  /** Standardized unit (`PAK` or `KG`). */
+  /** Ingredient measurement unit from the BOM. */
   readonly unitLabel: string;
   /** Menu selling price in VND. */
   readonly price: number;
-  /** Estimated standard cost per serving in VND. */
-  readonly unitCost: number;
+  /** Configured standard cost per serving in VND, or null when unavailable. */
+  readonly unitCost: number | null;
   /** Total quantity sold in the selected range. */
   readonly totalQty: number;
   /** Total revenue in VND in the selected range. */
   readonly totalRevenue: number;
   /** Total COGS in VND in the selected range. */
-  readonly totalCost: number;
+  readonly totalCost: number | null;
   /** Average COGS percentage for the dish in the selected range. */
-  readonly totalCostPct: number;
+  readonly totalCostPct: number | null;
   /** Per-day cells ordered from `fromDate` to `toDate`. */
   readonly days: readonly DailyDishCell[];
 }
@@ -58,9 +58,9 @@ export interface DailyColumnTotal {
   /** Total revenue across visible dishes. */
   readonly revenue: number;
   /** Total cost across visible dishes. */
-  readonly cost: number;
-  /** Weighted COGS percentage (`cost / revenue * 100`). */
-  readonly costPct: number;
+  readonly cost: number | null;
+  /** Weighted COGS percentage (`cost / revenue * 100`), or null when unavailable. */
+  readonly costPct: number | null;
 }
 
 /** Complete computed date-range matrix dataset. */
@@ -80,9 +80,9 @@ export interface MonthlyCogsMatrix {
   /** Grand total revenue in VND. */
   readonly grandRevenue: number;
   /** Grand total COGS in VND. */
-  readonly grandCost: number;
-  /** Grand weighted COGS percentage. */
-  readonly grandCostPct: number;
+  readonly grandCost: number | null;
+  /** Grand weighted COGS percentage, or null when cost data is unavailable. */
+  readonly grandCostPct: number | null;
 }
 
 /** Parameters for building the date-range COGS matrix. */
@@ -97,21 +97,13 @@ export interface BuildMonthlyCogsMatrixParams {
   readonly menuItems: readonly MenuItem[];
   /** Branch/chain ingredients carrying HTTT standardUnitCost. */
   readonly ingredients: readonly Ingredient[];
-  /** Purchase orders used to resolve fallback ingredient unit costs. */
+  /** Purchase orders used to resolve ingredient unit costs. */
   readonly purchaseOrders: readonly PurchaseOrder[];
   /** Orders used to aggregate live sales quantities. */
   readonly orders: readonly OrderRecord[];
 }
 
-/** Fallback ingredient unit cost by measurement unit when no PO/HTTT cost exists. */
-export function getFallbackIngredientUnitCost(unit: string): number {
-  const norm = unit.trim().toUpperCase();
-  if (norm === "KG") return 195000;
-  if (norm === "PAK" || norm === "GÓI") return 45000;
-  return 45000;
-}
-
-/** Resolves effective cost map for ingredients (HTTT -> latest PO -> fallback). */
+/** Resolves available ingredient costs from HTTT and purchase orders. */
 export function buildEffectiveIngredientCostMap(
   ingredients: readonly Ingredient[],
   purchaseOrders: readonly PurchaseOrder[],
@@ -128,61 +120,34 @@ export function buildEffectiveIngredientCostMap(
   for (const ing of ingredients) {
     if (ing.standardUnitCost !== undefined && ing.standardUnitCost > 0) {
       costMap.set(ing.id, ing.standardUnitCost);
-    } else if (!costMap.has(ing.id)) {
-      costMap.set(ing.id, getFallbackIngredientUnitCost(ing.unit));
     }
   }
   return costMap;
 }
 
-/** Estimates standard COGS per serving from BOM + effective ingredient costs. */
+/** Computes standard COGS only when all BOM ingredient costs are configured. */
 function computeDishUnitCost(
   item: MenuItem,
   costMap: ReadonlyMap<string, number>,
-): number {
+): number | null {
   if (item.bom.length === 0) {
-    return Math.round(item.price * 0.32);
+    return null;
   }
   let total = 0;
   for (const line of item.bom) {
-    const unitCost =
-      costMap.get(line.ingredientId) ?? getFallbackIngredientUnitCost(line.unit);
+    const unitCost = costMap.get(line.ingredientId);
+    if (unitCost === undefined) {
+      return null;
+    }
     total += line.baseQuantity * unitCost;
-  }
-  if (total <= 0) {
-    return Math.round(item.price * 0.32);
   }
   return Math.round(total);
 }
 
-/** Resolves standardized F&B unit (`PAK` or `KG`) for a menu item. */
+/** Uses the first BOM measurement unit without guessing missing values. */
 function resolveDishUnit(item: MenuItem): string {
   const firstUnit = item.bom[0]?.unit?.trim().toUpperCase();
-  if (firstUnit === "KG" || firstUnit === "PAK") {
-    return firstUnit;
-  }
-  if (item.category === "Nước lẩu" || item.category === "Đồ uống") {
-    return "PAK";
-  }
-  return "KG";
-}
-
-/** Deterministic daily baseline servings per dish for realistic date grid. */
-function computeDeterministicQty(
-  branchId: string,
-  dishIndex: number,
-  dateObj: Date,
-  price: number,
-): number {
-  const branchSeed =
-    branchId.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 7;
-  const dow = dateObj.getDay();
-  const day = dateObj.getDate();
-  const isWeekend = dow === 0 || dow === 5 || dow === 6;
-  const base = price >= 200000 ? 6 : price >= 100000 ? 11 : 16;
-  const wave = ((dishIndex * 5 + day * 3 + branchSeed) % 9) - 2;
-  const weekendBoost = isWeekend ? 5 : 0;
-  return Math.max(1, base + wave + weekendBoost);
+  return firstUnit || "—";
 }
 
 /** Formats Date into local `YYYY-MM-DD`. */
@@ -223,7 +188,6 @@ export function buildMonthlyCogsMatrix(
     }
   }
 
-  const todayYmd = toLocalYmd(new Date());
   const costMap = buildEffectiveIngredientCostMap(ingredients, purchaseOrders);
 
   const liveOrderQtyByDishDay = new Map<string, number>();
@@ -248,13 +212,14 @@ export function buildMonthlyCogsMatrix(
   const dailyQtyAcc = new Map<string, number>();
   const dailyRevAcc = new Map<string, number>();
   const dailyCostAcc = new Map<string, number>();
+  const dailyUnknownCost = new Set<string>();
 
-  const rows: DishMatrixRow[] = menuItems.map((item, idx) => {
+  const rows: DishMatrixRow[] = menuItems.map((item) => {
     const unitCost = computeDishUnitCost(item, costMap);
     const days: DailyDishCell[] = [];
     let totalQty = 0;
     let totalRevenue = 0;
-    let totalCost = 0;
+    let totalCost: number | null = 0;
 
     for (const d of dateList) {
       const ymd = toLocalYmd(d);
@@ -262,27 +227,33 @@ export function buildMonthlyCogsMatrix(
         d.getMonth() + 1,
       ).padStart(2, "0")}`;
       const liveQty = liveOrderQtyByDishDay.get(`${item.id}::${ymd}`) ?? 0;
-      const qty =
-        ymd <= todayYmd
-          ? computeDeterministicQty(activeBranchId, idx, d, item.price) +
-            liveQty
-          : 0;
+      const qty = liveQty;
       const revenue = qty * item.price;
-      const cost = qty * unitCost;
-      const costPct = revenue > 0 ? (cost / revenue) * 100 : 0;
+      const cost = unitCost === null && qty > 0 ? null : qty * (unitCost ?? 0);
+      const costPct =
+        revenue > 0 ? (cost === null ? null : (cost / revenue) * 100) : 0;
 
       days.push({ ymd, shortDate, qty, revenue, cost, costPct });
       totalQty += qty;
       totalRevenue += revenue;
-      totalCost += cost;
+      if (cost === null) {
+        totalCost = null;
+        dailyUnknownCost.add(ymd);
+      } else {
+        if (totalCost !== null) totalCost += cost;
+        dailyCostAcc.set(ymd, (dailyCostAcc.get(ymd) ?? 0) + cost);
+      }
 
       dailyQtyAcc.set(ymd, (dailyQtyAcc.get(ymd) ?? 0) + qty);
       dailyRevAcc.set(ymd, (dailyRevAcc.get(ymd) ?? 0) + revenue);
-      dailyCostAcc.set(ymd, (dailyCostAcc.get(ymd) ?? 0) + cost);
     }
 
     const totalCostPct =
-      totalRevenue > 0 ? (totalCost / totalRevenue) * 100 : 0;
+      totalRevenue > 0
+        ? totalCost === null
+          ? null
+          : (totalCost / totalRevenue) * 100
+        : 0;
 
     return {
       id: item.id,
@@ -306,21 +277,35 @@ export function buildMonthlyCogsMatrix(
     ).padStart(2, "0")}`;
     const qty = dailyQtyAcc.get(ymd) ?? 0;
     const revenue = dailyRevAcc.get(ymd) ?? 0;
-    const cost = dailyCostAcc.get(ymd) ?? 0;
+    const cost = dailyUnknownCost.has(ymd)
+      ? null
+      : (dailyCostAcc.get(ymd) ?? 0);
     return {
       ymd,
       shortDate,
       qty,
       revenue,
       cost,
-      costPct: revenue > 0 ? (cost / revenue) * 100 : 0,
+      costPct:
+        revenue > 0
+          ? cost === null
+            ? null
+            : (cost / revenue) * 100
+          : 0,
     };
   });
 
   const grandQty = rows.reduce((s, r) => s + r.totalQty, 0);
   const grandRevenue = rows.reduce((s, r) => s + r.totalRevenue, 0);
-  const grandCost = rows.reduce((s, r) => s + r.totalCost, 0);
-  const grandCostPct = grandRevenue > 0 ? (grandCost / grandRevenue) * 100 : 0;
+  const grandCost = rows.some((row) => row.totalCost === null)
+    ? null
+    : rows.reduce((sum, row) => sum + (row.totalCost ?? 0), 0);
+  const grandCostPct =
+    grandRevenue > 0
+      ? grandCost === null
+        ? null
+        : (grandCost / grandRevenue) * 100
+      : 0;
 
   return {
     fromDate,
@@ -361,12 +346,12 @@ export function downloadMatrixCsv(matrix: MonthlyCogsMatrix): void {
     r.unitLabel,
     String(r.price),
     String(r.totalQty),
-    String(r.totalCost),
-    r.totalCostPct.toFixed(1),
+    r.totalCost === null ? "" : String(r.totalCost),
+    r.totalCostPct === null ? "" : r.totalCostPct.toFixed(1),
     ...r.days.flatMap((c) => [
       String(c.qty),
-      String(c.cost),
-      c.costPct.toFixed(1),
+      c.cost === null ? "" : String(c.cost),
+      c.costPct === null ? "" : c.costPct.toFixed(1),
     ]),
   ]);
 
