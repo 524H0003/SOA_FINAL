@@ -62,7 +62,7 @@ export function RestaurantProvider({
   const [isSessionReady, setIsSessionReady] = useState<boolean>(false);
   const [activeQrToken, setActiveQrTokenState] = useState<string>(() => {
     window.localStorage.removeItem(LEGACY_TABLE_STORAGE_KEY);
-    return window.localStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "";
+    return window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "";
   });
   const [cart, setCart] = useState<readonly CartItem[]>([]);
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -143,15 +143,15 @@ export function RestaurantProvider({
     const clean = token.trim();
     setActiveQrTokenState(clean);
     if (clean.length > 0) {
-      window.localStorage.setItem(QR_TOKEN_STORAGE_KEY, clean);
+      window.sessionStorage.setItem(QR_TOKEN_STORAGE_KEY, clean);
     } else {
-      window.localStorage.removeItem(QR_TOKEN_STORAGE_KEY);
+      window.sessionStorage.removeItem(QR_TOKEN_STORAGE_KEY);
     }
   }, []);
 
   const clearActiveQrToken = useCallback(() => {
     setActiveQrTokenState("");
-    window.localStorage.removeItem(QR_TOKEN_STORAGE_KEY);
+    window.sessionStorage.removeItem(QR_TOKEN_STORAGE_KEY);
     setCart([]);
   }, []);
 

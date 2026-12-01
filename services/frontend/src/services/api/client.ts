@@ -73,7 +73,7 @@ function readStoredQrToken(): string | null {
   if (typeof window === "undefined") {
     return null;
   }
-  const token = window.localStorage.getItem(QR_TOKEN_STORAGE_KEY)?.trim();
+  const token = window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY)?.trim();
   return token && token.length > 0 ? token : null;
 }
 
@@ -96,7 +96,10 @@ function extractErrorMessage(
   if (isRecord(errObj) && typeof errObj.message === "string") {
     return { message: errObj.message, details: payload };
   }
-  if (typeof payload.message === "string" && payload.message.trim().length > 0) {
+  if (
+    typeof payload.message === "string" &&
+    payload.message.trim().length > 0
+  ) {
     return { message: payload.message, details: payload };
   }
   return { message: fallback, details: payload };
@@ -240,7 +243,10 @@ export class ApiClient {
     try {
       const response = await this.executeFetch(path, options);
       if (!response.ok) {
-        return { ok: false, error: await this.parseError(response, errorPrefix) };
+        return {
+          ok: false,
+          error: await this.parseError(response, errorPrefix),
+        };
       }
       const data = await readJsonBody<T>(response);
       return { ok: true, data };
@@ -264,7 +270,10 @@ export class ApiClient {
     try {
       const response = await this.executeFetch(path, options);
       if (!response.ok) {
-        return { ok: false, error: await this.parseError(response, errorPrefix) };
+        return {
+          ok: false,
+          error: await this.parseError(response, errorPrefix),
+        };
       }
       return { ok: true, data: undefined };
     } catch (error) {
