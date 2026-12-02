@@ -41,20 +41,25 @@ export class UserService {
     };
   }
 
-  /** Updates user role, 16-bit permission bitmask, or ACTIVE/LOCKED status. */
+  /** Updates user role via /role and account status via PATCH /admin/users/{id}. */
   public async updateUserRbac(
     userId: string,
     role: UserRole,
     bitmask: number,
     status: AccountStatus,
   ): Promise<OperationResult<null>> {
-    const res = await adminApi.updateUser(userId, {
+    void bitmask;
+    const roleRes = await adminApi.assignUserRole(userId, {
       role_name: frontendRoleToBackend(role),
-      permissions_bitmask: bitmask,
-      is_active: status === "ACTIVE",
     });
-    if (!res.ok) {
-      return { ok: false, message: res.error.message };
+    if (!roleRes.ok) {
+      return { ok: false, message: roleRes.error.message };
+    }
+    const statusRes = await adminApi.updateUser(userId, {
+      status: status === "ACTIVE" ? "active" : "suspended",
+    });
+    if (!statusRes.ok) {
+      return { ok: false, message: statusRes.error.message };
     }
     return {
       ok: true,

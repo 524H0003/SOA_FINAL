@@ -87,16 +87,28 @@ export interface AdminCreateUserRequest {
   readonly branch_id?: string | null;
 }
 
-/** Request payload for updating staff RBAC or active status. */
+/** Request payload for updating staff profile, branch, or active/suspended status. */
 export interface AdminUpdateUserRequest {
-  /** Updated role name. */
-  readonly role_name?: string;
-  /** Updated 16-bit RBAC bitmask. */
-  readonly permissions_bitmask?: number;
-  /** Active/locked status toggle. */
-  readonly is_active?: boolean;
+  /** Updated full display name. */
+  readonly full_name?: string;
+  /** Contact phone number. */
+  readonly phone?: string;
+  /** Date of birth (YYYY-MM-DD). */
+  readonly date_of_birth?: string;
   /** Optional branch assignment. */
   readonly branch_id?: string | null;
+  /** Account status enum (`active` or `suspended`). */
+  readonly status?: "active" | "suspended";
+  /** Audit trail reason. */
+  readonly reason?: string;
+}
+
+/** Request payload for assigning a role via POST /api/v1/admin/users/{id}/role. */
+export interface AdminAssignRoleRequest {
+  /** Canonical backend role name. */
+  readonly role_name: string;
+  /** Optional audit reason. */
+  readonly reason?: string;
 }
 
 /** Permission metadata item returned by GET /api/v1/admin/permissions. */
@@ -183,7 +195,7 @@ export const adminApi = {
     });
   },
 
-  /** Updates user role, 16-bit bitmask, or active lock status. */
+  /** Updates user profile, branch, or active/suspended status. */
   async updateUser(
     userId: string,
     data: AdminUpdateUserRequest,
@@ -192,6 +204,18 @@ export const adminApi = {
       `/api/v1/admin/users/${userId}`,
       data,
       { errorPrefix: "Failed to update user" },
+    );
+  },
+
+  /** Assigns a canonical RBAC role to a user (POST /api/v1/admin/users/{id}/role). */
+  async assignUserRole(
+    userId: string,
+    data: AdminAssignRoleRequest,
+  ): Promise<ApiResult<ApiUserProfile>> {
+    return apiClient.post<ApiUserProfile>(
+      `/api/v1/admin/users/${userId}/role`,
+      data,
+      { errorPrefix: "Failed to assign role" },
     );
   },
 

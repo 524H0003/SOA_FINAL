@@ -7,6 +7,7 @@
 import {
   PERMISSIONS,
   type BomItem,
+  type MenuItem,
   type RestaurantState,
 } from "@/src/types/restaurant";
 import {
@@ -133,6 +134,23 @@ export class StateLoaderService {
     }
     this.cachedState = { ...this.cachedState, activeBranchId: branchId };
     return this.cachedState;
+  }
+
+  /** Synchronously inserts or replaces a menu item in the cached state snapshot. */
+  public upsertCachedMenuItem(item: MenuItem): void {
+    const exists = this.cachedState.menuItems.some((m) => m.id === item.id);
+    const menuItems = exists
+      ? this.cachedState.menuItems.map((m) => (m.id === item.id ? item : m))
+      : [...this.cachedState.menuItems, item];
+    this.cachedState = { ...this.cachedState, menuItems };
+  }
+
+  /** Synchronously removes a deleted menu item from the cached state snapshot. */
+  public removeCachedMenuItem(menuId: string): void {
+    this.cachedState = {
+      ...this.cachedState,
+      menuItems: this.cachedState.menuItems.filter((m) => m.id !== menuId),
+    };
   }
 
   /** Fetches live domain datasets in parallel from all 6 microservices. */
