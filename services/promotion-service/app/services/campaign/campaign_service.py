@@ -119,7 +119,7 @@ class CampaignService:
             .filter(
                 VoucherHold.campaign_id.in_(ids),
                 VoucherHold.is_deleted.is_(False),
-                VoucherHold.status.in_([VoucherHoldStatus.RELEASED, VoucherHoldStatus.EXPIRED]),
+                VoucherHold.status == VoucherHoldStatus.RELEASED,
             )
             .group_by(VoucherHold.campaign_id)
             .all()
