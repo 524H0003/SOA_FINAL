@@ -190,13 +190,32 @@ export const restaurantApi = {
     });
   },
 
+  /** Lists menu categories. */
+  async listCategories(): Promise<
+    ApiResult<readonly { readonly id: string; readonly name: string }[]>
+  > {
+    return apiClient.get<
+      readonly { readonly id: string; readonly name: string }[]
+    >("/api/v1/categories", {
+      errorPrefix: "Failed to list categories",
+    });
+  },
+
   /** Creates a menu item. */
   async createMenuItem(data: {
+    readonly category_id: string;
     readonly name: string;
     readonly description?: string;
     readonly price: number;
     readonly station: string;
     readonly image_url?: string;
+    readonly recipe_steps?: readonly string[];
+    readonly modifiers?: readonly {
+      readonly name: string;
+      readonly quantity_factor: number;
+      readonly price_delta: number;
+      readonly is_active: boolean;
+    }[];
   }): Promise<ApiResult<ApiMenuItem>> {
     return apiClient.post<ApiMenuItem>("/api/v1/menu-items", data, {
       errorPrefix: "Failed to create menu item",
@@ -213,6 +232,13 @@ export const restaurantApi = {
       readonly station?: string;
       readonly image_url?: string;
       readonly is_available?: boolean;
+      readonly recipe_steps?: readonly string[];
+      readonly modifiers?: readonly {
+        readonly name: string;
+        readonly quantity_factor: number;
+        readonly price_delta: number;
+        readonly is_active: boolean;
+      }[];
     },
   ): Promise<ApiResult<ApiMenuItem>> {
     return apiClient.patch<ApiMenuItem>(`/api/v1/menu-items/${id}`, data, {

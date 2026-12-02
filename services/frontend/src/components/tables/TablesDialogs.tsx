@@ -55,7 +55,7 @@ readonly ctrl: TablesController }): React.JSX.Element {
             title={
               editingTableId ? "Chỉnh sửa thông tin bàn" : "Thêm bàn ăn mới"
             }
-            description="Khai báo hoặc cập nhật sơ đồ bàn chi nhánh hiện tại."
+            description="Khai báo hoặc cập nhật sơ đồ bàn của nhà hàng."
             footer={
               <Button onClick={handleSaveTable}>
                 {editingTableId ? "Lưu thay đổi" : "Lưu bàn mới"}

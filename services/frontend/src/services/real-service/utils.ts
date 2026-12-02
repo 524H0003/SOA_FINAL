@@ -234,8 +234,23 @@ export function convertApiMenuItem(
         additionalPrice: toNum(m.price_delta, 0),
       })),
     bom,
-    imageUrl: api.image_url ?? undefined,
+    imageUrl: normalizeImageUrl(api.image_url),
   };
+}
+
+/** Extracts direct data URI or relative /media path so images load on both localhost and ngrok. */
+function normalizeImageUrl(raw: string | null | undefined): string | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const dataIdx = raw.indexOf("data:image/");
+  if (dataIdx !== -1) {
+    return raw.slice(dataIdx);
+  }
+  if (raw.startsWith("http://localhost/media/")) {
+    return raw.replace("http://localhost", "");
+  }
+  return raw;
 }
 
 /** Converts ApiOrderItem to frontend OrderLine. */

@@ -31,16 +31,41 @@ export class MenuService {
   public async upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
-    const req = {
+    const mappedModifiers = payload.modifiers?.map((m) => ({
+      name: m.name.trim(),
+      quantity_factor: m.quantityFactor,
+      price_delta: m.additionalPrice,
+      is_active: true,
+    }));
+    const baseReq = {
       name: payload.name.trim(),
-      description: payload.description.trim(),
+      description: payload.description.trim() || undefined,
       price: payload.price,
       station: payload.station,
       image_url: payload.imageUrl?.trim() || undefined,
+      recipe_steps: payload.recipeSteps ? [...payload.recipeSteps] : undefined,
+      modifiers: mappedModifiers,
     };
-    const res = payload.id
-      ? await restaurantApi.updateMenuItem(payload.id, req)
-      : await restaurantApi.createMenuItem(req);
+    let res;
+    if (payload.id) {
+      res = await restaurantApi.updateMenuItem(payload.id, baseReq);
+    } else {
+      const catRes = await restaurantApi.listCategories();
+      if (!catRes.ok || catRes.data.length === 0) {
+        return {
+          ok: false,
+          message: "Không tìm thấy danh mục món ăn hợp lệ để tạo món mới.",
+        };
+      }
+      const matchedCat =
+        catRes.data.find(
+          (c) => c.name.toLowerCase() === payload.category.trim().toLowerCase(),
+        ) ?? catRes.data[0];
+      res = await restaurantApi.createMenuItem({
+        ...baseReq,
+        category_id: matchedCat.id,
+      });
+    }
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
@@ -62,6 +87,13 @@ export class MenuService {
   ): Promise<OperationResult<null>> {
     void _recipeSteps;
     void _modifiers;
+    if (bom.length === 0) {
+      return {
+        ok: true,
+        message: "Đã lưu thông tin món ăn (chưa khai báo nguyên liệu BOM).",
+        data: null,
+      };
+    }
     const res = await inventoryApi.createRecipe({
       menu_item_id: menuId,
       items: bom.map((line) => ({

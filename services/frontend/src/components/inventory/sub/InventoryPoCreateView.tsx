@@ -116,7 +116,7 @@ export function InventoryPoCreateView(
   p: InventoryPoCreateViewProps,
 ): React.JSX.Element {
   const {
-    activeBranchName,
+    activeBranchName: _activeBranchName,
     suppliers,
     branchIngredients,
     clearFieldError,
@@ -153,7 +153,7 @@ export function InventoryPoCreateView(
         <CardHeader>
           <CardTitle>Tạo phiếu đặt hàng Nhà cung cấp (PO)</CardTitle>
           <CardDescription>
-            Chi nhánh nhận: {activeBranchName}. Hàng chỉ cộng tồn sau khi kiểm
+            Hàng chỉ cộng tồn sau khi xác nhận nhập kho. kiểm
             đếm thực nhận.
           </CardDescription>
         </CardHeader>

@@ -92,7 +92,7 @@ export function InventoryIngredientCreateView(
   p: InventoryIngredientCreateViewProps,
 ): React.JSX.Element {
   const {
-    activeBranchName,
+    activeBranchName: _activeBranchName,
     clearFieldError,
     newIngName,
     setNewIngName,
@@ -134,7 +134,7 @@ export function InventoryIngredientCreateView(
               Thông tin định danh &amp; Bảo quản
             </CardTitle>
             <CardDescription>
-              Thuộc {activeBranchName || "chi nhánh hiện tại"}. Khai báo thông
+              Khai báo nguyên liệu mới vào danh mục kho của nhà hàng. thông
               số chuẩn để liên kết với định lượng BOM và Kiểm soát Date.
             </CardDescription>
           </CardHeader>

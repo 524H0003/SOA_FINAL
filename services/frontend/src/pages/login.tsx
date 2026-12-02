@@ -198,7 +198,7 @@ function LoginPage(): React.JSX.Element {
             </Stack>
           </CardContent>
 
-          <CardFooter>
+          <CardFooter className="pt-4">
             <Stack gap="md">
               <Button type="submit" disabled={isSubmitting}>
                 <LogIn />
