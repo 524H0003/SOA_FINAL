@@ -37,18 +37,38 @@ export interface ApiIngredient {
   readonly primary_expiry_date?: string | null;
 }
 
-/** Stock balance row returned by /api/v1/stock. */
+/** Stock balance row returned by /api/v1/stock (StockItemResponse). */
 export interface ApiStockBalance {
   /** Ingredient UUID. */
   readonly ingredient_id: string;
   /** Warehouse UUID. */
   readonly warehouse_id: string;
-  /** Physical quantity on hand. */
-  readonly physical_qty: number | string;
-  /** Active reserved quantity. */
-  readonly reserved_qty: number | string;
-  /** Available sellable quantity. */
-  readonly available_qty: number | string;
+  /** Physical quantity on hand (canonical backend StockItemResponse field). */
+  readonly physical?: number | string;
+  /** Active reserved quantity (canonical backend StockItemResponse field). */
+  readonly reserved?: number | string;
+  /** Available sellable quantity (canonical backend StockItemResponse field). */
+  readonly available?: number | string;
+  /** Legacy physical quantity alias. */
+  readonly physical_qty?: number | string;
+  /** Legacy reserved quantity alias. */
+  readonly reserved_qty?: number | string;
+  /** Legacy available quantity alias. */
+  readonly available_qty?: number | string;
+}
+
+/** Envelope returned by GET /api/v1/stock (StockQueryResponse). */
+interface ApiStockQueryResponse {
+  /** Branch UUID. */
+  readonly branch_id?: string;
+  /** Warehouse UUID. */
+  readonly warehouse_id?: string;
+  /** Total stock items count. */
+  readonly total_items?: number;
+  /** Low stock items count. */
+  readonly low_stock_count?: number;
+  /** Stock balance rows. */
+  readonly items: readonly ApiStockBalance[];
 }
 
 /** Active recipe BOM returned by /api/v1/recipes. */
@@ -192,15 +212,23 @@ export const inventoryApi = {
     );
   },
 
-  /** Lists live warehouse stock balances (UC-020). */
+  /** Lists live warehouse stock balances (UC-020), unwrapping StockQueryResponse.items. */
   async listStock(params?: {
     readonly warehouse_id?: string;
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiStockBalance[]>> {
-    return apiClient.get<readonly ApiStockBalance[]>("/api/v1/stock", {
+    const res = await apiClient.get<
+      readonly ApiStockBalance[] | ApiStockQueryResponse
+    >("/api/v1/stock", {
       params,
       errorPrefix: "Failed to list stock",
     });
+    if (!res.ok) {
+      return res;
+    }
+    const items: readonly ApiStockBalance[] =
+      "items" in res.data ? res.data.items : res.data;
+    return { ok: true, data: items };
   },
 
   /** Posts a direct stock receipt batch (UC-022). */

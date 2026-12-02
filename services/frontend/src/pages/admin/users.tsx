@@ -171,6 +171,7 @@ function AdminUsersPage(): React.JSX.Element {
       fullName: newName,
       email: cleanEmail,
       phone: newPhone,
+      password: newPassword.trim(),
       role: newRole,
       bitmask: defaultBit,
     });

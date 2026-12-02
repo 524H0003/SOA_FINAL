@@ -43,9 +43,9 @@ describe("UserService (16-bit RBAC)", () => {
     expect(spy).toHaveBeenCalledWith(
       expect.objectContaining({
         role_name: "WAITER_CASHIER",
-        permissions_bitmask: 73,
       }),
     );
+    expect(spy.mock.calls[0]?.[0]).not.toHaveProperty("permissions_bitmask");
   });
 
   it("updates staff 16-bit bitmask and lock status via adminApi", async () => {

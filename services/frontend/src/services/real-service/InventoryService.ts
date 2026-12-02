@@ -162,14 +162,20 @@ export class InventoryService {
   public async createPurchaseOrder(
     payload: CreatePurchaseOrderPayload,
   ): Promise<OperationResult<PurchaseOrder>> {
+    const ingRes = await inventoryApi.listIngredients();
+    const unitByIngredient = new Map<string, string>(
+      ingRes.ok ? ingRes.data.map((ing) => [ing.id, ing.unit]) : [],
+    );
     const res = await inventoryOpsApi.createPurchaseOrder({
       branch_id: payload.branchId,
       supplier_id: payload.supplierId,
-      expected_date: payload.expectedDate,
-      note: payload.note,
-      items: payload.lines.map((line) => ({
+      order_date: payload.orderDate || undefined,
+      expected_date: payload.expectedDate || undefined,
+      order_note: payload.note.trim() || undefined,
+      lines: payload.lines.map((line) => ({
         ingredient_id: line.ingredientId,
-        ordered_quantity: line.orderedQty,
+        unit: unitByIngredient.get(line.ingredientId) ?? "kg",
+        ordered_qty: line.orderedQty,
         unit_cost: line.unitCost,
       })),
     });
@@ -189,12 +195,22 @@ export class InventoryService {
     receivedMap: ReadonlyMap<string, number>,
     expiryDatesMap?: ReadonlyMap<string, string>,
   ): Promise<OperationResult<PurchaseOrder>> {
-    const items = Array.from(receivedMap.entries()).map(([id, qty]) => ({
+    const now = new Date();
+    const todayYmd = now.toISOString().slice(0, 10);
+    const defaultExpiry = new Date(now.getTime() + 30 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const documentNo = `RCV-${poId.slice(0, 8).toUpperCase()}-${String(Date.now()).slice(-4)}`;
+    const lines = Array.from(receivedMap.entries()).map(([id, qty]) => ({
       ingredient_id: id,
-      received_quantity: qty,
-      expiry_date: expiryDatesMap?.get(id),
+      received_qty: qty,
+      lot_no: `LOT-${todayYmd}`,
+      expiry_date: expiryDatesMap?.get(id) || defaultExpiry,
     }));
-    const res = await inventoryOpsApi.receivePurchaseOrder(poId, items);
+    const res = await inventoryOpsApi.receivePurchaseOrder(poId, {
+      document_no: documentNo,
+      lines,
+    });
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }

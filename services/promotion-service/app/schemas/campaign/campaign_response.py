@@ -22,6 +22,10 @@ class CampaignResponse(BaseModel):
     starts_at: datetime
     ends_at: datetime
     usage_limit: int | None = None
+    held_count: int = 0
+    consumed_count: int = 0
+    released_count: int = 0
+    total_discount_applied: Decimal = Decimal("0.00")
     priority: int
     is_public: bool
     is_active: bool

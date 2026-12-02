@@ -1,10 +1,13 @@
 """RabbitMQ event consumer for processing events from the message broker."""
 
+from contextlib import nullcontext
+
 import aio_pika
 from aio_pika.abc import AbstractChannel, AbstractQueue, AbstractRobustConnection
 from sqlalchemy.orm import Session, sessionmaker
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.context import metrics_context
 from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
@@ -80,7 +83,12 @@ class RabbitMQEventConsumer:
                         event = EventEnvelope.model_validate_json(message.body.decode("utf-8"))
                         session = self.session_factory()
                         try:
-                            self._dedup_consumer.process(event, session)
+                            with (
+                                metrics_context(self.metrics)
+                                if self.metrics is not None
+                                else nullcontext()
+                            ):
+                                self._dedup_consumer.process(event, session)
                             session.commit()
                         except Exception:
                             session.rollback()

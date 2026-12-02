@@ -2,7 +2,9 @@
 
 import pytest
 from app.helper import create_user, main, seed_demo_accounts
+from app.core.database import init_database
 from app.models.user import User
+from app.models.user_role import UserRole
 from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.integration
@@ -43,3 +45,17 @@ def test_create_user_and_cli_entry_points(db_session: Session) -> None:
         ]
     )
     assert db_session.query(User).filter(User.email == "cli.user@hotpot.vn").first() is not None
+
+
+def test_role_bootstrap_refreshes_canonical_bitmasks(db_session: Session) -> None:
+    """Startup refreshes stale preset role bitmasks to canonical values."""
+    stale_admin = db_session.query(UserRole).filter(UserRole.role_name == "IT_ADMIN").first()
+    assert stale_admin is not None
+    stale_admin.role_bitmask = 1
+    db_session.commit()
+
+    init_database()
+
+    refreshed_admin = db_session.query(UserRole).filter(UserRole.role_name == "IT_ADMIN").first()
+    assert refreshed_admin is not None
+    assert refreshed_admin.role_bitmask == 4007

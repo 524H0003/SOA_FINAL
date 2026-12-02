@@ -339,7 +339,10 @@ export const restaurantApi = {
   }): Promise<ApiResult<readonly ApiCustomerReview[]>> {
     const res = await apiClient.get<
       | readonly ApiCustomerReview[]
-      | { readonly reviews?: readonly ApiCustomerReview[] }
+      | {
+          readonly items?: readonly ApiCustomerReview[];
+          readonly reviews?: readonly ApiCustomerReview[];
+        }
     >("/api/v1/reviews", {
       params,
       errorPrefix: "Failed to list reviews",
@@ -350,9 +353,11 @@ export const restaurantApi = {
     const payload = res.data;
     const reviews: readonly ApiCustomerReview[] = Array.isArray(payload)
       ? payload
-      : "reviews" in payload && Array.isArray(payload.reviews)
-        ? payload.reviews
-        : [];
+      : "items" in payload && Array.isArray(payload.items)
+        ? payload.items
+        : "reviews" in payload && Array.isArray(payload.reviews)
+          ? payload.reviews
+          : [];
     return { ok: true, data: reviews };
   },
 

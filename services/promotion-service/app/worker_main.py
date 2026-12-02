@@ -45,7 +45,8 @@ event_worker = EventWorker(
 
 @asynccontextmanager
 async def worker_lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Worker lifespan: start/stop EventWorker."""
+    """Worker lifespan: register ORM models and start/stop EventWorker."""
+    init_database()
     async with lifespan_worker(event_worker):
         yield
 
@@ -64,6 +65,7 @@ app = create_app(
 )
 
 app.router.lifespan_context = worker_lifespan
+event_worker.metrics = getattr(app.state, "metrics", worker_metrics)
 
 
 if __name__ == "__main__":

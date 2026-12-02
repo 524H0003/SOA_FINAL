@@ -30,15 +30,20 @@ class AuthGuardBase:
         }
 
     async def verify_optional(self, request: Request) -> UserClaims | None:
-        """Verify session cookies if present; return None when anonymous."""
+        """Verify session cookies if present; return None when anonymous or expired."""
         cookies = self._extract_cookies(request)
         if not cookies:
             return None
         request_id = getattr(request.state, "request_id", None)
-        return await self.auth_client.verify_session(
-            cookies=cookies,
-            request_id=str(request_id) if request_id is not None else None,
-        )
+        try:
+            return await self.auth_client.verify_session(
+                cookies=cookies,
+                request_id=str(request_id) if request_id is not None else None,
+            )
+        except HTTPException as exc:
+            if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+                return None
+            raise
 
     async def get_optional_claims(self, request: Request) -> UserClaims | None:
         """Return optional claims using the payment/promotion method name."""

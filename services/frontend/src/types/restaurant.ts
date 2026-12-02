@@ -356,6 +356,8 @@ export interface Voucher {
   readonly consumedCount: number;
   /** Count released back due to cancelled unpaid orders. */
   readonly releasedCount: number;
+  /** Authoritative total VND discount applied from promotion-service. */
+  readonly totalDiscountApplied?: number;
   /** Optional start date in YYYY-MM-DD format. */
   readonly validFrom?: string;
   /** Expiration date in YYYY-MM-DD format. */

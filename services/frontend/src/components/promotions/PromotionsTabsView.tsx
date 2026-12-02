@@ -281,7 +281,9 @@ readonly ctrl: PromotionsController }): React.JSX.Element {
                               v.usageLimit - v.heldCount - v.consumedCount,
                             );
                             const discountTotal =
-                              discountSumByCode.get(v.code) ?? 0;
+                              v.totalDiscountApplied ??
+                              discountSumByCode.get(v.code) ??
+                              0;
                             const health = getVoucherHealthLabel(v, todayYmd);
                             return (
                               <TableRow key={v.code}>
