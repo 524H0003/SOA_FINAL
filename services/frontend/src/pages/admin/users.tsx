@@ -1,4 +1,4 @@
-import { Plus, Shield } from "lucide-react";
+import { Plus, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CreateUserDialog } from "@/src/components/admin/CreateUserDialog";
+import { DeleteUserDialog } from "@/src/components/admin/DeleteUserDialog";
 import { UserPermissionPanel } from "@/src/components/admin/UserPermissionPanel";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
@@ -74,6 +75,7 @@ function AdminUsersPage(): React.JSX.Element {
   const [draftStatus, setDraftStatus] = useState<AccountStatus>("ACTIVE");
 
   const [createOpen, setCreateOpen] = useState<boolean>(false);
+  const [deleteTarget, setDeleteTarget] = useState<UserAccount | null>(null);
   const [newName, setNewName] = useState<string>("");
   const [newEmail, setNewEmail] = useState<string>("");
   const [newPhone, setNewPhone] = useState<string>("");
@@ -340,6 +342,17 @@ function AdminUsersPage(): React.JSX.Element {
                                 Phân quyền
                               </Button>
                             )}
+                            {canWriteUsers && usr.role !== "ADMIN" ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={usr.id === currentUser.id}
+                                aria-label={`Xóa ${usr.fullName}`}
+                                onClick={() => setDeleteTarget(usr)}
+                              >
+                                <Trash2 />
+                              </Button>
+                            ) : null}
                           </InlineRow>
                         </TableCell>
                       </TableRow>
@@ -352,6 +365,13 @@ function AdminUsersPage(): React.JSX.Element {
         </Stack>
         )}
       </PageContainer>
+
+      <DeleteUserDialog
+        deleteTarget={deleteTarget}
+        currentUserId={currentUser.id}
+        onClose={() => setDeleteTarget(null)}
+        onDeleted={refreshState}
+      />
 
       <CreateUserDialog
         open={createOpen}

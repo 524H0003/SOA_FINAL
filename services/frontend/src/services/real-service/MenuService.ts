@@ -43,6 +43,7 @@ export class MenuService {
       price: payload.price,
       station: payload.station,
       image_url: payload.imageUrl?.trim() || undefined,
+      badge: payload.badge ?? null,
       recipe_steps: payload.recipeSteps ? [...payload.recipeSteps] : undefined,
       modifiers: mappedModifiers,
     };

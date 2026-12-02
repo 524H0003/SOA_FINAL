@@ -74,12 +74,11 @@ export class InventoryService {
 
     const res = await inventoryApi.createIngredient({
       branch_id: branchId,
-      warehouse_id: payload.warehouseId,
       name: payload.name.trim(),
       category: payload.category?.trim() || "Tổng hợp",
       unit: payload.unit.trim(),
-      min_stock_level: payload.minThreshold,
-      opening_quantity: payload.physical,
+      min_threshold: payload.minThreshold,
+      initial_quantity: payload.physical,
       primary_expiry_date: payload.primaryExpiryDate,
     });
     if (!res.ok) {

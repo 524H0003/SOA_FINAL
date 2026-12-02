@@ -33,7 +33,16 @@ export class TableService {
     if (!apiSession) {
       return null;
     }
-    const tableRes = await restaurantApi.getTable(apiSession.table_id);
+    const hasStaffSession =
+      typeof window !== "undefined" &&
+      Boolean(
+        window.sessionStorage.getItem("activeUser") ??
+          window.localStorage.getItem("activeUser") ??
+          window.localStorage.getItem("accessToken"),
+      );
+    const tableRes = hasStaffSession
+      ? await restaurantApi.getTable(apiSession.table_id)
+      : { ok: false as const };
     const table: DiningTable = tableRes.ok
       ? convertApiTable(tableRes.data, apiSession.id)
       : {

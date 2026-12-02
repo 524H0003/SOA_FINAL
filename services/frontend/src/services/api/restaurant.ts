@@ -209,6 +209,7 @@ export const restaurantApi = {
     readonly price: number;
     readonly station: string;
     readonly image_url?: string;
+    readonly badge?: string | null;
     readonly recipe_steps?: readonly string[];
     readonly modifiers?: readonly {
       readonly name: string;
@@ -231,6 +232,7 @@ export const restaurantApi = {
       readonly price?: number;
       readonly station?: string;
       readonly image_url?: string;
+      readonly badge?: string | null;
       readonly is_available?: boolean;
       readonly recipe_steps?: readonly string[];
       readonly modifiers?: readonly {
@@ -341,8 +343,7 @@ export const restaurantApi = {
 
   /** Creates a customer table service call (UC-043). */
   async createServiceCall(data: {
-    readonly branch_id: string;
-    readonly table_number: string;
+    readonly qr_token: string;
     readonly request_type: string;
   }): Promise<ApiResult<ApiServiceCall>> {
     return apiClient.post<ApiServiceCall>("/api/v1/service-calls", data, {

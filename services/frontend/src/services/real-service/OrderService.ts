@@ -414,13 +414,24 @@ export class OrderService {
 
   /** Creates a customer table service call (UC-044). */
   public async createServiceCall(
-    branchId: string,
-    tableNumber: string,
+    _branchId: string,
+    _tableNumber: string,
     requestType: string,
   ): Promise<OperationResult<null>> {
+    const qrToken =
+      typeof window !== "undefined"
+        ? (window.sessionStorage.getItem("activeQrToken") ??
+          window.localStorage.getItem("activeQrToken") ??
+          "")
+        : "";
+    if (!qrToken) {
+      return {
+        ok: false,
+        message: "Vui lòng quét mã QR tại bàn trước khi gọi nhân viên.",
+      };
+    }
     const res = await restaurantApi.createServiceCall({
-      branch_id: branchId,
-      table_number: tableNumber,
+      qr_token: qrToken,
       request_type: requestType,
     });
     if (!res.ok) {

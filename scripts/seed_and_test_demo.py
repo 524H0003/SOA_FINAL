@@ -26,7 +26,6 @@ DEMO_LOGIN_ACCOUNTS: tuple[tuple[str, str], ...] = (
     ("WAITER_CASHIER", "waiter.q1@hotpot.vn"),
     ("KITCHEN_KDS", "kitchen.q1@hotpot.vn"),
     ("MARKETING", "marketing@hotpot.vn"),
-    ("CUSTOMER", "customer@hotpot.vn"),
 )
 
 
@@ -267,14 +266,14 @@ def _seed_inventory_and_shelf_life(
 
     expiry = (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
     ing_specs: tuple[tuple[str, str, str, str, str, str, int], ...] = (
-        ("Cot Lau Thai", "Nuoc dung", "lit", "65000", "5.000", "100.000", 48),
-        ("Cot Lau Nam", "Nuoc dung", "lit", "55000", "5.000", "80.000", 48),
-        ("Ba Chi Bo My", "Thit", "kg", "280000", "10.000", "100.000", 24),
-        ("Tom Su Tuoi", "Hai san", "kg", "340000", "5.000", "50.000", 12),
-        ("Nam Kim Cham", "Rau & Nam", "kg", "45000", "5.000", "4.000", 24),
-        ("Dau Hu Pho Mai", "Topping", "goi", "35000", "10.000", "60.000", 24),
-        ("Dao Ngam", "Pha che", "hop", "90000", "5.000", "100.000", 72),
-        ("Dua Hau Tuoi", "Trai cay", "kg", "25000", "5.000", "40.000", 24),
+        ("Cot Lau Thai", "Nuoc dung", "PAK", "65000", "5.000", "100.000", 48),
+        ("Cot Lau Nam", "Nuoc dung", "PAK", "55000", "5.000", "80.000", 48),
+        ("Ba Chi Bo My", "Thit", "KG", "280000", "10.000", "100.000", 24),
+        ("Tom Su Tuoi", "Hai san", "KG", "340000", "5.000", "50.000", 12),
+        ("Nam Kim Cham", "Rau & Nam", "KG", "45000", "5.000", "4.000", 24),
+        ("Dau Hu Pho Mai", "Topping", "PAK", "35000", "10.000", "60.000", 24),
+        ("Dao Ngam", "Pha che", "PAK", "90000", "5.000", "100.000", 72),
+        ("Dua Hau Tuoi", "Trai cay", "KG", "25000", "5.000", "40.000", 24),
     )
     ing_by_name: dict[str, dict[str, object]] = {}
     for name, category, unit, cost, min_th, init_qty, shelf_hours in ing_specs:
@@ -302,14 +301,14 @@ def _seed_inventory_and_shelf_life(
         for r in _as_list(manager.json("GET", "/api/v1/recipes", (200,)))
     }
     bom_specs: tuple[tuple[str, str, str, str], ...] = (
-        ("Lau Thai Tom Yum", "Cot Lau Thai", "1.000", "lit"),
-        ("Lau Nam Duong Sinh", "Cot Lau Nam", "1.000", "lit"),
-        ("Thit Bo My Nhung", "Ba Chi Bo My", "0.250", "kg"),
-        ("Tom Su Tuoi", "Tom Su Tuoi", "0.250", "kg"),
-        ("Nam Kim Cham & Rau", "Nam Kim Cham", "0.200", "kg"),
-        ("Dau Hu Pho Mai", "Dau Hu Pho Mai", "1.000", "goi"),
-        ("Tra Dao Cam Sa", "Dao Ngam", "0.100", "hop"),
-        ("Nuoc Ep Dua Hau", "Dua Hau Tuoi", "0.300", "kg"),
+        ("Lau Thai Tom Yum", "Cot Lau Thai", "1.000", "PAK"),
+        ("Lau Nam Duong Sinh", "Cot Lau Nam", "1.000", "PAK"),
+        ("Thit Bo My Nhung", "Ba Chi Bo My", "0.250", "KG"),
+        ("Tom Su Tuoi", "Tom Su Tuoi", "0.250", "KG"),
+        ("Nam Kim Cham & Rau", "Nam Kim Cham", "0.200", "KG"),
+        ("Dau Hu Pho Mai", "Dau Hu Pho Mai", "1.000", "PAK"),
+        ("Tra Dao Cam Sa", "Dao Ngam", "0.100", "PAK"),
+        ("Nuoc Ep Dua Hau", "Dua Hau Tuoi", "0.300", "KG"),
     )
     for dish_name, ing_name, qty, unit in bom_specs:
         dish_id = str(dish_by_name[dish_name]["id"])
@@ -358,7 +357,7 @@ def _seed_inventory_and_shelf_life(
                 "lines": [
                     {
                         "ingredient_id": nam_id,
-                        "unit": "kg",
+                        "unit": "KG",
                         "ordered_qty": "10.000",
                         "unit_cost": "45000",
                     }
@@ -387,8 +386,8 @@ def _seed_inventory_and_shelf_life(
             str(t.get("name", "")) for t in catalog["prep_templates"] if isinstance(t, dict)
         }
     prep_specs: tuple[tuple[str, str, str, int], ...] = (
-        ("Bo My Thai Lat", "Ba Chi Bo My", "kg", 8),
-        ("Nuoc Lau Thai Pha San", "Cot Lau Thai", "lit", 12),
+        ("Bo My Thai Lat", "Ba Chi Bo My", "KG", 8),
+        ("Nuoc Lau Thai Pha San", "Cot Lau Thai", "PAK", 12),
     )
     for tpl_name, src_name, unit, hours in prep_specs:
         if tpl_name not in existing_templates:

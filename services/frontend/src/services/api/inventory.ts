@@ -177,12 +177,11 @@ export const inventoryApi = {
   /** Creates an ingredient with optional opening stock (UC-019). */
   async createIngredient(data: {
     readonly branch_id: string;
-    readonly warehouse_id?: string;
     readonly name: string;
     readonly category: string;
     readonly unit: string;
-    readonly min_stock_level: number;
-    readonly opening_quantity?: number;
+    readonly min_threshold: number;
+    readonly initial_quantity?: number;
     readonly primary_expiry_date?: string;
   }): Promise<ApiResult<ApiIngredient>> {
     return apiClient.post<ApiIngredient>("/api/v1/ingredients", data, {
