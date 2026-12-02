@@ -20,6 +20,15 @@ STAFF_EMAILS: tuple[str, ...] = (
     "kitchen.q1@hotpot.vn",
 )
 
+DEMO_LOGIN_ACCOUNTS: tuple[tuple[str, str], ...] = (
+    ("IT_ADMIN", "admin@hotpot.vn"),
+    ("MANAGER", "manager.q1@hotpot.vn"),
+    ("WAITER_CASHIER", "waiter.q1@hotpot.vn"),
+    ("KITCHEN_KDS", "kitchen.q1@hotpot.vn"),
+    ("MARKETING", "marketing@hotpot.vn"),
+    ("CUSTOMER", "customer@hotpot.vn"),
+)
+
 
 class ApiSession:
     """Minimal cookie-preserving HTTP client built on stdlib http.client."""
@@ -728,7 +737,10 @@ def main(argv: list[str] | None = None) -> int:
         ok = run_order_flow(args.base_url, args.password, branch_id, tables, dish_by_name) and ok
     if not args.skip_tests:
         ok = run_functional_tests(args.base_url, args.password, ids) and ok
-    sys.stdout.write(f"Demo login password: {args.password} | Branch ID: {branch_id}\n")
+    sys.stdout.write(f"\nDemo login password: {args.password} | Branch ID: {branch_id}\n")
+    sys.stdout.write("Demo test accounts:\n")
+    for role_name, email in DEMO_LOGIN_ACCOUNTS:
+        sys.stdout.write(f"  - {role_name:<15} {email:<24} / {args.password}\n")
     return 0 if ok else 1
 
 
