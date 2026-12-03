@@ -27,68 +27,40 @@ import type {
   MenuItem,
 } from "@/src/types/restaurant";
 
-/** Payload saved from the full-screen Recipe & BOM editor. */
 import { getStationText, resolveEffectiveSopSteps } from "./KitchenRecipeHelpers";
 
-/**
- *
- */
+/** Props for the searchable, paginated recipe & BOM list panel. */
 export interface KitchenRecipeListViewProps {
-  /**
-   *
-   */
+  /** Whether the current user can edit recipes. */
   readonly isAdmin: boolean;
-  /**
-   *
-   */
+  /** Query text currently typed in the search box. */
   readonly draftQuery: string;
-  /**
-   *
-   */
+  /** Query text setter bound to the search input. */
   readonly setDraftQuery: (v: string) => void;
-  /**
-   *
-   */
+  /** Query text applied by the latest search submit. */
   readonly submittedQuery: string;
-  /**
-   *
-   */
+  /** Applies the typed query to the filtered list. */
   readonly handleSubmitSearch: () => void;
-  /**
-   *
-   */
+  /** Clears the typed and applied query. */
   readonly handleClearSearch: () => void;
-  /**
-   *
-   */
+  /** Opens the recipe editor, optionally for a specific dish. */
   readonly openEditor: (dish?: MenuItem) => void;
-  /**
-   *
-   */
-  readonly stations: readonly { /**
-   *
-   */
-  readonly id: "ALL" | KitchenStation; /**
-   *
-   */
-  readonly label: string }[];
-  /**
-   *
-   */
+  /** Station filter chips rendered above the list. */
+  readonly stations: readonly {
+    /** Station key or the ALL sentinel. */
+    readonly id: "ALL" | KitchenStation;
+    /** Vietnamese label shown on the chip. */
+    readonly label: string;
+  }[];
+  /** Currently selected station filter. */
   readonly stationFilter: "ALL" | KitchenStation;
-  /**
-   *
-   */
+  /** Station filter setter. */
   readonly setStationFilter: (v: "ALL" | KitchenStation) => void;
-  /**
-   *
-   */
+  /** Dishes on the current page after filtering. */
   readonly pagedDishes: readonly MenuItem[];
 }
 
-/**
- *
- */
+/** Recipe & BOM list panel with station chips, search and pagination controls. */
 export function KitchenRecipeListView({
   isAdmin,
   draftQuery,

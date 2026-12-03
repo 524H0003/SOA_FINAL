@@ -241,7 +241,5 @@ export function usePromotionsController() {
     clearFieldError, openVoucherModal, handleSaveVoucher, handleDeleteVoucher,
   };
 }
-/**
- *
- */
+/** Promotion tab controller type shared by the promotions views. */
 export type PromotionsController = ReturnType<typeof usePromotionsController>;

@@ -15,9 +15,7 @@ import { Button } from "@/components/ui/button";
 
 
 
-/**
- *
- */
+/** Upcoming event card rendered in the customer showcase carousel. */
 export interface UpcomingEventItem {
   /** Unique event key. */
   readonly id: string;

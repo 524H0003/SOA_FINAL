@@ -55,6 +55,9 @@ describe("ApiClient (HttpOnly cookie auth, QR session, idempotency)", () => {
   });
 
   it("refreshes HttpOnly session cookie once on 401 and retries request", async () => {
+    // Simulate a logged-in staff user so the refresh guard allows the refresh
+    window.sessionStorage.setItem("activeUser", JSON.stringify({ role: "CASHIER" }));
+
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(

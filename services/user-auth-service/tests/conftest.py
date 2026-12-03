@@ -21,7 +21,6 @@ from app.models.user_audit_log import UserAuditLog
 from app.models.user_role import UserRole
 from app.models.user_status import UserStatus
 from app.services.security.security_service import SecurityService
-from app.services.user.user_service import UserService
 
 models = [
     UserRole,

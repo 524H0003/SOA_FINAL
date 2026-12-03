@@ -5,9 +5,10 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from app.core.config import settings
 from bcrypt import checkpw, gensalt, hashpw
 from starlette.responses import Response
+
+from app.core.config import settings
 
 
 class SecurityService:

@@ -210,9 +210,7 @@ export function AddMoreDishesButton({
 
 /** Single-line voucher trigger inside cart showing status and opening picker. */
 
-/**
- *
- */
+/** Empty-cart panel prompting the guest to browse the menu. */
 export function EmptyCartView({
   onExploreMenu,
 }: {

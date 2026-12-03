@@ -2,8 +2,9 @@
 
 from datetime import date
 
-from app.helpers.phone_normalizer import PhoneNormalizer
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
+
+from app.helpers.phone_normalizer import PhoneNormalizer
 
 
 class UpdateUserRequest(BaseModel):

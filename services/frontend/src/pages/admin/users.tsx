@@ -368,7 +368,6 @@ function AdminUsersPage(): React.JSX.Element {
 
       <DeleteUserDialog
         deleteTarget={deleteTarget}
-        currentUserId={currentUser.id}
         onClose={() => setDeleteTarget(null)}
         onDeleted={refreshState}
       />

@@ -2,8 +2,9 @@
 
 from typing import Self
 
-from app.helpers.phone_normalizer import PhoneNormalizer
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from app.helpers.phone_normalizer import PhoneNormalizer
 
 
 class LoginRequest(BaseModel):

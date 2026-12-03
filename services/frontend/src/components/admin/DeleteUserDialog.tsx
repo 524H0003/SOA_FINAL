@@ -8,8 +8,6 @@ import { type UserAccount } from "@/src/types/restaurant";
 export interface DeleteUserDialogProps {
   /** Target user selected for deletion, or null if closed. */
   readonly deleteTarget: UserAccount | null;
-  /** Currently authenticated admin user id. */
-  readonly currentUserId: string;
   /** Clears delete target to close dialog. */
   readonly onClose: () => void;
   /** Refreshes restaurant state after deletion. */
@@ -19,7 +17,6 @@ export interface DeleteUserDialogProps {
 /** Confirmation dialog for deleting a user account. */
 export function DeleteUserDialog({
   deleteTarget,
-  currentUserId,
   onClose,
   onDeleted,
 }: DeleteUserDialogProps): React.JSX.Element {
@@ -47,7 +44,6 @@ export function DeleteUserDialog({
               if (!deleteTarget) return;
               const res = await restaurantService.deleteUserAccount(
                 deleteTarget.id,
-                currentUserId,
               );
               if (!res.ok) {
                 toast.error(res.message);

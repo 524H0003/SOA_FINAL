@@ -52,10 +52,6 @@ import { formatVnd } from "@/src/utils/formatters";
 import { type PoDraftLine } from "../inventoryHelpers";
 
 /** Props for full-screen Supplier Purchase Order (PO) creation view. */
-
-/**
- *
- */
 export interface InventoryPoCreateViewProps {
   /** Active branch name. */
   readonly activeBranchName: string;
@@ -107,16 +103,11 @@ export interface InventoryPoCreateViewProps {
   readonly onSubmitPurchaseOrder: () => void;
 }
 
-/** Props for Receive PO goods-receipt modal. */
-
-/**
- *
- */
+/** Full-screen PO creation workspace for building multi-line purchase orders. */
 export function InventoryPoCreateView(
   p: InventoryPoCreateViewProps,
 ): React.JSX.Element {
   const {
-    activeBranchName: _activeBranchName,
     suppliers,
     branchIngredients,
     clearFieldError,
