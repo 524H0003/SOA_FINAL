@@ -15,9 +15,7 @@ import { Button } from "@/components/ui/button";
 import { formatVnd } from "@/src/utils/formatters";
 import type { ConsolidatedBillItem } from "../CustomerCartUi";
 
-/**
- *
- */
+/** Dish tile for the POS menu grid with quantity and customization actions. */
 export function PosDishTile({
   name,
   category,

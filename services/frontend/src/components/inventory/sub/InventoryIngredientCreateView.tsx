@@ -92,7 +92,6 @@ export function InventoryIngredientCreateView(
   p: InventoryIngredientCreateViewProps,
 ): React.JSX.Element {
   const {
-    activeBranchName: _activeBranchName,
     clearFieldError,
     newIngName,
     setNewIngName,

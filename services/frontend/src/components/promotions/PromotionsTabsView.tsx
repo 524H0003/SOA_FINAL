@@ -41,13 +41,13 @@ import { formatVnd } from "@/src/utils/formatters";
 
 import { formatDateVn, getVoucherHealthLabel, type PromotionsController } from "./usePromotionsController";
 
-/**
- *
- */
-export function PromotionsTabsView({ ctrl }: { /**
- *
- */
-readonly ctrl: PromotionsController }): React.JSX.Element {
+/** Voucher tabs view listing campaigns with health, discount and actions. */
+export function PromotionsTabsView({
+  ctrl,
+}: {
+  /** Promotion tab controller supplying state and handlers. */
+  readonly ctrl: PromotionsController;
+}): React.JSX.Element {
   const {
     state, refreshState, query, setQuery, todayYmd,
     discountSumByCode, filteredVouchers,

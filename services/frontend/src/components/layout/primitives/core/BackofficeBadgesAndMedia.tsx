@@ -21,9 +21,7 @@ import type {
 } from "@/src/types/restaurant";
 
 
-/**
- *
- */
+/** Badge showing the stocktake count variance for one ingredient. */
 export function StockVarianceBadge({
   hasInput,
   diff,

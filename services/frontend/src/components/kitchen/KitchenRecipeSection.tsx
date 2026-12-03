@@ -18,9 +18,7 @@ import {
 import { KitchenRecipeListView } from "./KitchenRecipeListView";
 
 export type { KitchenRecipeSectionProps, UpsertDishRecipePayload };
-/**
- *
- */
+/** Recipe & BOM section controller wiring the list, editor and SOP helpers. */
 export function KitchenRecipeSection({
   isAdmin = false,
   menuItems,

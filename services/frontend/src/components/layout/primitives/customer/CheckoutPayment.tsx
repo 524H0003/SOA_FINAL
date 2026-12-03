@@ -15,9 +15,7 @@ import { Button } from "@/components/ui/button";
 
 
 
-/**
- *
- */
+/** Preset tip amount selector used on the checkout slip. */
 export function TipSelectorGroup({
   selectedTip,
   onSelectTip,

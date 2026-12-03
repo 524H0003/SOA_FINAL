@@ -24,13 +24,13 @@ import {
 
 import { type PromotionsController } from "./usePromotionsController";
 
-/**
- *
- */
-export function PromotionFormDialog({ ctrl }: { /**
- *
- */
-readonly ctrl: PromotionsController }): React.JSX.Element {
+/** Create/edit voucher dialog bound to the promotions controller. */
+export function PromotionFormDialog({
+  ctrl,
+}: {
+  /** Promotion tab controller supplying state and handlers. */
+  readonly ctrl: PromotionsController;
+}): React.JSX.Element {
   const {
     state, modalOpen, setModalOpen, editingCode,
     code, setCode, campaignName, setCampaignName,

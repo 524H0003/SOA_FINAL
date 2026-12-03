@@ -230,16 +230,12 @@ class OrderService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
             )
-        if order.status not in (
-            OrderStatus.PENDING,
-            OrderStatus.INVENTORY_RESERVED,
-            OrderStatus.CONFIRMED,
-        ):
+        if order.status != OrderStatus.CONFIRMED:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={
                     "code": "ORDER_NOT_CONFIRMED",
-                    "message": "Only PENDING, INVENTORY_RESERVED, or CONFIRMED orders can update kitchen line progress",
+                    "message": "Only CONFIRMED orders can update kitchen line progress",
                 },
             )
         items = (

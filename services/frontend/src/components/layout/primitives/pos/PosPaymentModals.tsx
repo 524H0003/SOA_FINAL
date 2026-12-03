@@ -24,9 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { formatVnd } from "@/src/utils/formatters";
 import type { ConsolidatedBillItem } from "../CustomerCartUi";
 
-/**
- *
- */
+/** Receipt dialog shown after a POS round or full bill is paid. */
 export function PaymentReceiptDialog({
   open,
   onOpenChange,

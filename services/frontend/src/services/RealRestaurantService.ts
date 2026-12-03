@@ -627,10 +627,7 @@ export class RealRestaurantService {
   }
 
   /** Soft-deletes a staff account via user-auth-service. */
-  public deleteUserAccount(
-    userId: string,
-    _actorId?: string,
-  ): Promise<OperationResult<null>> {
+  public deleteUserAccount(userId: string): Promise<OperationResult<null>> {
     return this.userService.deleteUserAccount(userId);
   }
 

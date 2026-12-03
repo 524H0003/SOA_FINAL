@@ -20,8 +20,10 @@ jobs:
       - name: Install pnpm and Node.js
         uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
+          version: 12.23.0
           runtime: node@22
           cache: true
+          cache-dependency-path: ./services/frontend/pnpm-lock.yaml
           install: false
 
       - name: Install dependencies

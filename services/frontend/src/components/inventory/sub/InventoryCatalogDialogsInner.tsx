@@ -46,11 +46,7 @@ import {
   formatDateTimeVn,
 } from "../inventoryHelpers";
 
-/** Props for the full-screen Create Ingredient view. */
-
-/**
- *
- */
+/** Props for supplier, stocktake and catalog dialogs rendered inside Inventory tabs. */
 export interface InventoryCatalogDialogsProps {
   /** Active branch display name. */
   readonly activeBranchName: string;

@@ -1,13 +1,14 @@
 """UserController implementing UC-003 personal profile read and customer-only edit."""
 
+from fastapi import Depends, Request
+from fastapi_controllers import get, put, router
+from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.user_response import UserResponse
 from app.services.auth.session_auth_service import SessionAuthService
 from app.services.user.user_service import UserService
-from fastapi import Depends, Request
-from fastapi_controllers import get, put, router
-from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/users")

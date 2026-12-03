@@ -45,4 +45,6 @@ def init_database() -> None:
     if engine.dialect.name == "postgresql":
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             for member in QuoteStatus:
-                conn.execute(text(f"ALTER TYPE quotestatus ADD VALUE IF NOT EXISTS '{member.value}'"))
+                conn.execute(
+                    text(f"ALTER TYPE quotestatus ADD VALUE IF NOT EXISTS '{member.value}'")
+                )

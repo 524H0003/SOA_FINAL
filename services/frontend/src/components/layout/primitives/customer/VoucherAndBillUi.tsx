@@ -17,9 +17,7 @@ import {
 
 
 
-/**
- *
- */
+/** Voucher row showing the applied code and discount, opening the picker. */
 export function VoucherSelectionRow({
   appliedCode,
   discountAmountText,
