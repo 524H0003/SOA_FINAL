@@ -234,8 +234,23 @@ export function convertApiMenuItem(
         additionalPrice: toNum(m.price_delta, 0),
       })),
     bom,
-    imageUrl: api.image_url ?? undefined,
+    imageUrl: normalizeImageUrl(api.image_url),
   };
+}
+
+/** Extracts direct data URI or relative /media path so images load on both localhost and ngrok. */
+function normalizeImageUrl(raw: string | null | undefined): string | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  const dataIdx = raw.indexOf("data:image/");
+  if (dataIdx !== -1) {
+    return raw.slice(dataIdx);
+  }
+  if (raw.startsWith("http://localhost/media/")) {
+    return raw.replace("http://localhost", "");
+  }
+  return raw;
 }
 
 /** Converts ApiOrderItem to frontend OrderLine. */
@@ -300,8 +315,8 @@ export function convertApiIngredient(
     name: api.name,
     category: api.category ?? undefined,
     unit: api.unit,
-    physical: toNum(stock?.physical_qty),
-    hold: toNum(stock?.reserved_qty),
+    physical: toNum(stock?.physical ?? stock?.physical_qty),
+    hold: toNum(stock?.reserved ?? stock?.reserved_qty),
     consumedToday: 0,
     minThreshold: toNum(api.min_stock_level),
     primaryExpiryDate: api.primary_expiry_date ?? undefined,
@@ -327,19 +342,31 @@ export function convertApiSupplier(api: ApiSupplier): Supplier {
 export function convertApiPurchaseOrder(
   api: ApiPurchaseOrder,
   supplierName: string = "",
+  ingredientNames?: ReadonlyMap<string, string>,
 ): PurchaseOrder {
   return {
     id: api.id,
     branchId: api.branch_id,
     supplierId: api.supplier_id,
     supplierName: supplierName || api.supplier_id,
-    orderDate: api.created_at.slice(0, 10),
+    orderDate: api.order_date ?? api.created_at.slice(0, 10),
     expectedDate: api.expected_date ?? api.created_at.slice(0, 10),
     receivedAt:
-      (api.status ?? "").toUpperCase() === "RECEIVED" ? api.created_at : null,
+      api.received_at ??
+      ((api.status ?? "").toUpperCase() === "RECEIVED" ? api.created_at : null),
     status: toPoStatus(api.status),
-    note: api.note ?? "",
-    lines: [],
+    note: api.order_note ?? api.note ?? "",
+    lines: (api.lines ?? []).map((line) => ({
+      ingredientId: line.ingredient_id,
+      ingredientName:
+        line.ingredient_name ??
+        ingredientNames?.get(line.ingredient_id) ??
+        line.ingredient_id,
+      unit: line.unit,
+      orderedQty: toNum(line.ordered_qty),
+      receivedQty: toNum(line.received_qty),
+      unitCost: toNum(line.unit_cost),
+    })),
   };
 }
 
@@ -427,9 +454,13 @@ export function convertApiCampaignToVoucher(api: ApiCampaign): Voucher {
         : null,
     minOrderAmount: toNum(api.min_order_amount),
     usageLimit: api.usage_limit ?? 1000,
-    heldCount: 0,
-    consumedCount: 0,
-    releasedCount: 0,
+    heldCount: api.held_count ?? 0,
+    consumedCount: api.consumed_count ?? 0,
+    releasedCount: api.released_count ?? 0,
+    totalDiscountApplied:
+      api.total_discount_applied !== undefined
+        ? toNum(api.total_discount_applied)
+        : undefined,
     validFrom: api.starts_at.slice(0, 10),
     validUntil: api.ends_at.slice(0, 10),
     branchId: api.branch_id ?? null,

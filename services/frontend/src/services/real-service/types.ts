@@ -72,6 +72,10 @@ export interface UpsertMenuItemPayload {
   readonly imageUrl?: string;
   /** Optional promotional badge. */
   readonly badge?: "HOT" | "NEW" | "BEST_SELLER";
+  /** Optional SOP preparation steps. */
+  readonly recipeSteps?: readonly string[];
+  /** Optional portion modifiers. */
+  readonly modifiers?: readonly ItemModifier[];
 }
 
 /** Input payload for adding a new inventory ingredient. */

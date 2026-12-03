@@ -29,6 +29,14 @@ export interface ApiCampaign {
   readonly ends_at: string;
   /** Optional usage cap. */
   readonly usage_limit?: number | null;
+  /** Currently held active voucher reservations. */
+  readonly held_count?: number;
+  /** Total consumed voucher usages. */
+  readonly consumed_count?: number;
+  /** Total released/expired holds. */
+  readonly released_count?: number;
+  /** Total VND discount applied across consumed usages. */
+  readonly total_discount_applied?: number | string;
   /** Public quick-pick visibility flag. */
   readonly is_public: boolean;
   /** Active flag. */

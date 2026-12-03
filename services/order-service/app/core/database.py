@@ -7,7 +7,7 @@ from shared.database import (
     create_session_factory,
     init_db,
 )
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from app.core.config import settings
@@ -39,5 +39,10 @@ def init_database() -> None:
     from app.models.order_item import OrderItem  # noqa: F401, PLC0415
     from app.models.processed_event import ProcessedEvent  # noqa: F401, PLC0415
     from app.models.quote import Quote  # noqa: F401, PLC0415
+    from app.models.quote_status import QuoteStatus  # noqa: PLC0415
 
     init_db(Base.metadata, engine)
+    if engine.dialect.name == "postgresql":
+        with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
+            for member in QuoteStatus:
+                conn.execute(text(f"ALTER TYPE quotestatus ADD VALUE IF NOT EXISTS '{member.value}'"))

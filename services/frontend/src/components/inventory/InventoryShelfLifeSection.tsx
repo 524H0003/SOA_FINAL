@@ -37,7 +37,6 @@ import type {
 
 import { formatDateVn } from "./inventoryHelpers";
 import { InventoryShelfLifeDialogs } from "./sub/InventoryShelfLifeDialogs";
-import { LabelTemplateTab } from "./InventoryShelfLifeLabelTab";
 
 /** Props for Shelf-Life Rules, Primary Expiry Governance & Label Designer. */
 export interface InventoryShelfLifeSectionProps {
@@ -80,7 +79,7 @@ export function InventoryShelfLifeSection({
   onUpdatePostOpenHours,
   onUpsertPrepTemplate,
 }: InventoryShelfLifeSectionProps): React.JSX.Element {
-  const [activeTab, setActiveTab] = useState<"nvl" | "btp" | "label">("nvl");
+  const [activeTab, setActiveTab] = useState<"nvl" | "btp">("nvl");
   const [ruleModalIng, setRuleModalIng] = useState<Ingredient | null>(null);
   const [ruleHoursInput, setRuleHoursInput] = useState<string>("48");
   const [ruleExpiryInput, setRuleExpiryInput] = useState<string>("");
@@ -164,7 +163,7 @@ export function InventoryShelfLifeSection({
         <Tabs
           value={activeTab}
           onValueChange={(v) => {
-            if (v === "nvl" || v === "btp" || v === "label") setActiveTab(v);
+            if (v === "nvl" || v === "btp") setActiveTab(v);
           }}
         >
           <div className="flex justify-center">
@@ -198,19 +197,6 @@ export function InventoryShelfLifeSection({
                 }
               >
                 Bán thành phẩm (BTP)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("label")}
-                className={
-                  "inline-flex items-center h-9 px-4 rounded-full " +
-                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
-                  (activeTab === "label"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground")
-                }
-              >
-                Xem trước tem
               </button>
             </div>
           </div>
@@ -350,10 +336,6 @@ export function InventoryShelfLifeSection({
                 </LargeTableBox>
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="label">
-            <LabelTemplateTab branchIngredients={branchIngredients} />
           </TabsContent>
         </Tabs>
       </LargeTabsBox>

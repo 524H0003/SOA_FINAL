@@ -61,7 +61,7 @@ export function DashboardFeedbackSection({
           </Badge>
         </InlineRow>
         <CardDescription>
-          {reviews.length} đánh giá thực tế tại chi nhánh đang chọn.
+          {reviews.length} đánh giá thực tế tại nhà hàng.
         </CardDescription>
       </CardHeader>
       <CardContent>

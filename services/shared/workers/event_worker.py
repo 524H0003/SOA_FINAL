@@ -118,7 +118,9 @@ class EventWorker:
                         metrics_context(self.metrics) if self.metrics is not None else nullcontext()
                     ):
                         if self._relay is not None:
-                            self._relay.relay_pending(session, batch_size=self.batch_size)
+                            await self._relay.relay_pending_async(
+                                session, batch_size=self.batch_size
+                            )
                 finally:
                     session.close()
             except asyncio.CancelledError:

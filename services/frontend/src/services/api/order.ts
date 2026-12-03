@@ -56,6 +56,10 @@ export interface ApiOrder {
   readonly total_amount: number | string;
   /** Active quote version number. */
   readonly quote_version: number;
+  /** Optional active quote snapshot with applied voucher code. */
+  readonly active_quote?: {
+    readonly voucher_code?: string | null;
+  } | null;
   /** BR-011 payment confirmation flag. */
   readonly payment_succeeded: boolean;
   /** BR-011 stock consumption flag. */
@@ -118,6 +122,29 @@ export const orderApi = {
       idempotencyKey,
       qrToken,
       errorPrefix: "Failed to lock order quote",
+    });
+  },
+
+  /** Requotes an unlocked order with updated items and/or voucher code (UC-014). */
+  async requoteOrder(
+    orderId: string,
+    data: {
+      readonly items: readonly {
+        readonly menu_item_id: string;
+        readonly quantity: number;
+        readonly modifier_name?: string | null;
+        readonly item_note?: string | null;
+      }[];
+      readonly voucher_code?: string | null;
+      readonly expected_quote_version?: number | null;
+    },
+    idempotencyKey?: string,
+    qrToken?: string,
+  ): Promise<ApiResult<ApiOrder>> {
+    return apiClient.post<ApiOrder>(`/api/v1/orders/${orderId}/requote`, data, {
+      idempotencyKey,
+      qrToken,
+      errorPrefix: "Failed to requote order",
     });
   },
 

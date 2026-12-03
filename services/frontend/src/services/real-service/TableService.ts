@@ -33,12 +33,29 @@ export class TableService {
     if (!apiSession) {
       return null;
     }
-    const tableRes = await restaurantApi.getTable(apiSession.table_id);
-    if (!tableRes.ok) {
-      return null;
-    }
+    const hasStaffSession =
+      typeof window !== "undefined" &&
+      Boolean(
+        window.sessionStorage.getItem("activeUser") ??
+          window.localStorage.getItem("activeUser") ??
+          window.localStorage.getItem("accessToken"),
+      );
+    const tableRes = hasStaffSession
+      ? await restaurantApi.getTable(apiSession.table_id)
+      : { ok: false as const };
+    const table: DiningTable = tableRes.ok
+      ? convertApiTable(tableRes.data, apiSession.id)
+      : {
+          id: apiSession.table_id,
+          branchId: apiSession.branch_id,
+          tableNumber: apiSession.table_id.slice(0, 6),
+          areaName: "",
+          capacity: 4,
+          status: "OCCUPIED",
+          activeSessionId: apiSession.id,
+        };
     return {
-      table: convertApiTable(tableRes.data, apiSession.id),
+      table,
       session: convertApiTableSession(apiSession),
     };
   }

@@ -192,8 +192,7 @@ export class ShelfLifeService {
       ingredient_id: payload.ingredientId,
       quantity: payload.quantity,
       reason_category: payload.reasonCategory,
-      reason_detail: payload.reasonDetail,
-      staff_name: payload.staffName,
+      reason_detail: payload.reasonDetail.trim() || undefined,
     });
     if (!res.ok) {
       return { ok: false, message: res.error.message };

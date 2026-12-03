@@ -19,7 +19,7 @@ const DEFAULT_STAFF_PASSWORD = "StaffPassword123!";
 
 /** User account and 16-bit RBAC management service. */
 export class UserService {
-  /** Creates a new staff account with assigned 16-bit RBAC bitmask. */
+  /** Creates a new staff account (UC-004). */
   public async createUserAccount(
     payload: CreateUserPayload,
   ): Promise<OperationResult<UserAccount>> {
@@ -29,7 +29,6 @@ export class UserService {
       full_name: payload.fullName.trim(),
       phone: payload.phone.trim() || undefined,
       role_name: frontendRoleToBackend(payload.role),
-      permissions_bitmask: payload.bitmask,
       branch_id: payload.branchId ?? null,
     });
     if (!res.ok) {

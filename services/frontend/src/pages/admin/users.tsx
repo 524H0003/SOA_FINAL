@@ -171,6 +171,7 @@ function AdminUsersPage(): React.JSX.Element {
       fullName: newName,
       email: cleanEmail,
       phone: newPhone,
+      password: newPassword.trim(),
       role: newRole,
       bitmask: defaultBit,
     });
@@ -262,6 +263,7 @@ function AdminUsersPage(): React.JSX.Element {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead>Mã NV</TableHead>
                       <TableHead>Họ và tên</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Vai trò</TableHead>
@@ -272,6 +274,11 @@ function AdminUsersPage(): React.JSX.Element {
                   <TableBody>
                     {visibleUsers.map((usr) => (
                       <TableRow key={usr.id}>
+                        <TableCell>
+                          <Badge variant="outline">
+                            NV-{usr.id.slice(0, 6).toUpperCase()}
+                          </Badge>
+                        </TableCell>
                         <TableCell>
                           <strong>{usr.fullName}</strong>
                         </TableCell>
@@ -335,7 +342,7 @@ function AdminUsersPage(): React.JSX.Element {
                                 Phân quyền
                               </Button>
                             )}
-                            {canWriteUsers ? (
+                            {canWriteUsers && usr.role !== "ADMIN" ? (
                               <Button
                                 size="sm"
                                 variant="ghost"

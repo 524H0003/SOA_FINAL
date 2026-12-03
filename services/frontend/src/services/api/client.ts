@@ -138,6 +138,14 @@ export class ApiClient {
 
   /** Attempts cookie-based session refresh via POST /api/v1/auth/refresh. */
   private async refreshSessionCookie(): Promise<boolean> {
+    if (
+      typeof window !== "undefined" &&
+      (window.location.pathname === "/menu" || window.location.pathname === "/") &&
+      !window.sessionStorage.getItem("activeUser") &&
+      !window.localStorage.getItem("accessToken")
+    ) {
+      return false;
+    }
     if (this.refreshPromise !== null) {
       return this.refreshPromise;
     }

@@ -83,8 +83,6 @@ export interface AdminCreateUserRequest {
   readonly phone?: string;
   /** Canonical role name. */
   readonly role_name: string;
-  /** Assigned 16-bit bitmask. */
-  readonly permissions_bitmask: number;
   /** Optional branch assignment. */
   readonly branch_id?: string | null;
 }

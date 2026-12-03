@@ -173,18 +173,19 @@ export class OrderService {
     };
   }
 
-  /** Marks one ready dish (or every ready dish) on a ticket as delivered. */
+  /** Marks a SERVED kitchen ticket COMPLETED after delivery to the table (UC-018). */
   public async deliverOrderLines(
     orderId: string,
-    lineIndex?: number,
+    _lineIndex?: number,
   ): Promise<OperationResult<OrderRecord>> {
-    const res = await orderApi.deliverLines(orderId, lineIndex);
+    void _lineIndex;
+    const res = await orderApi.completeOrder(orderId);
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
     return {
       ok: true,
-      message: "Đã giao món ra bàn.",
+      message: "Đã giao món ra bàn và hoàn tất đơn.",
       data: convertApiOrder(res.data),
     };
   }
@@ -284,11 +285,47 @@ export class OrderService {
   private async settleSessionInternal(
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
-    _voucherCode: string | null,
+    voucherCode: string | null,
     tipAmount: number,
     closeSession: boolean,
   ): Promise<OperationResult<OrderRecord>> {
-    void _voucherCode;
+    const cleanVoucher = voucherCode?.trim() || null;
+    if (cleanVoucher) {
+      const ordersRes = await orderApi.listOrders({ session_id: sessionId });
+      if (ordersRes.ok) {
+        const target = ordersRes.data.find(
+          (o) =>
+            !o.payment_succeeded &&
+            o.items.length > 0 &&
+            (o.status === "INVENTORY_RESERVED" || o.status === "PENDING"),
+        );
+        if (target && target.active_quote?.voucher_code !== cleanVoucher) {
+          const quoteRes =
+            target.status === "PENDING"
+              ? await orderApi.finalizeQuote(
+                  { order_id: target.id, voucher_code: cleanVoucher },
+                  makeIdempotencyKey("quote-voucher"),
+                )
+              : await orderApi.requoteOrder(
+                  target.id,
+                  {
+                    items: target.items.map((item) => ({
+                      menu_item_id: item.menu_item_id,
+                      quantity: item.quantity,
+                      modifier_name: item.modifier_name ?? undefined,
+                      item_note: item.item_note ?? undefined,
+                    })),
+                    voucher_code: cleanVoucher,
+                    expected_quote_version: target.quote_version,
+                  },
+                  makeIdempotencyKey("requote-voucher"),
+                );
+          if (!quoteRes.ok) {
+            return { ok: false, message: quoteRes.error.message };
+          }
+        }
+      }
+    }
     const apiMethod = method === "PAID_CASH" ? "CASH" : "ONLINE_SEPAY";
     const settleRes = await paymentApi.createSessionSettlement(
       {
@@ -377,13 +414,24 @@ export class OrderService {
 
   /** Creates a customer table service call (UC-044). */
   public async createServiceCall(
-    branchId: string,
-    tableNumber: string,
+    _branchId: string,
+    _tableNumber: string,
     requestType: string,
   ): Promise<OperationResult<null>> {
+    const qrToken =
+      typeof window !== "undefined"
+        ? (window.sessionStorage.getItem("activeQrToken") ??
+          window.localStorage.getItem("activeQrToken") ??
+          "")
+        : "";
+    if (!qrToken) {
+      return {
+        ok: false,
+        message: "Vui lòng quét mã QR tại bàn trước khi gọi nhân viên.",
+      };
+    }
     const res = await restaurantApi.createServiceCall({
-      branch_id: branchId,
-      table_number: tableNumber,
+      qr_token: qrToken,
       request_type: requestType,
     });
     if (!res.ok) {

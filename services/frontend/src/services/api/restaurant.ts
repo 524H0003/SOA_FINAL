@@ -190,13 +190,33 @@ export const restaurantApi = {
     });
   },
 
+  /** Lists menu categories. */
+  async listCategories(): Promise<
+    ApiResult<readonly { readonly id: string; readonly name: string }[]>
+  > {
+    return apiClient.get<
+      readonly { readonly id: string; readonly name: string }[]
+    >("/api/v1/categories", {
+      errorPrefix: "Failed to list categories",
+    });
+  },
+
   /** Creates a menu item. */
   async createMenuItem(data: {
+    readonly category_id: string;
     readonly name: string;
     readonly description?: string;
     readonly price: number;
     readonly station: string;
     readonly image_url?: string;
+    readonly badge?: string | null;
+    readonly recipe_steps?: readonly string[];
+    readonly modifiers?: readonly {
+      readonly name: string;
+      readonly quantity_factor: number;
+      readonly price_delta: number;
+      readonly is_active: boolean;
+    }[];
   }): Promise<ApiResult<ApiMenuItem>> {
     return apiClient.post<ApiMenuItem>("/api/v1/menu-items", data, {
       errorPrefix: "Failed to create menu item",
@@ -212,7 +232,15 @@ export const restaurantApi = {
       readonly price?: number;
       readonly station?: string;
       readonly image_url?: string;
+      readonly badge?: string | null;
       readonly is_available?: boolean;
+      readonly recipe_steps?: readonly string[];
+      readonly modifiers?: readonly {
+        readonly name: string;
+        readonly quantity_factor: number;
+        readonly price_delta: number;
+        readonly is_active: boolean;
+      }[];
     },
   ): Promise<ApiResult<ApiMenuItem>> {
     return apiClient.patch<ApiMenuItem>(`/api/v1/menu-items/${id}`, data, {
@@ -315,8 +343,7 @@ export const restaurantApi = {
 
   /** Creates a customer table service call (UC-043). */
   async createServiceCall(data: {
-    readonly branch_id: string;
-    readonly table_number: string;
+    readonly qr_token: string;
     readonly request_type: string;
   }): Promise<ApiResult<ApiServiceCall>> {
     return apiClient.post<ApiServiceCall>("/api/v1/service-calls", data, {
@@ -339,7 +366,10 @@ export const restaurantApi = {
   }): Promise<ApiResult<readonly ApiCustomerReview[]>> {
     const res = await apiClient.get<
       | readonly ApiCustomerReview[]
-      | { readonly reviews?: readonly ApiCustomerReview[] }
+      | {
+          readonly items?: readonly ApiCustomerReview[];
+          readonly reviews?: readonly ApiCustomerReview[];
+        }
     >("/api/v1/reviews", {
       params,
       errorPrefix: "Failed to list reviews",
@@ -350,9 +380,11 @@ export const restaurantApi = {
     const payload = res.data;
     const reviews: readonly ApiCustomerReview[] = Array.isArray(payload)
       ? payload
-      : "reviews" in payload && Array.isArray(payload.reviews)
-        ? payload.reviews
-        : [];
+      : "items" in payload && Array.isArray(payload.items)
+        ? payload.items
+        : "reviews" in payload && Array.isArray(payload.reviews)
+          ? payload.reviews
+          : [];
     return { ok: true, data: reviews };
   },
 

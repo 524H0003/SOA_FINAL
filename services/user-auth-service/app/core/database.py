@@ -64,6 +64,9 @@ def init_database() -> None:
                         description=_ROLE_DESCRIPTIONS.get(role_name),
                     )
                 )
+            else:
+                existing.role_bitmask = bitmask
+                existing.description = _ROLE_DESCRIPTIONS.get(role_name)
         db.commit()
     finally:
         db.close()

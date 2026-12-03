@@ -284,8 +284,8 @@ class OrderController:
         request: Request,
         body: OrderLineReadyRequest | None = None,
     ) -> OrderResponse:
-        """Toggle line is_ready state on a CONFIRMED order (ORDER_PROCESS + branch scope)."""
-        claims = await self.auth.require_permission(request, ORDER_PROCESS)
+        """Toggle line is_ready state on a kitchen order (ORDER_CREATE or ORDER_PROCESS)."""
+        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, ORDER_PROCESS])
         order = self.order_service.get_by_id(order_id)
         if order is None:
             raise HTTPException(
@@ -301,8 +301,8 @@ class OrderController:
 
     @post("/{order_id}/serve", response_model=OrderResponse, summary="Mark Order SERVED (UC-017)")
     async def serve_order(self, order_id: str, request: Request) -> OrderResponse:
-        """Mark CONFIRMED order SERVED and emit OrderReady (ORDER_PROCESS + branch scope)."""
-        claims = await self.auth.require_permission(request, ORDER_PROCESS)
+        """Mark kitchen order SERVED and emit OrderReady (ORDER_CREATE or ORDER_PROCESS)."""
+        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, ORDER_PROCESS])
         order = self.order_service.get_by_id(order_id)
         if order is None:
             raise HTTPException(
@@ -318,8 +318,8 @@ class OrderController:
         summary="Mark Order COMPLETED (UC-017)",
     )
     async def complete_order(self, order_id: str, request: Request) -> OrderResponse:
-        """Mark SERVED order COMPLETED after table delivery (ORDER_CREATE + branch scope)."""
-        claims = await self.auth.require_permission(request, ORDER_CREATE)
+        """Mark SERVED order COMPLETED after table delivery (ORDER_CREATE or ORDER_PROCESS)."""
+        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, ORDER_PROCESS])
         order = self.order_service.get_by_id(order_id)
         if order is None:
             raise HTTPException(

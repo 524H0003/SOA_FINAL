@@ -1,9 +1,9 @@
 ---
 name: design-implementation-audit
 description: 'Comprehensive audit: cross-check design documents (API specs, DB schemas, UI mockups, sequence diagrams) against actual implementation (code, config, migrations). Reports gaps, drift, contradictions, and missing coverage. Use for pre-release verification, refactoring validation, or design handoff review.'
+disable-model-invocation: true
 argument-hint: '[optional] feature/service name or design doc path to scope the audit (e.g., "order-service", "docs/usecase/payment-service.md")'
 ---
-
 # Design vs Implementation Audit Prompt
 
 ## Objective

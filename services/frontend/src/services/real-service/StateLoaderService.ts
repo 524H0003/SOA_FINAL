@@ -40,6 +40,15 @@ import {
 } from "./utils";
 
 const ACTIVE_BRANCH_KEY = "activeBranchId";
+const QR_TOKEN_STORAGE_KEY = "soa_hotpot_qr_token_v1";
+
+/** Returns whether the browser session currently holds a guest QR token. */
+function hasStoredQrToken(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  return (window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "").trim().length > 0;
+}
 
 /** Extracts successful array payload or falls back to empty array. */
 function unwrapArray<T>(
@@ -60,9 +69,14 @@ function requestArray<T>(
   requiredPermission: number,
   request: () => Promise<ApiResult<readonly T[]>>,
 ): Promise<ApiResult<readonly T[]>> {
-  return userBitmask & requiredPermission
-    ? request()
-    : Promise.resolve({ ok: true, data: [] });
+  return requestArrayIf((userBitmask & requiredPermission) !== 0, request);
+}
+
+function requestArrayIf<T>(
+  condition: boolean,
+  request: () => Promise<ApiResult<readonly T[]>>,
+): Promise<ApiResult<readonly T[]>> {
+  return condition ? request() : Promise.resolve({ ok: true, data: [] });
 }
 
 /** Creates an empty RestaurantState shell bound to an active branch id. */
@@ -148,11 +162,22 @@ export class StateLoaderService {
     const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
-      restaurantApi.listTables(branchParam),
-      restaurantApi.listTableSessions(
-        activeBranchId
-          ? { branch_id: activeBranchId, status: "OPEN" }
-          : { status: "OPEN" },
+      requestArray(
+        userBitmask,
+        PERMISSIONS.ORDER_CREATE | PERMISSIONS.MENU_MANAGE,
+        () => restaurantApi.listTables(branchParam),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.PAYMENT_MAN |
+          PERMISSIONS.MENU_MANAGE,
+        () =>
+          restaurantApi.listTableSessions(
+            activeBranchId
+              ? { branch_id: activeBranchId, status: "OPEN" }
+              : { status: "OPEN" },
+          ),
       ),
       requestArray(userBitmask, PERMISSIONS.ORDER_CREATE, () =>
         restaurantApi.listServiceCalls(branchParam),
@@ -160,7 +185,15 @@ export class StateLoaderService {
       requestArray(userBitmask, PERMISSIONS.REPORT_VIEW, () =>
         restaurantApi.listReviews(branchParam),
       ),
-      orderApi.listOrders(branchParam),
+      requestArrayIf(
+        (userBitmask &
+          (PERMISSIONS.ORDER_CREATE |
+            PERMISSIONS.ORDER_PROCESS |
+            PERMISSIONS.PAYMENT_MAN |
+            PERMISSIONS.REPORT_VIEW)) !==
+          0 || hasStoredQrToken(),
+        () => orderApi.listOrders(branchParam),
+      ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listWarehouses(branchParam),
       ),
@@ -314,7 +347,11 @@ export class StateLoaderService {
       labelTemplateConfig: this.cachedState.labelTemplateConfig,
       suppliers,
       purchaseOrders: rawPos.map((po) =>
-        convertApiPurchaseOrder(po, supplierNameMap.get(po.supplier_id) ?? ""),
+        convertApiPurchaseOrder(
+          po,
+          supplierNameMap.get(po.supplier_id) ?? "",
+          new Map(ingredients.map((i) => [i.id, i.name])),
+        ),
       ),
       stocktakeHistory: rawStocktakes
         .filter((stocktake) => stocktake.status === "CLOSED" || stocktake.total_items > 0)

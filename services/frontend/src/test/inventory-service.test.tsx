@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { inventoryApi, inventoryOpsApi } from "@/src/services/api";
+import { apiClient } from "@/src/services/api/client";
 import { InventoryService } from "@/src/services/real-service/InventoryService";
+import { convertApiIngredient } from "@/src/services/real-service/utils";
 
 describe("InventoryService", () => {
   let inventoryService: InventoryService;
@@ -106,5 +108,40 @@ describe("InventoryService", () => {
     const res = await inventoryService.updateIngredientPrice("ing-1", 320000);
     expect(res.ok).toBe(true);
     expect(res.data?.unitCost).toBe(320000);
+  });
+
+  it("unwraps StockQueryResponse envelope and maps physical/reserved stock fields", async () => {
+    vi.spyOn(apiClient, "get").mockResolvedValue({
+      ok: true,
+      data: {
+        branch_id: "br-1",
+        warehouse_id: "wh-1",
+        total_items: 1,
+        low_stock_count: 0,
+        items: [
+          {
+            ingredient_id: "ing-1",
+            warehouse_id: "wh-1",
+            physical: "100.0000",
+            reserved: "5.0000",
+            available: "95.0000",
+          },
+        ],
+      },
+    });
+
+    const stockRes = await inventoryApi.listStock({ branch_id: "br-1" });
+    expect(stockRes.ok).toBe(true);
+    if (!stockRes.ok) {
+      return;
+    }
+    expect(stockRes.data).toHaveLength(1);
+    const mapped = convertApiIngredient(
+      { id: "ing-1", name: "Ba Chi Bo My", unit: "kg", unit_cost: 280000 },
+      stockRes.data[0],
+    );
+    expect(mapped.warehouseId).toBe("wh-1");
+    expect(mapped.physical).toBe(100);
+    expect(mapped.hold).toBe(5);
   });
 });

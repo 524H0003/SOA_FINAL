@@ -47,6 +47,8 @@ function KitchenRecipesPage(): React.JSX.Element {
       description: payload.description,
       imageUrl: payload.imageUrl,
       badge: existing?.badge,
+      recipeSteps: payload.recipeSteps,
+      modifiers: payload.modifiers,
     });
     if (!itemRes.ok || !itemRes.data) {
       toast.error(itemRes.message);

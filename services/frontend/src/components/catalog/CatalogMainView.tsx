@@ -399,8 +399,8 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
                                 <CenteredCell>
                                   <Switch
                                     checked={dish.isAvailable}
-                                    onCheckedChange={() => {
-                                      restaurantService.toggleMenuItemAvailability(
+                                    onCheckedChange={async () => {
+                                      await restaurantService.toggleMenuItemAvailability(
                                         dish.id,
                                       );
                                       refreshState();

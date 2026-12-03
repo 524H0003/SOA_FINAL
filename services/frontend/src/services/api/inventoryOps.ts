@@ -21,6 +21,24 @@ export interface ApiSupplier {
   readonly is_active: boolean;
 }
 
+/** Purchase order line item returned inside ApiPurchaseOrder.lines. */
+export interface ApiPurchaseOrderLine {
+  /** Line UUID. */
+  readonly id?: string;
+  /** Ingredient UUID. */
+  readonly ingredient_id: string;
+  /** Optional snapshot ingredient name. */
+  readonly ingredient_name?: string | null;
+  /** Measurement unit. */
+  readonly unit: string;
+  /** Ordered quantity. */
+  readonly ordered_qty: number | string;
+  /** Received quantity. */
+  readonly received_qty?: number | string;
+  /** Negotiated unit cost in VND. */
+  readonly unit_cost: number | string;
+}
+
 /** Purchase order record returned by /api/v1/purchase-orders. */
 export interface ApiPurchaseOrder {
   /** Purchase order UUID. */
@@ -31,10 +49,18 @@ export interface ApiPurchaseOrder {
   readonly supplier_id: string;
   /** Lifecycle status e.g. PENDING, RECEIVED, CANCELLED. */
   readonly status: string;
+  /** Order date YYYY-MM-DD. */
+  readonly order_date?: string | null;
   /** Expected delivery date. */
   readonly expected_date?: string | null;
-  /** Order notes. */
+  /** Received timestamp when RECEIVED. */
+  readonly received_at?: string | null;
+  /** Canonical backend order note. */
+  readonly order_note?: string | null;
+  /** Legacy order notes alias. */
   readonly note?: string | null;
+  /** Purchase order line items. */
+  readonly lines?: readonly ApiPurchaseOrderLine[];
   /** Creation timestamp. */
   readonly created_at: string;
 }
@@ -167,11 +193,13 @@ export const inventoryOpsApi = {
   async createPurchaseOrder(data: {
     readonly branch_id: string;
     readonly supplier_id: string;
-    readonly expected_date: string;
-    readonly note?: string;
-    readonly items: readonly {
+    readonly order_date?: string;
+    readonly expected_date?: string;
+    readonly order_note?: string;
+    readonly lines: readonly {
       readonly ingredient_id: string;
-      readonly ordered_quantity: number;
+      readonly unit: string;
+      readonly ordered_qty: number;
       readonly unit_cost: number;
     }[];
   }): Promise<ApiResult<ApiPurchaseOrder>> {
@@ -183,15 +211,19 @@ export const inventoryOpsApi = {
   /** Receives actual hand-counted PO quantities into warehouse stock (UC-042). */
   async receivePurchaseOrder(
     poId: string,
-    items: readonly {
-      readonly ingredient_id: string;
-      readonly received_quantity: number;
-      readonly expiry_date?: string;
-    }[],
+    payload: {
+      readonly document_no: string;
+      readonly lines: readonly {
+        readonly ingredient_id: string;
+        readonly received_qty: number;
+        readonly lot_no: string;
+        readonly expiry_date: string;
+      }[];
+    },
   ): Promise<ApiResult<ApiPurchaseOrder>> {
     return apiClient.post<ApiPurchaseOrder>(
       `/api/v1/purchase-orders/${poId}/receive`,
-      { items },
+      payload,
       { errorPrefix: "Failed to receive purchase order" },
     );
   },
@@ -382,8 +414,7 @@ export const inventoryOpsApi = {
     readonly ingredient_id: string;
     readonly quantity: number;
     readonly reason_category: string;
-    readonly reason_detail: string;
-    readonly staff_name: string;
+    readonly reason_detail?: string;
   }): Promise<ApiResult<ApiWasteDisposal>> {
     return apiClient.post<ApiWasteDisposal>("/api/v1/waste-disposals", data, {
       errorPrefix: "Failed to record waste disposal",

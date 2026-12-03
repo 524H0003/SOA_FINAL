@@ -114,14 +114,8 @@ export function KitchenRecipeSection({
       setDishDesc("");
       setDishImageUrl("");
       setDraftBom([]);
-      setDraftSteps([
-        "Kiểm tra nguyên liệu & tem Date đạt chuẩn trước khi chế biến.",
-        "Cân đúng định lượng theo bảng BOM và bày trí theo ảnh mẫu.",
-      ]);
-      setDraftModifiers([
-        { id: "MOD-1", name: "Tiêu chuẩn", factorText: "1", priceText: "0" },
-        { id: "MOD-2", name: "Phần lớn", factorText: "1.4", priceText: "45000" },
-      ]);
+      setDraftSteps([]);
+      setDraftModifiers([]);
     }
     setEditorOpen(true);
   }

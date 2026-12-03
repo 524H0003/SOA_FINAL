@@ -44,13 +44,13 @@ class CampaignController:
                 branch_id=effective_branch,
                 active_only=active_only,
             )
-            return [CampaignResponse.model_validate(c) for c in items]
+            return self.service.serialize_campaigns(items)
         items = self.service.list_campaigns(
             branch_id=branch_id,
             public_only=True,
             active_only=True,
         )
-        return [CampaignResponse.model_validate(c) for c in items]
+        return self.service.serialize_campaigns(items)
 
     @get("/{campaign_id}", response_model=CampaignResponse, summary="Get Campaign (UC-033)")
     async def get_campaign(self, campaign_id: str, request: Request) -> CampaignResponse:

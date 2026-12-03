@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.campaign import Campaign
@@ -11,6 +12,7 @@ from app.models.voucher_hold import VoucherHold
 from app.models.voucher_hold_status import VoucherHoldStatus
 from app.models.voucher_usage import VoucherUsage
 from app.schemas.campaign.campaign_create_request import CampaignCreateRequest
+from app.schemas.campaign.campaign_response import CampaignResponse
 from app.schemas.campaign.campaign_update_request import CampaignUpdateRequest
 from app.services.voucher_hold.discount_calculator import DiscountCalculator
 
@@ -95,6 +97,59 @@ class CampaignService:
         if branch_id is not None:
             query = query.filter((Campaign.branch_id.is_(None)) | (Campaign.branch_id == branch_id))
         return query.order_by(Campaign.priority.asc(), Campaign.created_at.desc()).all()
+
+    def serialize_campaigns(self, campaigns: list[Campaign]) -> list[CampaignResponse]:
+        """Serialize campaigns enriched with live hold/usage counts and total discount."""
+        if not campaigns:
+            return []
+        ids = [c.id for c in campaigns]
+        held_rows = (
+            self.db.query(VoucherHold.campaign_id, func.count(VoucherHold.id))
+            .filter(
+                VoucherHold.campaign_id.in_(ids),
+                VoucherHold.is_deleted.is_(False),
+                VoucherHold.status.in_(_ACTIVE_HOLD_STATES),
+            )
+            .group_by(VoucherHold.campaign_id)
+            .all()
+        )
+        held_map: dict[str, int] = {str(cid): int(cnt) for cid, cnt in held_rows}
+        released_rows = (
+            self.db.query(VoucherHold.campaign_id, func.count(VoucherHold.id))
+            .filter(
+                VoucherHold.campaign_id.in_(ids),
+                VoucherHold.is_deleted.is_(False),
+                VoucherHold.status == VoucherHoldStatus.RELEASED,
+            )
+            .group_by(VoucherHold.campaign_id)
+            .all()
+        )
+        released_map: dict[str, int] = {str(cid): int(cnt) for cid, cnt in released_rows}
+        usage_rows = (
+            self.db.query(
+                VoucherUsage.campaign_id,
+                func.count(VoucherUsage.id),
+                func.coalesce(func.sum(VoucherUsage.discount_applied), Decimal("0.00")),
+            )
+            .filter(VoucherUsage.campaign_id.in_(ids), VoucherUsage.is_deleted.is_(False))
+            .group_by(VoucherUsage.campaign_id)
+            .all()
+        )
+        consumed_map: dict[str, int] = {str(cid): int(cnt) for cid, cnt, _ in usage_rows}
+        discount_map: dict[str, Decimal] = {
+            str(cid): Decimal(str(total)) for cid, _, total in usage_rows
+        }
+        return [
+            CampaignResponse.model_validate(c).model_copy(
+                update={
+                    "held_count": held_map.get(c.id, 0),
+                    "consumed_count": consumed_map.get(c.id, 0),
+                    "released_count": released_map.get(c.id, 0),
+                    "total_discount_applied": discount_map.get(c.id, Decimal("0.00")),
+                }
+            )
+            for c in campaigns
+        ]
 
     def create(self, data: CampaignCreateRequest) -> Campaign:
         """Create a validated campaign/voucher code (UC-033)."""

@@ -66,7 +66,7 @@ export interface ReportsRevenueTabProps {
  * - Parent container scrolls vertically; right child pane scrolls horizontally.
  */
 export function ReportsRevenueTab({
-  activeBranchName,
+  activeBranchName: _activeBranchName,
   activeBranchId,
   menuItems,
   ingredients,
@@ -142,7 +142,7 @@ export function ReportsRevenueTab({
                   Báo cáo Doanh thu &amp; Chi tiết món theo ngày
                 </CardTitle>
                 <CardDescription>
-                  {activeBranchName || "Chi nhánh hiện tại"} · Hiển thị{" "}
+                  Hiển thị dữ liệu đối soát doanh thu thực tế của nhà hàng.{" "}
                   {matrix.dayCount} ngày trong kỳ lọc. Cuộn dọc ở khung ngoài
                   và kéo ngang ở cụm ngày bên phải.
                 </CardDescription>
