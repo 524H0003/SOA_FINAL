@@ -318,8 +318,8 @@ class OrderController:
         summary="Mark Order COMPLETED (UC-017)",
     )
     async def complete_order(self, order_id: str, request: Request) -> OrderResponse:
-        """Mark SERVED order COMPLETED after table delivery (ORDER_CREATE only)."""
-        claims = await self.auth.require_permission(request, ORDER_CREATE)
+        """Mark SERVED order COMPLETED after table delivery (Waiter or Kitchen)."""
+        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, ORDER_PROCESS])
         order = self.order_service.get_by_id(order_id)
         if order is None:
             raise HTTPException(
