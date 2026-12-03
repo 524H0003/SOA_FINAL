@@ -248,6 +248,13 @@ export const restaurantApi = {
     });
   },
 
+  /** Soft-deletes a menu item. */
+  async deleteMenuItem(id: string): Promise<ApiResult<void>> {
+    return apiClient.delete(`/api/v1/menu-items/${id}`, {
+      errorPrefix: "Failed to delete menu item",
+    });
+  },
+
   /** Lists tables filtered by branch. */
   async listTables(params?: {
     readonly branch_id?: string;

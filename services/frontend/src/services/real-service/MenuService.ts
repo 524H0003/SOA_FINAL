@@ -70,12 +70,29 @@ export class MenuService {
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
+    const converted = convertApiMenuItem(res.data);
     return {
       ok: true,
       message: payload.id
         ? `Đã cập nhật món ${res.data.name}.`
         : `Đã thêm món ${res.data.name} vào thực đơn.`,
-      data: convertApiMenuItem(res.data),
+      data: {
+        ...converted,
+        category: res.data.category_name?.trim() || payload.category || converted.category,
+      },
+    };
+  }
+
+  /** Soft-deletes a menu item (UC-008). */
+  public async deleteMenuItem(menuId: string): Promise<OperationResult<null>> {
+    const res = await restaurantApi.deleteMenuItem(menuId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã xóa món ăn khỏi thực đơn.",
+      data: null,
     };
   }
 

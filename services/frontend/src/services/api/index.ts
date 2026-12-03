@@ -5,6 +5,7 @@ export type { ApiError, ApiResult, RequestOptions } from "./client";
 
 export { authApi, adminApi } from "./auth";
 export type {
+  AdminAssignRoleRequest,
   AdminCreateUserRequest,
   AdminUpdateUserRequest,
   ApiPermissionEntry,

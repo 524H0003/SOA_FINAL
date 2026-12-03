@@ -48,8 +48,19 @@ describe("UserService (16-bit RBAC)", () => {
     expect(spy.mock.calls[0]?.[0]).not.toHaveProperty("permissions_bitmask");
   });
 
-  it("updates staff 16-bit bitmask and lock status via adminApi", async () => {
-    const spy = vi.spyOn(adminApi, "updateUser").mockResolvedValue({
+  it("updates staff role and lock status via separate adminApi endpoints", async () => {
+    const assignRoleSpy = vi.spyOn(adminApi, "assignUserRole").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "usr-2",
+        email: "admin@hotpot.vn",
+        full_name: "IT Admin",
+        role_name: "IT_ADMIN",
+        permissions_bitmask: ROLE_DEFAULT_BITMASKS.ADMIN,
+        is_active: true,
+      },
+    });
+    const updateUserSpy = vi.spyOn(adminApi, "updateUser").mockResolvedValue({
       ok: true,
       data: {
         id: "usr-2",
@@ -69,10 +80,11 @@ describe("UserService (16-bit RBAC)", () => {
     );
 
     expect(result.ok).toBe(true);
-    expect(spy).toHaveBeenCalledWith("usr-2", {
+    expect(assignRoleSpy).toHaveBeenCalledWith("usr-2", {
       role_name: "IT_ADMIN",
-      permissions_bitmask: 775,
-      is_active: false,
+    });
+    expect(updateUserSpy).toHaveBeenCalledWith("usr-2", {
+      status: "suspended",
     });
   });
 

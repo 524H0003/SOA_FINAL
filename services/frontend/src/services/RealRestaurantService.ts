@@ -291,11 +291,24 @@ export class RealRestaurantService {
     return this.menuService.toggleMenuItemAvailability(menuId);
   }
 
-  /** Creates or updates a menu item. */
-  public upsertMenuItem(
+  /** Creates or updates a menu item and updates cached catalog state immediately. */
+  public async upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
-    return this.menuService.upsertMenuItem(payload);
+    const res = await this.menuService.upsertMenuItem(payload);
+    if (res.ok && res.data) {
+      this.stateLoader.upsertCachedMenuItem(res.data);
+    }
+    return res;
+  }
+
+  /** Soft-deletes a menu item and removes it from cached catalog state. */
+  public async deleteMenuItem(menuId: string): Promise<OperationResult<null>> {
+    const res = await this.menuService.deleteMenuItem(menuId);
+    if (res.ok) {
+      this.stateLoader.removeCachedMenuItem(menuId);
+    }
+    return res;
   }
 
   /** Updates menu BOM recipe version. */
