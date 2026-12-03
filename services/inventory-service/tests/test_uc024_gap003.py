@@ -1,7 +1,7 @@
 """Integration test for UC-024 GAP-003: adjustment rejected when stocktake not CLOSED."""
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.integration
