@@ -23,6 +23,7 @@ jobs:
           version: 12.23.0
           runtime: node@22
           cache: true
+          cache-dependency-path: ./services/frontend/pnpm-lock.yaml
           install: false
 
       - name: Install dependencies
