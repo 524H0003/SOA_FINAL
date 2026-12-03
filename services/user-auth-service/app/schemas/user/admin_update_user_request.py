@@ -21,6 +21,7 @@ class AdminUpdateUserRequest(BaseModel):
     date_of_birth: date | None = Field(default=None)
     branch_id: str | None = Field(default=None, max_length=36)
     status: UserStatus | None = Field(default=None)
+    password: str | None = Field(default=None, min_length=8, max_length=128)
     reason: str | None = Field(default=None, max_length=255)
 
     model_config = ConfigDict(extra="forbid")

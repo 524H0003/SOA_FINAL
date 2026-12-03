@@ -1,3 +1,5 @@
+import { orderApi } from "./api/order";
+
 /** Result returned when creating a real VietQR payment on payment-service. */
 export interface SepayQrSession {
   /** Payment UUID in payment-service. */
@@ -21,6 +23,8 @@ function buildPaymentHeaders(idempotencyKey?: string): Record<string, string> {
       headers.Authorization = `Bearer ${token}`;
     }
     const qrToken =
+      window.sessionStorage.getItem("soa_hotpot_qr_token_v1") ??
+      window.localStorage.getItem("soa_hotpot_qr_token_v1") ??
       window.sessionStorage.getItem("activeQrToken") ??
       window.localStorage.getItem("activeQrToken");
     if (qrToken) {
@@ -38,8 +42,60 @@ export async function createSepayQr(
   sessionId: string,
   _amount: number,
   tipAmount = 0,
+  voucherCode: string | null = null,
 ): Promise<SepayQrSession> {
   void _amount;
+  const cleanVoucher = voucherCode?.trim() || null;
+  const ordersRes = await orderApi.listOrders({ session_id: sessionId });
+  if (ordersRes.ok) {
+    let voucherApplied = false;
+    for (const target of ordersRes.data) {
+      if (target.payment_succeeded || target.items.length === 0) {
+        continue;
+      }
+      if (target.status === "PENDING") {
+        const applyCode = !voucherApplied ? cleanVoucher : null;
+        const quoteRes = await orderApi.finalizeQuote(
+          { order_id: target.id, voucher_code: applyCode },
+          `quote-qr-${target.id}-${Date.now()}`,
+        );
+        if (!quoteRes.ok) {
+          throw new Error(quoteRes.error.message);
+        }
+        if (applyCode) {
+          voucherApplied = true;
+        }
+      } else if (
+        cleanVoucher &&
+        !voucherApplied &&
+        (target.status === "INVENTORY_RESERVED" ||
+          target.status === "CONFIRMED" ||
+          target.status === "SERVED" ||
+          target.status === "COMPLETED")
+      ) {
+        if (target.active_quote?.voucher_code !== cleanVoucher) {
+          const requoteRes = await orderApi.requoteOrder(
+            target.id,
+            {
+              items: target.items.map((item) => ({
+                menu_item_id: item.menu_item_id,
+                quantity: item.quantity,
+                modifier_name: item.modifier_name ?? undefined,
+                item_note: item.item_note ?? undefined,
+              })),
+              voucher_code: cleanVoucher,
+              expected_quote_version: target.quote_version,
+            },
+            `requote-qr-${target.id}-${Date.now()}`,
+          );
+          if (!requoteRes.ok) {
+            throw new Error(requoteRes.error.message);
+          }
+        }
+        voucherApplied = true;
+      }
+    }
+  }
   const settleRes = await fetch("/api/v1/payments/session-settlement", {
     method: "POST",
     credentials: "include",

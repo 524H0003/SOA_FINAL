@@ -243,8 +243,9 @@ export function PosQuickCashRow({
   /** Callback invoked with selected numeric VND amount. */
   readonly onSelectAmount: (amount: number) => void;
 }): React.JSX.Element {
+  void exactAmount;
   const presets = [
-    { label: "Đủ tiền", amount: exactAmount },
+    { label: "100.000 đ", amount: 100000 },
     { label: "200.000 đ", amount: 200000 },
     { label: "500.000 đ", amount: 500000 },
     { label: "1.000.000 đ", amount: 1000000 },
@@ -258,7 +259,7 @@ export function PosQuickCashRow({
           <button
             key={p.label}
             type="button"
-            onClick={() => onSelectAmount(p.amount)}
+            onClick={() => onSelectAmount(isMatched ? 0 : p.amount)}
             className={
               "h-9 px-2.5 rounded-xl border text-xs font-bold " +
               "whitespace-nowrap transition-all active:scale-95 cursor-pointer " +
@@ -300,7 +301,7 @@ export function PosBillItemsList({
           "text-xs font-semibold uppercase tracking-wider text-muted-foreground"
         }
       >
-        Chi tiết món bàn đã gọi ({items.length} loại)
+        Món đã gọi
       </span>
       <div
         className={

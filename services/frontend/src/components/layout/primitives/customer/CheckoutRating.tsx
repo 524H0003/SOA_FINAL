@@ -262,9 +262,13 @@ export function RestaurantRatingSection({
             <Input
               id="customer-review-phone"
               type="tel"
-              placeholder="VD: 0901234567"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="Nhập số điện thoại"
               value={customerPhone}
-              onChange={(e) => onCustomerPhoneChange(e.target.value)}
+              onChange={(e) =>
+                onCustomerPhoneChange(e.target.value.replace(/\D/g, "").slice(0, 10))
+              }
               className="h-9 text-xs sm:text-sm"
             />
           </div>

@@ -58,25 +58,39 @@ export function PosModals({
             <DialogDescription>{pickingDish?.description}</DialogDescription>
           </DialogHeader>
           <Stack gap="md">
-            <Stack gap="xs">
-              <Label>Tùy chọn định lượng / Hương vị</Label>
-              <Stack gap="xs">
-                {pickingDish?.modifiers.map((mod) => (
-                  <ModifierChoiceCard
-                    key={mod.id}
-                    name={mod.name}
-                    priceDeltaText={
-                      mod.additionalPrice === 0
-                        ? ""
-                        : `${mod.additionalPrice > 0 ? "+" : ""}` +
-                          formatVnd(mod.additionalPrice)
-                    }
-                    isSelected={selectedModId === mod.id}
-                    onClick={() => setSelectedModId(mod.id)}
-                  />
-                ))}
-              </Stack>
-            </Stack>
+            {(() => {
+              const visibleMods = (pickingDish?.modifiers ?? []).filter(
+                (m) => !(m.name === "Tiêu chuẩn" && m.additionalPrice === 0),
+              );
+              if (visibleMods.length === 0) {
+                return null;
+              }
+              return (
+                <Stack gap="xs">
+                  <Label>Tùy chọn thêm</Label>
+                  <Stack gap="xs">
+                    {visibleMods.map((mod) => (
+                      <ModifierChoiceCard
+                        key={mod.id}
+                        name={mod.name}
+                        priceDeltaText={
+                          mod.additionalPrice === 0
+                            ? ""
+                            : `${mod.additionalPrice > 0 ? "+" : ""}` +
+                              formatVnd(mod.additionalPrice)
+                        }
+                        isSelected={selectedModId === mod.id}
+                        onClick={() =>
+                          setSelectedModId(
+                            selectedModId === mod.id ? "" : mod.id,
+                          )
+                        }
+                      />
+                    ))}
+                  </Stack>
+                </Stack>
+              );
+            })()}
 
             <InlineRow justify="between">
               <Label>Số lượng phần ăn</Label>

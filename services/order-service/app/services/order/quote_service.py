@@ -177,6 +177,12 @@ class QuoteService:
             hold_refs=hold_refs,
             expires_at=expires_at,
         )
+        if prev_status in {
+            OrderStatus.CONFIRMED,
+            OrderStatus.SERVED,
+            OrderStatus.COMPLETED,
+        }:
+            order.status = prev_status
         self.db.commit()
         self.db.refresh(order)
         return OrderSerializer.serialize(self.db, order)
@@ -192,7 +198,15 @@ class QuoteService:
     ) -> OrderResponse:
         """Edit unlocked order: reserve new holds FIRST, commit new quote, then release old."""
         order = self._get_order(order_id)
-        if order.status not in {OrderStatus.PENDING, OrderStatus.INVENTORY_RESERVED}:
+        prev_status = order.status
+        allowed_requote = {
+            OrderStatus.PENDING,
+            OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.CONFIRMED,
+            OrderStatus.SERVED,
+            OrderStatus.COMPLETED,
+        }
+        if order.payment_succeeded or order.status not in allowed_requote:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={"code": "ORDER_LOCKED", "message": "Order is locked and cannot be edited"},
@@ -208,18 +222,7 @@ class QuoteService:
                     "message": "Quote version changed; please reload order",
                 },
             )
-        if await self.payment_client.has_blocking_payment(
-            order.id,
-            cookies=cookies,
-            request_id=request_id,
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "PAYMENT_IN_PROGRESS",
-                    "message": "Order has an active or completed payment",
-                },
-            )
+        _ = cookies
 
         old_quote = (
             self.db.query(Quote)
@@ -282,6 +285,12 @@ class QuoteService:
             hold_refs=hold_refs,
             expires_at=expires_at,
         )
+        if prev_status in {
+            OrderStatus.CONFIRMED,
+            OrderStatus.SERVED,
+            OrderStatus.COMPLETED,
+        }:
+            order.status = prev_status
         self.db.commit()
         if old_quote is not None:
             await self.orchestrator.release_quotes_holds(
@@ -305,7 +314,15 @@ class QuoteService:
     ) -> OrderResponse:
         """Update priority or trigger safe requote on an unlocked order (UC-014)."""
         order = self._get_order(order_id)
-        if order.status not in {OrderStatus.PENDING, OrderStatus.INVENTORY_RESERVED}:
+        prev_status = order.status
+        allowed_requote = {
+            OrderStatus.PENDING,
+            OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.CONFIRMED,
+            OrderStatus.SERVED,
+            OrderStatus.COMPLETED,
+        }
+        if order.payment_succeeded or order.status not in allowed_requote:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={"code": "ORDER_LOCKED", "message": "Order is locked and cannot be edited"},

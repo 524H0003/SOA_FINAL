@@ -193,7 +193,7 @@ def _seed_restaurant_and_menu(
         )
     ]
 
-    cat_names = ("Lẩu & Nhúng", "Thịt & Hải Sản", "Rau & Topping", "Đồ Uống")
+    cat_names = ("Nước Lẩu", "Thịt", "Hải Sản", "Rau & Nấm", "Đồ ăn kèm", "Đồ Uống")
     cats: dict[str, str] = {}
     for idx, cat_name in enumerate(cat_names, start=1):
         cat = _get_or_create(
@@ -229,6 +229,7 @@ def _seed_restaurant_and_menu(
                 f"/api/v1/menu-items/{dish_id}",
                 (200,),
                 {
+                    "category_id": cats[cat_name],
                     "description": spec["description"],
                     "image_url": spec["image_url"],
                     "badge": spec["badge"],
@@ -475,7 +476,7 @@ def run_order_flow(
     _emit(True, "Order flow: open session", f"table={table_number}")
 
     order_id = ""
-    for dish_name in ("Lẩu Thái Tom Yum", "Thịt Bò Mỹ Nhúng", "Trà Đào Cam Sả"):
+    for dish_name in ("Lẩu Thái Tom Yum", "Ba Chỉ Bò Mỹ", "Trà Đào Cam Sả"):
         payload: dict[str, object] = {
             "session_id": session_id,
             "branch_id": branch_id,

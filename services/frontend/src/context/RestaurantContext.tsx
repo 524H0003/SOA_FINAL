@@ -109,6 +109,26 @@ export function RestaurantProvider({
     };
   }, []);
 
+  useEffect(() => {
+    if (!authenticatedUser) {
+      return;
+    }
+    const bitmask = authenticatedUser.bitmask;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+      void restaurantService.syncState(undefined, bitmask).then((live) => {
+        if (mountedRef.current) {
+          setState(live);
+        }
+      });
+    }, 4000);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, [authenticatedUser]);
+
   const resolvedQr = useMemo(() => {
     const clean = activeQrToken.trim();
     if (clean.length === 0) {

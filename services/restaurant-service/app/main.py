@@ -12,6 +12,7 @@ from app.routers import (
     branch,
     category,
     menu_item,
+    portal_config,
     restaurant,
     review,
     service_call,
@@ -36,6 +37,7 @@ routers = [
     create_router(review.ReviewController),
     create_router(service_call.ServiceCallController),
     create_router(tax_config.TaxConfigController),
+    create_router(portal_config.PortalConfigController),
 ]
 
 app = create_app(

@@ -416,12 +416,11 @@ services:
         SERVICE_NAME: payment-service
     container_name: payment_service_api
     restart: unless-stopped
+    env_file:
+      - path: ./payment-service/.env
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://${PAYMENT_DB_USER:-payment}:${PAYMENT_DB_PASSWORD:-change_me_payment}@payment-db:5432/${PAYMENT_DB_NAME:-payment}
-      SEPAY_BANK_CODE: ${SEPAY_BANK_CODE:-}
-      SEPAY_ACCOUNT_NUMBER: ${SEPAY_ACCOUNT_NUMBER:-}
-      SEPAY_ACCOUNT_NAME: ${SEPAY_ACCOUNT_NAME:-}
-      SEPAY_WEBHOOK_API_KEY: ${SEPAY_WEBHOOK_API_KEY:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
@@ -545,12 +544,11 @@ services:
     container_name: payment_worker
     restart: unless-stopped
     command: ["uvicorn", "app.worker_main:app", "--host", "0.0.0.0", "--port", "80"]
+    env_file:
+      - path: ./payment-service/.env
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://${PAYMENT_DB_USER:-payment}:${PAYMENT_DB_PASSWORD:-change_me_payment}@payment-db:5432/${PAYMENT_DB_NAME:-payment}
-      SEPAY_BANK_CODE: ${SEPAY_BANK_CODE:-}
-      SEPAY_ACCOUNT_NUMBER: ${SEPAY_ACCOUNT_NUMBER:-}
-      SEPAY_ACCOUNT_NAME: ${SEPAY_ACCOUNT_NAME:-}
-      SEPAY_WEBHOOK_API_KEY: ${SEPAY_WEBHOOK_API_KEY:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network

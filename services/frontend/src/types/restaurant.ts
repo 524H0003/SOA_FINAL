@@ -619,6 +619,8 @@ export interface RestaurantState {
   readonly serviceCalls: readonly ServiceCall[];
   /** Customer dining ratings and feedback reviews. */
   readonly reviews: readonly CustomerReview[];
+  /** Customer home storefront banner & announcement configuration. */
+  readonly portalConfig?: PortalConfig;
   /** Live activity feed logs. */
   readonly activities: readonly ActivityEvent[];
   /** Incrementing counter for deterministic human-friendly order codes. */
@@ -659,4 +661,19 @@ export interface IngredientPriceLog {
   readonly updatedBy: string;
   /** ISO timestamp of adjustment. */
   readonly updatedAt: string;
+}
+
+/** Single hero banner slide displayed on customer home page. */
+export interface PortalBannerSlide {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly badgeText: string;
+  readonly imageUrl: string;
+}
+
+/** Storefront banner & announcement configuration managed by Marketing/Admin. */
+export interface PortalConfig {
+  readonly slides: readonly PortalBannerSlide[];
+  readonly announcementActive: boolean;
+  readonly announcementText: string;
 }

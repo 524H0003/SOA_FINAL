@@ -84,7 +84,7 @@ export function MenuFilterBar({
             <Search className="size-5 text-muted-foreground" />
           </InputGroupAddon>
           <InputGroupInput
-            placeholder="Tìm nước lẩu, thịt nhúng..."
+            placeholder="Tìm nước lẩu, thịt, hải sản..."
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             className="text-sm sm:text-base font-medium"

@@ -143,9 +143,7 @@ export function TableSessionDetailBox({
           </Stack>
           <Stack gap="xs">
             <span className="text-xs text-muted-foreground text-right">
-              {roundCount > 0
-                ? `Tổng bill (${roundCount} đợt):`
-                : "Chưa gọi món:"}
+              {roundCount > 0 ? "Tổng hóa đơn:" : "Chưa gọi món:"}
             </span>
             <span className="text-sm font-bold tabular-nums text-right">
               {subtotalVnd ?? "0 đ"}
@@ -288,8 +286,8 @@ export interface PosTableTab {
   /** Seating zone e.g. Tầng 1. */
   readonly areaName: string;
   /** Real operational billing state of the occupied table. */
-  readonly billState: "EMPTY" | "UNPAID";
-  /** Formatted unpaid total string when billState is UNPAID. */
+  readonly billState: "EMPTY" | "UNPAID" | "PAID";
+  /** Formatted total string when billState is UNPAID or PAID. */
   readonly billTotalText: string;
 }
 
@@ -367,9 +365,12 @@ export function PosTableSwitcherBar({
         {visibleTables.map((tbl) => {
           const isActive = tbl.id === activeTableId;
           const isUnpaid = tbl.billState === "UNPAID";
+          const isPaid = tbl.billState === "PAID";
           const pillLabel = isUnpaid
             ? `Tạm tính · ${tbl.billTotalText}`
-            : "Chưa gọi món";
+            : isPaid
+              ? `Đã thanh toán · ${tbl.billTotalText}`
+              : "Chưa gọi món";
           let pillCls = isActive
             ? "bg-primary-foreground/15 text-primary-foreground"
             : "bg-muted text-muted-foreground";

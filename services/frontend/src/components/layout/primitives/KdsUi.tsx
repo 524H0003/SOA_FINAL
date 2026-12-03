@@ -133,18 +133,22 @@ export interface KdsTicketLineItem {
   readonly note: string;
 }
 
-const SLA_SECONDS = 12 * 60;
+const SLA_SECONDS = 5 * 60;
+const SERVE_SLA_SECONDS = 3 * 60;
 
-/** Formats 12-minute SLA countdown MM:SS, switching to count-up when overdue. */
-function formatSlaClock(elapsedSeconds: number): {
+/** Formats SLA countdown MM:SS, switching to count-up when overdue. */
+function formatSlaClock(
+  elapsedSeconds: number,
+  limitSeconds: number = SLA_SECONDS,
+): {
   /** Formatted MM:SS countdown or overdue timer string. */
   readonly label: string;
-  /** True when elapsed cooking duration exceeds 12 minutes. */
+  /** True when elapsed duration exceeds SLA limit. */
   readonly isOverdue: boolean;
 } {
   const safeSec = Math.max(0, Math.floor(elapsedSeconds));
-  const isOverdue = safeSec > SLA_SECONDS;
-  const displaySec = isOverdue ? safeSec - SLA_SECONDS : SLA_SECONDS - safeSec;
+  const isOverdue = safeSec > limitSeconds;
+  const displaySec = isOverdue ? safeSec - limitSeconds : limitSeconds - safeSec;
   const mins = String(Math.floor(displaySec / 60)).padStart(2, "0");
   const secs = String(displaySec % 60).padStart(2, "0");
   return { label: `${mins}:${secs}`, isOverdue };
@@ -184,8 +188,11 @@ export function KdsTicketCard({
   /** Optional individual dish action handler. */
   readonly onToggleLineReady?: (lineIndex: number) => void;
 }): React.JSX.Element {
-  const sla = formatSlaClock(elapsedSeconds);
-  const isOverdue = sla.isOverdue && !isServedView;
+  const sla = formatSlaClock(
+    elapsedSeconds,
+    isServedView ? SERVE_SLA_SECONDS : SLA_SECONDS,
+  );
+  const isOverdue = sla.isOverdue;
 
   let headerCls =
     "bg-muted/60 border-b border-border/80 px-4 py-3.5 " +
@@ -194,29 +201,29 @@ export function KdsTicketCard({
   let timeCls = "text-xs font-semibold text-muted-foreground";
   let statusCls = "text-xs font-semibold text-foreground/80";
   let statusText =
-    status === "PREPARING" ? "Đang chế biến" : "Chờ bếp nhận";
+    status === "PREPARING" ? "Đang chế biến" : "Đang chuẩn bị";
   let timerCls =
     "inline-flex items-center gap-1 rounded-full border border-border " +
     "bg-background px-2.5 py-1 text-xs font-bold tabular-nums";
 
-  if (isServedView) {
-    headerCls =
-      "bg-emerald-500/15 border-b border-emerald-500/30 px-4 py-3.5 " +
-      "flex items-center justify-between gap-3";
-    statusText = "Đã xong · Chờ mang ra bàn";
-    timerCls =
-      "inline-flex items-center gap-1 rounded-full bg-emerald-600 " +
-      "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
-  } else if (isOverdue) {
+  if (isOverdue) {
     headerCls =
       "bg-rose-600 text-white border-b border-rose-700 px-4 py-3.5 " +
       "flex items-center justify-between gap-3";
     titleCls = "text-xl font-extrabold tracking-tight text-white";
     timeCls = "text-xs font-semibold text-white/85";
     statusCls = "text-xs font-semibold text-white/95";
-    statusText = "Quá giờ ra món";
+    statusText = isServedView ? "Quá giờ mang ra bàn" : "Quá giờ ra món";
     timerCls =
       "inline-flex items-center gap-1 rounded-full bg-white/20 " +
+      "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
+  } else if (isServedView) {
+    headerCls =
+      "bg-emerald-500/15 border-b border-emerald-500/30 px-4 py-3.5 " +
+      "flex items-center justify-between gap-3";
+    statusText = "Đã xong · Chờ mang ra bàn";
+    timerCls =
+      "inline-flex items-center gap-1 rounded-full bg-emerald-600 " +
       "px-2.5 py-1 text-xs font-bold text-white tabular-nums";
   }
 

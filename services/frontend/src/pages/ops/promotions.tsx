@@ -5,12 +5,10 @@ import { usePromotionsController } from "@/src/components/promotions/usePromotio
 /** Marketing promotions & voucher analytics screen. */
 function PromotionsPage(): React.JSX.Element {
   const ctrl = usePromotionsController();
-  return (
-    <>
-      <PromotionsTabsView ctrl={ctrl} />
-      <PromotionFormDialog ctrl={ctrl} />
-    </>
-  );
+  if (ctrl.modalOpen) {
+    return <PromotionFormDialog ctrl={ctrl} />;
+  }
+  return <PromotionsTabsView ctrl={ctrl} />;
 }
 
 export default PromotionsPage;

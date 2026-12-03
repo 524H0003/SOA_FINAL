@@ -2,39 +2,18 @@
 
 from __future__ import annotations
 
-import base64
 from datetime import UTC, datetime, timedelta
-
-
-def build_dish_svg_data_uri(title: str, subtitle: str, bg_hex: str, accent_hex: str) -> str:
-    """Build a crisp inline SVG data URI dish card so images always load offline and via ngrok."""
-    svg = (
-        "<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'>"
-        f"<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
-        f"<stop offset='0%' stop-color='{bg_hex}'/><stop offset='100%' stop-color='{accent_hex}'/>"
-        "</linearGradient></defs>"
-        "<rect width='640' height='420' rx='24' fill='url(#g)'/>"
-        "<circle cx='320' cy='180' r='96' fill='rgba(255,255,255,0.18)'/>"
-        "<circle cx='320' cy='180' r='74' fill='rgba(255,255,255,0.92)'/>"
-        f"<circle cx='320' cy='180' r='56' fill='{bg_hex}' opacity='0.88'/>"
-        "<circle cx='298' cy='165' r='12' fill='rgba(255,255,255,0.45)'/>"
-        f"<text x='320' y='322' text-anchor='middle' font-family='Arial, sans-serif' font-size='28' font-weight='700' fill='#ffffff'>{title}</text>"
-        f"<text x='320' y='358' text-anchor='middle' font-family='Arial, sans-serif' font-size='17' fill='rgba(255,255,255,0.9)'>{subtitle}</text>"
-        "</svg>"
-    )
-    encoded = base64.b64encode(svg.encode("utf-8")).decode("ascii")
-    return f"data:image/svg+xml;base64,{encoded}"
 
 
 DISH_SPECS: tuple[dict[str, object], ...] = (
     {
         "name": "Lẩu Thái Tom Yum",
-        "category": "Lẩu & Nhúng",
+        "category": "Nước Lẩu",
         "station": "HOT_POT",
         "price": "250000",
         "badge": "HOT",
         "description": "Nước lẩu chua cay chuẩn vị Thái, nấu từ sả, riềng, lá chanh và cốt me tươi.",
-        "image_url": build_dish_svg_data_uri("Lẩu Thái Tom Yum", "Chua cay đậm đà · Bếp Nóng", "#C8102E", "#EA580C"),
+        "image_url": "https://images.unsplash.com/photo-1547928576-a4a33237cbc3?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Đun sôi 1 PAK cốt lẩu Thái với 1.2 lít nước dùng xương.",
             "Thả sả cây đập dập, riềng lát, lá chanh và ớt hiểm.",
@@ -47,12 +26,12 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
     },
     {
         "name": "Lẩu Nấm Dưỡng Sinh",
-        "category": "Lẩu & Nhúng",
+        "category": "Nước Lẩu",
         "station": "HOT_POT",
         "price": "220000",
         "badge": "NEW",
         "description": "Nước lẩu thanh ngọt hầm từ các loại nấm quý, kỷ tử và táo đỏ.",
-        "image_url": build_dish_svg_data_uri("Lẩu Nấm Dưỡng Sinh", "Thanh ngọt bổ dưỡng · Bếp Nóng", "#B45309", "#D97706"),
+        "image_url": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Đun sôi 1 PAK cốt lẩu nấm với nước dùng thanh.",
             "Thêm táo đỏ, kỷ tử và kiểm tra độ ngọt dịu trước khi ra món.",
@@ -63,13 +42,13 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
         ],
     },
     {
-        "name": "Thịt Bò Mỹ Nhúng",
-        "category": "Thịt & Hải Sản",
+        "name": "Ba Chỉ Bò Mỹ",
+        "category": "Thịt",
         "station": "COLD_PREP",
         "price": "160000",
         "badge": "BEST_SELLER",
         "description": "Ba chỉ bò Mỹ nhập khẩu thái lát mỏng vừa ăn, vân mỡ đan xen mềm ngọt.",
-        "image_url": build_dish_svg_data_uri("Thịt Bò Mỹ Nhúng", "Nhập khẩu · Bếp Lạnh", "#991B1B", "#DC2626"),
+        "image_url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Kiểm tra tem Date trên khay ba chỉ bò Mỹ trước khi lấy ra.",
             "Cân đúng 0.25 KG, xếp cuộn tròn đều trên đĩa sứ lạnh.",
@@ -81,12 +60,12 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
     },
     {
         "name": "Tôm Sú Tươi",
-        "category": "Thịt & Hải Sản",
+        "category": "Hải Sản",
         "station": "COLD_PREP",
         "price": "185000",
         "badge": None,
         "description": "Tôm sú tươi sống chọn lọc, thịt chắc ngọt tự nhiên khi nhúng lẩu.",
-        "image_url": build_dish_svg_data_uri("Tôm Sú Tươi", "Hải sản tươi sống · Bếp Lạnh", "#0369A1", "#0EA5E9"),
+        "image_url": "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Rửa sạch tôm sú, cắt râu gọn gàng và cân đủ 0.25 KG.",
             "Xếp lên khay đá lạnh kèm lát chanh tươi.",
@@ -97,12 +76,12 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
     },
     {
         "name": "Nấm Kim Châm & Rau",
-        "category": "Rau & Topping",
+        "category": "Rau & Nấm",
         "station": "COLD_PREP",
         "price": "65000",
         "badge": None,
         "description": "Nấm kim châm tươi giòn kết hợp cải thảo và rau xanh theo mùa.",
-        "image_url": build_dish_svg_data_uri("Nấm Kim Châm & Rau", "Tươi sạch mỗi ngày · Bếp Lạnh", "#15803D", "#22C55E"),
+        "image_url": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Cắt gốc nấm kim châm, rửa sạch và để ráo nước.",
             "Cân đủ 0.2 KG và xếp gọn ra đĩa rau tổng hợp.",
@@ -111,12 +90,12 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
     },
     {
         "name": "Đậu Hũ Phô Mai",
-        "category": "Rau & Topping",
+        "category": "Đồ ăn kèm",
         "station": "COLD_PREP",
         "price": "75000",
         "badge": "HOT",
         "description": "Viên đậu hũ cá nhân phô mai tan chảy béo ngậy, món khoái khẩu khi ăn lẩu.",
-        "image_url": build_dish_svg_data_uri("Đậu Hũ Phô Mai", "Nhân phô mai tan chảy · Bếp Lạnh", "#CA8A04", "#EAB308"),
+        "image_url": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Lấy đủ 1 PAK đậu hũ phô mai theo tem hạn dùng gần nhất (FEFO).",
             "Xếp ra đĩa lót xà lách và đưa ra quầy.",
@@ -130,7 +109,7 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
         "price": "45000",
         "badge": "BEST_SELLER",
         "description": "Trà đen ủ lạnh thanh mát hòa quyện đào ngâm giòn, cam vàng và hương sả.",
-        "image_url": build_dish_svg_data_uri("Trà Đào Cam Sả", "Pha chế mát lạnh · Quầy Bar", "#C2410C", "#F97316"),
+        "image_url": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Pha trà nền, thêm syrup đào và 0.1 PAK đào ngâm cắt miếng.",
             "Lắc đều với đá viên, trang trí nhánh sả tươi và lát cam.",
@@ -147,7 +126,7 @@ DISH_SPECS: tuple[dict[str, object], ...] = (
         "price": "40000",
         "badge": None,
         "description": "Nước ép dưa hấu tươi nguyên chất 100%, giải nhiệt tức thì.",
-        "image_url": build_dish_svg_data_uri("Nước Ép Dưa Hấu", "Nguyên chất 100% · Quầy Bar", "#BE123C", "#F43F5E"),
+        "image_url": "https://images.unsplash.com/photo-1589733955941-5eeaf752f6dd?auto=format&fit=crop&w=800&q=80",
         "recipe_steps": [
             "Lấy 0.3 KG dưa hấu tươi gọt vỏ, ép chậm lấy nước cốt.",
             "Rót ra ly cao kèm đá viên và lá bạc hà.",
@@ -170,7 +149,7 @@ ING_SPECS: tuple[tuple[str, str, str, str, str, str, int], ...] = (
 BOM_SPECS: tuple[tuple[str, str, str, str], ...] = (
     ("Lẩu Thái Tom Yum", "Cốt Lẩu Thái", "1.000", "PAK"),
     ("Lẩu Nấm Dưỡng Sinh", "Cốt Lẩu Nấm", "1.000", "PAK"),
-    ("Thịt Bò Mỹ Nhúng", "Ba Chỉ Bò Mỹ", "0.250", "KG"),
+    ("Ba Chỉ Bò Mỹ", "Ba Chỉ Bò Mỹ", "0.250", "KG"),
     ("Tôm Sú Tươi", "Tôm Sú Tươi", "0.250", "KG"),
     ("Nấm Kim Châm & Rau", "Nấm Kim Châm", "0.200", "KG"),
     ("Đậu Hũ Phô Mai", "Đậu Hũ Phô Mai", "1.000", "PAK"),

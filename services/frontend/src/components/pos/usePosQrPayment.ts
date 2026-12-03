@@ -12,6 +12,7 @@ export function usePosQrPayment(
   sessionId: string | null,
   amount: number,
   onConfirmed: () => void,
+  voucherCode: string | null = null,
 ) {
   const [qrOpen, setQrOpen] = useState<boolean>(false);
   const [qrSession, setQrSession] = useState<SepayQrSession | null>(null);
@@ -46,7 +47,7 @@ export function usePosQrPayment(
     }
     setIsCreatingQr(true);
     try {
-      const created = await createSepayQr(sessionId, amount);
+      const created = await createSepayQr(sessionId, amount, 0, voucherCode);
       if (!created.accountNumber) {
         toast.error(
           "Chưa cấu hình SEPAY_ACCOUNT_NUMBER trong services/payment-service/.env",
@@ -70,11 +71,18 @@ export function usePosQrPayment(
         });
       }, 1000);
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Không kết nối được dịch vụ thanh toán (cổng 8004).";
-      toast.error(`Không tạo được mã VietQR: ${msg}`);
+      const rawMsg = err instanceof Error ? err.message : "";
+      let friendlyMsg = "Không tạo được mã VietQR. Vui lòng thử lại.";
+      if (rawMsg.includes("NO_UNPAID_QUOTED_ORDERS")) {
+        friendlyMsg = "Bàn chưa có đơn hợp lệ cần thanh toán.";
+      } else if (rawMsg.includes("ORDER_PAYMENT_IN_PROGRESS")) {
+        friendlyMsg = "Bàn đang có giao dịch thanh toán đang xử lý.";
+      } else if (rawMsg.includes("UPSTREAM_ERROR")) {
+        friendlyMsg = "Dịch vụ thanh toán tạm thời gián đoạn, vui lòng thử lại.";
+      } else if (rawMsg && !rawMsg.startsWith("{")) {
+        friendlyMsg = rawMsg;
+      }
+      toast.error(friendlyMsg);
     } finally {
       setIsCreatingQr(false);
     }

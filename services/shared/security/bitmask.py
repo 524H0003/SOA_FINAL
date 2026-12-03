@@ -59,21 +59,16 @@ ROLE_BITMASKS: dict[str, int] = {
         | ORDER_CREATE
         | INVENTORY_MAN
         | PAYMENT_MAN
-        | PROMO_MANAGE
         | REPORT_VIEW
         | SUPPLIER_MANAGE
-    ),  # 3305
+    ),  # 3177
     "IT_ADMIN": (
         USER_READ
         | USER_WRITE
         | MENU_MANAGE
-        | INVENTORY_MAN
-        | PROMO_MANAGE
         | INVENTORY_PRICE_WRITE
         | SHELF_LIFE_CONFIG
-        | REPORT_VIEW
-        | SUPPLIER_MANAGE
-    ),  # 4007
+    ),  # 775
 }
 
 

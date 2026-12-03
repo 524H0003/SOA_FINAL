@@ -115,20 +115,9 @@ class RestaurantClient(BaseClient[MenuItemDetail]):
         *,
         request_id: str | None = None,
     ) -> Decimal:
-        """Return effective VAT tax rate for a branch, defaulting to 8% if unset."""
-        response = await self.get(
-            "/api/v1/tax-configs",
-            params={"branch_id": branch_id},
-            request_id=request_id,
-        )
-        try:
-            response.raise_for_status()
-        except httpx.HTTPStatusError as exc:
-            raise self._translate_http_error(exc) from exc
-        raw: object = response.json()
-        if not isinstance(raw, list) or not raw:
-            return Decimal("0.0800")
-        return TaxConfigSummary.model_validate(raw[0]).tax_rate
+        """Return effective VAT tax rate (0% tax-inclusive menu pricing)."""
+        _ = (branch_id, request_id)
+        return Decimal("0.0000")
 
 
 def get_restaurant_client() -> RestaurantClient:

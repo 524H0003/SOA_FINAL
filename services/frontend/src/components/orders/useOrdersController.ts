@@ -40,7 +40,10 @@ export function useOrdersController() {
   const [qrNonce, setQrNonce] = useState<number>(0);
 
   const resolvedSession = useResolvedSession(activeQrToken, state.tables);
-  const activeTable = resolvedSession?.table;
+  const activeTable =
+    (resolvedSession
+      ? state.tables.find((t) => t.id === resolvedSession.table.id)
+      : undefined) ?? resolvedSession?.table;
   const activeSessionId = resolvedSession?.session.id ?? null;
 
   const sessionOrders = activeSessionId
@@ -171,7 +174,12 @@ export function useOrdersController() {
     setIsLoadingQr(true);
     setQrImageUrl(null);
 
-    void createSepayQr(activeSessionId, totalWithTip)
+    void createSepayQr(
+      activeSessionId,
+      totalWithTip,
+      selectedTip,
+      sessionVoucherCode,
+    )
       .then((created) => {
         if (cancelled) {
           return;
@@ -193,12 +201,12 @@ export function useOrdersController() {
                 pollTimer = null;
               }
               setIsConfirmingSePay(true);
-              confirmTimer = window.setTimeout(() => {
+              confirmPaymentRef.current();
+              confirmTimer = window.setInterval(() => {
                 if (!cancelled) {
-                  setIsConfirmingSePay(false);
-                  confirmPaymentRef.current();
+                  refreshState();
                 }
-              }, 900);
+              }, 1000);
             }
           });
         }, 1500);
@@ -222,7 +230,7 @@ export function useOrdersController() {
         window.clearInterval(pollTimer);
       }
       if (confirmTimer !== null) {
-        window.clearTimeout(confirmTimer);
+        window.clearInterval(confirmTimer);
       }
     };
   }, [
@@ -233,6 +241,17 @@ export function useOrdersController() {
     totalWithTip,
     qrNonce,
   ]);
+
+  /** Opens checkout only when all active KDS orders are completed. */
+  function handleOpenCheckout(): void {
+    if (activeOrders.some((o) => o.status !== "COMPLETED")) {
+      toast.error(
+        "Bàn còn đơn chưa hoàn tất trên KDS. Vui lòng chờ bếp ra đủ món trước khi thanh toán.",
+      );
+      return;
+    }
+    setIsCheckoutView(true);
+  }
 
   /** Retries generating VietQR code when creation fails. */
   function handleRetryQr(): void {
@@ -267,13 +286,26 @@ export function useOrdersController() {
     const hasFeedback =
       rating > 0 || feedback.trim().length > 0 || selectedTags.length > 0;
     const effectiveRating = rating > 0 ? rating : 5;
+    const cleanPhone = customerPhone.trim();
+    const isValidVnPhone = /^(03|05|07|08|09)\d{8}$/.test(cleanPhone);
     if (hasFeedback && effectiveRating <= 3) {
-      if (!customerName.trim() || !customerPhone.trim()) {
+      if (!customerName.trim() || !cleanPhone) {
         toast.error(
           "Vui lòng nhập họ tên và số điện thoại để nhà hàng liên hệ hỗ trợ.",
         );
         return;
       }
+      if (!isValidVnPhone) {
+        toast.error(
+          "Số điện thoại không đúng định dạng di động Việt Nam (10 chữ số, đầu 03/05/07/08/09).",
+        );
+        return;
+      }
+    } else if (hasFeedback && cleanPhone.length > 0 && !isValidVnPhone) {
+      toast.error(
+        "Số điện thoại không đúng định dạng di động Việt Nam (10 chữ số, đầu 03/05/07/08/09).",
+      );
+      return;
     }
     if (hasFeedback) {
       const reviewRes = await restaurantService.submitCustomerReview({
@@ -310,7 +342,7 @@ export function useOrdersController() {
 
   return {
     navigate, state, activeQrToken, clearActiveQrToken, refreshState,
-    isCheckoutView, setIsCheckoutView,
+    isCheckoutView, setIsCheckoutView, handleOpenCheckout,
     sessionVoucherCode, setSessionVoucherCode,
     voucherModalOpen, setVoucherModalOpen,
     voucherInput, setVoucherInput,

@@ -1,8 +1,6 @@
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -37,7 +35,7 @@ export function OrdersMainView({
 }): React.JSX.Element {
   const {
     navigate, refreshState,
-    isCheckoutView, setIsCheckoutView,
+    isCheckoutView, setIsCheckoutView, handleOpenCheckout,
     sessionVoucherCode, setSessionVoucherCode,
     voucherModalOpen, setVoucherModalOpen,
     voucherInput, setVoucherInput,
@@ -86,10 +84,7 @@ export function OrdersMainView({
     >
       <SpaciousVoucherDialogContent>
         <DialogHeader>
-          <DialogTitle>Mã ưu đãi & Khuyến mãi cho bàn</DialogTitle>
-          <DialogDescription>
-            Chọn hoặc nhập mã ưu đãi hợp lệ để áp dụng giảm giá cho toàn tiệc.
-          </DialogDescription>
+          <DialogTitle>Chọn mã ưu đãi</DialogTitle>
         </DialogHeader>
 
         <Stack gap="md">
@@ -132,6 +127,7 @@ export function OrdersMainView({
                         setSessionVoucherCode(null);
                       } else {
                         handleApplyVoucher(v.code);
+                        setVoucherModalOpen(false);
                       }
                     }}
                   />
@@ -140,12 +136,6 @@ export function OrdersMainView({
             </Stack>
           </Stack>
         </Stack>
-
-        <DialogFooter>
-          <Button onClick={() => setVoucherModalOpen(false)}>
-            Xác nhận dùng ưu đãi
-          </Button>
-        </DialogFooter>
       </SpaciousVoucherDialogContent>
     </Dialog>
   );
@@ -255,7 +245,7 @@ export function OrdersMainView({
               totalText={formatVnd(sessionTotal)}
               isPaid={isSessionPaid}
               onSelectVoucher={() => setVoucherModalOpen(true)}
-              onCheckout={() => setIsCheckoutView(true)}
+              onCheckout={handleOpenCheckout}
             />
           </Stack>
         )}
