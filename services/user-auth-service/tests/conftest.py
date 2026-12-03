@@ -53,7 +53,7 @@ def reset_rate_limiter() -> None:
 def registered_user(db_session: Session) -> User:
     """Create a CUSTOMER user for authentication and profile tests."""
     user = User(
-        email="customer@hotpot.vn",
+        email="test.customer@hotpot.vn",
         phone="0901122334",
         password_hash=SecurityService.hash_password("Password123"),
         full_name="Demo Customer",

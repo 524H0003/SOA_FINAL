@@ -46,6 +46,13 @@ DEMO_ACCOUNTS: tuple[dict[str, str | None], ...] = (
         "role_name": "MARKETING",
         "branch_id": None,
     },
+    {
+        "email": "customer@hotpot.vn",
+        "phone": "0901000006",
+        "full_name": "Khách hàng Demo",
+        "role_name": "CUSTOMER",
+        "branch_id": None,
+    },
 )
 
 
