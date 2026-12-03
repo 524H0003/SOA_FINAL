@@ -3,6 +3,7 @@ import {
   Edit3,
   Plus,
   Search,
+  Trash2,
   X,
 } from "lucide-react";
 
@@ -57,7 +58,7 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
     dishStation, setDishStation, dishPrice, setDishPrice,
     dishDesc, setDishDesc, dishImageUrl, setDishImageUrl,
     dishBadge, setDishBadge, dishErrors, setDishErrors,
-    openDishEditor, handleSaveDish, handleSubmitSearch, handleClearSearch,
+    openDishEditor, handleSaveDish, handleDeleteDish, handleSubmitSearch, handleClearSearch,
     filteredMenu, categoryChoices,
   } = ctrl;
   return (
@@ -412,14 +413,25 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
                               {canEditCatalog ? (
                                 <TableCell>
                                   <CenteredCell>
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => openDishEditor(dish)}
-                                    >
-                                      <Edit3 />
-                                      Sửa
-                                    </Button>
+                                    <InlineRow gap="xs">
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => openDishEditor(dish)}
+                                      >
+                                        <Edit3 />
+                                        Sửa
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        aria-label={`Xóa ${dish.name}`}
+                                        onClick={() => void handleDeleteDish(dish)}
+                                      >
+                                        <Trash2 />
+                                        Xóa
+                                      </Button>
+                                    </InlineRow>
                                   </CenteredCell>
                                 </TableCell>
                               ) : null}

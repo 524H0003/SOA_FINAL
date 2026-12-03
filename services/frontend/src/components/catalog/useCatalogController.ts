@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import {
@@ -142,7 +143,19 @@ export function useCatalogController() {
       setDishErrors(new Map([["name", res.message]]));
       return;
     }
+    toast.success(res.message);
     setDishModalOpen(false);
+    refreshState();
+  }
+
+  /** Soft-deletes a menu dish and refreshes catalog state. */
+  async function handleDeleteDish(dish: MenuItem): Promise<void> {
+    const res = await restaurantService.deleteMenuItem(dish.id);
+    if (!res.ok) {
+      toast.error(res.message);
+      return;
+    }
+    toast.success(res.message);
     refreshState();
   }
 
@@ -178,7 +191,7 @@ export function useCatalogController() {
     dishStation, setDishStation, dishPrice, setDishPrice,
     dishDesc, setDishDesc, dishImageUrl, setDishImageUrl,
     dishBadge, setDishBadge, dishErrors, setDishErrors,
-    openDishEditor, handleSaveDish, handleSubmitSearch, handleClearSearch,
+    openDishEditor, handleSaveDish, handleDeleteDish, handleSubmitSearch, handleClearSearch,
     filteredMenu, categoryChoices,
   };
 }
