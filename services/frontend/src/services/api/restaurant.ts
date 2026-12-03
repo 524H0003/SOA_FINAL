@@ -124,6 +124,10 @@ export interface ApiCustomerReview {
   readonly branch_id: string;
   /** Table number. */
   readonly table_number?: string | null;
+  /** Customer display name. */
+  readonly customer_name?: string | null;
+  /** Customer contact phone. */
+  readonly customer_phone?: string | null;
   /** Star rating 1..5. */
   readonly rating: number;
   /** Topic tag. */
@@ -399,6 +403,8 @@ export const restaurantApi = {
   async createReview(data: {
     readonly branch_id: string;
     readonly table_number?: string;
+    readonly customer_name?: string;
+    readonly customer_phone?: string;
     readonly rating: number;
     readonly topic?: string;
     readonly comment?: string;

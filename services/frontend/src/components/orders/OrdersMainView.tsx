@@ -42,6 +42,7 @@ export function OrdersMainView({
     voucherModalOpen, setVoucherModalOpen,
     voucherInput, setVoucherInput,
     rating, setRating, feedback, setFeedback,
+    customerName, setCustomerName, customerPhone, setCustomerPhone,
     selectedTags, selectedTip, setSelectedTip,
     paymentMethod, setPaymentMethod,
     serviceCallOpen, setServiceCallOpen,
@@ -202,6 +203,10 @@ export function OrdersMainView({
                   onRatingChange={setRating}
                   feedback={feedback}
                   onFeedbackChange={setFeedback}
+                  customerName={customerName}
+                  onCustomerNameChange={setCustomerName}
+                  customerPhone={customerPhone}
+                  onCustomerPhoneChange={setCustomerPhone}
                   selectedTags={selectedTags}
                   onToggleTag={handleToggleTag}
                 />

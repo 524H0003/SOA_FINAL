@@ -95,6 +95,10 @@ export function DashboardFeedbackSection({
                     </InlineRow>
                     <MutedText>{formatDateTimeVn(review.createdAt)}</MutedText>
                   </InlineRow>
+                  <span className="text-xs font-medium text-foreground">
+                    {review.customerName || "Khách tại bàn"}
+                    {review.customerPhone ? ` · ${review.customerPhone}` : ""}
+                  </span>
                   <span className="text-foreground/90 text-xs leading-relaxed">
                     {review.comment}
                   </span>

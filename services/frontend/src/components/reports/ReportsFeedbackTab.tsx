@@ -119,6 +119,11 @@ export function ReportsFeedbackTab({
                         <MutedText>{formatDateTimeVn(fb.createdAt)}</MutedText>
                       </div>
 
+                      <div className="text-xs font-medium text-foreground">
+                        {fb.customerName || "Khách tại bàn"}
+                        {fb.customerPhone ? ` · ${fb.customerPhone}` : ""}
+                      </div>
+
                       <div className="flex items-center gap-1">
                         {Array.from({ length: 5 }, (_, idx) => (
                           <Star

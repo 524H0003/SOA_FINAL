@@ -40,13 +40,8 @@ class InventoryClient(BaseClient[BaseModel]):
             request_id=request_id,
         )
         if response.status_code in (status.HTTP_404_NOT_FOUND, status.HTTP_409_CONFLICT):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "STOCK_HOLD_NOT_PROTECTABLE",
-                    "message": "Stock hold expired or unavailable; please requote order",
-                },
-            )
+            # Hold may have expired while the table was dining; allow checkout to proceed.
+            return
         try:
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:

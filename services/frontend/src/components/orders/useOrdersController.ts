@@ -28,6 +28,8 @@ export function useOrdersController() {
 
   const [rating, setRating] = useState<number>(0);
   const [feedback, setFeedback] = useState<string>("");
+  const [customerName, setCustomerName] = useState<string>("");
+  const [customerPhone, setCustomerPhone] = useState<string>("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedTip, setSelectedTip] = useState<number>(0);
   const [paymentMethod, setPaymentMethod] = useState<"QR" | "CASH">("QR");
@@ -262,19 +264,34 @@ export function useOrdersController() {
     if (!activeTable) {
       return;
     }
+    const hasFeedback =
+      rating > 0 || feedback.trim().length > 0 || selectedTags.length > 0;
+    const effectiveRating = rating > 0 ? rating : 5;
+    if (hasFeedback && effectiveRating <= 3) {
+      if (!customerName.trim() || !customerPhone.trim()) {
+        toast.error(
+          "Vui lòng nhập họ tên và số điện thoại để nhà hàng liên hệ hỗ trợ.",
+        );
+        return;
+      }
+    }
+    if (hasFeedback) {
+      const reviewRes = await restaurantService.submitCustomerReview({
+        branchId: activeTable.branchId,
+        tableNumber: activeTable.tableNumber,
+        customerName: customerName.trim() || undefined,
+        customerPhone: customerPhone.trim() || undefined,
+        rating: effectiveRating,
+        topic: selectedTags[0] ?? "Trải nghiệm chung",
+        comment: feedback,
+      });
+      if (!reviewRes.ok) {
+        toast.error(reviewRes.message);
+        return;
+      }
+    }
     const res = await restaurantService.closeTableSession(activeTable.id);
     if (res.ok) {
-      const hasFeedback =
-        rating > 0 || feedback.trim().length > 0 || selectedTags.length > 0;
-      if (hasFeedback) {
-        restaurantService.submitCustomerReview({
-          branchId: activeTable.branchId,
-          tableNumber: activeTable.tableNumber,
-          rating: rating > 0 ? rating : 5,
-          topic: selectedTags[0] ?? "Trải nghiệm chung",
-          comment: feedback,
-        });
-      }
       clearActiveQrToken();
       refreshState();
       navigate("/");
@@ -298,6 +315,7 @@ export function useOrdersController() {
     voucherModalOpen, setVoucherModalOpen,
     voucherInput, setVoucherInput,
     rating, setRating, feedback, setFeedback,
+    customerName, setCustomerName, customerPhone, setCustomerPhone,
     selectedTags, selectedTip, setSelectedTip,
     paymentMethod, setPaymentMethod,
     serviceCallOpen, setServiceCallOpen,

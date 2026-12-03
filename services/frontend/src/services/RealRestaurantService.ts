@@ -542,6 +542,8 @@ export class RealRestaurantService {
   public submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
+    readonly customerName?: string;
+    readonly customerPhone?: string;
     readonly rating: number;
     readonly topic: string;
     readonly comment: string;

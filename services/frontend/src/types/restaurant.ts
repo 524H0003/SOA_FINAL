@@ -565,6 +565,10 @@ export interface LabelTemplateConfig {
 export interface CustomerReview extends TimestampedBranchEntity {
   /** Table number e.g. B01. */
   readonly tableNumber: string;
+  /** Optional customer display name. */
+  readonly customerName?: string;
+  /** Optional customer phone number for follow-up support. */
+  readonly customerPhone?: string;
   /** Star rating from 1 to 5. */
   readonly rating: number;
   /** Topic summary tag e.g. Món ăn, Phục vụ, Không gian. */
