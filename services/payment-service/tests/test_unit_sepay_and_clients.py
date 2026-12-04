@@ -5,8 +5,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from fastapi import HTTPException
-
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
 from app.clients.promotion_client import PromotionClient
@@ -15,6 +13,7 @@ from app.core.config import settings
 from app.schemas.payment.sepay_webhook_payload import SepayWebhookPayload
 from app.services.payment.payment_helper import PaymentHelper
 from app.services.payment.sepay_service import SepayService
+from fastapi import HTTPException
 
 
 @pytest.mark.unit

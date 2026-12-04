@@ -175,11 +175,11 @@ function LoginPage(): React.JSX.Element {
           <CardContent>
             <Stack gap="md">
               <Stack gap="xs">
-                <Label htmlFor="login-email">Email</Label>
+                <Label htmlFor="login-email">Tên đăng nhập</Label>
                 <Input
                   id="login-email"
-                  type="email"
-                  placeholder="Nhập email..."
+                  type="text"
+                  placeholder="Nhập tên đăng nhập..."
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                 />

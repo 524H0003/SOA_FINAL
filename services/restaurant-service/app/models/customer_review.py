@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class CustomerReview(Base, BaseEntity):
@@ -22,6 +22,8 @@ class CustomerReview(Base, BaseEntity):
     )
     table_number: Mapped[str | None] = mapped_column(String(20), nullable=True)
     order_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    customer_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    customer_phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
     rating: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     topic: Mapped[str] = mapped_column(String(50), nullable=False)
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)

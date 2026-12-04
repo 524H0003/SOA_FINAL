@@ -1,11 +1,11 @@
 """PaymentEventConsumer handling OrderConfirmed, OrderCancelled, and StockConsumed events."""
 
-from shared.events.envelope import EventEnvelope
-from shared.outbox.consumer import EventConsumer
-from sqlalchemy.orm import Session
-
 from app.models.payment_attempt import PaymentAttempt
 from app.models.payment_status import PaymentStatus
+from sqlalchemy.orm import Session
+
+from shared.events.envelope import EventEnvelope
+from shared.outbox.consumer import EventConsumer
 
 
 class PaymentEventConsumer(EventConsumer):

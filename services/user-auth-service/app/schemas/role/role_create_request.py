@@ -1,6 +1,7 @@
 """RoleCreateRequest schema bounded to 16-bit RBAC masks."""
 
 from pydantic import BaseModel, ConfigDict, Field
+
 from shared.security.bitmask import MAX_RBAC_BITMASK
 
 

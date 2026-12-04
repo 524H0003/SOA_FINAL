@@ -2,12 +2,6 @@
 
 from datetime import UTC, date, datetime, timedelta
 
-from fastapi import Depends, Header, Query, Request
-from fastapi_controllers import get, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import PROMO_MANAGE
-from sqlalchemy.orm import Session
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.promotion.apply_promo_request import ApplyPromoRequest
@@ -16,6 +10,12 @@ from app.schemas.promotion.promotion_usage_report_response import PromotionUsage
 from app.services.report.report_service import ReportService
 from app.services.voucher_hold.discount_calculator import DiscountCalculator
 from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
+from fastapi import Depends, Header, Query, Request
+from fastapi_controllers import get, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import PROMO_MANAGE
 
 
 @router(prefix="/api/v1/promotions")

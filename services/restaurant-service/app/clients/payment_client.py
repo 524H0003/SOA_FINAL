@@ -1,10 +1,10 @@
 """PaymentClient for verifying settled order payments before closing sessions (UC-011)."""
 
 import httpx
-from shared.clients.base import BaseClient
-
 from app.clients.payment_attempt_summary import PaymentAttemptSummary
 from app.core.config import settings
+
+from shared.clients.base import BaseClient
 
 
 class PaymentClient(BaseClient[PaymentAttemptSummary]):

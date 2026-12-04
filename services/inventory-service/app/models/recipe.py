@@ -2,11 +2,11 @@
 
 from datetime import UTC, datetime
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class Recipe(Base, BaseEntity):

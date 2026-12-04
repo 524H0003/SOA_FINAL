@@ -1,9 +1,5 @@
 """AdminController implementing UC-004 staff management and UC-005 16-bit RBAC."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from sqlalchemy.orm import Session
-
 from app.core.database import get_db
 from app.schemas.auth.session_response import SessionResponse
 from app.schemas.role.assign_role_request import AssignRoleRequest
@@ -20,6 +16,9 @@ from app.services.user.admin_user_service import AdminUserService
 from app.services.user.role_service import RoleService
 from app.services.user.session_service import SessionService
 from app.services.user.user_service import UserService
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from sqlalchemy.orm import Session
 
 
 @router(prefix="/api/v1/admin")

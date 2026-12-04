@@ -2,9 +2,8 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
-
 from app.models.table_operation_type import TableOperationType
+from pydantic import BaseModel, ConfigDict
 
 
 class TableOperationResponse(BaseModel):

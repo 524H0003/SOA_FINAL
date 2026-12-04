@@ -1,6 +1,7 @@
 """Stateful httpx.MockTransport harness for peer Auth, Order, and Payment clients."""
 
 import httpx
+
 from shared.security.user_claims import UserClaims
 
 

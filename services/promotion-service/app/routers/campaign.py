@@ -1,17 +1,17 @@
 """CampaignController implementing UC-033 campaign management endpoints."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import PROMO_MANAGE, has_permission
-from sqlalchemy.orm import Session
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.campaign.campaign_create_request import CampaignCreateRequest
 from app.schemas.campaign.campaign_response import CampaignResponse
 from app.schemas.campaign.campaign_update_request import CampaignUpdateRequest
 from app.services.campaign.campaign_service import CampaignService
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import PROMO_MANAGE, has_permission
 
 
 @router(prefix="/api/v1/campaigns")

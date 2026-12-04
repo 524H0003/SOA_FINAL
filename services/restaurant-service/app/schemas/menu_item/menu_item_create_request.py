@@ -2,12 +2,11 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_badge import MenuItemBadge
 from app.models.menu_item_state import MenuItemState
 from app.schemas.menu_item.menu_item_modifier_input import MenuItemModifierInput
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemCreateRequest(BaseModel):

@@ -1,11 +1,11 @@
 """InventoryClient protecting reserved stock holds as PAYMENT_PENDING (UC-028)."""
 
 import httpx
-from fastapi import HTTPException, status
-from pydantic import BaseModel
-from shared.clients.base import BaseClient
-
 from app.core.config import settings
+from fastapi import status
+from pydantic import BaseModel
+
+from shared.clients.base import BaseClient
 
 
 class InventoryClient(BaseClient[BaseModel]):
@@ -40,13 +40,8 @@ class InventoryClient(BaseClient[BaseModel]):
             request_id=request_id,
         )
         if response.status_code in (status.HTTP_404_NOT_FOUND, status.HTTP_409_CONFLICT):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "STOCK_HOLD_NOT_PROTECTABLE",
-                    "message": "Stock hold expired or unavailable; please requote order",
-                },
-            )
+            # Hold may have expired while the table was dining; allow checkout to proceed.
+            return
         try:
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:

@@ -3,9 +3,6 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
-
 from app.clients.inventory_client import InventoryClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
@@ -14,6 +11,8 @@ from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.quote import Quote
 from app.services.order.order_serializer import OrderSerializer
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
 
 
 class HoldOrchestrator:
@@ -62,13 +61,27 @@ class HoldOrchestrator:
         voucher_hold_ids: list[str] = []
         if voucher_code:
             try:
+                promo_subtotal = subtotal
+                if order.session_id:
+                    siblings = (
+                        self.db.query(Order)
+                        .filter(
+                            Order.session_id == order.session_id,
+                            Order.id != order.id,
+                            Order.payment_succeeded.is_(False),
+                        )
+                        .all()
+                    )
+                    for sib in siblings:
+                        if str(sib.status) != "CANCELLED":
+                            promo_subtotal += Decimal(str(sib.subtotal_amount or 0))
                 promo_key = f"{idempotency_key}:promo" if idempotency_key else None
                 voucher_hold = await self.promotion_client.reserve_voucher(
                     voucher_code=voucher_code,
                     order_id=order.id,
                     quote_version=next_version,
                     branch_id=order.branch_id,
-                    subtotal=subtotal,
+                    subtotal=promo_subtotal,
                     user_id=order.user_id,
                     idempotency_key=promo_key,
                     request_id=request_id,

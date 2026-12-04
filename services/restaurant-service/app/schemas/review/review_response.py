@@ -12,6 +12,8 @@ class ReviewResponse(BaseModel):
     branch_id: str
     table_number: str | None = None
     order_id: str | None = None
+    customer_name: str | None = None
+    customer_phone: str | None = None
     rating: int
     topic: str
     comment: str | None = None

@@ -1,8 +1,7 @@
 """RecipeCreateRequest schema for POST /api/v1/recipes (UC-020)."""
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.schemas.recipe.recipe_item_input import RecipeItemInput
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RecipeCreateRequest(BaseModel):

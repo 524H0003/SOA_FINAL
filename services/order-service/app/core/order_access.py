@@ -1,6 +1,11 @@
 """OrderAccessGuard resolving dual QR table-session and HttpOnly staff/customer access."""
 
+from app.clients.restaurant_client import RestaurantClient
+from app.clients.table_session_summary import TableSessionSummary
+from app.core.auth_guard import AuthGuard
+from app.models.order import Order
 from fastapi import HTTPException, Request, status
+
 from shared.security.bitmask import (
     MENU_MANAGE,
     ORDER_CREATE,
@@ -10,11 +15,6 @@ from shared.security.bitmask import (
     has_any_permission,
 )
 from shared.security.user_claims import UserClaims
-
-from app.clients.restaurant_client import RestaurantClient
-from app.clients.table_session_summary import TableSessionSummary
-from app.core.auth_guard import AuthGuard
-from app.models.order import Order
 
 _STAFF_ORDER_BITS = [ORDER_CREATE, ORDER_PROCESS, PAYMENT_MAN, MENU_MANAGE, REPORT_VIEW]
 

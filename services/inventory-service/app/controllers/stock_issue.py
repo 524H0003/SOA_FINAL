@@ -1,17 +1,17 @@
 """StockIssueController implementing UC-022 operational issue and kitchen pick confirmation."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import get, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS
-from sqlalchemy.orm import Session
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_issue_create_request import StockIssueCreateRequest
 from app.schemas.stock.stock_issue_response import StockIssueResponse
 from app.services.stock.stock_issue_service import StockIssueService
 from app.services.warehouse.warehouse_service import WarehouseService
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import get, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS
 
 
 @router(prefix="/api/v1/stock-issues")

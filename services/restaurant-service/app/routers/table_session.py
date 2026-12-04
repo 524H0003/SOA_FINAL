@@ -1,11 +1,5 @@
 """TableSessionController implementing UC-010 open and UC-011 verified close."""
 
-from fastapi import Depends, HTTPException, Query, Request, Response, status
-from fastapi_controllers import get, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, PAYMENT_MAN
-from sqlalchemy.orm import Session
-
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core.auth_guard import AuthGuard, get_user_auth_client
@@ -16,6 +10,12 @@ from app.schemas.table_session.table_session_close_request import TableSessionCl
 from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
 from app.schemas.table_session.table_session_response import TableSessionResponse
 from app.services.table_session.table_session_service import TableSessionService
+from fastapi import Depends, HTTPException, Query, Request, Response, status
+from fastapi_controllers import get, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, PAYMENT_MAN
 
 
 def get_payment_client() -> PaymentClient:

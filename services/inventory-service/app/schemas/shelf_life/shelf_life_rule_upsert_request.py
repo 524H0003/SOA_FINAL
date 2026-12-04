@@ -1,8 +1,7 @@
 """ShelfLifeRuleUpsertRequest schema for PUT /api/v1/shelf-life/rules (UC-038)."""
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.models.shelf_life_item_type import ShelfLifeItemType
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ShelfLifeRuleUpsertRequest(BaseModel):

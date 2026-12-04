@@ -2,15 +2,15 @@
 
 from collections.abc import Generator
 
+from app.core.config import settings
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase, Session
+
 from shared.database import (
     create_engine_from_settings,
     create_session_factory,
     init_db,
 )
-from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase, Session
-
-from app.core.config import settings
 
 
 class Base(DeclarativeBase):
@@ -40,6 +40,7 @@ def init_database() -> None:
     from app.models.event_outbox import EventOutbox  # noqa: F401, PLC0415
     from app.models.menu_item import MenuItem  # noqa: F401, PLC0415
     from app.models.menu_item_modifier import MenuItemModifier  # noqa: F401, PLC0415
+    from app.models.portal_config import PortalConfig  # noqa: F401, PLC0415
     from app.models.processed_event import ProcessedEvent  # noqa: F401, PLC0415
     from app.models.restaurant import Restaurant  # noqa: F401, PLC0415
     from app.models.service_call import ServiceCall  # noqa: F401, PLC0415

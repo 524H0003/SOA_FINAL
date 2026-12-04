@@ -11,13 +11,12 @@ import {
 import { hasBitPermission } from "@/src/utils/formatters";
 
 export const STANDARD_CATEGORIES: readonly string[] = [
-  "Nước lẩu",
-  "Thịt nhúng",
-  "Hải sản",
-  "Viên thả lẩu",
+  "Nước Lẩu",
+  "Thịt",
+  "Hải Sản",
   "Rau & Nấm",
   "Đồ ăn kèm",
-  "Đồ uống",
+  "Đồ Uống",
 ];
 
 /** Dish promotional badge option or NONE. */
@@ -73,7 +72,7 @@ export function useCatalogController() {
   const [dishModalOpen, setDishModalOpen] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
   const [dishName, setDishName] = useState<string>("");
-  const [dishCat, setDishCat] = useState<string>("Thịt nhúng");
+  const [dishCat, setDishCat] = useState<string>("Thịt");
   const [dishStation, setDishStation] = useState<KitchenStation>("COLD_PREP");
   const [dishPrice, setDishPrice] = useState<string>("");
   const [dishDesc, setDishDesc] = useState<string>("");
@@ -101,7 +100,7 @@ export function useCatalogController() {
     } else {
       setEditingId(undefined);
       setDishName("");
-      setDishCat("Thịt nhúng");
+      setDishCat("Thịt");
       setDishStation("COLD_PREP");
       setDishPrice("");
       setDishDesc("");

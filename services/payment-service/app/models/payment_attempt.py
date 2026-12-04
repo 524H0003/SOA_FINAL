@@ -3,13 +3,13 @@
 from datetime import datetime
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
-from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column
-
 from app.core.database import Base
 from app.models.payment_method import PaymentMethod
 from app.models.payment_status import PaymentStatus
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from shared.base_entity import BaseEntity
 
 
 class PaymentAttempt(BaseEntity, Base):

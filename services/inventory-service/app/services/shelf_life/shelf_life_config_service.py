@@ -1,8 +1,5 @@
 """ShelfLifeConfigService managing UC-038 rules, prep templates, layout, and catalog."""
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.models.ingredient import Ingredient
 from app.models.label_template_config import LabelTemplateConfig
 from app.models.prep_template import PrepTemplate
@@ -17,6 +14,8 @@ from app.schemas.shelf_life.shelf_life_catalog_response import ShelfLifeCatalogR
 from app.schemas.shelf_life.shelf_life_label_response import ShelfLifeLabelResponse
 from app.schemas.shelf_life.shelf_life_rule_response import ShelfLifeRuleResponse
 from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class ShelfLifeConfigService:

@@ -2,9 +2,8 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.clients.menu_item_modifier_detail import MenuItemModifierDetail
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemDetail(BaseModel):

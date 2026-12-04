@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { type PosTableTab } from "@/src/components/layout/LayoutPrimitives";
@@ -31,6 +31,7 @@ export function usePosController() {
   const [posVoucherCode, setPosVoucherCode] = useState<string | null>(null);
   const [cashTendered, setCashTendered] = useState<string>("");
   const [payMethodTab, setPayMethodTab] = useState<"CASH" | "QR">("QR");
+  const [isPaying, setIsPaying] = useState<boolean>(false);
   const [receiptTarget, setReceiptTarget] = useState<ReceiptTarget | null>(
     null,
   );
@@ -40,9 +41,17 @@ export function usePosController() {
   const [dishNote, setDishNote] = useState<string>("");
   const [dishQty, setDishQty] = useState<number>(1);
 
+  const appliedTableParamRef = useRef<string | null>(null);
+
   useEffect(() => {
+    if (!tableParam) {
+      appliedTableParamRef.current = null;
+      return;
+    }
+    if (appliedTableParamRef.current === tableParam) {
+      return;
+    }
     if (
-      tableParam &&
       state.tables.some(
         (t) =>
           t.id === tableParam &&
@@ -50,6 +59,7 @@ export function usePosController() {
           t.status === "OCCUPIED",
       )
     ) {
+      appliedTableParamRef.current = tableParam;
       setSelectedTableId(tableParam);
       setPosDraft([]);
       setCashTendered("");
@@ -74,6 +84,9 @@ export function usePosController() {
   );
   const unpaidOrders = sessionOrders.filter((o) => o.paymentStatus === "UNPAID");
   const unpaidTotal = unpaidOrders.reduce((s, o) => s + o.finalTotal, 0);
+  const paidOrders = sessionOrders.filter((o) => o.paymentStatus !== "UNPAID");
+  const paidTotal = paidOrders.reduce((s, o) => s + o.finalTotal, 0);
+  const hasOrdered = sessionOrders.length > 0;
   const cookingRounds = sessionOrders.filter(
     (o) => o.status === "PENDING_KITCHEN" || o.status === "PREPARING",
   ).length;
@@ -108,8 +121,11 @@ export function usePosController() {
     }));
 
   const consolidatedItems = useMemo(
-    () => buildConsolidatedItems(unpaidOrders),
-    [unpaidOrders],
+    () =>
+      buildConsolidatedItems(
+        unpaidOrders.length > 0 ? unpaidOrders : paidOrders,
+      ),
+    [unpaidOrders, paidOrders],
   );
 
   const categories = useMemo(() => {
@@ -133,23 +149,28 @@ export function usePosController() {
   }, [state.menuItems, activeCategory, dishQuery]);
 
   const tableTabs: readonly PosTableTab[] = occupiedTables.map((t) => {
-    const tblUnpaidTotal = t.activeSessionId
-      ? state.orders
-          .filter(
-            (o) =>
-              o.sessionId === t.activeSessionId &&
-              o.status !== "CANCELLED" &&
-              o.paymentStatus === "UNPAID",
-          )
-          .reduce((sum, o) => sum + o.finalTotal, 0)
-      : 0;
+    const tblOrders = t.activeSessionId
+      ? state.orders.filter(
+          (o) =>
+            o.sessionId === t.activeSessionId && o.status !== "CANCELLED",
+        )
+      : [];
+    const tblUnpaidTotal = tblOrders
+      .filter((o) => o.paymentStatus === "UNPAID")
+      .reduce((sum, o) => sum + o.finalTotal, 0);
+    const tblPaidTotal = tblOrders
+      .filter((o) => o.paymentStatus !== "UNPAID")
+      .reduce((sum, o) => sum + o.finalTotal, 0);
 
     return {
       id: t.id,
       tableNumber: t.tableNumber,
       areaName: t.areaName,
-      billState: tblUnpaidTotal > 0 ? "UNPAID" : "EMPTY",
-      billTotalText: formatVnd(tblUnpaidTotal),
+      billState:
+        tblUnpaidTotal > 0 ? "UNPAID" : tblOrders.length > 0 ? "PAID" : "EMPTY",
+      billTotalText: formatVnd(
+        tblUnpaidTotal > 0 ? tblUnpaidTotal : tblPaidTotal,
+      ),
     };
   });
 
@@ -298,15 +319,21 @@ export function usePosController() {
     refreshState();
   }
 
-  /** Executes 1-step end-of-meal settlement, completes KDS, and frees table. */
+  /** Executes end-of-meal settlement and keeps table in paid state until cleared. */
   async function handleBatchPay(method: "PAID_CASH" | "PAID_ONLINE"): Promise<void> {
-    if (!sessionId) {
+    if (!sessionId || isPaying) {
       return;
     }
     if (posDraft.length > 0) {
       toast.error(
         "Còn món trong phiếu tạm chưa gửi bếp. Vui lòng gửi bếp " +
           "hoặc xóa khỏi phiếu tạm trước khi thu tiền.",
+      );
+      return;
+    }
+    if (sessionOrders.some((o) => o.status !== "COMPLETED")) {
+      toast.error(
+        "Bàn còn đơn chưa hoàn tất trên KDS. Vui lòng chờ bếp/bar ra đủ món trước khi thanh toán.",
       );
       return;
     }
@@ -320,29 +347,34 @@ export function usePosController() {
       );
       return;
     }
-    const res = await restaurantService.settleAndCloseSession(
-      sessionId,
-      method,
-      posVoucherCode,
-    );
-    cancelSePaySimulation();
-    setQrOpen(false);
-    refreshState();
-    if (!res.ok) {
-      toast.error(res.message);
-      return;
-    }
-    if (res.data) {
-      setReceiptTarget({
-        receiptId:
-          res.data.receiptId ?? `RCP-${activeTable?.tableNumber ?? ""}`,
+    setIsPaying(true);
+    try {
+      const res = await restaurantService.paySessionOrders(
         sessionId,
-      });
+        method,
+        posVoucherCode,
+      );
+      cancelSePaySimulation();
+      setQrOpen(false);
+      await Promise.resolve(refreshState());
+      if (!res.ok) {
+        toast.error(res.message);
+        return;
+      }
+      if (res.data) {
+        setReceiptTarget({
+          receiptId:
+            res.data.receiptId ?? `RCP-${activeTable?.tableNumber ?? ""}`,
+          sessionId,
+        });
+      }
+      setCashTendered("");
+      setPayMethodTab("CASH");
+      setPosVoucherCode(null);
+      setPosVoucherInput("");
+    } finally {
+      setIsPaying(false);
     }
-    setCashTendered("");
-    setPayMethodTab("CASH");
-    setPosVoucherCode(null);
-    setPosVoucherInput("");
   }
 
   const {
@@ -352,10 +384,37 @@ export function usePosController() {
     isCreatingQr,
     isConfirmingSePay,
     cancelSePaySimulation,
-    handleOpenQrPayment,
-  } = usePosQrPayment(sessionId, netUnpaidTotal, () =>
-    handleBatchPay("PAID_ONLINE"),
+    handleOpenQrPayment: rawOpenQrPayment,
+  } = usePosQrPayment(
+    sessionId,
+    netUnpaidTotal,
+    () => {
+      cancelSePaySimulation();
+      setQrOpen(false);
+      void Promise.resolve(refreshState());
+      if (sessionId) {
+        setReceiptTarget({
+          receiptId:
+            qrSession?.referenceCode ?? `RCP-${activeTable?.tableNumber ?? ""}`,
+          sessionId,
+        });
+      }
+      setPosVoucherCode(null);
+      setPosVoucherInput("");
+    },
+    posVoucherCode,
   );
+
+  /** Guards QR payment until all KDS orders are completed. */
+  function handleOpenQrPayment(): void {
+    if (sessionOrders.some((o) => o.status !== "COMPLETED")) {
+      toast.error(
+        "Bàn còn đơn chưa hoàn tất trên KDS. Vui lòng chờ bếp/bar ra đủ món trước khi thanh toán.",
+      );
+      return;
+    }
+    void rawOpenQrPayment();
+  }
 
   /** Closes active table session after verifying settlement and empty draft. */
   async function handleCloseSession(): Promise<void> {
@@ -368,10 +427,19 @@ export function usePosController() {
       );
       return;
     }
+    if (sessionOrders.some((o) => o.status !== "COMPLETED")) {
+      toast.error(
+        "Bàn còn đơn đang xử lý trên KDS. Vui lòng hoàn tất món trên KDS trước khi trả bàn trống.",
+      );
+      return;
+    }
     const res = await restaurantService.closeTableSession(activeTable.id);
     refreshState();
     if (!res.ok) {
-      toast.error(res.message);
+      const msg = res.message.includes("incomplete or unpaid")
+        ? "Bàn còn đơn chưa hoàn tất trên KDS hoặc chưa thanh toán, vui lòng kiểm tra lại."
+        : res.message;
+      toast.error(msg);
       return;
     }
     setPosVoucherCode(null);
@@ -388,8 +456,7 @@ export function usePosController() {
         ? state.orders.filter(
             (o) =>
               o.sessionId === receiptTarget.sessionId &&
-              o.status !== "CANCELLED" &&
-              o.paymentStatus !== "UNPAID",
+              o.status !== "CANCELLED",
           )
         : [],
     [receiptTarget, state.orders],
@@ -431,7 +498,7 @@ export function usePosController() {
     posVoucherInput, setPosVoucherInput,
     posVoucherCode, setPosVoucherCode,
     cashTendered, setCashTendered,
-    payMethodTab, setPayMethodTab,
+    payMethodTab, setPayMethodTab, isPaying,
     qrOpen, setQrOpen, qrSession, isCreatingQr,
     isConfirmingSePay,
     receiptTarget, setReceiptTarget,
@@ -441,7 +508,7 @@ export function usePosController() {
     dishQty, setDishQty,
     cancelSePaySimulation,
     activeTable, sessionId, sessionOrders,
-    unpaidOrders, unpaidTotal, cookingRounds, hasCooking,
+    unpaidOrders, unpaidTotal, paidTotal, hasOrdered, cookingRounds, hasCooking,
     voucherEval, posDiscount, netUnpaidTotal,
     quickPickVouchers, consolidatedItems,
     categories, filteredDishes, tableTabs,

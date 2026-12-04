@@ -1,12 +1,12 @@
 """RestaurantClient verifying branches (UC-019) and menu items (UC-020) via BaseClient."""
 
 import httpx
-from fastapi import HTTPException, status
-from shared.clients.base import BaseClient
-
 from app.clients.branch_summary import BranchSummary
 from app.clients.menu_item_summary import MenuItemSummary
 from app.core.config import settings
+from fastapi import HTTPException, status
+
+from shared.clients.base import BaseClient
 
 
 class RestaurantClient(BaseClient[BranchSummary]):

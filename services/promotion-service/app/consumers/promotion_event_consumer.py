@@ -2,15 +2,15 @@
 
 from datetime import UTC, datetime
 
-from shared.events.envelope import EventEnvelope
-from shared.metrics.context import get_metrics_bundle
-from shared.outbox.consumer import EventConsumer
-from sqlalchemy.orm import Session
-
 from app.models.event_outbox import EventOutbox
 from app.models.voucher_hold import VoucherHold
 from app.models.voucher_hold_status import VoucherHoldStatus
 from app.models.voucher_usage import VoucherUsage
+from sqlalchemy.orm import Session
+
+from shared.events.envelope import EventEnvelope
+from shared.metrics.context import get_metrics_bundle
+from shared.outbox.consumer import EventConsumer
 
 _CONSUMABLE_STATES = [
     VoucherHoldStatus.AVAILABLE,

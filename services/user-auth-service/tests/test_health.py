@@ -1,9 +1,8 @@
 """Health, Prometheus metrics, X-Request-ID, and CORS integration tests."""
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.core.config import settings
+from fastapi.testclient import TestClient
 
 pytestmark = pytest.mark.integration
 

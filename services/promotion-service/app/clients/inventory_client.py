@@ -1,11 +1,11 @@
 """InventoryClient querying ingredient prices and active BOMs for UC-040."""
 
 import httpx
-from shared.clients.base import BaseClient
-
 from app.clients.ingredient_price_summary import IngredientPriceSummary
 from app.clients.recipe_bom_summary import RecipeBomSummary
 from app.core.config import settings
+
+from shared.clients.base import BaseClient
 
 
 class InventoryClient(BaseClient[IngredientPriceSummary]):

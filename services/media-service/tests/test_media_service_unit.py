@@ -3,12 +3,11 @@
 from io import BytesIO
 
 import pytest
-from fastapi import HTTPException, UploadFile
-from starlette.datastructures import Headers
-
 from app.core.config import settings
 from app.models.media_entity_type import MediaEntityType
 from app.services.media_service import MediaService
+from fastapi import HTTPException, UploadFile
+from starlette.datastructures import Headers
 from tests.fake_storage import FakeStorage
 
 

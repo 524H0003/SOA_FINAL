@@ -4,12 +4,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from fastapi import HTTPException
-from pydantic import ValidationError
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ORDER_CREATE, ORDER_PROCESS, ROLE_BITMASKS
-from starlette.requests import Request
-
 from app.clients.inventory_client import InventoryClient
 from app.clients.menu_item_detail import MenuItemDetail
 from app.clients.menu_item_modifier_detail import MenuItemModifierDetail
@@ -21,7 +15,13 @@ from app.models.kitchen_station import KitchenStation
 from app.schemas.order.order_quote_request import OrderQuoteRequest
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.services.order.order_serializer import OrderSerializer
+from fastapi import HTTPException
+from pydantic import ValidationError
+from starlette.requests import Request
 from tests.mock_peer_state import MockPeerState
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ORDER_CREATE, ORDER_PROCESS, ROLE_BITMASKS
 
 
 def _make_request(cookie_header: str | None = None) -> Request:
