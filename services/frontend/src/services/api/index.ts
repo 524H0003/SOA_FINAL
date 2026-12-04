@@ -7,8 +7,10 @@ export { authApi, adminApi } from "./auth";
 export type {
   AdminAssignRoleRequest,
   AdminCreateUserRequest,
+  AdminUpdateRoleRequest,
   AdminUpdateUserRequest,
   ApiPermissionEntry,
+  ApiRoleResponse,
   ApiUserProfile,
   LoginRequest,
   SessionStatusResponse,

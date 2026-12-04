@@ -134,6 +134,11 @@ export function UserPermissionPanel({
               </SurfaceBox>
             ) : null}
 
+            <MutedText>
+              Thay đổi các công tắc quyền bên dưới sẽ cập nhật bitmask 16-bit
+              cho toàn bộ tài khoản thuộc vai trò {getRoleLabel(draftRole)}.
+            </MutedText>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {PERMISSION_LIST.map((perm) => (
               <SurfaceBox key={perm.code}>

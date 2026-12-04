@@ -212,6 +212,22 @@ export function convertApiTableSession(
   };
 }
 
+/** Narrows backend badge code into a valid MenuItem badge union value. */
+export function toMenuItemBadge(
+  value: string | null | undefined,
+): MenuItem["badge"] {
+  switch ((value ?? "").trim().toUpperCase()) {
+    case "HOT":
+      return "HOT";
+    case "NEW":
+      return "NEW";
+    case "BEST_SELLER":
+      return "BEST_SELLER";
+    default:
+      return undefined;
+  }
+}
+
 /** Converts ApiMenuItem to frontend MenuItem with attached BOM lines. */
 export function convertApiMenuItem(
   api: ApiMenuItem,
@@ -235,6 +251,7 @@ export function convertApiMenuItem(
       })),
     bom,
     imageUrl: normalizeImageUrl(api.image_url),
+    badge: toMenuItemBadge(api.badge),
   };
 }
 
