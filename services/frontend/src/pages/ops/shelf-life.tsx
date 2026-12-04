@@ -41,11 +41,17 @@ function ShelfLifeManagementPage(): React.JSX.Element {
           branchIngredients={branchIngredients}
           prepTemplates={state.prepTemplates}
           labelTemplateConfig={state.labelTemplateConfig}
-          onUpdatePostOpenHours={async (ingId, hrs, primaryExpiryDate) => {
+          onUpdatePostOpenHours={async (
+            ingId,
+            hrs,
+            primaryExpiryDate,
+            storageCondition,
+          ) => {
             const res = await restaurantService.updateIngredientShelfLifeRule(
               ingId,
               hrs,
               primaryExpiryDate,
+              storageCondition,
             );
             if (!res.ok) {
               toast.error(res.message);

@@ -6,6 +6,7 @@ from app.models.prep_template import PrepTemplate
 from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_rule import ShelfLifeRule
+from app.models.stock import Stock
 from app.schemas.shelf_life.label_template_config_request import LabelTemplateConfigRequest
 from app.schemas.shelf_life.label_template_config_response import LabelTemplateConfigResponse
 from app.schemas.shelf_life.prep_template_response import PrepTemplateResponse
@@ -66,13 +67,26 @@ class ShelfLifeConfigService:
             rule.storage_condition = data.storage_condition
             rule.is_active = data.is_active
         ingredient.opened_shelf_life_hours = data.shelf_life_hours
+        ingredient.storage_condition = data.storage_condition
+        if data.primary_expiry_date is not None:
+            stock_rows = (
+                self.db.query(Stock)
+                .filter(
+                    Stock.ingredient_id == data.ingredient_id,
+                    Stock.is_deleted.is_(False),
+                )
+                .all()
+            )
+            for stock in stock_rows:
+                stock.primary_expiry_date = data.primary_expiry_date
         self.db.commit()
         self.db.refresh(rule)
         return rule
 
     def upsert_prep_template(self, data: PrepTemplateUpsertRequest) -> PrepTemplate:
-        """Create or update a PrepTemplate derived from a valid source ingredient."""
-        self._require_ingredient(data.source_ingredient_id)
+        """Create or update a PrepTemplate."""
+        if data.source_ingredient_id:
+            self._require_ingredient(data.source_ingredient_id)
         template: PrepTemplate | None = None
         if data.template_id:
             template = (
@@ -83,18 +97,21 @@ class ShelfLifeConfigService:
         if template is None:
             template = PrepTemplate(
                 name=data.name,
-                source_ingredient_id=data.source_ingredient_id,
+                source_ingredient_id=data.source_ingredient_id or None,
                 unit=data.unit,
                 prep_shelf_life_hours=data.prep_shelf_life_hours,
+                storage_condition=data.storage_condition,
                 is_active=data.is_active,
                 is_deleted=False,
             )
             self.db.add(template)
         else:
             template.name = data.name
-            template.source_ingredient_id = data.source_ingredient_id
+            if data.source_ingredient_id is not None:
+                template.source_ingredient_id = data.source_ingredient_id or None
             template.unit = data.unit
             template.prep_shelf_life_hours = data.prep_shelf_life_hours
+            template.storage_condition = data.storage_condition
             template.is_active = data.is_active
         self.db.commit()
         self.db.refresh(template)

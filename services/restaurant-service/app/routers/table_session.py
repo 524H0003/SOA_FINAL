@@ -107,10 +107,7 @@ class TableSessionController:
             )
             return [TableSessionResponse.model_validate(s) for s in sessions]
 
-        claims = await self.auth.require_any_permission(
-            request,
-            [ORDER_CREATE, PAYMENT_MAN, MENU_MANAGE],
-        )
+        claims = await self.auth.verify(request)
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch)
@@ -124,10 +121,7 @@ class TableSessionController:
     @get("/{session_id}", response_model=TableSessionResponse, summary="Get Table Session")
     async def get_session(self, session_id: str, request: Request) -> TableSessionResponse:
         """Retrieve a table session within branch scope."""
-        claims = await self.auth.require_any_permission(
-            request,
-            [ORDER_CREATE, PAYMENT_MAN, MENU_MANAGE],
-        )
+        claims = await self.auth.verify(request)
         session = self.service.get_by_id(session_id)
         if session is None:
             raise HTTPException(

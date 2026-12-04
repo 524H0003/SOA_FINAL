@@ -141,7 +141,7 @@ function KitchenPage(): React.JSX.Element {
 
   /** Moves order ticket to next preparation stage. */
   async function handleAdvance(orderId: string): Promise<void> {
-    servedSinceRef.current[orderId] = Date.now();
+    servedSinceRef.current[orderId] ??= Date.now();
     const res = await restaurantService.advanceKitchenOrder(orderId);
     refreshState();
     if (!res.ok) {

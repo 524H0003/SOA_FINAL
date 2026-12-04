@@ -51,6 +51,7 @@ export interface InventoryShelfLifeSectionProps {
     ingId: string,
     hours: number,
     primaryExpiryDate?: string,
+    storageCondition?: string,
   ) => void;
   /** Admin creates or updates a standardized prep batch template. */
   readonly onUpsertPrepTemplate: (payload: {
@@ -58,17 +59,63 @@ export interface InventoryShelfLifeSectionProps {
     readonly id?: string;
     /** Standardized prep batch name. */
     readonly name: string;
-    /** Source ingredient identifier. */
-    readonly sourceIngredientId: string;
+    /** Source ingredient identifier (optional). */
+    readonly sourceIngredientId?: string;
     /** Output batch unit. */
     readonly unit: string;
     /** Standard post-prep shelf-life hours. */
     readonly prepShelfLifeHours: number;
+    /** Storage temperature/condition. */
+    readonly storageCondition?: string;
   }) => void;
   /** Thermal label layout configuration governed by Admin/HTTT. */
   readonly labelTemplateConfig?: LabelTemplateConfig;
   /** Admin updates the thermal label layout configuration. */
   readonly onSaveLabelTemplateConfig?: (config: LabelTemplateConfig) => void;
+}
+
+export type ShelfLifeTimeUnit = "HOUR" | "DAY" | "MONTH";
+
+/** Converts a duration value + unit into canonical hours. */
+function toHours(val: number, unit: ShelfLifeTimeUnit): number {
+  if (unit === "MONTH") return Math.round(val * 30 * 24);
+  if (unit === "DAY") return Math.round(val * 24);
+  return Math.round(val);
+}
+
+/** Splits canonical hours into the cleanest human-friendly (value, unit) pair. */
+function fromHours(hours: number): { value: string; unit: ShelfLifeTimeUnit } {
+  if (hours >= 720 && hours % 720 === 0) {
+    return { value: String(hours / 720), unit: "MONTH" };
+  }
+  if (hours >= 48 && hours % 24 === 0) {
+    return { value: String(hours / 24), unit: "DAY" };
+  }
+  return { value: String(hours), unit: "HOUR" };
+}
+
+/** Formats canonical hours cleanly in Vietnamese (e.g. "3 tháng", "3 ngày", "24 giờ"). */
+function formatShelfLifeDuration(hours: number): string {
+  if (hours >= 720 && hours % 720 === 0) return `${hours / 720} tháng`;
+  if (hours >= 48 && hours % 24 === 0) return `${hours / 24} ngày`;
+  return `${hours} giờ`;
+}
+
+/** Normalizes user temperature input (e.g. "-17" or "0-5") to always end with °C. */
+function normalizeStorageTemp(raw: string): string {
+  const cleaned = raw.trim().replace(/[°º]?\s*[cC]$/, "").trim();
+  if (!cleaned) {
+    return "0–5°C";
+  }
+  return `${cleaned}°C`;
+}
+
+/** Strips trailing °C for clean editing in the numeric/range input. */
+function stripStorageTempUnit(val?: string): string {
+  if (!val) {
+    return "";
+  }
+  return val.trim().replace(/[°º]?\s*[cC]$/, "").trim();
 }
 
 /** Renders Shelf-Life Rules Governance tabs (NVL and BTP). */
@@ -82,24 +129,30 @@ export function InventoryShelfLifeSection({
   const [activeTab, setActiveTab] = useState<"nvl" | "btp">("nvl");
   const [ruleModalIng, setRuleModalIng] = useState<Ingredient | null>(null);
   const [ruleHoursInput, setRuleHoursInput] = useState<string>("48");
+  const [ruleTimeUnit, setRuleTimeUnit] = useState<ShelfLifeTimeUnit>("HOUR");
   const [ruleExpiryInput, setRuleExpiryInput] = useState<string>("");
+  const [ruleStorageInput, setRuleStorageInput] = useState<string>("0–5°C");
   const [ruleError, setRuleError] = useState<string>("");
 
   const [prepModalOpen, setPrepModalOpen] = useState<boolean>(false);
   const [editingPrepId, setEditingPrepId] = useState<string | null>(null);
   const [prepName, setPrepName] = useState<string>("");
-  const [prepSourceId, setPrepSourceId] = useState<string>("");
-  const [prepUnit, setPrepUnit] = useState<string>("Khay");
-  const [prepHours, setPrepHours] = useState<string>("24");
+  const [prepUnit, setPrepUnit] = useState<string>("");
+  const [prepHours, setPrepHours] = useState<string>("");
+  const [prepTimeUnit, setPrepTimeUnit] = useState<ShelfLifeTimeUnit>("HOUR");
+  const [prepStorage, setPrepStorage] = useState<string>("");
   const [prepErrors, setPrepErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),
   );
 
   /** Opens Admin modal to edit post-open hours and primary expiry date. */
   function openRuleModal(ing: Ingredient): void {
+    const parsed = fromHours(ing.openedShelfLifeHours ?? 48);
     setRuleModalIng(ing);
-    setRuleHoursInput(String(ing.openedShelfLifeHours ?? 48));
+    setRuleHoursInput(parsed.value);
+    setRuleTimeUnit(parsed.unit);
     setRuleExpiryInput(ing.primaryExpiryDate ?? "");
+    setRuleStorageInput(stripStorageTempUnit(ing.storageCondition ?? "0–5°C"));
     setRuleError("");
   }
 
@@ -108,12 +161,21 @@ export function InventoryShelfLifeSection({
     if (!ruleModalIng) {
       return;
     }
-    const hrs = Number(ruleHoursInput);
-    if (ruleHoursInput.trim().length === 0 || Number.isNaN(hrs) || hrs <= 0) {
-      setRuleError("Vui lòng nhập số giờ hợp lệ (> 0).");
+    const rawNum = Number(ruleHoursInput);
+    if (
+      ruleHoursInput.trim().length === 0 ||
+      Number.isNaN(rawNum) ||
+      rawNum <= 0
+    ) {
+      setRuleError("Vui lòng nhập thời gian hợp lệ (> 0).");
       return;
     }
-    onUpdatePostOpenHours(ruleModalIng.id, hrs, ruleExpiryInput);
+    onUpdatePostOpenHours(
+      ruleModalIng.id,
+      toHours(rawNum, ruleTimeUnit),
+      ruleExpiryInput,
+      normalizeStorageTemp(ruleStorageInput),
+    );
     setRuleModalIng(null);
   }
 
@@ -121,11 +183,16 @@ export function InventoryShelfLifeSection({
   function openPrepModal(existing?: PrepTemplate): void {
     setEditingPrepId(existing?.id ?? null);
     setPrepName(existing?.name ?? "");
-    setPrepSourceId(
-      existing?.sourceIngredientId ?? branchIngredients[0]?.id ?? "",
-    );
-    setPrepUnit(existing?.unit ?? "Khay");
-    setPrepHours(String(existing?.prepShelfLifeHours ?? 24));
+    setPrepUnit(existing?.unit ?? "PAK");
+    if (existing) {
+      const parsed = fromHours(existing.prepShelfLifeHours);
+      setPrepHours(parsed.value);
+      setPrepTimeUnit(parsed.unit);
+    } else {
+      setPrepHours("");
+      setPrepTimeUnit("HOUR");
+    }
+    setPrepStorage(existing ? stripStorageTempUnit(existing.storageCondition) : "");
     setPrepErrors(new Map<string, string>());
     setPrepModalOpen(true);
   }
@@ -136,12 +203,12 @@ export function InventoryShelfLifeSection({
     if (prepName.trim().length === 0) {
       nextErrors.set("name", "Vui lòng nhập tên bán thành phẩm.");
     }
-    if (!prepSourceId) {
-      nextErrors.set("sourceId", "Vui lòng chọn nguyên liệu gốc.");
+    if (prepStorage.trim().length === 0) {
+      nextErrors.set("storage", "Vui lòng nhập nhiệt độ bảo quản.");
     }
-    const hrs = Number(prepHours);
-    if (prepHours.trim().length === 0 || Number.isNaN(hrs) || hrs <= 0) {
-      nextErrors.set("hours", "Vui lòng nhập số giờ chuẩn (> 0).");
+    const rawNum = Number(prepHours);
+    if (prepHours.trim().length === 0 || Number.isNaN(rawNum) || rawNum <= 0) {
+      nextErrors.set("hours", "Vui lòng nhập thời gian chuẩn (> 0).");
     }
     if (nextErrors.size > 0) {
       setPrepErrors(nextErrors);
@@ -150,9 +217,9 @@ export function InventoryShelfLifeSection({
     onUpsertPrepTemplate({
       id: editingPrepId ?? undefined,
       name: prepName,
-      sourceIngredientId: prepSourceId,
-      unit: prepUnit,
-      prepShelfLifeHours: hrs,
+      unit: prepUnit || "PAK",
+      prepShelfLifeHours: toHours(rawNum, prepTimeUnit),
+      storageCondition: normalizeStorageTemp(prepStorage),
     });
     setPrepModalOpen(false);
   }
@@ -218,9 +285,12 @@ export function InventoryShelfLifeSection({
                         <TableHead>
                           <CenteredCell>Chuẩn sau khui</CenteredCell>
                         </TableHead>
+                        <TableHead>
+                          <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
+                        </TableHead>
                         {isAdmin ? (
                           <TableHead>
-                            <CenteredCell>Cấu hình HTTT</CenteredCell>
+                            <CenteredCell>Thao tác</CenteredCell>
                           </TableHead>
                         ) : null}
                       </TableRow>
@@ -239,8 +309,15 @@ export function InventoryShelfLifeSection({
                           <TableCell>
                             <CenteredCell>
                               <Badge variant="outline">
-                                {ing.openedShelfLifeHours ?? 48} giờ
+                                {formatShelfLifeDuration(
+                                  ing.openedShelfLifeHours ?? 48,
+                                )}
                               </Badge>
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              {ing.storageCondition || "0–5°C"}
                             </CenteredCell>
                           </TableCell>
                           {isAdmin ? (
@@ -283,17 +360,16 @@ export function InventoryShelfLifeSection({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Bán thành phẩm chuẩn (BTP)</TableHead>
-                        <TableHead>NVL gốc cấu thành</TableHead>
-                        <TableHead>
-                          <CenteredCell>Đơn vị</CenteredCell>
-                        </TableHead>
+                        <TableHead>Bán thành phẩm</TableHead>
                         <TableHead>
                           <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
                         </TableHead>
+                        <TableHead>
+                          <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
+                        </TableHead>
                         {isAdmin ? (
                           <TableHead>
-                            <CenteredCell>Cấu hình HTTT</CenteredCell>
+                            <CenteredCell>Thao tác</CenteredCell>
                           </TableHead>
                         ) : null}
                       </TableRow>
@@ -304,15 +380,18 @@ export function InventoryShelfLifeSection({
                           <TableCell>
                             <strong>{tpl.name}</strong>
                           </TableCell>
-                          <TableCell>{tpl.sourceIngredientName}</TableCell>
-                          <TableCell>
-                            <CenteredCell>{tpl.unit}</CenteredCell>
-                          </TableCell>
                           <TableCell>
                             <CenteredCell>
                               <Badge variant="secondary">
-                                {tpl.prepShelfLifeHours} giờ
+                                {formatShelfLifeDuration(
+                                  tpl.prepShelfLifeHours,
+                                )}
                               </Badge>
+                            </CenteredCell>
+                          </TableCell>
+                          <TableCell>
+                            <CenteredCell>
+                              {tpl.storageCondition || "0–5°C"}
                             </CenteredCell>
                           </TableCell>
                           {isAdmin ? (
@@ -324,7 +403,7 @@ export function InventoryShelfLifeSection({
                                   onClick={() => openPrepModal(tpl)}
                                 >
                                   <Pencil />
-                                  Sửa chuẩn
+                                  Chỉnh chuẩn
                                 </Button>
                               </CenteredCell>
                             </TableCell>
@@ -350,6 +429,10 @@ export function InventoryShelfLifeSection({
           setRuleHoursInput(val);
           setRuleError("");
         }}
+        ruleTimeUnit={ruleTimeUnit}
+        onRuleTimeUnitChange={setRuleTimeUnit}
+        ruleStorageInput={ruleStorageInput}
+        onRuleStorageChange={setRuleStorageInput}
         ruleError={ruleError}
         onSaveRule={handleSaveRule}
         prepModalOpen={prepModalOpen}
@@ -360,20 +443,19 @@ export function InventoryShelfLifeSection({
           setPrepName(val);
           setPrepErrors((p) => { const n = new Map(p); n.delete("name"); return n; });
         }}
-        prepSourceId={prepSourceId}
-        onPrepSourceIdChange={(val) => {
-          setPrepSourceId(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("sourceId"); return n; });
-        }}
-        prepUnit={prepUnit}
-        onPrepUnitChange={setPrepUnit}
         prepHours={prepHours}
         onPrepHoursChange={(val) => {
           setPrepHours(val);
           setPrepErrors((p) => { const n = new Map(p); n.delete("hours"); return n; });
         }}
+        prepTimeUnit={prepTimeUnit}
+        onPrepTimeUnitChange={setPrepTimeUnit}
+        prepStorage={prepStorage}
+        onPrepStorageChange={(val) => {
+          setPrepStorage(val);
+          setPrepErrors((p) => { const n = new Map(p); n.delete("storage"); return n; });
+        }}
         prepErrors={prepErrors}
-        branchIngredients={branchIngredients}
         onSavePrepTemplate={handleSavePrepTemplate}
       />
     </>

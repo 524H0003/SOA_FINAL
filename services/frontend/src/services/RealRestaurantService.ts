@@ -463,11 +463,13 @@ export class RealRestaurantService {
     ingredientId: string,
     openedShelfLifeHours: number,
     primaryExpiryDate?: string,
+    storageCondition?: string,
   ): Promise<OperationResult<Ingredient>> {
     return this.shelfLifeService.updateIngredientShelfLifeRule(
       ingredientId,
       openedShelfLifeHours,
       primaryExpiryDate,
+      storageCondition,
     );
   }
 
@@ -482,9 +484,10 @@ export class RealRestaurantService {
   public upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
-    readonly sourceIngredientId: string;
+    readonly sourceIngredientId?: string;
     readonly unit: string;
     readonly prepShelfLifeHours: number;
+    readonly storageCondition?: string;
   }): Promise<OperationResult<PrepTemplate>> {
     return this.shelfLifeService.upsertPrepTemplate(payload);
   }

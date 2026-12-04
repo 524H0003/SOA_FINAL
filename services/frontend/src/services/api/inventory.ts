@@ -33,6 +33,8 @@ export interface ApiIngredient {
   readonly min_stock_level?: number | string;
   /** Post-open shelf life hours. */
   readonly opened_shelf_life_hours?: number | null;
+  /** Storage temperature/condition. */
+  readonly storage_condition?: string | null;
   /** Primary expiry date YYYY-MM-DD. */
   readonly primary_expiry_date?: string | null;
 }
@@ -48,6 +50,7 @@ export interface ApiStockBalance {
   /** Active reserved quantity (canonical backend StockItemResponse field). */
   readonly reserved?: number | string;
   /** Available sellable quantity (canonical backend StockItemResponse field). */
+  readonly primary_expiry_date?: string | null;
   readonly available?: number | string;
   /** Legacy physical quantity alias. */
   readonly physical_qty?: number | string;

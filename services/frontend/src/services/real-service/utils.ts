@@ -336,8 +336,13 @@ export function convertApiIngredient(
     hold: toNum(stock?.reserved ?? stock?.reserved_qty),
     consumedToday: 0,
     minThreshold: toNum(api.min_stock_level),
-    primaryExpiryDate: api.primary_expiry_date ?? undefined,
+    primaryExpiryDate:
+      stock?.primary_expiry_date ?? api.primary_expiry_date ?? undefined,
     openedShelfLifeHours: api.opened_shelf_life_hours ?? undefined,
+    storageCondition:
+      api.storage_condition && api.storage_condition !== "CHILLED"
+        ? api.storage_condition
+        : "0–5°C",
     unitCost: toNum(api.unit_cost),
     standardUnitCost: toNum(api.unit_cost),
   };
@@ -411,10 +416,14 @@ export function convertApiPrepTemplate(
   return {
     id: api.id,
     name: api.name,
-    sourceIngredientId: api.source_ingredient_id,
+    sourceIngredientId: api.source_ingredient_id ?? "",
     sourceIngredientName,
     unit: api.unit,
     prepShelfLifeHours: api.prep_shelf_life_hours,
+    storageCondition:
+      api.storage_condition && api.storage_condition !== "CHILLED"
+        ? api.storage_condition
+        : "0–5°C",
   };
 }
 
