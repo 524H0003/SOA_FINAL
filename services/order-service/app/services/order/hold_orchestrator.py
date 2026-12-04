@@ -3,9 +3,6 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
-
 from app.clients.inventory_client import InventoryClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
@@ -14,6 +11,8 @@ from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.quote import Quote
 from app.services.order.order_serializer import OrderSerializer
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
 
 
 class HoldOrchestrator:

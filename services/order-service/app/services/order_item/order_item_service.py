@@ -1,8 +1,5 @@
 """OrderItemService implementing UC-012 multi-round cart item add/update/delete."""
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.clients.restaurant_client import RestaurantClient
 from app.clients.table_session_summary import TableSessionSummary
 from app.models.order import Order
@@ -12,6 +9,8 @@ from app.schemas.order.order_response import OrderResponse
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.schemas.order_item.order_item_update_request import OrderItemUpdateRequest
 from app.services.order.order_serializer import OrderSerializer
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class OrderItemService:

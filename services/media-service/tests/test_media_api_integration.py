@@ -2,10 +2,10 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from shared.security.bitmask import ROLE_BITMASKS
-
 from tests.fake_storage import FakeStorage
 from tests.mock_service_state import MockServiceState
+
+from shared.security.bitmask import ROLE_BITMASKS
 
 
 def _cookie_header(cookies: dict[str, str]) -> dict[str, str]:

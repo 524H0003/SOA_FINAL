@@ -1,17 +1,17 @@
 """SupplierController implementing UC-042 contracted supplier CRUD."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import SUPPLIER_MANAGE
-from sqlalchemy.orm import Session
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
 from app.schemas.procurement.supplier_response import SupplierResponse
 from app.schemas.procurement.supplier_update_request import SupplierUpdateRequest
 from app.services.procurement.supplier_service import SupplierService
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import SUPPLIER_MANAGE
 
 
 @router(prefix="/api/v1/suppliers")

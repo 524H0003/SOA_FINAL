@@ -2,9 +2,8 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
-
 from app.schemas.branch.branch_response import BranchResponse
+from pydantic import BaseModel, ConfigDict
 
 
 class RestaurantDetailResponse(BaseModel):

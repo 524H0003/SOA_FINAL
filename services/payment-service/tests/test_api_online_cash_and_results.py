@@ -3,11 +3,10 @@
 from decimal import Decimal
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app.core.config import settings
 from app.models.event_outbox import EventOutbox
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 from tests.mock_peer_state import MockPeerState
 
 

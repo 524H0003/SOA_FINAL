@@ -2,10 +2,9 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel
-
 from app.models.hold_status import HoldStatus
 from app.schemas.hold.hold_line_response import HoldLineResponse
+from pydantic import BaseModel
 
 
 class HoldResponse(BaseModel):

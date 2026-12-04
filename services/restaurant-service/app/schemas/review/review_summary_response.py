@@ -1,8 +1,7 @@
 """ReviewSummaryResponse schema for GET /api/v1/reviews (UC-041)."""
 
-from pydantic import BaseModel
-
 from app.schemas.review.review_response import ReviewResponse
+from pydantic import BaseModel
 
 
 class ReviewSummaryResponse(BaseModel):

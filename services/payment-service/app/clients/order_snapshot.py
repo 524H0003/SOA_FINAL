@@ -2,9 +2,8 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
-
 from app.clients.order_quote_snapshot import OrderQuoteSnapshot
+from pydantic import BaseModel, ConfigDict
 
 
 class OrderSnapshot(BaseModel):

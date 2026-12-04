@@ -2,9 +2,8 @@
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.schemas.procurement.purchase_order_line_input import PurchaseOrderLineInput
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PurchaseOrderCreateRequest(BaseModel):

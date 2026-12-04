@@ -2,13 +2,13 @@
 
 from datetime import UTC, datetime
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.stocktake_status import StocktakeStatus
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.stocktake_status import StocktakeStatus
+from shared.base_entity import BaseEntity
 
 
 class Stocktake(Base, BaseEntity):

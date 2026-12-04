@@ -1,8 +1,5 @@
 """RestaurantService implementing UC-006 public menu lookup and brand CRUD."""
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session, selectinload
-
 from app.core.media_url import resolve_image_key
 from app.helpers.response_serializers import serialize_menu_item
 from app.models.branch import Branch
@@ -14,6 +11,8 @@ from app.schemas.category.category_response import CategoryResponse
 from app.schemas.restaurant.public_menu_response import PublicMenuResponse
 from app.schemas.restaurant.restaurant_create_request import RestaurantCreateRequest
 from app.schemas.restaurant.restaurant_update_request import RestaurantUpdateRequest
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session, selectinload
 
 
 class RestaurantService:

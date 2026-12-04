@@ -2,14 +2,13 @@
 
 from datetime import UTC, datetime
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.models.service_call import ServiceCall
 from app.models.table import Table
 from app.models.table_session import TableSession
 from app.models.table_session_status import TableSessionStatus
 from app.schemas.service_call.service_call_create_request import ServiceCallCreateRequest
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class ServiceCallService:

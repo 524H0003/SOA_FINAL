@@ -2,12 +2,11 @@
 
 from datetime import UTC, datetime
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.models.branch import Branch
 from app.models.tax_config import TaxConfig
 from app.schemas.tax_config.tax_config_create_request import TaxConfigCreateRequest
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class TaxConfigService:

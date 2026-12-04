@@ -1,8 +1,7 @@
 """StocktakeCountsRequest schema for POST /api/v1/stocktakes/{id}/counts (UC-023)."""
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.schemas.stock.stocktake_count_line_input import StocktakeCountLineInput
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class StocktakeCountsRequest(BaseModel):

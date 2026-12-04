@@ -3,14 +3,13 @@
 from pathlib import Path
 
 import pytest
-from botocore.exceptions import ClientError
-
 from app import helper
 from app.core.auth_guard import get_user_auth_client
 from app.core.dependencies import get_media_service
 from app.core.runtime import get_engine, get_metadata
 from app.core.s3_client import S3StorageClient
 from app.models.media_entity_type import MediaEntityType
+from botocore.exceptions import ClientError
 from tests.fake_storage import FakeStorage
 
 

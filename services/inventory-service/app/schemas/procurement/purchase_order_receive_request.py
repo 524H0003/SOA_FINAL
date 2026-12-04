@@ -1,10 +1,9 @@
 """PurchaseOrderReceiveRequest schema for POST /api/v1/purchase-orders/{poId}/receive."""
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.schemas.procurement.purchase_order_receive_line_input import (
     PurchaseOrderReceiveLineInput,
 )
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PurchaseOrderReceiveRequest(BaseModel):
