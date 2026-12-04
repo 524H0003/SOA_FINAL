@@ -197,6 +197,20 @@ class PaymentController:
         )
 
     @post(
+        "/sepay/webhook",
+        response_model=SepayWebhookResult,
+        summary="Receive Fail-Closed SePay Bank Transfer Webhook Alias (UC-029)",
+    )
+    async def handle_sepay_webhook_alias(
+        self,
+        payload: SepayWebhookPayload,
+        request: Request,
+        authorization: str | None = Header(default=None),
+    ) -> SepayWebhookResult:
+        """Alias route for SePay dashboards configured with /api/v1/payments/sepay/webhook."""
+        return await self.handle_sepay_webhook(payload, request, authorization)
+
+    @post(
         "/cash",
         response_model=PaymentResultResponse,
         summary="Confirm Counter Cash Payment (UC-030)",

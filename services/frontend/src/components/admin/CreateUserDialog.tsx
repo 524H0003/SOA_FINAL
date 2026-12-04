@@ -94,12 +94,12 @@ export function CreateUserDialog({
         </Stack>
         <FormTwoColGrid>
           <Stack gap="xs">
-            <Label htmlFor="u-email">Email</Label>
+            <Label htmlFor="u-email">Tên đăng nhập</Label>
             <Input
               id="u-email"
-              type="email"
+              type="text"
               aria-invalid={Boolean(errors.get("email"))}
-              placeholder="Nhập địa chỉ email..."
+              placeholder="Ví dụ: bep01 hoặc nhanvien@hotpot.vn"
               value={newEmail}
               onChange={(e) => {
                 onEmailChange(e.target.value);

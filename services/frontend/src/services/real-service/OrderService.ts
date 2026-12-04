@@ -60,7 +60,11 @@ export class OrderService {
           menu_item_id: item.menuItemId,
           quantity: item.quantity,
           modifier_name:
-            item.modifierId === "DEF" ? undefined : item.modifierName,
+            !item.modifierId ||
+            item.modifierId === "DEF" ||
+            item.modifierName === "Tiêu chuẩn"
+              ? undefined
+              : item.modifierName,
           item_note: item.note || undefined,
           new_round: idx === 0,
         },
@@ -108,7 +112,7 @@ export class OrderService {
 
     return {
       ok: true,
-      message: `Đã gửi lượt gọi món #${record.roundNumber} tới Bếp.`,
+      message: "Đã gửi đơn tới Bếp.",
       data: record,
     };
   }
@@ -290,39 +294,53 @@ export class OrderService {
     closeSession: boolean,
   ): Promise<OperationResult<OrderRecord>> {
     const cleanVoucher = voucherCode?.trim() || null;
-    if (cleanVoucher) {
-      const ordersRes = await orderApi.listOrders({ session_id: sessionId });
-      if (ordersRes.ok) {
-        const target = ordersRes.data.find(
-          (o) =>
-            !o.payment_succeeded &&
-            o.items.length > 0 &&
-            (o.status === "INVENTORY_RESERVED" || o.status === "PENDING"),
-        );
-        if (target && target.active_quote?.voucher_code !== cleanVoucher) {
-          const quoteRes =
-            target.status === "PENDING"
-              ? await orderApi.finalizeQuote(
-                  { order_id: target.id, voucher_code: cleanVoucher },
-                  makeIdempotencyKey("quote-voucher"),
-                )
-              : await orderApi.requoteOrder(
-                  target.id,
-                  {
-                    items: target.items.map((item) => ({
-                      menu_item_id: item.menu_item_id,
-                      quantity: item.quantity,
-                      modifier_name: item.modifier_name ?? undefined,
-                      item_note: item.item_note ?? undefined,
-                    })),
-                    voucher_code: cleanVoucher,
-                    expected_quote_version: target.quote_version,
-                  },
-                  makeIdempotencyKey("requote-voucher"),
-                );
+    const ordersRes = await orderApi.listOrders({ session_id: sessionId });
+    if (ordersRes.ok) {
+      let voucherApplied = false;
+      for (const target of ordersRes.data) {
+        if (target.payment_succeeded || target.items.length === 0) {
+          continue;
+        }
+        if (target.status === "PENDING") {
+          const applyCode = !voucherApplied ? cleanVoucher : null;
+          const quoteRes = await orderApi.finalizeQuote(
+            { order_id: target.id, voucher_code: applyCode },
+            makeIdempotencyKey("quote-order"),
+          );
           if (!quoteRes.ok) {
             return { ok: false, message: quoteRes.error.message };
           }
+          if (applyCode) {
+            voucherApplied = true;
+          }
+        } else if (
+          cleanVoucher &&
+          !voucherApplied &&
+          (target.status === "INVENTORY_RESERVED" ||
+            target.status === "CONFIRMED" ||
+            target.status === "SERVED" ||
+            target.status === "COMPLETED")
+        ) {
+          if (target.active_quote?.voucher_code !== cleanVoucher) {
+            const requoteRes = await orderApi.requoteOrder(
+              target.id,
+              {
+                items: target.items.map((item) => ({
+                  menu_item_id: item.menu_item_id,
+                  quantity: item.quantity,
+                  modifier_name: item.modifier_name ?? undefined,
+                  item_note: item.item_note ?? undefined,
+                })),
+                voucher_code: cleanVoucher,
+                expected_quote_version: target.quote_version,
+              },
+              makeIdempotencyKey("requote-voucher"),
+            );
+            if (!requoteRes.ok) {
+              return { ok: false, message: requoteRes.error.message };
+            }
+          }
+          voucherApplied = true;
         }
       }
     }
@@ -358,9 +376,18 @@ export class OrderService {
     }
 
     const primaryOrderId = settlement.order_ids[0];
-    const orderRes = primaryOrderId
+    let orderRes = primaryOrderId
       ? await orderApi.getOrder(primaryOrderId)
       : null;
+    if (primaryOrderId && method === "PAID_CASH") {
+      for (let attempt = 0; attempt < 24; attempt += 1) {
+        if (orderRes && orderRes.ok && orderRes.data.payment_succeeded) {
+          break;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 300));
+        orderRes = await orderApi.getOrder(primaryOrderId);
+      }
+    }
     const baseRecord: OrderRecord =
       orderRes && orderRes.ok
         ? convertApiOrder(orderRes.data)
@@ -420,7 +447,9 @@ export class OrderService {
   ): Promise<OperationResult<null>> {
     const qrToken =
       typeof window !== "undefined"
-        ? (window.sessionStorage.getItem("activeQrToken") ??
+        ? (window.sessionStorage.getItem("soa_hotpot_qr_token_v1") ??
+          window.localStorage.getItem("soa_hotpot_qr_token_v1") ??
+          window.sessionStorage.getItem("activeQrToken") ??
           window.localStorage.getItem("activeQrToken") ??
           "")
         : "";

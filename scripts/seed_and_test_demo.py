@@ -14,6 +14,17 @@ from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from seed_catalog_data import (  # noqa: E402
+    BOM_SPECS,
+    DISH_SPECS,
+    ING_SPECS,
+    REVIEW_SPECS,
+    build_campaign_specs,
+)
+
 STAFF_EMAILS: tuple[str, ...] = (
     "manager.q1@hotpot.vn",
     "waiter.q1@hotpot.vn",
@@ -154,19 +165,8 @@ def _seed_restaurant_and_menu(
         admin,
         f"/api/v1/branches?restaurant_id={rest_id}",
         "name",
-        "Chi nhanh Quan 1",
-        {"restaurant_id": rest_id, "name": "Chi nhanh Quan 1", "address": "123 Le Loi, Q1"},
-    )
-    _get_or_create(
-        admin,
-        f"/api/v1/branches?restaurant_id={rest_id}",
-        "name",
-        "Chi nhanh Quan 7",
-        {
-            "restaurant_id": rest_id,
-            "name": "Chi nhanh Quan 7",
-            "address": "456 Nguyen Van Linh, Q7",
-        },
+        "Nhà hàng Lẩu À la carte",
+        {"restaurant_id": rest_id, "name": "Nhà hàng Lẩu À la carte", "address": "123 Lê Lợi, TP.HCM"},
     )
     br_id = str(br1["id"])
     users = _as_list(admin.json("GET", "/api/v1/admin/users", (200,)))
@@ -184,16 +184,16 @@ def _seed_restaurant_and_menu(
             {"branch_id": br_id, "table_number": num, "area_name": area, "capacity": cap},
         )
         for num, area, cap in (
-            ("B01", "Tang 1", 4),
-            ("B02", "Tang 1", 4),
-            ("B03", "Tang 1", 4),
-            ("B04", "Tang 2", 6),
-            ("B05", "Tang 2", 6),
+            ("B01", "Tầng 1", 4),
+            ("B02", "Tầng 1", 4),
+            ("B03", "Tầng 1", 4),
+            ("B04", "Tầng 2", 6),
+            ("B05", "Tầng 2", 6),
             ("VIP01", "VIP", 8),
         )
     ]
 
-    cat_names = ("Lau & Nhung", "Thit & Hai San", "Rau & Topping", "Do Uong")
+    cat_names = ("Nước Lẩu", "Thịt", "Hải Sản", "Rau & Nấm", "Đồ ăn kèm", "Đồ Uống")
     cats: dict[str, str] = {}
     for idx, cat_name in enumerate(cat_names, start=1):
         cat = _get_or_create(
@@ -205,35 +205,46 @@ def _seed_restaurant_and_menu(
         )
         cats[cat_name] = str(cat["id"])
 
-    dish_specs: tuple[tuple[str, str, str, str], ...] = (
-        ("Lau Thai Tom Yum", "Lau & Nhung", "HOT_POT", "250000"),
-        ("Lau Nam Duong Sinh", "Lau & Nhung", "HOT_POT", "220000"),
-        ("Thit Bo My Nhung", "Thit & Hai San", "COLD_PREP", "160000"),
-        ("Tom Su Tuoi", "Thit & Hai San", "COLD_PREP", "185000"),
-        ("Nam Kim Cham & Rau", "Rau & Topping", "COLD_PREP", "65000"),
-        ("Dau Hu Pho Mai", "Rau & Topping", "COLD_PREP", "75000"),
-        ("Tra Dao Cam Sa", "Do Uong", "BAR", "45000"),
-        ("Nuoc Ep Dua Hau", "Do Uong", "BAR", "40000"),
-    )
+    existing_dishes = _as_list(admin.json("GET", f"/api/v1/menu-items?branch_id={br_id}", (200,)))
+    existing_by_name = {str(d.get("name", "")): d for d in existing_dishes}
     dish_by_name: dict[str, dict[str, object]] = {}
-    for name, cat_name, station, price in dish_specs:
-        dish = _get_or_create(
-            admin,
-            f"/api/v1/menu-items?branch_id={br_id}",
-            "name",
-            name,
-            {
-                "category_id": cats[cat_name],
-                "name": name,
-                "station": station,
-                "price": price,
-            },
-        )
-        dish_by_name[name] = dish
+    for spec in DISH_SPECS:
+        name = str(spec["name"])
+        cat_name = str(spec["category"])
+        payload = {
+            "category_id": cats[cat_name],
+            "name": name,
+            "description": spec["description"],
+            "station": spec["station"],
+            "price": spec["price"],
+            "image_url": spec["image_url"],
+            "badge": spec["badge"],
+            "recipe_steps": spec["recipe_steps"],
+            "modifiers": spec["modifiers"],
+        }
+        if name in existing_by_name:
+            dish_id = str(existing_by_name[name]["id"])
+            updated = admin.json(
+                "PATCH",
+                f"/api/v1/menu-items/{dish_id}",
+                (200,),
+                {
+                    "category_id": cats[cat_name],
+                    "description": spec["description"],
+                    "image_url": spec["image_url"],
+                    "badge": spec["badge"],
+                    "recipe_steps": spec["recipe_steps"],
+                    "modifiers": spec["modifiers"],
+                },
+            )
+            dish_by_name[name] = updated if isinstance(updated, dict) else existing_by_name[name]
+        else:
+            created = admin.json("POST", "/api/v1/menu-items", (201,), payload)
+            dish_by_name[name] = created if isinstance(created, dict) else {}
 
     _emit(
         True,
-        "Seed restaurant, 2 branches, 6 tables & 8 dishes",
+        "Seed 1 restaurant, 6 tables & 8 dishes (with images, badges, SOP & modifiers)",
         f"branch={br_id}",
     )
     return br_id, tables, dish_by_name, uids.get("admin@hotpot.vn", "")
@@ -247,8 +258,8 @@ def _seed_inventory_and_shelf_life(
 ) -> str:
     """Seed warehouses, 8 ingredients, 8 BOMs, 2 suppliers, 1 pending PO, and shelf-life."""
     wh_specs: tuple[tuple[str, str, bool], ...] = (
-        ("Kho Tong Q1", "COLD", True),
-        ("Kho Kho Q1", "DRY", False),
+        ("Kho Bếp", "COLD", True),
+        ("Kho Bar", "DRY", False),
     )
     for wh_name, storage_type, is_default in wh_specs:
         _get_or_create(
@@ -265,18 +276,8 @@ def _seed_inventory_and_shelf_life(
         )
 
     expiry = (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
-    ing_specs: tuple[tuple[str, str, str, str, str, str, int], ...] = (
-        ("Cot Lau Thai", "Nuoc dung", "PAK", "65000", "5.000", "100.000", 48),
-        ("Cot Lau Nam", "Nuoc dung", "PAK", "55000", "5.000", "80.000", 48),
-        ("Ba Chi Bo My", "Thit", "KG", "280000", "10.000", "100.000", 24),
-        ("Tom Su Tuoi", "Hai san", "KG", "340000", "5.000", "50.000", 12),
-        ("Nam Kim Cham", "Rau & Nam", "KG", "45000", "5.000", "4.000", 24),
-        ("Dau Hu Pho Mai", "Topping", "PAK", "35000", "10.000", "60.000", 24),
-        ("Dao Ngam", "Pha che", "PAK", "90000", "5.000", "100.000", 72),
-        ("Dua Hau Tuoi", "Trai cay", "KG", "25000", "5.000", "40.000", 24),
-    )
     ing_by_name: dict[str, dict[str, object]] = {}
-    for name, category, unit, cost, min_th, init_qty, shelf_hours in ing_specs:
+    for name, category, unit, cost, min_th, init_qty, shelf_hours in ING_SPECS:
         ing = _get_or_create(
             manager,
             "/api/v1/ingredients",
@@ -300,17 +301,7 @@ def _seed_inventory_and_shelf_life(
         str(r.get("menu_item_id", ""))
         for r in _as_list(manager.json("GET", "/api/v1/recipes", (200,)))
     }
-    bom_specs: tuple[tuple[str, str, str, str], ...] = (
-        ("Lau Thai Tom Yum", "Cot Lau Thai", "1.000", "PAK"),
-        ("Lau Nam Duong Sinh", "Cot Lau Nam", "1.000", "PAK"),
-        ("Thit Bo My Nhung", "Ba Chi Bo My", "0.250", "KG"),
-        ("Tom Su Tuoi", "Tom Su Tuoi", "0.250", "KG"),
-        ("Nam Kim Cham & Rau", "Nam Kim Cham", "0.200", "KG"),
-        ("Dau Hu Pho Mai", "Dau Hu Pho Mai", "1.000", "PAK"),
-        ("Tra Dao Cam Sa", "Dao Ngam", "0.100", "PAK"),
-        ("Nuoc Ep Dua Hau", "Dua Hau Tuoi", "0.300", "KG"),
-    )
-    for dish_name, ing_name, qty, unit in bom_specs:
+    for dish_name, ing_name, qty, unit in BOM_SPECS:
         dish_id = str(dish_by_name[dish_name]["id"])
         if dish_id not in bom_menus:
             ing_id = str(ing_by_name[ing_name]["id"])
@@ -322,8 +313,8 @@ def _seed_inventory_and_shelf_life(
             )
 
     sup_specs: tuple[tuple[str, str, str, str], ...] = (
-        ("Nong San Sach Viet", "0909888777", "Rau cu & Gia vi", "HD-DEMO-01"),
-        ("Hai San Bien Dong", "0908777666", "Hai san & Thit", "HD-DEMO-02"),
+        ("Nông Sản Sạch Việt", "0909888777", "Rau củ & Gia vị", "HD-DEMO-01"),
+        ("Hải Sản Biển Đông", "0908777666", "Hải sản & Thịt", "HD-DEMO-02"),
     )
     sup_by_name: dict[str, dict[str, object]] = {}
     for sup_name, phone, category, contract_code in sup_specs:
@@ -343,17 +334,17 @@ def _seed_inventory_and_shelf_life(
     pos = _as_list(manager.json("GET", f"/api/v1/purchase-orders?branch_id={br_id}", (200,)))
     if not any(str(po.get("status", "")).upper() == "PENDING" for po in pos):
         today = datetime.now(UTC).date()
-        nam_id = str(ing_by_name["Nam Kim Cham"]["id"])
+        nam_id = str(ing_by_name["Nấm Kim Châm"]["id"])
         manager.json(
             "POST",
             "/api/v1/purchase-orders",
             (201,),
             {
                 "branch_id": br_id,
-                "supplier_id": str(sup_by_name["Nong San Sach Viet"]["id"]),
+                "supplier_id": str(sup_by_name["Nông Sản Sạch Việt"]["id"]),
                 "order_date": today.isoformat(),
                 "expected_date": (today + timedelta(days=2)).isoformat(),
-                "order_note": "Nhap bo sung Nam Kim Cham duoi nguong ton",
+                "order_note": "Nhập bổ sung Nấm Kim Châm dưới ngưỡng tồn",
                 "lines": [
                     {
                         "ingredient_id": nam_id,
@@ -365,7 +356,7 @@ def _seed_inventory_and_shelf_life(
             },
         )
 
-    for ing_name, hours in (("Ba Chi Bo My", 24), ("Tom Su Tuoi", 12), ("Cot Lau Thai", 48)):
+    for ing_name, hours in (("Ba Chỉ Bò Mỹ", 24), ("Tôm Sú Tươi", 12), ("Cốt Lẩu Thái", 48)):
         admin.json(
             "PUT",
             "/api/v1/shelf-life/rules",
@@ -386,8 +377,8 @@ def _seed_inventory_and_shelf_life(
             str(t.get("name", "")) for t in catalog["prep_templates"] if isinstance(t, dict)
         }
     prep_specs: tuple[tuple[str, str, str, int], ...] = (
-        ("Bo My Thai Lat", "Ba Chi Bo My", "KG", 8),
-        ("Nuoc Lau Thai Pha San", "Cot Lau Thai", "PAK", 12),
+        ("Bò Mỹ Thái Lát", "Ba Chỉ Bò Mỹ", "KG", 8),
+        ("Nước Lẩu Thái Pha Sẵn", "Cốt Lẩu Thái", "PAK", 12),
     )
     for tpl_name, src_name, unit, hours in prep_specs:
         if tpl_name not in existing_templates:
@@ -404,8 +395,8 @@ def _seed_inventory_and_shelf_life(
                 },
             )
 
-    first_ing_id = str(ing_by_name["Cot Lau Thai"]["id"])
-    _emit(True, "Seed 2 warehouses, 8 ingredients, 8 BOMs, 2 suppliers, PO & shelf-life", first_ing_id)
+    first_ing_id = str(ing_by_name["Cốt Lẩu Thái"]["id"])
+    _emit(True, "Seed Kho Bếp/Bar, 8 ingredients (KG/PAK), 8 BOMs, 2 suppliers, PO & shelf-life", first_ing_id)
     return first_ing_id
 
 
@@ -416,73 +407,29 @@ def _seed_promotions_and_reviews(
     br_id: str,
 ) -> None:
     """Seed 3 voucher campaigns and up to 3 realistic customer reviews idempotently."""
-    now = datetime.now(UTC)
-    camp_specs: tuple[dict[str, object], ...] = (
-        {
-            "code": "HOTPOT20",
-            "name": "Giam 20% khai truong",
-            "branch_id": br_id,
-            "discount_type": "PERCENT",
-            "discount_value": "20",
-            "max_discount": "100000",
-            "min_order_amount": "150000",
-            "starts_at": (now - timedelta(days=1)).isoformat(),
-            "ends_at": (now + timedelta(days=30)).isoformat(),
-            "usage_limit": 500,
-            "is_public": True,
-        },
-        {
-            "code": "GIAM50K",
-            "name": "Giam 50.000d hoa don tu 300K",
-            "branch_id": br_id,
-            "discount_type": "FIXED_AMOUNT",
-            "discount_value": "50000",
-            "min_order_amount": "300000",
-            "starts_at": (now - timedelta(days=1)).isoformat(),
-            "ends_at": (now + timedelta(days=30)).isoformat(),
-            "usage_limit": 300,
-            "is_public": True,
-        },
-        {
-            "code": "VIPPRIVATE",
-            "name": "Uu dai rieng khach VIP",
-            "branch_id": br_id,
-            "discount_type": "PERCENT",
-            "discount_value": "30",
-            "max_discount": "150000",
-            "min_order_amount": "200000",
-            "starts_at": (now - timedelta(days=1)).isoformat(),
-            "ends_at": (now + timedelta(days=30)).isoformat(),
-            "usage_limit": 100,
-            "is_public": False,
-        },
-    )
-    for camp in camp_specs:
+    for camp in build_campaign_specs(br_id):
         _get_or_create(marketing, "/api/v1/campaigns", "code", str(camp["code"]), camp)
 
     existing_reviews = _as_list(
         manager.json("GET", f"/api/v1/reviews?branch_id={br_id}", (200,))
     )
-    if len(existing_reviews) < 3:
-        review_specs: tuple[tuple[str, int, str, str], ...] = (
-            ("B01", 5, "Food", "Nuoc lau Thai dam da, thit bo My tuoi ngon."),
-            ("B02", 4, "Service", "Nhan vien phuc vu nhanh, nhiet tinh."),
-            ("VIP01", 5, "Atmosphere", "Khong gian sach se, thoang mat cho nhom ban."),
-        )
-        for tbl_num, rating, topic, comment in review_specs[: 3 - len(existing_reviews)]:
+    if len(existing_reviews) < len(REVIEW_SPECS):
+        for rev in REVIEW_SPECS[len(existing_reviews) :]:
             public.json(
                 "POST",
                 "/api/v1/reviews",
                 (201,),
                 {
                     "branch_id": br_id,
-                    "table_number": tbl_num,
-                    "rating": rating,
-                    "topic": topic,
-                    "comment": comment,
+                    "table_number": rev["table_number"],
+                    "customer_name": rev["customer_name"],
+                    "customer_phone": rev["customer_phone"],
+                    "rating": rev["rating"],
+                    "topic": rev["topic"],
+                    "comment": rev["comment"],
                 },
             )
-    _emit(True, "Seed 3 campaigns & customer reviews", f"branch={br_id}")
+    _emit(True, "Seed 3 campaigns & customer reviews (with contact info)", f"branch={br_id}")
 
 
 def _pick_available_table(
@@ -529,7 +476,7 @@ def run_order_flow(
     _emit(True, "Order flow: open session", f"table={table_number}")
 
     order_id = ""
-    for dish_name in ("Lau Thai Tom Yum", "Thit Bo My Nhung", "Tra Dao Cam Sa"):
+    for dish_name in ("Lẩu Thái Tom Yum", "Ba Chỉ Bò Mỹ", "Trà Đào Cam Sả"):
         payload: dict[str, object] = {
             "session_id": session_id,
             "branch_id": branch_id,

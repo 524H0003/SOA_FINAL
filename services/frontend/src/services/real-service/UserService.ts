@@ -41,12 +41,13 @@ export class UserService {
     };
   }
 
-  /** Updates user role via /role and account status via PATCH /admin/users/{id}. */
+  /** Updates user role via /role and account status/password via PATCH /admin/users/{id}. */
   public async updateUserRbac(
     userId: string,
     role: UserRole,
     bitmask: number,
     status: AccountStatus,
+    newPassword?: string,
   ): Promise<OperationResult<null>> {
     void bitmask;
     const roleRes = await adminApi.assignUserRole(userId, {
@@ -55,15 +56,19 @@ export class UserService {
     if (!roleRes.ok) {
       return { ok: false, message: roleRes.error.message };
     }
+    const cleanPassword = newPassword?.trim();
     const statusRes = await adminApi.updateUser(userId, {
       status: status === "ACTIVE" ? "active" : "suspended",
+      ...(cleanPassword ? { password: cleanPassword } : {}),
     });
     if (!statusRes.ok) {
       return { ok: false, message: statusRes.error.message };
     }
     return {
       ok: true,
-      message: "Đã cập nhật phân quyền 16-bit RBAC và trạng thái tài khoản.",
+      message: cleanPassword
+        ? "Đã cập nhật phân quyền, trạng thái và đặt lại mật khẩu."
+        : "Đã cập nhật phân quyền và trạng thái tài khoản.",
       data: null,
     };
   }

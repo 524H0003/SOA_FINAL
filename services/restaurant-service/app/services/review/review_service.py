@@ -32,6 +32,8 @@ class ReviewService:
             branch_id=data.branch_id,
             table_number=data.table_number,
             order_id=data.order_id,
+            customer_name=data.customer_name,
+            customer_phone=data.customer_phone,
             rating=data.rating,
             topic=data.topic.strip(),
             comment=data.comment.strip() if data.comment else None,

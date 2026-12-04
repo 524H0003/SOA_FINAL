@@ -502,6 +502,8 @@ export function convertApiReview(api: ApiCustomerReview): CustomerReview {
     id: api.id,
     branchId: api.branch_id,
     tableNumber: api.table_number ?? "",
+    customerName: api.customer_name ?? undefined,
+    customerPhone: api.customer_phone ?? undefined,
     rating: api.rating,
     topic: api.topic ?? "Món ăn",
     comment: api.comment ?? "",

@@ -8,5 +8,6 @@ class OrderSummary(BaseModel):
 
     id: str
     status: str
+    payment_succeeded: bool = False
 
     model_config = ConfigDict(extra="ignore")

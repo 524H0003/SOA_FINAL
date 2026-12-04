@@ -208,6 +208,8 @@ export class ShelfLifeService {
   public async submitCustomerReview(payload: {
     readonly branchId: string;
     readonly tableNumber: string;
+    readonly customerName?: string;
+    readonly customerPhone?: string;
     readonly rating: number;
     readonly topic: string;
     readonly comment: string;
@@ -215,6 +217,8 @@ export class ShelfLifeService {
     const res = await restaurantApi.createReview({
       branch_id: payload.branchId,
       table_number: payload.tableNumber,
+      customer_name: payload.customerName?.trim() || undefined,
+      customer_phone: payload.customerPhone?.trim() || undefined,
       rating: payload.rating,
       topic: payload.topic,
       comment: payload.comment,

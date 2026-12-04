@@ -97,6 +97,23 @@ class OrderService:
             )
         if order.status == OrderStatus.PAYMENT_PENDING:
             return OrderSerializer.serialize(self.db, order)
+        kds_payable = {
+            OrderStatus.CONFIRMED,
+            OrderStatus.SERVED,
+            OrderStatus.COMPLETED,
+        }
+        if order.status in kds_payable and not order.payment_succeeded:
+            active_quote = (
+                self.db.query(Quote)
+                .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.DRAFT)
+                .order_by(Quote.version.desc())
+                .first()
+            )
+            if active_quote is not None:
+                active_quote.status = QuoteStatus.LOCKED
+                self.db.commit()
+                self.db.refresh(order)
+            return OrderSerializer.serialize(self.db, order)
         if order.status != OrderStatus.INVENTORY_RESERVED:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -229,12 +246,17 @@ class OrderService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
             )
-        if order.status != OrderStatus.CONFIRMED:
+        if order.status not in (
+            OrderStatus.PENDING,
+            OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.PAYMENT_PENDING,
+            OrderStatus.CONFIRMED,
+        ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={
                     "code": "ORDER_NOT_CONFIRMED",
-                    "message": "Only CONFIRMED orders can update kitchen line progress",
+                    "message": "Order cannot update kitchen line progress in current status",
                 },
             )
         items = (
@@ -266,6 +288,7 @@ class OrderService:
         if order.status not in (
             OrderStatus.PENDING,
             OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.PAYMENT_PENDING,
             OrderStatus.CONFIRMED,
         ):
             raise HTTPException(
@@ -309,7 +332,12 @@ class OrderService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
             )
-        if order.status != OrderStatus.SERVED:
+        if order.status not in (
+            OrderStatus.SERVED,
+            OrderStatus.PAYMENT_PENDING,
+            OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.CONFIRMED,
+        ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={

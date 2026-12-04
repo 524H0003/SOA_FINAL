@@ -64,7 +64,7 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
   return (
     <BackofficeLayout
       sectionTitle="Thực đơn món ăn"
-      requiredBit={PERMISSIONS.MENU_MANAGE}
+      anyOfMask={PERMISSIONS.MENU_MANAGE | PERMISSIONS.INVENTORY_MAN}
     >
       <PageContainer>
         {dishModalOpen ? (
@@ -161,13 +161,13 @@ export function CatalogMainView({ ctrl }: { readonly ctrl: CatalogController }):
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="HOT_POT">
-                                  Bếp Nóng (Nước lẩu)
+                                  Bếp Nóng
                                 </SelectItem>
                                 <SelectItem value="COLD_PREP">
-                                  Bếp Lạnh (Thịt & Hải sản)
+                                  Bếp Lạnh
                                 </SelectItem>
                                 <SelectItem value="BAR">
-                                  Quầy Bar & Đồ uống
+                                  Quầy Bar
                                 </SelectItem>
                               </SelectContent>
                             </Select>

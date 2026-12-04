@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -42,6 +43,10 @@ export interface UserPermissionPanelProps {
   readonly onSave: () => void;
   /** Whether current viewer has USER_WRITE permission to edit RBAC. */
   readonly canEdit?: boolean;
+  /** Optional new password draft for admin password reset. */
+  readonly resetPassword?: string;
+  /** Updates resetPassword draft. */
+  readonly onResetPasswordChange?: (password: string) => void;
 }
 
 /**
@@ -58,6 +63,8 @@ export function UserPermissionPanel({
   onBack,
   onSave,
   canEdit = true,
+  resetPassword = "",
+  onResetPasswordChange,
 }: UserPermissionPanelProps): React.JSX.Element {
   return (
     <Stack gap="lg">
@@ -108,7 +115,26 @@ export function UserPermissionPanel({
         </CardHeader>
 
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <Stack gap="md">
+            {canEdit && onResetPasswordChange ? (
+              <SurfaceBox>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <Label htmlFor="rbac-reset-password">
+                    Đặt lại mật khẩu mới
+                  </Label>
+                  <Input
+                    id="rbac-reset-password"
+                    type="password"
+                    className="sm:max-w-sm"
+                    placeholder="Nhập mật khẩu mới (tối thiểu 8 ký tự) nếu muốn đổi..."
+                    value={resetPassword}
+                    onChange={(e) => onResetPasswordChange(e.target.value)}
+                  />
+                </div>
+              </SurfaceBox>
+            ) : null}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {PERMISSION_LIST.map((perm) => (
               <SurfaceBox key={perm.code}>
                 <InlineRow justify="between">
@@ -124,7 +150,8 @@ export function UserPermissionPanel({
                 </InlineRow>
               </SurfaceBox>
             ))}
-          </div>
+            </div>
+          </Stack>
         </CardContent>
       </Card>
     </Stack>

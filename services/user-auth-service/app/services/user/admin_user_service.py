@@ -155,6 +155,8 @@ class AdminUserService:
         if data.status is not None:
             user.status = data.status
             user.is_active = data.status == UserStatus.ACTIVE
+        if data.password is not None:
+            user.password_hash = SecurityService.hash_password(data.password)
 
         self._record_audit(
             actor_user_id=actor_user_id,

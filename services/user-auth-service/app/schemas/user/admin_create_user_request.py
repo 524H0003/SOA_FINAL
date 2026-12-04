@@ -3,13 +3,13 @@
 from datetime import date
 
 from app.helpers.phone_normalizer import PhoneNormalizer
-from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 
 class AdminCreateUserRequest(BaseModel):
     """Payload for IT_ADMIN creating a branch-scoped staff account."""
 
-    email: EmailStr = Field(..., examples=["waiter.q1@hotpot.vn"])
+    email: str = Field(..., min_length=3, max_length=255, examples=["waiter.q1@hotpot.vn"])
     phone: str | None = Field(default=None, examples=["0908887766"])
     password: str = Field(..., min_length=8, max_length=128, examples=["StaffPass123"])
     full_name: str = Field(

@@ -176,6 +176,8 @@ class TableSessionService:
             if normalized != "COMPLETED":
                 blocking.append(order.id)
                 continue
+            if order.payment_succeeded:
+                continue
             settled = await self.payment_client.is_order_settled(
                 order.id,
                 cookies=cookies,

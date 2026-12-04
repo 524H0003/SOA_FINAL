@@ -48,7 +48,7 @@ export class TableService {
       : {
           id: apiSession.table_id,
           branchId: apiSession.branch_id,
-          tableNumber: apiSession.table_id.slice(0, 6),
+          tableNumber: "",
           areaName: "",
           capacity: 4,
           status: "OCCUPIED",

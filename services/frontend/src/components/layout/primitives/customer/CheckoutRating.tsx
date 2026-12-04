@@ -9,6 +9,7 @@ import {
 
 
 
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 
@@ -63,6 +64,10 @@ export function RestaurantRatingSection({
   onRatingChange,
   feedback,
   onFeedbackChange,
+  customerName,
+  onCustomerNameChange,
+  customerPhone,
+  onCustomerPhoneChange,
   selectedTags,
   onToggleTag,
 }: {
@@ -74,11 +79,20 @@ export function RestaurantRatingSection({
   readonly feedback: string;
   /** Comment change handler. */
   readonly onFeedbackChange: (text: string) => void;
+  /** Optional/required customer name for support follow-up. */
+  readonly customerName: string;
+  /** Customer name change handler. */
+  readonly onCustomerNameChange: (name: string) => void;
+  /** Optional/required customer phone for support follow-up. */
+  readonly customerPhone: string;
+  /** Customer phone change handler. */
+  readonly onCustomerPhoneChange: (phone: string) => void;
   /** List of selected compliment tags. */
   readonly selectedTags: readonly string[];
   /** Compliment tag click toggle handler. */
   readonly onToggleTag: (tag: string) => void;
 }): React.JSX.Element {
+  const isContactRequired = rating > 0 && rating <= 3;
   const availableTags = [
     "Nước lẩu chuẩn vị",
     "Bò Wagyu tươi mềm",
@@ -216,8 +230,48 @@ export function RestaurantRatingSection({
             }
             value={feedback}
             onChange={(e) => onFeedbackChange(e.target.value)}
-            className="min-h-[110px] text-xs sm:text-sm resize-none"
+            className="min-h-[90px] text-xs sm:text-sm resize-none"
           />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="customer-review-name"
+              className="text-xs font-semibold text-muted-foreground"
+            >
+              Tên khách hàng{" "}
+              {isContactRequired ? "(Bắt buộc để hỗ trợ)" : "(Tùy chọn)"}
+            </label>
+            <Input
+              id="customer-review-name"
+              placeholder="Nhập tên của bạn..."
+              value={customerName}
+              onChange={(e) => onCustomerNameChange(e.target.value)}
+              className="h-9 text-xs sm:text-sm"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="customer-review-phone"
+              className="text-xs font-semibold text-muted-foreground"
+            >
+              Số điện thoại{" "}
+              {isContactRequired ? "(Bắt buộc để hỗ trợ)" : "(Tùy chọn)"}
+            </label>
+            <Input
+              id="customer-review-phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="Nhập số điện thoại"
+              value={customerPhone}
+              onChange={(e) =>
+                onCustomerPhoneChange(e.target.value.replace(/\D/g, "").slice(0, 10))
+              }
+              className="h-9 text-xs sm:text-sm"
+            />
+          </div>
         </div>
       </div>
     </div>
