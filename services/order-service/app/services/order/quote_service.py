@@ -177,12 +177,6 @@ class QuoteService:
             hold_refs=hold_refs,
             expires_at=expires_at,
         )
-        if prev_status in {
-            OrderStatus.CONFIRMED,
-            OrderStatus.SERVED,
-            OrderStatus.COMPLETED,
-        }:
-            order.status = prev_status
         self.db.commit()
         self.db.refresh(order)
         return OrderSerializer.serialize(self.db, order)
