@@ -3,9 +3,6 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.clients.completed_order_summary import CompletedOrderSummary
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
@@ -20,6 +17,8 @@ from app.schemas.promotion.promotion_usage_report_response import PromotionUsage
 from app.schemas.report.daily_matrix_row import DailyMatrixRow
 from app.schemas.report.revenue_cost_matrix_response import RevenueCostMatrixResponse
 from app.services.voucher_hold.discount_calculator import DiscountCalculator
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class ReportService:

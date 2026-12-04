@@ -5,11 +5,6 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from fastapi.testclient import TestClient
-from shared.events.envelope import EventEnvelope
-from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
-from sqlalchemy.orm import Session
-
 from app import helper
 from app.consumers.promotion_event_consumer import PromotionEventConsumer
 from app.models.campaign import Campaign
@@ -19,7 +14,12 @@ from app.models.processed_event import ProcessedEvent
 from app.models.voucher_hold import VoucherHold
 from app.models.voucher_hold_status import VoucherHoldStatus
 from app.models.voucher_usage import VoucherUsage
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 from tests.mock_peer_state import MockPeerState
+
+from shared.events.envelope import EventEnvelope
+from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 
 
 @pytest.mark.integration
