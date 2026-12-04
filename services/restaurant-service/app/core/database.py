@@ -3,7 +3,7 @@
 from collections.abc import Generator
 
 from app.core.config import settings
-from sqlalchemy import Engine
+from sqlalchemy import Engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from shared.database import (
@@ -50,3 +50,22 @@ def init_database() -> None:
     from app.models.tax_config import TaxConfig  # noqa: F401, PLC0415
 
     init_db(Base.metadata, engine)
+    _ensure_review_contact_columns()
+
+
+def _ensure_review_contact_columns() -> None:
+    """Add customer contact columns on existing customer_reviews tables idempotently."""
+    inspector = inspect(engine)
+    if not inspector.has_table("customer_reviews"):
+        return
+    existing_cols = {col["name"] for col in inspector.get_columns("customer_reviews")}
+    statements: list[str] = []
+    if "customer_name" not in existing_cols:
+        statements.append("ALTER TABLE customer_reviews ADD COLUMN customer_name VARCHAR(100)")
+    if "customer_phone" not in existing_cols:
+        statements.append("ALTER TABLE customer_reviews ADD COLUMN customer_phone VARCHAR(20)")
+    if not statements:
+        return
+    with engine.begin() as conn:
+        for stmt in statements:
+            conn.execute(text(stmt))
