@@ -22,9 +22,7 @@ import {
 
 
 
-/**
- *
- */
+/** Dialog content wrapper that gives dish customization forms more room. */
 export function SpaciousCustomDialogContent({
   children,
 }: {

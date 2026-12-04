@@ -6,11 +6,11 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Boolean, DateTime, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 if TYPE_CHECKING:
     from app.models.branch import Branch

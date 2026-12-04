@@ -66,7 +66,6 @@ export interface ReportsRevenueTabProps {
  * - Parent container scrolls vertically; right child pane scrolls horizontally.
  */
 export function ReportsRevenueTab({
-  activeBranchName: _activeBranchName,
   activeBranchId,
   menuItems,
   ingredients,

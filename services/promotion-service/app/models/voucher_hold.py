@@ -3,12 +3,12 @@
 from datetime import datetime
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.voucher_hold_status import VoucherHoldStatus
 from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.voucher_hold_status import VoucherHoldStatus
+from shared.base_entity import BaseEntity
 
 
 class VoucherHold(BaseEntity, Base):

@@ -32,13 +32,13 @@ import {
 
 import { type TablesController } from "./useTablesController";
 
-/**
- *
- */
-export function TablesDialogs({ ctrl }: { /**
- *
- */
-readonly ctrl: TablesController }): React.JSX.Element {
+/** Dialog group for table creation, renaming and area management. */
+export function TablesDialogs({
+  ctrl,
+}: {
+  /** Tables tab controller supplying state and handlers. */
+  readonly ctrl: TablesController;
+}): React.JSX.Element {
   const {
     addSheetOpen, setAddSheetOpen, editingTableId,
     newCode, setNewCode, newArea, setNewArea, newCap, setNewCap, tableErrors, setTableErrors,

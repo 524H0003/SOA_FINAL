@@ -143,11 +143,11 @@ export function getPaymentStatusLabel(status: PaymentStatus): string {
 export function getStationLabel(station: KitchenStation): string {
   switch (station) {
     case "HOT_POT":
-      return "Bếp Nóng (Nước lẩu)";
+      return "Bếp Nóng";
     case "COLD_PREP":
-      return "Bếp Lạnh (Thịt & Hải sản)";
+      return "Bếp Lạnh";
     case "BAR":
-      return "Quầy Bar & Đồ uống";
+      return "Quầy Bar";
   }
 }
 
@@ -168,25 +168,25 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
     bit: PERMISSIONS.USER_READ,
     code: "USER_READ",
     label: "Hồ sơ cá nhân",
-    description: "Xem thông tin tài khoản và ca trực đang đăng nhập",
+    description: "Đăng nhập và xem thông tin tài khoản cơ bản",
   },
   {
     bit: PERMISSIONS.USER_WRITE,
     code: "USER_WRITE",
-    label: "Quản trị nhân sự & Phân quyền",
-    description: "Tạo, khóa/mở tài khoản nhân viên và cấp quyền 16-bit RBAC",
+    label: "Quản trị tài khoản & Phân quyền",
+    description: "Tạo, khóa tài khoản, đặt lại mật khẩu và cấp quyền truy cập",
   },
   {
     bit: PERMISSIONS.MENU_MANAGE,
     code: "MENU_MANAGE",
-    label: "Chi nhánh & Thực đơn",
-    description: "Quản lý chi nhánh, món ăn và bật/tắt trạng thái phục vụ",
+    label: "Quản lý Thực đơn",
+    description: "Thêm, sửa món ăn và bật tắt trạng thái phục vụ",
   },
   {
     bit: PERMISSIONS.ORDER_CREATE,
     code: "ORDER_CREATE",
     label: "Mở bàn & Đặt món",
-    description: "Mở/đóng phiên bàn, tạo đơn tại quầy và tiếp nhận gọi món",
+    description: "Mở đóng phiên bàn, tạo đơn tại quầy và tiếp nhận gọi món",
   },
   {
     bit: PERMISSIONS.ORDER_PROCESS,
@@ -197,8 +197,8 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.INVENTORY_MAN,
     code: "INVENTORY_MAN",
-    label: "Quản lý Kho, BOM & Kiểm kê",
-    description: "Nhập kho, thiết lập định mức BOM, ghi nhận hủy và kiểm kê",
+    label: "Quản lý Kho, Công thức & Kiểm kê",
+    description: "Theo dõi tồn kho, thiết lập định mức món, hủy hàng và kiểm kê",
   },
   {
     bit: PERMISSIONS.PAYMENT_MAN,
@@ -209,31 +209,31 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.PROMO_MANAGE,
     code: "PROMO_MANAGE",
-    label: "Khuyến mãi & Chiến dịch",
-    description: "Tạo mã giảm giá, chương trình ưu đãi và kết thúc chiến dịch",
+    label: "Quản lý Khuyến mãi",
+    description: "Tạo mã khuyến mãi, điều chỉnh trang chủ và theo dõi lượt dùng",
   },
   {
     bit: PERMISSIONS.INVENTORY_PRICE_WRITE,
     code: "INVENTORY_PRICE_WRITE",
     label: "Cập nhật giá vốn nguyên liệu",
-    description: "Điều chỉnh đơn giá nhập nguyên liệu tính Ma trận giá vốn BOM",
+    description: "Điều chỉnh đơn giá nhập nguyên liệu tính giá vốn món ăn",
   },
   {
     bit: PERMISSIONS.SHELF_LIFE_CONFIG,
     code: "SHELF_LIFE_CONFIG",
     label: "Cấu hình Hạn sử dụng & Mẫu tem",
-    description: "Thiết lập giờ dùng sau khui, mẫu sơ chế BTP và bố cục tem in",
+    description: "Thiết lập giờ dùng sau khui, mẫu sơ chế và bố cục tem in",
   },
   {
     bit: PERMISSIONS.REPORT_VIEW,
     code: "REPORT_VIEW",
-    label: "Báo cáo Ma trận Giá vốn & Đánh giá",
-    description: "Xem doanh thu thuần, % giá vốn BOM, Quỹ Tip và phản hồi khách",
+    label: "Xem Báo cáo & Đánh giá",
+    description: "Xem doanh thu thuần, giá vốn món ăn, quỹ tip và phản hồi khách",
   },
   {
     bit: PERMISSIONS.SUPPLIER_MANAGE,
     code: "SUPPLIER_MANAGE",
-    label: "Nhà cung cấp & Đơn nhập hàng (PO)",
-    description: "Quản lý hợp đồng nhà cung cấp, tạo PO và kiểm đếm nhập hàng",
+    label: "Nhà cung cấp & Nhập hàng",
+    description: "Quản lý nhà cung cấp, tạo đơn đặt hàng và kiểm đếm nhập kho",
   },
 ];

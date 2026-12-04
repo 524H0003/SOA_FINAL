@@ -6,8 +6,9 @@ from app.schemas.role.permission_catalog_item import PermissionCatalogItem
 from app.schemas.role.permission_catalog_response import PermissionCatalogResponse
 from app.schemas.role.role_response import RoleResponse
 from fastapi import HTTPException, status
-from shared.security.bitmask import MAX_RBAC_BITMASK, PERMISSION_CATALOG
 from sqlalchemy.orm import Session
+
+from shared.security.bitmask import MAX_RBAC_BITMASK, PERMISSION_CATALOG
 
 
 class RoleService:

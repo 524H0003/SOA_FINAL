@@ -218,6 +218,9 @@ describe("OrderService", () => {
   });
 
   it("creates and resolves customer table service calls (UC-043)", async () => {
+      // Simulate a customer who has scanned a QR code at their table
+      window.sessionStorage.setItem("activeQrToken", "qr-token-123");
+
     vi.spyOn(restaurantApi, "createServiceCall").mockResolvedValue({
       ok: true,
       data: {

@@ -3,12 +3,12 @@
 from datetime import datetime
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.payment_status import PaymentStatus
 from sqlalchemy import JSON, Boolean, DateTime, Enum, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.payment_status import PaymentStatus
+from shared.base_entity import BaseEntity
 
 
 class SessionSettlement(BaseEntity, Base):

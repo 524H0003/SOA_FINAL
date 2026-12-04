@@ -1,9 +1,12 @@
 import {
   Banknote,
+  ChevronRight,
   DoorClosed,
+  Loader2,
   QrCode,
-  X,
+  TicketPercent,
 } from "lucide-react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,11 +41,10 @@ import {
   SplitPaneMain,
   SplitPaneSide,
   Stack,
-  VoucherInputRow,
-  VoucherQuickPickBar,
 } from "@/src/components/layout/LayoutPrimitives";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
+import { PosVoucherPickerDialog } from "./PosVoucherPickerDialog";
 import { type PosController } from "./usePosController";
 
 /** Main split-pane POS workspace view. */
@@ -52,14 +54,15 @@ export function PosWorkspaceView({
   /** POS controller state & actions. */
   readonly ctrl: PosController;
 }): React.JSX.Element {
+  const [voucherOpen, setVoucherOpen] = useState<boolean>(false);
   const {
     isAdminMonitor, setSelectedTableId,
     activeCategory, setActiveCategory, dishQuery, setDishQuery, posDraft, setPosDraft,
     posVoucherInput, setPosVoucherInput, posVoucherCode, setPosVoucherCode,
     cashTendered, setCashTendered,
-    payMethodTab, setPayMethodTab, isCreatingQr, activeTable,
-    unpaidTotal, cookingRounds, hasCooking, posDiscount, netUnpaidTotal,
-    quickPickVouchers, consolidatedItems, categories, filteredDishes, tableTabs,
+    payMethodTab, setPayMethodTab, isPaying, isCreatingQr, activeTable,
+    unpaidTotal, paidTotal, hasOrdered, cookingRounds, hasCooking, posDiscount, netUnpaidTotal,
+    consolidatedItems, categories, filteredDishes, tableTabs,
     handleOpenDishDialog, handleUpdateDraftQty, handleRemoveDraftLine,
     handleApplyPosVoucher, handleClearPosVoucher, handleSendPosDraft, handleBatchPay,
     handleOpenQrPayment, handleCloseSession, parsedCash, changeAmount, draftTotal,
@@ -156,7 +159,13 @@ export function PosWorkspaceView({
                       {posDraft.length > 0 ? (
                         <Badge>{posDraft.length} món chưa gửi bếp</Badge>
                       ) : unpaidTotal === 0 ? (
-                        <Badge variant="secondary">Chưa gọi món</Badge>
+                        hasOrdered ? (
+                          <Badge variant="outline">
+                            Đã thanh toán · {formatVnd(paidTotal)}
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary">Chưa gọi món</Badge>
+                        )
                       ) : null}
                     </InlineRow>
                   </CardHeader>
@@ -199,34 +208,24 @@ export function PosWorkspaceView({
                         <>
                           <Separator />
                           {!isAdminMonitor ? (
-                            <Stack gap="xs">
-                              <Label>Mã ưu đãi / Khuyến mãi (tùy chọn)</Label>
-                              <VoucherInputRow
-                                value={posVoucherInput}
-                                onChange={setPosVoucherInput}
-                                onApply={() => handleApplyPosVoucher()}
-                              />
-                              <VoucherQuickPickBar
-                                items={quickPickVouchers}
-                                selectedCode={posVoucherCode}
-                                onSelect={(code) => handleApplyPosVoucher(code)}
-                              />
-                              {posVoucherCode ? (
-                                <InlineRow justify="between">
+                            <button
+                              type="button"
+                              onClick={() => setVoucherOpen(true)}
+                              className="flex w-full items-center justify-between rounded-lg border border-border px-3 py-2.5 text-sm hover:bg-muted/50 cursor-pointer"
+                            >
+                              <span className="flex items-center gap-2 font-medium">
+                                <TicketPercent className="size-4" />
+                                Ưu đãi
+                              </span>
+                              <span className="flex items-center gap-1.5 text-muted-foreground">
+                                {posVoucherCode ? (
                                   <Badge variant="secondary">
-                                    Đang áp mã: {posVoucherCode}
+                                    {posVoucherCode} (-{formatVnd(posDiscount)})
                                   </Badge>
-                                  <Button
-                                    size="xs"
-                                    variant="ghost"
-                                    onClick={handleClearPosVoucher}
-                                  >
-                                    <X />
-                                    Bỏ mã
-                                  </Button>
-                                </InlineRow>
-                              ) : null}
-                            </Stack>
+                                ) : null}
+                                <ChevronRight className="size-4" />
+                              </span>
+                            </button>
                           ) : null}
 
                           {posDiscount > 0 ? (
@@ -245,7 +244,7 @@ export function PosWorkspaceView({
                           ) : null}
 
                           <InlineRow justify="between">
-                            <strong>Tổng cần thu cuối bữa</strong>
+                            <strong>Tổng thanh toán</strong>
                             <MetricValue>
                               {formatVnd(netUnpaidTotal)}
                             </MetricValue>
@@ -253,8 +252,8 @@ export function PosWorkspaceView({
 
                           {hasCooking ? (
                             <MutedText>
-                              Lưu ý: Còn {cookingRounds} đợt chưa bấm xuất món
-                              trên KDS (vẫn chốt thanh toán bình thường).
+                              Bàn còn {cookingRounds} đơn đang xử lý trên KDS —
+                              cần hoàn tất ra món trước khi thanh toán.
                             </MutedText>
                           ) : null}
 
@@ -300,7 +299,7 @@ export function PosWorkspaceView({
                                   parsedCash > 0 ? (
                                     <InlineRow justify="between">
                                       <MutedText>
-                                        Tiền thối lại cho khách
+                                        Tiền thừa
                                       </MutedText>
                                       <MetricValue>
                                         {formatVnd(changeAmount)}
@@ -326,7 +325,7 @@ export function PosWorkspaceView({
                       {posDraft.length > 0 ? (
                         <Stack gap="sm">
                           <InlineRow justify="between">
-                            <MutedText>Tạm tính đợt gọi thêm</MutedText>
+                            <MutedText>Tạm tính món mới</MutedText>
                             <MetricValue>{formatVnd(draftTotal)}</MetricValue>
                           </InlineRow>
                           <PosActionPair>
@@ -347,10 +346,20 @@ export function PosWorkspaceView({
                           {payMethodTab === "CASH" ? (
                             <Button
                               size="lg"
-                              onClick={() => handleBatchPay("PAID_CASH")}
+                              disabled={isPaying}
+                              onClick={() => void handleBatchPay("PAID_CASH")}
                             >
-                              <Banknote />
-                              Thu tiền mặt · {formatVnd(netUnpaidTotal)}
+                              {isPaying ? (
+                                <>
+                                  <Loader2 className="animate-spin" />
+                                  Đang xử lý thanh toán...
+                                </>
+                              ) : (
+                                <>
+                                  <Banknote />
+                                  Thu tiền mặt · {formatVnd(netUnpaidTotal)}
+                                </>
+                              )}
                             </Button>
                           ) : (
                             <Button
@@ -370,7 +379,9 @@ export function PosWorkspaceView({
                         <PosFullWidthAction>
                           <Button size="lg" onClick={handleCloseSession}>
                             <DoorClosed />
-                            Hủy mở bàn · Trả bàn trống
+                            {hasOrdered
+                              ? "Trả bàn trống"
+                              : "Hủy mở bàn · Trả bàn trống"}
                           </Button>
                         </PosFullWidthAction>
                       )}
@@ -383,6 +394,16 @@ export function PosWorkspaceView({
         </Stack>
       </PageContainer>
 
+      <PosVoucherPickerDialog
+        open={voucherOpen}
+        onOpenChange={setVoucherOpen}
+        subtotal={unpaidTotal}
+        selectedCode={posVoucherCode}
+        inputValue={posVoucherInput}
+        onInputChange={setPosVoucherInput}
+        onApplyCode={handleApplyPosVoucher}
+        onClearCode={handleClearPosVoucher}
+      />
     </BackofficeLayout>
   );
 }

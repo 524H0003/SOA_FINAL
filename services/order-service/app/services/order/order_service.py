@@ -1,8 +1,5 @@
 """OrderService implementing UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.clients.inventory_client import InventoryClient
 from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
@@ -17,6 +14,8 @@ from app.models.quote_status import QuoteStatus
 from app.schemas.order.order_response import OrderResponse
 from app.services.order.hold_orchestrator import HoldOrchestrator
 from app.services.order.order_serializer import OrderSerializer
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class OrderService:
@@ -97,6 +96,23 @@ class OrderService:
                 detail={"code": "QUOTE_VERSION_MISMATCH", "message": "Order quote version stale"},
             )
         if order.status == OrderStatus.PAYMENT_PENDING:
+            return OrderSerializer.serialize(self.db, order)
+        kds_payable = {
+            OrderStatus.CONFIRMED,
+            OrderStatus.SERVED,
+            OrderStatus.COMPLETED,
+        }
+        if order.status in kds_payable and not order.payment_succeeded:
+            active_quote = (
+                self.db.query(Quote)
+                .filter(Quote.order_id == order.id, Quote.status == QuoteStatus.DRAFT)
+                .order_by(Quote.version.desc())
+                .first()
+            )
+            if active_quote is not None:
+                active_quote.status = QuoteStatus.LOCKED
+                self.db.commit()
+                self.db.refresh(order)
             return OrderSerializer.serialize(self.db, order)
         if order.status != OrderStatus.INVENTORY_RESERVED:
             raise HTTPException(
@@ -233,13 +249,14 @@ class OrderService:
         if order.status not in (
             OrderStatus.PENDING,
             OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.PAYMENT_PENDING,
             OrderStatus.CONFIRMED,
         ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={
                     "code": "ORDER_NOT_CONFIRMED",
-                    "message": "Only PENDING, INVENTORY_RESERVED, or CONFIRMED orders can update kitchen line progress",
+                    "message": "Order cannot update kitchen line progress in current status",
                 },
             )
         items = (
@@ -271,6 +288,7 @@ class OrderService:
         if order.status not in (
             OrderStatus.PENDING,
             OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.PAYMENT_PENDING,
             OrderStatus.CONFIRMED,
         ):
             raise HTTPException(
@@ -314,7 +332,12 @@ class OrderService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
             )
-        if order.status != OrderStatus.SERVED:
+        if order.status not in (
+            OrderStatus.SERVED,
+            OrderStatus.PAYMENT_PENDING,
+            OrderStatus.INVENTORY_RESERVED,
+            OrderStatus.CONFIRMED,
+        ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={

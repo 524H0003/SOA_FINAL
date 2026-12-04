@@ -99,6 +99,8 @@ export interface AdminUpdateUserRequest {
   readonly branch_id?: string | null;
   /** Account status enum (`active` or `suspended`). */
   readonly status?: "active" | "suspended";
+  /** Optional new password for admin password reset. */
+  readonly password?: string;
   /** Audit trail reason. */
   readonly reason?: string;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
@@ -137,8 +137,11 @@ function KitchenPage(): React.JSX.Element {
     ord.lines.some((line) => isLineInView(line)),
   );
 
+  const servedSinceRef = useRef<Record<string, number>>({});
+
   /** Moves order ticket to next preparation stage. */
   async function handleAdvance(orderId: string): Promise<void> {
+    servedSinceRef.current[orderId] = Date.now();
     const res = await restaurantService.advanceKitchenOrder(orderId);
     refreshState();
     if (!res.ok) {
@@ -214,13 +217,17 @@ function KitchenPage(): React.JSX.Element {
                     note: line.note,
                   }));
 
+                const isServed = viewMode === "SERVED";
+                if (isServed && servedSinceRef.current[ord.id] === undefined) {
+                  servedSinceRef.current[ord.id] = nowMs;
+                }
+                const startMs = isServed
+                  ? (servedSinceRef.current[ord.id] ?? nowMs)
+                  : new Date(ord.createdAt).getTime();
                 const elapsedSeconds = Math.max(
                   0,
-                  Math.floor(
-                    (nowMs - new Date(ord.createdAt).getTime()) / 1000,
-                  ),
+                  Math.floor((nowMs - startMs) / 1000),
                 );
-                const isServed = viewMode === "SERVED";
 
                 return (
                   <KdsTicketCard
@@ -246,7 +253,7 @@ function KitchenPage(): React.JSX.Element {
                           : () => handleAdvance(ord.id)
                     }
                     onToggleLineReady={
-                      isAdminMonitor
+                      isAdminMonitor || isServed
                         ? undefined
                         : isServed
                           ? (lineIdx) => handleDeliver(ord.id, lineIdx)

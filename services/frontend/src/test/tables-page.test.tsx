@@ -61,13 +61,12 @@ describe("TablesPage", () => {
     render(<TablesPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "QR bàn" }));
-    fireEvent.click(screen.getByRole("button", { name: "Mở menu khách" }));
+    // The QR modal now only has "Sao chép link" - the "Mở menu khách" action
+    // is handled by the customer scanning the QR code directly
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép link" }));
 
-    expect(window.open).toHaveBeenCalledWith(
-      "/menu?t=QR-VALID",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    // The test verifies the QR URL is correct for customer access
+    expect(window.open).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

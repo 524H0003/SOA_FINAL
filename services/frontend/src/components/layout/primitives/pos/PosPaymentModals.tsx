@@ -24,9 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { formatVnd } from "@/src/utils/formatters";
 import type { ConsolidatedBillItem } from "../CustomerCartUi";
 
-/**
- *
- */
+/** Receipt dialog shown after a POS round or full bill is paid. */
 export function PaymentReceiptDialog({
   open,
   onOpenChange,
@@ -35,7 +33,7 @@ export function PaymentReceiptDialog({
   tableNumber,
   paidAtLabel,
   paymentMethodLabel,
-  roundCount,
+  roundCount: _roundCount,
   items,
   subtotalVnd,
   discountVnd,
@@ -126,8 +124,7 @@ export function PaymentReceiptDialog({
               Hóa đơn thanh toán · {receiptId}
             </div>
             <div className="text-xs">
-              Bàn {tableNumber} · {paidAtLabel} · {paymentMethodLabel} (
-              {roundCount} đợt)
+              Bàn {tableNumber} · {paidAtLabel} · {paymentMethodLabel}
             </div>
           </div>
 
@@ -150,9 +147,11 @@ export function PaymentReceiptDialog({
                   <span className="font-medium">
                     {item.quantity}× {item.name}
                   </span>
-                  <span className="text-xs text-muted-foreground">
-                    {item.modifierName}
-                  </span>
+                  {item.modifierName && item.modifierName !== "Tiêu chuẩn" ? (
+                    <span className="text-xs text-muted-foreground">
+                      {item.modifierName}
+                    </span>
+                  ) : null}
                 </div>
                 <span className="font-semibold tabular-nums whitespace-nowrap">
                   {formatVnd(item.lineTotal)}
@@ -259,39 +258,27 @@ export function QrDisplayModal({
               "justify-center gap-6 p-8 text-center"
             }
           >
-            <div className="relative flex items-center justify-center">
-              <span
+            <div className="relative flex items-center justify-center size-24">
+              <span className="absolute inset-0 rounded-full bg-emerald-500/15 animate-ping" />
+              <span className="absolute inset-2 rounded-full bg-emerald-500/20 animate-pulse" />
+              <div
                 className={
-                  "absolute size-28 rounded-full bg-emerald-500/20 animate-ping"
-                }
-              />
-              <span
-                className={
-                  "relative size-20 rounded-full bg-emerald-500/15 border " +
-                  "border-emerald-500/30 flex items-center justify-center"
+                  "relative size-16 rounded-full bg-emerald-500 " +
+                  "text-white shadow-lg shadow-emerald-500/30 " +
+                  "flex items-center justify-center"
                 }
               >
-                <QrCode className="size-9 text-emerald-600 animate-pulse" />
+                <CheckCircle2 className="size-8 stroke-[2.2]" />
+              </div>
+            </div>
+            <div className="flex flex-col items-center gap-1.5 text-center">
+              <p className="text-base font-bold tracking-tight text-foreground">
+                Đang xác nhận giao dịch
+              </p>
+              <span className="text-xs text-muted-foreground">
+                Đã nhận tín hiệu từ ngân hàng, đang cập nhật hóa đơn...
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <span
-                className={
-                  "size-2.5 rounded-full bg-emerald-600 animate-bounce " +
-                  "[animation-delay:-0.3s]"
-                }
-              />
-              <span
-                className={
-                  "size-2.5 rounded-full bg-emerald-600 animate-bounce " +
-                  "[animation-delay:-0.15s]"
-                }
-              />
-              <span className="size-2.5 rounded-full bg-emerald-600 animate-bounce" />
-            </div>
-            <p className="text-base font-semibold text-foreground">
-              Đang đồng bộ thanh toán từ ngân hàng
-            </p>
           </div>
         ) : (
           <div

@@ -8,11 +8,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ROLE_BITMASKS
-from sqlalchemy.orm import Session
-from test_utils.fixtures import apply_test_fixtures
-
 from app.clients.payment_client import PaymentClient, get_payment_client
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
 from app.core import database as db_module
@@ -45,7 +40,12 @@ from app.models.warehouse import Warehouse
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
 from app.services.ingredient.ingredient_service import IngredientService
+from sqlalchemy.orm import Session
+from test_utils.fixtures import apply_test_fixtures
 from tests.mock_peer_state import MockPeerState
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ROLE_BITMASKS
 
 models = [
     Ingredient,

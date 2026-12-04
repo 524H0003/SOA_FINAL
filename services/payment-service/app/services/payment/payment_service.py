@@ -2,9 +2,6 @@
 
 from uuid import uuid4
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
 from app.clients.promotion_client import PromotionClient
@@ -20,6 +17,8 @@ from app.schemas.payment.payment_result_confirm_request import PaymentResultConf
 from app.schemas.payment.payment_result_response import PaymentResultResponse
 from app.services.payment.payment_helper import PaymentHelper
 from app.services.payment.result_confirmation_service import ResultConfirmationService
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class PaymentService:

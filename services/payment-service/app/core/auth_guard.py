@@ -1,10 +1,10 @@
 """Authentication, 16-bit RBAC, and branch-scope authorization for Payment Service."""
 
+from app.core.config import settings
+
 from shared.auth_error_codes import AuthErrorCodes
 from shared.auth_guard_base import AuthGuardBase
 from shared.clients.user_auth_client import UserAuthClient
-
-from app.core.config import settings
 
 
 def get_user_auth_client() -> UserAuthClient:

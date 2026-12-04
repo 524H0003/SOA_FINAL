@@ -3,9 +3,6 @@
 import secrets
 from datetime import UTC, datetime
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.models.branch import Branch
@@ -14,6 +11,8 @@ from app.models.table_session import TableSession
 from app.models.table_session_status import TableSessionStatus
 from app.models.table_status import TableStatus
 from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class TableSessionService:
@@ -176,6 +175,8 @@ class TableSessionService:
                 continue
             if normalized != "COMPLETED":
                 blocking.append(order.id)
+                continue
+            if order.payment_succeeded:
                 continue
             settled = await self.payment_client.is_order_settled(
                 order.id,

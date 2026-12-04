@@ -2,15 +2,15 @@
 
 from collections.abc import Generator
 
+from app.core.config import settings
+from sqlalchemy import Engine, text
+from sqlalchemy.orm import DeclarativeBase, Session
+
 from shared.database import (
     create_engine_from_settings,
     create_session_factory,
     init_db,
 )
-from sqlalchemy import Engine, text
-from sqlalchemy.orm import DeclarativeBase, Session
-
-from app.core.config import settings
 
 
 class Base(DeclarativeBase):
@@ -45,4 +45,6 @@ def init_database() -> None:
     if engine.dialect.name == "postgresql":
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             for member in QuoteStatus:
-                conn.execute(text(f"ALTER TYPE quotestatus ADD VALUE IF NOT EXISTS '{member.value}'"))
+                conn.execute(
+                    text(f"ALTER TYPE quotestatus ADD VALUE IF NOT EXISTS '{member.value}'")
+                )

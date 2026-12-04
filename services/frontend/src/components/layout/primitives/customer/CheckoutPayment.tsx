@@ -1,7 +1,5 @@
 import {
-  ArrowLeft,
   CheckCircle2,
-  Loader2,
   RefreshCw,
 } from "lucide-react";
 
@@ -15,9 +13,7 @@ import { Button } from "@/components/ui/button";
 
 
 
-/**
- *
- */
+/** Preset tip amount selector used on the checkout slip. */
 export function TipSelectorGroup({
   selectedTip,
   onSelectTip,
@@ -83,7 +79,7 @@ export function CheckoutPaymentSection({
   onMethodChange,
   onRequestCash,
   onFinishSession,
-  onBack,
+  onBack: _onBack,
 }: {
   /** Table code. */
   readonly tableNumber: string;
@@ -191,28 +187,33 @@ export function CheckoutPaymentSection({
             </div>
 
             {paymentMethod === "QR" ? (
-              <div className="flex flex-col items-center gap-2.5 text-center">
+              <div className="flex flex-col items-center justify-center min-h-[240px] gap-2.5 text-center">
                 {isConfirmingSePay ? (
                   <div
                     className={
-                      "flex flex-col items-center justify-center gap-3 " +
-                      "py-6 text-center"
+                      "flex flex-col items-center justify-center gap-4 " +
+                      "py-7 px-4 text-center"
                     }
                   >
-                    <div
-                      className={
-                        "size-20 rounded-full bg-muted/60 flex items-center " +
-                        "justify-center"
-                      }
-                    >
-                      <Loader2 className="size-10 text-primary animate-spin" />
+                    <div className="relative flex items-center justify-center size-24">
+                      <span className="absolute inset-0 rounded-full bg-emerald-500/15 animate-ping" />
+                      <span className="absolute inset-2 rounded-full bg-emerald-500/20 animate-pulse" />
+                      <div
+                        className={
+                          "relative size-16 rounded-full bg-emerald-500 " +
+                          "text-white shadow-lg shadow-emerald-500/30 " +
+                          "flex items-center justify-center"
+                        }
+                      >
+                        <CheckCircle2 className="size-8 stroke-[2.2]" />
+                      </div>
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-sm font-bold text-foreground">
-                        Đang xác nhận giao dịch...
+                    <div className="flex flex-col items-center gap-1.5">
+                      <span className="text-base font-bold tracking-tight text-foreground">
+                        Đang xác nhận giao dịch
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        Vui lòng chờ trong giây lát
+                        Đã nhận tín hiệu từ ngân hàng, đang cập nhật hóa đơn...
                       </span>
                     </div>
                   </div>
@@ -236,8 +237,8 @@ export function CheckoutPaymentSection({
                         "bg-white p-2 shadow-sm object-contain"
                       }
                     />
-                    <p className="text-xs text-muted-foreground max-w-xs">
-                      Quét mã bằng ứng dụng ngân hàng — hệ thống tự động xác nhận.
+                    <p className="text-xs text-muted-foreground whitespace-nowrap">
+                      Mở app ngân hàng quét mã để thanh toán
                     </p>
                   </>
                 ) : (
@@ -280,18 +281,11 @@ export function CheckoutPaymentSection({
 
       <div className="flex flex-col gap-2 pt-2">
         {!isPaid ? (
-          <>
-            {paymentMethod === "CASH" ? (
-              <Button size="lg" onClick={onRequestCash}>
-                Gọi nhân viên thu tiền mặt
-              </Button>
-            ) : null}
-
-            <Button variant="outline" size="lg" onClick={onBack}>
-              <ArrowLeft className="size-4" />
-              Quay lại xem đơn món
+          paymentMethod === "CASH" ? (
+            <Button size="lg" onClick={onRequestCash}>
+              Gọi nhân viên thu tiền mặt
             </Button>
-          </>
+          ) : null
         ) : (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col items-center text-center gap-3 py-4">

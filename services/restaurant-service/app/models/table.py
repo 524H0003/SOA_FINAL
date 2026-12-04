@@ -5,13 +5,13 @@ from __future__ import annotations
 import secrets
 from typing import TYPE_CHECKING
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.table_status import TableStatus
 from sqlalchemy import Boolean, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
-from app.models.table_status import TableStatus
+from shared.base_entity import BaseEntity
 
 if TYPE_CHECKING:
     from app.models.branch import Branch

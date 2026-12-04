@@ -3,12 +3,11 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
-
 from app.models.order_priority import OrderPriority
 from app.models.order_status import OrderStatus
 from app.schemas.order.quote_response import QuoteResponse
 from app.schemas.order_item.order_item_response import OrderItemResponse
+from pydantic import BaseModel, Field
 
 
 class OrderResponse(BaseModel):

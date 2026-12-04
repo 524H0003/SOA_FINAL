@@ -1,5 +1,6 @@
 import {
   Check,
+  ChevronRight,
   Receipt,
   Ticket,
 } from "lucide-react";
@@ -17,9 +18,7 @@ import {
 
 
 
-/**
- *
- */
+/** Voucher row showing the applied code and discount, opening the picker. */
 export function VoucherSelectionRow({
   appliedCode,
   discountAmountText,
@@ -51,7 +50,7 @@ export function VoucherSelectionRow({
       <div className="flex items-center gap-2.5">
         <Ticket className="size-4 text-muted-foreground" />
         <span className="text-sm font-semibold text-foreground">
-          Mã ưu đãi / Khuyến mãi
+          Ưu đãi
         </span>
       </div>
 
@@ -65,13 +64,9 @@ export function VoucherSelectionRow({
           >
             {appliedCode}
             {discountAmountText ? ` · -${discountAmountText}` : ""}
-            {" "}Thay đổi →
           </span>
-        ) : (
-          <span className="text-primary hover:underline">
-            Chọn hoặc nhập mã →
-          </span>
-        )}
+        ) : null}
+        <ChevronRight className="size-4 text-muted-foreground" />
       </div>
     </div>
   );

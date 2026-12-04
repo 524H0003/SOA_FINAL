@@ -4,10 +4,9 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
+from app.models.stock_hold import StockHold
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
-
-from app.models.stock_hold import StockHold
 from tests.mock_peer_state import MockPeerState
 
 

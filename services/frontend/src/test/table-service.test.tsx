@@ -72,6 +72,9 @@ describe("TableService", () => {
   });
 
   it("resolves a valid anti-IDOR QR token to table and session", async () => {
+    // Simulate a logged-in staff user so the code calls getTable for the real table number
+    window.sessionStorage.setItem("activeUser", JSON.stringify({ role: "CASHIER" }));
+
     vi.spyOn(restaurantApi, "listTableSessions").mockResolvedValue({
       ok: true,
       data: [

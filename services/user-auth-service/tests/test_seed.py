@@ -1,8 +1,8 @@
 """Integration tests for user-auth-service seed CLI helper."""
 
 import pytest
-from app.helper import create_user, main, seed_demo_accounts
 from app.core.database import init_database
+from app.helper import create_user, main, seed_demo_accounts
 from app.models.user import User
 from app.models.user_role import UserRole
 from sqlalchemy.orm import Session

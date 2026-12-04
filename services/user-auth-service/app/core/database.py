@@ -3,14 +3,15 @@
 from collections.abc import Generator
 
 from app.core.config import settings
+from sqlalchemy import Engine
+from sqlalchemy.orm import DeclarativeBase, Session
+
 from shared.database import (
     create_engine_from_settings,
     create_session_factory,
     init_db,
 )
 from shared.security.bitmask import ROLE_BITMASKS
-from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase, Session
 
 _ROLE_DESCRIPTIONS: dict[str, str] = {
     "CUSTOMER": "Customer self-service role (ACT-01)",

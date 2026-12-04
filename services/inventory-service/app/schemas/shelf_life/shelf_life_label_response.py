@@ -3,10 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict
-
 from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label_status import ShelfLifeLabelStatus
+from pydantic import BaseModel, ConfigDict
 
 
 class ShelfLifeLabelResponse(BaseModel):

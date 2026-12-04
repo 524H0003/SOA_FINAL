@@ -22,29 +22,17 @@ import type {
 
 /** Draft preview item before confirming thermal label print. */
 export interface PreviewLabelDraft {
-  /**
-   *
-   */
+  /** Stable row key used for selection bookkeeping. */
   readonly id: string;
-  /**
-   *
-   */
+  /** Whether this label belongs to a raw ingredient or a prep batch. */
   readonly kind: "RAW" | "PREP";
-  /**
-   *
-   */
+  /** Ingredient or prep template display name. */
   readonly itemName: string;
-  /**
-   *
-   */
+  /** Unit shown on the sticker. */
   readonly unit: string;
-  /**
-   *
-   */
+  /** ISO timestamp when the batch was started. */
   readonly startedAt: string;
-  /**
-   *
-   */
+  /** ISO timestamp of the computed effective expiry. */
   readonly effectiveExpiryAt: string;
 }
 
@@ -75,67 +63,38 @@ export function computePreviewExpiryIso(
 
 /** Props for detail inspection & thermal sticker preview dialogs. */
 export interface KitchenShelfLifeModalsProps {
-  /**
-   *
-   */
-  readonly detailTarget: { /**
-   *
-   */
-  kind: "RAW" | "PREP"; /**
-   *
-   */
-  id: string } | null;
-  /**
-   *
-   */
+  /** Batch currently opened in the detail dialog, or null. */
+  readonly detailTarget: {
+    /** Whether the batch is a raw ingredient or prep batch. */
+    readonly kind: "RAW" | "PREP";
+    /** Batch identifier. */
+    readonly id: string;
+  } | null;
+  /** Closes the detail dialog. */
   readonly onCloseDetail: () => void;
-  /**
-   *
-   */
+  /** Raw ingredient backing the opened batch. */
   readonly detailIng: Ingredient | undefined;
-  /**
-   *
-   */
+  /** Prep template backing the opened batch. */
   readonly detailPrep: PrepTemplate | undefined;
-  /**
-   *
-   */
+  /** Source ingredient of the opened prep batch. */
   readonly detailSourceIng: Ingredient | undefined;
-  /**
-   *
-   */
+  /** Computed preview expiry ISO timestamp for the opened batch. */
   readonly detailPreviewExpiryIso: string;
-  /**
-   *
-   */
+  /** Batches ticked for label printing. */
   readonly selectedIds: ReadonlySet<string>;
-  /**
-   *
-   */
+  /** Toggles one batch in the print selection. */
   readonly onToggleSelect: (id: string) => void;
-  /**
-   *
-   */
+  /** Labels queued for the batch print preview. */
   readonly previewDrafts: readonly PreviewLabelDraft[];
-  /**
-   *
-   */
+  /** Closes the print preview dialog. */
   readonly onClosePreview: () => void;
-  /**
-   *
-   */
+  /** Number of copies to print per batch id. */
   readonly printCounts: ReadonlyMap<string, number>;
-  /**
-   *
-   */
+  /** Updates the copy count for one batch. */
   readonly onUpdatePrintCount: (id: string, val: number) => void;
-  /**
-   *
-   */
+  /** Active thermal sticker template configuration. */
   readonly activeConfig: LabelTemplateConfig;
-  /**
-   *
-   */
+  /** Confirms the queued label print run. */
   readonly onConfirmPrint: () => void;
 }
 

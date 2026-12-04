@@ -73,6 +73,7 @@ function AdminUsersPage(): React.JSX.Element {
   const [draftRole, setDraftRole] = useState<UserRole>("CUSTOMER");
   const [draftMask, setDraftMask] = useState<number>(0);
   const [draftStatus, setDraftStatus] = useState<AccountStatus>("ACTIVE");
+  const [resetPassword, setResetPassword] = useState<string>("");
 
   const [createOpen, setCreateOpen] = useState<boolean>(false);
   const [deleteTarget, setDeleteTarget] = useState<UserAccount | null>(null);
@@ -85,21 +86,32 @@ function AdminUsersPage(): React.JSX.Element {
     () => new Map<string, string>(),
   );
 
-  const visibleUsers = state.users.filter((u) => {
-    if (u.role === "CUSTOMER") {
-      return false;
-    }
-    const roleOk = roleFilter === "ALL" || u.role === roleFilter;
-    if (!roleOk) {
-      return false;
-    }
-    const q = query.trim().toLowerCase();
-    return (
-      q.length === 0 ||
-      u.fullName.toLowerCase().includes(q) ||
-      u.email.toLowerCase().includes(q)
-    );
-  });
+  const roleOrder: Record<UserRole, number> = {
+    ADMIN: 0,
+    MANAGER: 1,
+    MARKETING: 2,
+    CASHIER: 3,
+    KITCHEN: 4,
+    CUSTOMER: 5,
+  };
+
+  const visibleUsers = state.users
+    .filter((u) => {
+      if (u.role === "CUSTOMER") {
+        return false;
+      }
+      const roleOk = roleFilter === "ALL" || u.role === roleFilter;
+      if (!roleOk) {
+        return false;
+      }
+      const q = query.trim().toLowerCase();
+      return (
+        q.length === 0 ||
+        u.fullName.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => roleOrder[a.role] - roleOrder[b.role]);
 
   /** Opens slide-over sheet loaded with chosen user's current bitmask. */
   function handleOpenRbacSheet(user: UserAccount): void {
@@ -107,6 +119,7 @@ function AdminUsersPage(): React.JSX.Element {
     setDraftRole(user.role);
     setDraftMask(user.bitmask);
     setDraftStatus(user.status);
+    setResetPassword("");
   }
 
   /** Toggles one permission bit inside the draft bitmask sum. */
@@ -114,9 +127,14 @@ function AdminUsersPage(): React.JSX.Element {
     setDraftMask((prev) => prev ^ bit);
   }
 
-  /** Saves updated role, bitmask, and active lock status. */
+  /** Saves updated role, bitmask, active lock status, and optional password reset. */
   async function handleSaveRbac(): Promise<void> {
     if (!rbacTarget) {
+      return;
+    }
+    const cleanReset = resetPassword.trim();
+    if (cleanReset.length > 0 && cleanReset.length < 8) {
+      toast.error("Mật khẩu mới phải có tối thiểu 8 ký tự.");
       return;
     }
     const res = await restaurantService.updateUserRbac(
@@ -124,12 +142,14 @@ function AdminUsersPage(): React.JSX.Element {
       draftRole,
       draftMask,
       draftStatus,
+      cleanReset || undefined,
     );
     if (!res.ok) {
       toast.error(res.message);
       return;
     }
     setRbacTarget(null);
+    setResetPassword("");
     refreshState();
     toast.success(res.message);
   }
@@ -141,14 +161,14 @@ function AdminUsersPage(): React.JSX.Element {
     if (newName.trim().length === 0) {
       errs.set("name", "Vui lòng nhập họ và tên.");
     }
-    if (cleanEmail.length === 0 || !cleanEmail.includes("@")) {
-      errs.set("email", "Vui lòng nhập địa chỉ email hợp lệ.");
+    if (cleanEmail.length < 3) {
+      errs.set("email", "Tên đăng nhập phải có ít nhất 3 ký tự.");
     }
     if (newPhone.trim().length > 0 && newPhone.trim().length < 8) {
       errs.set("phone", "Số điện thoại phải có ít nhất 8 chữ số.");
     }
-    if (newPassword.trim().length < 6) {
-      errs.set("password", "Mật khẩu khởi tạo tối thiểu 6 ký tự.");
+    if (newPassword.trim().length < 8) {
+      errs.set("password", "Mật khẩu khởi tạo tối thiểu 8 ký tự.");
     }
     if (errs.size > 0) {
       setUserErrors(errs);
@@ -210,6 +230,8 @@ function AdminUsersPage(): React.JSX.Element {
             onBack={() => setRbacTarget(null)}
             onSave={handleSaveRbac}
             canEdit={canWriteUsers}
+            resetPassword={resetPassword}
+            onResetPasswordChange={setResetPassword}
           />
         ) : (
           <Stack gap="lg">
@@ -219,7 +241,7 @@ function AdminUsersPage(): React.JSX.Element {
                   <CardTitle>Danh sách Tài khoản</CardTitle>
                   <InlineRow>
                     <SearchField
-                      placeholder="Tìm họ tên hoặc email..."
+                      placeholder="Tìm họ tên hoặc tên đăng nhập..."
                       value={query}
                       onChange={setQuery}
                     />
@@ -265,7 +287,7 @@ function AdminUsersPage(): React.JSX.Element {
                     <TableRow>
                       <TableHead>Mã NV</TableHead>
                       <TableHead>Họ và tên</TableHead>
-                      <TableHead>Email</TableHead>
+                      <TableHead>Tên đăng nhập</TableHead>
                       <TableHead>Vai trò</TableHead>
                       <TableHead>Trạng thái</TableHead>
                       <TableHead>Thao tác</TableHead>
@@ -368,7 +390,6 @@ function AdminUsersPage(): React.JSX.Element {
 
       <DeleteUserDialog
         deleteTarget={deleteTarget}
-        currentUserId={currentUser.id}
         onClose={() => setDeleteTarget(null)}
         onDeleted={refreshState}
       />

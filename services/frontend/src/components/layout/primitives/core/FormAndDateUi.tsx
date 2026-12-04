@@ -26,9 +26,7 @@ import {
 
 
 
-/**
- *
- */
+/** Centered empty-state placeholder with title, copy and optional action. */
 export function EmptyState({
   title,
   description,

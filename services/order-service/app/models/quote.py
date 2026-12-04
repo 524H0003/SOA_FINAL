@@ -3,13 +3,13 @@
 from datetime import datetime
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.quote_status import QuoteStatus
 from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.quote_status import QuoteStatus
+from shared.base_entity import BaseEntity
 
 
 class Quote(Base, BaseEntity):

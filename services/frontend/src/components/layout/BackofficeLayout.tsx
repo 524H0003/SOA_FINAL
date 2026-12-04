@@ -96,10 +96,7 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     label: "Quản lý Bàn ăn",
     group: "Vận hành",
     requiredBit: 0,
-    anyOfMask:
-      PERMISSIONS.PAYMENT_MAN |
-      PERMISSIONS.ORDER_CREATE |
-      PERMISSIONS.MENU_MANAGE,
+    anyOfMask: PERMISSIONS.PAYMENT_MAN | PERMISSIONS.ORDER_CREATE,
     icon: <QrCode />,
   },
   {
@@ -145,12 +142,13 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     path: "/ops/catalog",
     label: "Thực đơn món ăn",
     group: "Quản lý",
-    requiredBit: PERMISSIONS.MENU_MANAGE,
+    requiredBit: 0,
+    anyOfMask: PERMISSIONS.MENU_MANAGE | PERMISSIONS.INVENTORY_MAN,
     icon: <UtensilsCrossed />,
   },
   {
     path: "/ops/promotions",
-    label: "Khuyến mãi (MKT)",
+    label: "Khuyến mãi",
     group: "Quản lý",
     requiredBit: PERMISSIONS.PROMO_MANAGE,
     icon: <TicketPercent />,

@@ -3,9 +3,8 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
-
 from app.models.discount_type import DiscountType
+from pydantic import BaseModel, Field
 
 
 class CampaignUpdateRequest(BaseModel):

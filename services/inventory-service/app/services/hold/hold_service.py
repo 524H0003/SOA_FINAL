@@ -4,9 +4,6 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.clients.payment_client import PaymentClient
 from app.core.config import settings
 from app.models.event_outbox import EventOutbox
@@ -18,6 +15,8 @@ from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_response import HoldResponse
 from app.services.hold.hold_calculator import HoldCalculator
 from app.services.warehouse.warehouse_service import WarehouseService
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class HoldService:

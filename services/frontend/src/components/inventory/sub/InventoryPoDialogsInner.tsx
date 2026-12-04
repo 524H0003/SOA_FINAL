@@ -38,11 +38,7 @@ import { formatVnd } from "@/src/utils/formatters";
 
 import { formatDateVn } from "../inventoryHelpers";
 
-/** Props for full-screen Supplier Purchase Order (PO) creation view. */
-
-/**
- *
- */
+/** Props for the supplier, receipt and PO dialogs rendered inside Inventory tabs. */
 export interface InventoryPoDialogsProps {
   /** Branch ingredients list. */
   readonly branchIngredients: readonly Ingredient[];
@@ -67,10 +63,6 @@ export interface InventoryPoDialogsProps {
 /**
  * Full-screen Supplier Purchase Order creation workspace supporting large
  * multi-row item lists cleanly without modal cramping.
- */
-
-/**
- *
  */
 export function InventoryPoDialogs(p: InventoryPoDialogsProps): React.JSX.Element {
   const {

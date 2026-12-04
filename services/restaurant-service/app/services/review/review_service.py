@@ -1,13 +1,12 @@
 """ReviewService implementing UC-041 customer review submission and branch analytics."""
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.models.branch import Branch
 from app.models.customer_review import CustomerReview
 from app.schemas.review.review_create_request import ReviewCreateRequest
 from app.schemas.review.review_response import ReviewResponse
 from app.schemas.review.review_summary_response import ReviewSummaryResponse
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class ReviewService:
@@ -33,6 +32,8 @@ class ReviewService:
             branch_id=data.branch_id,
             table_number=data.table_number,
             order_id=data.order_id,
+            customer_name=data.customer_name,
+            customer_phone=data.customer_phone,
             rating=data.rating,
             topic=data.topic.strip(),
             comment=data.comment.strip() if data.comment else None,

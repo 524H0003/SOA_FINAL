@@ -1,12 +1,11 @@
 """Integration tests for UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.order_status import OrderStatus
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 from tests.mock_peer_state import MockPeerState
 
 

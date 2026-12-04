@@ -8,6 +8,7 @@ import {
   PERMISSIONS,
   type BomItem,
   type MenuItem,
+  type PortalConfig,
   type RestaurantState,
 } from "@/src/types/restaurant";
 import {
@@ -15,6 +16,7 @@ import {
   inventoryApi,
   inventoryOpsApi,
   orderApi,
+  paymentApi,
   promotionApi,
   restaurantApi,
   type ApiResult,
@@ -253,6 +255,13 @@ export class StateLoaderService {
       requestArray(userBitmask, PERMISSIONS.INVENTORY_PRICE_WRITE, () =>
         inventoryApi.listPrices(branchParam),
       ),
+      restaurantApi.getPortalConfig(),
+      restaurantApi.listCategories(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.PAYMENT_MAN | PERMISSIONS.REPORT_VIEW,
+        () => paymentApi.listTransactions(),
+      ),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -274,6 +283,25 @@ export class StateLoaderService {
     const rawCampaigns = unwrapArray(results[16]);
     const rawUsers = unwrapArray(results[17]);
     const rawPrices = unwrapArray(results[18]);
+    const portalResult = results[19];
+    let portalConfig: PortalConfig | undefined = this.cachedState.portalConfig;
+    if (
+      portalResult?.status === "fulfilled" &&
+      portalResult.value.ok &&
+      portalResult.value.data
+    ) {
+      const apiCfg = portalResult.value.data;
+      portalConfig = {
+        slides: apiCfg.slides.map((s) => ({
+          title: s.title,
+          subtitle: s.subtitle,
+          badgeText: s.badge_text,
+          imageUrl: s.image_url,
+        })),
+        announcementActive: apiCfg.announcement_active,
+        announcementText: apiCfg.announcement_text,
+      };
+    }
     const warehouses = rawWarehouses.map(convertApiWarehouse);
     const stockByIngredient = new Map(
       rawStock.map((s) => [s.ingredient_id, s]),
@@ -300,8 +328,21 @@ export class StateLoaderService {
       );
     }
 
+    const rawCategories = unwrapArray(results[20]);
+    const categoryNameById = new Map(
+      rawCategories.map((c) => [c.id, c.name]),
+    );
     const menuItems = rawMenu.map((m) =>
-      convertApiMenuItem(m, bomByMenu.get(m.id) ?? []),
+      convertApiMenuItem(
+        {
+          ...m,
+          category_name:
+            m.category_name?.trim() ||
+            categoryNameById.get(m.category_id ?? "") ||
+            "",
+        },
+        bomByMenu.get(m.id) ?? [],
+      ),
     );
     const sessionByTable = new Map(rawSessions.map((s) => [s.table_id, s]));
     const tables = rawTables.map((t) =>
@@ -320,9 +361,38 @@ export class StateLoaderService {
     const sessions = rawSessions.map((s) =>
       convertApiTableSession(s, roundCountBySession.get(s.id) ?? 0),
     );
-    const orders = rawOrders.map((o) =>
-      convertApiOrder(o, o.table_id ? (tableNumById.get(o.table_id) ?? "") : ""),
-    );
+    const rawTransactions = unwrapArray(results[21]);
+    const txByOrderId = new Map<
+      string,
+      { readonly tipAmount: number; readonly method: string; readonly refCode: string }
+    >();
+    for (const tx of rawTransactions) {
+      if (tx.status.toUpperCase() === "SUCCEEDED" && tx.order_id) {
+        const prev = txByOrderId.get(tx.order_id);
+        txByOrderId.set(tx.order_id, {
+          tipAmount: (prev?.tipAmount ?? 0) + toNum(tx.tip_amount),
+          method: tx.method.toUpperCase(),
+          refCode: tx.reference_code,
+        });
+      }
+    }
+    const orders = rawOrders.map((o) => {
+      const base = convertApiOrder(
+        o,
+        o.table_id ? (tableNumById.get(o.table_id) ?? "") : "",
+      );
+      const tx = txByOrderId.get(o.id);
+      if (!tx) {
+        return base;
+      }
+      return {
+        ...base,
+        tipAmount: tx.tipAmount,
+        paymentStatus:
+          tx.method === "CASH" ? ("PAID_CASH" as const) : ("PAID_ONLINE" as const),
+        receiptId: base.receiptId ?? `RCP-${tx.refCode}`,
+      };
+    });
     const suppliers = rawSuppliers.map(convertApiSupplier);
     const supplierNameMap = new Map(suppliers.map((s) => [s.id, s.name]));
     const warehouseBranchMap = new Map(
@@ -387,6 +457,7 @@ export class StateLoaderService {
       users: rawUsers.map(convertApiUserToAccount),
       serviceCalls: rawCalls.map(convertApiServiceCall),
       reviews: rawReviews.map(convertApiReview),
+      portalConfig,
       activities: this.cachedState.activities,
       orderSequence: orders.length,
       ingredientPriceLogs,
