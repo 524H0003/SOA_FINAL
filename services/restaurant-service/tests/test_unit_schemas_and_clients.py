@@ -4,13 +4,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from fastapi import HTTPException
-from pydantic import ValidationError
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, ROLE_BITMASKS
-from shared.security.user_claims import UserClaims
-from starlette.requests import Request
-
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core.auth_guard import AuthGuard
@@ -23,7 +16,14 @@ from app.schemas.review.review_create_request import ReviewCreateRequest
 from app.schemas.table.table_create_request import TableCreateRequest
 from app.schemas.tax_config.tax_config_create_request import TaxConfigCreateRequest
 from app.services.menu_item.menu_item_service import MenuItemService
+from fastapi import HTTPException
+from pydantic import ValidationError
+from starlette.requests import Request
 from tests.mock_service_state import MockServiceState
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, ROLE_BITMASKS
+from shared.security.user_claims import UserClaims
 
 
 def _make_request(cookie_value: str | None = None) -> Request:

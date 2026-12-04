@@ -2,14 +2,14 @@
 
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.order_priority import OrderPriority
+from app.models.order_status import OrderStatus
 from sqlalchemy import Boolean, Integer, Numeric, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.order_priority import OrderPriority
-from app.models.order_status import OrderStatus
+from shared.base_entity import BaseEntity
 
 
 class Order(Base, BaseEntity):

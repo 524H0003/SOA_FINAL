@@ -1,10 +1,10 @@
 """PaymentClient for UC-027 conditional hold expiry payment uncertainty check."""
 
 import httpx
-from shared.clients.base import BaseClient
-
 from app.clients.payment_status_summary import PaymentStatusSummary
 from app.core.config import settings
+
+from shared.clients.base import BaseClient
 
 
 class PaymentClient(BaseClient[PaymentStatusSummary]):

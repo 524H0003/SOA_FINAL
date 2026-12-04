@@ -3,13 +3,12 @@
 from decimal import Decimal
 
 import httpx
-from fastapi import HTTPException, status
-from shared.clients.base import BaseClient
-
 from app.clients.menu_item_detail import MenuItemDetail
 from app.clients.table_session_summary import TableSessionSummary
-from app.clients.tax_config_summary import TaxConfigSummary
 from app.core.config import settings
+from fastapi import HTTPException, status
+
+from shared.clients.base import BaseClient
 
 
 class RestaurantClient(BaseClient[MenuItemDetail]):

@@ -1,11 +1,11 @@
 """PaymentGatewayConfig SQLAlchemy ORM model matching payment-service-erd.puml."""
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.payment_method import PaymentMethod
 from sqlalchemy import Boolean, Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.payment_method import PaymentMethod
+from shared.base_entity import BaseEntity
 
 
 class PaymentGatewayConfig(BaseEntity, Base):

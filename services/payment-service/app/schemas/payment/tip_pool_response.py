@@ -2,9 +2,8 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
-
 from app.schemas.payment.tip_record_response import TipRecordResponse
+from pydantic import BaseModel, Field
 
 
 class TipPoolResponse(BaseModel):

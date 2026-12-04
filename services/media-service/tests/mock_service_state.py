@@ -1,6 +1,7 @@
 """Stateful httpx.MockTransport harness for media-service auth tests."""
 
 import httpx
+
 from shared.security.user_claims import UserClaims
 
 

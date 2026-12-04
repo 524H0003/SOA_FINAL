@@ -5,13 +5,13 @@ from __future__ import annotations
 from datetime import date
 from typing import TYPE_CHECKING
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.user_status import UserStatus
 from sqlalchemy import Boolean, Date, ForeignKey, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
-from app.models.user_status import UserStatus
+from shared.base_entity import BaseEntity
 
 if TYPE_CHECKING:
     from app.models.session import UserSession

@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 import httpx
+
 from shared.security.user_claims import UserClaims
 
 

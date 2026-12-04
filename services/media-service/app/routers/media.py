@@ -1,16 +1,16 @@
 """MediaController exposing authenticated upload and delete endpoints."""
 
-from fastapi import Depends, File, Form, Request, UploadFile, status
-from fastapi_controllers import delete, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.dependencies import get_media_service
 from app.models.media_entity_type import MediaEntityType
 from app.schemas.media_delete_response import MediaDeleteResponse
 from app.schemas.media_upload_response import MediaUploadResponse
 from app.services.media_service import MediaService
+from fastapi import Depends, File, Form, Request, UploadFile, status
+from fastapi_controllers import delete, post, router
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE
 
 
 @router(prefix="/api/v1/media")

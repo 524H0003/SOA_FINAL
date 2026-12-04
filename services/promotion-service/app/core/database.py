@@ -23,11 +23,11 @@ SessionLocal = create_session_factory(engine)
 
 def init_database() -> None:
     """Register all 5 Promotion Service ERD models and create tables."""
-    from app.models.campaign import Campaign  # noqa: F401, PLC0415
-    from app.models.event_outbox import EventOutbox  # noqa: F401, PLC0415
-    from app.models.processed_event import ProcessedEvent  # noqa: F401, PLC0415
-    from app.models.voucher_hold import VoucherHold  # noqa: F401, PLC0415
-    from app.models.voucher_usage import VoucherUsage  # noqa: F401, PLC0415
+    from app.models.campaign import Campaign  # noqa: F401
+    from app.models.event_outbox import EventOutbox  # noqa: F401
+    from app.models.processed_event import ProcessedEvent  # noqa: F401
+    from app.models.voucher_hold import VoucherHold  # noqa: F401
+    from app.models.voucher_usage import VoucherUsage  # noqa: F401
 
     init_db(Base.metadata, engine)
 

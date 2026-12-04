@@ -1,9 +1,8 @@
 """PublicMenuResponse schema for GET /api/v1/restaurants/{restaurantId}/menu."""
 
-from pydantic import BaseModel
-
 from app.schemas.category.category_response import CategoryResponse
 from app.schemas.menu_item.menu_item_response import MenuItemResponse
+from pydantic import BaseModel
 
 
 class PublicMenuResponse(BaseModel):

@@ -1,11 +1,11 @@
 """Idempotent event consumer for order.events and payment.events (INTEGRATION_SECURITY §3.2)."""
 
-from shared.events.envelope import EventEnvelope
-from shared.outbox.consumer import EventConsumer
-from sqlalchemy.orm import Session
-
 from app.models.table_session import TableSession
 from app.models.table_session_status import TableSessionStatus
+from sqlalchemy.orm import Session
+
+from shared.events.envelope import EventEnvelope
+from shared.outbox.consumer import EventConsumer
 
 
 class RestaurantEventConsumer(EventConsumer):

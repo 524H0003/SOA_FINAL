@@ -1,16 +1,16 @@
 """StockController implementing UC-025 stock visibility, low-stock alerts, and ledger."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import get, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, REPORT_VIEW
-from sqlalchemy.orm import Session
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_ledger_response import StockLedgerResponse
 from app.schemas.stock.stock_query_response import StockQueryResponse
 from app.services.stock.stock_query_service import StockQueryService
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import get, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN, REPORT_VIEW
 
 
 @router(prefix="/api/v1/stock")

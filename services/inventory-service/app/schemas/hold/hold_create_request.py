@@ -1,8 +1,7 @@
 """HoldCreateRequest schema for POST /api/v1/holds (UC-026)."""
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.schemas.hold.hold_dish_item_input import HoldDishItemInput
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class HoldCreateRequest(BaseModel):

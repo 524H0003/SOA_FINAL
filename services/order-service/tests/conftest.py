@@ -7,10 +7,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ROLE_BITMASKS
-from test_utils.fixtures import apply_test_fixtures
-
 from app.clients.inventory_client import InventoryClient, get_inventory_client
 from app.clients.payment_client import PaymentClient, get_payment_client
 from app.clients.promotion_client import PromotionClient, get_promotion_client
@@ -25,7 +21,11 @@ from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.processed_event import ProcessedEvent
 from app.models.quote import Quote
+from test_utils.fixtures import apply_test_fixtures
 from tests.mock_peer_state import MockPeerState
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ROLE_BITMASKS
 
 models = [
     Order,

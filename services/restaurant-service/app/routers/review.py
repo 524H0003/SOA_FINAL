@@ -1,17 +1,17 @@
 """ReviewController implementing UC-041 customer review submit and branch analytics."""
 
-from fastapi import Depends, Query, Request, status
-from fastapi_controllers import get, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import REPORT_VIEW
-from sqlalchemy.orm import Session
-
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.review.review_create_request import ReviewCreateRequest
 from app.schemas.review.review_response import ReviewResponse
 from app.schemas.review.review_summary_response import ReviewSummaryResponse
 from app.services.review.review_service import ReviewService
+from fastapi import Depends, Query, Request, status
+from fastapi_controllers import get, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import REPORT_VIEW
 
 
 @router(prefix="/api/v1/reviews")

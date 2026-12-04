@@ -2,13 +2,13 @@
 
 from decimal import Decimal
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.stock_ledger_type import StockLedgerType
 from sqlalchemy import Boolean, ForeignKey, Numeric, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
-from app.models.stock_ledger_type import StockLedgerType
+from shared.base_entity import BaseEntity
 
 
 class StockLedger(Base, BaseEntity):

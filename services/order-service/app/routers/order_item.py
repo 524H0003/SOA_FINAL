@@ -1,11 +1,5 @@
 """OrderItemController implementing UC-012 cart item add, update, and remove."""
 
-from fastapi import Depends, Header, Request, status
-from fastapi_controllers import delete, patch, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ORDER_CREATE, has_permission
-from sqlalchemy.orm import Session
-
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
@@ -14,6 +8,12 @@ from app.schemas.order.order_response import OrderResponse
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.schemas.order_item.order_item_update_request import OrderItemUpdateRequest
 from app.services.order_item.order_item_service import OrderItemService
+from fastapi import Depends, Header, Request, status
+from fastapi_controllers import delete, patch, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ORDER_CREATE, has_permission
 
 
 @router(prefix="/api/v1/orders/items")

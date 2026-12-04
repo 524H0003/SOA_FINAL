@@ -1,11 +1,11 @@
 """InventoryClient protecting reserved stock holds as PAYMENT_PENDING (UC-028)."""
 
 import httpx
-from fastapi import HTTPException, status
-from pydantic import BaseModel
-from shared.clients.base import BaseClient
-
 from app.core.config import settings
+from fastapi import status
+from pydantic import BaseModel
+
+from shared.clients.base import BaseClient
 
 
 class InventoryClient(BaseClient[BaseModel]):
