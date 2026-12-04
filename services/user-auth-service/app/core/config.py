@@ -3,6 +3,7 @@
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
 from shared.service_settings import BaseServiceSettings
 
 

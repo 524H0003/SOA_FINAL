@@ -1,12 +1,12 @@
 """PaymentAccessGuard resolving dual QR X-Session-Token and cookie RBAC callers."""
 
-from fastapi import HTTPException, Request, status
-from shared.security.bitmask import ORDER_CREATE, PAYMENT_MAN, REPORT_VIEW, has_any_permission
-from shared.security.user_claims import UserClaims
-
 from app.clients.restaurant_client import RestaurantClient
 from app.clients.table_session_summary import TableSessionSummary
 from app.core.auth_guard import AuthGuard
+from fastapi import HTTPException, Request, status
+
+from shared.security.bitmask import ORDER_CREATE, PAYMENT_MAN, REPORT_VIEW, has_any_permission
+from shared.security.user_claims import UserClaims
 
 _STAFF_PAYMENT_BITS = [PAYMENT_MAN, ORDER_CREATE, REPORT_VIEW]
 

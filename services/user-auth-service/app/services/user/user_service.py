@@ -1,14 +1,13 @@
 """UserService for login authentication, queries, and profile edits."""
 
-from fastapi import HTTPException, status
-from sqlalchemy import or_
-from sqlalchemy.orm import Session
-
 from app.models.user import User
 from app.models.user_status import UserStatus
 from app.schemas.user.update_user_request import UpdateUserRequest
 from app.schemas.user.users import LoginRequest
 from app.services.security.security_service import SecurityService
+from fastapi import HTTPException, status
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
 
 
 class UserService:

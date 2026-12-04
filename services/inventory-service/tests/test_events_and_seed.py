@@ -4,10 +4,6 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from shared.events.envelope import EventEnvelope
-from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
-from sqlalchemy.orm import Session
-
 from app import helper
 from app.consumers.inventory_event_consumer import InventoryEventConsumer
 from app.models.event_outbox import EventOutbox
@@ -18,6 +14,10 @@ from app.models.warehouse import Warehouse
 from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_dish_item_input import HoldDishItemInput
 from app.services.hold.hold_service import HoldService
+from sqlalchemy.orm import Session
+
+from shared.events.envelope import EventEnvelope
+from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 
 
 @pytest.mark.integration

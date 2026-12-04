@@ -1,11 +1,10 @@
 """SupplierService implementing UC-042 contracted supplier management."""
 
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from app.models.supplier import Supplier
 from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
 from app.schemas.procurement.supplier_update_request import SupplierUpdateRequest
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
 
 
 class SupplierService:

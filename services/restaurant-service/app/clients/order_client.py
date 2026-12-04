@@ -1,10 +1,10 @@
 """OrderClient for checking active branch/session orders via BaseClient."""
 
 import httpx
-from shared.clients.base import BaseClient
-
 from app.clients.order_summary import OrderSummary
 from app.core.config import settings
+
+from shared.clients.base import BaseClient
 
 
 class OrderClient(BaseClient[OrderSummary]):

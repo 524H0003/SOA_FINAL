@@ -1,8 +1,8 @@
 """ProcessedEvent ORM model for idempotent Inventory event consumption."""
 
-from shared.outbox.processed_event_mixin import ProcessedEventMixin
-
 from app.core.database import Base
+
+from shared.outbox.processed_event_mixin import ProcessedEventMixin
 
 
 class ProcessedEvent(Base, ProcessedEventMixin):

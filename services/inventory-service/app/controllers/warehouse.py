@@ -1,11 +1,5 @@
 """WarehouseController implementing UC-019 default branch warehouse endpoints."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN
-from sqlalchemy.orm import Session
-
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
@@ -13,6 +7,12 @@ from app.schemas.warehouse.warehouse_create_request import WarehouseCreateReques
 from app.schemas.warehouse.warehouse_response import WarehouseResponse
 from app.schemas.warehouse.warehouse_update_request import WarehouseUpdateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from sqlalchemy.orm import Session
+
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN
 
 
 @router(prefix="/api/v1/warehouses")

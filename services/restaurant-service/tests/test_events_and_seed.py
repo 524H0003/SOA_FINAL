@@ -3,10 +3,6 @@
 from uuid import uuid4
 
 import pytest
-from shared.events.envelope import EventEnvelope
-from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
-from sqlalchemy.orm import Session
-
 from app import helper
 from app.consumers.restaurant_event_consumer import RestaurantEventConsumer
 from app.models.event_outbox import EventOutbox
@@ -14,6 +10,10 @@ from app.models.processed_event import ProcessedEvent
 from app.models.restaurant import Restaurant
 from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
 from app.services.table_session.table_session_service import TableSessionService
+from sqlalchemy.orm import Session
+
+from shared.events.envelope import EventEnvelope
+from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 
 
 @pytest.mark.integration

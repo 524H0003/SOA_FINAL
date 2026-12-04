@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 from sqlalchemy import Boolean, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 
 
 class ServiceCall(Base, BaseEntity):

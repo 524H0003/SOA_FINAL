@@ -2,13 +2,12 @@
 
 from decimal import Decimal
 
-from fastapi import HTTPException, status
-
 from app.clients.restaurant_client import RestaurantClient
 from app.models.kitchen_station import KitchenStation
 from app.models.order_item import OrderItem
 from app.schemas.order.requote_item_input import RequoteItemInput
 from app.services.order.order_serializer import OrderSerializer
+from fastapi import HTTPException, status
 
 ResolvedItem = tuple[str, str, KitchenStation, str | None, Decimal, int, Decimal, str | None]
 

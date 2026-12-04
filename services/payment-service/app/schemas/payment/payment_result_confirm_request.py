@@ -2,9 +2,8 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
-
 from app.models.payment_status import PaymentStatus
+from pydantic import BaseModel, Field
 
 
 class PaymentResultConfirmRequest(BaseModel):

@@ -2,7 +2,6 @@
 
 import pytest
 from fastapi.testclient import TestClient
-
 from tests.mock_service_state import MockServiceState
 
 

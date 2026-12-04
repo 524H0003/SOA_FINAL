@@ -2,11 +2,10 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel
-
 from app.schemas.ingredient.ingredient_price_history_response import (
     IngredientPriceHistoryResponse,
 )
+from pydantic import BaseModel
 
 
 class IngredientPriceEntryResponse(BaseModel):

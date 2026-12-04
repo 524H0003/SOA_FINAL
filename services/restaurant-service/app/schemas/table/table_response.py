@@ -2,9 +2,8 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
-
 from app.models.table_status import TableStatus
+from pydantic import BaseModel, ConfigDict
 
 
 class TableResponse(BaseModel):
