@@ -321,7 +321,7 @@ export function ReportsNetRevenueSection({
               <KpiTile
                 label="Chuyển khoản Online"
                 value={formatVnd(onlineRevenue)}
-                hint={`${onlineBills.length} hóa đơn VietQR`}
+                hint={`${onlineBills.length} hóa đơn chuyển khoản`}
                 action={<QrCode className="size-4 text-muted-foreground" />}
               />
               <KpiTile
