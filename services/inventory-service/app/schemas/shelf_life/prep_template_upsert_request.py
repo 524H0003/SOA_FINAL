@@ -7,6 +7,7 @@ class PrepTemplateUpsertRequest(BaseModel):
     """Payload to create or update a kitchen prep batch template."""
 
     template_id: str | None = Field(default=None, min_length=1, max_length=36)
+    code: str | None = Field(default=None, max_length=64)
     name: str = Field(..., min_length=1, max_length=255)
     source_ingredient_id: str | None = Field(default=None, max_length=36)
     unit: str = Field(..., min_length=1, max_length=20)

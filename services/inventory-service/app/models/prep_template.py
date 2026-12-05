@@ -12,6 +12,7 @@ class PrepTemplate(Base, BaseEntity):
 
     __tablename__ = "prep_templates"
 
+    code: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     source_ingredient_id: Mapped[str | None] = mapped_column(
         String(36),

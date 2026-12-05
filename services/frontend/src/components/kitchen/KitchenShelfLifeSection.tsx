@@ -25,12 +25,25 @@ import type {
   Ingredient,
   LabelTemplateConfig,
   PrepTemplate,
+  Supplier,
 } from "@/src/types/restaurant";
+import { ShelfLifeBtpDetailView } from "@/src/components/inventory/sub/ShelfLifeBtpDetailView";
+import { KitchenSelectedLabelsCard } from "./KitchenSelectedLabelsCard";
+import { ShelfLifeNvlDetailView } from "@/src/components/inventory/sub/ShelfLifeNvlDetailView";
+import {
+  formatDefaultBtpCode,
+  formatNvlCode,
+  formatShelfLifeDuration,
+  normalizeNvlUnit,
+  resolveSupplierInfo,
+} from "@/src/components/inventory/sub/shelfLifeMetaHelpers";
 
 /** Props for Kitchen Shelf-Life thermal printing workstation. */
 export interface KitchenShelfLifeSectionProps {
   /** Active branch raw ingredients list. */
   readonly branchIngredients: readonly Ingredient[];
+  /** Optional supplier catalog for resolving Mã NCC & Tên NCC in detail view. */
+  readonly suppliers?: readonly Supplier[];
   /** Standardized semi-finished prep templates governed by Admin. */
   readonly prepTemplates: readonly PrepTemplate[];
   /** Thermal label layout & content settings governed by Admin/HTTT. */
@@ -41,7 +54,8 @@ import {
   formatDateTimeVn,
   formatDateVn,
 } from "@/src/components/inventory/inventoryHelpers";
-import { computePreviewExpiryIso, DEFAULT_LABEL_CONFIG, KitchenShelfLifeModals, KitchenShelfLifeRow, type PreviewLabelDraft } from "./KitchenShelfLifeModals";
+import { computePreviewExpiryIso, DEFAULT_LABEL_CONFIG, KitchenShelfLifeModals, type PreviewLabelDraft } from "./KitchenShelfLifeModals";
+import { KitchenSearchResultsTable } from "./KitchenSearchResultsTable";
 
 const ITEMS_PER_PAGE = 7;
 
@@ -54,6 +68,7 @@ const ITEMS_PER_PAGE = 7;
  */
 export function KitchenShelfLifeSection({
   branchIngredients,
+  suppliers = [],
   prepTemplates,
   labelTemplateConfig,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
@@ -83,18 +98,29 @@ export function KitchenShelfLifeSection({
 
   const cleanQuery = submittedQuery.trim().toLowerCase();
   const hasQuery = cleanQuery.length > 0;
+  const activeRaw = branchIngredients.filter((i) => i.isActive !== false);
+  const activePrep = prepTemplates.filter((t) => t.isActive !== false);
   const filteredRaw = hasQuery
-    ? branchIngredients.filter((i) =>
-        i.name.toLowerCase().includes(cleanQuery),
-      )
-    : [];
+    ? activeRaw.filter((i) => {
+        const sup = resolveSupplierInfo(i, suppliers);
+        return (
+          i.name.toLowerCase().includes(cleanQuery) ||
+          formatNvlCode(i.id).toLowerCase().includes(cleanQuery) ||
+          sup.code.toLowerCase().includes(cleanQuery) ||
+          sup.name.toLowerCase().includes(cleanQuery)
+        );
+      })
+    : activeRaw;
   const filteredPrep = hasQuery
-    ? prepTemplates.filter(
-        (t) =>
+    ? activePrep.filter((t) => {
+        const code = (t.code?.trim() || formatDefaultBtpCode(t.id)).toLowerCase();
+        return (
           t.name.toLowerCase().includes(cleanQuery) ||
-          t.sourceIngredientName.toLowerCase().includes(cleanQuery),
-      )
-    : [];
+          code.includes(cleanQuery) ||
+          t.sourceIngredientName.toLowerCase().includes(cleanQuery)
+        );
+      })
+    : activePrep;
 
   const totalItems = mode === "RAW" ? filteredRaw.length : filteredPrep.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
@@ -326,6 +352,94 @@ export function KitchenShelfLifeSection({
       ? prepTemplates.find((t) => t.id === detailTarget.id)
       : undefined;
 
+  if (detailTarget?.kind === "RAW" && detailIng) {
+    const sup = resolveSupplierInfo(detailIng, suppliers);
+    return (
+      <ShelfLifeNvlDetailView
+        ingredient={detailIng}
+        nvlCode={formatNvlCode(detailIng.id)}
+        unitLabel={normalizeNvlUnit(detailIng.unit)}
+        supplierCode={sup.code}
+        supplierName={sup.name}
+        isAdmin={false}
+        isActive={detailIng.isActive !== false}
+        onIsActiveChange={() => {}}
+        expiryInput={detailIng.primaryExpiryDate ?? ""}
+        onExpiryChange={() => {}}
+        hoursInput={String(detailIng.openedShelfLifeHours ?? 48)}
+        onHoursChange={() => {}}
+        timeUnit="HOUR"
+        onTimeUnitChange={() => {}}
+        storageInput={detailIng.storageCondition || "0–5°C"}
+        onStorageChange={() => {}}
+        specificationInput={detailIng.specification ?? ""}
+        onSpecificationChange={() => {}}
+        usageInput={detailIng.usageInstructions ?? ""}
+        onUsageChange={() => {}}
+        imageUrlInput={detailIng.imageUrl ?? ""}
+        onImageUrlChange={() => {}}
+        errorMessage=""
+        formattedDuration={formatShelfLifeDuration(
+          detailIng.openedShelfLifeHours ?? 48,
+        )}
+        onBack={() => setDetailTarget(null)}
+        onConfirmSave={() => {}}
+      />
+    );
+  }
+
+  if (detailTarget?.kind === "PREP" && detailPrep) {
+    const defaultCode = formatDefaultBtpCode(detailPrep.id);
+    return (
+      <ShelfLifeBtpDetailView
+        isNew={false}
+        isAdmin={false}
+        codeInput={detailPrep.code ?? ""}
+        onCodeChange={() => {}}
+        defaultCodeHint={defaultCode}
+        nameInput={detailPrep.name}
+        onNameChange={() => {}}
+        isActive={detailPrep.isActive !== false}
+        onIsActiveChange={() => {}}
+        hoursInput={String(detailPrep.prepShelfLifeHours)}
+        onHoursChange={() => {}}
+        timeUnit="HOUR"
+        onTimeUnitChange={() => {}}
+        storageInput={detailPrep.storageCondition || "0–5°C"}
+        onStorageChange={() => {}}
+        formattedDuration={formatShelfLifeDuration(
+          detailPrep.prepShelfLifeHours,
+        )}
+        formattedStorage={detailPrep.storageCondition || "0–5°C"}
+        errors={new Map<string, string>()}
+        onBack={() => setDetailTarget(null)}
+        onConfirmSave={() => {}}
+      />
+    );
+  }
+
+  const selectedSummaryItems =
+    mode === "RAW"
+      ? activeRaw
+          .filter((i) => selectedIds.has(i.id))
+          .map((i) => ({
+            id: i.id,
+            code: formatNvlCode(i.id),
+            name: i.name,
+            durationLabel: formatShelfLifeDuration(
+              i.openedShelfLifeHours ?? 48,
+            ),
+            storageCondition: i.storageCondition || "0–5°C",
+          }))
+      : activePrep
+          .filter((t) => selectedIds.has(t.id))
+          .map((t) => ({
+            id: t.id,
+            code: t.code?.trim() || formatDefaultBtpCode(t.id),
+            name: t.name,
+            durationLabel: formatShelfLifeDuration(t.prepShelfLifeHours),
+            storageCondition: t.storageCondition || "0–5°C",
+          }));
   return (
     <>
       <Stack gap="lg">
@@ -437,22 +551,7 @@ export function KitchenShelfLifeSection({
           </CardHeader>
 
           <CardContent className="min-h-[440px] flex flex-col justify-between">
-            {!hasQuery ? (
-              <div className="flex-1 flex items-center justify-center">
-                <EmptyState
-                  icon={<Search />}
-                  title={
-                    mode === "RAW"
-                      ? "Nhập tên nguyên vật liệu rồi bấm Tìm kiếm"
-                      : "Nhập tên bán thành phẩm rồi bấm Tìm kiếm"
-                  }
-                  description={
-                    "Các mặt hàng liên quan sẽ hiển thị tại đây để xem Date " +
-                    "hoặc tick chọn in tem."
-                  }
-                />
-              </div>
-            ) : totalItems === 0 ? (
+            {totalItems === 0 ? (
               <div className="flex-1 flex items-center justify-center">
                 <EmptyState
                   icon={<Clock />}
@@ -462,37 +561,15 @@ export function KitchenShelfLifeSection({
               </div>
             ) : (
               <div className="flex-1 flex flex-col justify-between gap-4">
-                <div
-                  className={
-                    "rounded-2xl border border-border divide-y " +
-                    "divide-border overflow-hidden"
-                  }
-                >
-                  {mode === "RAW"
-                    ? pagedRaw.map((ing) => (
-                        <KitchenShelfLifeRow
-                          key={ing.id}
-                          name={ing.name}
-                          isChecked={selectedIds.has(ing.id)}
-                          onInspect={() =>
-                            setDetailTarget({ kind: "RAW", id: ing.id })
-                          }
-                          onToggle={() => toggleSelect(ing.id)}
-                        />
-                      ))
-                    : pagedPrep.map((tpl) => (
-                        <KitchenShelfLifeRow
-                          key={tpl.id}
-                          name={tpl.name}
-                          isChecked={selectedIds.has(tpl.id)}
-                          onInspect={() =>
-                            setDetailTarget({ kind: "PREP", id: tpl.id })
-                          }
-                          onToggle={() => toggleSelect(tpl.id)}
-                        />
-                      ))}
-                </div>
-
+                <KitchenSearchResultsTable
+                  mode={mode}
+                  rawItems={pagedRaw}
+                  prepItems={pagedPrep}
+                  suppliers={suppliers}
+                  selectedIds={selectedIds}
+                  onInspect={(kind, id) => setDetailTarget({ kind, id })}
+                  onToggle={toggleSelect}
+                />
                 <PaginationBar
                   currentPage={safePage}
                   totalPages={totalPages}
@@ -502,9 +579,13 @@ export function KitchenShelfLifeSection({
             )}
           </CardContent>
         </Card>
+        <KitchenSelectedLabelsCard
+          items={selectedSummaryItems}
+          onRemove={toggleSelect}
+        />
       </Stack>
       <KitchenShelfLifeModals
-        detailTarget={detailTarget}
+        detailTarget={null}
         onCloseDetail={() => setDetailTarget(null)}
         detailIng={detailIng}
         detailPrep={detailPrep}

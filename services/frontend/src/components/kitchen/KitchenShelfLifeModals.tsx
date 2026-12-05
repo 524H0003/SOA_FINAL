@@ -289,7 +289,7 @@ export function KitchenShelfLifeModals({
         }}
         size="lg"
         title="Xem trước tem Date"
-        description="Khổ tem chữ nhật tiêu chuẩn dán hộp / khay bảo quản."
+        description=""
         footer={
           <Button onClick={onConfirmPrint}>
             <Printer />
@@ -388,7 +388,7 @@ export function KitchenShelfLifeModals({
                 <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1.5">
                   {activeConfig.showStartedAt ? (
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-muted-foreground">Mở / Làm:</span>
+                      <span className="text-muted-foreground">{lbl.kind === "RAW" ? "Ngày mở:" : "Ngày sơ chế:"}</span>
                       <div className="flex items-center gap-1.5">
                         <input
                           type="time"
@@ -400,7 +400,7 @@ export function KitchenShelfLifeModals({
                           className="h-6 rounded-md border border-border bg-background px-1.5 text-xs font-semibold tabular-nums text-foreground"
                         />
                         <span className="text-[11px] text-muted-foreground tabular-nums">
-                          {formatDateVn(lbl.startedAt.slice(0, 10))}
+                          {new Date(lbl.startedAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}
                         </span>
                       </div>
                     </div>

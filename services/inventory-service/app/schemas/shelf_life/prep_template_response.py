@@ -9,6 +9,7 @@ class PrepTemplateResponse(BaseModel):
     """Serialized semi-finished prep batch template."""
 
     id: str
+    code: str | None = None
     name: str
     source_ingredient_id: str | None = None
     unit: str

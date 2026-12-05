@@ -345,6 +345,11 @@ export function convertApiIngredient(
         : "0–5°C",
     unitCost: toNum(api.unit_cost),
     standardUnitCost: toNum(api.unit_cost),
+    supplierRef: api.supplier_ref ?? undefined,
+    isActive: api.is_active ?? true,
+    specification: api.specification ?? undefined,
+    usageInstructions: api.usage_instructions ?? undefined,
+    imageUrl: api.image_url ?? undefined,
   };
 }
 
@@ -424,6 +429,8 @@ export function convertApiPrepTemplate(
       api.storage_condition && api.storage_condition !== "CHILLED"
         ? api.storage_condition
         : "0–5°C",
+    code: api.code ?? undefined,
+    isActive: api.is_active ?? true,
   };
 }
 

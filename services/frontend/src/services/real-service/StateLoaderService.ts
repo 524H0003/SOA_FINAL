@@ -240,15 +240,22 @@ export class StateLoaderService {
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listStocktakes({ branch_id: activeBranchId }),
       ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
-        inventoryOpsApi.listSuppliers(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.ORDER_PROCESS,
+        () => inventoryOpsApi.listSuppliers(),
       ),
       requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
         inventoryOpsApi.listPurchaseOrders(branchParam),
       ),
       requestArray(
         userBitmask,
-        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.INVENTORY_MAN,
         () => inventoryOpsApi.listPrepTemplates(),
       ),
       requestArray(

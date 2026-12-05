@@ -26,9 +26,11 @@ function ShelfLifeManagementPage(): React.JSX.Element {
       .filter((w) => w.branchId === state.activeBranchId)
       .map((w) => w.id),
   );
-  const branchIngredients = state.ingredients.filter((i) =>
+  const matchedIngredients = state.ingredients.filter((i) =>
     branchWarehouseIds.has(i.warehouseId),
   );
+  const branchIngredients =
+    matchedIngredients.length > 0 ? matchedIngredients : state.ingredients;
 
   return (
     <BackofficeLayout
@@ -39,6 +41,7 @@ function ShelfLifeManagementPage(): React.JSX.Element {
         <InventoryShelfLifeSection
           isAdmin={isAdmin}
           branchIngredients={branchIngredients}
+          suppliers={state.suppliers}
           prepTemplates={state.prepTemplates}
           labelTemplateConfig={state.labelTemplateConfig}
           onUpdatePostOpenHours={async (
@@ -46,12 +49,14 @@ function ShelfLifeManagementPage(): React.JSX.Element {
             hrs,
             primaryExpiryDate,
             storageCondition,
+            extra,
           ) => {
             const res = await restaurantService.updateIngredientShelfLifeRule(
               ingId,
               hrs,
               primaryExpiryDate,
               storageCondition,
+              extra,
             );
             if (!res.ok) {
               toast.error(res.message);

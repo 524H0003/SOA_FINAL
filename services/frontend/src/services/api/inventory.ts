@@ -37,6 +37,13 @@ export interface ApiIngredient {
   readonly storage_condition?: string | null;
   /** Primary expiry date YYYY-MM-DD. */
   readonly primary_expiry_date?: string | null;
+  /** Optional supplier reference (supplier id, contract code, or name). */
+  readonly supplier_ref?: string | null;
+  /** Whether ingredient is active (ON/OFF). */
+  readonly is_active?: boolean;
+  readonly specification?: string | null;
+  readonly usage_instructions?: string | null;
+  readonly image_url?: string | null;
 }
 
 /** Stock balance row returned by /api/v1/stock (StockItemResponse). */
