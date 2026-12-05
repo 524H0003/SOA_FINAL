@@ -1,3 +1,4 @@
+import { KitchenTimePickerPopover } from "./KitchenTimePickerPopover";
 import { ChevronDown, ChevronUp, Check, Printer } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -390,14 +391,12 @@ export function KitchenShelfLifeModals({
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="text-muted-foreground">{lbl.kind === "RAW" ? "Ngày mở:" : "Ngày sơ chế:"}</span>
                       <div className="flex items-center gap-1.5">
-                        <input
-                          type="time"
+                        <KitchenTimePickerPopover
                           value={toLocalTimeInput(lbl.startedAt)}
-                          onChange={(e) =>
-                            onUpdateStartedTime(lbl.id, e.target.value)
+                          ariaLabel={`Chọn giờ ${lbl.itemName}`}
+                          onConfirm={(hhmm) =>
+                            onUpdateStartedTime(lbl.id, hhmm)
                           }
-                          aria-label={`Giờ mở làm ${lbl.itemName}`}
-                          className="h-6 rounded-md border border-border bg-background px-1.5 text-xs font-semibold tabular-nums text-foreground"
                         />
                         <span className="text-[11px] text-muted-foreground tabular-nums">
                           {new Date(lbl.startedAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}
