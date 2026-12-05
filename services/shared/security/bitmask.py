@@ -2,7 +2,7 @@
 
 from shared.security.user_claims import UserClaims
 
-# 16-bit permission flags (bits 0-11 assigned, bits 12-15 reserved)
+# 16-bit permission flags (bits 0-12 assigned, bits 13-15 reserved)
 USER_READ = 1 << 0  # 1
 USER_WRITE = 1 << 1  # 2
 MENU_MANAGE = 1 << 2  # 4
@@ -15,6 +15,7 @@ INVENTORY_PRICE_WRITE = 1 << 8  # 256
 SHELF_LIFE_CONFIG = 1 << 9  # 512
 REPORT_VIEW = 1 << 10  # 1024
 SUPPLIER_MANAGE = 1 << 11  # 2048
+RECIPE_MANAGE = 1 << 12  # 4096
 
 MAX_RBAC_BITMASK = (1 << 16) - 1  # 65535
 
@@ -24,7 +25,7 @@ PERMISSION_CATALOG: tuple[dict[str, int | str], ...] = (
     {"bit": 2, "value": MENU_MANAGE, "code": "MENU_MANAGE", "scope": "Manage branches and menu"},
     {"bit": 3, "value": ORDER_CREATE, "code": "ORDER_CREATE", "scope": "Manage tables and orders"},
     {"bit": 4, "value": ORDER_PROCESS, "code": "ORDER_PROCESS", "scope": "KDS and date labels"},
-    {"bit": 5, "value": INVENTORY_MAN, "code": "INVENTORY_MAN", "scope": "Manage stock and BOM"},
+    {"bit": 5, "value": INVENTORY_MAN, "code": "INVENTORY_MAN", "scope": "Manage stock and stocktake"},
     {"bit": 6, "value": PAYMENT_MAN, "code": "PAYMENT_MAN", "scope": "Cash, settlement, reconcile"},
     {"bit": 7, "value": PROMO_MANAGE, "code": "PROMO_MANAGE", "scope": "Campaigns and vouchers"},
     {
@@ -46,6 +47,12 @@ PERMISSION_CATALOG: tuple[dict[str, int | str], ...] = (
         "code": "SUPPLIER_MANAGE",
         "scope": "Manage suppliers and purchase orders",
     },
+    {
+        "bit": 12,
+        "value": RECIPE_MANAGE,
+        "code": "RECIPE_MANAGE",
+        "scope": "Manage dish recipes and BOM",
+    },
 )
 
 # Canonical 6 preset roles
@@ -61,14 +68,16 @@ ROLE_BITMASKS: dict[str, int] = {
         | PAYMENT_MAN
         | REPORT_VIEW
         | SUPPLIER_MANAGE
-    ),  # 3177
+        | RECIPE_MANAGE
+    ),  # 7273
     "IT_ADMIN": (
         USER_READ
         | USER_WRITE
         | MENU_MANAGE
         | INVENTORY_PRICE_WRITE
         | SHELF_LIFE_CONFIG
-    ),  # 775
+        | RECIPE_MANAGE
+    ),  # 4871
 }
 
 

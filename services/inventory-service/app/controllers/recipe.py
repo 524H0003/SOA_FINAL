@@ -11,7 +11,7 @@ from fastapi_controllers import delete, get, post, router
 from sqlalchemy.orm import Session
 
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW
+from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, RECIPE_MANAGE, REPORT_VIEW
 
 
 @router(prefix="/api/v1/recipes")
@@ -38,7 +38,7 @@ class RecipeController:
         """List dish BOMs filtered by menu_item_id."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
+            [RECIPE_MANAGE, INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
         )
         return self.service.list_recipes(menu_item_id=menu_item_id, active_only=active_only)
 
@@ -47,7 +47,7 @@ class RecipeController:
         """Retrieve a specific BOM version."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
+            [RECIPE_MANAGE, INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
         )
         recipe = self.service.get_by_id(recipe_id)
         if recipe is None:
@@ -69,7 +69,7 @@ class RecipeController:
         request: Request,
     ) -> RecipeResponse:
         """Verify dish via Restaurant Service and publish next active BOM version."""
-        await self.auth.require_permission(request, INVENTORY_MAN)
+        await self.auth.require_permission(request, RECIPE_MANAGE)
         request_id = getattr(request.state, "request_id", None)
         return await self.service.create(
             body,
@@ -84,5 +84,5 @@ class RecipeController:
     )
     async def delete_recipe(self, recipe_id: str, request: Request) -> None:
         """Soft-delete a BOM version."""
-        await self.auth.require_permission(request, INVENTORY_MAN)
+        await self.auth.require_permission(request, RECIPE_MANAGE)
         self.service.soft_delete(recipe_id)

@@ -8,7 +8,12 @@ from app.schemas.role.role_response import RoleResponse
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from shared.security.bitmask import MAX_RBAC_BITMASK, PERMISSION_CATALOG
+from shared.security.bitmask import (
+    MAX_RBAC_BITMASK,
+    PERMISSION_CATALOG,
+    USER_READ,
+    USER_WRITE,
+)
 
 
 class RoleService:
@@ -81,6 +86,16 @@ class RoleService:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "ROLE_NOT_FOUND", "message": f"Role '{role_name}' not found"},
+            )
+        if role_name == "IT_ADMIN" and not (
+            (role_bitmask & USER_WRITE) and (role_bitmask & USER_READ)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "ADMIN_PERMISSION_PROTECTED",
+                    "message": "Cannot revoke USER_READ or USER_WRITE permission from IT_ADMIN role",
+                },
             )
         role.role_bitmask = role_bitmask
         if description is not None:

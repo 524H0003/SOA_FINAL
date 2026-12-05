@@ -522,6 +522,8 @@ services:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
+      order-service:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -559,6 +561,8 @@ services:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
+      payment-service:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -593,6 +597,8 @@ services:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
+      inventory-service:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -626,6 +632,8 @@ services:
       rabbitmq:
         condition: service_healthy
       user-auth-service:
+        condition: service_healthy
+      promotion-service:
         condition: service_healthy
     healthcheck:
       test:

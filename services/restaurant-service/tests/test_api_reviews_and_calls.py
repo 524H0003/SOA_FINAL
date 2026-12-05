@@ -24,9 +24,22 @@ def test_uc041_reviews_submit_and_branch_analytics(
         },
     )
     assert r1.status_code == 201
+    assert (
+        client.post(
+            "/api/v1/reviews",
+            json={"branch_id": b1_id, "rating": 3, "topic": "Service"},
+        ).status_code
+        == 422
+    )
     r2 = client.post(
         "/api/v1/reviews",
-        json={"branch_id": b1_id, "rating": 3, "topic": "Service"},
+        json={
+            "branch_id": b1_id,
+            "rating": 3,
+            "topic": "Service",
+            "customer_name": "Nguyen Van A",
+            "customer_phone": "0901234567",
+        },
     )
     assert r2.status_code == 201
     assert (
