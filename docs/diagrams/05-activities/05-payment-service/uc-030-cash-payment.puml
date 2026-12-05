@@ -8,7 +8,7 @@ start
 
 |Payment Service|
 :Xác thực phiên và quyền CASHIER;
-:Kiểm tra đơn PAYMENT_IN_PROGRESS, quote version khớp;
+:Kiểm tra đơn PAYMENT_PENDING, quote version khớp;
 if (Hợp lệ?) then (Có)
   :Kiểm tra số tiền khớp tổng phải trả (cho phép thừa, tính tiền thối);
   if (Số tiền hợp lệ?) then (Có)
