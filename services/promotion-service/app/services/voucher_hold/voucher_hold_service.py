@@ -117,6 +117,21 @@ class VoucherHoldService:
             expires_at=datetime.now(UTC) + timedelta(minutes=settings.VOUCHER_HOLD_TTL_MINUTES),
         )
         self.db.add(hold)
+        self.db.add(
+            EventOutbox(
+                aggregate_type="VoucherHold",
+                aggregate_id=hold.id,
+                event_type="VoucherReserved",
+                producer="promotion-service",
+                payload={
+                    "hold_id": hold.id,
+                    "campaign_id": hold.campaign_id,
+                    "order_id": hold.order_id,
+                    "quote_version": hold.quote_version,
+                    "discount_amount": str(hold.discount_amount),
+                },
+            )
+        )
         self.db.commit()
         self.db.refresh(hold)
         return self._serialize(hold, campaign.code), True
