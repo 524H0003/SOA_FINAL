@@ -147,9 +147,6 @@ export function ShelfLifeNvlDetailView({
             <h2 className="truncate text-lg font-bold sm:text-xl">
               {ingredient.name}
             </h2>
-            <Badge variant={isActive ? "default" : "secondary"}>
-              {isActive ? "ON" : "OFF"}
-            </Badge>
           </div>
         </div>
 

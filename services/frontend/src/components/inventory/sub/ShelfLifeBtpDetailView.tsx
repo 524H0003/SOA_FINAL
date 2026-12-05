@@ -101,9 +101,6 @@ export function ShelfLifeBtpDetailView({
                 ? "Thêm chuẩn Bán thành phẩm (BTP)"
                 : nameInput || "Bán thành phẩm"}
             </h2>
-            <Badge variant={isActive ? "default" : "secondary"}>
-              {isActive ? "ON" : "OFF"}
-            </Badge>
           </div>
         </div>
 
