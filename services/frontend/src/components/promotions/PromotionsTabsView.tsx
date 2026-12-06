@@ -31,7 +31,7 @@ import {
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import { SearchField } from "@/src/components/layout/LayoutPrimitives";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 

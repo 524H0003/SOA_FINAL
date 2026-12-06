@@ -69,13 +69,6 @@ describe("UserService (16-bit RBAC)", () => {
         role_bitmask: ROLE_DEFAULT_BITMASKS.ADMIN,
       },
     });
-    const updateRoleSpy = vi.spyOn(adminApi, "updateRole").mockResolvedValue({
-      ok: true,
-      data: {
-        role_name: "IT_ADMIN",
-        role_bitmask: ROLE_DEFAULT_BITMASKS.ADMIN,
-      },
-    });
     const updateUserSpy = vi.spyOn(adminApi, "updateUser").mockResolvedValue({
       ok: true,
       data: {

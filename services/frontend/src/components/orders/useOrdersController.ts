@@ -5,7 +5,7 @@ import { type ConsolidatedBillItem } from "@/src/components/layout/LayoutPrimiti
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { useResolvedSession } from "@/src/components/menu/useResolvedSession";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { createSepayQr, pollSepayStatus } from "@/src/services/sepayApi";
 import { formatVnd } from "@/src/utils/formatters";
 

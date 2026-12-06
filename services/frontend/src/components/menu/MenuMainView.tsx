@@ -54,7 +54,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { formatVnd } from "@/src/utils/formatters";
 import { toast } from "@/src/components/layout/PillToaster";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type MenuController } from "./useMenuController";
 
 /** Returns matching Lucide icon for each hotpot menu category item. */

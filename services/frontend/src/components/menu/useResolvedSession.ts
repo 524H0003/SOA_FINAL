@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { restaurantService } from "@/src/services/RealRestaurantService";
-import type { ResolvedQrSession } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
+import type { ResolvedQrSession } from "@/src/services/restaurantService";
 import type { DiningTable } from "@/src/types/restaurant";
 
 /** Resolves a QR token to its table session via the live backend. */

@@ -35,7 +35,7 @@ import {
   PageContainer,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd, getStationLabel } from "@/src/utils/formatters";
 import {

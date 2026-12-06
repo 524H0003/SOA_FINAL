@@ -25,7 +25,7 @@ vi.mock("@/src/components/layout/BackofficeLayout", () => ({
   ),
 }));
 
-vi.mock("@/src/services/RealRestaurantService", () => ({
+vi.mock("@/src/services/restaurantService", () => ({
   restaurantService: {
     addBranch: (...args: unknown[]) => addBranchMock(...args),
     toggleBranchActive: vi.fn(),

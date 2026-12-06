@@ -5,6 +5,7 @@
 
 import { restaurantApi } from "../api/restaurant";
 import type { ApiError } from "../api/client";
+import { stateLoader } from "./state";
 import type { Branch, OperationResult } from "./types";
 import { convertApiBranch } from "./utils";
 
@@ -44,15 +45,24 @@ function getFieldErrors(error: ApiError): Readonly<Record<string, string>> {
 
 /** Branch management service calling Restaurant Service APIs. */
 export class BranchService {
-  /** Adds a new restaurant branch. */
+  /** Adds a new restaurant branch to the active restaurant. */
   public async addBranch(
     name: string,
     address: string,
     phone: string,
-    restaurantId: string,
   ): Promise<OperationResult<Branch>> {
+    const state = stateLoader.getCachedState();
+    const activeBranch = state.branches.find(
+      (branch) => branch.id === state.activeBranchId,
+    );
+    if (!activeBranch) {
+      return {
+        ok: false,
+        message: "Không tìm thấy nhà hàng của chi nhánh đang chọn.",
+      };
+    }
     const res = await restaurantApi.createBranch({
-      restaurant_id: restaurantId,
+      restaurant_id: activeBranch.restaurantId,
       name,
       address,
       phone,

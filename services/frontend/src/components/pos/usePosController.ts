@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type CartItem, type MenuItem } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 import { buildConsolidatedItems, type ReceiptTarget } from "./posTypes";

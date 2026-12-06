@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { useResolvedSession } from "./useResolvedSession";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import type { MenuItem } from "@/src/types/restaurant";
 
 /** Normalizes Vietnamese text for accent-insensitive search matching. */

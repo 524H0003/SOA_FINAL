@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { CenteredFormDialog } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type UserAccount } from "@/src/types/restaurant";
 
 /** Props for DeleteUserDialog. */
