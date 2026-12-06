@@ -218,6 +218,7 @@ export class StateLoaderService {
       requestArray(
         userBitmask,
         PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.RECIPE_MANAGE |
           PERMISSIONS.ORDER_PROCESS |
           PERMISSIONS.SHELF_LIFE_CONFIG |
           PERMISSIONS.REPORT_VIEW,
@@ -233,7 +234,8 @@ export class StateLoaderService {
       ),
       requestArray(
         userBitmask,
-        PERMISSIONS.INVENTORY_MAN |
+        PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
           PERMISSIONS.ORDER_PROCESS |
           PERMISSIONS.SHELF_LIFE_CONFIG |
           PERMISSIONS.REPORT_VIEW,
