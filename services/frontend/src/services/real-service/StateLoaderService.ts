@@ -217,14 +217,25 @@ export class StateLoaderService {
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listWarehouses(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listIngredients(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listIngredients(),
       ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listStock(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listRecipes(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listRecipes(),
       ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listStocktakes({ branch_id: activeBranchId }),

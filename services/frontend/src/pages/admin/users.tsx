@@ -122,8 +122,14 @@ function AdminUsersPage(): React.JSX.Element {
     setResetPassword("");
   }
 
-  /** Toggles one permission bit inside the draft bitmask sum. */
+  /** Toggles one editable permission bit inside the draft bitmask sum. */
   function togglePermissionBit(bit: number): void {
+    if (bit === PERMISSIONS.USER_READ) {
+      return;
+    }
+    if (draftRole === "ADMIN" && bit === PERMISSIONS.USER_WRITE) {
+      return;
+    }
     setDraftMask((prev) => prev ^ bit);
   }
 
@@ -137,10 +143,14 @@ function AdminUsersPage(): React.JSX.Element {
       toast.error("Mật khẩu mới phải có tối thiểu 8 ký tự.");
       return;
     }
+    const effectiveMask =
+      draftMask |
+      PERMISSIONS.USER_READ |
+      (draftRole === "ADMIN" ? PERMISSIONS.USER_WRITE : 0);
     const res = await restaurantService.updateUserRbac(
       rbacTarget.id,
       draftRole,
-      draftMask,
+      effectiveMask,
       draftStatus,
       cleanReset || undefined,
     );

@@ -29,14 +29,14 @@ def test_admin_permissions_catalog_and_rbac_guard(
     assert catalog_resp.status_code == 200
     body = catalog_resp.json()
     assert body["bit_width"] == 16
-    assert len(body["permissions"]) == 12
+    assert len(body["permissions"]) == 13
     roles_by_name = {role["role_name"]: role["role_bitmask"] for role in body["roles"]}
     assert roles_by_name["CUSTOMER"] == 1
     assert roles_by_name["WAITER_CASHIER"] == 73
     assert roles_by_name["KITCHEN_KDS"] == 17
     assert roles_by_name["MARKETING"] == 129
-    assert roles_by_name["MANAGER"] == 3305
-    assert roles_by_name["IT_ADMIN"] == 4007
+    assert roles_by_name["MANAGER"] == 7273
+    assert roles_by_name["IT_ADMIN"] == 4871
 
 
 def test_admin_staff_crud_guards_and_audit(
@@ -136,22 +136,22 @@ def test_admin_assign_role_takes_effect_immediately_on_live_session(
     assert staff_cookie is not None
     assert client.get("/api/v1/auth/verify").json()["permissions_bitmask"] == 17
 
-    # Admin promotes staff to MANAGER (3305)
+    # Admin promotes staff to MANAGER (7273)
     _login(client, admin_user.email, "AdminPass123")
     assign = client.post(
         f"/api/v1/admin/users/{staff_id}/role",
         json={"role_name": "MANAGER", "reason": "Promoted"},
     )
     assert assign.status_code == 200
-    assert assign.json()["permissions_bitmask"] == 3305
+    assert assign.json()["permissions_bitmask"] == 7273
 
-    # Staff's existing cookie immediately reflects live DB 3305 bitmask!
+    # Staff's existing cookie immediately reflects live DB 7273 bitmask!
     client.cookies.clear()
     client.cookies.set("access_token", staff_cookie)
     verify = client.get("/api/v1/auth/verify")
     assert verify.status_code == 200
     assert verify.json()["role_name"] == "MANAGER"
-    assert verify.json()["permissions_bitmask"] == 3305
+    assert verify.json()["permissions_bitmask"] == 7273
 
     assert (
         db_session.query(UserAuditLog).filter(UserAuditLog.action == "ROLE_ASSIGNED").count() >= 1
@@ -184,6 +184,13 @@ def test_admin_roles_and_session_management(
     )
     assert patched.status_code == 200
     assert patched.json()["role_bitmask"] == 1097
+
+    # IT_ADMIN cannot revoke its own USER_WRITE or USER_READ bit via PATCH /roles/IT_ADMIN
+    protected_admin = client.patch(
+        "/api/v1/admin/roles/IT_ADMIN",
+        json={"role_bitmask": 773},
+    )
+    assert protected_admin.status_code == 409
 
     assert client.delete("/api/v1/admin/roles/SHIFT_LEAD").status_code == 204
     # CUSTOMER is assigned to registered_user -> must return 409 Conflict

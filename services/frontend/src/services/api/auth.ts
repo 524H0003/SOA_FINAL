@@ -113,6 +113,24 @@ export interface AdminAssignRoleRequest {
   readonly reason?: string;
 }
 
+/** Request payload for updating a role's 16-bit permission bitmask. */
+export interface AdminUpdateRoleRequest {
+  /** Updated 16-bit permission bitmask (0..65535). */
+  readonly role_bitmask: number;
+  /** Optional role description. */
+  readonly description?: string;
+}
+
+/** Role definition returned by /api/v1/admin/roles endpoints. */
+export interface ApiRoleResponse {
+  /** Canonical backend role name. */
+  readonly role_name: string;
+  /** 16-bit RBAC permission bitmask. */
+  readonly role_bitmask: number;
+  /** Role description. */
+  readonly description?: string | null;
+}
+
 /** Permission metadata item returned by GET /api/v1/admin/permissions. */
 export interface ApiPermissionEntry {
   /** Bit index (0..11). */
@@ -218,6 +236,18 @@ export const adminApi = {
       `/api/v1/admin/users/${userId}/role`,
       data,
       { errorPrefix: "Failed to assign role" },
+    );
+  },
+
+  /** Updates a role's 16-bit bitmask (PATCH /api/v1/admin/roles/{roleName}). */
+  async updateRole(
+    roleName: string,
+    data: AdminUpdateRoleRequest,
+  ): Promise<ApiResult<ApiRoleResponse>> {
+    return apiClient.patch<ApiRoleResponse>(
+      `/api/v1/admin/roles/${encodeURIComponent(roleName)}`,
+      data,
+      { errorPrefix: "Failed to update role permissions" },
     );
   },
 

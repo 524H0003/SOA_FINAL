@@ -14,6 +14,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import {
   type AccountStatus,
+  PERMISSIONS,
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
@@ -134,22 +135,33 @@ export function UserPermissionPanel({
               </SurfaceBox>
             ) : null}
 
+            <MutedText>
+              Thay đổi sẽ áp dụng cho toàn bộ tài khoản thuộc vai trò{" "}
+              {getRoleLabel(draftRole)}.
+            </MutedText>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {PERMISSION_LIST.map((perm) => (
-              <SurfaceBox key={perm.code}>
-                <InlineRow justify="between">
-                  <Stack gap="xs">
-                    <strong>{perm.label}</strong>
-                    <MutedText>{perm.description}</MutedText>
-                  </Stack>
-                  <Switch
-                    disabled={!canEdit}
-                    checked={hasBitPermission(draftMask, perm.bit)}
-                    onCheckedChange={() => onToggleBit(perm.bit)}
-                  />
-                </InlineRow>
-              </SurfaceBox>
-            ))}
+              {PERMISSION_LIST.filter(
+                (perm) => perm.bit !== PERMISSIONS.USER_READ,
+              ).map((perm) => {
+                const isLockedAdminPerm =
+                  draftRole === "ADMIN" && perm.bit === PERMISSIONS.USER_WRITE;
+                return (
+                  <SurfaceBox key={perm.code}>
+                    <InlineRow justify="between">
+                      <Stack gap="xs">
+                        <strong>{perm.label}</strong>
+                        <MutedText>{perm.description}</MutedText>
+                      </Stack>
+                      <Switch
+                        disabled={!canEdit || isLockedAdminPerm}
+                        checked={hasBitPermission(draftMask, perm.bit)}
+                        onCheckedChange={() => onToggleBit(perm.bit)}
+                      />
+                    </InlineRow>
+                  </SurfaceBox>
+                );
+              })}
             </div>
           </Stack>
         </CardContent>
