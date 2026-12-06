@@ -356,8 +356,8 @@ export function usePosController() {
       );
       cancelSePaySimulation();
       setQrOpen(false);
-      await Promise.resolve(refreshState());
       if (!res.ok) {
+        void Promise.resolve(refreshState());
         toast.error(res.message);
         return;
       }
@@ -372,6 +372,7 @@ export function usePosController() {
       setPayMethodTab("CASH");
       setPosVoucherCode(null);
       setPosVoucherInput("");
+      void Promise.resolve(refreshState());
     } finally {
       setIsPaying(false);
     }

@@ -244,9 +244,15 @@ export function ReportsTipTab({
                       </TableCell>
                       <TableCell>{row.receiptId ?? row.id}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">
+                        <Badge
+                          variant={
+                            row.paymentStatus === "PAID_ONLINE"
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
                           {row.paymentStatus === "PAID_ONLINE"
-                            ? "VietQR"
+                            ? "Chuyển khoản"
                             : "Tiền mặt"}
                         </Badge>
                       </TableCell>

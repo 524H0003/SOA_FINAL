@@ -333,6 +333,7 @@ class OrderService:
                 detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
             )
         if order.status not in (
+            OrderStatus.PENDING,
             OrderStatus.SERVED,
             OrderStatus.PAYMENT_PENDING,
             OrderStatus.INVENTORY_RESERVED,

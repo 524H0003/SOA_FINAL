@@ -18,9 +18,10 @@ function KitchenShelfLifePage(): React.JSX.Element {
       .filter((w) => w.branchId === state.activeBranchId)
       .map((w) => w.id),
   );
-  const branchIngredients = state.ingredients.filter((i) =>
-    branchWarehouseIds.has(i.warehouseId),
-  );
+  const branchIngredients =
+    branchWarehouseIds.size > 0
+      ? state.ingredients.filter((i) => branchWarehouseIds.has(i.warehouseId))
+      : state.ingredients;
 
   return (
     <BackofficeLayout
@@ -30,6 +31,7 @@ function KitchenShelfLifePage(): React.JSX.Element {
       <PageContainer>
         <KitchenShelfLifeSection
           branchIngredients={branchIngredients}
+          suppliers={state.suppliers}
           prepTemplates={state.prepTemplates}
           labelTemplateConfig={state.labelTemplateConfig}
         />

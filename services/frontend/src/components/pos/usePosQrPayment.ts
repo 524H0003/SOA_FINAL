@@ -64,9 +64,7 @@ export function usePosQrPayment(
               timerRef.current = null;
             }
             setIsConfirmingSePay(true);
-            window.setTimeout(() => {
-              onConfirmedRef.current();
-            }, 900);
+            onConfirmedRef.current();
           }
         });
       }, 1000);

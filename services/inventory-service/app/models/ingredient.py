@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from app.core.database import Base
-from sqlalchemy import Boolean, Integer, Numeric, String
+from sqlalchemy import Boolean, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from shared.base_entity import BaseEntity
@@ -28,6 +28,10 @@ class Ingredient(Base, BaseEntity):
         default=Decimal("0.0000"),
     )
     opened_shelf_life_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
+    storage_condition: Mapped[str] = mapped_column(String(100), nullable=False, default="0–5°C")
     supplier_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    specification: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    usage_instructions: Mapped[str | None] = mapped_column(Text, nullable=True)
+    image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
