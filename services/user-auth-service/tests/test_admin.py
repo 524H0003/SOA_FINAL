@@ -90,7 +90,7 @@ def test_admin_staff_crud_guards_and_audit(
             f"/api/v1/admin/users/{admin_user.id}/role",
             json={"role_name": "CUSTOMER"},
         ).status_code
-        == 409
+        == 403
     )
 
     # Suspend staff and verify status update + audit

@@ -84,9 +84,8 @@ async def test_peer_clients_error_translation() -> None:
         assert e409.value.status_code == 409
 
         ic = InventoryClient(base_url="http://inventory-service", client=h409)
-        with pytest.raises(HTTPException) as ie:
-            await ic.protect_hold("h1", order_id="o1")
-        assert ie.value.status_code == 409
+        # protect_hold swallows 404/409 and returns None (hold may have expired)
+        await ic.protect_hold("h1", order_id="o1")
 
         pc = PromotionClient(base_url="http://promotion-service", client=h409)
         with pytest.raises(HTTPException) as pe:

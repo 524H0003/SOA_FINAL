@@ -167,6 +167,9 @@ async def test_peer_clients_handle_edge_cases_and_errors() -> None:
         if request.url.path == "/api/v1/table-sessions/s-404":
             return httpx.Response(404, json={"detail": "missing"})
         if request.url.path == "/api/v1/tax-configs":
+            bid = request.url.params.get("branch_id", "")
+            if bid == "b-default":
+                return httpx.Response(200, json=[{"branch_id": "b-default", "tax_rate": "0.0800"}])
             return httpx.Response(200, json=[])
         return httpx.Response(503, json={"detail": "down"})
 

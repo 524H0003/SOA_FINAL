@@ -239,6 +239,14 @@ class AdminUserService:
                     "message": "Cannot self-assign permissions beyond current role",
                 },
             )
+        if user.id == actor_user_id and user.role_name == "IT_ADMIN" and role_name != "IT_ADMIN":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "SELF_DEMOTION_PROTECTED",
+                    "message": "IT_ADMIN cannot demote themselves",
+                },
+            )
         if (
             user.role_name == "IT_ADMIN"
             and role_name != "IT_ADMIN"

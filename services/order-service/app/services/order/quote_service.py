@@ -204,6 +204,16 @@ class QuoteService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail={"code": "ORDER_LOCKED", "message": "Order is locked and cannot be edited"},
             )
+        # Check for blocking payments (UC-014)
+        if await self.payment_client.has_blocking_payment(
+            order_id,
+            cookies=cookies,
+            request_id=request_id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "ORDER_LOCKED", "message": "Order has blocking payment and cannot be edited"},
+            )
         if (
             data.expected_quote_version is not None
             and order.quote_version != data.expected_quote_version

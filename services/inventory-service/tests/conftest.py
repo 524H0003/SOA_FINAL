@@ -224,6 +224,13 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
         sub="admin-1",
     )
     mock_peers.register_token(
+        "manager_global",
+        role_name="MANAGER",
+        permissions_bitmask=ROLE_BITMASKS["MANAGER"],
+        branch_id=None,
+        sub="mgr-global",
+    )
+    mock_peers.register_token(
         "manager_b1",
         role_name="MANAGER",
         permissions_bitmask=ROLE_BITMASKS["MANAGER"],

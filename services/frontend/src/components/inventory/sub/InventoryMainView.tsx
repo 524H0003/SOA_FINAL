@@ -19,6 +19,9 @@ import {
   InventoryIngredientCreateView,
 } from "@/src/components/inventory/InventoryCatalogDialogs";
 import {
+  InventoryDailyExportSection,
+} from "@/src/components/inventory/InventoryDailyExportSection";
+import {
   InventoryIngredientPriceSection,
 } from "@/src/components/inventory/InventoryIngredientPriceSection";
 import {
@@ -148,14 +151,26 @@ export function InventoryMainView({
                         {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
                       </TabsTrigger>
                       <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
+                      <TabsTrigger value="daily-export">
+                        Xuất bán theo ngày
+                      </TabsTrigger>
                     </>
                   ) : null}
                   <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
                   {hasInventoryMan ? (
-                    <TabsTrigger value="stocktake">
-                      Kiểm kê cuối ngày
+                    <>
+                      <TabsTrigger value="stocktake">
+                        Kiểm kê cuối ngày
+                      </TabsTrigger>
+                      <TabsTrigger value="daily-export">
+                        Xuất bán theo ngày
+                      </TabsTrigger>
+                    </>
+                  ) : (
+                    <TabsTrigger value="daily-export">
+                      Xuất bán theo ngày
                     </TabsTrigger>
-                  ) : null}
+                  )}
                 </TabsList>
               </ScrollRow>
 
@@ -246,6 +261,13 @@ export function InventoryMainView({
               onFinalizeStocktake={handleFinalizeStocktake}
             />
           ) : null}
+          <InventoryDailyExportSection
+            activeBranchId={state.activeBranchId}
+            menuItems={state.menuItems}
+            ingredients={state.ingredients}
+            purchaseOrders={state.purchaseOrders}
+            orders={state.orders}
+          />
         </Tabs>
         </LargeTabsBox>
         </Stack>

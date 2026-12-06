@@ -117,6 +117,7 @@ class VoucherHoldService:
             expires_at=datetime.now(UTC) + timedelta(minutes=settings.VOUCHER_HOLD_TTL_MINUTES),
         )
         self.db.add(hold)
+        self.db.flush()  # Get hold.id before creating EventOutbox
         self.db.add(
             EventOutbox(
                 aggregate_type="VoucherHold",

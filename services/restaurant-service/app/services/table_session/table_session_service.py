@@ -162,7 +162,8 @@ class TableSessionService:
         cookies: dict[str, str] | None,
         request_id: str | None,
     ) -> list[str]:
-        """Verify all non-cancelled orders in session are payment-settled and served/completed."""
+        """Verify all non-cancelled orders in session are payment-settled and served/completed.
+        If payment_succeeded is True, allow closing regardless of order status (paid orders can be closed)."""
         orders = await self.order_client.get_session_orders(
             session_id,
             cookies=cookies,
@@ -173,6 +174,7 @@ class TableSessionService:
             normalized = order.status.upper()
             if normalized == "CANCELLED":
                 continue
+            # If payment succeeded, allow session close regardless of order status
             if order.payment_succeeded:
                 continue
             if normalized not in {"COMPLETED", "SERVED"}:
