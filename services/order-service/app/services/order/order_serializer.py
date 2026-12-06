@@ -74,8 +74,7 @@ class OrderSerializer:
         )
         order.subtotal_amount = OrderSerializer.quantize_money(subtotal)
         order.total_amount = OrderSerializer.quantize_money(
-            max(Decimal("0.00"), order.subtotal_amount -
-                order.discount_amount + order.tax_amount)
+            max(Decimal("0.00"), order.subtotal_amount - order.discount_amount + order.tax_amount)
         )
         return order.subtotal_amount
 
@@ -94,8 +93,7 @@ class OrderSerializer:
         )
         if station_filter is not None:
             item_query = item_query.filter(OrderItem.station == station_filter)
-        items = item_query.order_by(
-            OrderItem.created_at.asc(), OrderItem.id.asc()).all()
+        items = item_query.order_by(OrderItem.created_at.asc(), OrderItem.id.asc()).all()
 
         quote = (
             db.query(Quote)
@@ -125,8 +123,7 @@ class OrderSerializer:
             stock_consumed=order.stock_consumed,
             compensation_pending=compensation_pending,
             items=[OrderItemResponse.model_validate(i) for i in items],
-            active_quote=QuoteResponse.model_validate(
-                quote) if quote is not None else None,
+            active_quote=QuoteResponse.model_validate(quote) if quote is not None else None,
             created_at=order.created_at,
             updated_at=order.updated_at,
         )

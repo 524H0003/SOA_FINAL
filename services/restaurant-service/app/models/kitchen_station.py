@@ -21,12 +21,6 @@ class KitchenStation(Base, BaseEntity):
         index=True,
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    display_order: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=0
-    )
-    is_active: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=True, index=True
-    )
-    is_deleted: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, index=True
-    )
+    display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+    is_deleted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
