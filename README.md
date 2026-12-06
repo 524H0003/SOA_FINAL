@@ -238,6 +238,7 @@ export MYPYPATH="$PWD:$PWD/..:$PWD/../test-utils"
 mypy --config-file ../pyproject.toml app tests
 ruff check --config ../pyproject.toml app tests
 ruff format --check --config ../pyproject.toml app tests
+pylint --rcfile=../pyproject.toml --ignore=.venv app tests
 pytest -c ../pyproject.toml --collect-only --no-cov -m unit tests
 pytest -c ../pyproject.toml --collect-only --no-cov -m integration tests
 pytest -c ../pyproject.toml tests --cov=app --cov-config=../pyproject.toml --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80
@@ -260,6 +261,7 @@ export MYPYPATH="$PWD/services:$PWD/services/test-utils"
 mypy --config-file services/pyproject.toml services/shared services/test-utils/test_utils services/test-utils/tests
 ruff check --config services/pyproject.toml services/shared services/test-utils
 ruff format --check --config services/pyproject.toml services/shared services/test-utils
+pylint --rcfile=services/pyproject.toml --ignore=.venv services/shared services/test-utils/test_utils services/test-utils/tests
 pytest -c services/pyproject.toml services/test-utils/tests --cov=test_utils --cov-config=services/pyproject.toml --cov-fail-under=80
 ```
 
