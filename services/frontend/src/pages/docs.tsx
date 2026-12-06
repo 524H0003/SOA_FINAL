@@ -1,6 +1,4 @@
-/**
- * Unified API documentation page backed by the six live OpenAPI contracts.
- */
+/** Unified API documentation page backed by the six live OpenAPI contracts. */
 
 import { useMemo, useState } from "react";
 
@@ -72,7 +70,13 @@ class DocumentationPageModel {
 
   /** Returns the default service specification. */
   public getDefaultService(): ServiceSpec {
-    return this.getServices()[0] ?? { name: "Service", shortName: "API", url: "/openapi.json" };
+    return (
+      this.getServices()[0] ?? {
+        name: "Service",
+        shortName: "API",
+        url: "/openapi.json",
+      }
+    );
   }
 }
 
@@ -94,18 +98,23 @@ function DocumentationPage(): React.JSX.Element {
           <CardHeader>
             <CardTitle>SOA Final API Documentation</CardTitle>
             <CardDescription>
-              Chọn một service để xem hợp đồng OpenAPI trực tiếp. Tất cả tài liệu
-              được tập trung tại một điểm truy cập duy nhất.
+              Chọn một service để xem hợp đồng OpenAPI trực tiếp. Tất cả tài
+              liệu được tập trung tại một điểm truy cập duy nhất.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <nav aria-label="Service documentation" className="flex flex-wrap gap-2">
+            <nav
+              aria-label="Service documentation"
+              className="flex flex-wrap gap-2"
+            >
               {services.map((service) => (
                 <Button
                   key={service.url}
                   aria-label={service.name}
                   type="button"
-                  variant={selectedService.url === service.url ? "default" : "outline"}
+                  variant={
+                    selectedService.url === service.url ? "default" : "outline"
+                  }
                   size="sm"
                   onClick={() => setSelectedService(service)}
                   aria-pressed={selectedService.url === service.url}

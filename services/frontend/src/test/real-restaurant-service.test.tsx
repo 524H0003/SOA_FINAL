@@ -339,7 +339,7 @@ describe("RealRestaurantService", () => {
     await service.syncState(undefined, 17);
     await service.syncState();
     expect(inventoryApi.listStocktakes).toHaveBeenCalledTimes(1);
-    expect(inventoryOpsApi.listSuppliers).toHaveBeenCalledTimes(1);
+    expect(inventoryOpsApi.listSuppliers).toHaveBeenCalledTimes(2);
     expect(adminApi.listUsers).toHaveBeenCalledTimes(1);
   });
 

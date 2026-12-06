@@ -96,7 +96,10 @@ export class RealRestaurantService {
   }
 
   /** Synchronizes state from all 6 backend microservices into cache. */
-  public async syncState(branchId?: string, userBitmask?: number): Promise<RestaurantState> {
+  public async syncState(
+    branchId?: string,
+    userBitmask?: number,
+  ): Promise<RestaurantState> {
     return this.stateLoader.syncFromBackend(branchId, userBitmask);
   }
 
@@ -215,7 +218,11 @@ export class RealRestaurantService {
     oldAreaName: string,
     newAreaName: string,
   ): Promise<OperationResult<null>> {
-    return this.tableService.renameTableArea(branchId, oldAreaName, newAreaName);
+    return this.tableService.renameTableArea(
+      branchId,
+      oldAreaName,
+      newAreaName,
+    );
   }
 
   /** Places a new order round with quote locking and optional VietQR attempt. */
@@ -261,7 +268,12 @@ export class RealRestaurantService {
     voucherCode: string | null = null,
     tipAmount: number = 0,
   ): Promise<OperationResult<OrderRecord>> {
-    return this.orderService.paySessionOrders(sessionId, method, voucherCode, tipAmount);
+    return this.orderService.paySessionOrders(
+      sessionId,
+      method,
+      voucherCode,
+      tipAmount,
+    );
   }
 
   /** Settles all session orders and requests table auto-close (UC-044). */
@@ -271,7 +283,12 @@ export class RealRestaurantService {
     voucherCode: string | null = null,
     tipAmount: number = 0,
   ): Promise<OperationResult<OrderRecord>> {
-    return this.orderService.settleAndCloseSession(sessionId, method, voucherCode, tipAmount);
+    return this.orderService.settleAndCloseSession(
+      sessionId,
+      method,
+      voucherCode,
+      tipAmount,
+    );
   }
 
   /** Creates a customer table service call (UC-043). */
@@ -280,7 +297,11 @@ export class RealRestaurantService {
     tableNumber: string,
     requestType: string,
   ): Promise<OperationResult<null>> {
-    return this.orderService.createServiceCall(branchId, tableNumber, requestType);
+    return this.orderService.createServiceCall(
+      branchId,
+      tableNumber,
+      requestType,
+    );
   }
 
   /** Resolves a customer service call (UC-043). */
@@ -293,7 +314,10 @@ export class RealRestaurantService {
     return this.menuService.toggleMenuItemAvailability(menuId);
   }
 
-  /** Creates or updates a menu item and updates cached catalog state immediately. */
+  /**
+   * Creates or updates a menu item and updates cached catalog state
+   * immediately.
+   */
   public async upsertMenuItem(
     payload: UpsertMenuItemPayload,
   ): Promise<OperationResult<MenuItem>> {
@@ -375,7 +399,11 @@ export class RealRestaurantService {
     receivedMap: ReadonlyMap<string, number>,
     expiryDatesMap?: ReadonlyMap<string, string>,
   ): Promise<OperationResult<PurchaseOrder>> {
-    return this.inventoryService.receivePurchaseOrder(poId, receivedMap, expiryDatesMap);
+    return this.inventoryService.receivePurchaseOrder(
+      poId,
+      receivedMap,
+      expiryDatesMap,
+    );
   }
 
   /** Cancels a pending purchase order (UC-042). */
@@ -389,7 +417,11 @@ export class RealRestaurantService {
     branchId?: string,
     closedBy?: string,
   ): Promise<OperationResult<StocktakeRecord | null>> {
-    return this.inventoryService.finalizeEndOfDayStocktake(countedMap, branchId, closedBy);
+    return this.inventoryService.finalizeEndOfDayStocktake(
+      countedMap,
+      branchId,
+      closedBy,
+    );
   }
 
   /** Creates a promotional voucher campaign (UC-033). */
@@ -441,7 +473,10 @@ export class RealRestaurantService {
     return this.userService.createUserAccount(payload);
   }
 
-  /** Updates staff RBAC role, 16-bit bitmask, active status, and optional password reset. */
+  /**
+   * Updates staff RBAC role, 16-bit bitmask, active status, and optional
+   * password reset.
+   */
   public updateUserRbac(
     userId: string,
     role: UserRole,
@@ -577,7 +612,10 @@ export class RealRestaurantService {
     labelId: string,
     adminName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    return this.shelfLifeService.cancelShelfLifeLabelByAdmin(labelId, adminName);
+    return this.shelfLifeService.cancelShelfLifeLabelByAdmin(
+      labelId,
+      adminName,
+    );
   }
 
   /** Adds a new restaurant branch. */
@@ -605,7 +643,9 @@ export class RealRestaurantService {
   }
 
   /** Toggles branch active status. */
-  public toggleBranchActive(branchId: string): Promise<OperationResult<Branch>> {
+  public toggleBranchActive(
+    branchId: string,
+  ): Promise<OperationResult<Branch>> {
     return this.branchService.toggleBranchActive(branchId);
   }
 
@@ -621,7 +661,12 @@ export class RealRestaurantService {
     subtotal: number,
     branchId?: string,
   ): VoucherEvalResult {
-    return this.calculationService.evaluateVoucher(vouchers, code, subtotal, branchId);
+    return this.calculationService.evaluateVoucher(
+      vouchers,
+      code,
+      subtotal,
+      branchId,
+    );
   }
 
   /** Computes aggregate BOM map across order lines. */
@@ -662,7 +707,10 @@ export class RealRestaurantService {
     return this.orderService.deliverOrderLines(orderId, lineIndex);
   }
 
-  /** Saves customer home storefront banner & announcement config (MARKETING or IT_ADMIN). */
+  /**
+   * Saves customer home storefront banner & announcement config (MARKETING or
+   * IT_ADMIN).
+   */
   public async savePortalConfig(
     config: PortalConfig,
   ): Promise<OperationResult<PortalConfig>> {
@@ -677,7 +725,10 @@ export class RealRestaurantService {
       announcement_text: config.announcementText,
     });
     if (!res.ok) {
-      return { ok: false, message: res.error.message ?? "Không thể lưu cấu hình Trang chủ." };
+      return {
+        ok: false,
+        message: res.error.message ?? "Không thể lưu cấu hình Trang chủ.",
+      };
     }
     if (!res.data) {
       return { ok: false, message: "Không thể lưu cấu hình Trang chủ." };

@@ -2,12 +2,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -78,7 +73,7 @@ export function ShelfLifeBtpDetailView({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card px-5 py-3.5">
+      <div className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-3.5">
         <div className="flex min-w-0 items-center gap-3">
           <Button
             type="button"
@@ -92,7 +87,7 @@ export function ShelfLifeBtpDetailView({
           </Button>
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             {!isNew ? (
-              <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-sm font-medium text-foreground">
+              <span className="bg-muted text-foreground rounded px-2.5 py-0.5 font-mono text-sm font-medium">
                 {displayCode}
               </span>
             ) : null}
@@ -130,7 +125,7 @@ export function ShelfLifeBtpDetailView({
                   className="font-mono"
                 />
               ) : (
-                <div className="rounded-md border bg-muted/40 px-3 py-2 font-mono text-sm font-medium">
+                <div className="bg-muted/40 rounded-md border px-3 py-2 font-mono text-sm font-medium">
                   {displayCode}
                 </div>
               )}
@@ -150,7 +145,7 @@ export function ShelfLifeBtpDetailView({
                   <FormFieldError message={errors.get("name")} />
                 </>
               ) : (
-                <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm font-semibold">
+                <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm font-semibold">
                   {nameInput}
                 </div>
               )}
@@ -207,7 +202,9 @@ export function ShelfLifeBtpDetailView({
                         }}
                       >
                         <SelectTrigger aria-label="Đơn vị thời gian">
-                          <SelectValue>{TIME_UNIT_LABELS[timeUnit]}</SelectValue>
+                          <SelectValue>
+                            {TIME_UNIT_LABELS[timeUnit]}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="HOUR">Giờ</SelectItem>
@@ -241,14 +238,14 @@ export function ShelfLifeBtpDetailView({
                       onChange={(e) => onStorageChange(e.target.value)}
                       className="flex-1"
                     />
-                    <span className="shrink-0 rounded-md border bg-muted px-3 py-2 text-sm font-semibold text-muted-foreground">
+                    <span className="bg-muted text-muted-foreground shrink-0 rounded-md border px-3 py-2 text-sm font-semibold">
                       °C
                     </span>
                   </div>
                   <FormFieldError message={errors.get("storage")} />
                 </>
               ) : (
-                <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
                   {formattedStorage}
                 </div>
               )}

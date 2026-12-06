@@ -35,19 +35,17 @@ describe("TableService", () => {
         },
       ],
     });
-    const updateSpy = vi
-      .spyOn(restaurantApi, "updateTable")
-      .mockResolvedValue({
-        ok: true,
-        data: {
-          id: "t-1",
-          branch_id: "br-1",
-          table_number: "B01",
-          area_name: "Sảnh chính",
-          capacity: 4,
-          status: "AVAILABLE",
-        },
-      });
+    const updateSpy = vi.spyOn(restaurantApi, "updateTable").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "t-1",
+        branch_id: "br-1",
+        table_number: "B01",
+        area_name: "Sảnh chính",
+        capacity: 4,
+        status: "AVAILABLE",
+      },
+    });
 
     const result = await tableService.renameTableArea(
       "br-1",
@@ -73,7 +71,10 @@ describe("TableService", () => {
 
   it("resolves a valid anti-IDOR QR token to table and session", async () => {
     // Simulate a logged-in staff user so the code calls getTable for the real table number
-    window.sessionStorage.setItem("activeUser", JSON.stringify({ role: "CASHIER" }));
+    window.sessionStorage.setItem(
+      "activeUser",
+      JSON.stringify({ role: "CASHIER" }),
+    );
 
     vi.spyOn(restaurantApi, "listTableSessions").mockResolvedValue({
       ok: true,

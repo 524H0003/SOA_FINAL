@@ -1,6 +1,4 @@
-import {
-  InventoryShelfLifeSection,
-} from "@/src/components/inventory/InventoryShelfLifeSection";
+import { InventoryShelfLifeSection } from "@/src/components/inventory/InventoryShelfLifeSection";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
@@ -11,6 +9,7 @@ import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Standalone Shelf-Life Governance & Thermal Label Configuration page:
+ *
  * - Primary NCC expiry dates, post-open ingredient hours & prep standards
  * - Thermal label layout & content designer for Admin/HTTT
  */
@@ -75,7 +74,8 @@ function ShelfLifeManagementPage(): React.JSX.Element {
             refreshState();
           }}
           onSaveLabelTemplateConfig={async (config) => {
-            const res = await restaurantService.updateLabelTemplateConfig(config);
+            const res =
+              await restaurantService.updateLabelTemplateConfig(config);
             if (!res.ok) {
               toast.error(res.message);
               return;

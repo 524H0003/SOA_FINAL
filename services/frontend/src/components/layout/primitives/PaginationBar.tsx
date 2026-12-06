@@ -16,8 +16,8 @@ export interface PaginationBarProps {
 }
 
 /**
- * Builds a compact page sequence with ellipsis for large page counts
- * (e.g. `< 1 2 3 ... 100000 >` or `< 1 ... 4 5 6 ... 100000 >`).
+ * Builds a compact page sequence with ellipsis for large page counts (e.g. `< 1
+ * 2 3 ... 100000 >` or `< 1 ... 4 5 6 ... 100000 >`).
  */
 function buildPaginationItems(
   currentPage: number,
@@ -74,7 +74,7 @@ export function PaginationBar({
         item === "ELLIPSIS" ? (
           <span
             key={`ellipsis-${idx}`}
-            className="px-1.5 text-sm text-muted-foreground select-none"
+            className="text-muted-foreground px-1.5 text-sm select-none"
           >
             ...
           </span>

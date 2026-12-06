@@ -138,7 +138,7 @@ function resolveShelfLifeBranchId(branchId?: string): string {
     return branchId;
   }
   return typeof window !== "undefined"
-    ? window.localStorage.getItem("activeBranchId") ?? ""
+    ? (window.localStorage.getItem("activeBranchId") ?? "")
     : "";
 }
 
@@ -233,7 +233,9 @@ export const inventoryOpsApi = {
   },
 
   /** Cancels a pending purchase order (UC-042). */
-  async cancelPurchaseOrder(poId: string): Promise<ApiResult<ApiPurchaseOrder>> {
+  async cancelPurchaseOrder(
+    poId: string,
+  ): Promise<ApiResult<ApiPurchaseOrder>> {
     return apiClient.post<ApiPurchaseOrder>(
       `/api/v1/purchase-orders/${poId}/cancel`,
       {},
@@ -328,7 +330,10 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Lists active and historical shelf-life labels via GET /api/v1/shelf-life/items. */
+  /**
+   * Lists active and historical shelf-life labels via GET
+   * /api/v1/shelf-life/items.
+   */
   async listShelfLifeLabels(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiShelfLifeLabel[]>> {

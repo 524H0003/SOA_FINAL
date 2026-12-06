@@ -208,7 +208,9 @@ class HoldService:
         return HoldCalculator.serialize_group(holds)
 
     def consume_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
-        """Mark hold CONSUMED after verified payment, deduct stock, and emit StockConsumed outbox (UC-027)."""
+        """Mark hold CONSUMED after verified payment, deduct stock, and emit
+        StockConsumed outbox (UC-027).
+        """
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
         consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}

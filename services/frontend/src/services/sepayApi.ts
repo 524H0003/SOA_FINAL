@@ -99,9 +99,7 @@ export async function createSepayQr(
   const settleRes = await fetch("/api/v1/payments/session-settlement", {
     method: "POST",
     credentials: "include",
-    headers: buildPaymentHeaders(
-      `settle-${sessionId}-${Date.now()}`,
-    ),
+    headers: buildPaymentHeaders(`settle-${sessionId}-${Date.now()}`),
     body: JSON.stringify({
       session_id: sessionId,
       tip_amount: String(tipAmount),

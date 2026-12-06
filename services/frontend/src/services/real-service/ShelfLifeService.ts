@@ -186,7 +186,10 @@ export class ShelfLifeService {
     labelId: string,
     managerName: string,
   ): Promise<OperationResult<ShelfLifeLabel>> {
-    const res = await inventoryOpsApi.approveLabelDisposal(labelId, managerName);
+    const res = await inventoryOpsApi.approveLabelDisposal(
+      labelId,
+      managerName,
+    );
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }

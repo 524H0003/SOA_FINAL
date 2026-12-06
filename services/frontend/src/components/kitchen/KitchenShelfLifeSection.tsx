@@ -1,19 +1,9 @@
-import {
-  Clock,
-  Printer,
-  Search,
-  X,
-} from "lucide-react";
+import { Clock, Printer, Search, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-
 
 import {
   EmptyState,
@@ -54,13 +44,19 @@ import {
   formatDateTimeVn,
   formatDateVn,
 } from "@/src/components/inventory/inventoryHelpers";
-import { computePreviewExpiryIso, DEFAULT_LABEL_CONFIG, KitchenShelfLifeModals, type PreviewLabelDraft } from "./KitchenShelfLifeModals";
+import {
+  computePreviewExpiryIso,
+  DEFAULT_LABEL_CONFIG,
+  KitchenShelfLifeModals,
+  type PreviewLabelDraft,
+} from "./KitchenShelfLifeModals";
 import { KitchenSearchResultsTable } from "./KitchenSearchResultsTable";
 
 const ITEMS_PER_PAGE = 7;
 
 /**
  * Kitchen Shelf-Life & Thermal Label workstation:
+ *
  * - Clean pill switcher for NVL and BTP modes
  * - Submit-based search bar (press Enter or click Tìm kiếm)
  * - Click product row to inspect date rules; tick checkboxes to print
@@ -113,7 +109,9 @@ export function KitchenShelfLifeSection({
     : activeRaw;
   const filteredPrep = hasQuery
     ? activePrep.filter((t) => {
-        const code = (t.code?.trim() || formatDefaultBtpCode(t.id)).toLowerCase();
+        const code = (
+          t.code?.trim() || formatDefaultBtpCode(t.id)
+        ).toLowerCase();
         return (
           t.name.toLowerCase().includes(cleanQuery) ||
           code.includes(cleanQuery) ||
@@ -197,7 +195,8 @@ export function KitchenShelfLifeSection({
           unit: ing.unit,
           shelfLifeHours: hours,
           primaryExpiryDate: ing.primaryExpiryDate,
-          storageCondition: ing.storageCondition || activeConfig.storageNote || "0–5°C",
+          storageCondition:
+            ing.storageCondition || activeConfig.storageNote || "0–5°C",
           startedAt: nowIso,
           effectiveExpiryAt: computePreviewExpiryIso(
             hours,
@@ -216,7 +215,8 @@ export function KitchenShelfLifeSection({
           itemName: tpl.name,
           unit: tpl.unit,
           shelfLifeHours: tpl.prepShelfLifeHours,
-          storageCondition: tpl.storageCondition || activeConfig.storageNote || "0–5°C",
+          storageCondition:
+            tpl.storageCondition || activeConfig.storageNote || "0–5°C",
           startedAt: nowIso,
           effectiveExpiryAt: computePreviewExpiryIso(
             tpl.prepShelfLifeHours,
@@ -273,7 +273,9 @@ export function KitchenShelfLifeSection({
       const primaryRow =
         lbl.kind === "RAW"
           ? `<div class="row"><span class="lbl">HSD gốc (NCC):</span><span class="val">${
-              lbl.primaryExpiryDate ? formatDateVn(lbl.primaryExpiryDate) : "Chưa cập nhật"
+              lbl.primaryExpiryDate
+                ? formatDateVn(lbl.primaryExpiryDate)
+                : "Chưa cập nhật"
             }</span></div>`
           : "";
       const cardHtml = `
@@ -446,7 +448,7 @@ export function KitchenShelfLifeSection({
         <div className="flex items-center justify-center">
           <div
             className={
-              "inline-flex items-center rounded-full border border-border " +
+              "border-border inline-flex items-center rounded-full border " +
               "bg-card p-1 shadow-xs"
             }
           >
@@ -455,7 +457,7 @@ export function KitchenShelfLifeSection({
               onClick={() => handleSwitchMode("RAW")}
               className={
                 "inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm " +
-                "font-semibold transition-all cursor-pointer " +
+                "cursor-pointer font-semibold transition-all " +
                 (mode === "RAW"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground")
@@ -468,7 +470,7 @@ export function KitchenShelfLifeSection({
               onClick={() => handleSwitchMode("PREP")}
               className={
                 "inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm " +
-                "font-semibold transition-all cursor-pointer " +
+                "cursor-pointer font-semibold transition-all " +
                 (mode === "PREP"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground")
@@ -481,11 +483,11 @@ export function KitchenShelfLifeSection({
 
         <Card>
           <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <div className="relative flex-1 flex items-center">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative flex flex-1 items-center">
                 <Search
                   className={
-                    "size-4 text-muted-foreground absolute left-3.5 " +
+                    "text-muted-foreground absolute left-3.5 size-4 " +
                     "pointer-events-none"
                   }
                 />
@@ -503,7 +505,7 @@ export function KitchenShelfLifeSection({
                       ? "Nhập tên nguyên vật liệu rồi bấm Tìm kiếm..."
                       : "Nhập tên bán thành phẩm rồi bấm Tìm kiếm..."
                   }
-                  className="h-11 pl-10 pr-9 rounded-full"
+                  className="h-11 rounded-full pr-9 pl-10"
                 />
                 {draftQuery.length > 0 || submittedQuery.length > 0 ? (
                   <button
@@ -511,7 +513,7 @@ export function KitchenShelfLifeSection({
                     aria-label="Xóa từ khóa"
                     onClick={handleClearSearch}
                     className={
-                      "absolute right-3 text-muted-foreground " +
+                      "text-muted-foreground absolute right-3 " +
                       "hover:text-foreground cursor-pointer"
                     }
                   >
@@ -544,15 +546,15 @@ export function KitchenShelfLifeSection({
             </div>
 
             {batchError.length > 0 ? (
-              <p className="text-xs font-medium text-destructive mt-2">
+              <p className="text-destructive mt-2 text-xs font-medium">
                 {batchError}
               </p>
             ) : null}
           </CardHeader>
 
-          <CardContent className="min-h-[440px] flex flex-col justify-between">
+          <CardContent className="flex min-h-[440px] flex-col justify-between">
             {totalItems === 0 ? (
-              <div className="flex-1 flex items-center justify-center">
+              <div className="flex flex-1 items-center justify-center">
                 <EmptyState
                   icon={<Clock />}
                   title="Không tìm thấy sản phẩm phù hợp"
@@ -560,7 +562,7 @@ export function KitchenShelfLifeSection({
                 />
               </div>
             ) : (
-              <div className="flex-1 flex flex-col justify-between gap-4">
+              <div className="flex flex-1 flex-col justify-between gap-4">
                 <KitchenSearchResultsTable
                   mode={mode}
                   rawItems={pagedRaw}

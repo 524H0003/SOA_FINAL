@@ -21,7 +21,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   EmptyState,
@@ -37,12 +36,8 @@ import {
   TableSessionDetailBox,
   TableStatusBadge,
 } from "@/src/components/layout/LayoutPrimitives";
-import {
-  PERMISSIONS,
-} from "@/src/types/restaurant";
-import {
-  formatVnd,
-} from "@/src/utils/formatters";
+import { PERMISSIONS } from "@/src/types/restaurant";
+import { formatVnd } from "@/src/utils/formatters";
 
 import {
   formatElapsedDining,
@@ -58,12 +53,29 @@ export function TablesFloorView({
   readonly ctrl: TablesController;
 }): React.JSX.Element {
   const {
-    navigate, state, areaFilter, setAreaFilter,
-    qrTable, setQrTable, setAreaModalOpen, setEditingAreaTarget, setNewAreaInput,
-    isAdmin, canManageTables, branch, areas, visibleTables,
-    occupiedCount, availableCount, reservedCount,
-    handleOpenSession, handleCancelReservation, handleCloseSession,
-    openTableDialog, handleDeleteTable, getQrUrlForTable,
+    navigate,
+    state,
+    areaFilter,
+    setAreaFilter,
+    qrTable,
+    setQrTable,
+    setAreaModalOpen,
+    setEditingAreaTarget,
+    setNewAreaInput,
+    isAdmin,
+    canManageTables,
+    branch,
+    areas,
+    visibleTables,
+    occupiedCount,
+    availableCount,
+    reservedCount,
+    handleOpenSession,
+    handleCancelReservation,
+    handleCloseSession,
+    openTableDialog,
+    handleDeleteTable,
+    getQrUrlForTable,
     handleCopyQrLink,
   } = ctrl;
   return (

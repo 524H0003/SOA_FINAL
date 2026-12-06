@@ -3,12 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -128,7 +123,7 @@ export function ShelfLifeNvlDetailView({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card px-5 py-3.5">
+      <div className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-3.5">
         <div className="flex min-w-0 items-center gap-3">
           <Button
             type="button"
@@ -141,7 +136,7 @@ export function ShelfLifeNvlDetailView({
             <ArrowLeft className="size-5" />
           </Button>
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-            <span className="rounded bg-muted px-2.5 py-0.5 font-mono text-sm font-medium text-foreground">
+            <span className="bg-muted text-foreground rounded px-2.5 py-0.5 font-mono text-sm font-medium">
               {nvlCode}
             </span>
             <h2 className="truncate text-lg font-bold sm:text-xl">
@@ -165,38 +160,38 @@ export function ShelfLifeNvlDetailView({
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Mã NVL</Label>
-            <div className="rounded-md border bg-muted/40 px-3 py-2 font-mono text-sm font-medium">
+            <Label className="text-muted-foreground text-xs">Mã NVL</Label>
+            <div className="bg-muted/40 rounded-md border px-3 py-2 font-mono text-sm font-medium">
               {nvlCode}
             </div>
           </div>
 
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
-            <Label className="text-xs text-muted-foreground">
+            <Label className="text-muted-foreground text-xs">
               Nguyên vật liệu
             </Label>
-            <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm font-semibold">
+            <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm font-semibold">
               {ingredient.name}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Đơn vị</Label>
-            <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm font-medium">
+            <Label className="text-muted-foreground text-xs">Đơn vị</Label>
+            <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm font-medium">
               {unitLabel}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Mã NCC</Label>
-            <div className="rounded-md border bg-muted/40 px-3 py-2 font-mono text-sm">
+            <Label className="text-muted-foreground text-xs">Mã NCC</Label>
+            <div className="bg-muted/40 rounded-md border px-3 py-2 font-mono text-sm">
               {supplierCode}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Tên NCC</Label>
-            <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+            <Label className="text-muted-foreground text-xs">Tên NCC</Label>
+            <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
               {supplierName}
             </div>
           </div>
@@ -235,7 +230,7 @@ export function ShelfLifeNvlDetailView({
                   onChange={onExpiryChange}
                 />
               ) : (
-                <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
                   {ingredient.primaryExpiryDate
                     ? formatDateVn(ingredient.primaryExpiryDate)
                     : "Chưa cập nhật"}
@@ -297,12 +292,12 @@ export function ShelfLifeNvlDetailView({
                     onChange={(e) => onStorageChange(e.target.value)}
                     className="flex-1"
                   />
-                  <span className="shrink-0 rounded-md border bg-muted px-3 py-2 text-sm font-semibold text-muted-foreground">
+                  <span className="bg-muted text-muted-foreground shrink-0 rounded-md border px-3 py-2 text-sm font-semibold">
                     °C
                   </span>
                 </div>
               ) : (
-                <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
                   {ingredient.storageCondition || "0–5°C"}
                 </div>
               )}
@@ -330,7 +325,7 @@ export function ShelfLifeNvlDetailView({
                 onChange={(e) => onSpecificationChange(e.target.value)}
               />
             ) : (
-              <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+              <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
                 {specificationInput.trim() || "—"}
               </div>
             )}
@@ -347,7 +342,7 @@ export function ShelfLifeNvlDetailView({
                 onChange={(e) => onUsageChange(e.target.value)}
               />
             ) : (
-              <div className="min-h-[88px] whitespace-pre-wrap rounded-md border bg-muted/40 px-3 py-2.5 text-sm leading-relaxed">
+              <div className="bg-muted/40 min-h-[88px] rounded-md border px-3 py-2.5 text-sm leading-relaxed whitespace-pre-wrap">
                 {usageInput.trim() || "—"}
               </div>
             )}
@@ -362,9 +357,7 @@ export function ShelfLifeNvlDetailView({
                   type="url"
                   placeholder="Dán đường dẫn ảnh (https://...)"
                   value={
-                    imageUrlInput.startsWith("data:image/")
-                      ? ""
-                      : imageUrlInput
+                    imageUrlInput.startsWith("data:image/") ? "" : imageUrlInput
                   }
                   onChange={(e) =>
                     onImageUrlChange(normalizeImageUrl(e.target.value))
@@ -405,7 +398,7 @@ export function ShelfLifeNvlDetailView({
             <FormFieldError message={uploadError} />
 
             {resolvedImageUrl && !imgLoadError ? (
-              <div className="overflow-hidden rounded-lg border bg-muted/20 p-3">
+              <div className="bg-muted/20 overflow-hidden rounded-lg border p-3">
                 <img
                   src={resolvedImageUrl}
                   alt={ingredient.name}
@@ -414,7 +407,7 @@ export function ShelfLifeNvlDetailView({
                 />
               </div>
             ) : (
-              <div className="flex h-36 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/20 text-muted-foreground">
+              <div className="bg-muted/20 text-muted-foreground flex h-36 flex-col items-center justify-center gap-2 rounded-lg border border-dashed">
                 <ImageIcon className="size-8 opacity-40" />
                 <span className="text-xs">
                   {imgLoadError

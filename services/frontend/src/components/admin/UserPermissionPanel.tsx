@@ -69,7 +69,7 @@ export function UserPermissionPanel({
 }: UserPermissionPanelProps): React.JSX.Element {
   return (
     <Stack gap="lg">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <Button variant="outline" onClick={onBack}>
           <ArrowLeft />
           Quay lại danh sách
@@ -119,7 +119,7 @@ export function UserPermissionPanel({
           <Stack gap="md">
             {canEdit && onResetPasswordChange ? (
               <SurfaceBox>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <Label htmlFor="rbac-reset-password">
                     Đặt lại mật khẩu mới
                   </Label>
@@ -140,12 +140,17 @@ export function UserPermissionPanel({
               {getRoleLabel(draftRole)}.
             </MutedText>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {PERMISSION_LIST.filter(
                 (perm) => perm.bit !== PERMISSIONS.USER_READ,
               ).map((perm) => {
                 const isLockedAdminPerm =
-                  draftRole === "ADMIN" && perm.bit === PERMISSIONS.USER_WRITE;
+                  draftRole === "ADMIN" &&
+                  (perm.bit === PERMISSIONS.USER_WRITE ||
+                    perm.bit === PERMISSIONS.MENU_MANAGE ||
+                    perm.bit === PERMISSIONS.INVENTORY_PRICE_WRITE ||
+                    perm.bit === PERMISSIONS.SHELF_LIFE_CONFIG ||
+                    perm.bit === PERMISSIONS.RECIPE_MANAGE);
                 return (
                   <SurfaceBox key={perm.code}>
                     <InlineRow justify="between">

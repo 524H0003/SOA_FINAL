@@ -5,9 +5,7 @@ import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";
 
-/**
- * Standardized Dish Recipe (BOM) governance page restricted to Manager & Admin.
- */
+/** Standardized Dish Recipe (BOM) governance page restricted to Manager & Admin. */
 function BomPage(): React.JSX.Element {
   const { state, refreshState } = useRestaurant();
 

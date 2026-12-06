@@ -2,12 +2,7 @@ import { Plus, Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -54,7 +49,10 @@ export interface ShelfLifeBtpTableCardProps {
   readonly onCreateNew: () => void;
 }
 
-/** BTP shelf-life standards table with sticky columns, right-aligned search & pagination. */
+/**
+ * BTP shelf-life standards table with sticky columns, right-aligned search &
+ * pagination.
+ */
 export function ShelfLifeBtpTableCard({
   isAdmin,
   draftQuery,
@@ -79,7 +77,7 @@ export function ShelfLifeBtpTableCard({
           className="flex flex-wrap items-center justify-end gap-2"
         >
           <div className="relative w-64 sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input
               value={draftQuery}
               onChange={(e) => onDraftQueryChange(e.target.value)}
@@ -124,26 +122,26 @@ export function ShelfLifeBtpTableCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden">
+        <div className="[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent">
           <Table className="min-w-[980px] border-separate border-spacing-0">
             <TableHeader>
               <TableRow>
-                <TableHead className="sticky left-0 z-20 w-[150px] min-w-[150px] whitespace-nowrap border-b border-r bg-muted/95 px-4 py-3.5 text-sm font-semibold backdrop-blur-xs">
+                <TableHead className="bg-muted/95 sticky left-0 z-20 w-[150px] min-w-[150px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap backdrop-blur-xs">
                   Mã BTP
                 </TableHead>
-                <TableHead className="sticky left-[150px] z-20 w-[260px] min-w-[260px] whitespace-nowrap border-b border-r bg-muted/95 px-4 py-3.5 text-sm font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+                <TableHead className="bg-muted/95 sticky left-[150px] z-20 w-[260px] min-w-[260px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
                   Bán thành phẩm
                 </TableHead>
-                <TableHead className="min-w-[190px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+                <TableHead className="bg-muted/50 min-w-[190px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                   <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
                 </TableHead>
-                <TableHead className="min-w-[175px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+                <TableHead className="bg-muted/50 min-w-[175px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                   <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
                 </TableHead>
-                <TableHead className="min-w-[120px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+                <TableHead className="bg-muted/50 min-w-[120px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                   <CenteredCell>Trạng thái</CenteredCell>
                 </TableHead>
-                <TableHead className="sticky right-0 z-20 w-[115px] min-w-[115px] whitespace-nowrap border-b border-l bg-muted/95 px-4 py-3.5 text-sm font-semibold shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+                <TableHead className="bg-muted/95 sticky right-0 z-20 w-[115px] min-w-[115px] border-b border-l px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
                   <CenteredCell>Thao tác</CenteredCell>
                 </TableHead>
               </TableRow>
@@ -153,7 +151,7 @@ export function ShelfLifeBtpTableCard({
                 <TableRow>
                   <TableCell
                     colSpan={6}
-                    className="py-10 text-center text-[15px] text-muted-foreground"
+                    className="text-muted-foreground py-10 text-center text-[15px]"
                   >
                     Không tìm thấy bán thành phẩm phù hợp.
                   </TableCell>
@@ -162,16 +160,16 @@ export function ShelfLifeBtpTableCard({
                 rows.map((row) => (
                   <TableRow
                     key={row.tpl.id}
-                    className="group cursor-pointer hover:bg-muted/30"
+                    className="group hover:bg-muted/30 cursor-pointer"
                     onClick={() => onSelectRow(row.tpl)}
                   >
-                    <TableCell className="sticky left-0 z-10 whitespace-nowrap border-b border-r bg-card px-4 py-3.5 font-mono text-[15px] font-medium text-foreground group-hover:bg-muted/30">
+                    <TableCell className="bg-card text-foreground group-hover:bg-muted/30 sticky left-0 z-10 border-r border-b px-4 py-3.5 font-mono text-[15px] font-medium whitespace-nowrap">
                       {row.btpCode}
                     </TableCell>
-                    <TableCell className="sticky left-[150px] z-10 whitespace-nowrap border-b border-r bg-card px-4 py-3.5 text-[15px] font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] group-hover:bg-muted/30">
+                    <TableCell className="bg-card group-hover:bg-muted/30 sticky left-[150px] z-10 border-r border-b px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
                       {row.tpl.name}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap border-b px-4 py-3.5">
+                    <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">
                       <CenteredCell>
                         <Badge
                           variant="secondary"
@@ -181,12 +179,12 @@ export function ShelfLifeBtpTableCard({
                         </Badge>
                       </CenteredCell>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap border-b px-4 py-3.5 text-[15px]">
+                    <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
                       <CenteredCell>
                         {row.tpl.storageCondition || "0–5°C"}
                       </CenteredCell>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap border-b px-4 py-3.5">
+                    <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">
                       <CenteredCell>
                         <Badge
                           variant={row.isActive ? "default" : "secondary"}
@@ -197,7 +195,7 @@ export function ShelfLifeBtpTableCard({
                       </CenteredCell>
                     </TableCell>
                     <TableCell
-                      className="sticky right-0 z-10 whitespace-nowrap border-b border-l bg-card px-4 py-3.5 shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)] group-hover:bg-muted/30"
+                      className="bg-card group-hover:bg-muted/30 sticky right-0 z-10 border-b border-l px-4 py-3.5 whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <CenteredCell>

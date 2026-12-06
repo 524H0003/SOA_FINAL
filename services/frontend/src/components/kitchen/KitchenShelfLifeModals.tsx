@@ -109,7 +109,10 @@ export interface KitchenShelfLifeModalsProps {
   readonly printCounts: ReadonlyMap<string, number>;
   /** Updates the copy count for one batch. */
   readonly onUpdatePrintCount: (id: string, val: number) => void;
-  /** Updates the opened/prepped time (HH:mm) for one batch and recomputes expiry. */
+  /**
+   * Updates the opened/prepped time (HH:mm) for one batch and recomputes
+   * expiry.
+   */
   readonly onUpdateStartedTime: (id: string, hhmm: string) => void;
   /** Active thermal sticker template configuration. */
   readonly activeConfig: LabelTemplateConfig;
@@ -143,9 +146,9 @@ export function KitchenShelfLifeRow({
       <button
         type="button"
         onClick={onInspect}
-        className="flex items-center text-left min-w-0 flex-1 cursor-pointer"
+        className="flex min-w-0 flex-1 cursor-pointer items-center text-left"
       >
-        <strong className="text-sm sm:text-base font-bold text-foreground">
+        <strong className="text-foreground text-sm font-bold sm:text-base">
           {name}
         </strong>
       </button>
@@ -158,7 +161,7 @@ export function KitchenShelfLifeRow({
         onClick={onToggle}
         className={
           "flex size-6 shrink-0 items-center justify-center rounded-md border-2 " +
-          "transition-colors cursor-pointer " +
+          "cursor-pointer transition-colors " +
           (isChecked
             ? "border-primary bg-primary text-primary-foreground"
             : "border-muted-foreground/40 bg-background")
@@ -170,7 +173,10 @@ export function KitchenShelfLifeRow({
   );
 }
 
-/** Renders the ingredient/BTP detail modal and the multi-sticker print preview modal. */
+/**
+ * Renders the ingredient/BTP detail modal and the multi-sticker print preview
+ * modal.
+ */
 export function KitchenShelfLifeModals({
   detailTarget,
   onCloseDetail,
@@ -298,15 +304,15 @@ export function KitchenShelfLifeModals({
           </Button>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {previewDrafts.map((lbl) => {
             const qty = printCounts.get(lbl.id) ?? 1;
             return (
               <div
                 key={lbl.id}
                 className={
-                  "rounded-xl border-2 border-dashed border-foreground/30 " +
-                  "bg-card p-4 flex flex-col justify-between gap-3 min-h-44"
+                  "border-foreground/30 rounded-xl border-2 border-dashed " +
+                  "bg-card flex min-h-44 flex-col justify-between gap-3 p-4"
                 }
               >
                 <div className="flex items-start justify-between gap-2">
@@ -327,7 +333,7 @@ export function KitchenShelfLifeModals({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[11px]">
                       Số lượng:
                     </span>
                     <div
@@ -347,20 +353,20 @@ export function KitchenShelfLifeModals({
                         }
                         className={
                           "h-7 w-9 border-0 bg-transparent text-center text-xs " +
-                          "font-bold px-1 shadow-none focus-visible:ring-0 " +
+                          "px-1 font-bold shadow-none focus-visible:ring-0 " +
                           "[appearance:textfield] " +
                           "[&::-webkit-outer-spin-button]:appearance-none " +
                           "[&::-webkit-inner-spin-button]:appearance-none"
                         }
                         aria-label={`Số lượng ${lbl.itemName}`}
                       />
-                      <div className="flex flex-col border-l border-border">
+                      <div className="border-border flex flex-col border-l">
                         <button
                           type="button"
                           aria-label={`Tăng số lượng ${lbl.itemName}`}
                           onClick={() => onUpdatePrintCount(lbl.id, qty + 1)}
                           className={
-                            "px-1 py-0.5 hover:bg-muted text-foreground " +
+                            "hover:bg-muted text-foreground px-1 py-0.5 " +
                             "cursor-pointer leading-none"
                           }
                         >
@@ -371,7 +377,7 @@ export function KitchenShelfLifeModals({
                           aria-label={`Giảm số lượng ${lbl.itemName}`}
                           onClick={() => onUpdatePrintCount(lbl.id, qty - 1)}
                           className={
-                            "px-1 py-0.5 border-t border-border hover:bg-muted " +
+                            "border-border hover:bg-muted border-t px-1 py-0.5 " +
                             "text-foreground cursor-pointer leading-none"
                           }
                         >
@@ -382,14 +388,16 @@ export function KitchenShelfLifeModals({
                   </div>
                 </div>
 
-                <strong className="text-base font-extrabold leading-snug text-foreground">
+                <strong className="text-foreground text-base leading-snug font-extrabold">
                   {lbl.itemName}
                 </strong>
 
-                <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1.5">
+                <div className="border-border/80 flex flex-col gap-1.5 border-t pt-2.5">
                   {activeConfig.showStartedAt ? (
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-muted-foreground">{lbl.kind === "RAW" ? "Ngày mở:" : "Ngày sơ chế:"}</span>
+                      <span className="text-muted-foreground">
+                        {lbl.kind === "RAW" ? "Ngày mở:" : "Ngày sơ chế:"}
+                      </span>
                       <div className="flex items-center gap-1.5">
                         <KitchenTimePickerPopover
                           value={toLocalTimeInput(lbl.startedAt)}
@@ -398,8 +406,12 @@ export function KitchenShelfLifeModals({
                             onUpdateStartedTime(lbl.id, hhmm)
                           }
                         />
-                        <span className="text-[11px] text-muted-foreground tabular-nums">
-                          {new Date(lbl.startedAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })}
+                        <span className="text-muted-foreground text-[11px] tabular-nums">
+                          {new Date(lbl.startedAt).toLocaleDateString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                          })}
                         </span>
                       </div>
                     </div>
@@ -417,12 +429,12 @@ export function KitchenShelfLifeModals({
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold text-foreground">HSD:</span>
-                    <strong className="font-extrabold text-destructive tabular-nums">
+                    <span className="text-foreground font-bold">HSD:</span>
+                    <strong className="text-destructive font-extrabold tabular-nums">
                       {formatDateTimeVn(lbl.effectiveExpiryAt)}
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between text-xs pt-0.5">
+                  <div className="flex items-center justify-between pt-0.5 text-xs">
                     <span className="text-muted-foreground">Bảo quản:</span>
                     <Badge variant="secondary" className="text-[11px]">
                       {lbl.storageCondition}

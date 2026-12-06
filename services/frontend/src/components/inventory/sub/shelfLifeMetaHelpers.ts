@@ -1,6 +1,9 @@
 import type { Ingredient, Supplier } from "@/src/types/restaurant";
 
-/** Formats canonical hours cleanly in Vietnamese (e.g. "3 tháng", "3 ngày", "24 giờ"). */
+/**
+ * Formats canonical hours cleanly in Vietnamese (e.g. "3 tháng", "3 ngày", "24
+ * giờ").
+ */
 export function formatShelfLifeDuration(hours: number): string {
   if (hours >= 720 && hours % 720 === 0) return `${hours / 720} tháng`;
   if (hours >= 48 && hours % 24 === 0) return `${hours / 24} ngày`;
@@ -9,13 +12,19 @@ export function formatShelfLifeDuration(hours: number): string {
 
 /** Formats ingredient UUID into a concise NVL code. */
 export function formatNvlCode(id: string): string {
-  const clean = id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase();
+  const clean = id
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(0, 6)
+    .toUpperCase();
   return clean ? `NVL-${clean}` : "NVL-000";
 }
 
 /** Formats prep template UUID into a default BTP code. */
 export function formatDefaultBtpCode(id: string): string {
-  const clean = id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase();
+  const clean = id
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(0, 6)
+    .toUpperCase();
   return clean ? `BTP-${clean}` : "BTP-000";
 }
 
@@ -24,7 +33,10 @@ export function normalizeNvlUnit(unit: string): "PAK" | "KG" {
   return unit.trim().toUpperCase() === "KG" ? "KG" : "PAK";
 }
 
-/** Resolves supplier code & name from supplier catalog or ingredient supplierRef. */
+/**
+ * Resolves supplier code & name from supplier catalog or ingredient
+ * supplierRef.
+ */
 export function resolveSupplierInfo(
   ing: Ingredient,
   suppliers: readonly Supplier[],
@@ -46,15 +58,19 @@ export function resolveSupplierInfo(
 }
 
 /**
- * Extracts the direct image URL when a user pastes a Google Images redirect link
- * (`google.com/imgres?...&imgurl=...`), otherwise returns the trimmed URL.
+ * Extracts the direct image URL when a user pastes a Google Images redirect
+ * link (`google.com/imgres?...&imgurl=...`), otherwise returns the trimmed
+ * URL.
  */
 export function normalizeImageUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
   try {
     const parsed = new URL(trimmed);
-    if (parsed.hostname.includes("google.") && parsed.pathname.includes("imgres")) {
+    if (
+      parsed.hostname.includes("google.") &&
+      parsed.pathname.includes("imgres")
+    ) {
       const direct = parsed.searchParams.get("imgurl");
       if (direct) return direct.trim();
     }
@@ -64,7 +80,10 @@ export function normalizeImageUrl(raw: string): string {
   return trimmed;
 }
 
-/** Compresses a local image File via canvas into a compact JPEG Data URL (~60-100KB). */
+/**
+ * Compresses a local image File via canvas into a compact JPEG Data URL
+ * (~60-100KB).
+ */
 export function compressImageFileToDataUrl(
   file: File,
   maxDim = 800,

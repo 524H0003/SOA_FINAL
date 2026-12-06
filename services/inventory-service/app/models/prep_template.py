@@ -22,6 +22,6 @@ class PrepTemplate(Base, BaseEntity):
     )
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     prep_shelf_life_hours: Mapped[int] = mapped_column(Integer, nullable=False)
-    storage_condition: Mapped[str] = mapped_column(String(100), nullable=False, default="0–5°C")
+    storage_condition: Mapped[str] = mapped_column(String(100), nullable=False, default="0-5°C")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

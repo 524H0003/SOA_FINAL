@@ -78,7 +78,10 @@ export class MenuService {
         : `Đã thêm món ${res.data.name} vào thực đơn.`,
       data: {
         ...converted,
-        category: res.data.category_name?.trim() || payload.category || converted.category,
+        category:
+          res.data.category_name?.trim() ||
+          payload.category ||
+          converted.category,
       },
     };
   }

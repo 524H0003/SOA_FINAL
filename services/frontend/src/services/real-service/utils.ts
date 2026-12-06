@@ -255,7 +255,10 @@ export function convertApiMenuItem(
   };
 }
 
-/** Extracts direct data URI or relative /media path so images load on both localhost and ngrok. */
+/**
+ * Extracts direct data URI or relative /media path so images load on both
+ * localhost and ngrok.
+ */
 function normalizeImageUrl(raw: string | null | undefined): string | undefined {
   if (!raw) {
     return undefined;

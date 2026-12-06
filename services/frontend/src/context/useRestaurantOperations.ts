@@ -14,7 +14,7 @@ export function useRestaurantOperations(
   refreshState: () => void,
 ): RestaurantOperations {
   const wrap = useCallback(
-    async <T,>(
+    async <T>(
       operation: () => Promise<OperationResult<T>>,
     ): Promise<OperationResult<T>> => {
       const result = await operation();
@@ -123,9 +123,7 @@ export function useRestaurantOperations(
           restaurantService.updateIngredientPrice(ingredientId, unitCost),
         ),
       addWarehouse: (branchId, name, storageType) =>
-        wrap(() =>
-          restaurantService.addWarehouse(branchId, name, storageType),
-        ),
+        wrap(() => restaurantService.addWarehouse(branchId, name, storageType)),
       addSupplier: (payload) =>
         wrap(() => restaurantService.addSupplier(payload)),
       createPurchaseOrder: (payload) =>

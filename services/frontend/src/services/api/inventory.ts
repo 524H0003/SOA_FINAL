@@ -221,7 +221,10 @@ export const inventoryApi = {
     );
   },
 
-  /** Lists live warehouse stock balances (UC-020), unwrapping StockQueryResponse.items. */
+  /**
+   * Lists live warehouse stock balances (UC-020), unwrapping
+   * StockQueryResponse.items.
+   */
   async listStock(params?: {
     readonly warehouse_id?: string;
     readonly branch_id?: string;
@@ -250,11 +253,9 @@ export const inventoryApi = {
       readonly unit_cost?: number;
     }[];
   }): Promise<ApiResult<{ readonly id: string }>> {
-    return apiClient.post<{ readonly id: string }>(
-      "/api/v1/receipts",
-      data,
-      { errorPrefix: "Failed to post stock receipt" },
-    );
+    return apiClient.post<{ readonly id: string }>("/api/v1/receipts", data, {
+      errorPrefix: "Failed to post stock receipt",
+    });
   },
 
   /** Lists active dish BOM recipes (UC-021). */

@@ -28,7 +28,7 @@ class Ingredient(Base, BaseEntity):
         default=Decimal("0.0000"),
     )
     opened_shelf_life_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
-    storage_condition: Mapped[str] = mapped_column(String(100), nullable=False, default="0–5°C")
+    storage_condition: Mapped[str] = mapped_column(String(100), nullable=False, default="0-5°C")
     supplier_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
     specification: Mapped[str | None] = mapped_column(String(255), nullable=True)
     usage_instructions: Mapped[str | None] = mapped_column(Text, nullable=True)

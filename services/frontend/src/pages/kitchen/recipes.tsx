@@ -12,6 +12,7 @@ import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Unified Dish Recipe (SOP) & BOM governance page:
+ *
  * - Kitchen / Managers browse plating photos, BOM weights & SOP steps
  * - Admin/HTTT creates dishes and edits BOM quantities & preparation steps
  */
@@ -34,7 +35,9 @@ function KitchenRecipesPage(): React.JSX.Element {
     branchIngredients.length > 0 ? branchIngredients : state.ingredients;
 
   /** Persists dish info, BOM ingredients, and SOP preparation steps together. */
-  async function handleUpsertDishRecipe(payload: UpsertDishRecipePayload): Promise<boolean> {
+  async function handleUpsertDishRecipe(
+    payload: UpsertDishRecipePayload,
+  ): Promise<boolean> {
     const existing = payload.id
       ? state.menuItems.find((m) => m.id === payload.id)
       : undefined;

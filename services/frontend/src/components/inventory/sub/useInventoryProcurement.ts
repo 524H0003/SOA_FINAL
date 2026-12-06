@@ -1,7 +1,10 @@
 import { type Dispatch, type SetStateAction } from "react";
 
 import { toast } from "@/src/components/layout/PillToaster";
-import { getTodayYmd, type PoDraftLine } from "@/src/components/inventory/inventoryHelpers";
+import {
+  getTodayYmd,
+  type PoDraftLine,
+} from "@/src/components/inventory/inventoryHelpers";
 import {
   type CreatePurchaseOrderLineInput,
   restaurantService,
@@ -73,18 +76,56 @@ export interface InventoryProcurementParams {
 /** Procurement, ingredient creation, supplier, and PO lifecycle handlers. */
 export function useInventoryProcurement(params: InventoryProcurementParams) {
   const {
-    state, refreshState, setActiveTab, branchWarehouses, branchIngredients,
-    clearFieldError, newIngName, setNewIngName, newIngCategory, setNewIngCategory,
-    newIngUnit, setNewIngUnit, newIngShelfLifeHours, setNewIngShelfLifeHours,
-    newIngQty, setNewIngQty, newIngMin, setNewIngMin,
-    newIngPrimaryExpiry, setNewIngPrimaryExpiry, setIngErrors, setIngModalOpen,
-    supName, setSupName, supPhone, setSupPhone, supCategory, setSupCategory,
-    supContract, setSupContract, setSupErrors, setSupModalOpen,
-    poSupplierId, setPoSupplierId, poOrderDate, setPoOrderDate,
-    poExpectedDate, setPoExpectedDate, poNote, setPoNote,
-    poDraftLines, setPoDraftLines, setPoErrors, setPoModalOpen,
-    receivePoTarget, setReceivePoTarget, receiptInputs, setReceiptInputs,
-    receiptExpiries, setReceiptExpiries,
+    state,
+    refreshState,
+    setActiveTab,
+    branchWarehouses,
+    branchIngredients,
+    clearFieldError,
+    newIngName,
+    setNewIngName,
+    newIngCategory,
+    setNewIngCategory,
+    newIngUnit,
+    setNewIngUnit,
+    newIngShelfLifeHours,
+    setNewIngShelfLifeHours,
+    newIngQty,
+    setNewIngQty,
+    newIngMin,
+    setNewIngMin,
+    newIngPrimaryExpiry,
+    setNewIngPrimaryExpiry,
+    setIngErrors,
+    setIngModalOpen,
+    supName,
+    setSupName,
+    supPhone,
+    setSupPhone,
+    supCategory,
+    setSupCategory,
+    supContract,
+    setSupContract,
+    setSupErrors,
+    setSupModalOpen,
+    poSupplierId,
+    setPoSupplierId,
+    poOrderDate,
+    setPoOrderDate,
+    poExpectedDate,
+    setPoExpectedDate,
+    poNote,
+    setPoNote,
+    poDraftLines,
+    setPoDraftLines,
+    setPoErrors,
+    setPoModalOpen,
+    receivePoTarget,
+    setReceivePoTarget,
+    receiptInputs,
+    setReceiptInputs,
+    receiptExpiries,
+    setReceiptExpiries,
   } = params;
   function openCreateIngredientModal(): void {
     setNewIngName("");
@@ -126,18 +167,10 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     ) {
       nextErrors.set("shelfLife", "Vui lòng nhập số giờ hợp lệ (> 0).");
     }
-    if (
-      newIngQty.trim().length === 0 ||
-      Number.isNaN(qtyNum) ||
-      qtyNum < 0
-    ) {
+    if (newIngQty.trim().length === 0 || Number.isNaN(qtyNum) || qtyNum < 0) {
       nextErrors.set("qty", "Vui lòng nhập tồn đầu hợp lệ (>= 0).");
     }
-    if (
-      newIngMin.trim().length === 0 ||
-      Number.isNaN(minNum) ||
-      minNum < 0
-    ) {
+    if (newIngMin.trim().length === 0 || Number.isNaN(minNum) || minNum < 0) {
       nextErrors.set("min", "Vui lòng nhập ngưỡng cảnh báo (>= 0).");
     }
     if (
@@ -222,7 +255,10 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     refreshState();
   }
 
-  /** Opens Purchase Order modal pre-selecting either one or multiple ingredients. */
+  /**
+   * Opens Purchase Order modal pre-selecting either one or multiple
+   * ingredients.
+   */
   function openCreatePoModal(preselectedIds: readonly string[] = []): void {
     if (branchIngredients.length === 0) {
       toast.error("Chi nhánh chưa có nguyên liệu để lập đơn đặt hàng.");
@@ -277,7 +313,9 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
   /** Updates field on a specific PO draft line cleanly without object mutation. */
   function updatePoDraftLine(
     rowKey: string,
-    patch: Partial<Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">>,
+    patch: Partial<
+      Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">
+    >,
   ): void {
     setPoDraftLines((prev) =>
       prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row)),
@@ -440,11 +478,19 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
 
   /** Adds or updates an ingredient entry inside dish BOM recipe. */
   return {
-    openCreateIngredientModal, handleCreateIngredient,
-    openCreateSupplierModal, handleCreateSupplier,
-    openCreatePoModal, handleAddPoDraftRow, handleRemovePoDraftRow,
-    updatePoDraftLine, handleSubmitPurchaseOrder,
-    openReceivePoModal, updateReceiptInput, updateReceiptExpiry,
-    handleConfirmReceivePo, handleCancelPo,
+    openCreateIngredientModal,
+    handleCreateIngredient,
+    openCreateSupplierModal,
+    handleCreateSupplier,
+    openCreatePoModal,
+    handleAddPoDraftRow,
+    handleRemovePoDraftRow,
+    updatePoDraftLine,
+    handleSubmitPurchaseOrder,
+    openReceivePoModal,
+    updateReceiptInput,
+    updateReceiptExpiry,
+    handleConfirmReceivePo,
+    handleCancelPo,
   };
 }

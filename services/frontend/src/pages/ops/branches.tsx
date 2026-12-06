@@ -38,8 +38,8 @@ import { PERMISSIONS } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
- * Restaurant Branch directory page: System Admins register new branches,
- * toggle active/inactive status safely, and delete unused branches.
+ * Restaurant Branch directory page: System Admins register new branches, toggle
+ * active/inactive status safely, and delete unused branches.
  */
 function BranchesPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
@@ -238,9 +238,7 @@ function BranchesPage(): React.JSX.Element {
         onOpenChange={setBranchModalOpen}
         title="Khai báo Chi nhánh mới"
         description="Hệ thống tự tạo sẵn Kho Lạnh và Kho Khô cho chi nhánh mới."
-        footer={
-          <Button onClick={handleCreateBranch}>Lưu chi nhánh</Button>
-        }
+        footer={<Button onClick={handleCreateBranch}>Lưu chi nhánh</Button>}
       >
         <Stack gap="md">
           <FormFieldError message={branchErrors.get("form")} />

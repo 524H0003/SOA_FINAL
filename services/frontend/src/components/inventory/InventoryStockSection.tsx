@@ -1,7 +1,4 @@
-import {
-  Plus,
-  ShoppingCart,
-} from "lucide-react";
+import { Plus, ShoppingCart } from "lucide-react";
 import { Fragment } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
 
 import {
   Table,
@@ -36,11 +32,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/real-service/utils";
 
-
-
-import {
-  type StocktakeGroup,
-} from "./inventoryHelpers";
+import { type StocktakeGroup } from "./inventoryHelpers";
 
 /** Props for the branch stock & low-stock alert tab. */
 export interface InventoryStockSectionProps {
@@ -75,181 +67,162 @@ export function InventoryStockSection({
 }: InventoryStockSectionProps): React.JSX.Element {
   return (
     <>
-              <TabsContent value="stock">
-                <Card>
-                  <CardHeader>
-                    <InlineRow justify="between">
-                      <Stack gap="xs">
-                        <CardTitle>
-                          Danh mục Nguyên liệu & Tồn thực tế
-                        </CardTitle>
-                        <CardDescription>
-                          Khả dụng = Tồn vật lý - Đang giữ (Hold) - Đã dùng trong
-                          ngày. Hàng đặt NCC chỉ cộng tồn sau khi kiểm đếm
-                          nhập kho.
-                        </CardDescription>
-                      </Stack>
-                      <InlineRow>
-                        <SearchField
-                          placeholder="Tìm nguyên liệu..."
-                          value={query}
-                          onChange={onQueryChange}
-                        />
-                        <Button onClick={onOpenCreateIngredientModal}>
-                          <Plus />
-                          Thêm nguyên liệu
-                        </Button>
-                      </InlineRow>
-                    </InlineRow>
-                  </CardHeader>
-                  <CardContent>
-                    {stockGroups.length === 0 ? (
-                      <EmptyState
-                        icon={<ShoppingCart />}
-                        title="Không tìm thấy nguyên liệu phù hợp"
-                        description={
-                          "Thử xóa từ khóa tìm kiếm hoặc bấm Thêm nguyên liệu " +
-                          "để bổ sung mặt hàng mới."
-                        }
-                      />
-                    ) : (
-                      <LargeTableBox>
-                        <Table>
-                          <TableHeader>
-                            <TableRow>
-                              <TableHead>Nguyên liệu</TableHead>
-                              <TableHead>
-                                <CenteredCell>Đơn vị</CenteredCell>
-                              </TableHead>
-                              <TableHead>
-                                <CenteredCell>Tồn vật lý</CenteredCell>
-                              </TableHead>
-                              <TableHead>
-                                <CenteredCell>Đang giữ</CenteredCell>
-                              </TableHead>
-                              <TableHead>
-                                <CenteredCell>Đã dùng ngày</CenteredCell>
-                              </TableHead>
-                              <TableHead>
-                                <CenteredCell>Khả dụng</CenteredCell>
-                              </TableHead>
-                              <TableHead>
-                                <CenteredCell>Trạng thái</CenteredCell>
-                              </TableHead>
-                              <TableHead>
-                                <CenteredCell>Đặt hàng</CenteredCell>
-                              </TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {stockGroups.map((group) => {
-                              const isCollapsed = collapsedStockGroups.has(
-                                group.name,
-                              );
-                              return (
-                                <Fragment key={group.name}>
-                                  <StocktakeGroupRow
-                                    title={group.name}
-                                    colSpan={8}
-                                    collapsed={isCollapsed}
-                                    onToggle={() =>
-                                      onToggleGroup(group.name)
-                                    }
-                                  />
-                                  {isCollapsed
-                                    ? null
-                                    : group.items.map((ing) => {
-                                        const avail = computeAvailableStock(ing);
-                                        const isLow = avail <= ing.minThreshold;
-                                        const pendingQty =
-                                          pendingQtyByIngredient.get(ing.id) ??
-                                          0;
-                                        return (
-                                          <TableRow key={ing.id}>
-                                            <TableCell>
-                                              <strong>{ing.name}</strong>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                {ing.unit}
-                                              </CenteredCell>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                <MetricValue>
-                                                  {ing.physical}
-                                                </MetricValue>
-                                              </CenteredCell>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                <MetricValue>
-                                                  {ing.hold}
-                                                </MetricValue>
-                                              </CenteredCell>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                <MetricValue>
-                                                  {ing.consumedToday}
-                                                </MetricValue>
-                                              </CenteredCell>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                <MetricValue>
-                                                  {avail}
-                                                </MetricValue>
-                                              </CenteredCell>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                <Badge
-                                                  variant={
-                                                    isLow
-                                                      ? "destructive"
-                                                      : "secondary"
-                                                  }
-                                                >
-                                                  {isLow
-                                                    ? "Sắp hết"
-                                                    : "Đủ hàng"}
-                                                </Badge>
-                                                {pendingQty > 0 ? (
-                                                  <Badge variant="outline">
-                                                    Đang về +{pendingQty}{" "}
-                                                    {ing.unit}
-                                                  </Badge>
-                                                ) : null}
-                                              </CenteredCell>
-                                            </TableCell>
-                                            <TableCell>
-                                              <CenteredCell>
-                                                <Button
-                                                  size="sm"
-                                                  variant="outline"
-                                                  onClick={() =>
-                                                    onOpenCreatePoModal([ing.id])
-                                                  }
-                                                >
-                                                  <ShoppingCart />
-                                                  Đặt hàng
-                                                </Button>
-                                              </CenteredCell>
-                                            </TableCell>
-                                          </TableRow>
-                                        );
-                                      })}
-                                </Fragment>
-                              );
-                            })}
-                          </TableBody>
-                        </Table>
-                      </LargeTableBox>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
+      <TabsContent value="stock">
+        <Card>
+          <CardHeader>
+            <InlineRow justify="between">
+              <Stack gap="xs">
+                <CardTitle>Danh mục Nguyên liệu & Tồn thực tế</CardTitle>
+                <CardDescription>
+                  Khả dụng = Tồn vật lý - Đang giữ (Hold) - Đã dùng trong ngày.
+                  Hàng đặt NCC chỉ cộng tồn sau khi kiểm đếm nhập kho.
+                </CardDescription>
+              </Stack>
+              <InlineRow>
+                <SearchField
+                  placeholder="Tìm nguyên liệu..."
+                  value={query}
+                  onChange={onQueryChange}
+                />
+                <Button onClick={onOpenCreateIngredientModal}>
+                  <Plus />
+                  Thêm nguyên liệu
+                </Button>
+              </InlineRow>
+            </InlineRow>
+          </CardHeader>
+          <CardContent>
+            {stockGroups.length === 0 ? (
+              <EmptyState
+                icon={<ShoppingCart />}
+                title="Không tìm thấy nguyên liệu phù hợp"
+                description={
+                  "Thử xóa từ khóa tìm kiếm hoặc bấm Thêm nguyên liệu " +
+                  "để bổ sung mặt hàng mới."
+                }
+              />
+            ) : (
+              <LargeTableBox>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nguyên liệu</TableHead>
+                      <TableHead>
+                        <CenteredCell>Đơn vị</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Tồn vật lý</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Đang giữ</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Đã dùng ngày</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Khả dụng</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Trạng thái</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Đặt hàng</CenteredCell>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {stockGroups.map((group) => {
+                      const isCollapsed = collapsedStockGroups.has(group.name);
+                      return (
+                        <Fragment key={group.name}>
+                          <StocktakeGroupRow
+                            title={group.name}
+                            colSpan={8}
+                            collapsed={isCollapsed}
+                            onToggle={() => onToggleGroup(group.name)}
+                          />
+                          {isCollapsed
+                            ? null
+                            : group.items.map((ing) => {
+                                const avail = computeAvailableStock(ing);
+                                const isLow = avail <= ing.minThreshold;
+                                const pendingQty =
+                                  pendingQtyByIngredient.get(ing.id) ?? 0;
+                                return (
+                                  <TableRow key={ing.id}>
+                                    <TableCell>
+                                      <strong>{ing.name}</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>{ing.unit}</CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>
+                                          {ing.physical}
+                                        </MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>{ing.hold}</MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>
+                                          {ing.consumedToday}
+                                        </MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>{avail}</MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <Badge
+                                          variant={
+                                            isLow ? "destructive" : "secondary"
+                                          }
+                                        >
+                                          {isLow ? "Sắp hết" : "Đủ hàng"}
+                                        </Badge>
+                                        {pendingQty > 0 ? (
+                                          <Badge variant="outline">
+                                            Đang về +{pendingQty} {ing.unit}
+                                          </Badge>
+                                        ) : null}
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            onOpenCreatePoModal([ing.id])
+                                          }
+                                        >
+                                          <ShoppingCart />
+                                          Đặt hàng
+                                        </Button>
+                                      </CenteredCell>
+                                    </TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                        </Fragment>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </LargeTableBox>
+            )}
+          </CardContent>
+        </Card>
+      </TabsContent>
     </>
   );
 }

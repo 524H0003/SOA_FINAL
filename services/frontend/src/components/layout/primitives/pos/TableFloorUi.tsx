@@ -1,19 +1,11 @@
-import {
-  Clock,
-  Search,
-} from "lucide-react";
+import { Clock, Search } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-
-
-
-import type {
-  TableStatus,
-} from "@/src/types/restaurant";
+import type { TableStatus } from "@/src/types/restaurant";
 import { Stack, SurfaceBox } from "../CoreLayout";
 
 /** Visual status badge for dining table floor states with clear semantic colors. */
@@ -30,7 +22,7 @@ export function TableStatusBadge({
       "text-xs font-semibold text-emerald-700 dark:text-emerald-400";
     return (
       <span className={occCls}>
-        <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
         Đang phục vụ
       </span>
     );
@@ -65,7 +57,7 @@ export function TableStatusBadge({
     "font-semibold text-muted-foreground";
   return (
     <span className={emptyCls}>
-      <span className="size-2 rounded-full bg-muted-foreground/40" />
+      <span className="bg-muted-foreground/40 size-2 rounded-full" />
       Bàn trống
     </span>
   );
@@ -87,7 +79,7 @@ export function TableCardBox({
   return (
     <Card
       className={
-        "h-full flex flex-col [&>[data-slot=card-content]]:flex-1 " +
+        "flex h-full flex-col [&>[data-slot=card-content]]:flex-1 " +
         `transition-all duration-200 hover:shadow-md ${borderCls}`
       }
     >
@@ -128,7 +120,7 @@ export function TableSessionDetailBox({
 
     return (
       <SurfaceBox>
-        <div className="min-h-11 flex items-center justify-between gap-3 w-full">
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
           <Stack gap="xs">
             <span
               className={
@@ -142,10 +134,10 @@ export function TableSessionDetailBox({
             <span className={payCls}>{paymentLabel ?? "Chưa gọi món"}</span>
           </Stack>
           <Stack gap="xs">
-            <span className="text-xs text-muted-foreground text-right">
+            <span className="text-muted-foreground text-right text-xs">
               {roundCount > 0 ? "Tổng hóa đơn:" : "Chưa gọi món:"}
             </span>
-            <span className="text-sm font-bold tabular-nums text-right">
+            <span className="text-right text-sm font-bold tabular-nums">
               {subtotalVnd ?? "0 đ"}
             </span>
           </Stack>
@@ -157,11 +149,11 @@ export function TableSessionDetailBox({
   if (status === "RESERVED") {
     return (
       <SurfaceBox>
-        <div className="min-h-11 flex items-center justify-between gap-3 w-full">
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
           <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
             Đã giữ chỗ cho khách đặt trước
           </span>
-          <span className="text-xs text-muted-foreground">Chờ khách đến</span>
+          <span className="text-muted-foreground text-xs">Chờ khách đến</span>
         </div>
       </SurfaceBox>
     );
@@ -170,11 +162,11 @@ export function TableSessionDetailBox({
   if (status === "OUT_OF_SERVICE") {
     return (
       <SurfaceBox>
-        <div className="min-h-11 flex items-center justify-between gap-3 w-full">
+        <div className="flex min-h-11 w-full items-center justify-between gap-3">
           <span className="text-xs font-medium text-rose-700 dark:text-rose-400">
             Bàn đang tạm ngưng phục vụ
           </span>
-          <span className="text-xs text-muted-foreground">Bảo trì</span>
+          <span className="text-muted-foreground text-xs">Bảo trì</span>
         </div>
       </SurfaceBox>
     );
@@ -182,11 +174,11 @@ export function TableSessionDetailBox({
 
   return (
     <SurfaceBox>
-      <div className="min-h-11 flex items-center justify-between gap-3 w-full">
-        <span className="text-xs text-muted-foreground">
+      <div className="flex min-h-11 w-full items-center justify-between gap-3">
+        <span className="text-muted-foreground text-xs">
           Bàn trống sẵn sàng đón khách
         </span>
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="text-muted-foreground text-xs font-medium">
           Mở bàn khi khách vào
         </span>
       </div>
@@ -232,8 +224,8 @@ export function TableFloorFilterBar({
   return (
     <div
       className={
-        "flex flex-col lg:flex-row lg:items-center justify-between gap-3 " +
-        "rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-xs"
+        "flex flex-col justify-between gap-3 lg:flex-row lg:items-center " +
+        "border-border/80 bg-card rounded-2xl border px-4 py-3 shadow-xs"
       }
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -245,8 +237,8 @@ export function TableFloorFilterBar({
               type="button"
               onClick={() => onSelectArea(item.value)}
               className={
-                "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold " +
-                "transition-all cursor-pointer " +
+                "h-9 rounded-xl px-3.5 text-xs font-semibold sm:text-sm " +
+                "cursor-pointer transition-all " +
                 (isActive
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-muted/70 text-foreground hover:bg-muted")
@@ -261,13 +253,14 @@ export function TableFloorFilterBar({
       <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
         {!hideOperationalStats ? (
           <>
-            <span className="inline-flex items-center gap-1.5 text-foreground">
+            <span className="text-foreground inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-emerald-500" />
               Đang phục vụ: <strong>{occupiedCount}</strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <span className="size-2 rounded-full bg-muted-foreground/50" />
-              Bàn trống: <strong className="text-foreground">{availableCount}</strong>
+            <span className="text-muted-foreground inline-flex items-center gap-1.5">
+              <span className="bg-muted-foreground/50 size-2 rounded-full" />
+              Bàn trống:{" "}
+              <strong className="text-foreground">{availableCount}</strong>
             </span>
           </>
         ) : null}
@@ -347,8 +340,8 @@ export function PosTableSwitcherBar({
           <div className="relative w-44">
             <Search
               className={
-                "size-3.5 text-muted-foreground absolute left-2.5 top-1/2 " +
-                "-translate-y-1/2 pointer-events-none"
+                "text-muted-foreground absolute top-1/2 left-2.5 size-3.5 " +
+                "pointer-events-none -translate-y-1/2"
               }
             />
             <Input
@@ -388,7 +381,7 @@ export function PosTableSwitcherBar({
               onClick={() => onSelectTable(tbl.id)}
               className={
                 "flex shrink-0 items-center justify-between gap-3 rounded-2xl border " +
-                "px-3.5 py-2.5 text-left transition-all cursor-pointer " +
+                "cursor-pointer px-3.5 py-2.5 text-left transition-all " +
                 "min-w-48 active:scale-95 " +
                 (isActive
                   ? "border-primary bg-primary text-primary-foreground shadow-sm"

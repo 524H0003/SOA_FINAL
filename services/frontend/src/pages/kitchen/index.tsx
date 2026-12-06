@@ -57,9 +57,7 @@ function KitchenPage(): React.JSX.Element {
     "BAR",
   ];
   const effectiveStation: StationFilter =
-    allowedStations.length === 1
-      ? (allowedStations[0] ?? "BAR")
-      : station;
+    allowedStations.length === 1 ? (allowedStations[0] ?? "BAR") : station;
 
   const branchOrders = state.orders
     .filter((ord) => ord.branchId === state.activeBranchId)
@@ -150,8 +148,14 @@ function KitchenPage(): React.JSX.Element {
   }
 
   /** Marks an individual dish ready on KDS so service staff can run it early. */
-  async function handleToggleLine(orderId: string, lineIndex: number): Promise<void> {
-    const res = await restaurantService.toggleOrderLineReady(orderId, lineIndex);
+  async function handleToggleLine(
+    orderId: string,
+    lineIndex: number,
+  ): Promise<void> {
+    const res = await restaurantService.toggleOrderLineReady(
+      orderId,
+      lineIndex,
+    );
     refreshState();
     if (!res.ok) {
       toast.error(res.message);

@@ -75,6 +75,7 @@ const WASTE_PER_PAGE = 7;
 
 /**
  * Warehouse Waste & Spoilage Disposal tab:
+ *
  * - Managers log spoiled/dropped/expired stock with mandatory audit reasons
  * - Stock is deducted immediately and logged chronologically for HTTT review
  */
@@ -242,12 +243,10 @@ export function InventoryWasteSection({
         description={
           "Số lượng hủy sẽ trừ trực tiếp vào tồn kho thực tế và lưu lại cho HTTT."
         }
-        footer={
-          <Button onClick={handleConfirmWaste}>Xác nhận xuất hủy</Button>
-        }
+        footer={<Button onClick={handleConfirmWaste}>Xác nhận xuất hủy</Button>}
       >
         <Stack gap="md">
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12">
             <div className="sm:col-span-6">
               <Stack gap="xs">
                 <Label htmlFor="waste-ing">Nguyên liệu / Hàng hóa</Label>
@@ -294,7 +293,7 @@ export function InventoryWasteSection({
                   readOnly
                   tabIndex={-1}
                   className={
-                    "bg-stone-100 text-stone-900 font-semibold " +
+                    "bg-stone-100 font-semibold text-stone-900 " +
                     "cursor-default focus-visible:ring-0"
                   }
                   value={

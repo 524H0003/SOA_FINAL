@@ -46,35 +46,35 @@ export function KitchenSearchResultsTable({
 }: KitchenSearchResultsTableProps): React.JSX.Element {
   if (mode === "RAW") {
     return (
-      <div className="rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden">
+      <div className="[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent">
         <Table className="min-w-[1340px] border-separate border-spacing-0">
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky left-0 z-20 w-[145px] min-w-[145px] whitespace-nowrap border-b border-r bg-muted/95 px-4 py-3.5 text-sm font-semibold backdrop-blur-xs">
+              <TableHead className="bg-muted/95 sticky left-0 z-20 w-[145px] min-w-[145px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap backdrop-blur-xs">
                 Mã NVL
               </TableHead>
-              <TableHead className="sticky left-[145px] z-20 w-[230px] min-w-[230px] whitespace-nowrap border-b border-r bg-muted/95 px-4 py-3.5 text-sm font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+              <TableHead className="bg-muted/95 sticky left-[145px] z-20 w-[230px] min-w-[230px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
                 Nguyên vật liệu
               </TableHead>
-              <TableHead className="min-w-[110px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-center text-sm font-semibold">
+              <TableHead className="bg-muted/50 min-w-[110px] border-b px-4 py-3.5 text-center text-sm font-semibold whitespace-nowrap">
                 Đơn vị
               </TableHead>
-              <TableHead className="min-w-[150px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+              <TableHead className="bg-muted/50 min-w-[150px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                 Mã NCC
               </TableHead>
-              <TableHead className="min-w-[220px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+              <TableHead className="bg-muted/50 min-w-[220px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                 Tên NCC
               </TableHead>
-              <TableHead className="min-w-[150px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+              <TableHead className="bg-muted/50 min-w-[150px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                 HSD gốc NCC
               </TableHead>
-              <TableHead className="min-w-[155px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+              <TableHead className="bg-muted/50 min-w-[155px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                 <CenteredCell>Chuẩn sau khui</CenteredCell>
               </TableHead>
-              <TableHead className="min-w-[170px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+              <TableHead className="bg-muted/50 min-w-[170px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
                 <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
               </TableHead>
-              <TableHead className="sticky right-0 z-20 w-[105px] min-w-[105px] whitespace-nowrap border-b border-l bg-muted/95 px-4 py-3.5 text-sm font-semibold shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+              <TableHead className="bg-muted/95 sticky right-0 z-20 w-[105px] min-w-[105px] border-b border-l px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
                 <CenteredCell>Chọn in</CenteredCell>
               </TableHead>
             </TableRow>
@@ -86,16 +86,16 @@ export function KitchenSearchResultsTable({
               return (
                 <TableRow
                   key={ing.id}
-                  className="group cursor-pointer hover:bg-muted/30"
+                  className="group hover:bg-muted/30 cursor-pointer"
                   onClick={() => onInspect("RAW", ing.id)}
                 >
-                  <TableCell className="sticky left-0 z-10 whitespace-nowrap border-b border-r bg-card px-4 py-3.5 font-mono text-[15px] font-medium group-hover:bg-muted/30">
+                  <TableCell className="bg-card group-hover:bg-muted/30 sticky left-0 z-10 border-r border-b px-4 py-3.5 font-mono text-[15px] font-medium whitespace-nowrap">
                     {formatNvlCode(ing.id)}
                   </TableCell>
-                  <TableCell className="sticky left-[145px] z-10 whitespace-nowrap border-b border-r bg-card px-4 py-3.5 text-[15px] font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] group-hover:bg-muted/30">
+                  <TableCell className="bg-card group-hover:bg-muted/30 sticky left-[145px] z-10 border-r border-b px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
                     {ing.name}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap border-b px-4 py-3.5 text-center">
+                  <TableCell className="border-b px-4 py-3.5 text-center whitespace-nowrap">
                     <Badge
                       variant="outline"
                       className="px-2.5 py-0.5 font-mono text-sm"
@@ -103,31 +103,36 @@ export function KitchenSearchResultsTable({
                       {normalizeNvlUnit(ing.unit)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap border-b px-4 py-3.5 font-mono text-[15px]">
+                  <TableCell className="border-b px-4 py-3.5 font-mono text-[15px] whitespace-nowrap">
                     {supplier.code}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap border-b px-4 py-3.5 text-[15px]">
+                  <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
                     {supplier.name}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap border-b px-4 py-3.5 text-[15px] tabular-nums">
+                  <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap tabular-nums">
                     {ing.primaryExpiryDate
                       ? formatDateVn(ing.primaryExpiryDate)
                       : "Chưa cập nhật"}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap border-b px-4 py-3.5">
+                  <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">
                     <CenteredCell>
-                      <Badge variant="outline" className="px-2.5 py-0.5 text-sm">
-                        {formatShelfLifeDuration(ing.openedShelfLifeHours ?? 48)}
+                      <Badge
+                        variant="outline"
+                        className="px-2.5 py-0.5 text-sm"
+                      >
+                        {formatShelfLifeDuration(
+                          ing.openedShelfLifeHours ?? 48,
+                        )}
                       </Badge>
                     </CenteredCell>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap border-b px-4 py-3.5 text-[15px]">
+                  <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
                     <CenteredCell>
                       {ing.storageCondition || "0–5°C"}
                     </CenteredCell>
                   </TableCell>
                   <TableCell
-                    className="sticky right-0 z-10 whitespace-nowrap border-b border-l bg-card px-4 py-3.5 shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)] group-hover:bg-muted/30"
+                    className="bg-card group-hover:bg-muted/30 sticky right-0 z-10 border-b border-l px-4 py-3.5 whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <CenteredCell>
@@ -138,7 +143,7 @@ export function KitchenSearchResultsTable({
                         aria-label={`Chọn in ${ing.name}`}
                         onClick={() => onToggle(ing.id)}
                         className={
-                          "inline-flex size-5 items-center justify-center rounded border transition-colors cursor-pointer " +
+                          "inline-flex size-5 cursor-pointer items-center justify-center rounded border transition-colors " +
                           (checked
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-input bg-background hover:border-foreground/50")
@@ -158,23 +163,23 @@ export function KitchenSearchResultsTable({
   }
 
   return (
-    <div className="rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden">
+    <div className="[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent">
       <Table className="min-w-[880px] border-separate border-spacing-0">
         <TableHeader>
           <TableRow>
-            <TableHead className="sticky left-0 z-20 w-[150px] min-w-[150px] whitespace-nowrap border-b border-r bg-muted/95 px-4 py-3.5 text-sm font-semibold backdrop-blur-xs">
+            <TableHead className="bg-muted/95 sticky left-0 z-20 w-[150px] min-w-[150px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap backdrop-blur-xs">
               Mã BTP
             </TableHead>
-            <TableHead className="sticky left-[150px] z-20 w-[260px] min-w-[260px] whitespace-nowrap border-b border-r bg-muted/95 px-4 py-3.5 text-sm font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+            <TableHead className="bg-muted/95 sticky left-[150px] z-20 w-[260px] min-w-[260px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
               Bán thành phẩm
             </TableHead>
-            <TableHead className="min-w-[190px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+            <TableHead className="bg-muted/50 min-w-[190px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
               <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
             </TableHead>
-            <TableHead className="min-w-[175px] whitespace-nowrap border-b bg-muted/50 px-4 py-3.5 text-sm font-semibold">
+            <TableHead className="bg-muted/50 min-w-[175px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
               <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
             </TableHead>
-            <TableHead className="sticky right-0 z-20 w-[105px] min-w-[105px] whitespace-nowrap border-b border-l bg-muted/95 px-4 py-3.5 text-sm font-semibold shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+            <TableHead className="bg-muted/95 sticky right-0 z-20 w-[105px] min-w-[105px] border-b border-l px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
               <CenteredCell>Chọn in</CenteredCell>
             </TableHead>
           </TableRow>
@@ -185,29 +190,30 @@ export function KitchenSearchResultsTable({
             return (
               <TableRow
                 key={tpl.id}
-                className="group cursor-pointer hover:bg-muted/30"
+                className="group hover:bg-muted/30 cursor-pointer"
                 onClick={() => onInspect("PREP", tpl.id)}
               >
-                <TableCell className="sticky left-0 z-10 whitespace-nowrap border-b border-r bg-card px-4 py-3.5 font-mono text-[15px] font-medium group-hover:bg-muted/30">
+                <TableCell className="bg-card group-hover:bg-muted/30 sticky left-0 z-10 border-r border-b px-4 py-3.5 font-mono text-[15px] font-medium whitespace-nowrap">
                   {tpl.code?.trim() || formatDefaultBtpCode(tpl.id)}
                 </TableCell>
-                <TableCell className="sticky left-[150px] z-10 whitespace-nowrap border-b border-r bg-card px-4 py-3.5 text-[15px] font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] group-hover:bg-muted/30">
+                <TableCell className="bg-card group-hover:bg-muted/30 sticky left-[150px] z-10 border-r border-b px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
                   {tpl.name}
                 </TableCell>
-                <TableCell className="whitespace-nowrap border-b px-4 py-3.5">
+                <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">
                   <CenteredCell>
-                    <Badge variant="secondary" className="px-2.5 py-0.5 text-sm">
+                    <Badge
+                      variant="secondary"
+                      className="px-2.5 py-0.5 text-sm"
+                    >
                       {formatShelfLifeDuration(tpl.prepShelfLifeHours)}
                     </Badge>
                   </CenteredCell>
                 </TableCell>
-                <TableCell className="whitespace-nowrap border-b px-4 py-3.5 text-[15px]">
-                  <CenteredCell>
-                    {tpl.storageCondition || "0–5°C"}
-                  </CenteredCell>
+                <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
+                  <CenteredCell>{tpl.storageCondition || "0–5°C"}</CenteredCell>
                 </TableCell>
                 <TableCell
-                  className="sticky right-0 z-10 whitespace-nowrap border-b border-l bg-card px-4 py-3.5 shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)] group-hover:bg-muted/30"
+                  className="bg-card group-hover:bg-muted/30 sticky right-0 z-10 border-b border-l px-4 py-3.5 whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <CenteredCell>
@@ -218,7 +224,7 @@ export function KitchenSearchResultsTable({
                       aria-label={`Chọn in ${tpl.name}`}
                       onClick={() => onToggle(tpl.id)}
                       className={
-                        "inline-flex size-5 items-center justify-center rounded border transition-colors cursor-pointer " +
+                        "inline-flex size-5 cursor-pointer items-center justify-center rounded border transition-colors " +
                         (checked
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-input bg-background hover:border-foreground/50")

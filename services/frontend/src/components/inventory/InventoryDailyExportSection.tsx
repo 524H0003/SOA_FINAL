@@ -31,10 +31,50 @@ import type {
 
 import {
   buildMonthlyCogsMatrix,
-  downloadMatrixCsv,
   toLocalYmd,
 } from "@/src/components/reports/reportMatrixHelpers";
-import { ReportsCogsMatrixTable } from "@/src/components/reports/ReportsCogsMatrixTable";
+import { InventoryDailyExportMatrixTable } from "@/src/components/inventory/InventoryDailyExportMatrixTable";
+import type { MonthlyCogsMatrix } from "@/src/components/reports/reportMatrixHelpers";
+
+/** Downloads the simplified Inventory COGS matrix as UTF-8 BOM CSV for Excel. */
+function downloadInventoryMatrixCsv(matrix: MonthlyCogsMatrix): void {
+  const dayHeaders = matrix.dailyTotals.flatMap((d) => [
+    `${d.shortDate} - Xuất`,
+    `${d.shortDate} - Cost`,
+  ]);
+
+  const header = [
+    "Món ăn",
+    "Nhóm món",
+    "ĐVT",
+    "Tổng xuất",
+    "Tổng giá vốn",
+    ...dayHeaders,
+  ];
+
+  const lines = matrix.rows.map((r) => [
+    `"${r.name.replace(/"/g, '""')}"`,
+    `"${r.category.replace(/"/g, '""')}"`,
+    r.unitLabel,
+    String(r.totalQty),
+    r.totalCost === null ? "" : String(r.totalCost),
+    ...r.days.flatMap((c) => [
+      String(c.qty),
+      c.cost === null ? "" : String(c.cost),
+    ]),
+  ]);
+
+  const csv = [header.join(","), ...lines.map((l) => l.join(","))].join("\n");
+  const blob = new Blob([`\uFEFF${csv}`], {
+    type: "text/csv;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `xuat-ban-theo-ngay-${matrix.fromDate}-den-${matrix.toDate}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 /** Props for Daily Export & COGS Matrix section in Inventory. */
 export interface InventoryDailyExportSectionProps {
@@ -52,6 +92,7 @@ export interface InventoryDailyExportSectionProps {
 
 /**
  * Daily Export & COGS Matrix tab for Inventory:
+ *
  * - Date range filter (`Từ ngày` - `Đến ngày`) using DatePickerField.
  * - Submit-based SearchField (click Tìm kiếm or press Enter).
  * - Parent container scrolls vertically; right child pane scrolls horizontally.
@@ -65,7 +106,9 @@ export function InventoryDailyExportSection({
   orders,
 }: InventoryDailyExportSectionProps): React.JSX.Element {
   const now = new Date();
-  const firstOfMonth = toLocalYmd(new Date(now.getFullYear(), now.getMonth(), 1));
+  const firstOfMonth = toLocalYmd(
+    new Date(now.getFullYear(), now.getMonth(), 1),
+  );
   const lastOfMonth = toLocalYmd(
     new Date(now.getFullYear(), now.getMonth() + 1, 0),
   );
@@ -121,7 +164,7 @@ export function InventoryDailyExportSection({
     if (matrix.rows.length === 0) {
       return;
     }
-    downloadMatrixCsv(matrix);
+    downloadInventoryMatrixCsv(matrix);
   };
 
   return (
@@ -140,9 +183,10 @@ export function InventoryDailyExportSection({
                   Xuất bán theo ngày &amp; Ma trận Cost
                 </CardTitle>
                 <CardDescription>
-                  Hiển thị dữ liệu xuất bán thực tế và chi phí nguyên liệu (COGS) theo từng món,
-                  từng ngày. {matrix.dayCount} ngày trong kỳ lọc. Cuộn dọc ở khung ngoài
-                  và kéo ngang ở cụm ngày bên phải.
+                  Hiển thị dữ liệu xuất bán thực tế và chi phí nguyên liệu
+                  (COGS) theo từng món, từng ngày. {matrix.dayCount} ngày trong
+                  kỳ lọc. Cuộn dọc ở khung ngoài và kéo ngang ở cụm ngày bên
+                  phải.
                 </CardDescription>
               </div>
               <Button
@@ -159,7 +203,7 @@ export function InventoryDailyExportSection({
           <CardContent className="pt-0">
             <div className="grid gap-4 md:grid-cols-4">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-foreground mb-1">
+                <label className="text-foreground mb-1 block text-sm font-medium">
                   Từ ngày
                 </label>
                 <DatePickerField
@@ -170,7 +214,7 @@ export function InventoryDailyExportSection({
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-foreground mb-1">
+                <label className="text-foreground mb-1 block text-sm font-medium">
                   Đến ngày
                 </label>
                 <DatePickerField
@@ -181,7 +225,7 @@ export function InventoryDailyExportSection({
                 />
               </div>
             </div>
-            <div className="mt-4 flex flex-col sm:flex-row gap-3">
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <Select
                 value={selectedCategory}
                 onValueChange={(v) => v !== null && setSelectedCategory(v)}
@@ -210,7 +254,7 @@ export function InventoryDailyExportSection({
               />
             </div>
             {invalidRange && (
-              <div className="mt-3 text-sm text-destructive">
+              <div className="text-destructive mt-3 text-sm">
                 Ngày bắt đầu không được sau ngày kết thúc.
               </div>
             )}
@@ -219,8 +263,8 @@ export function InventoryDailyExportSection({
 
         <Card>
           <CardContent className="pt-0">
-            <div className="overflow-y-auto max-h-[calc(100vh-320px)]">
-              <ReportsCogsMatrixTable matrix={matrix} />
+            <div className="max-h-[calc(100vh-320px)] overflow-y-auto">
+              <InventoryDailyExportMatrixTable matrix={matrix} />
             </div>
           </CardContent>
         </Card>

@@ -39,10 +39,7 @@ import {
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
-import {
-  getRoleLabel,
-  hasBitPermission,
-} from "@/src/utils/formatters";
+import { getRoleLabel, hasBitPermission } from "@/src/utils/formatters";
 
 /** Resolves valid role label safely without type assertion. */
 function parseRoleValue(val: string | null): UserRole {
@@ -133,7 +130,10 @@ function AdminUsersPage(): React.JSX.Element {
     setDraftMask((prev) => prev ^ bit);
   }
 
-  /** Saves updated role, bitmask, active lock status, and optional password reset. */
+  /**
+   * Saves updated role, bitmask, active lock status, and optional password
+   * reset.
+   */
   async function handleSaveRbac(): Promise<void> {
     if (!rbacTarget) {
       return;
@@ -290,111 +290,114 @@ function AdminUsersPage(): React.JSX.Element {
                   </InlineRow>
                 </InlineRow>
               </CardHeader>
-            <CardContent>
-              <LargeTableBox>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Mã NV</TableHead>
-                      <TableHead>Họ và tên</TableHead>
-                      <TableHead>Tên đăng nhập</TableHead>
-                      <TableHead>Vai trò</TableHead>
-                      <TableHead>Trạng thái</TableHead>
-                      <TableHead>Thao tác</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {visibleUsers.map((usr) => (
-                      <TableRow key={usr.id}>
-                        <TableCell>
-                          <Badge variant="outline">
-                            NV-{usr.id.slice(0, 6).toUpperCase()}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <strong>{usr.fullName}</strong>
-                        </TableCell>
-                        <TableCell>{usr.email}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
-                            {getRoleLabel(usr.role)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              usr.status === "ACTIVE"
-                                ? "default"
-                                : "destructive"
-                            }
-                          >
-                            {usr.status === "ACTIVE" ? "Hoạt động" : "Đã khóa"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <InlineRow gap="xs">
-                            {usr.role === "CUSTOMER" ? (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={async () => {
-                                  const nextStatus =
-                                    usr.status === "ACTIVE"
-                                      ? "LOCKED"
-                                      : "ACTIVE";
-                                  const res = await restaurantService.updateUserRbac(
-                                    usr.id,
-                                    usr.role,
-                                    usr.bitmask,
-                                    nextStatus,
-                                  );
-                                  if (!res.ok) {
-                                    toast.error(res.message);
-                                    return;
-                                  }
-                                  toast.success(
-                                    nextStatus === "LOCKED"
-                                      ? `Đã khóa tài khoản ${usr.fullName}.`
-                                      : `Đã mở khóa tài khoản ${usr.fullName}.`,
-                                  );
-                                  refreshState();
-                                }}
-                              >
-                                {usr.status === "ACTIVE"
-                                  ? "Khóa tài khoản"
-                                  : "Mở khóa"}
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleOpenRbacSheet(usr)}
-                              >
-                                <Shield />
-                                Phân quyền
-                              </Button>
-                            )}
-                            {canWriteUsers && usr.role !== "ADMIN" ? (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={usr.id === currentUser.id}
-                                aria-label={`Xóa ${usr.fullName}`}
-                                onClick={() => setDeleteTarget(usr)}
-                              >
-                                <Trash2 />
-                              </Button>
-                            ) : null}
-                          </InlineRow>
-                        </TableCell>
+              <CardContent>
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Mã NV</TableHead>
+                        <TableHead>Họ và tên</TableHead>
+                        <TableHead>Tên đăng nhập</TableHead>
+                        <TableHead>Vai trò</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Thao tác</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </LargeTableBox>
-            </CardContent>
-          </Card>
-        </Stack>
+                    </TableHeader>
+                    <TableBody>
+                      {visibleUsers.map((usr) => (
+                        <TableRow key={usr.id}>
+                          <TableCell>
+                            <Badge variant="outline">
+                              NV-{usr.id.slice(0, 6).toUpperCase()}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <strong>{usr.fullName}</strong>
+                          </TableCell>
+                          <TableCell>{usr.email}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">
+                              {getRoleLabel(usr.role)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                usr.status === "ACTIVE"
+                                  ? "default"
+                                  : "destructive"
+                              }
+                            >
+                              {usr.status === "ACTIVE"
+                                ? "Hoạt động"
+                                : "Đã khóa"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <InlineRow gap="xs">
+                              {usr.role === "CUSTOMER" ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={async () => {
+                                    const nextStatus =
+                                      usr.status === "ACTIVE"
+                                        ? "LOCKED"
+                                        : "ACTIVE";
+                                    const res =
+                                      await restaurantService.updateUserRbac(
+                                        usr.id,
+                                        usr.role,
+                                        usr.bitmask,
+                                        nextStatus,
+                                      );
+                                    if (!res.ok) {
+                                      toast.error(res.message);
+                                      return;
+                                    }
+                                    toast.success(
+                                      nextStatus === "LOCKED"
+                                        ? `Đã khóa tài khoản ${usr.fullName}.`
+                                        : `Đã mở khóa tài khoản ${usr.fullName}.`,
+                                    );
+                                    refreshState();
+                                  }}
+                                >
+                                  {usr.status === "ACTIVE"
+                                    ? "Khóa tài khoản"
+                                    : "Mở khóa"}
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleOpenRbacSheet(usr)}
+                                >
+                                  <Shield />
+                                  Phân quyền
+                                </Button>
+                              )}
+                              {canWriteUsers && usr.role !== "ADMIN" ? (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={usr.id === currentUser.id}
+                                  aria-label={`Xóa ${usr.fullName}`}
+                                  onClick={() => setDeleteTarget(usr)}
+                                >
+                                  <Trash2 />
+                                </Button>
+                              ) : null}
+                            </InlineRow>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
+              </CardContent>
+            </Card>
+          </Stack>
         )}
       </PageContainer>
 

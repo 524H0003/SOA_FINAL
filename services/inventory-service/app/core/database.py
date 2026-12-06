@@ -63,7 +63,27 @@ def init_database() -> None:
     init_db(Base.metadata, engine)
     if engine.dialect.name == "postgresql":
         with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS specification VARCHAR(255);"))
-            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS usage_instructions TEXT;"))
-            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS image_url TEXT;"))
-            conn.execute(text("ALTER TABLE prep_templates ADD COLUMN IF NOT EXISTS code VARCHAR(64);"))
+            conn.execute(
+                text(
+                    "ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS "
+                    "specification VARCHAR(255);"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS "
+                    "usage_instructions TEXT;"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS "
+                    "image_url TEXT;"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE prep_templates ADD COLUMN IF NOT EXISTS "
+                    "code VARCHAR(64);"
+                )
+            )

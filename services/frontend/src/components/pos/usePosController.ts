@@ -82,7 +82,9 @@ export function usePosController() {
         : [],
     [sessionId, state.orders],
   );
-  const unpaidOrders = sessionOrders.filter((o) => o.paymentStatus === "UNPAID");
+  const unpaidOrders = sessionOrders.filter(
+    (o) => o.paymentStatus === "UNPAID",
+  );
   const unpaidTotal = unpaidOrders.reduce((s, o) => s + o.finalTotal, 0);
   const paidOrders = sessionOrders.filter((o) => o.paymentStatus !== "UNPAID");
   const paidTotal = paidOrders.reduce((s, o) => s + o.finalTotal, 0);
@@ -151,8 +153,7 @@ export function usePosController() {
   const tableTabs: readonly PosTableTab[] = occupiedTables.map((t) => {
     const tblOrders = t.activeSessionId
       ? state.orders.filter(
-          (o) =>
-            o.sessionId === t.activeSessionId && o.status !== "CANCELLED",
+          (o) => o.sessionId === t.activeSessionId && o.status !== "CANCELLED",
         )
       : [];
     const tblUnpaidTotal = tblOrders
@@ -319,8 +320,13 @@ export function usePosController() {
     refreshState();
   }
 
-  /** Executes end-of-meal settlement and keeps table in paid state until cleared. */
-  async function handleBatchPay(method: "PAID_CASH" | "PAID_ONLINE"): Promise<void> {
+  /**
+   * Executes end-of-meal settlement and keeps table in paid state until
+   * cleared.
+   */
+  async function handleBatchPay(
+    method: "PAID_CASH" | "PAID_ONLINE",
+  ): Promise<void> {
     if (!sessionId || isPaying) {
       return;
     }
@@ -490,40 +496,87 @@ export function usePosController() {
     activeBranchName;
 
   return {
-    state, currentUser, refreshState,
-    isAdminMonitor, occupiedTables,
-    selectedTableId, setSelectedTableId,
-    activeCategory, setActiveCategory,
-    dishQuery, setDishQuery,
-    posDraft, setPosDraft,
-    posVoucherInput, setPosVoucherInput,
-    posVoucherCode, setPosVoucherCode,
-    cashTendered, setCashTendered,
-    payMethodTab, setPayMethodTab, isPaying,
-    qrOpen, setQrOpen, qrSession, isCreatingQr,
+    state,
+    currentUser,
+    refreshState,
+    isAdminMonitor,
+    occupiedTables,
+    selectedTableId,
+    setSelectedTableId,
+    activeCategory,
+    setActiveCategory,
+    dishQuery,
+    setDishQuery,
+    posDraft,
+    setPosDraft,
+    posVoucherInput,
+    setPosVoucherInput,
+    posVoucherCode,
+    setPosVoucherCode,
+    cashTendered,
+    setCashTendered,
+    payMethodTab,
+    setPayMethodTab,
+    isPaying,
+    qrOpen,
+    setQrOpen,
+    qrSession,
+    isCreatingQr,
     isConfirmingSePay,
-    receiptTarget, setReceiptTarget,
-    pickingDish, setPickingDish,
-    selectedModId, setSelectedModId,
-    dishNote, setDishNote,
-    dishQty, setDishQty,
+    receiptTarget,
+    setReceiptTarget,
+    pickingDish,
+    setPickingDish,
+    selectedModId,
+    setSelectedModId,
+    dishNote,
+    setDishNote,
+    dishQty,
+    setDishQty,
     cancelSePaySimulation,
-    activeTable, sessionId, sessionOrders,
-    unpaidOrders, unpaidTotal, paidTotal, hasOrdered, cookingRounds, hasCooking,
-    voucherEval, posDiscount, netUnpaidTotal,
-    quickPickVouchers, consolidatedItems,
-    categories, filteredDishes, tableTabs,
-    currentModifier, pickingUnitPrice, pickingTotalPrice,
-    handleQuickAddPos, handleOpenDishDialog, handleConfirmCustomizeDish,
-    handleUpdateDraftQty, handleRemoveDraftLine,
-    handleApplyPosVoucher, handleClearPosVoucher,
-    handleSendPosDraft, handleBatchPay,
-    handleOpenQrPayment, handleCloseSession,
-    parsedCash, changeAmount, draftTotal,
-    receiptOrders, receiptItems,
-    receiptSubtotal, receiptDiscount, receiptFinalTotal,
-    receiptVoucherCodes, latestPaidOrder,
-    activeBranchName, receiptBranchName,
+    activeTable,
+    sessionId,
+    sessionOrders,
+    unpaidOrders,
+    unpaidTotal,
+    paidTotal,
+    hasOrdered,
+    cookingRounds,
+    hasCooking,
+    voucherEval,
+    posDiscount,
+    netUnpaidTotal,
+    quickPickVouchers,
+    consolidatedItems,
+    categories,
+    filteredDishes,
+    tableTabs,
+    currentModifier,
+    pickingUnitPrice,
+    pickingTotalPrice,
+    handleQuickAddPos,
+    handleOpenDishDialog,
+    handleConfirmCustomizeDish,
+    handleUpdateDraftQty,
+    handleRemoveDraftLine,
+    handleApplyPosVoucher,
+    handleClearPosVoucher,
+    handleSendPosDraft,
+    handleBatchPay,
+    handleOpenQrPayment,
+    handleCloseSession,
+    parsedCash,
+    changeAmount,
+    draftTotal,
+    receiptOrders,
+    receiptItems,
+    receiptSubtotal,
+    receiptDiscount,
+    receiptFinalTotal,
+    receiptVoucherCodes,
+    latestPaidOrder,
+    activeBranchName,
+    receiptBranchName,
   };
 }
 

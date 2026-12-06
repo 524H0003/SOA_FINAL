@@ -2,12 +2,7 @@ import { Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -31,7 +26,10 @@ export interface KitchenSelectedLabelsCardProps {
   readonly onRemove: (id: string) => void;
 }
 
-/** Structured table of selected items queued for printing, with trash remove button. */
+/**
+ * Structured table of selected items queued for printing, with trash remove
+ * button.
+ */
 export function KitchenSelectedLabelsCard({
   items,
   onRemove,
@@ -78,7 +76,10 @@ export function KitchenSelectedLabelsCard({
                   </TableCell>
                   <TableCell className="py-3">
                     <CenteredCell>
-                      <Badge variant="outline" className="px-2.5 py-0.5 text-sm">
+                      <Badge
+                        variant="outline"
+                        className="px-2.5 py-0.5 text-sm"
+                      >
                         {item.durationLabel}
                       </Badge>
                     </CenteredCell>

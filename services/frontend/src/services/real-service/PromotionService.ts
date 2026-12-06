@@ -97,9 +97,7 @@ export class PromotionService {
   public async deleteVoucher(code: string): Promise<OperationResult<null>> {
     const listRes = await promotionApi.listCampaigns();
     const match = listRes.ok
-      ? listRes.data.find(
-          (c) => c.code === code.toUpperCase() || c.id === code,
-        )
+      ? listRes.data.find((c) => c.code === code.toUpperCase() || c.id === code)
       : undefined;
     if (!match) {
       return { ok: false, message: `Không tìm thấy mã khuyến mãi ${code}.` };
@@ -119,9 +117,7 @@ export class PromotionService {
   public async toggleVoucher(code: string): Promise<void> {
     const listRes = await promotionApi.listCampaigns();
     const match = listRes.ok
-      ? listRes.data.find(
-          (c) => c.code === code.toUpperCase() || c.id === code,
-        )
+      ? listRes.data.find((c) => c.code === code.toUpperCase() || c.id === code)
       : undefined;
     if (!match) {
       return;

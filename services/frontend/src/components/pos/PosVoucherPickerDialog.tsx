@@ -25,7 +25,10 @@ export interface PosVoucherPickerDialogProps {
   readonly onClearCode: () => void;
 }
 
-/** Dialog allowing single-voucher selection or manual private code entry for a table bill. */
+/**
+ * Dialog allowing single-voucher selection or manual private code entry for a
+ * table bill.
+ */
 export function PosVoucherPickerDialog({
   open,
   onOpenChange,

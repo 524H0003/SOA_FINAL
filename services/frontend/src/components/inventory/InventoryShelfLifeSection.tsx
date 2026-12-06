@@ -75,13 +75,19 @@ function fromHours(hours: number): { value: string; unit: ShelfLifeTimeUnit } {
 }
 
 function normalizeStorageTemp(raw: string): string {
-  const cleaned = raw.trim().replace(/[°º]?\s*[cC]$/, "").trim();
+  const cleaned = raw
+    .trim()
+    .replace(/[°º]?\s*[cC]$/, "")
+    .trim();
   return cleaned ? `${cleaned}°C` : "0–5°C";
 }
 
 function stripStorageTempUnit(val?: string): string {
   if (!val) return "";
-  return val.trim().replace(/[°º]?\s*[cC]$/, "").trim();
+  return val
+    .trim()
+    .replace(/[°º]?\s*[cC]$/, "")
+    .trim();
 }
 
 /** Renders Shelf-Life Rules Governance tabs (NVL and BTP) backed by PostgreSQL. */
@@ -236,7 +242,9 @@ export function InventoryShelfLifeSection({
     setDetailHoursInput(parsed.value);
     setDetailTimeUnit(parsed.unit);
     setDetailExpiryInput(ing.primaryExpiryDate ?? "");
-    setDetailStorageInput(stripStorageTempUnit(ing.storageCondition ?? "0–5°C"));
+    setDetailStorageInput(
+      stripStorageTempUnit(ing.storageCondition ?? "0–5°C"),
+    );
     setDetailIsActive(ing.isActive !== false);
     setDetailSpecInput(ing.specification ?? "");
     setDetailUsageInput(ing.usageInstructions ?? "");
@@ -328,11 +336,11 @@ export function InventoryShelfLifeSection({
   }
 
   const activeDetailRow = detailIng
-    ? enrichedRows.find((r) => r.ing.id === detailIng.id) ?? null
+    ? (enrichedRows.find((r) => r.ing.id === detailIng.id) ?? null)
     : null;
 
   const activeBtpRow = editingBtpId
-    ? enrichedBtpRows.find((r) => r.tpl.id === editingBtpId) ?? null
+    ? (enrichedBtpRows.find((r) => r.tpl.id === editingBtpId) ?? null)
     : null;
 
   if (detailIng && activeDetailRow) {
@@ -432,13 +440,13 @@ export function InventoryShelfLifeSection({
         }}
       >
         <div className="flex justify-center">
-          <div className="flex items-center gap-1.5 rounded-full border bg-card p-1 shadow-xs">
+          <div className="bg-card flex items-center gap-1.5 rounded-full border p-1 shadow-xs">
             <button
               type="button"
               onClick={() => setActiveTab("nvl")}
               className={
-                "inline-flex items-center h-9 px-4 rounded-full " +
-                "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                "inline-flex h-9 items-center rounded-full px-4 " +
+                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
                 (activeTab === "nvl"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground")
@@ -450,8 +458,8 @@ export function InventoryShelfLifeSection({
               type="button"
               onClick={() => setActiveTab("btp")}
               className={
-                "inline-flex items-center h-9 px-4 rounded-full " +
-                "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                "inline-flex h-9 items-center rounded-full px-4 " +
+                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
                 (activeTab === "btp"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground")

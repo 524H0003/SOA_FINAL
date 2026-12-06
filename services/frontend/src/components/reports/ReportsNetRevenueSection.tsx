@@ -1,4 +1,10 @@
-import { Banknote, CalendarRange, Download, QrCode, Wallet } from "lucide-react";
+import {
+  Banknote,
+  CalendarRange,
+  Download,
+  QrCode,
+  Wallet,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +56,8 @@ interface ConsolidatedSessionBill {
   readonly paymentMethod: "PAID_ONLINE" | "PAID_CASH";
   readonly voucherCodes: readonly string[];
   readonly discountAmount: number;
-  readonly finalTotal: number;
+  readonly finalTotal: number; // food total only (excludes tip)
+  readonly tipAmount: number;
 }
 
 /** Formats `YYYY-MM-DD` string into `DD/MM/YYYY`. */
@@ -75,14 +82,28 @@ function downloadRevenueCsv(
   bills: readonly ConsolidatedSessionBill[],
   fromDate: string,
   toDate: string,
-  totals: { readonly total: number; readonly online: number; readonly cash: number },
+  totals: {
+    readonly total: number;
+    readonly online: number;
+    readonly cash: number;
+    readonly tips: number;
+  },
 ): void {
   const rows: string[] = [
     [escapeCsv("BÁO CÁO DOANH THU BÁN HÀNG")].join(","),
-    [escapeCsv(`Kỳ đối soát: ${formatDisplayYmd(fromDate)} - ${formatDisplayYmd(toDate)}`)].join(","),
-    [escapeCsv("Tổng doanh thu (VND)"), escapeCsv(totals.total)].join(","),
-    [escapeCsv("Chuyển khoản Online (VND)"), escapeCsv(totals.online)].join(","),
+    [
+      escapeCsv(
+        `Kỳ đối soát: ${formatDisplayYmd(fromDate)} - ${formatDisplayYmd(toDate)}`,
+      ),
+    ].join(","),
+    [escapeCsv("Tổng doanh thu món ăn (VND)"), escapeCsv(totals.total)].join(
+      ",",
+    ),
+    [escapeCsv("Chuyển khoản Online (VND)"), escapeCsv(totals.online)].join(
+      ",",
+    ),
     [escapeCsv("Tiền mặt (VND)"), escapeCsv(totals.cash)].join(","),
+    [escapeCsv("Tổng tiền tip (VND)"), escapeCsv(totals.tips)].join(","),
     "",
     [
       escapeCsv("STT"),
@@ -91,7 +112,8 @@ function downloadRevenueCsv(
       escapeCsv("Hình thức thanh toán"),
       escapeCsv("Mã ưu đãi"),
       escapeCsv("Giảm giá (VND)"),
-      escapeCsv("Thực thu (VND)"),
+      escapeCsv("Thực thu món ăn (VND)"),
+      escapeCsv("Tip (VND)"),
     ].join(","),
   ];
 
@@ -107,6 +129,7 @@ function downloadRevenueCsv(
         escapeCsv(bill.voucherCodes.join(", ") || "—"),
         escapeCsv(bill.discountAmount),
         escapeCsv(bill.finalTotal),
+        escapeCsv(bill.tipAmount),
       ].join(","),
     );
   });
@@ -120,6 +143,7 @@ function downloadRevenueCsv(
       escapeCsv(""),
       escapeCsv(bills.reduce((s, b) => s + b.discountAmount, 0)),
       escapeCsv(bills.reduce((s, b) => s + b.finalTotal, 0)),
+      escapeCsv(bills.reduce((s, b) => s + b.tipAmount, 0)),
     ].join(","),
   );
 
@@ -146,7 +170,9 @@ export function ReportsNetRevenueSection({
 }: ReportsNetRevenueSectionProps): React.JSX.Element {
   const now = new Date();
   const todayYmd = toLocalYmd(now);
-  const firstOfMonth = toLocalYmd(new Date(now.getFullYear(), now.getMonth(), 1));
+  const firstOfMonth = toLocalYmd(
+    new Date(now.getFullYear(), now.getMonth(), 1),
+  );
   const lastOfMonth = toLocalYmd(
     new Date(now.getFullYear(), now.getMonth() + 1, 0),
   );
@@ -189,10 +215,13 @@ export function ReportsNetRevenueSection({
     const bills: ConsolidatedSessionBill[] = [];
     for (const [key, group] of grouped.entries()) {
       const hasCash = group.some((o) => o.paymentStatus === "PAID_CASH");
-      const latestIso = group.reduce((latest, o) => {
-        const ts = o.paidAt ?? o.createdAt;
-        return ts > latest ? ts : latest;
-      }, group[0]?.paidAt ?? group[0]?.createdAt ?? "");
+      const latestIso = group.reduce(
+        (latest, o) => {
+          const ts = o.paidAt ?? o.createdAt;
+          return ts > latest ? ts : latest;
+        },
+        group[0]?.paidAt ?? group[0]?.createdAt ?? "",
+      );
       const paidYmd = toLocalYmd(new Date(latestIso));
       if (paidYmd < fromDate || paidYmd > toDate) {
         continue;
@@ -204,6 +233,9 @@ export function ReportsNetRevenueSection({
             .filter((v): v is string => Boolean(v)),
         ),
       );
+      const groupTipAmount = group.reduce((s, o) => s + (o.tipAmount ?? 0), 0);
+      const groupFoodTotal =
+        group.reduce((s, o) => s + o.finalTotal, 0) - groupTipAmount;
       bills.push({
         key,
         tableNumber: group.find((o) => o.tableNumber)?.tableNumber ?? "",
@@ -211,7 +243,8 @@ export function ReportsNetRevenueSection({
         paymentMethod: hasCash ? "PAID_CASH" : "PAID_ONLINE",
         voucherCodes,
         discountAmount: group.reduce((s, o) => s + o.discountAmount, 0),
-        finalTotal: group.reduce((s, o) => s + o.finalTotal, 0),
+        finalTotal: groupFoodTotal,
+        tipAmount: groupTipAmount,
       });
     }
 
@@ -221,12 +254,11 @@ export function ReportsNetRevenueSection({
   const onlineBills = sessionBills.filter(
     (b) => b.paymentMethod === "PAID_ONLINE",
   );
-  const cashBills = sessionBills.filter(
-    (b) => b.paymentMethod === "PAID_CASH",
-  );
+  const cashBills = sessionBills.filter((b) => b.paymentMethod === "PAID_CASH");
   const totalRevenue = sessionBills.reduce((s, b) => s + b.finalTotal, 0);
   const onlineRevenue = onlineBills.reduce((s, b) => s + b.finalTotal, 0);
   const cashRevenue = cashBills.reduce((s, b) => s + b.finalTotal, 0);
+  const totalTips = sessionBills.reduce((s, b) => s + b.tipAmount, 0);
 
   const visibleBills = useMemo(() => {
     if (methodFilter === "ALL") {
@@ -259,7 +291,7 @@ export function ReportsNetRevenueSection({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <CardTitle>Doanh thu bán hàng</CardTitle>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-muted-foreground text-xs">
                   {formatDisplayYmd(fromDate)} – {formatDisplayYmd(toDate)}
                 </span>
               </div>
@@ -311,24 +343,24 @@ export function ReportsNetRevenueSection({
           </CardHeader>
 
           <CardContent className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <KpiTile
                 label="Tổng doanh thu"
                 value={formatVnd(totalRevenue)}
                 hint={`${sessionBills.length} hóa đơn đã thanh toán`}
-                action={<Wallet className="size-4 text-muted-foreground" />}
+                action={<Wallet className="text-muted-foreground size-4" />}
               />
               <KpiTile
                 label="Chuyển khoản Online"
                 value={formatVnd(onlineRevenue)}
                 hint={`${onlineBills.length} hóa đơn chuyển khoản`}
-                action={<QrCode className="size-4 text-muted-foreground" />}
+                action={<QrCode className="text-muted-foreground size-4" />}
               />
               <KpiTile
                 label="Tiền mặt"
                 value={formatVnd(cashRevenue)}
                 hint={`${cashBills.length} hóa đơn tại quầy`}
-                action={<Banknote className="size-4 text-muted-foreground" />}
+                action={<Banknote className="text-muted-foreground size-4" />}
               />
             </div>
 
@@ -368,6 +400,7 @@ export function ReportsNetRevenueSection({
                     total: totalRevenue,
                     online: onlineRevenue,
                     cash: cashRevenue,
+                    tips: totalTips,
                   })
                 }
               >
@@ -396,7 +429,7 @@ export function ReportsNetRevenueSection({
                   <TableBody>
                     {visibleBills.map((bill) => (
                       <TableRow key={bill.key}>
-                        <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                        <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
                           {formatPaidDateTime(bill.paidIso)}
                         </TableCell>
                         <TableCell className="font-semibold">
@@ -425,7 +458,7 @@ export function ReportsNetRevenueSection({
                                 </Badge>
                               ) : null}
                               {bill.discountAmount > 0 ? (
-                                <span className="text-xs text-muted-foreground tabular-nums">
+                                <span className="text-muted-foreground text-xs tabular-nums">
                                   -{formatVnd(bill.discountAmount)}
                                 </span>
                               ) : null}
@@ -434,7 +467,7 @@ export function ReportsNetRevenueSection({
                             <span className="text-muted-foreground">—</span>
                           )}
                         </TableCell>
-                        <TableCell className="text-right font-bold tabular-nums text-foreground">
+                        <TableCell className="text-foreground text-right font-bold tabular-nums">
                           {formatVnd(bill.finalTotal)}
                         </TableCell>
                       </TableRow>
@@ -453,9 +486,9 @@ export function ReportsNetRevenueSection({
             <DialogTitle>Chọn khoảng thời gian</DialogTitle>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 py-2">
+          <div className="grid grid-cols-1 gap-3 py-2 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-muted-foreground text-xs font-medium">
                 Từ ngày
               </span>
               <DatePickerField
@@ -469,7 +502,7 @@ export function ReportsNetRevenueSection({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-muted-foreground text-xs font-medium">
                 Đến ngày
               </span>
               <DatePickerField
@@ -484,7 +517,7 @@ export function ReportsNetRevenueSection({
           </div>
 
           {invalidDraftRange ? (
-            <p className="text-xs font-medium text-destructive">
+            <p className="text-destructive text-xs font-medium">
               Ngày bắt đầu không được lớn hơn ngày kết thúc.
             </p>
           ) : null}

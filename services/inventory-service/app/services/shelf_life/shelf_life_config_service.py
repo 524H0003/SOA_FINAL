@@ -71,11 +71,23 @@ class ShelfLifeConfigService:
         ingredient.storage_condition = data.storage_condition
         ingredient.is_active = data.is_active
         if "specification" in data.model_fields_set:
-            ingredient.specification = data.specification.strip() if data.specification and data.specification.strip() else None
+            ingredient.specification = (
+                data.specification.strip()
+                if data.specification and data.specification.strip()
+                else None
+            )
         if "usage_instructions" in data.model_fields_set:
-            ingredient.usage_instructions = data.usage_instructions.strip() if data.usage_instructions and data.usage_instructions.strip() else None
+            ingredient.usage_instructions = (
+                data.usage_instructions.strip()
+                if data.usage_instructions and data.usage_instructions.strip()
+                else None
+            )
         if "image_url" in data.model_fields_set:
-            ingredient.image_url = data.image_url.strip() if data.image_url and data.image_url.strip() else None
+            ingredient.image_url = (
+                data.image_url.strip()
+                if data.image_url and data.image_url.strip()
+                else None
+            )
         if data.primary_expiry_date is not None:
             stock_rows = (
                 self.db.query(Stock)

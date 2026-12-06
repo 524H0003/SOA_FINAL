@@ -1,21 +1,5 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Image,
-  Ticket,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Image, Ticket } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-
-
-
-
-
-
-
-
-
-
 
 /** Slide item format for hero banner carousel. */
 export interface HeroSlideItem {
@@ -121,11 +105,13 @@ export function HeroShowcase({
       {/* Slide Navigation Arrows */}
       {slides.length > 1 ? (
         <>
-          <div className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20">
+          <div className="absolute top-1/2 left-3 z-20 -translate-y-1/2 sm:left-4">
             <button
               type="button"
               onClick={() =>
-                setSlideIdx((prev) => (prev - 1 + slides.length) % slides.length)
+                setSlideIdx(
+                  (prev) => (prev - 1 + slides.length) % slides.length,
+                )
               }
               className={arrowBtnCls}
               aria-label="Slide trước"
@@ -134,7 +120,7 @@ export function HeroShowcase({
             </button>
           </div>
 
-          <div className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20">
+          <div className="absolute top-1/2 right-3 z-20 -translate-y-1/2 sm:right-4">
             <button
               type="button"
               onClick={() => setSlideIdx((prev) => (prev + 1) % slides.length)}
@@ -160,14 +146,12 @@ export function HeroShowcase({
         </div>
       ) : null}
 
-      <div className="relative z-20 max-w-2xl flex flex-col gap-3">
+      <div className="relative z-20 flex max-w-2xl flex-col gap-3">
         <div className="inline-flex items-center gap-2">
-          <span className={badgeCls}>
-            {currentSlide.badgeText}
-          </span>
+          <span className={badgeCls}>{currentSlide.badgeText}</span>
         </div>
         <h1 className={titleCls}>{currentSlide.title}</h1>
-        <p className="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed">
+        <p className="max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
           {currentSlide.subtitle}
         </p>
         {actions ? (
@@ -179,7 +163,7 @@ export function HeroShowcase({
 
       {/* Slide Dots Indicator */}
       {slides.length > 1 ? (
-        <div className="absolute bottom-5 right-6 z-20 flex items-center gap-2">
+        <div className="absolute right-6 bottom-5 z-20 flex items-center gap-2">
           {slides.map((_, idx) => (
             <button
               key={idx}
@@ -187,7 +171,7 @@ export function HeroShowcase({
               onClick={() => setSlideIdx(idx)}
               aria-label={`Chuyển tới slide ${idx + 1}`}
               className={
-                "h-2 rounded-full transition-all cursor-pointer " +
+                "h-2 cursor-pointer rounded-full transition-all " +
                 (idx === slideIdx
                   ? "w-7 bg-white"
                   : "w-2 bg-white/40 hover:bg-white/70")
@@ -271,20 +255,20 @@ export function VoucherPromoCard({
             <Ticket className="size-3.5 sm:size-4" />
             {discountText}
           </span>
-          <span className="text-xs sm:text-sm text-muted-foreground font-medium">
+          <span className="text-muted-foreground text-xs font-medium sm:text-sm">
             {minOrderText}
           </span>
         </div>
-        <strong className="text-base sm:text-lg font-bold pt-1 text-foreground">
+        <strong className="text-foreground pt-1 text-base font-bold sm:text-lg">
           {campaignName}
         </strong>
       </div>
 
-      <div className="flex items-center justify-between gap-3 pt-4 border-t mt-4">
+      <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4">
         <code
           className={
-            "rounded-lg bg-muted px-3 py-1.5 text-sm font-extrabold " +
-            "tracking-wider text-foreground"
+            "bg-muted rounded-lg px-3 py-1.5 text-sm font-extrabold " +
+            "text-foreground tracking-wider"
           }
         >
           {code}
