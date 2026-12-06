@@ -165,9 +165,11 @@ class StockReceiptService:
         received_by: str,
         idempotency_key: str | None = None,
     ) -> tuple[StockReceiptResponse, bool]:
-        """Create an inbound receipt idempotently (UC-021); returns (response, created).
-        
-        Validates that the target warehouse is MAIN type (only MAIN warehouses can receive inbound stock).
+        """Create an inbound receipt idempotently (UC-021).
+
+        Returns (response, created). Validates that the target
+        warehouse is MAIN type (only MAIN warehouses can
+        receive inbound stock).
         """
         if idempotency_key:
             existing = (

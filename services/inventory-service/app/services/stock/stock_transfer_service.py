@@ -2,28 +2,36 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Optional
 from uuid import uuid4
 
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
 from app.models.stock import Stock
-from app.models.stock_ledger import StockLedger, StockLedgerType
-from app.models.stock_transfer import StockTransfer, StockTransferStatus
+from app.models.stock_ledger import StockLedger
+from app.models.stock_ledger_type import StockLedgerType
+from app.models.stock_transfer import StockTransfer
 from app.models.stock_transfer_line import StockTransferLine
-from app.models.warehouse import Warehouse, WarehouseType
+from app.models.stock_transfer_status import StockTransferStatus
+from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.stock.stock_transfer_create_request import StockTransferCreateRequest
-from app.schemas.stock.stock_transfer_response import StockTransferResponse, StockTransferLineResponse
+from app.schemas.stock.stock_transfer_response import (
+    StockTransferLineResponse,
+    StockTransferResponse,
+)
 
 
 class StockTransferService:
     """Service for creating and completing stock transfers."""
 
-    def __init__(self, session: Session):
+    def __init__(self, session: Session) -> None:
+        """Initialize StockTransferService."""
         self.session = session
 
-    def create_transfer(self, request: StockTransferCreateRequest, user_id: str) -> StockTransferResponse:
+    def create_transfer(
+        self, request: StockTransferCreateRequest, user_id: str
+    ) -> StockTransferResponse:
         """Create a new stock transfer in DRAFT status."""
         # Validate source is MAIN, dest is KITCHEN, same branch
         source = self.session.get(Warehouse, request.source_warehouse_id)
@@ -83,7 +91,10 @@ class StockTransferService:
         return self._to_response(transfer)
 
     def complete_transfer(self, transfer_id: str, user_id: str) -> StockTransferResponse:
-        """Atomically complete a stock transfer: ship from source, receive at dest, create ledger entries."""
+        """Atomically complete a stock transfer.
+
+        Ship from source, receive at dest, create ledger entries.
+        """
         transfer = self.session.get(StockTransfer, transfer_id)
         if not transfer:
             raise ValueError("Transfer not found")
@@ -98,7 +109,7 @@ class StockTransferService:
                     and_(
                         Stock.warehouse_id == transfer.source_warehouse_id,
                         Stock.ingredient_id == line.ingredient_id,
-                        Stock.is_deleted == False,
+                        Stock.is_deleted.is_(False),
                     )
                 )
             ).scalar_one_or_none()
@@ -133,10 +144,15 @@ class StockTransferService:
                     and_(
                         Stock.warehouse_id == transfer.source_warehouse_id,
                         Stock.ingredient_id == line.ingredient_id,
-                        Stock.is_deleted == False,
+                        Stock.is_deleted.is_(False),
                     )
                 )
-            ).scalar_one()
+            ).scalar_one_or_none()
+            if not source_stock:
+                raise ValueError(
+                    f"Source stock not found for ingredient {line.ingredient_id} "
+                    f"in warehouse {transfer.source_warehouse_id}"
+                )
             source_stock.quantity_on_hand -= line.requested_qty
 
             # Create TRANSFER_OUT ledger at source
@@ -163,7 +179,7 @@ class StockTransferService:
                     and_(
                         Stock.warehouse_id == transfer.dest_warehouse_id,
                         Stock.ingredient_id == line.ingredient_id,
-                        Stock.is_deleted == False,
+                        Stock.is_deleted.is_(False),
                     )
                 )
             ).scalar_one_or_none()
@@ -207,7 +223,7 @@ class StockTransferService:
         self.session.refresh(transfer)
         return self._to_response(transfer)
 
-    def get_transfer(self, transfer_id: str) -> Optional[StockTransferResponse]:
+    def get_transfer(self, transfer_id: str) -> StockTransferResponse | None:
         """Get a stock transfer by ID."""
         transfer = self.session.get(StockTransfer, transfer_id)
         if not transfer:
@@ -216,13 +232,13 @@ class StockTransferService:
 
     def list_transfers(
         self,
-        branch_id: Optional[str] = None,
-        status: Optional[StockTransferStatus] = None,
+        branch_id: str | None = None,
+        status: StockTransferStatus | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[StockTransferResponse]:
         """List stock transfers with optional filters."""
-        query = select(StockTransfer).where(StockTransfer.is_deleted == False)
+        query = select(StockTransfer).where(StockTransfer.is_deleted.is_(False))
 
         if branch_id:
             # Join with source warehouse to filter by branch

@@ -2,7 +2,6 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
 
@@ -35,11 +34,11 @@ class StockTransferResponse(BaseModel):
     status: str
     requested_by: str
     requested_at: datetime
-    shipped_by: Optional[str] = None
-    shipped_at: Optional[datetime] = None
-    received_by: Optional[str] = None
-    received_at: Optional[datetime] = None
-    notes: Optional[str] = None
+    shipped_by: str | None = None
+    shipped_at: datetime | None = None
+    received_by: str | None = None
+    received_at: datetime | None = None
+    notes: str | None = None
     is_deleted: bool
     lines: list[StockTransferLineResponse] = []
 

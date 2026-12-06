@@ -14,6 +14,8 @@ from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
 from app.models.stocktake import Stocktake
 from app.models.stocktake_status import StocktakeStatus
+from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.stock.stocktake_close_request import StocktakeCloseRequest
 from app.schemas.stock.stocktake_counts_request import StocktakeCountsRequest
 from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
@@ -36,20 +38,69 @@ class StocktakeService:
             .first()
         )
 
-    def list_stocktakes(self, branch_id: str | None = None) -> list[Stocktake]:
-        """List stocktake history records optionally filtered by branch."""
+    def list_stocktakes(
+        self,
+        branch_id: str | None = None,
+        warehouse_type: WarehouseType | None = None,
+    ) -> list[Stocktake]:
+        """List stocktake history records optionally filtered by branch and warehouse type."""
         query = self.db.query(Stocktake).filter(
             Stocktake.is_deleted.is_(False),
             (Stocktake.status == StocktakeStatus.CLOSED) | (Stocktake.total_items > 0),
         )
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            if warehouse_type:
+                warehouse = (
+                    self.db.query(Warehouse)
+                    .filter(
+                        Warehouse.branch_id == branch_id,
+                        Warehouse.warehouse_type == warehouse_type,
+                        Warehouse.is_active.is_(True),
+                        Warehouse.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if warehouse is None:
+                    raise ValueError(
+                        f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
+                    )
+            else:
+                warehouse = self.warehouse_service.get_default_for_branch(branch_id)
             query = query.filter(Stocktake.warehouse_id == warehouse.id)
         return query.order_by(Stocktake.closed_at.desc()).all()
 
     def create_stocktake(self, data: StocktakeCreateRequest, *, counted_by: str) -> Stocktake:
-        """Open a stocktake session and snapshot current book quantities and versions."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        """Open a stocktake session and snapshot current book quantities and versions.
+
+        If warehouse_type is provided, creates stocktake for that specific
+        warehouse type (MAIN or KITCHEN). Otherwise, uses the default
+        warehouse for the branch.
+        """
+        if data.warehouse_type:
+            warehouse = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.branch_id == data.branch_id,
+                    Warehouse.warehouse_type == data.warehouse_type,
+                    Warehouse.is_active.is_(True),
+                    Warehouse.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if warehouse is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "WAREHOUSE_NOT_FOUND",
+                        "message": (
+                            f"{data.warehouse_type.value} warehouse not found "
+                            f"for branch '{data.branch_id}'"
+                        ),
+                    },
+                )
+        else:
+            warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+
         stocks = (
             self.db.query(Stock)
             .filter(Stock.warehouse_id == warehouse.id, Stock.is_deleted.is_(False))

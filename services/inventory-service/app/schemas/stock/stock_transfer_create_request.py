@@ -1,8 +1,7 @@
 """StockTransferCreateRequest schema for POST /api/v1/stock-transfers."""
 
-from decimal import Decimal
 from datetime import date
-from uuid import UUID
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 

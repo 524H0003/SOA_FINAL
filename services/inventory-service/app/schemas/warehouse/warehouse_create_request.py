@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.warehouse_type import WarehouseType
 
+
 class WarehouseCreateRequest(BaseModel):
     """Payload to create a branch warehouse."""
 

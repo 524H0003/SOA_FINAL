@@ -1,14 +1,19 @@
 """StockTransfer model representing a transfer between MAIN and KITCHEN warehouses."""
 
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from shared.base_entity import BaseEntity
 from sqlalchemy import DateTime, Enum, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from shared.base_entity import BaseEntity
 from app.core.database import Base
 from app.models.stock_transfer_status import StockTransferStatus
+
+if TYPE_CHECKING:
+    from app.models.stock_transfer_line import StockTransferLine
+    from app.models.warehouse import Warehouse
 
 
 class StockTransfer(Base, BaseEntity):
@@ -16,9 +21,7 @@ class StockTransfer(Base, BaseEntity):
 
     __tablename__ = "stock_transfers"
 
-    id: Mapped[str] = mapped_column(
-        String(36), primary_key=True, default=lambda: str(uuid4())
-    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
     document_no: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     source_warehouse_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("warehouses.id"), nullable=False

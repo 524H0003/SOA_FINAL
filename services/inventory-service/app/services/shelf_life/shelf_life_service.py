@@ -91,8 +91,11 @@ class ShelfLifeService:
         *,
         printed_by: str,
     ) -> ShelfLifeLabel:
-        """Create an ACTIVE Date label computing effective_expiry = min(primary, secondary)."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        """Create an ACTIVE Date label computing effective_expiry = min(primary, secondary).
+
+        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        """
+        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
         ingredient_id, hours = self._resolve_label_source(data)
         prepared_at = data.prepared_at or datetime.now(UTC)
         if prepared_at.tzinfo is None:
@@ -168,7 +171,10 @@ class ShelfLifeService:
         return label
 
     def approve_disposal(self, label_id: str, *, approved_by: str) -> ShelfLifeLabel:
-        """Approve disposal (PENDING_DISPOSAL -> DISPOSED), deduct physical stock, write ledger."""
+        """Approve disposal (PENDING_DISPOSAL -> DISPOSED), deduct physical stock, write ledger.
+
+        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        """
         label = self.get_label_by_id(label_id)
         if label is None:
             raise HTTPException(
@@ -183,7 +189,7 @@ class ShelfLifeService:
                     "message": "Label must be PENDING_DISPOSAL before approval",
                 },
             )
-        warehouse = self.warehouse_service.get_default_for_branch(label.branch_id)
+        warehouse = self.warehouse_service.get_kitchen_warehouse(label.branch_id)
         stock = (
             self.db.query(Stock)
             .filter(

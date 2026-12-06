@@ -18,6 +18,7 @@ from app.controllers import (
     stock_transfer,
     stocktake,
     supplier,
+    traceability,
     warehouse,
     waste_disposal,
 )
@@ -46,6 +47,8 @@ routers = [
     create_router(waste_disposal.WasteDisposalController),
     create_router(supplier.SupplierController),
     create_router(purchase_order.PurchaseOrderController),
+    create_router(traceability.TraceabilityController),
+    create_router(traceability.StockByLotController),
 ]
 
 app = create_app(

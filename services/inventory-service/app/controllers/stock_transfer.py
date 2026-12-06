@@ -1,13 +1,16 @@
 """StockTransferController for managing stock transfers between MAIN and KITCHEN warehouses."""
 
-from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi import Depends, HTTPException, Query, Request
 from fastapi_controllers import get, post, router
 from shared.clients.user_auth_client import UserAuthClient
 from shared.security.bitmask import INVENTORY_MAN
 from sqlalchemy.orm import Session
+from starlette import status
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
+from app.models.stock_transfer_status import StockTransferStatus
+from app.models.warehouse import Warehouse
 from app.schemas.stock.stock_transfer_create_request import StockTransferCreateRequest
 from app.schemas.stock.stock_transfer_response import StockTransferResponse
 from app.services.stock.stock_transfer_service import StockTransferService
@@ -41,7 +44,10 @@ class StockTransferController:
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
         # Validate branch scope - source warehouse must be in user's branch
         # The service will validate warehouse types and same-branch constraint
-        return self.service.create_transfer(payload, claims.user_id)
+        self.auth.enforce_branch_scope(
+            claims, payload.source_warehouse_id, allow_none_branch_id=False
+        )
+        return self.service.create_transfer(payload, claims.sub)
 
     @post(
         "/{transfer_id}/complete",
@@ -53,15 +59,18 @@ class StockTransferController:
         request: Request,
         transfer_id: str,
     ) -> StockTransferResponse:
-        """Atomically complete a stock transfer: ship from MAIN, receive at KITCHEN, create ledger entries."""
+        """Atomically complete a stock transfer.
+
+        Ship from MAIN, receive at KITCHEN, create ledger entries.
+        """
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
         try:
-            return self.service.complete_transfer(transfer_id, claims.user_id)
+            return self.service.complete_transfer(transfer_id, claims.sub)
         except ValueError as e:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={"code": "TRANSFER_COMPLETE_FAILED", "message": str(e)},
-            )
+            ) from e
 
     @get(
         "/{transfer_id}",
@@ -83,12 +92,12 @@ class StockTransferController:
             )
         # Validate branch scope
         # We need to check the source warehouse branch
-        from app.models.warehouse import Warehouse
-        from app.core.database import get_session
         # Use the same session
         source_warehouse = self.service.session.get(Warehouse, transfer.source_warehouse_id)
         if source_warehouse:
-            self.auth.enforce_branch_scope(claims, source_warehouse.branch_id)
+            self.auth.enforce_branch_scope(
+                claims, source_warehouse.branch_id, allow_none_branch_id=False
+            )
         return transfer
 
     @get(
@@ -100,7 +109,7 @@ class StockTransferController:
         self,
         request: Request,
         branch_id: str | None = Query(None),
-        status: str | None = Query(None),
+        transfer_status: str | None = Query(None),
         limit: int = Query(50, ge=1, le=100),
         offset: int = Query(0, ge=0),
     ) -> list[StockTransferResponse]:
@@ -108,18 +117,20 @@ class StockTransferController:
         claims = await self.auth.require_any_permission(request, [INVENTORY_MAN])
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
-            self.auth.enforce_branch_scope(claims, effective_branch)
+            self.auth.enforce_branch_scope(claims, effective_branch, allow_none_branch_id=False)
 
-        from app.models.stock_transfer import StockTransferStatus
         status_enum = None
-        if status:
+        if transfer_status:
             try:
-                status_enum = StockTransferStatus(status)
-            except ValueError:
+                status_enum = StockTransferStatus(transfer_status)
+            except ValueError as e:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail={"code": "INVALID_STATUS", "message": f"Invalid status: {status}"},
-                )
+                    detail={
+                        "code": "INVALID_STATUS",
+                        "message": f"Invalid status: {transfer_status}",
+                    },
+                ) from e
 
         return self.service.list_transfers(
             branch_id=effective_branch,

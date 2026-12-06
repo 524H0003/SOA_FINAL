@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
+from app.models.warehouse_type import WarehouseType
 from app.schemas.stock.stocktake_close_request import StocktakeCloseRequest
 from app.schemas.stock.stocktake_counts_request import StocktakeCountsRequest
 from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
@@ -35,15 +36,19 @@ class StocktakeController:
         self,
         request: Request,
         branch_id: str | None = Query(None),
+        warehouse_type: WarehouseType | None = Query(None),
     ) -> list[StocktakeResponse]:
-        """List stocktake history reports scoped by branch."""
+        """List stocktake history reports scoped by branch and optionally warehouse type."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch)
         return [
             StocktakeResponse.model_validate(s)
-            for s in self.service.list_stocktakes(branch_id=effective_branch)
+            for s in self.service.list_stocktakes(
+                branch_id=effective_branch,
+                warehouse_type=warehouse_type,
+            )
         ]
 
     @get("/{stocktake_id}", response_model=StocktakeResponse, summary="Get Stocktake (UC-023)")
@@ -72,7 +77,12 @@ class StocktakeController:
         body: StocktakeCreateRequest,
         request: Request,
     ) -> StocktakeResponse:
-        """Snapshot branch warehouse stock balances and open a stocktake session."""
+        """Snapshot branch warehouse stock balances and open a stocktake session.
+
+        If warehouse_type is provided, creates stocktake for that specific
+        warehouse type (MAIN or KITCHEN). Otherwise, uses the default
+        warehouse for the branch.
+        """
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
         self.auth.enforce_branch_scope(claims, body.branch_id)
         return StocktakeResponse.model_validate(

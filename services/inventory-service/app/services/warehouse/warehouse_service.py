@@ -287,8 +287,14 @@ class WarehouseService:
             )
 
         # Validate hierarchy constraints if warehouse_type or parent_warehouse_id is changing
-        new_type = data.warehouse_type if data.warehouse_type is not None else warehouse.warehouse_type
-        new_parent = data.parent_warehouse_id if data.parent_warehouse_id is not None else warehouse.parent_warehouse_id
+        new_type = (
+            data.warehouse_type if data.warehouse_type is not None else warehouse.warehouse_type
+        )
+        new_parent = (
+            data.parent_warehouse_id
+            if data.parent_warehouse_id is not None
+            else warehouse.parent_warehouse_id
+        )
 
         if data.warehouse_type is not None or data.parent_warehouse_id is not None:
             self._validate_warehouse_hierarchy(

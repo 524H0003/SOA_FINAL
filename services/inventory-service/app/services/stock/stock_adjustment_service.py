@@ -9,6 +9,7 @@ from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
 from app.models.stocktake import Stocktake
 from app.models.stocktake_status import StocktakeStatus
+from app.models.warehouse import Warehouse
 from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
 
@@ -25,8 +26,19 @@ class StockAdjustmentService:
         """List non-deleted approved stock adjustments optionally filtered by branch."""
         query = self.db.query(StockAdjustment).filter(StockAdjustment.is_deleted.is_(False))
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
-            query = query.filter(StockAdjustment.warehouse_id == warehouse.id)
+            # Query all warehouses for the branch (both MAIN and KITCHEN)
+            warehouses = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.branch_id == branch_id,
+                    Warehouse.is_active.is_(True),
+                    Warehouse.is_deleted.is_(False),
+                )
+                .all()
+            )
+            warehouse_ids = [w.id for w in warehouses]
+            if warehouse_ids:
+                query = query.filter(StockAdjustment.warehouse_id.in_(warehouse_ids))
         return query.order_by(StockAdjustment.created_at.desc()).all()
 
     def create_adjustment(
@@ -36,6 +48,7 @@ class StockAdjustmentService:
         approved_by: str,
     ) -> StockAdjustment:
         """Apply an approved variance checking expected_version and reserved_quantity (UC-024)."""
+        warehouse = None
         if data.stocktake_id is not None:
             stocktake = (
                 self.db.query(Stocktake)
@@ -61,8 +74,21 @@ class StockAdjustmentService:
                         "message": "Stocktake must be CLOSED before applying adjustments",
                     },
                 )
+            # Use the warehouse from the stocktake
+            warehouse = (
+                self.db.query(Warehouse).filter(Warehouse.id == stocktake.warehouse_id).first()
+            )
+            if warehouse is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "WAREHOUSE_NOT_FOUND",
+                        "message": "Warehouse for stocktake not found",
+                    },
+                )
 
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        if warehouse is None:
+            warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
         stock = (
             self.db.query(Stock)
             .filter(

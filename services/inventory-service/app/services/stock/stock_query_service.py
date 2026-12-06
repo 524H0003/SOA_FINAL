@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
+from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.stock.stock_item_response import StockItemResponse
 from app.schemas.stock.stock_query_response import StockQueryResponse
 from app.services.warehouse.warehouse_service import WarehouseService
@@ -60,9 +62,31 @@ class StockQueryService:
         *,
         keyword: str | None = None,
         low_stock_only: bool = False,
+        warehouse_type: WarehouseType | None = None,
     ) -> StockQueryResponse:
-        """Return physical, reserved, available, and low-stock flags for a branch warehouse."""
-        warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+        """Return physical, reserved, available, and low-stock flags for a branch warehouse.
+
+        If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
+        Otherwise, uses the default warehouse for the branch.
+        """
+        if warehouse_type:
+            warehouse = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.branch_id == branch_id,
+                    Warehouse.warehouse_type == warehouse_type,
+                    Warehouse.is_active.is_(True),
+                    Warehouse.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if warehouse is None:
+                raise ValueError(
+                    f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
+                )
+        else:
+            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+
         rows = (
             self.db.query(Stock, Ingredient)
             .join(Ingredient, Stock.ingredient_id == Ingredient.id)
@@ -122,11 +146,31 @@ class StockQueryService:
         *,
         branch_id: str | None = None,
         ingredient_id: str | None = None,
+        warehouse_type: WarehouseType | None = None,
     ) -> list[StockLedger]:
-        """Return immutable stock_ledger audit entries filtered by branch and ingredient."""
+        """Return immutable stock_ledger audit entries.
+
+        Filtered by branch, ingredient, and warehouse type.
+        """
         query = self.db.query(StockLedger).filter(StockLedger.is_deleted.is_(False))
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            if warehouse_type:
+                warehouse = (
+                    self.db.query(Warehouse)
+                    .filter(
+                        Warehouse.branch_id == branch_id,
+                        Warehouse.warehouse_type == warehouse_type,
+                        Warehouse.is_active.is_(True),
+                        Warehouse.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if warehouse is None:
+                    raise ValueError(
+                        f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
+                    )
+            else:
+                warehouse = self.warehouse_service.get_default_for_branch(branch_id)
             query = query.filter(StockLedger.warehouse_id == warehouse.id)
         if ingredient_id:
             query = query.filter(StockLedger.ingredient_id == ingredient_id)

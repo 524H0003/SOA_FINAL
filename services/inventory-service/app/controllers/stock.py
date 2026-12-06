@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
+from app.models.warehouse_type import WarehouseType
 from app.schemas.stock.stock_ledger_response import StockLedgerResponse
 from app.schemas.stock.stock_query_response import StockQueryResponse
 from app.services.stock.stock_query_service import StockQueryService
@@ -42,8 +43,13 @@ class StockController:
         branch_id: str | None = Query(None),
         q: str | None = Query(None),
         low_stock_only: bool = Query(False),
+        warehouse_type: WarehouseType | None = Query(None),
     ) -> StockQueryResponse:
-        """Return physical, reserved, available stock and low-stock flags for a branch."""
+        """Return physical, reserved, available stock and low-stock flags for a branch.
+
+        If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
+        Otherwise, uses the default warehouse for the branch.
+        """
         claims = await self.auth.require_any_permission(
             request,
             [INVENTORY_MAN, REPORT_VIEW, ORDER_PROCESS, SHELF_LIFE_CONFIG],
@@ -59,6 +65,7 @@ class StockController:
             effective_branch,
             keyword=q,
             low_stock_only=low_stock_only,
+            warehouse_type=warehouse_type,
         )
 
     @get(
@@ -71,8 +78,13 @@ class StockController:
         request: Request,
         branch_id: str | None = Query(None),
         ingredient_id: str | None = Query(None),
+        warehouse_type: WarehouseType | None = Query(None),
     ) -> list[StockLedgerResponse]:
-        """List immutable stock_ledger audit movements within branch scope."""
+        """List immutable stock_ledger audit movements within branch scope.
+
+        If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
+        Otherwise, uses the default warehouse for the branch.
+        """
         claims = await self.auth.require_any_permission(
             request,
             [INVENTORY_MAN, REPORT_VIEW, ORDER_PROCESS, SHELF_LIFE_CONFIG],
@@ -83,5 +95,6 @@ class StockController:
         entries = self.service.list_ledger(
             branch_id=effective_branch,
             ingredient_id=ingredient_id,
+            warehouse_type=warehouse_type,
         )
         return [StockLedgerResponse.model_validate(e) for e in entries]

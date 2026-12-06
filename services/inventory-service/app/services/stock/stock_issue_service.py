@@ -43,9 +43,11 @@ class StockIssueService:
         return query.order_by(StockIssue.created_at.desc()).all()
 
     def create_issue(self, data: StockIssueCreateRequest, *, issued_by: str) -> StockIssue:
-        """Create a DRAFT stock issue/pick document validating warehouse, ingredient, and unit.
-        
-        Validates that the target warehouse is KITCHEN type (only KITCHEN warehouses can issue stock).
+        """Create a DRAFT stock issue/pick document.
+
+        Validates warehouse, ingredient, and unit. The target
+        warehouse must be KITCHEN type (only KITCHEN warehouses
+        can issue stock).
         """
         warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
         ingredient = (
