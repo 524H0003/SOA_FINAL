@@ -60,6 +60,13 @@ describe("UserService (16-bit RBAC)", () => {
         is_active: true,
       },
     });
+    const updateRoleSpy = vi.spyOn(adminApi, "updateRole").mockResolvedValue({
+      ok: true,
+      data: {
+        role_name: "IT_ADMIN",
+        role_bitmask: ROLE_DEFAULT_BITMASKS.ADMIN,
+      },
+    });
     const updateUserSpy = vi.spyOn(adminApi, "updateUser").mockResolvedValue({
       ok: true,
       data: {
@@ -82,6 +89,9 @@ describe("UserService (16-bit RBAC)", () => {
     expect(result.ok).toBe(true);
     expect(assignRoleSpy).toHaveBeenCalledWith("usr-2", {
       role_name: "IT_ADMIN",
+    });
+    expect(updateRoleSpy).toHaveBeenCalledWith("IT_ADMIN", {
+      role_bitmask: ROLE_DEFAULT_BITMASKS.ADMIN,
     });
     expect(updateUserSpy).toHaveBeenCalledWith("usr-2", {
       status: "suspended",

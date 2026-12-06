@@ -227,6 +227,7 @@ export interface RestaurantOperations {
     ingredientId: string,
     openedShelfLifeHours: number,
     primaryExpiryDate?: string,
+    storageCondition?: string,
   ) => Promise<OperationResult<Ingredient>>;
   /** Updates thermal label template configuration. */
   readonly updateLabelTemplateConfig: (
@@ -236,9 +237,10 @@ export interface RestaurantOperations {
   readonly upsertPrepTemplate: (payload: {
     readonly id?: string;
     readonly name: string;
-    readonly sourceIngredientId: string;
+    readonly sourceIngredientId?: string;
     readonly unit: string;
     readonly prepShelfLifeHours: number;
+    readonly storageCondition?: string;
   }) => Promise<OperationResult<PrepTemplate>>;
   /** Opens a raw ingredient package and prints a label. */
   readonly openIngredientPackage: (

@@ -21,7 +21,9 @@ from shared.security.bitmask import (
     INVENTORY_MAN,
     INVENTORY_PRICE_WRITE,
     ORDER_PROCESS,
+    RECIPE_MANAGE,
     REPORT_VIEW,
+    SHELF_LIFE_CONFIG,
 )
 
 
@@ -68,7 +70,13 @@ class IngredientController:
         """List non-deleted catalog ingredients."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, ORDER_PROCESS, REPORT_VIEW],
+            [
+                INVENTORY_MAN,
+                INVENTORY_PRICE_WRITE,
+                ORDER_PROCESS,
+                REPORT_VIEW,
+                SHELF_LIFE_CONFIG,
+            ],
         )
         return [
             IngredientResponse.model_validate(i)
@@ -80,7 +88,13 @@ class IngredientController:
         """Retrieve a catalog ingredient by UUID."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, ORDER_PROCESS, REPORT_VIEW],
+            [
+                INVENTORY_MAN,
+                INVENTORY_PRICE_WRITE,
+                ORDER_PROCESS,
+                REPORT_VIEW,
+                SHELF_LIFE_CONFIG,
+            ],
         )
         ingredient = self.service.get_by_id(ingredient_id)
         if ingredient is None:

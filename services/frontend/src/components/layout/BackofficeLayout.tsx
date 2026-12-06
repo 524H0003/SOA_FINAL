@@ -112,7 +112,7 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     label: "Công thức & BOM",
     group: "Vận hành",
     requiredBit: 0,
-    anyOfMask: PERMISSIONS.ORDER_PROCESS | PERMISSIONS.INVENTORY_MAN,
+    anyOfMask: PERMISSIONS.RECIPE_MANAGE | PERMISSIONS.ORDER_PROCESS,
     icon: <BookOpen />,
   },
   {

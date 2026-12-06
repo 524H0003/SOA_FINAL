@@ -62,9 +62,11 @@ export interface PermissionBits {
   readonly REPORT_VIEW: number;
   /** Bit 11 (2048): Manage food suppliers and purchase orders (UC-042). */
   readonly SUPPLIER_MANAGE: number;
+  /** Bit 12 (4096): Manage dish recipes and BOM (UC-020). */
+  readonly RECIPE_MANAGE: number;
 }
 
-/** Canonical 16-bit RBAC permission bit flags (bits 0..11 active). */
+/** Canonical 16-bit RBAC permission bit flags (bits 0..12 active). */
 export const PERMISSIONS: PermissionBits = {
   USER_READ: 1,
   USER_WRITE: 2,
@@ -78,6 +80,7 @@ export const PERMISSIONS: PermissionBits = {
   SHELF_LIFE_CONFIG: 512,
   REPORT_VIEW: 1024,
   SUPPLIER_MANAGE: 2048,
+  RECIPE_MANAGE: 4096,
 };
 
 /** Default 16-bit RBAC bitmask presets aligned with backend ROLE_BITMASKS. */
@@ -86,8 +89,8 @@ export const ROLE_DEFAULT_BITMASKS: Record<UserRole, number> = {
   CASHIER: 73,
   KITCHEN: 17,
   MARKETING: 129,
-  MANAGER: 3177,
-  ADMIN: 775,
+  MANAGER: 7273,
+  ADMIN: 4871,
 };
 
 /** Minimal entity with only an identifier. */
@@ -242,8 +245,16 @@ export interface Ingredient extends EntityWithId {
   readonly primaryExpiryDate?: string;
   /** Standard shelf-life hours after opening package (configured by Admin). */
   readonly openedShelfLifeHours?: number;
+  readonly storageCondition?: string;
   /** Current unit purchase cost in VND for BOM Cost Matrix (UC-037). */
   readonly unitCost?: number;
+  /** Optional supplier reference (id, contract code, or name). */
+  readonly supplierRef?: string;
+  /** Whether ingredient is active (ON/OFF). */
+  readonly isActive?: boolean;
+  readonly specification?: string;
+  readonly usageInstructions?: string;
+  readonly imageUrl?: string;
 }
 
 /** Cart draft item before placing an order round. */
@@ -493,6 +504,9 @@ export interface PrepTemplate extends EntityWithId {
   readonly unit: string;
   /** Standard shelf-life hours after preparation (configured by Admin). */
   readonly prepShelfLifeHours: number;
+  readonly storageCondition?: string;
+  readonly code?: string;
+  readonly isActive?: boolean;
 }
 
 /** Tracked shelf-life label for opened raw ingredients or prep batches. */

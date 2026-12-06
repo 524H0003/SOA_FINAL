@@ -30,10 +30,22 @@ export class ShelfLifeService {
     ingredientId: string,
     openedShelfLifeHours: number,
     primaryExpiryDate?: string,
+    storageCondition?: string,
+    extra?: {
+      readonly isActive?: boolean;
+      readonly specification?: string;
+      readonly usageInstructions?: string;
+      readonly imageUrl?: string;
+    },
   ): Promise<OperationResult<Ingredient>> {
     const res = await inventoryOpsApi.updateShelfLifeRule(ingredientId, {
       opened_shelf_life_hours: openedShelfLifeHours,
       primary_expiry_date: primaryExpiryDate,
+      storage_condition: storageCondition,
+      is_active: extra?.isActive,
+      specification: extra?.specification,
+      usage_instructions: extra?.usageInstructions,
+      image_url: extra?.imageUrl,
     });
     if (!res.ok) {
       return { ok: false, message: res.error.message };
@@ -77,15 +89,22 @@ export class ShelfLifeService {
   public async upsertPrepTemplate(payload: {
     readonly id?: string;
     readonly name: string;
-    readonly sourceIngredientId: string;
+    readonly sourceIngredientId?: string;
     readonly unit: string;
     readonly prepShelfLifeHours: number;
+    readonly storageCondition?: string;
+    readonly code?: string;
+    readonly isActive?: boolean;
   }): Promise<OperationResult<PrepTemplate>> {
     const res = await inventoryOpsApi.createPrepTemplate({
+      template_id: payload.id,
+      code: payload.code?.trim() || null,
       name: payload.name.trim(),
-      source_ingredient_id: payload.sourceIngredientId,
+      source_ingredient_id: payload.sourceIngredientId || null,
       unit: payload.unit.trim(),
       prep_shelf_life_hours: payload.prepShelfLifeHours,
+      storage_condition: payload.storageCondition?.trim() || "0–5°C",
+      is_active: payload.isActive ?? true,
     });
     if (!res.ok) {
       return { ok: false, message: res.error.message };

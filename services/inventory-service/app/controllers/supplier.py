@@ -11,7 +11,12 @@ from fastapi_controllers import delete, get, patch, post, router
 from sqlalchemy.orm import Session
 
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import SUPPLIER_MANAGE
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    ORDER_PROCESS,
+    SHELF_LIFE_CONFIG,
+    SUPPLIER_MANAGE,
+)
 
 
 @router(prefix="/api/v1/suppliers")
@@ -34,7 +39,10 @@ class SupplierController:
         active_only: bool = Query(False),
     ) -> list[SupplierResponse]:
         """List non-deleted contracted suppliers."""
-        await self.auth.require_permission(request, SUPPLIER_MANAGE)
+        await self.auth.require_any_permission(
+            request,
+            [SUPPLIER_MANAGE, INVENTORY_MAN, SHELF_LIFE_CONFIG, ORDER_PROCESS],
+        )
         return [
             SupplierResponse.model_validate(s)
             for s in self.service.list_suppliers(active_only=active_only)

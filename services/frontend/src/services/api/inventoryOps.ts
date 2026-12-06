@@ -71,12 +71,16 @@ export interface ApiPrepTemplate {
   readonly id: string;
   /** Semi-finished prep name. */
   readonly name: string;
-  /** Primary ingredient UUID. */
-  readonly source_ingredient_id: string;
+  /** Primary ingredient UUID (optional). */
+  readonly source_ingredient_id?: string | null;
   /** Output unit. */
   readonly unit: string;
   /** Standard shelf life in hours. */
   readonly prep_shelf_life_hours: number;
+  /** Storage temperature/condition. */
+  readonly storage_condition?: string | null;
+  readonly code?: string | null;
+  readonly is_active?: boolean;
 }
 
 /** Shelf-life rule summary returned inside GET /api/v1/shelf-life/items. */
@@ -243,14 +247,38 @@ export const inventoryOpsApi = {
     data: {
       readonly opened_shelf_life_hours: number;
       readonly primary_expiry_date?: string;
+      readonly storage_condition?: string;
+      readonly is_active?: boolean;
+      readonly specification?: string | null;
+      readonly usage_instructions?: string | null;
+      readonly image_url?: string | null;
     },
   ): Promise<ApiResult<Record<string, unknown>>> {
+    const payload: Record<string, unknown> = {
+      ingredient_id: ingredientId,
+      shelf_life_hours: data.opened_shelf_life_hours,
+    };
+    if (data.primary_expiry_date) {
+      payload.primary_expiry_date = data.primary_expiry_date;
+    }
+    if (data.storage_condition) {
+      payload.storage_condition = data.storage_condition;
+    }
+    if (data.is_active !== undefined) {
+      payload.is_active = data.is_active;
+    }
+    if (data.specification !== undefined) {
+      payload.specification = data.specification;
+    }
+    if (data.usage_instructions !== undefined) {
+      payload.usage_instructions = data.usage_instructions;
+    }
+    if (data.image_url !== undefined) {
+      payload.image_url = data.image_url;
+    }
     return apiClient.put<Record<string, unknown>>(
       "/api/v1/shelf-life/rules",
-      {
-        ingredient_id: ingredientId,
-        shelf_life_hours: data.opened_shelf_life_hours,
-      },
+      payload,
       { errorPrefix: "Failed to update shelf-life rule" },
     );
   },
@@ -286,9 +314,12 @@ export const inventoryOpsApi = {
   async createPrepTemplate(data: {
     readonly template_id?: string;
     readonly name: string;
-    readonly source_ingredient_id: string;
+    readonly source_ingredient_id?: string | null;
     readonly unit: string;
     readonly prep_shelf_life_hours: number;
+    readonly storage_condition?: string;
+    readonly code?: string | null;
+    readonly is_active?: boolean;
   }): Promise<ApiResult<ApiPrepTemplate>> {
     return apiClient.put<ApiPrepTemplate>(
       "/api/v1/shelf-life/prep-templates",

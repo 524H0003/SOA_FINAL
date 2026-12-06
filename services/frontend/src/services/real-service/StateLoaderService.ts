@@ -182,16 +182,12 @@ export class StateLoaderService {
     const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.ORDER_CREATE | PERMISSIONS.MENU_MANAGE,
+      requestArrayIf(
+        userBitmask > 0,
         () => restaurantApi.listTables(branchParam),
       ),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.ORDER_CREATE |
-          PERMISSIONS.PAYMENT_MAN |
-          PERMISSIONS.MENU_MANAGE,
+      requestArrayIf(
+        userBitmask > 0,
         () =>
           restaurantApi.listTableSessions(
             activeBranchId
@@ -217,27 +213,49 @@ export class StateLoaderService {
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listWarehouses(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listIngredients(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listIngredients(),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listStock(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listStock(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listRecipes(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listRecipes(),
       ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listStocktakes({ branch_id: activeBranchId }),
       ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
-        inventoryOpsApi.listSuppliers(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.ORDER_PROCESS,
+        () => inventoryOpsApi.listSuppliers(),
       ),
       requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
         inventoryOpsApi.listPurchaseOrders(branchParam),
       ),
       requestArray(
         userBitmask,
-        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.INVENTORY_MAN,
         () => inventoryOpsApi.listPrepTemplates(),
       ),
       requestArray(
@@ -428,7 +446,7 @@ export class StateLoaderService {
       prepTemplates: rawPrepTemplates.map((p) =>
         convertApiPrepTemplate(
           p,
-          ingredientMap.get(p.source_ingredient_id)?.name ?? "",
+          ingredientMap.get(p.source_ingredient_id ?? "")?.name ?? "",
         ),
       ),
       shelfLifeLabels: rawLabels.map(convertApiShelfLifeLabel),

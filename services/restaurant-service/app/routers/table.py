@@ -39,7 +39,7 @@ class TableController:
         table_status: TableStatus | None = Query(None, alias="status"),
     ) -> list[TableResponse]:
         """List dining tables scoped to caller's assigned branch when branch-bound."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
+        claims = await self.auth.verify(request)
         effective_branch_id = branch_id or claims.branch_id
         if effective_branch_id is not None:
             self.auth.enforce_branch_scope(claims, effective_branch_id)
@@ -52,7 +52,7 @@ class TableController:
     @get("/{table_id}", response_model=TableResponse, summary="Get Table Detail (UC-009)")
     async def get_table(self, table_id: str, request: Request) -> TableResponse:
         """Retrieve a single dining table within branch scope."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, MENU_MANAGE])
+        claims = await self.auth.verify(request)
         table = self.service.get_by_id(table_id)
         if table is None:
             raise HTTPException(

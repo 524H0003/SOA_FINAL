@@ -3,7 +3,7 @@
 from collections.abc import Generator
 
 from app.core.config import settings
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from shared.database import (
@@ -61,3 +61,9 @@ def init_database() -> None:
     from app.models.waste_disposal import WasteDisposal  # noqa: F401, PLC0415
 
     init_db(Base.metadata, engine)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS specification VARCHAR(255);"))
+            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS usage_instructions TEXT;"))
+            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS image_url TEXT;"))
+            conn.execute(text("ALTER TABLE prep_templates ADD COLUMN IF NOT EXISTS code VARCHAR(64);"))

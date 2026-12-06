@@ -170,12 +170,14 @@ export function useRestaurantOperations(
         ingredientId,
         openedShelfLifeHours,
         primaryExpiryDate,
+        storageCondition,
       ) =>
         wrap(() =>
           restaurantService.updateIngredientShelfLifeRule(
             ingredientId,
             openedShelfLifeHours,
             primaryExpiryDate,
+            storageCondition,
           ),
         ),
       updateLabelTemplateConfig: (config) =>

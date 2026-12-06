@@ -212,6 +212,22 @@ export function convertApiTableSession(
   };
 }
 
+/** Narrows backend badge code into a valid MenuItem badge union value. */
+export function toMenuItemBadge(
+  value: string | null | undefined,
+): MenuItem["badge"] {
+  switch ((value ?? "").trim().toUpperCase()) {
+    case "HOT":
+      return "HOT";
+    case "NEW":
+      return "NEW";
+    case "BEST_SELLER":
+      return "BEST_SELLER";
+    default:
+      return undefined;
+  }
+}
+
 /** Converts ApiMenuItem to frontend MenuItem with attached BOM lines. */
 export function convertApiMenuItem(
   api: ApiMenuItem,
@@ -235,6 +251,7 @@ export function convertApiMenuItem(
       })),
     bom,
     imageUrl: normalizeImageUrl(api.image_url),
+    badge: toMenuItemBadge(api.badge),
   };
 }
 
@@ -319,10 +336,20 @@ export function convertApiIngredient(
     hold: toNum(stock?.reserved ?? stock?.reserved_qty),
     consumedToday: 0,
     minThreshold: toNum(api.min_stock_level),
-    primaryExpiryDate: api.primary_expiry_date ?? undefined,
+    primaryExpiryDate:
+      stock?.primary_expiry_date ?? api.primary_expiry_date ?? undefined,
     openedShelfLifeHours: api.opened_shelf_life_hours ?? undefined,
+    storageCondition:
+      api.storage_condition && api.storage_condition !== "CHILLED"
+        ? api.storage_condition
+        : "0–5°C",
     unitCost: toNum(api.unit_cost),
     standardUnitCost: toNum(api.unit_cost),
+    supplierRef: api.supplier_ref ?? undefined,
+    isActive: api.is_active ?? true,
+    specification: api.specification ?? undefined,
+    usageInstructions: api.usage_instructions ?? undefined,
+    imageUrl: api.image_url ?? undefined,
   };
 }
 
@@ -394,10 +421,16 @@ export function convertApiPrepTemplate(
   return {
     id: api.id,
     name: api.name,
-    sourceIngredientId: api.source_ingredient_id,
+    sourceIngredientId: api.source_ingredient_id ?? "",
     sourceIngredientName,
     unit: api.unit,
     prepShelfLifeHours: api.prep_shelf_life_hours,
+    storageCondition:
+      api.storage_condition && api.storage_condition !== "CHILLED"
+        ? api.storage_condition
+        : "0–5°C",
+    code: api.code ?? undefined,
+    isActive: api.is_active ?? true,
   };
 }
 

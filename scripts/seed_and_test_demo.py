@@ -293,6 +293,7 @@ def _seed_inventory_and_shelf_life(
                 "initial_quantity": init_qty,
                 "opened_shelf_life_hours": shelf_hours,
                 "primary_expiry_date": expiry,
+                "supplier_ref": "HD-DEMO-02" if category in ("Thịt", "Hải sản") else "HD-DEMO-01",
             },
         )
         ing_by_name[name] = ing

@@ -14,9 +14,9 @@ Một số chi tiết trong tài liệu thiết kế đã **lỗi thời hoặc 
 
 | Hạng mục | Tài liệu / Sequence Diagram | Code thực tế (`thienphu-fix`) |
 |---|---|---|
-| **Bitmask RBAC** | Một số tài liệu/nhánh cũ ghi `IT_ADMIN = 775`, `MANAGER = 3177` | [bitmask.py](../../services/shared/security/bitmask.py): `CUSTOMER=1`, `KITCHEN_KDS=17`, `WAITER_CASHIER=73`, `MARKETING=129`, `MANAGER=3305`, `IT_ADMIN=4007`. |
+| **Bitmask RBAC** | Một số tài liệu ghi `IT_ADMIN = 4007`, `MANAGER = 3305` | [bitmask.py](../../services/shared/security/bitmask.py) (sau merge `Trung`): `CUSTOMER=1`, `KITCHEN_KDS=17`, `WAITER_CASHIER=73`, `MARKETING=129`, `MANAGER=3177`, `IT_ADMIN=775`. |
 | **Tên Actor 6** | Docs ghi `Bếp / KDS` | UI chuẩn hóa thành **`Nhân viên bếp`** (backend role vẫn là `KITCHEN_KDS`). |
-| **Login Email / SĐT** | `UC-001` ghi đăng nhập bằng Email hoặc SĐT | Backend `POST /api/v1/auth/login` hỗ trợ cả `email` lẫn `phone`, nhưng UI [login.tsx](../../services/frontend/src/pages/login.tsx) đã đơn giản hóa nhãn thành **`Email`**. |
+| **Login Email / Tên ĐN** | `UC-001` ghi đăng nhập bằng Email hoặc SĐT | Backend `POST /api/v1/auth/login` hỗ trợ tên đăng nhập tự do (`str >= 3` ký tự, không bắt buộc `@`) hoặc `phone`; UI [login.tsx](../../services/frontend/src/pages/login.tsx) dùng nhãn **`Tên đăng nhập`**. |
 | **Auth Endpoints ngoài Docs** | `docs/usecase/user-service.md` chỉ mô tả `UC-001`..`UC-005` | Code có thêm: `POST /api/v1/auth/refresh` (rotation + reuse detection), `GET /api/v1/auth/session-status` (public probe không trả `401`), `GET /api/v1/auth/verify`, CRUD `/api/v1/admin/roles`, `GET /api/v1/admin/users/{id}/sessions`, `DELETE /api/v1/admin/sessions/{id}`. |
 | **Restaurant Endpoints ngoài Docs** | `docs/usecase/restaurant-service.md` chỉ mô tả `UC-006`..`UC-011`, `UC-041`, `UC-043` | Code có thêm: CRUD `/api/v1/restaurants` + `GET /api/v1/restaurants/{id}/menu`, CRUD `/api/v1/categories`, `GET/POST /api/v1/tax-configs`, `PATCH /api/v1/branches/{id}/table-areas` (đổi tên khu vực hàng loạt), `POST /api/v1/tables/operations` (`MERGE` / `TRANSFER` / `SPLIT`). |
 | **Quyền `PATCH /menu-items/{id}`** | `UC-008` chỉ nói chung Quản lý bật/tắt món | [menu_item.py](../../services/restaurant-service/app/routers/menu_item.py#L76-L87): Cho phép `MENU_MANAGE` (IT Admin sửa toàn bộ) **hoặc** `INVENTORY_MAN` (Manager **chỉ** được bật/tắt `is_available`, sửa giá/tên sẽ bị chặn `403`). |
@@ -40,9 +40,33 @@ Một số chi tiết trong tài liệu thiết kế đã **lỗi thời hoặc 
 - **Trạng thái không đồng bộ sau `F5`** (UI cập nhật lạc quan nhưng reload lại mất dữ liệu).
 
 > [!NOTE]
-> **Tình trạng 2 lệch contract Frontend–Backend đã phát hiện khi kiểm thử:**
-> 1. **Sửa phân quyền / Khóa tài khoản trên `/admin/users` (`UA-08.2` — ĐÃ SỬA):** Trước đây [UserService.ts](../../services/frontend/src/services/real-service/UserService.ts#L45-L67) gửi `{ role_name, permissions_bitmask, is_active }` vào `PATCH /api/v1/admin/users/{id}` gây `422` (`extra="forbid"`). Hiện đã sửa sang gọi tách `POST /api/v1/admin/users/{id}/role` + `PATCH /api/v1/admin/users/{id}` với `{ status: "active" | "suspended" }`.
-> 2. **UI Quản lý Chi nhánh (`/ops/branches` — Orphan Feature):** UI chi nhánh đã được gỡ bỏ khỏi luồng sử dụng (orphan); chỉ còn kiểm thử lớp Backend API `/api/v1/branches` (`RS-02.1`–`RS-02.4`) với trường `is_serving`. [BranchService.ts](../../services/frontend/src/services/real-service/BranchService.ts#L86-L88) hiện chưa dùng trong UI chính.
+> **Tình trạng các lệch contract Frontend–Backend đã xử lý & lưu ý sau merge `Trung`:**
+> 1. **Khóa/Mở tài khoản & Đặt lại mật khẩu trên `/admin/users` (`UA-08.2` — ĐÃ SỬA):** [UserService.ts](../../services/frontend/src/services/real-service/UserService.ts#L45-L74) tách đúng endpoint `POST /api/v1/admin/users/{id}/role`, `PATCH /api/v1/admin/roles/{role_name}` (cho role nhân sự), và `PATCH /api/v1/admin/users/{id}` với `{ status: "active" | "suspended", password? }`.
+> 2. **Gạt switch bit quyền trên `/admin/users` (`UA-08.3` — ĐÃ NỐI API):** Nút **Lưu thay đổi phân quyền** nay gọi `PATCH /api/v1/admin/roles/{role_name}` để lưu bitmask 16-bit vào `user_role` (áp dụng cho toàn bộ tài khoản giữ vai trò đó và giữ nguyên sau `F5`).
+> 3. **Hiển thị `badge` trên `/ops/catalog` (`RS-05.6` — ĐÃ SỬA):** Đã bổ sung ánh xạ `badge` trong [utils.ts](../../services/frontend/src/services/real-service/utils.ts) và [restaurant.ts](../../services/frontend/src/services/api/restaurant.ts).
+> 4. **DB `customer_reviews` & `portal-config` (`RS-01`, `RS-09`):** `restaurant-service` tự kiểm tra và `ALTER TABLE` thêm 2 cột `customer_name`, `customer_phone` khi khởi động nếu dùng volume Postgres cũ; lưu ý seed mẫu hiện chỉ tạo **1 chi nhánh** nên test Branch Scope `403` cần tạo nhánh phụ hoặc dùng UUID khác.
+> 5. **UI Quản lý Chi nhánh (`/ops/branches` — Orphan Feature):** UI chi nhánh đã gỡ khỏi luồng chính; chỉ giữ kiểm thử Backend API `/api/v1/branches` (`RS-02.1`–`RS-02.4`) với `is_serving`.
+
+### 3. 4 Quy tắc Chống Điểm Mù (Anti-Blind-Spot Gates)
+Áp dụng bắt buộc cho **mọi** test UI ở Phần C & Phần D:
+1. **Every Control Must Persist:** Trên mọi form có nhiều control (vd: `Phân quyền` có Role + Khóa tài khoản + 12 Switch quyền; `Thực đơn` có Tên + Danh mục + Trạm + Giá + Nhãn + Mô tả + Ảnh), phải sửa **từng nhóm control độc lập** → Lưu → **`F5` hard reload** → xác nhận **từng giá trị đều giữ nguyên** (bắt triệt để lỗi *"200 OK giả"* / silent no-op).
+2. **Cross-Actor Effect Verification:** Mọi thay đổi quyền/trạng thái ở Backoffice phải kiểm chứng trực tiếp trên **session của actor bị ảnh hưởng** (vd: đổi bitmask `WAITER_CASHIER` → đăng nhập `waiter.q1@hotpot.vn` kiểm tra Sidebar; Manager tắt món → mở `/menu` kiểm tra món hết hàng; Waiter đóng bàn → thử `qr_token` cũ bị chặn).
+3. **OpenAPI ↔ Frontend Parity Gate:** Mọi endpoint có trong `/api/docs/<service>/openapi.json` phải được phân loại rõ: *(a) Đã nối UI*, *(b) Chưa nối UI (API-only / Missing UI)*, hoặc *(c) Control UI có vẽ nhưng không gửi xuống API*.
+4. **UI Error & State Recovery:** Khi cố tình kích hoạt lỗi nghiệp vụ hợp lệ (`403`, `409`, `422`), UI phải hiện thông báo rõ ràng, không kẹt spinner/disabled nút, và không cập nhật lạc quan sai dữ liệu trên bảng.
+
+### 4. Ma trận Đối chiếu OpenAPI ↔ Frontend Parity
+
+| Service | Nhóm API / Endpoint Backend | Trạng thái nối Frontend | Ghi chú kiểm thử |
+|---|---|---|---|
+| `user-auth` | `POST /auth/login`, `/refresh`, `/logout`, `GET /session-status`, `/verify`, `GET/PUT /users/me` | Đã nối | Đầy đủ trên `/login` & session hydration. |
+| `user-auth` | `GET/POST/PATCH/DELETE /admin/users`, `POST /admin/users/{id}/role`, `PATCH /admin/roles/{role_name}`, `GET /admin/permissions/catalog` | Đã nối | Đầy đủ Tạo/Khóa/Đặt lại mật khẩu/Xóa và chỉnh bitmask Role trực tiếp trên `/admin/users`. |
+| `user-auth` | `GET/POST/DELETE /admin/roles`, `GET /admin/users/{id}/sessions`, `DELETE /admin/sessions/{id}`, `GET /admin/users/{id}` | **Chưa nối UI (API-only)** | Kiểm thử qua API (`UA-07`). |
+| `restaurant` | `GET/PUT /api/v1/portal-config` | Đã nối | Trang chủ `/` và trình chỉnh sửa Marketing (`PROMO_MANAGE` / `USER_WRITE`). |
+| `restaurant` | `GET/POST/PATCH/DELETE /menu-items`, `GET /menu-items/{id}`, `GET /categories` | Đã nối | Đầy đủ trên `/ops/catalog` (đã có instant refresh + nút Xóa). |
+| `restaurant` | `GET/POST/PATCH/DELETE /tables`, `GET /tables/{id}`, `PATCH /branches/{id}/table-areas`, `GET/POST /table-sessions/{open,close}`, `GET/POST /service-calls`, `PATCH .../resolve`, `GET/POST /reviews` | Đã nối | Đầy đủ trên `/ops/tables`, `/menu`, Báo cáo. |
+| `restaurant` | `GET/POST/PATCH/DELETE /restaurants`, `GET /restaurants/{id}/menu`, `POST/PATCH/DELETE /categories`, `GET /categories/{id}`, `GET /branches/{id}/tables`, `GET /table-sessions/{id}`, `GET/POST /tax-configs` | **Chưa nối UI (API-only)** | Kiểm thử qua API (`RS-01`, `RS-03`, `RS-04`). |
+| `restaurant` | `POST /api/v1/tables/operations` (`MERGE` / `TRANSFER` / `SPLIT`) | **Chưa nối UI (Missing UI)** | Chưa có nút gộp/chuyển/tách bàn trên `/ops/tables`; chỉ kiểm thử qua API (`RS-06.4`). |
+| `restaurant` | `GET/POST/PATCH/DELETE /branches` | **UI Orphan** | API hoạt động chuẩn (`RS-02.1`–`RS-02.4`); UI `/ops/branches` đã gỡ khỏi luồng chính. |
 
 ---
 
@@ -104,10 +128,11 @@ Một số chi tiết trong tài liệu thiết kế đã **lỗi thời hoặc 
   - Gán role có bit quyền cao hơn quyền hiện tại của actor (nếu test với custom admin) → **`403`**.
 - **UA-07.5 (Session Management):** `GET /api/v1/admin/users/{id}/sessions` liệt kê đầy đủ các phiên; gọi `DELETE /api/v1/admin/sessions/{session_id}` → `204`, phiên bị thu hồi trả `401` ngay lập tức; thu hồi session ID không tồn tại → `404`.
 
-### `UA-08` — Kiểm thử UI `/admin/users` (Bắt Freak Errors)
-- **UA-08.1:** Tạo nhân sự mới từ modal trên `/admin/users` → thành công, hiện ngay trên bảng, `F5` không mất.
-- **UA-08.2 (Edit RBAC & Lock Contract):** Mở panel **Phân quyền** / khóa tài khoản trên `/admin/users` và bấm **Lưu thay đổi phân quyền** → **Kiểm tra Network tab**: phải gọi lần lượt `POST /api/v1/admin/users/{id}/role` (`200`) và `PATCH /api/v1/admin/users/{id}` với `status` chữ thường (`200`), tuyệt đối không gửi thừa field gây `422`.
-- **UA-08.3:** Xóa tài khoản thử nghiệm từ UI → biến mất khỏi bảng, `F5` không hiện lại.
+### `UA-08` — Kiểm thử UI `/admin/users` (Bắt Freak Errors & Silent No-Op)
+- **UA-08.1 (Create & Persist):** Tạo nhân sự mới từ modal trên `/admin/users` → thành công, hiện ngay trên bảng, `F5` không mất.
+- **UA-08.2 (Lock/Unlock, Reset Password & Role Contract):** Mở panel **Phân quyền** trên `/admin/users`, bật **Khóa tài khoản** (và tùy chọn nhập **Đặt lại mật khẩu mới**) → bấm **Lưu thay đổi phân quyền** → `POST /api/v1/admin/users/{id}/role` (`200`) + `PATCH /api/v1/admin/roles/{role_name}` (`200`) + `PATCH /api/v1/admin/users/{id}` (`200`, `status: "suspended"`), `F5` vẫn giữ `Đã khóa`; mở khóa lại giữ `Hoạt động`.
+- **UA-08.3 (Every Control Must Persist — Permission Switches) & UA-08.4 (Cross-Actor Effect):** Mở **Phân quyền** trên `waiter.q1@hotpot.vn`, gạt bật 1 switch quyền (vd `Quản lý Thực đơn`) → bấm Lưu (`PATCH /api/v1/admin/roles/WAITER_CASHIER` → `200`, `role_bitmask: 77`) → **`F5` hard reload** → mở lại **Phân quyền** kiểm tra switch vẫn bật, sau đó đăng nhập `waiter.q1@hotpot.vn` kiểm tra Sidebar hiện thêm **Thực đơn món ăn** và mở được `/ops/catalog` *(nhớ gạt tắt lại `73` sau test)*.
+- **UA-08.5 (Delete & Recovery):** Xóa tài khoản thử nghiệm từ UI → biến mất khỏi bảng ngay lập tức, `F5` không hiện lại. Thử xóa chính mình → bị chặn sạch sẽ.
 
 ---
 
@@ -148,7 +173,11 @@ Một số chi tiết trong tài liệu thiết kế đã **lỗi thời hoặc 
 - **RS-05.5 (Validation & Delete):**
   - `price < 0`, `prep_time_minutes < 0`, `category_id` không tồn tại → `422` / `404`.
   - `IT_ADMIN` gọi `DELETE /api/v1/menu-items/{id}` → `204`, món biến mất khỏi menu công khai. `MANAGER` gọi `DELETE` → `403`.
-- **RS-05.6 (UI Check):** Trên `/ops/catalog` (và `/kitchen/recipes` khi tạo món kèm BOM): kiểm tra tạo món mới (hiện ngay trong bảng không cần `F5`) + sửa món + bật/tắt hết hàng + xóa món → **không nổ `422 Request validation failed`** (đặc biệt kiểm tra trường `station`, `badge`, `modifiers`, `image_url`).
+- **RS-05.6 (UI Check — Every Control Must Persist & Cross-Actor):** Trên `/ops/catalog` (và `/kitchen/recipes` khi tạo món kèm BOM):
+  - Tạo món mới → hiện **ngay lập tức** trong bảng (không cần `F5`) kèm 2 nút **Sửa** và **Xóa**.
+  - Sửa từng trường (`name`, `category`, `station`, `price`, `badge`, `description`, `image_url`) → Lưu → **`F5` hard reload** → xác nhận toàn bộ giá trị giữ nguyên, không nổ `422`.
+  - **Cross-Actor:** Bật/tắt switch `Đang bán` → mở `/menu` phía Khách kiểm tra món đổi trạng thái hết hàng tương ứng.
+  - Bấm **Xóa** → biến mất ngay lập tức, `F5` không hiện lại.
 
 ### `RS-06` — Quản lý Bàn, Khu vực & Nghiệp vụ Gộp/Chuyển/Tách Bàn (`UC-009`)
 - **RS-06.1 (Branch Scope Guard):** `WAITER_CASHIER` hoặc `MANAGER` thuộc Chi nhánh A gọi `GET /api/v1/branches/{branch_B}/tables` hoặc `POST/PATCH/DELETE /api/v1/tables` của Chi nhánh B → **`403 Forbidden`**. `IT_ADMIN` (`branch_id = null`) thao tác được mọi chi nhánh.
@@ -181,11 +210,11 @@ Một số chi tiết trong tài liệu thiết kế đã **lỗi thời hoặc 
 - **RS-08.5 (Double Close):** Gọi đóng lại phiên đã `CLOSED` → xử lý an toàn (trả `409` hoặc idempotent theo thiết kế, tuyệt đối không `500`).
 
 ### `RS-09` — Đánh giá Khách hàng (`UC-041` — `/api/v1/reviews`)
-- **RS-09.1 (Public Submit — Happy):** Khách không cần đăng nhập gọi `POST /api/v1/reviews` với `rating = 5`, có `topic` & `comment` → `201`. Gửi đánh giá `rating = 4` với `comment` rỗng/null → vẫn `201`.
-- **RS-09.2 (Validation):** Gửi `rating = 0` hoặc `rating = 6` → `422`.
+- **RS-09.1 (Public Submit — Happy):** Khách không cần đăng nhập gọi `POST /api/v1/reviews` với `rating = 5`, có `topic` & `comment` → `201`. Gửi đánh giá `rating = 4` với `comment`/`customer_name` rỗng → vẫn `201`.
+- **RS-09.2 (Validation & Low-Rating Contact Rule):** Gửi `rating = 0` hoặc `rating = 6` → `422`. Gửi `rating <= 3` thiếu `customer_name` hoặc `customer_phone` (hoặc SĐT sai định dạng VN `^(0|+84)[0-9]{8,10}$`) → **`422`**; gửi `rating = 3` kèm đủ họ tên + SĐT VN hợp lệ → **`201`**.
 - **RS-09.3 (Read Guard — `REPORT_VIEW`):**
-  - `MANAGER` / `MARKETING` / `IT_ADMIN` gọi `GET /api/v1/reviews` → `200`, kiểm tra cấu trúc response (`items` + điểm trung bình `average_rating`).
-  - `WAITER_CASHIER` / `KITCHEN_KDS` / `CUSTOMER` / Guest gọi `GET /api/v1/reviews` → `403` / `401`.
+  - `MANAGER` (`3177`) / role có `REPORT_VIEW` gọi `GET /api/v1/reviews` → `200`, kiểm tra cấu trúc response (`items` kèm `customer_name`, `customer_phone` + `average_rating`).
+  - `WAITER_CASHIER` / `KITCHEN_KDS` / `CUSTOMER` / `IT_ADMIN` (`775`, không có `REPORT_VIEW`) gọi `GET /api/v1/reviews` → `403`.
 - **RS-09.4 (UI Check):** Trang báo cáo/đánh giá của Manager hiển thị đúng danh sách nhận xét vừa gửi (không bị lỗi unwrap object/array).
 
 ### `RS-10` — Gọi Phục vụ tại Bàn (`UC-043` — `/api/v1/service-calls`)
@@ -193,7 +222,7 @@ Một số chi tiết trong tài liệu thiết kế đã **lỗi thời hoặc 
 - **RS-10.2 (Business Error — Invalid/Closed QR):** Gửi `qr_token` giả hoặc của phiên đã `CLOSED` → `404` / `409` / `400`.
 - **RS-10.3 (Staff List & Branch Scope):** `WAITER_CASHIER` / `MANAGER` gọi `GET /api/v1/service-calls` → `200`, chỉ thấy yêu cầu của chi nhánh mình; có đầy đủ `table_number`, `request_type`, trạng thái `resolved`.
 - **RS-10.4 (Resolve & Idempotency):** Staff gọi `PATCH /api/v1/service-calls/{id}/resolve` → `200`, chuyển sang đã xử lý. Gọi resolve lại lần 2 → idempotent hoặc báo đã xử lý gọn gàng (không `500`). Staff chi nhánh khác resolve → `403`.
-- **RS-10.5 (UI Check):** Trên trang bàn POS (`/ops/tables`), thông báo gọi phục vụ hiện ra, bấm **"Đã hỗ trợ"** biến mất khỏi danh sách chờ và `F5` không hiện lại.
+- **RS-10.5 (UI Check & Cross-Actor):** Khách gửi yêu cầu phục vụ từ `/menu` (khi đã gắn `qr_token`) → trên `/ops/tables` của `Waiter`, thông báo hiện ra, bấm **"Đã hỗ trợ"** biến mất khỏi danh sách chờ và `F5` không hiện lại. Đóng phiên bàn trên `/ops/tables` → quay lại tab Khách dùng `qr_token` cũ gửi lại yêu cầu phục vụ phải bị chặn (`404`/`409`).
 
 ---
 

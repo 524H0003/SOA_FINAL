@@ -19,7 +19,7 @@ function KitchenRecipesPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
   const isAdmin = hasBitPermission(
     currentUser?.bitmask ?? 0,
-    PERMISSIONS.USER_WRITE,
+    PERMISSIONS.RECIPE_MANAGE,
   );
 
   const branchWarehouseIds = new Set(
@@ -76,11 +76,7 @@ function KitchenRecipesPage(): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Công thức & BOM"
-      anyOfMask={
-        PERMISSIONS.ORDER_PROCESS |
-        PERMISSIONS.INVENTORY_MAN |
-        PERMISSIONS.USER_WRITE
-      }
+      anyOfMask={PERMISSIONS.RECIPE_MANAGE | PERMISSIONS.ORDER_PROCESS}
     >
       <PageContainer>
         <KitchenRecipeSection
