@@ -13,7 +13,6 @@ def test_uc008_menu_items_role_split_and_version_bump(
     item_id = seeded_env["item_id"]
     cat_id = seeded_env["category_id"]
 
-    assert client.get("/api/v1/menu-items", params={"station": "INVALID"}).status_code == 422
     filtered = client.get(
         "/api/v1/menu-items",
         params={

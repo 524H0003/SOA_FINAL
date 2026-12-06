@@ -485,6 +485,7 @@ class TestOrderFlow:
             "/api/v1/orders/quote",
             (200,),
             {"order_id": order_id, "voucher_code": "HOTPOT20"},
+            headers={"Idempotency-Key": "quote1"},
         )
         assert isinstance(quote1, dict), f"Expected dict, got {type(quote1)}"
         assert "discount_amount" in quote1
@@ -495,6 +496,7 @@ class TestOrderFlow:
             f"/api/v1/orders/{order_id}/requote",
             (200,),
             {"items": [{"menu_item_id": dish_id, "quantity": 1}], "voucher_code": "GIAM50K"},
+            headers={"Idempotency-Key": "quote2"},
         )
         assert isinstance(quote2, dict), f"Expected dict, got {type(quote2)}"
         assert "discount_amount" in quote2

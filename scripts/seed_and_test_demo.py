@@ -503,6 +503,7 @@ def run_order_flow(
         "/api/v1/orders/quote",
         (200,),
         {"order_id": order_id, "voucher_code": "HOTPOT20"},
+        headers={"Idempotency-Key": "quote"},
     )
     if not isinstance(quote_resp, dict):
         return _emit(False, "Order flow: quote + HOTPOT20", "invalid quote response")

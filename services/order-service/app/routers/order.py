@@ -20,7 +20,6 @@ from app.clients.restaurant_client import RestaurantClient, get_restaurant_clien
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.core.order_access import OrderAccessGuard
-from app.models.kitchen_station import KitchenStation
 from app.models.order_status import OrderStatus
 from app.schemas.order.order_cancel_request import OrderCancelRequest
 from app.schemas.order.order_line_ready_request import OrderLineReadyRequest
@@ -99,7 +98,7 @@ class OrderController:
         self,
         request: Request,
         branch_id: str | None = Query(None),
-        station: KitchenStation | None = Query(None),
+        station: str | None = Query(None),
     ) -> list[OrderResponse]:
         """List CONFIRMED and SERVED orders for kitchen display filtered by station."""
         claims = await self.auth.require_permission(request, ORDER_PROCESS)

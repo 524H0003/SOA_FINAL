@@ -8,7 +8,6 @@ from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
 from app.models.event_outbox import EventOutbox
-from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.order_status import OrderStatus
@@ -213,7 +212,7 @@ class OrderService:
         self,
         branch_id: str,
         *,
-        station: KitchenStation | None = None,
+        station: str | None = None,
     ) -> list[OrderResponse]:
         """Return CONFIRMED and SERVED kitchen queue orders filtered by branch & station."""
         orders = (

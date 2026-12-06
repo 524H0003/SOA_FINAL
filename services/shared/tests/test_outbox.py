@@ -107,7 +107,7 @@ def test_outbox_relay_async_path() -> None:
 
     with session_factory() as db:
         outbox = OutboxPublisher(db)
-        staged = outbox.add_event(
+        outbox.add_event(
             event_type="OrderConfirmed",
             aggregate_type="Order",
             aggregate_id=uuid4(),
@@ -143,7 +143,7 @@ def test_outbox_relay_with_metrics() -> None:
 
     with session_factory() as db:
         outbox = OutboxPublisher(db)
-        staged = outbox.add_event(
+        outbox.add_event(
             event_type="OrderConfirmed",
             aggregate_type="Order",
             aggregate_id=uuid4(),
@@ -161,7 +161,7 @@ def test_outbox_relay_with_metrics() -> None:
         pub_count, fail_count = relay.relay_pending(db)
         assert (pub_count, fail_count) == (0, 1)
         # Verify metrics were called - check samples
-        samples = list(metrics.outbox_retry_total.collect())[0].samples
+        samples = next(iter(metrics.outbox_retry_total.collect())).samples
         assert any(s.value == 1.0 for s in samples)
 
     engine.dispose()

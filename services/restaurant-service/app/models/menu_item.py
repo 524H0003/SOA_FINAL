@@ -11,7 +11,6 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_badge import MenuItemBadge
 from app.models.menu_item_state import MenuItemState
 
@@ -33,10 +32,10 @@ class MenuItem(Base, BaseEntity):
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    station: Mapped[KitchenStation] = mapped_column(
-        SQLEnum(KitchenStation),
+    station: Mapped[str] = mapped_column(
+        String(50),
         nullable=False,
-        default=KitchenStation.HOT_POT,
+        default="HOT_POT",
         index=True,
     )
     price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)

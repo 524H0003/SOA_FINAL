@@ -32,7 +32,7 @@ class MenuItemService:
         self,
         *,
         category_id: str | None = None,
-        station: KitchenStation | None = None,
+        station: str | None = None,
         state: MenuItemState | None = None,
         is_available: bool | None = None,
     ) -> list[MenuItem]:

@@ -5,8 +5,6 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.kitchen_station import KitchenStation
-
 
 class OrderItemResponse(BaseModel):
     """Serialized order line item including station, modifier factor, and KDS ready state."""
@@ -15,7 +13,7 @@ class OrderItemResponse(BaseModel):
     order_id: str
     menu_item_id: str
     menu_item_name: str
-    station: KitchenStation
+    station: str
     modifier_name: str | None = None
     quantity_factor: Decimal
     quantity: int

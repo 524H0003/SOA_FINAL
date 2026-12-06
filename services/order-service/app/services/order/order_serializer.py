@@ -6,7 +6,6 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.clients.menu_item_detail import MenuItemDetail
-from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.quote import Quote
@@ -28,7 +27,7 @@ class OrderSerializer:
     def resolve_item_pricing(
         menu_item: MenuItemDetail,
         modifier_name: str | None,
-    ) -> tuple[Decimal, Decimal, KitchenStation]:
+    ) -> tuple[Decimal, Decimal, str]:
         """Validate availability and resolve (unit_price, quantity_factor, station)."""
         if not menu_item.is_available or menu_item.state.upper() != "AVAILABLE":
             raise HTTPException(
@@ -55,10 +54,9 @@ class OrderSerializer:
                 )
             unit_price = unit_price + matched.price_delta
             quantity_factor = matched.quantity_factor
-        try:
-            station = KitchenStation(menu_item.station.upper())
-        except ValueError:
-            station = KitchenStation.HOT_POT
+
+        station = menu_item.station.upper()
+
         return OrderSerializer.quantize_money(unit_price), quantity_factor, station
 
     @staticmethod
@@ -76,7 +74,8 @@ class OrderSerializer:
         )
         order.subtotal_amount = OrderSerializer.quantize_money(subtotal)
         order.total_amount = OrderSerializer.quantize_money(
-            max(Decimal("0.00"), order.subtotal_amount - order.discount_amount + order.tax_amount)
+            max(Decimal("0.00"), order.subtotal_amount -
+                order.discount_amount + order.tax_amount)
         )
         return order.subtotal_amount
 
@@ -85,7 +84,7 @@ class OrderSerializer:
         db: Session,
         order: Order,
         *,
-        station_filter: KitchenStation | None = None,
+        station_filter: str | None = None,
         compensation_pending: bool = False,
     ) -> OrderResponse:
         """Serialize Order with non-deleted items and latest ACTIVE/LOCKED quote."""
@@ -95,7 +94,8 @@ class OrderSerializer:
         )
         if station_filter is not None:
             item_query = item_query.filter(OrderItem.station == station_filter)
-        items = item_query.order_by(OrderItem.created_at.asc(), OrderItem.id.asc()).all()
+        items = item_query.order_by(
+            OrderItem.created_at.asc(), OrderItem.id.asc()).all()
 
         quote = (
             db.query(Quote)
@@ -125,7 +125,8 @@ class OrderSerializer:
             stock_consumed=order.stock_consumed,
             compensation_pending=compensation_pending,
             items=[OrderItemResponse.model_validate(i) for i in items],
-            active_quote=QuoteResponse.model_validate(quote) if quote is not None else None,
+            active_quote=QuoteResponse.model_validate(
+                quote) if quote is not None else None,
             created_at=order.created_at,
             updated_at=order.updated_at,
         )
