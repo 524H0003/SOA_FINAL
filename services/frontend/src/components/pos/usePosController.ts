@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { type PosTableTab } from "@/src/components/layout/LayoutPrimitives";
+
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
@@ -9,6 +9,13 @@ import { type CartItem, type MenuItem } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 import { buildConsolidatedItems, type ReceiptTarget } from "./posTypes";
 import { usePosQrPayment } from "./usePosQrPayment";
+import {
+  useCategories,
+  useFilteredDishes,
+  useQuickPickVouchers,
+  useReceiptDerivedState,
+  useTableTabs,
+} from "./posReceiptHelpers";
 
 /** Controller hook for POS workspace state and actions. */
 export function usePosController() {
@@ -103,24 +110,7 @@ export function usePosController() {
   const posDiscount = voucherEval.discountAmount;
   const netUnpaidTotal = Math.max(0, unpaidTotal - posDiscount);
 
-  const todayYmd = new Date().toISOString().slice(0, 10);
-  const quickPickVouchers = state.vouchers
-    .filter(
-      (v) =>
-        v.isActive &&
-        v.isPublic !== false &&
-        (!v.validFrom || todayYmd >= v.validFrom) &&
-        todayYmd <= v.validUntil &&
-        (!v.branchId || v.branchId === state.activeBranchId) &&
-        v.heldCount + v.consumedCount < v.usageLimit,
-    )
-    .map((v) => ({
-      code: v.code,
-      subtitle:
-        v.discountType === "PERCENT"
-          ? `Giảm ${v.discountValue}%`
-          : `Giảm ${formatVnd(v.discountValue)}`,
-    }));
+  const quickPickVouchers = useQuickPickVouchers(state.vouchers, state.activeBranchId);
 
   const consolidatedItems = useMemo(
     () =>
@@ -130,50 +120,15 @@ export function usePosController() {
     [unpaidOrders, paidOrders],
   );
 
-  const categories = useMemo(() => {
-    const unique = new Set<string>();
-    for (const m of state.menuItems) {
-      unique.add(m.category);
-    }
-    return ["Tất cả", ...Array.from(unique)];
-  }, [state.menuItems]);
+  const categories = useCategories(state.menuItems);
 
-  const filteredDishes = useMemo(() => {
-    const clean = dishQuery.trim().toLowerCase();
-    return state.menuItems.filter((m) => {
-      const catMatch =
-        activeCategory === "Tất cả" || m.category === activeCategory;
-      if (!catMatch) {
-        return false;
-      }
-      return clean.length === 0 || m.name.toLowerCase().includes(clean);
-    });
-  }, [state.menuItems, activeCategory, dishQuery]);
+  const filteredDishes = useFilteredDishes(
+    state.menuItems,
+    activeCategory,
+    dishQuery,
+  );
 
-  const tableTabs: readonly PosTableTab[] = occupiedTables.map((t) => {
-    const tblOrders = t.activeSessionId
-      ? state.orders.filter(
-          (o) => o.sessionId === t.activeSessionId && o.status !== "CANCELLED",
-        )
-      : [];
-    const tblUnpaidTotal = tblOrders
-      .filter((o) => o.paymentStatus === "UNPAID")
-      .reduce((sum, o) => sum + o.finalTotal, 0);
-    const tblPaidTotal = tblOrders
-      .filter((o) => o.paymentStatus !== "UNPAID")
-      .reduce((sum, o) => sum + o.finalTotal, 0);
-
-    return {
-      id: t.id,
-      tableNumber: t.tableNumber,
-      areaName: t.areaName,
-      billState:
-        tblUnpaidTotal > 0 ? "UNPAID" : tblOrders.length > 0 ? "PAID" : "EMPTY",
-      billTotalText: formatVnd(
-        tblUnpaidTotal > 0 ? tblUnpaidTotal : tblPaidTotal,
-      ),
-    };
-  });
+  const tableTabs = useTableTabs(occupiedTables, state);
 
   const currentModifier = pickingDish?.modifiers.find(
     (m) => m.id === selectedModId,
@@ -457,43 +412,17 @@ export function usePosController() {
   const changeAmount = Math.max(0, parsedCash - netUnpaidTotal);
   const draftTotal = posDraft.reduce((s, d) => s + d.unitPrice * d.quantity, 0);
 
-  const receiptOrders = useMemo(
-    () =>
-      receiptTarget
-        ? state.orders.filter(
-            (o) =>
-              o.sessionId === receiptTarget.sessionId &&
-              o.status !== "CANCELLED",
-          )
-        : [],
-    [receiptTarget, state.orders],
-  );
-
-  const receiptItems = useMemo(
-    () => buildConsolidatedItems(receiptOrders),
-    [receiptOrders],
-  );
-
-  const receiptSubtotal = receiptOrders.reduce((s, o) => s + o.subtotal, 0);
-  const receiptDiscount = receiptOrders.reduce(
-    (s, o) => s + o.discountAmount,
-    0,
-  );
-  const receiptFinalTotal = receiptOrders.reduce((s, o) => s + o.finalTotal, 0);
-  const receiptVoucherCodes = Array.from(
-    new Set(
-      receiptOrders
-        .map((o) => o.voucherCode)
-        .filter((v): v is string => v !== null),
-    ),
-  );
-  const latestPaidOrder = receiptOrders[receiptOrders.length - 1];
-  const activeBranchName =
-    state.branches.find((b) => b.id === state.activeBranchId)?.name ??
-    "Lẩu À la carte — Quận 1";
-  const receiptBranchName =
-    state.branches.find((b) => b.id === latestPaidOrder?.branchId)?.name ??
-    activeBranchName;
+  const {
+    receiptOrders,
+    receiptItems,
+    receiptSubtotal,
+    receiptDiscount,
+    receiptFinalTotal,
+    receiptVoucherCodes,
+    latestPaidOrder,
+    activeBranchName,
+    receiptBranchName,
+  } = useReceiptDerivedState(receiptTarget, state);
 
   return {
     state,

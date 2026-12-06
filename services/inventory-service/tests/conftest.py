@@ -5,6 +5,7 @@ import sys
 from collections.abc import Generator
 from datetime import date, timedelta
 from decimal import Decimal
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -45,7 +46,12 @@ from app.models.warehouse import Warehouse
 from app.models.warehouse_type import WarehouseType
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
+from app.schemas.stock.stock_transfer_create_request import (
+    StockTransferCreateRequest,
+    StockTransferLineCreateRequest,
+)
 from app.services.ingredient.ingredient_service import IngredientService
+from app.services.stock.stock_transfer_service import StockTransferService
 from tests.mock_peer_state import MockPeerState
 
 models = [
@@ -235,9 +241,6 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
     db_session.commit()
 
     # Transfer stock from MAIN to KITCHEN for test ingredients
-    from app.services.stock.stock_transfer_service import StockTransferService
-    from app.schemas.stock.stock_transfer_create_request import StockTransferCreateRequest, StockTransferLineCreateRequest
-    from uuid import uuid4
 
     transfer_svc = StockTransferService(db_session)
     expiry = date.today() + timedelta(days=14)

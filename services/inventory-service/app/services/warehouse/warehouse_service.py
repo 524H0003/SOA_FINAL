@@ -1,4 +1,4 @@
-"""WarehouseService implementing UC-019 (1 branch = 1 default warehouse) with MAIN/KITCHEN hierarchy."""
+"""WarehouseService for UC-019 with MAIN/KITCHEN hierarchy."""
 
 from decimal import Decimal
 
@@ -296,34 +296,8 @@ class WarehouseService:
             else warehouse.parent_warehouse_id
         )
 
-        if data.warehouse_type is not None or data.parent_warehouse_id is not None:
-            self._validate_warehouse_hierarchy(
-                warehouse.branch_id,
-                new_type,
-                new_parent,
-                exclude_warehouse_id=warehouse.id,
-            )
+        self._validate_update_constraints(warehouse, data, new_type, new_parent)
 
-        # KITCHEN cannot be default
-        if new_type == WarehouseType.KITCHEN and data.is_default is True:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail={
-                    "code": "KITCHEN_CANNOT_BE_DEFAULT",
-                    "message": "KITCHEN warehouse cannot be the default warehouse",
-                },
-            )
-
-        if data.is_active is False and self._has_blocking_inventory(warehouse.id):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "WAREHOUSE_IN_USE",
-                    "message": "Cannot deactivate warehouse with stock or open holds",
-                },
-            )
-        if data.is_default is True and not warehouse.is_default:
-            self._ensure_no_other_default(warehouse.branch_id, warehouse.id)
         if data.name is not None:
             warehouse.name = data.name
         if data.warehouse_type is not None:
@@ -341,6 +315,43 @@ class WarehouseService:
         self.db.commit()
         self.db.refresh(warehouse)
         return warehouse
+
+    def _validate_update_constraints(
+        self,
+        warehouse: Warehouse,
+        data: WarehouseUpdateRequest,
+        new_type: WarehouseType,
+        new_parent: str | None,
+    ) -> None:
+        """Validate hierarchy, default, and inventory constraints for updates."""
+        if data.warehouse_type is not None or data.parent_warehouse_id is not None:
+            self._validate_warehouse_hierarchy(
+                warehouse.branch_id,
+                new_type,
+                new_parent,
+                exclude_warehouse_id=warehouse.id,
+            )
+
+        if new_type == WarehouseType.KITCHEN and data.is_default is True:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "KITCHEN_CANNOT_BE_DEFAULT",
+                    "message": "KITCHEN warehouse cannot be the default warehouse",
+                },
+            )
+
+        if data.is_active is False and self._has_blocking_inventory(warehouse.id):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "WAREHOUSE_IN_USE",
+                    "message": "Cannot deactivate warehouse with stock or open holds",
+                },
+            )
+
+        if data.is_default is True and not warehouse.is_default:
+            self._ensure_no_other_default(warehouse.branch_id, warehouse.id)
 
     def soft_delete(self, warehouse_id: str) -> None:
         """Soft-delete a warehouse when zero stock and zero open holds remain (BR-017)."""

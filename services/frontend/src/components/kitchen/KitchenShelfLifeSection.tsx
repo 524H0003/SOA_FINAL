@@ -17,14 +17,11 @@ import type {
   PrepTemplate,
   Supplier,
 } from "@/src/types/restaurant";
-import { ShelfLifeBtpDetailView } from "@/src/components/inventory/sub/ShelfLifeBtpDetailView";
 import { KitchenSelectedLabelsCard } from "./KitchenSelectedLabelsCard";
-import { ShelfLifeNvlDetailView } from "@/src/components/inventory/sub/ShelfLifeNvlDetailView";
 import {
   formatDefaultBtpCode,
   formatNvlCode,
   formatShelfLifeDuration,
-  normalizeNvlUnit,
   resolveSupplierInfo,
 } from "@/src/components/inventory/sub/shelfLifeMetaHelpers";
 import {
@@ -45,10 +42,7 @@ export interface KitchenShelfLifeSectionProps {
   readonly labelTemplateConfig?: LabelTemplateConfig;
 }
 
-import {
-  formatDateTimeVn,
-  formatDateVn,
-} from "@/src/components/inventory/inventoryHelpers";
+
 import {
   computePreviewExpiryIso,
   DEFAULT_LABEL_CONFIG,
@@ -288,70 +282,15 @@ export function KitchenShelfLifeSection({
       ? prepTemplates.find((t) => t.id === detailTarget.id)
       : undefined;
 
-  if (detailTarget?.kind === "RAW" && detailIng) {
-    const sup = resolveSupplierInfo(detailIng, suppliers);
-    return (
-      <ShelfLifeNvlDetailView
-        ingredient={detailIng}
-        nvlCode={formatNvlCode(detailIng.id)}
-        unitLabel={normalizeNvlUnit(detailIng.unit)}
-        supplierCode={sup.code}
-        supplierName={sup.name}
-        isAdmin={false}
-        isActive={detailIng.isActive !== false}
-        onIsActiveChange={() => {}}
-        expiryInput={detailIng.primaryExpiryDate ?? ""}
-        onExpiryChange={() => {}}
-        hoursInput={String(detailIng.openedShelfLifeHours ?? 48)}
-        onHoursChange={() => {}}
-        timeUnit="HOUR"
-        onTimeUnitChange={() => {}}
-        storageInput={detailIng.storageCondition || "0–5°C"}
-        onStorageChange={() => {}}
-        specificationInput={detailIng.specification ?? ""}
-        onSpecificationChange={() => {}}
-        usageInput={detailIng.usageInstructions ?? ""}
-        onUsageChange={() => {}}
-        imageUrlInput={detailIng.imageUrl ?? ""}
-        onImageUrlChange={() => {}}
-        errorMessage=""
-        formattedDuration={formatShelfLifeDuration(
-          detailIng.openedShelfLifeHours ?? 48,
-        )}
-        onBack={() => setDetailTarget(null)}
-        onConfirmSave={() => {}}
-      />
-    );
-  }
-
-  if (detailTarget?.kind === "PREP" && detailPrep) {
-    const defaultCode = formatDefaultBtpCode(detailPrep.id);
-    return (
-      <ShelfLifeBtpDetailView
-        isNew={false}
-        isAdmin={false}
-        codeInput={detailPrep.code ?? ""}
-        onCodeChange={() => {}}
-        defaultCodeHint={defaultCode}
-        nameInput={detailPrep.name}
-        onNameChange={() => {}}
-        isActive={detailPrep.isActive !== false}
-        onIsActiveChange={() => {}}
-        hoursInput={String(detailPrep.prepShelfLifeHours)}
-        onHoursChange={() => {}}
-        timeUnit="HOUR"
-        onTimeUnitChange={() => {}}
-        storageInput={detailPrep.storageCondition || "0–5°C"}
-        onStorageChange={() => {}}
-        formattedDuration={formatShelfLifeDuration(
-          detailPrep.prepShelfLifeHours,
-        )}
-        formattedStorage={detailPrep.storageCondition || "0–5°C"}
-        errors={new Map<string, string>()}
-        onBack={() => setDetailTarget(null)}
-        onConfirmSave={() => {}}
-      />
-    );
+  const detailView = renderDetailView({
+    detailTarget,
+    branchIngredients,
+    prepTemplates,
+    suppliers,
+    onBack: () => setDetailTarget(null),
+  });
+  if (detailView) {
+    return detailView;
   }
 
   const selectedSummaryItems =
