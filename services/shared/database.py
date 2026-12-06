@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Generator
 
-from sqlalchemy import Engine, StaticPool, create_engine
+from sqlalchemy import Engine, StaticPool, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import Pool
 from sqlalchemy.sql.schema import MetaData
@@ -86,8 +86,19 @@ def create_get_db(
     return get_db
 
 
+_SCHEMA_INIT_LOCK_KEY = 42_000_001
+
+
 def init_db(base_metadata: MetaData, engine: Engine) -> None:
-    """Initialize database tables from metadata."""
+    """Initialize database tables from metadata, serialized on PostgreSQL."""
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(
+                text("SELECT pg_advisory_xact_lock(:key)"),
+                {"key": _SCHEMA_INIT_LOCK_KEY},
+            )
+            base_metadata.create_all(bind=conn)
+        return
     base_metadata.create_all(bind=engine)
 
 

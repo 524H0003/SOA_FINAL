@@ -54,6 +54,8 @@ export interface ApiMenuItem {
   readonly price: number | string;
   /** Image URL. */
   readonly image_url?: string | null;
+  /** Merchandising badge e.g. HOT, NEW, BEST_SELLER. */
+  readonly badge?: string | null;
   /** Availability boolean. */
   readonly is_available: boolean;
   /** State string e.g. AVAILABLE / UNAVAILABLE. */
