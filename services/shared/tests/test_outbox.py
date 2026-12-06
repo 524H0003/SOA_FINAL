@@ -193,19 +193,19 @@ def test_metrics_bundle_domain_methods() -> None:
     from prometheus_client import Counter, Gauge, Histogram
 
     def get_counter_value(counter: Counter, labels: dict[str, str]) -> float:
-        for sample in counter.collect()[0].samples:
+        for sample in next(iter(counter.collect())).samples:
             if sample.labels == labels:
                 return float(sample.value)
         return 0.0
 
     def get_gauge_value(gauge: Gauge, labels: dict[str, str]) -> float:
-        for sample in gauge.collect()[0].samples:
+        for sample in next(iter(gauge.collect())).samples:
             if sample.labels == labels:
                 return float(sample.value)
         return 0.0
 
     def get_histogram_sum(histogram: Histogram, labels: dict[str, str]) -> float:
-        for sample in histogram.collect()[0].samples:
+        for sample in next(iter(histogram.collect())).samples:
             if sample.labels == labels and sample.name.endswith("_sum"):
                 return float(sample.value)
         return 0.0
