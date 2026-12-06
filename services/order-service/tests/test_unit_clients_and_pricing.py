@@ -17,7 +17,6 @@ from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
 from app.core.auth_guard import AuthGuard
-
 from app.schemas.order.order_quote_request import OrderQuoteRequest
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.services.order.order_serializer import OrderSerializer

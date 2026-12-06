@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.media_url import resolve_image_key
 from app.models.category import Category
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item import MenuItem
 from app.models.menu_item_modifier import MenuItemModifier
 from app.models.menu_item_state import MenuItemState
