@@ -2,6 +2,9 @@
 
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.restaurant_client import RestaurantClient
 from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
@@ -9,8 +12,6 @@ from app.models.stock_hold import StockHold
 from app.models.warehouse import Warehouse
 from app.schemas.warehouse.warehouse_create_request import WarehouseCreateRequest
 from app.schemas.warehouse.warehouse_update_request import WarehouseUpdateRequest
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class WarehouseService:

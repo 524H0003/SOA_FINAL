@@ -1,10 +1,10 @@
 """PrepTemplate ORM model matching inventory-service-erd.puml (UC-038)."""
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class PrepTemplate(Base, BaseEntity):

@@ -2,13 +2,13 @@
 
 from datetime import date, datetime
 
-from app.core.database import Base
-from app.models.purchase_order_status import PurchaseOrderStatus
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.purchase_order_status import PurchaseOrderStatus
 
 
 class PurchaseOrder(Base, BaseEntity):

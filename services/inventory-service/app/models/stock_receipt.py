@@ -2,11 +2,11 @@
 
 from datetime import UTC, datetime
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class StockReceipt(Base, BaseEntity):

@@ -2,9 +2,10 @@
 
 from datetime import date, datetime
 
+from pydantic import BaseModel
+
 from app.models.purchase_order_status import PurchaseOrderStatus
 from app.schemas.procurement.purchase_order_line_response import PurchaseOrderLineResponse
-from pydantic import BaseModel
 
 
 class PurchaseOrderResponse(BaseModel):

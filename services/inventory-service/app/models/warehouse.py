@@ -1,10 +1,10 @@
 """Warehouse ORM model matching inventory-service-erd.puml (UC-019)."""
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class Warehouse(Base, BaseEntity):

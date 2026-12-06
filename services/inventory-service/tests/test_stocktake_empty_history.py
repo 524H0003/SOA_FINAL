@@ -1,10 +1,11 @@
 """Regression tests for empty stocktake history and snapshots."""
 
 import pytest
-from app.models.stock import Stock
-from app.models.stocktake import Stocktake
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+
+from app.models.stock import Stock
+from app.models.stocktake import Stocktake
 
 
 @pytest.mark.integration

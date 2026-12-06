@@ -1,5 +1,8 @@
 """StockAdjustmentService implementing UC-024 version-locked variance adjustments."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.stock import Stock
 from app.models.stock_adjustment import StockAdjustment
 from app.models.stock_ledger import StockLedger
@@ -8,8 +11,6 @@ from app.models.stocktake import Stocktake
 from app.models.stocktake_status import StocktakeStatus
 from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class StockAdjustmentService:

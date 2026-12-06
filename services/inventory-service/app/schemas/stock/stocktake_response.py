@@ -2,8 +2,9 @@
 
 from datetime import datetime
 
-from app.models.stocktake_status import StocktakeStatus
 from pydantic import BaseModel, ConfigDict
+
+from app.models.stocktake_status import StocktakeStatus
 
 
 class StocktakeResponse(BaseModel):

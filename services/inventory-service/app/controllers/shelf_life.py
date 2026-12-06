@@ -1,5 +1,11 @@
 """ShelfLifeController implementing UC-038 rules, prep templates, labels, and disposal."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, post, put, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, SHELF_LIFE_CONFIG
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.models.shelf_life_item_type import ShelfLifeItemType
@@ -17,12 +23,6 @@ from app.schemas.shelf_life.shelf_life_rule_response import ShelfLifeRuleRespons
 from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
 from app.services.shelf_life.shelf_life_config_service import ShelfLifeConfigService
 from app.services.shelf_life.shelf_life_service import ShelfLifeService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, SHELF_LIFE_CONFIG
 
 
 @router(prefix="/api/v1/shelf-life")

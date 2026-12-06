@@ -3,6 +3,9 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.ingredient_price_history import IngredientPriceHistory
 from app.models.stock import Stock
@@ -17,8 +20,6 @@ from app.schemas.ingredient.ingredient_price_history_response import (
 )
 from app.schemas.ingredient.ingredient_update_request import IngredientUpdateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class IngredientService:
