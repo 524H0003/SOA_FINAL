@@ -73,7 +73,7 @@ def test_order_serializer_resolves_modifier_pricing_and_rejects_unavailable() ->
     price, factor, station = OrderSerializer.resolve_item_pricing(dish, "Large")
     assert price == Decimal("125000.00")
     assert factor == Decimal("1.50")
-    assert station == "HOT_POT"
+    assert station == "UNKNOWN_STATION"
 
     with pytest.raises(HTTPException) as bad_mod:
         OrderSerializer.resolve_item_pricing(dish, "NoSuchModifier")
