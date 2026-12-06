@@ -1,5 +1,11 @@
 """MenuItemController implementing UC-006 dish detail and UC-008 menu management."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN, MENU_MANAGE, has_permission
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.helpers.response_serializers import serialize_menu_item
@@ -9,12 +15,6 @@ from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
 from app.schemas.menu_item.menu_item_response import MenuItemResponse
 from app.schemas.menu_item.menu_item_update_request import MenuItemUpdateRequest
 from app.services.menu_item.menu_item_service import MenuItemService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, MENU_MANAGE, has_permission
 
 
 @router(prefix="/api/v1/menu-items")

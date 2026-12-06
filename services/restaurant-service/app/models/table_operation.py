@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from app.core.database import Base
-from app.models.table_operation_type import TableOperationType
+from shared.base_entity import BaseEntity
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.table_operation_type import TableOperationType
 
 
 class TableOperation(Base, BaseEntity):

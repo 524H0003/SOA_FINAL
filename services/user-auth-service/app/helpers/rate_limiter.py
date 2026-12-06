@@ -3,8 +3,9 @@
 import time
 from collections import deque
 
-from app.core.config import settings
 from fastapi import HTTPException, status
+
+from app.core.config import settings
 
 
 class RateLimiter:

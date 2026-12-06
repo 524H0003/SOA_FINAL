@@ -1,5 +1,8 @@
 """OrderService implementing UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
@@ -14,8 +17,6 @@ from app.models.quote_status import QuoteStatus
 from app.schemas.order.order_response import OrderResponse
 from app.services.order.hold_orchestrator import HoldOrchestrator
 from app.services.order.order_serializer import OrderSerializer
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class OrderService:

@@ -7,6 +7,11 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ROLE_BITMASKS
+from sqlalchemy.orm import Session
+from test_utils.fixtures import apply_test_fixtures
+
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core import database as db_module
@@ -41,12 +46,7 @@ from app.services.category.category_service import CategoryService
 from app.services.menu_item.menu_item_service import MenuItemService
 from app.services.restaurant.restaurant_service import RestaurantService
 from app.services.table.table_service import TableService
-from sqlalchemy.orm import Session
-from test_utils.fixtures import apply_test_fixtures
 from tests.mock_service_state import MockServiceState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ROLE_BITMASKS
 
 models = [
     Restaurant,

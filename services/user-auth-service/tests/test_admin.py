@@ -1,10 +1,11 @@
 """Integration tests for UC-004 staff management and UC-005 16-bit RBAC."""
 
 import pytest
-from app.models.user import User
-from app.models.user_audit_log import UserAuditLog
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+
+from app.models.user import User
+from app.models.user_audit_log import UserAuditLog
 
 pytestmark = pytest.mark.integration
 

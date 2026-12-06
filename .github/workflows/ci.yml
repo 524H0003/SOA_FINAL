@@ -49,7 +49,7 @@ jobs:
       run:
         working-directory: ./services/${{ matrix.service }}
     env:
-      MYPYPATH: ${{ github.workspace }}/services/${{ matrix.service }}:${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
+      MYPYPATH: ${{ github.workspace }}/services/${{ matrix.service }}:${{ github.workspace }}/services/shared:${{ github.workspace }}/services:${{ github.workspace }}/services/test-utils
       PYTHONPATH: ${{ github.workspace }}/services/${{ matrix.service }}
     steps:
       - uses: actions/checkout@v4

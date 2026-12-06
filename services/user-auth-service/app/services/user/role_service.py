@@ -1,14 +1,8 @@
 """RoleService managing 16-bit RBAC lookup rows and permission catalog."""
 
-from app.models.user import User
-from app.models.user_role import UserRole
-from app.schemas.role.permission_catalog_item import PermissionCatalogItem
-from app.schemas.role.permission_catalog_response import PermissionCatalogResponse
-from app.schemas.role.role_response import RoleResponse
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 from shared.security.bitmask import (
+    INVENTORY_PRICE_WRITE,
     MAX_RBAC_BITMASK,
     MENU_MANAGE,
     PERMISSION_CATALOG,
@@ -16,8 +10,14 @@ from shared.security.bitmask import (
     SHELF_LIFE_CONFIG,
     USER_READ,
     USER_WRITE,
-    INVENTORY_PRICE_WRITE,
 )
+from sqlalchemy.orm import Session
+
+from app.models.user import User
+from app.models.user_role import UserRole
+from app.schemas.role.permission_catalog_item import PermissionCatalogItem
+from app.schemas.role.permission_catalog_response import PermissionCatalogResponse
+from app.schemas.role.role_response import RoleResponse
 
 
 class RoleService:

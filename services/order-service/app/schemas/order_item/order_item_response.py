@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.kitchen_station import KitchenStation
 from pydantic import BaseModel, ConfigDict
+
+from app.models.kitchen_station import KitchenStation
 
 
 class OrderItemResponse(BaseModel):

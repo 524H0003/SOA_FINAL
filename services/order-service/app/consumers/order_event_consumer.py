@@ -1,15 +1,15 @@
 """Idempotent OrderEventConsumer enforcing BR-011 dual-branch CONFIRMED choreography."""
 
+from shared.events.envelope import EventEnvelope
+from shared.metrics.context import get_metrics_bundle
+from shared.outbox.consumer import EventConsumer
+from sqlalchemy.orm import Session
+
 from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.order_status import OrderStatus
 from app.models.quote import Quote
 from app.models.quote_status import QuoteStatus
-from sqlalchemy.orm import Session
-
-from shared.events.envelope import EventEnvelope
-from shared.metrics.context import get_metrics_bundle
-from shared.outbox.consumer import EventConsumer
 
 
 class OrderEventConsumer(EventConsumer):

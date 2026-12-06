@@ -1,5 +1,8 @@
 """AdminUserService implementing UC-004 staff lifecycle and UC-005 RBAC assignment."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.user import User
 from app.models.user_audit_log import UserAuditLog
 from app.models.user_role import UserRole
@@ -9,8 +12,6 @@ from app.schemas.user.admin_update_user_request import AdminUpdateUserRequest
 from app.services.security.security_service import SecurityService
 from app.services.user.session_service import SessionService
 from app.services.user.user_service import UserService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class AdminUserService:

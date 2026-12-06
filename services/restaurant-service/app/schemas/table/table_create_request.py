@@ -1,7 +1,8 @@
 """TableCreateRequest schema for UC-009."""
 
-from app.models.table_status import TableStatus
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.table_status import TableStatus
 
 
 class TableCreateRequest(BaseModel):

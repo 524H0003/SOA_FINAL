@@ -1,11 +1,12 @@
 """Integration tests for UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
 from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.order_status import OrderStatus
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 from tests.mock_peer_state import MockPeerState
 
 
@@ -135,7 +136,8 @@ def test_uc016_tracking_scopes_and_uc017_kds_workflow(
         == 1
     )
 
-    # Before CONFIRMED, KDS CAN mark line ready (allowed statuses: PENDING, INVENTORY_RESERVED, PAYMENT_PENDING, CONFIRMED)
+    # Before CONFIRMED, KDS CAN mark line ready (allowed statuses:
+    # PENDING, INVENTORY_RESERVED, PAYMENT_PENDING, CONFIRMED)
     assert (
         client.patch(
             f"/api/v1/orders/{order_id}/lines/0/ready",

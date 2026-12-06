@@ -1,17 +1,17 @@
 """CategoryController implementing menu category management."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.category.category_create_request import CategoryCreateRequest
 from app.schemas.category.category_response import CategoryResponse
 from app.schemas.category.category_update_request import CategoryUpdateRequest
 from app.services.category.category_service import CategoryService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE
 
 
 @router(prefix="/api/v1/categories")

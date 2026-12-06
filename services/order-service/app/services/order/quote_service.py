@@ -3,6 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
@@ -20,8 +23,6 @@ from app.schemas.order.order_update_request import OrderUpdateRequest
 from app.services.order.hold_orchestrator import HoldOrchestrator
 from app.services.order.order_serializer import OrderSerializer
 from app.services.order.quote_validator import QuoteValidator
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class QuoteService:
@@ -212,7 +213,10 @@ class QuoteService:
         ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "ORDER_LOCKED", "message": "Order has blocking payment and cannot be edited"},
+                detail={
+                    "code": "ORDER_LOCKED",
+                    "message": "Order has blocking payment and cannot be edited",
+                },
             )
         if (
             data.expected_quote_version is not None
@@ -317,7 +321,6 @@ class QuoteService:
     ) -> OrderResponse:
         """Update priority or trigger safe requote on an unlocked order (UC-014)."""
         order = self._get_order(order_id)
-        prev_status = order.status
         allowed_requote = {
             OrderStatus.PENDING,
             OrderStatus.INVENTORY_RESERVED,

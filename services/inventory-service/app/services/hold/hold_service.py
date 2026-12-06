@@ -207,7 +207,7 @@ class HoldService:
         return HoldCalculator.serialize_group(holds)
 
     def consume_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
-        """Mark hold CONSUMED after verified payment and emit StockConsumed outbox (UC-027)."""
+        """Mark hold CONSUMED after verified payment, deduct stock, and emit StockConsumed outbox (UC-027)."""
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
         consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
@@ -232,6 +232,11 @@ class HoldService:
                     status_code=status.HTTP_409_CONFLICT,
                     detail={"code": "HOLD_EXPIRED", "message": "Reserved hold has expired"},
                 )
+            # Deduct stock: reduce both quantity_on_hand and reserved_quantity
+            stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
+            if stock is not None:
+                stock.quantity_on_hand = max(Decimal("0"), stock.quantity_on_hand - hold.quantity)
+                stock.reserved_quantity = max(Decimal("0"), stock.reserved_quantity - hold.quantity)
             hold.status = HoldStatus.CONSUMED
             hold.consumed_at = now
             changed = True
