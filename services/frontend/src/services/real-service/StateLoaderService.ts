@@ -237,7 +237,6 @@ export class StateLoaderService {
         PERMISSIONS.RECIPE_MANAGE |
           PERMISSIONS.INVENTORY_MAN |
           PERMISSIONS.ORDER_PROCESS |
-          PERMISSIONS.SHELF_LIFE_CONFIG |
           PERMISSIONS.REPORT_VIEW,
         () => inventoryApi.listRecipes(),
       ),

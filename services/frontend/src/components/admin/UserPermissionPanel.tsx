@@ -145,12 +145,7 @@ export function UserPermissionPanel({
                 (perm) => perm.bit !== PERMISSIONS.USER_READ,
               ).map((perm) => {
                 const isLockedAdminPerm =
-                  draftRole === "ADMIN" &&
-                  (perm.bit === PERMISSIONS.USER_WRITE ||
-                    perm.bit === PERMISSIONS.MENU_MANAGE ||
-                    perm.bit === PERMISSIONS.INVENTORY_PRICE_WRITE ||
-                    perm.bit === PERMISSIONS.SHELF_LIFE_CONFIG ||
-                    perm.bit === PERMISSIONS.RECIPE_MANAGE);
+                  draftRole === "ADMIN" && perm.bit === PERMISSIONS.USER_WRITE;
                 return (
                   <SurfaceBox key={perm.code}>
                     <InlineRow justify="between">
