@@ -21,6 +21,7 @@ from shared.security.bitmask import (
     INVENTORY_MAN,
     INVENTORY_PRICE_WRITE,
     ORDER_PROCESS,
+    RECIPE_MANAGE,
     REPORT_VIEW,
     SHELF_LIFE_CONFIG,
 )

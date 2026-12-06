@@ -12,6 +12,7 @@ from shared.security.bitmask import (
     PAYMENT_MAN,
     PERMISSION_CATALOG,
     PROMO_MANAGE,
+    RECIPE_MANAGE,
     REPORT_VIEW,
     ROLE_BITMASKS,
     SHELF_LIFE_CONFIG,
@@ -42,8 +43,9 @@ def test_16bit_permission_positions_match_spec() -> None:
     assert SHELF_LIFE_CONFIG == 512
     assert REPORT_VIEW == 1024
     assert SUPPLIER_MANAGE == 2048
+    assert RECIPE_MANAGE == 4096
     assert MAX_RBAC_BITMASK == 65535
-    assert len(PERMISSION_CATALOG) == 12
+    assert len(PERMISSION_CATALOG) == 13
 
 
 def test_preset_role_bitmasks_match_spec() -> None:
@@ -53,10 +55,10 @@ def test_preset_role_bitmasks_match_spec() -> None:
         "WAITER_CASHIER": 73,
         "KITCHEN_KDS": 17,
         "MARKETING": 129,
-        "MANAGER": 3305,
-        "IT_ADMIN": 4007,
+        "MANAGER": 7273,
+        "IT_ADMIN": 4871,
     }
-    assert get_role_bitmask("IT_ADMIN") == 4007
+    assert get_role_bitmask("IT_ADMIN") == 4871
     assert get_role_bitmask("UNKNOWN") == 0
 
 
