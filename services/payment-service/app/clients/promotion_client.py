@@ -1,11 +1,11 @@
 """PromotionClient protecting reserved voucher holds as PAYMENT_PENDING (UC-028)."""
 
 import httpx
-from app.core.config import settings
 from fastapi import HTTPException, status
 from pydantic import BaseModel
-
 from shared.clients.base import BaseClient
+
+from app.core.config import settings
 
 
 class PromotionClient(BaseClient[BaseModel]):

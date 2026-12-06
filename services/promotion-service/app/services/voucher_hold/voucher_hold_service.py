@@ -3,6 +3,9 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.models.campaign import Campaign
 from app.models.event_outbox import EventOutbox
@@ -18,8 +21,6 @@ from app.services.voucher_hold.voucher_eligibility import (
     ACTIVE_HOLD_STATES,
     VoucherEligibilityChecker,
 )
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class VoucherHoldService:

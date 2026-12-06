@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.voucher_hold_status import VoucherHoldStatus
 from pydantic import BaseModel
+
+from app.models.voucher_hold_status import VoucherHoldStatus
 
 
 class VoucherHoldResponse(BaseModel):

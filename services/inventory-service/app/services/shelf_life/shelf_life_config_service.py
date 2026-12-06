@@ -84,9 +84,7 @@ class ShelfLifeConfigService:
             )
         if "image_url" in data.model_fields_set:
             ingredient.image_url = (
-                data.image_url.strip()
-                if data.image_url and data.image_url.strip()
-                else None
+                data.image_url.strip() if data.image_url and data.image_url.strip() else None
             )
         if data.primary_expiry_date is not None:
             stock_rows = (

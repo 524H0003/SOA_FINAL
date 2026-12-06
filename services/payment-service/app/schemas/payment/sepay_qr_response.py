@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
-from app.models.payment_status import PaymentStatus
 from pydantic import BaseModel
+
+from app.models.payment_status import PaymentStatus
 
 
 class SepayQrResponse(BaseModel):

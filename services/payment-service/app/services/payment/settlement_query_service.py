@@ -4,6 +4,9 @@ from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
 from app.clients.promotion_client import PromotionClient
@@ -23,8 +26,6 @@ from app.schemas.payment.session_settlement_response import SessionSettlementRes
 from app.schemas.payment.tip_pool_response import TipPoolResponse
 from app.schemas.payment.tip_record_response import TipRecordResponse
 from app.services.payment.payment_helper import PaymentHelper
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class SettlementQueryService:

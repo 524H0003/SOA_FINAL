@@ -4,17 +4,17 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import uvicorn
+from fastapi import FastAPI
+from shared.app_factory import create_app, parse_cors_origins
+from shared.metrics.registry import create_metrics_bundle
+from shared.workers.event_worker import EventWorker, lifespan_worker
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
 from app.consumers.promotion_event_consumer import PromotionEventConsumer
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, init_database
-from fastapi import FastAPI
-from sqlalchemy import Engine
-from sqlalchemy.orm import Session, sessionmaker
-
-from shared.app_factory import create_app, parse_cors_origins
-from shared.metrics.registry import create_metrics_bundle
-from shared.workers.event_worker import EventWorker, lifespan_worker
 
 
 def get_engine() -> Engine:

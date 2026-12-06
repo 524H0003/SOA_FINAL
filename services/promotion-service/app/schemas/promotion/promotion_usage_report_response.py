@@ -3,8 +3,9 @@
 from datetime import date
 from decimal import Decimal
 
-from app.schemas.promotion.campaign_usage_row import CampaignUsageRow
 from pydantic import BaseModel, Field
+
+from app.schemas.promotion.campaign_usage_row import CampaignUsageRow
 
 
 class PromotionUsageReportResponse(BaseModel):

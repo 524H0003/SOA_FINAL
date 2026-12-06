@@ -3,8 +3,9 @@
 from datetime import date
 from decimal import Decimal
 
-from app.schemas.report.daily_matrix_row import DailyMatrixRow
 from pydantic import BaseModel, Field
+
+from app.schemas.report.daily_matrix_row import DailyMatrixRow
 
 
 class RevenueCostMatrixResponse(BaseModel):

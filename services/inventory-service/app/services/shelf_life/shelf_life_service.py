@@ -75,6 +75,14 @@ class ShelfLifeService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "PREP_TEMPLATE_NOT_FOUND", "message": "Prep template not found"},
             )
+        if template.source_ingredient_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "PREP_TEMPLATE_INVALID",
+                    "message": "Prep template missing source ingredient",
+                },
+            )
         return template.source_ingredient_id, template.prep_shelf_life_hours
 
     def create_label(
