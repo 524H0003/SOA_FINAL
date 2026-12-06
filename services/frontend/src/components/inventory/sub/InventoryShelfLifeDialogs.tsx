@@ -17,11 +17,19 @@ import {
 import type { Ingredient } from "@/src/types/restaurant";
 import type { ShelfLifeTimeUnit } from "../InventoryShelfLifeSection";
 
-const TIME_UNIT_LABELS: Record<ShelfLifeTimeUnit, string> = {
-  HOUR: "Giờ",
-  DAY: "Ngày",
-  MONTH: "Tháng",
-};
+/** Safely gets the label for a time unit, avoiding object injection. */
+function getTimeUnitLabel(unit: ShelfLifeTimeUnit): string {
+  switch (unit) {
+    case "HOUR":
+      return "Giờ";
+    case "DAY":
+      return "Ngày";
+    case "MONTH":
+      return "Tháng";
+    default:
+      return "";
+  }
+}
 
 /** Props for Shelf-Life governance & prep template modals. */
 export interface InventoryShelfLifeDialogsProps {
@@ -85,10 +93,15 @@ export function InventoryShelfLifeDialogs({
       <CenteredFormDialog
         open={ruleModalIng !== null}
         onOpenChange={(open) => {
-          if (!open) onCloseRuleModal();
+          if (!open) {
+            onCloseRuleModal();
+          }
         }}
         title={`Hạn sử dụng — ${ruleModalIng?.name ?? ""}`}
-        description="Cập nhật hạn sử dụng nhà cung cấp, thời gian dùng sau khi mở và nhiệt độ bảo quản."
+        description={
+          "Cập nhật hạn sử dụng nhà cung cấp, thời gian dùng sau khi " +
+          "mở và nhiệt độ bảo quản."
+        }
         footer={<Button onClick={onSaveRule}>Lưu cấu hình</Button>}
       >
         <Stack gap="md">
@@ -123,7 +136,7 @@ export function InventoryShelfLifeDialogs({
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue>{TIME_UNIT_LABELS[ruleTimeUnit]}</SelectValue>
+                    <SelectValue>{getTimeUnitLabel(ruleTimeUnit)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="HOUR">Giờ</SelectItem>
@@ -189,7 +202,7 @@ export function InventoryShelfLifeDialogs({
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue>{TIME_UNIT_LABELS[prepTimeUnit]}</SelectValue>
+                    <SelectValue>{getTimeUnitLabel(prepTimeUnit)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="HOUR">Giờ</SelectItem>

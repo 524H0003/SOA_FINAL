@@ -118,7 +118,10 @@ class HoldService:
         *,
         idempotency_key: str | None = None,
     ) -> tuple[HoldResponse, bool]:
-        """Atomically reserve BOM ingredients for checkout (UC-026); returns (resp, created)."""
+        """Atomically reserve BOM ingredients for checkout (UC-026); returns (resp, created).
+
+        Uses KITCHEN warehouse since holds are for order picking in kitchen operations.
+        """
         payload_hash = HoldCalculator.compute_payload_hash(data)
         if idempotency_key:
             existing = (
@@ -140,7 +143,7 @@ class HoldService:
                     )
                 return HoldCalculator.serialize_group(existing), False
 
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
         requirements = HoldCalculator.calculate_requirements(self.db, data)
         locked_stocks = self._lock_required_stocks(warehouse.id, requirements)
 

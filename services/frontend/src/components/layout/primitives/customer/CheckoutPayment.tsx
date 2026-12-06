@@ -68,7 +68,6 @@ export function CheckoutPaymentSection({
   onMethodChange,
   onRequestCash,
   onFinishSession,
-  onBack: _onBack,
 }: {
   /** Table code. */
   readonly tableNumber: string;
@@ -176,7 +175,12 @@ export function CheckoutPaymentSection({
             </div>
 
             {paymentMethod === "QR" ? (
-              <div className="flex min-h-[240px] flex-col items-center justify-center gap-2.5 text-center">
+              <div
+                className={
+                  "flex min-h-[240px] flex-col items-center " +
+                  "justify-center gap-2.5 text-center"
+                }
+              >
                 {isConfirmingSePay ? (
                   <div
                     className={
@@ -184,9 +188,24 @@ export function CheckoutPaymentSection({
                       "px-4 py-7 text-center"
                     }
                   >
-                    <div className="relative flex size-24 items-center justify-center">
-                      <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/15" />
-                      <span className="absolute inset-2 animate-pulse rounded-full bg-emerald-500/20" />
+                    <div
+                      className={
+                        "relative flex size-24 items-center " +
+                        "justify-center"
+                      }
+                    >
+                      <span
+                        className={
+                          "absolute inset-0 animate-ping " +
+                          "rounded-full bg-emerald-500/15"
+                        }
+                      />
+                      <span
+                        className={
+                          "absolute inset-2 animate-pulse " +
+                          "rounded-full bg-emerald-500/20"
+                        }
+                      />
                       <div
                         className={
                           "relative size-16 rounded-full bg-emerald-500 " +

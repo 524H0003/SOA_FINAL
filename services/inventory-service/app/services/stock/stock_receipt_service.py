@@ -165,7 +165,10 @@ class StockReceiptService:
         received_by: str,
         idempotency_key: str | None = None,
     ) -> tuple[StockReceiptResponse, bool]:
-        """Create an inbound receipt idempotently (UC-021); returns (response, created)."""
+        """Create an inbound receipt idempotently (UC-021); returns (response, created).
+        
+        Validates that the target warehouse is MAIN type (only MAIN warehouses can receive inbound stock).
+        """
         if idempotency_key:
             existing = (
                 self.db.query(StockReceipt)
@@ -178,7 +181,7 @@ class StockReceiptService:
             if existing is not None:
                 return self.serialize(existing), False
 
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        warehouse = self.warehouse_service.get_main_warehouse(data.branch_id)
         receipt = self.apply_receipt_in_tx(
             data,
             warehouse_id=warehouse.id,

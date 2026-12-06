@@ -27,6 +27,9 @@ import type { PrepTemplate } from "@/src/types/restaurant";
 
 import { formatShelfLifeDuration } from "./shelfLifeMetaHelpers";
 
+/**
+ * Represents an enriched BTP row with template and display data.
+ */
 export interface EnrichedBtpRow {
   readonly tpl: PrepTemplate;
   readonly btpCode: string;
@@ -34,6 +37,9 @@ export interface EnrichedBtpRow {
   readonly isActive: boolean;
 }
 
+/**
+ * Props for the ShelfLifeBtpTableCard component.
+ */
 export interface ShelfLifeBtpTableCardProps {
   readonly isAdmin: boolean;
   readonly draftQuery: string;
@@ -77,7 +83,12 @@ export function ShelfLifeBtpTableCard({
           className="flex flex-wrap items-center justify-end gap-2"
         >
           <div className="relative w-64 sm:w-72">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Search
+              className={
+                "text-muted-foreground pointer-events-none absolute " +
+                "top-1/2 left-3 size-4 -translate-y-1/2"
+              }
+            />
             <Input
               value={draftQuery}
               onChange={(e) => onDraftQueryChange(e.target.value)}
@@ -122,26 +133,74 @@ export function ShelfLifeBtpTableCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent">
+        <div
+          className={
+            "[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 " +
+            "hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 " +
+            "rounded-lg border " +
+            "[&_[data-slot=table-container]]:[scrollbar-width:thin] " +
+            "[&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent"
+          }
+        >
           <Table className="min-w-[980px] border-separate border-spacing-0">
             <TableHeader>
               <TableRow>
-                <TableHead className="bg-muted/95 sticky left-0 z-20 w-[150px] min-w-[150px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap backdrop-blur-xs">
+                <TableHead
+                  className={
+                    "bg-muted/95 sticky left-0 z-20 w-[150px] min-w-[150px] " +
+                    "border-r border-b px-4 py-3.5 text-sm font-semibold " +
+                    "whitespace-nowrap backdrop-blur-xs"
+                  }
+                >
                   Mã BTP
                 </TableHead>
-                <TableHead className="bg-muted/95 sticky left-[150px] z-20 w-[260px] min-w-[260px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+                <TableHead
+                  className={
+                    "bg-muted/95 sticky left-[150px] z-20 w-[260px] min-w-[260px] " +
+                    "border-r border-b px-4 py-3.5 text-sm font-semibold " +
+                    "whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] " +
+                    "backdrop-blur-xs"
+                  }
+                >
                   Bán thành phẩm
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[190px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[190px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[175px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[175px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[120px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[120px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   <CenteredCell>Trạng thái</CenteredCell>
                 </TableHead>
-                <TableHead className="bg-muted/95 sticky right-0 z-20 w-[115px] min-w-[115px] border-b border-l px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+                <TableHead
+                  className={
+                    "bg-muted/95 sticky right-0 z-20 w-[115px] " +
+                    "min-w-[115px] border-b border-l px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap " +
+                    "shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] " +
+                    "backdrop-blur-xs"
+                  }
+                >
                   <CenteredCell>Thao tác</CenteredCell>
                 </TableHead>
               </TableRow>
@@ -163,10 +222,23 @@ export function ShelfLifeBtpTableCard({
                     className="group hover:bg-muted/30 cursor-pointer"
                     onClick={() => onSelectRow(row.tpl)}
                   >
-                    <TableCell className="bg-card text-foreground group-hover:bg-muted/30 sticky left-0 z-10 border-r border-b px-4 py-3.5 font-mono text-[15px] font-medium whitespace-nowrap">
+                    <TableCell
+                      className={
+                        "bg-card text-foreground group-hover:bg-muted/30 " +
+                        "sticky left-0 z-10 border-r border-b px-4 py-3.5 " +
+                        "font-mono text-[15px] font-medium whitespace-nowrap"
+                      }
+                    >
                       {row.btpCode}
                     </TableCell>
-                    <TableCell className="bg-card group-hover:bg-muted/30 sticky left-[150px] z-10 border-r border-b px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                    <TableCell
+                      className={
+                        "bg-card group-hover:bg-muted/30 sticky left-[150px] " +
+                        "z-10 border-r border-b px-4 py-3.5 text-[15px] " +
+                        "font-semibold whitespace-nowrap " +
+                        "shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      }
+                    >
                       {row.tpl.name}
                     </TableCell>
                     <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">
@@ -195,7 +267,11 @@ export function ShelfLifeBtpTableCard({
                       </CenteredCell>
                     </TableCell>
                     <TableCell
-                      className="bg-card group-hover:bg-muted/30 sticky right-0 z-10 border-b border-l px-4 py-3.5 whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      className={
+                        "bg-card group-hover:bg-muted/30 sticky right-0 z-10 " +
+                        "border-b border-l px-4 py-3.5 whitespace-nowrap " +
+                        "shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      }
                       onClick={(e) => e.stopPropagation()}
                     >
                       <CenteredCell>

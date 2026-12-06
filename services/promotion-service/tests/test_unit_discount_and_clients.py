@@ -5,13 +5,14 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from fastapi import HTTPException
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.models.campaign import Campaign
 from app.models.discount_type import DiscountType
 from app.services.voucher_hold.discount_calculator import DiscountCalculator
-from fastapi import HTTPException
 
 
 @pytest.mark.unit

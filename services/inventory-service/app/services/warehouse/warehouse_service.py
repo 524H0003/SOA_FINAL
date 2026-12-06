@@ -1,4 +1,4 @@
-"""WarehouseService implementing UC-019 (1 branch = 1 default warehouse)."""
+"""WarehouseService implementing UC-019 (1 branch = 1 default warehouse) with MAIN/KITCHEN hierarchy."""
 
 from decimal import Decimal
 
@@ -10,6 +10,7 @@ from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
 from app.models.stock_hold import StockHold
 from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.warehouse.warehouse_create_request import WarehouseCreateRequest
 from app.schemas.warehouse.warehouse_update_request import WarehouseUpdateRequest
 
@@ -52,6 +53,50 @@ class WarehouseService:
                 detail={
                     "code": "DEFAULT_WAREHOUSE_NOT_FOUND",
                     "message": f"Default warehouse not configured for branch '{branch_id}'",
+                },
+            )
+        return warehouse
+
+    def get_main_warehouse(self, branch_id: str) -> Warehouse:
+        """Return the MAIN warehouse for a branch or raise 404."""
+        warehouse = (
+            self.db.query(Warehouse)
+            .filter(
+                Warehouse.branch_id == branch_id,
+                Warehouse.warehouse_type == WarehouseType.MAIN,
+                Warehouse.is_active.is_(True),
+                Warehouse.is_deleted.is_(False),
+            )
+            .first()
+        )
+        if warehouse is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={
+                    "code": "MAIN_WAREHOUSE_NOT_FOUND",
+                    "message": f"MAIN warehouse not configured for branch '{branch_id}'",
+                },
+            )
+        return warehouse
+
+    def get_kitchen_warehouse(self, branch_id: str) -> Warehouse:
+        """Return the KITCHEN warehouse for a branch or raise 404."""
+        warehouse = (
+            self.db.query(Warehouse)
+            .filter(
+                Warehouse.branch_id == branch_id,
+                Warehouse.warehouse_type == WarehouseType.KITCHEN,
+                Warehouse.is_active.is_(True),
+                Warehouse.is_deleted.is_(False),
+            )
+            .first()
+        )
+        if warehouse is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={
+                    "code": "KITCHEN_WAREHOUSE_NOT_FOUND",
+                    "message": f"KITCHEN warehouse not configured for branch '{branch_id}'",
                 },
             )
         return warehouse
@@ -111,6 +156,77 @@ class WarehouseService:
                 },
             )
 
+    def _validate_warehouse_hierarchy(
+        self,
+        branch_id: str,
+        warehouse_type: WarehouseType,
+        parent_warehouse_id: str | None,
+        exclude_warehouse_id: str | None = None,
+    ) -> None:
+        """Validate MAIN/KITCHEN hierarchy constraints."""
+        # Check MAIN warehouse uniqueness per branch
+        if warehouse_type == WarehouseType.MAIN:
+            query = self.db.query(Warehouse).filter(
+                Warehouse.branch_id == branch_id,
+                Warehouse.warehouse_type == WarehouseType.MAIN,
+                Warehouse.is_deleted.is_(False),
+            )
+            if exclude_warehouse_id is not None:
+                query = query.filter(Warehouse.id != exclude_warehouse_id)
+            if query.first() is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail={
+                        "code": "MAIN_WAREHOUSE_EXISTS",
+                        "message": "Branch already has a MAIN warehouse",
+                    },
+                )
+            # MAIN warehouse cannot have a parent
+            if parent_warehouse_id is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "INVALID_PARENT_WAREHOUSE",
+                        "message": "MAIN warehouse cannot have a parent warehouse",
+                    },
+                )
+
+        # KITCHEN warehouse must have a parent MAIN warehouse
+        if warehouse_type == WarehouseType.KITCHEN:
+            if parent_warehouse_id is None:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "PARENT_WAREHOUSE_REQUIRED",
+                        "message": "KITCHEN warehouse must have a parent MAIN warehouse",
+                    },
+                )
+            parent = self.get_by_id(parent_warehouse_id)
+            if parent is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "PARENT_WAREHOUSE_NOT_FOUND",
+                        "message": "Parent warehouse not found",
+                    },
+                )
+            if parent.branch_id != branch_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "PARENT_WAREHOUSE_BRANCH_MISMATCH",
+                        "message": "Parent warehouse must belong to the same branch",
+                    },
+                )
+            if parent.warehouse_type != WarehouseType.MAIN:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "PARENT_MUST_BE_MAIN",
+                        "message": "Parent warehouse must be of type MAIN",
+                    },
+                )
+
     async def create(
         self,
         data: WarehouseCreateRequest,
@@ -124,11 +240,32 @@ class WarehouseService:
             cookies=cookies,
             request_id=request_id,
         )
+
+        # Validate hierarchy constraints
+        self._validate_warehouse_hierarchy(
+            data.branch_id,
+            data.warehouse_type,
+            data.parent_warehouse_id,
+        )
+
+        # Only MAIN warehouse can be default
+        if data.warehouse_type == WarehouseType.KITCHEN and data.is_default:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "KITCHEN_CANNOT_BE_DEFAULT",
+                    "message": "KITCHEN warehouse cannot be the default warehouse",
+                },
+            )
+
         if data.is_default:
             self._ensure_no_other_default(data.branch_id)
+
         warehouse = Warehouse(
             branch_id=data.branch_id,
             name=data.name,
+            warehouse_type=data.warehouse_type,
+            parent_warehouse_id=data.parent_warehouse_id,
             storage_type=data.storage_type,
             location=data.location,
             is_default=data.is_default,
@@ -148,6 +285,29 @@ class WarehouseService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Warehouse not found"},
             )
+
+        # Validate hierarchy constraints if warehouse_type or parent_warehouse_id is changing
+        new_type = data.warehouse_type if data.warehouse_type is not None else warehouse.warehouse_type
+        new_parent = data.parent_warehouse_id if data.parent_warehouse_id is not None else warehouse.parent_warehouse_id
+
+        if data.warehouse_type is not None or data.parent_warehouse_id is not None:
+            self._validate_warehouse_hierarchy(
+                warehouse.branch_id,
+                new_type,
+                new_parent,
+                exclude_warehouse_id=warehouse.id,
+            )
+
+        # KITCHEN cannot be default
+        if new_type == WarehouseType.KITCHEN and data.is_default is True:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "KITCHEN_CANNOT_BE_DEFAULT",
+                    "message": "KITCHEN warehouse cannot be the default warehouse",
+                },
+            )
+
         if data.is_active is False and self._has_blocking_inventory(warehouse.id):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -160,6 +320,10 @@ class WarehouseService:
             self._ensure_no_other_default(warehouse.branch_id, warehouse.id)
         if data.name is not None:
             warehouse.name = data.name
+        if data.warehouse_type is not None:
+            warehouse.warehouse_type = data.warehouse_type
+        if data.parent_warehouse_id is not None:
+            warehouse.parent_warehouse_id = data.parent_warehouse_id
         if data.storage_type is not None:
             warehouse.storage_type = data.storage_type
         if data.location is not None:
@@ -188,6 +352,25 @@ class WarehouseService:
                     "message": "Cannot delete warehouse with stock or open holds",
                 },
             )
+        # Check if this is a MAIN warehouse with child KITCHEN warehouses
+        if warehouse.warehouse_type == WarehouseType.MAIN:
+            children = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.parent_warehouse_id == warehouse.id,
+                    Warehouse.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if children is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail={
+                        "code": "MAIN_HAS_CHILDREN",
+                        "message": "Cannot delete MAIN warehouse with active KITCHEN children",
+                    },
+                )
+
         warehouse.is_deleted = True
         warehouse.is_active = False
         warehouse.is_default = False

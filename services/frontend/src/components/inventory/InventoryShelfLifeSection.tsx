@@ -56,14 +56,31 @@ export interface InventoryShelfLifeSectionProps {
   readonly onSaveLabelTemplateConfig?: (config: LabelTemplateConfig) => void;
 }
 
+/**
+ * Time unit for shelf-life values.
+ * - HOUR: Hours
+ * - DAY: Days (24 hours)
+ * - MONTH: Months (30 days = 720 hours)
+ */
 export type ShelfLifeTimeUnit = "HOUR" | "DAY" | "MONTH";
 
+/**
+ * Converts a shelf-life value with unit to total hours.
+ * @param val - The shelf-life value.
+ * @param unit - The time unit (HOUR, DAY, or MONTH).
+ * @returns The equivalent value in hours.
+ */
 function toHours(val: number, unit: ShelfLifeTimeUnit): number {
   if (unit === "MONTH") return Math.round(val * 30 * 24);
   if (unit === "DAY") return Math.round(val * 24);
   return Math.round(val);
 }
 
+/**
+ * Converts total hours to the largest appropriate unit (month/day/hour).
+ * @param hours - The total hours to convert.
+ * @returns An object with the value and unit.
+ */
 function fromHours(hours: number): { value: string; unit: ShelfLifeTimeUnit } {
   if (hours >= 720 && hours % 720 === 0) {
     return { value: String(hours / 720), unit: "MONTH" };
@@ -74,6 +91,7 @@ function fromHours(hours: number): { value: string; unit: ShelfLifeTimeUnit } {
   return { value: String(hours), unit: "HOUR" };
 }
 
+/** Normalizes a storage temperature string by removing degree symbols and 'C'. */
 function normalizeStorageTemp(raw: string): string {
   const cleaned = raw
     .trim()

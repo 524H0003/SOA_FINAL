@@ -42,6 +42,7 @@ from app.models.stock_receipt_line import StockReceiptLine
 from app.models.stocktake import Stocktake
 from app.models.supplier import Supplier
 from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
 from app.services.ingredient.ingredient_service import IngredientService
@@ -150,17 +151,34 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
         "is_available": True,
     }
 
-    wh = Warehouse(
+    # Create MAIN warehouse (default)
+    main_wh = Warehouse(
         branch_id=b1,
-        name="D1 Default Warehouse",
+        name="D1 Main Warehouse",
+        warehouse_type=WarehouseType.MAIN,
         storage_type="COLD",
         is_default=True,
         is_active=True,
         is_deleted=False,
     )
-    db_session.add(wh)
+    db_session.add(main_wh)
     db_session.commit()
-    db_session.refresh(wh)
+    db_session.refresh(main_wh)
+
+    # Create KITCHEN warehouse (child of MAIN)
+    kitchen_wh = Warehouse(
+        branch_id=b1,
+        name="D1 Kitchen Warehouse",
+        warehouse_type=WarehouseType.KITCHEN,
+        parent_warehouse_id=main_wh.id,
+        storage_type="COLD",
+        is_default=False,
+        is_active=True,
+        is_deleted=False,
+    )
+    db_session.add(kitchen_wh)
+    db_session.commit()
+    db_session.refresh(kitchen_wh)
 
     expiry = date.today() + timedelta(days=14)
     ing_svc = IngredientService(db_session)
@@ -216,6 +234,38 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
     )
     db_session.commit()
 
+    # Transfer stock from MAIN to KITCHEN for test ingredients
+    from app.services.stock.stock_transfer_service import StockTransferService
+    from app.schemas.stock.stock_transfer_create_request import StockTransferCreateRequest, StockTransferLineCreateRequest
+    from uuid import uuid4
+
+    transfer_svc = StockTransferService(db_session)
+    expiry = date.today() + timedelta(days=14)
+    transfer_req = StockTransferCreateRequest(
+        document_no=f"SEED-TRANSFER-{uuid4().hex[:8]}",
+        source_warehouse_id=main_wh.id,
+        dest_warehouse_id=kitchen_wh.id,
+        lines=[
+            StockTransferLineCreateRequest(
+                ingredient_id=beef.id,
+                lot_no="LOT-SEED-BEEF",
+                expiry_date=expiry,
+                requested_qty=Decimal("15.0000"),
+                unit="kg",
+            ),
+            StockTransferLineCreateRequest(
+                ingredient_id=broth.id,
+                lot_no="LOT-SEED-BROTH",
+                expiry_date=expiry,
+                requested_qty=Decimal("8.0000"),
+                unit="l",
+            ),
+        ],
+        notes="Seed transfer for test fixtures",
+    )
+    transfer = transfer_svc.create_transfer(transfer_req, "seed")
+    transfer_svc.complete_transfer(transfer.id, "seed")
+
     mock_peers.register_token(
         "it_admin",
         role_name="IT_ADMIN",
@@ -262,7 +312,7 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
     return {
         "branch_1_id": b1,
         "branch_2_id": b2,
-        "warehouse_1_id": wh.id,
+        "warehouse_1_id": main_wh.id,
         "beef_id": beef.id,
         "broth_id": broth.id,
         "recipe_id": recipe.id,

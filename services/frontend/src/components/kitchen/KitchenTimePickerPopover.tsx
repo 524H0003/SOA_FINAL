@@ -15,6 +15,9 @@ const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
   String(i).padStart(2, "0"),
 );
 
+/**
+ * Props for KitchenTimePickerPopover component.
+ */
 export interface KitchenTimePickerPopoverProps {
   /** Current 24-hour time string in HH:MM format. */
   readonly value: string;
@@ -27,6 +30,8 @@ export interface KitchenTimePickerPopoverProps {
 /**
  * Modern 24-hour scrollable time picker (no SA/CH) with X cancel & Xác nhận
  * confirm.
+ * @param props - The component props.
+ * @returns A React element rendering the time picker popover.
  */
 export function KitchenTimePickerPopover({
   value,
@@ -42,8 +47,8 @@ export function KitchenTimePickerPopover({
   useEffect(() => {
     if (!open) return;
     const [h, m] = value.split(":");
-    const nextH = HOURS_24.includes(h ?? "") ? (h as string) : "00";
-    const nextM = MINUTES_60.includes(m ?? "") ? (m as string) : "00";
+    const nextH = HOURS_24.includes(h ?? "") ? h ?? "00" : "00";
+    const nextM = MINUTES_60.includes(m ?? "") ? m ?? "00" : "00";
     setDraftHour(nextH);
     setDraftMinute(nextM);
 
@@ -69,7 +74,11 @@ export function KitchenTimePickerPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={ariaLabel}
-        className="border-border bg-background text-foreground hover:bg-muted/60 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-xs font-semibold tabular-nums"
+        className={
+          "border-border bg-background text-foreground hover:bg-muted/60 " +
+          "inline-flex h-7 cursor-pointer items-center gap-1.5 " +
+          "rounded-md border px-2 text-xs font-semibold tabular-nums"
+        }
       >
         <span>{value}</span>
         <Clock className="text-muted-foreground size-3.5" />
@@ -84,7 +93,11 @@ export function KitchenTimePickerPopover({
             type="button"
             aria-label="Đóng chọn giờ"
             onClick={() => setOpen(false)}
-            className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 cursor-pointer items-center justify-center rounded-md"
+            className={
+              "text-muted-foreground hover:bg-muted hover:text-foreground " +
+              "inline-flex size-6 cursor-pointer items-center " +
+              "justify-center rounded-md"
+            }
           >
             <X className="size-3.5" />
           </button>
@@ -97,7 +110,12 @@ export function KitchenTimePickerPopover({
             </span>
             <div
               ref={hourListRef}
-              className="bg-muted/20 [&::-webkit-scrollbar-thumb]:bg-foreground/20 h-44 [scrollbar-width:thin] overflow-y-auto rounded-md border p-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full"
+              className={
+                "bg-muted/20 [&::-webkit-scrollbar-thumb]:bg-foreground/20 " +
+                "h-44 [scrollbar-width:thin] overflow-y-auto rounded-md " +
+                "border p-1 [&::-webkit-scrollbar]:w-1 " +
+                "[&::-webkit-scrollbar-thumb]:rounded-full"
+              }
             >
               {HOURS_24.map((h) => (
                 <button
@@ -106,7 +124,9 @@ export function KitchenTimePickerPopover({
                   data-val={h}
                   onClick={() => setDraftHour(h)}
                   className={
-                    "flex w-full cursor-pointer items-center justify-center rounded py-1.5 text-sm font-medium tabular-nums transition-colors " +
+                    "flex w-full cursor-pointer items-center justify-center " +
+                    "rounded py-1.5 text-sm font-medium tabular-nums " +
+                    "transition-colors " +
                     (draftHour === h
                       ? "bg-primary text-primary-foreground font-bold"
                       : "text-foreground hover:bg-muted")
@@ -124,7 +144,12 @@ export function KitchenTimePickerPopover({
             </span>
             <div
               ref={minuteListRef}
-              className="bg-muted/20 [&::-webkit-scrollbar-thumb]:bg-foreground/20 h-44 [scrollbar-width:thin] overflow-y-auto rounded-md border p-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full"
+              className={
+                "bg-muted/20 [&::-webkit-scrollbar-thumb]:bg-foreground/20 " +
+                "h-44 [scrollbar-width:thin] overflow-y-auto rounded-md " +
+                "border p-1 [&::-webkit-scrollbar]:w-1 " +
+                "[&::-webkit-scrollbar-thumb]:rounded-full"
+              }
             >
               {MINUTES_60.map((m) => (
                 <button
@@ -133,7 +158,9 @@ export function KitchenTimePickerPopover({
                   data-val={m}
                   onClick={() => setDraftMinute(m)}
                   className={
-                    "flex w-full cursor-pointer items-center justify-center rounded py-1.5 text-sm font-medium tabular-nums transition-colors " +
+                    "flex w-full cursor-pointer items-center justify-center " +
+                    "rounded py-1.5 text-sm font-medium tabular-nums " +
+                    "transition-colors " +
                     (draftMinute === m
                       ? "bg-primary text-primary-foreground font-bold"
                       : "text-foreground hover:bg-muted")

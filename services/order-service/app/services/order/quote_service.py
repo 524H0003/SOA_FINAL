@@ -24,7 +24,6 @@ from app.services.order.hold_orchestrator import HoldOrchestrator
 from app.services.order.order_serializer import OrderSerializer
 from app.services.order.quote_validator import QuoteValidator
 
-
 class QuoteService:
     """Orchestrates Restaurant price validation, Inventory holds, and Promotion holds."""
 

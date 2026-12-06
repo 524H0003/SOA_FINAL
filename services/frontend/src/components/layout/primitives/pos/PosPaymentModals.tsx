@@ -25,7 +25,6 @@ export function PaymentReceiptDialog({
   tableNumber,
   paidAtLabel,
   paymentMethodLabel,
-  roundCount: _roundCount,
   items,
   subtotalVnd,
   discountVnd,

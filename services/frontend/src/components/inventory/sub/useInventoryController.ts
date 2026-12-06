@@ -105,7 +105,8 @@ export function useInventoryController() {
   const branchIngredients = state.ingredients.filter((i) =>
     branchWarehouseIds.has(i.warehouseId),
   );
-  // For Admin/IT_ADMIN with INVENTORY_PRICE_WRITE permission, fall back to all ingredients if branch has no warehouses
+  // For Admin/IT_ADMIN with INVENTORY_PRICE_WRITE, fall back to all
+  // ingredients if branch has no warehouses
   const canEditPrice = hasBitPermission(
     currentUser?.bitmask ?? 0,
     PERMISSIONS.INVENTORY_PRICE_WRITE,

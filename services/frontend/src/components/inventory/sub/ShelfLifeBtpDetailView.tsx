@@ -17,12 +17,27 @@ import { FormFieldError } from "@/src/components/layout/LayoutPrimitives";
 
 import type { ShelfLifeTimeUnit } from "../InventoryShelfLifeSection";
 
-const TIME_UNIT_LABELS: Record<ShelfLifeTimeUnit, string> = {
-  HOUR: "Giờ",
-  DAY: "Ngày",
-  MONTH: "Tháng",
-};
+/**
+ * Safely get the label for a time unit.
+ * @param unit - The time unit to get the label for.
+ * @returns The localized label for the time unit.
+ */
+function getTimeUnitLabel(unit: ShelfLifeTimeUnit): string {
+  switch (unit) {
+    case "HOUR":
+      return "Giờ";
+    case "DAY":
+      return "Ngày";
+    case "MONTH":
+      return "Tháng";
+    default:
+      return "";
+  }
+}
 
+/**
+ * Props for the ShelfLifeBtpDetailView component.
+ */
 export interface ShelfLifeBtpDetailViewProps {
   readonly isNew: boolean;
   readonly isAdmin: boolean;
@@ -73,7 +88,12 @@ export function ShelfLifeBtpDetailView({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="bg-card flex flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-3.5">
+      <div
+        className={
+          "bg-card flex flex-wrap items-center justify-between gap-4 " +
+          "rounded-xl border px-5 py-3.5"
+        }
+      >
         <div className="flex min-w-0 items-center gap-3">
           <Button
             type="button"
@@ -85,9 +105,16 @@ export function ShelfLifeBtpDetailView({
           >
             <ArrowLeft className="size-5" />
           </Button>
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <div
+              className="flex min-w-0 flex-wrap items-center gap-2.5"
+            >
             {!isNew ? (
-              <span className="bg-muted text-foreground rounded px-2.5 py-0.5 font-mono text-sm font-medium">
+              <span
+                className={
+                  "bg-muted text-foreground rounded px-2.5 py-0.5 " +
+                  "font-mono text-sm font-medium"
+                }
+              >
                 {displayCode}
               </span>
             ) : null}
@@ -125,7 +152,12 @@ export function ShelfLifeBtpDetailView({
                   className="font-mono"
                 />
               ) : (
-                <div className="bg-muted/40 rounded-md border px-3 py-2 font-mono text-sm font-medium">
+                <div
+                  className={
+                    "bg-muted/40 rounded-md border px-3 py-2 " +
+                    "font-mono text-sm font-medium"
+                  }
+                >
                   {displayCode}
                 </div>
               )}
@@ -203,7 +235,7 @@ export function ShelfLifeBtpDetailView({
                       >
                         <SelectTrigger aria-label="Đơn vị thời gian">
                           <SelectValue>
-                            {TIME_UNIT_LABELS[timeUnit]}
+                            {getTimeUnitLabel(timeUnit)}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
@@ -238,7 +270,12 @@ export function ShelfLifeBtpDetailView({
                       onChange={(e) => onStorageChange(e.target.value)}
                       className="flex-1"
                     />
-                    <span className="bg-muted text-muted-foreground shrink-0 rounded-md border px-3 py-2 text-sm font-semibold">
+                    <span
+                      className={
+                        "bg-muted text-muted-foreground shrink-0 rounded-md " +
+                        "border px-3 py-2 text-sm font-semibold"
+                      }
+                    >
                       °C
                     </span>
                   </div>

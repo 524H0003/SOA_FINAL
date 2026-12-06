@@ -92,7 +92,6 @@ class SettlementQueryService:
             )
             if linked_attempt is not None:
                 return self._serialize_settlement(existing, linked_attempt), False
-
         orders = await self.order_client.list_session_orders(
             data.session_id,
             cookies=cookies,
@@ -118,7 +117,6 @@ class SettlementQueryService:
                     "message": "Session has no quoted unpaid orders ready to settle",
                 },
             )
-
         # Prevent duplicate settlement while orders are in PAYMENT_PENDING
         existing_active = (
             self.db.query(SessionSettlement)
@@ -144,7 +142,6 @@ class SettlementQueryService:
                     "message": "Session already has an active settlement in progress",
                 },
             )
-
         for order in payable_orders:
             await PaymentHelper.protect_order_holds(
                 order,
@@ -157,7 +154,6 @@ class SettlementQueryService:
                 quote_version=order.quote_version or None,
                 request_id=request_id,
             )
-
         food_total = PaymentHelper.quantize(
             sum((o.total_amount for o in payable_orders), Decimal("0.00"))
         )
@@ -170,7 +166,6 @@ class SettlementQueryService:
             if data.method == PaymentMethod.CASH
             else PaymentStatus.PENDING
         )
-
         settlement = SessionSettlement(
             session_id=data.session_id,
             branch_id=branch_id,

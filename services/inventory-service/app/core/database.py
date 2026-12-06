@@ -55,9 +55,13 @@ def init_database() -> None:
     from app.models.stock_ledger import StockLedger  # noqa: F401, PLC0415
     from app.models.stock_receipt import StockReceipt  # noqa: F401, PLC0415
     from app.models.stock_receipt_line import StockReceiptLine  # noqa: F401, PLC0415
+    from app.models.stock_transfer import StockTransfer  # noqa: F401, PLC0415
+    from app.models.stock_transfer_line import StockTransferLine  # noqa: F401, PLC0415
+    from app.models.stock_transfer_status import StockTransferStatus  # noqa: F401, PLC0415
     from app.models.stocktake import Stocktake  # noqa: F401, PLC0415
     from app.models.supplier import Supplier  # noqa: F401, PLC0415
     from app.models.warehouse import Warehouse  # noqa: F401, PLC0415
+    from app.models.warehouse_type import WarehouseType  # noqa: F401, PLC0415
     from app.models.waste_disposal import WasteDisposal  # noqa: F401, PLC0415
 
     init_db(Base.metadata, engine)

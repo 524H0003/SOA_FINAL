@@ -14,6 +14,9 @@ import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import { formatVnd } from "@/src/utils/formatters";
 
+/**
+ * Props for PosVoucherPickerDialog component.
+ */
 export interface PosVoucherPickerDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;

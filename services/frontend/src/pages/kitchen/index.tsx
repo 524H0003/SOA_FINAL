@@ -135,11 +135,13 @@ function KitchenPage(): React.JSX.Element {
     ord.lines.some((line) => isLineInView(line)),
   );
 
-  const servedSinceRef = useRef<Record<string, number>>({});
+  const servedSinceRef = useRef<Map<string, number>>(new Map());
 
   /** Moves order ticket to next preparation stage. */
   async function handleAdvance(orderId: string): Promise<void> {
-    servedSinceRef.current[orderId] ??= Date.now();
+    if (!servedSinceRef.current.has(orderId)) {
+      servedSinceRef.current.set(orderId, Date.now());
+    }
     const res = await restaurantService.advanceKitchenOrder(orderId);
     refreshState();
     if (!res.ok) {
@@ -222,11 +224,11 @@ function KitchenPage(): React.JSX.Element {
                   }));
 
                 const isServed = viewMode === "SERVED";
-                if (isServed && servedSinceRef.current[ord.id] === undefined) {
-                  servedSinceRef.current[ord.id] = nowMs;
+                if (isServed && !servedSinceRef.current.has(ord.id)) {
+                  servedSinceRef.current.set(ord.id, nowMs);
                 }
                 const startMs = isServed
-                  ? (servedSinceRef.current[ord.id] ?? nowMs)
+                  ? (servedSinceRef.current.get(ord.id) ?? nowMs)
                   : new Date(ord.createdAt).getTime();
                 const elapsedSeconds = Math.max(
                   0,

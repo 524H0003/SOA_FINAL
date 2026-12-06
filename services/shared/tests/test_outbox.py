@@ -190,23 +190,25 @@ def test_metrics_bundle_domain_methods() -> None:
     metrics.record_dedup_duplicate("inventory-service", "OrderConfirmed")
 
     # Verify all counters/gauges have values using collect()
-    def get_counter_value(counter, labels):
+    from prometheus_client import Counter, Gauge, Histogram
+
+    def get_counter_value(counter: Counter, labels: dict[str, str]) -> float:
         for sample in counter.collect()[0].samples:
             if sample.labels == labels:
-                return sample.value
-        return 0
+                return float(sample.value)
+        return 0.0
 
-    def get_gauge_value(gauge, labels):
+    def get_gauge_value(gauge: Gauge, labels: dict[str, str]) -> float:
         for sample in gauge.collect()[0].samples:
             if sample.labels == labels:
-                return sample.value
-        return 0
+                return float(sample.value)
+        return 0.0
 
-    def get_histogram_sum(histogram, labels):
+    def get_histogram_sum(histogram: Histogram, labels: dict[str, str]) -> float:
         for sample in histogram.collect()[0].samples:
             if sample.labels == labels and sample.name.endswith("_sum"):
-                return sample.value
-        return 0
+                return float(sample.value)
+        return 0.0
 
     assert get_counter_value(metrics.orders_confirmed_total, {"branch_id": "branch-1"}) == 1
     assert get_counter_value(metrics.orders_cancelled_total, {"reason": "customer_request"}) == 1

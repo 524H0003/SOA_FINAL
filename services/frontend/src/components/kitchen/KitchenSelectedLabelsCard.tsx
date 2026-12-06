@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/table";
 import { CenteredCell } from "@/src/components/layout/LayoutPrimitives";
 
+/**
+ * Summary item for a selected label in the kitchen print queue.
+ */
 export interface SelectedLabelSummaryItem {
   readonly id: string;
   readonly code: string;
@@ -21,6 +24,9 @@ export interface SelectedLabelSummaryItem {
   readonly storageCondition: string;
 }
 
+/**
+ * Props for the KitchenSelectedLabelsCard component.
+ */
 export interface KitchenSelectedLabelsCardProps {
   readonly items: readonly SelectedLabelSummaryItem[];
   readonly onRemove: (id: string) => void;

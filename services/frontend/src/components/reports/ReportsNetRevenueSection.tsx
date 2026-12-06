@@ -412,7 +412,10 @@ export function ReportsNetRevenueSection({
             {visibleBills.length === 0 ? (
               <EmptyState
                 title="Chưa có hóa đơn thanh toán trong khoảng thời gian này"
-                description="Các hóa đơn thu tiền mặt hoặc chuyển khoản VietQR thành công sẽ tự động tổng hợp tại đây."
+                description={
+                  "Các hóa đơn thu tiền mặt hoặc chuyển khoản " +
+                  "VietQR thành công sẽ tự động tổng hợp tại đây."
+                }
               />
             ) : (
               <LargeTableBox>

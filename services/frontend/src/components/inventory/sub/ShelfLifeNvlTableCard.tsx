@@ -28,6 +28,9 @@ import type { Ingredient } from "@/src/types/restaurant";
 import { formatDateVn } from "../inventoryHelpers";
 import { formatShelfLifeDuration } from "./shelfLifeMetaHelpers";
 
+/**
+ * Represents an enriched NVL row with ingredient and display data.
+ */
 export interface EnrichedNvlRow {
   readonly ing: Ingredient;
   readonly nvlCode: string;
@@ -37,6 +40,9 @@ export interface EnrichedNvlRow {
   readonly isActive: boolean;
 }
 
+/**
+ * Props for the ShelfLifeNvlTableCard component.
+ */
 export interface ShelfLifeNvlTableCardProps {
   readonly draftQuery: string;
   readonly onDraftQueryChange: (val: string) => void;
@@ -80,7 +86,12 @@ export function ShelfLifeNvlTableCard({
           className="flex flex-wrap items-center justify-end gap-2"
         >
           <div className="relative w-64 sm:w-72">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Search
+              className={
+                "text-muted-foreground pointer-events-none absolute " +
+                "top-1/2 left-3 size-4 -translate-y-1/2"
+              }
+            />
             <Input
               value={draftQuery}
               onChange={(e) => onDraftQueryChange(e.target.value)}
@@ -142,38 +153,105 @@ export function ShelfLifeNvlTableCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 rounded-lg border [&_[data-slot=table-container]]:[scrollbar-width:thin] [&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] [&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 [&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden [&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full [&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent">
+        <div
+          className={
+            "[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/20 " +
+            "hover:[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:bg-foreground/35 " +
+            "rounded-lg border " +
+            "[&_[data-slot=table-container]]:[scrollbar-width:thin] " +
+            "[&_[data-slot=table-container]]:[scrollbar-color:rgba(0,0,0,0.2)_transparent] " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar]:h-1.5 " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar-button]:hidden " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar-thumb]:rounded-full " +
+            "[&_[data-slot=table-container]::-webkit-scrollbar-track]:bg-transparent"
+          }
+        >
           <Table className="min-w-[1460px] border-separate border-spacing-0">
             <TableHeader>
               <TableRow>
-                <TableHead className="bg-muted/95 sticky left-0 z-20 w-[145px] min-w-[145px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap backdrop-blur-xs">
+                <TableHead
+                  className={
+                    "bg-muted/95 sticky left-0 z-20 w-[145px] min-w-[145px] " +
+                    "border-r border-b px-4 py-3.5 text-sm font-semibold " +
+                    "whitespace-nowrap backdrop-blur-xs"
+                  }
+                >
                   Mã NVL
                 </TableHead>
-                <TableHead className="bg-muted/95 sticky left-[145px] z-20 w-[230px] min-w-[230px] border-r border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+                <TableHead
+                  className={
+                    "bg-muted/95 sticky left-[145px] z-20 w-[230px] min-w-[230px] " +
+                    "border-r border-b px-4 py-3.5 text-sm font-semibold " +
+                    "whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] " +
+                    "backdrop-blur-xs"
+                  }
+                >
                   Nguyên vật liệu
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[110px] border-b px-4 py-3.5 text-center text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[110px] border-b px-4 py-3.5 " +
+                    "text-center text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   Đơn vị
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[150px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[150px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   Mã NCC
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[220px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[220px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   Tên NCC
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[150px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[150px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   HSD gốc NCC
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[155px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[155px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   <CenteredCell>Chuẩn sau khui</CenteredCell>
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[170px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[170px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   <CenteredCell>Nhiệt độ bảo quản</CenteredCell>
                 </TableHead>
-                <TableHead className="bg-muted/50 min-w-[120px] border-b px-4 py-3.5 text-sm font-semibold whitespace-nowrap">
+                <TableHead
+                  className={
+                    "bg-muted/50 min-w-[120px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
                   <CenteredCell>Trạng thái</CenteredCell>
                 </TableHead>
-                <TableHead className="bg-muted/95 sticky right-0 z-20 w-[115px] min-w-[115px] border-b border-l px-4 py-3.5 text-sm font-semibold whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] backdrop-blur-xs">
+                <TableHead
+                  className={
+                    "bg-muted/95 sticky right-0 z-20 w-[115px] min-w-[115px] " +
+                    "border-b border-l px-4 py-3.5 text-sm font-semibold " +
+                    "whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] " +
+                    "backdrop-blur-xs"
+                  }
+                >
                   <CenteredCell>Thao tác</CenteredCell>
                 </TableHead>
               </TableRow>
@@ -195,13 +273,30 @@ export function ShelfLifeNvlTableCard({
                     className="group hover:bg-muted/30 cursor-pointer"
                     onClick={() => onSelectRow(row.ing)}
                   >
-                    <TableCell className="bg-card text-foreground group-hover:bg-muted/30 sticky left-0 z-10 border-r border-b px-4 py-3.5 font-mono text-[15px] font-medium whitespace-nowrap">
+                    <TableCell
+                      className={
+                        "bg-card text-foreground group-hover:bg-muted/30 " +
+                        "sticky left-0 z-10 border-r border-b px-4 py-3.5 " +
+                        "font-mono text-[15px] font-medium whitespace-nowrap"
+                      }
+                    >
                       {row.nvlCode}
                     </TableCell>
-                    <TableCell className="bg-card group-hover:bg-muted/30 sticky left-[145px] z-10 border-r border-b px-4 py-3.5 text-[15px] font-semibold whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                    <TableCell
+                      className={
+                        "bg-card group-hover:bg-muted/30 sticky left-[145px] " +
+                        "z-10 border-r border-b px-4 py-3.5 text-[15px] " +
+                        "font-semibold whitespace-nowrap " +
+                        "shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      }
+                    >
                       {row.ing.name}
                     </TableCell>
-                    <TableCell className="border-b px-4 py-3.5 text-center whitespace-nowrap">
+                    <TableCell
+                      className={
+                        "border-b px-4 py-3.5 text-center whitespace-nowrap"
+                      }
+                    >
                       <Badge
                         variant="outline"
                         className="px-2.5 py-0.5 font-mono text-sm"
@@ -209,13 +304,27 @@ export function ShelfLifeNvlTableCard({
                         {row.unitLabel}
                       </Badge>
                     </TableCell>
-                    <TableCell className="border-b px-4 py-3.5 font-mono text-[15px] whitespace-nowrap">
+                    <TableCell
+                      className={
+                        "border-b px-4 py-3.5 font-mono text-[15px] " +
+                        "whitespace-nowrap"
+                      }
+                    >
                       {row.supplierCode}
                     </TableCell>
-                    <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
+                    <TableCell
+                      className={
+                        "border-b px-4 py-3.5 text-[15px] whitespace-nowrap"
+                      }
+                    >
                       {row.supplierName}
                     </TableCell>
-                    <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap tabular-nums">
+                    <TableCell
+                      className={
+                        "border-b px-4 py-3.5 text-[15px] whitespace-nowrap " +
+                        "tabular-nums"
+                      }
+                    >
                       {row.ing.primaryExpiryDate
                         ? formatDateVn(row.ing.primaryExpiryDate)
                         : "Chưa cập nhật"}
@@ -248,7 +357,11 @@ export function ShelfLifeNvlTableCard({
                       </CenteredCell>
                     </TableCell>
                     <TableCell
-                      className="bg-card group-hover:bg-muted/30 sticky right-0 z-10 border-b border-l px-4 py-3.5 whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      className={
+                        "bg-card group-hover:bg-muted/30 sticky right-0 z-10 " +
+                        "border-b border-l px-4 py-3.5 whitespace-nowrap " +
+                        "shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
+                      }
                       onClick={(e) => e.stopPropagation()}
                     >
                       <CenteredCell>
