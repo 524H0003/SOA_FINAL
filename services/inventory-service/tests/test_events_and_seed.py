@@ -15,6 +15,7 @@ from app.models.hold_status import HoldStatus
 from app.models.processed_event import ProcessedEvent
 from app.models.stock import Stock
 from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_dish_item_input import HoldDishItemInput
 from app.services.hold.hold_service import HoldService
@@ -99,12 +100,13 @@ def test_event_consumer_handles_payment_and_cancel_events_idempotently(
         db_session.query(Warehouse)
         .filter(
             Warehouse.branch_id == b1,
-            Warehouse.warehouse_type == "KITCHEN",
+            Warehouse.warehouse_type == WarehouseType.KITCHEN,
             Warehouse.is_active.is_(True),
             Warehouse.is_deleted.is_(False),
         )
         .first()
     )
+    assert kitchen_wh is not None
     beef_stock = (
         db_session.query(Stock)
         .filter(

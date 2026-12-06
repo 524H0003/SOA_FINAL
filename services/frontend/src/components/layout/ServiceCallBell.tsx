@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatTimeShort, hasBitPermission } from "@/src/utils/formatters";
 

@@ -1,21 +1,20 @@
 """TraceabilityService for end-to-end ingredient traceability (UC-043)."""
 
-from typing import Any
-
 from sqlalchemy.orm import Session
 
-from app.models.ingredient import Ingredient
 from app.models.stock import Stock
-from app.models.stock_hold import StockHold
-from app.models.stock_issue import StockIssue
-from app.models.stock_ledger import StockLedger
-from app.models.stock_ledger_type import StockLedgerType
 from app.models.stock_receipt import StockReceipt
 from app.models.stock_receipt_line import StockReceiptLine
 from app.models.stock_transfer import StockTransfer
 from app.models.stock_transfer_line import StockTransferLine
 from app.models.supplier import Supplier
 from app.models.warehouse import Warehouse
+from app.schemas.traceability.stock_by_lot_item_dict import StockByLotItemDict
+from app.schemas.traceability.traceability_lot_item_dict import TraceabilityLotItemDict
+from app.schemas.traceability.traceability_lot_response_dict import TraceabilityLotResponseDict
+from app.schemas.traceability.traceability_order_response_dict import TraceabilityOrderResponseDict
+from app.services.traceability.traceability_lookup_helper import TraceabilityLookupHelper
+from app.services.traceability.traceability_order_tracer import TraceabilityOrderTracer
 
 
 class TraceabilityService:
@@ -24,125 +23,14 @@ class TraceabilityService:
     def __init__(self, db: Session) -> None:
         """Initialize TraceabilityService with DB session."""
         self.db = db
+        self.lookup_helper = TraceabilityLookupHelper(db)
+        self.order_tracer = TraceabilityOrderTracer(db)
 
-    def trace_by_order(self, order_id: str) -> dict[str, Any]:
-        """Trace ingredient flow for a specific order.
+    def trace_by_order(self, order_id: str) -> TraceabilityOrderResponseDict:
+        """Trace ingredient flow for a specific order."""
+        return self.order_tracer.trace_by_order(order_id)
 
-        Returns chain: Order -> StockHold (HOLD_CONSUME ledger) /
-        StockIssue -> Stock -> StockReceiptLine -> StockReceipt -> Supplier
-        """
-        # Find holds for this order
-        holds = (
-            self.db.query(StockHold)
-            .filter(
-                StockHold.reference_id == order_id,
-                StockHold.reference_type == "ORDER",
-                StockHold.is_deleted.is_(False),
-            )
-            .all()
-        )
-
-        # Find issues for this order
-        issues = (
-            self.db.query(StockIssue)
-            .filter(
-                StockIssue.reference_id == order_id,
-                StockIssue.reference_type == "ORDER",
-                StockIssue.is_deleted.is_(False),
-            )
-            .all()
-        )
-
-        trace_chain = []
-
-        # Process holds (HOLD_CONSUME ledger entries)
-        for hold in holds:
-            stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
-            if not stock:
-                continue
-
-            # Get HOLD_CONSUME ledger entries
-            ledger_entries = (
-                self.db.query(StockLedger)
-                .filter(
-                    StockLedger.reference_type == "STOCK_HOLD",
-                    StockLedger.reference_id == hold.hold_group_id,
-                    StockLedger.change_type == StockLedgerType.HOLD_CONSUME,
-                    StockLedger.is_deleted.is_(False),
-                )
-                .all()
-            )
-
-            for ledger in ledger_entries:
-                # Trace back to receipt
-                receipt_trace = self._trace_receipt_chain(stock.ingredient_id, stock.warehouse_id)
-                trace_chain.append(
-                    {
-                        "order_id": order_id,
-                        "trace_type": "HOLD_CONSUME",
-                        "ingredient_id": stock.ingredient_id,
-                        "ingredient_name": self._get_ingredient_name(stock.ingredient_id),
-                        "warehouse_id": stock.warehouse_id,
-                        "warehouse_name": self._get_warehouse_name(stock.warehouse_id),
-                        "quantity": float(ledger.quantity_change),
-                        "ledger_id": ledger.id,
-                        "ledger_created_at": ledger.created_at.isoformat()
-                        if ledger.created_at
-                        else None,
-                        "receipt_chain": receipt_trace,
-                    }
-                )
-
-        # Process issues (ISSUE ledger entries)
-        for issue in issues:
-            stock = (
-                self.db.query(Stock)
-                .filter(
-                    Stock.warehouse_id == issue.warehouse_id,
-                    Stock.ingredient_id == issue.ingredient_id,
-                    Stock.is_deleted.is_(False),
-                )
-                .first()
-            )
-            if not stock:
-                continue
-
-            ledger_entries = (
-                self.db.query(StockLedger)
-                .filter(
-                    StockLedger.reference_type == "STOCK_ISSUE",
-                    StockLedger.reference_id == issue.id,
-                    StockLedger.change_type == StockLedgerType.ISSUE,
-                    StockLedger.is_deleted.is_(False),
-                )
-                .all()
-            )
-
-            for ledger in ledger_entries:
-                receipt_trace = self._trace_receipt_chain(stock.ingredient_id, stock.warehouse_id)
-                trace_chain.append(
-                    {
-                        "order_id": order_id,
-                        "trace_type": "STOCK_ISSUE",
-                        "ingredient_id": stock.ingredient_id,
-                        "ingredient_name": self._get_ingredient_name(stock.ingredient_id),
-                        "warehouse_id": stock.warehouse_id,
-                        "warehouse_name": self._get_warehouse_name(stock.warehouse_id),
-                        "quantity": float(ledger.quantity_change),
-                        "ledger_id": ledger.id,
-                        "ledger_created_at": ledger.created_at.isoformat()
-                        if ledger.created_at
-                        else None,
-                        "receipt_chain": receipt_trace,
-                    }
-                )
-
-        return {
-            "order_id": order_id,
-            "trace_chain": trace_chain,
-        }
-
-    def trace_by_lot(self, lot_no: str) -> dict[str, Any]:
+    def trace_by_lot(self, lot_no: str) -> TraceabilityLotResponseDict:
         """Trace ingredient flow for a specific lot number.
 
         Returns chain: StockReceiptLine (lot) -> StockReceipt -> Supplier
@@ -168,7 +56,7 @@ class TraceabilityService:
             .all()
         )
 
-        trace_chain: list[dict[str, Any]] = []
+        trace_chain: list[TraceabilityLotItemDict] = []
 
         # Process receipt lines (inbound)
         for receipt_line in receipt_lines:
@@ -193,7 +81,9 @@ class TraceabilityService:
                     "lot_no": lot_no,
                     "trace_type": "INBOUND_RECEIPT",
                     "ingredient_id": receipt_line.ingredient_id,
-                    "ingredient_name": self._get_ingredient_name(receipt_line.ingredient_id),
+                    "ingredient_name": self.lookup_helper.get_ingredient_name(
+                        receipt_line.ingredient_id
+                    ),
                     "received_qty": float(receipt_line.received_qty),
                     "unit": receipt_line.unit,
                     "expiry_date": receipt_line.expiry_date.isoformat()
@@ -238,7 +128,9 @@ class TraceabilityService:
                     "lot_no": lot_no,
                     "trace_type": "STOCK_TRANSFER",
                     "ingredient_id": transfer_line.ingredient_id,
-                    "ingredient_name": self._get_ingredient_name(transfer_line.ingredient_id),
+                    "ingredient_name": self.lookup_helper.get_ingredient_name(
+                        transfer_line.ingredient_id
+                    ),
                     "requested_qty": float(transfer_line.requested_qty),
                     "shipped_qty": float(transfer_line.shipped_qty),
                     "received_qty": float(transfer_line.received_qty),
@@ -266,7 +158,7 @@ class TraceabilityService:
         lot_no: str,
         branch_id: str | None = None,
         warehouse_type: str | None = None,
-    ) -> list[dict[str, Any]]:
+    ) -> list[StockByLotItemDict]:
         """Get current stock balances for a specific lot number.
 
         Returns stock across warehouses (optionally filtered by branch and warehouse type).
@@ -296,7 +188,7 @@ class TraceabilityService:
         ingredient_ids.extend(line.ingredient_id for line in transfer_lines)
         ingredient_ids = list(set(ingredient_ids))
 
-        results = []
+        results: list[StockByLotItemDict] = []
 
         for ing_id in ingredient_ids:
             # Build query for stock
@@ -323,7 +215,7 @@ class TraceabilityService:
                     {
                         "lot_no": lot_no,
                         "ingredient_id": ing_id,
-                        "ingredient_name": self._get_ingredient_name(ing_id),
+                        "ingredient_name": self.lookup_helper.get_ingredient_name(ing_id),
                         "warehouse_id": stock.warehouse_id,
                         "warehouse_name": warehouse.name if warehouse else None,
                         "warehouse_type": warehouse.warehouse_type.value if warehouse else None,
@@ -340,65 +232,3 @@ class TraceabilityService:
                 )
 
         return results
-
-    def _trace_receipt_chain(self, ingredient_id: str, warehouse_id: str) -> list[dict[str, Any]]:
-        """Trace back from stock to receipt lines and supplier."""
-        # Get receipt lines for this ingredient at this warehouse
-        receipt_lines = (
-            self.db.query(StockReceiptLine)
-            .join(StockReceipt, StockReceiptLine.receipt_id == StockReceipt.id)
-            .filter(
-                StockReceiptLine.ingredient_id == ingredient_id,
-                StockReceipt.warehouse_id == warehouse_id,
-                StockReceiptLine.is_deleted.is_(False),
-                StockReceipt.is_deleted.is_(False),
-            )
-            .order_by(StockReceipt.received_at.desc())
-            .all()
-        )
-
-        chain = []
-        for line in receipt_lines:
-            receipt = self.db.query(StockReceipt).filter(StockReceipt.id == line.receipt_id).first()
-            supplier = None
-            if receipt and receipt.supplier_ref:
-                supplier = (
-                    self.db.query(Supplier)
-                    .filter(
-                        Supplier.contract_code == receipt.supplier_ref,
-                        Supplier.is_deleted.is_(False),
-                    )
-                    .first()
-                )
-
-            chain.append(
-                {
-                    "receipt_id": receipt.id if receipt else None,
-                    "receipt_document_no": receipt.document_no if receipt else None,
-                    "receipt_received_at": receipt.received_at.isoformat()
-                    if receipt and receipt.received_at
-                    else None,
-                    "lot_no": line.lot_no,
-                    "expiry_date": line.expiry_date.isoformat() if line.expiry_date else None,
-                    "received_qty": float(line.received_qty),
-                    "unit": line.unit,
-                    "supplier_code": supplier.contract_code
-                    if supplier
-                    else receipt.supplier_ref
-                    if receipt
-                    else None,
-                    "supplier_name": supplier.name if supplier else None,
-                }
-            )
-
-        return chain
-
-    def _get_ingredient_name(self, ingredient_id: str) -> str | None:
-        """Get ingredient name by ID."""
-        ingredient = self.db.query(Ingredient).filter(Ingredient.id == ingredient_id).first()
-        return ingredient.name if ingredient else None
-
-    def _get_warehouse_name(self, warehouse_id: str) -> str | None:
-        """Get warehouse name by ID."""
-        warehouse = self.db.query(Warehouse).filter(Warehouse.id == warehouse_id).first()
-        return warehouse.name if warehouse else None

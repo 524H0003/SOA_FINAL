@@ -8,7 +8,7 @@ import {
 import {
   type CreatePurchaseOrderLineInput,
   restaurantService,
-} from "@/src/services/RealRestaurantService";
+} from "@/src/services/restaurantService";
 import {
   type Ingredient,
   type PurchaseOrder,

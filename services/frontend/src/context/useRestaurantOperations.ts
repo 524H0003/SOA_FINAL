@@ -5,7 +5,7 @@
 
 import { useCallback, useMemo } from "react";
 
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import type { OperationResult } from "@/src/types/restaurant";
 import type { RestaurantOperations } from "./RestaurantContextTypes";
 

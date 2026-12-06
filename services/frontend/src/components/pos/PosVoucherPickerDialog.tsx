@@ -11,7 +11,7 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { formatVnd } from "@/src/utils/formatters";
 
 /**
