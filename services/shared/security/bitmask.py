@@ -25,7 +25,12 @@ PERMISSION_CATALOG: tuple[dict[str, int | str], ...] = (
     {"bit": 2, "value": MENU_MANAGE, "code": "MENU_MANAGE", "scope": "Manage branches and menu"},
     {"bit": 3, "value": ORDER_CREATE, "code": "ORDER_CREATE", "scope": "Manage tables and orders"},
     {"bit": 4, "value": ORDER_PROCESS, "code": "ORDER_PROCESS", "scope": "KDS and date labels"},
-    {"bit": 5, "value": INVENTORY_MAN, "code": "INVENTORY_MAN", "scope": "Manage stock and stocktake"},
+    {
+        "bit": 5,
+        "value": INVENTORY_MAN,
+        "code": "INVENTORY_MAN",
+        "scope": "Manage stock and stocktake",
+    },
     {"bit": 6, "value": PAYMENT_MAN, "code": "PAYMENT_MAN", "scope": "Cash, settlement, reconcile"},
     {"bit": 7, "value": PROMO_MANAGE, "code": "PROMO_MANAGE", "scope": "Campaigns and vouchers"},
     {

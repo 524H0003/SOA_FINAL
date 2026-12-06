@@ -1,13 +1,17 @@
 """Unit tests for portable SQLite/PostgreSQL outbox, deduplication, and relay."""
 
+import asyncio
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
+from prometheus_client import Counter, Gauge, Histogram
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from shared.events.envelope import EventEnvelope
+from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 from shared.outbox.event_outbox import EventOutbox
@@ -94,9 +98,6 @@ def test_outbox_publisher_relay_and_deduplication_on_sqlite() -> None:
 
 def test_outbox_relay_async_path() -> None:
     """Verify async relay path when publisher has publish_async."""
-    import asyncio
-    from unittest.mock import AsyncMock
-
     engine = create_engine(
         "sqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -131,8 +132,6 @@ def test_outbox_relay_async_path() -> None:
 
 def test_outbox_relay_with_metrics() -> None:
     """Verify metrics are recorded on retry."""
-    from shared.metrics.metrics_bundle import MetricsBundle
-
     engine = create_engine(
         "sqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -169,8 +168,6 @@ def test_outbox_relay_with_metrics() -> None:
 
 def test_metrics_bundle_domain_methods() -> None:
     """Verify domain metrics methods work."""
-    from shared.metrics.metrics_bundle import MetricsBundle
-
     metrics = MetricsBundle()
 
     # Test all domain metric methods
@@ -190,7 +187,6 @@ def test_metrics_bundle_domain_methods() -> None:
     metrics.record_dedup_duplicate("inventory-service", "OrderConfirmed")
 
     # Verify all counters/gauges have values using collect()
-    from prometheus_client import Counter, Gauge, Histogram
 
     def get_counter_value(counter: Counter, labels: dict[str, str]) -> float:
         for sample in next(iter(counter.collect())).samples:
@@ -212,15 +208,42 @@ def test_metrics_bundle_domain_methods() -> None:
 
     assert get_counter_value(metrics.orders_confirmed_total, {"branch_id": "branch-1"}) == 1
     assert get_counter_value(metrics.orders_cancelled_total, {"reason": "customer_request"}) == 1
-    assert get_counter_value(metrics.payments_succeeded_total, {"method": "cash", "provider": "internal"}) == 1
+    assert (
+        get_counter_value(
+            metrics.payments_succeeded_total, {"method": "cash", "provider": "internal"}
+        )
+        == 1
+    )
     assert get_gauge_value(metrics.payments_pending_total, {"status": "PENDING_CASH"}) == 5
-    assert get_counter_value(metrics.payment_reconciliation_required_total, {"reason": "amount_mismatch"}) == 1
+    assert (
+        get_counter_value(
+            metrics.payment_reconciliation_required_total, {"reason": "amount_mismatch"}
+        )
+        == 1
+    )
     assert get_gauge_value(metrics.stock_holds_active, {"status": "PROTECTED"}) == 10
     assert get_histogram_sum(metrics.stock_holds_aged_seconds, {"status": "PROTECTED"}) == 30.5
     assert get_counter_value(metrics.stock_consumed_total, {"branch_id": "branch-1"}) == 1
     assert get_counter_value(metrics.stock_reconciled_total, {"operation": "stocktake"}) == 1
     assert get_gauge_value(metrics.voucher_holds_active, {"status": "AVAILABLE"}) == 3
     assert get_counter_value(metrics.voucher_consumed_total, {"campaign_id": "campaign-1"}) == 1
-    assert get_counter_value(metrics.outbox_retry_total, {"service": "order-service", "event_type": "OrderConfirmed"}) == 1
-    assert get_counter_value(metrics.dlq_messages_total, {"service": "order-service", "event_type": "OrderConfirmed", "reason": "max_retries"}) == 1
-    assert get_counter_value(metrics.dedup_duplicates_total, {"consumer": "inventory-service", "event_type": "OrderConfirmed"}) == 1
+    assert (
+        get_counter_value(
+            metrics.outbox_retry_total, {"service": "order-service", "event_type": "OrderConfirmed"}
+        )
+        == 1
+    )
+    assert (
+        get_counter_value(
+            metrics.dlq_messages_total,
+            {"service": "order-service", "event_type": "OrderConfirmed", "reason": "max_retries"},
+        )
+        == 1
+    )
+    assert (
+        get_counter_value(
+            metrics.dedup_duplicates_total,
+            {"consumer": "inventory-service", "event_type": "OrderConfirmed"},
+        )
+        == 1
+    )

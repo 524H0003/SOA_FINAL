@@ -112,7 +112,9 @@ class AuthGuardBase:
         )
 
     @staticmethod
-    def enforce_branch_scope(claims: UserClaims, branch_id: str | None, allow_none_branch_id: bool = False) -> None:
+    def enforce_branch_scope(
+        claims: UserClaims, branch_id: str | None, allow_none_branch_id: bool = False
+    ) -> None:
         """Enforce branch isolation for branch-bound staff accounts."""
         if claims.branch_id is None:
             return
