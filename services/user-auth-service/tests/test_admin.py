@@ -1,10 +1,11 @@
 """Integration tests for UC-004 staff management and UC-005 16-bit RBAC."""
 
 import pytest
-from app.models.user import User
-from app.models.user_audit_log import UserAuditLog
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+
+from app.models.user import User
+from app.models.user_audit_log import UserAuditLog
 
 pytestmark = pytest.mark.integration
 
@@ -90,7 +91,7 @@ def test_admin_staff_crud_guards_and_audit(
             f"/api/v1/admin/users/{admin_user.id}/role",
             json={"role_name": "CUSTOMER"},
         ).status_code
-        == 409
+        == 403
     )
 
     # Suspend staff and verify status update + audit

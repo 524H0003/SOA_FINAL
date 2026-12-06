@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.stock_issue_status import StockIssueStatus
 from pydantic import BaseModel, ConfigDict
+
+from app.models.stock_issue_status import StockIssueStatus
 
 
 class StockIssueResponse(BaseModel):

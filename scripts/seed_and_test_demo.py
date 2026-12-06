@@ -54,6 +54,7 @@ class ApiSession:
         method: str,
         path: str,
         payload: dict[str, object] | list[object] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> tuple[int, str]:
         """Send an HTTP request preserving session cookies and return (status, body)."""
         parsed = urlsplit(f"{self.base_url}{path}")
@@ -62,15 +63,17 @@ class ApiSession:
             if parsed.scheme == "https"
             else http.client.HTTPConnection(parsed.netloc, timeout=self.timeout)
         )
-        headers: dict[str, str] = {"Accept": "application/json"}
+        request_headers: dict[str, str] = {"Accept": "application/json"}
+        if headers:
+            request_headers.update(headers)
         if self.cookies:
-            headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
+            request_headers["Cookie"] = "; ".join(f"{k}={v}" for k, v in self.cookies.items())
         body = json.dumps(payload).encode("utf-8") if payload is not None else None
         if body is not None:
-            headers["Content-Type"] = "application/json"
+            request_headers["Content-Type"] = "application/json"
         target = parsed.path + (f"?{parsed.query}" if parsed.query else "")
         try:
-            conn.request(method, target or "/", body=body, headers=headers)
+            conn.request(method, target or "/", body=body, headers=request_headers)
             resp = conn.getresponse()
             raw = resp.read().decode("utf-8", errors="replace")
             for header_val in resp.headers.get_all("Set-Cookie", []):
@@ -88,9 +91,10 @@ class ApiSession:
         path: str,
         expected: tuple[int, ...],
         payload: dict[str, object] | list[object] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> object:
         """Execute request, assert expected HTTP status, and decode JSON."""
-        status_code, body = self.request(method, path, payload=payload)
+        status_code, body = self.request(method, path, payload=payload, headers=headers)
         if status_code not in expected:
             raise RuntimeError(f"{method} {path} -> HTTP {status_code}: {body}")
         return json.loads(body) if body else {}
@@ -293,6 +297,7 @@ def _seed_inventory_and_shelf_life(
                 "initial_quantity": init_qty,
                 "opened_shelf_life_hours": shelf_hours,
                 "primary_expiry_date": expiry,
+                "supplier_ref": "HD-DEMO-02" if category in ("Thịt", "Hải sản") else "HD-DEMO-01",
             },
         )
         ing_by_name[name] = ing

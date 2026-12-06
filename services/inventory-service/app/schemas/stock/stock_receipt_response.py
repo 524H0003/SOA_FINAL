@@ -2,8 +2,9 @@
 
 from datetime import datetime
 
-from app.schemas.stock.stock_receipt_line_response import StockReceiptLineResponse
 from pydantic import BaseModel
+
+from app.schemas.stock.stock_receipt_line_response import StockReceiptLineResponse
 
 
 class StockReceiptResponse(BaseModel):

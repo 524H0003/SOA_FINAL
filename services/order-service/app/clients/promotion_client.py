@@ -3,11 +3,11 @@
 from decimal import Decimal
 
 import httpx
+from fastapi import HTTPException, status
+from shared.clients.base import BaseClient
+
 from app.clients.voucher_hold_summary import VoucherHoldSummary
 from app.core.config import settings
-from fastapi import HTTPException, status
-
-from shared.clients.base import BaseClient
 
 
 class PromotionClient(BaseClient[VoucherHoldSummary]):

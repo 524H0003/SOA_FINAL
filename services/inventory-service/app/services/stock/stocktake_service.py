@@ -3,6 +3,9 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.event_outbox import EventOutbox
 from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
@@ -15,8 +18,6 @@ from app.schemas.stock.stocktake_close_request import StocktakeCloseRequest
 from app.schemas.stock.stocktake_counts_request import StocktakeCountsRequest
 from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class StocktakeService:
@@ -129,7 +130,7 @@ class StocktakeService:
         return session
 
     def _reconcile_consumed_holds(self, session: Stocktake, *, closed_by: str) -> int:
-        """Deduct physical stock and clear reserved qty for CONSUMED BOM holds."""
+        """Clear reserved qty for CONSUMED BOM holds (physical already deducted at consume time)."""
         consumed_holds = (
             self.db.query(StockHold)
             .filter(
@@ -145,16 +146,17 @@ class StocktakeService:
 
         for stock_id, total_qty in totals.items():
             stock = self.db.query(Stock).filter(Stock.id == stock_id).first()
-            if stock is None or stock.quantity_on_hand < total_qty:
+            if stock is None:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail={
-                        "code": "INSUFFICIENT_PHYSICAL_FOR_CLOSE",
-                        "message": "Physical stock is insufficient to settle consumed holds",
+                        "code": "STOCK_NOT_FOUND",
+                        "message": "Stock record not found for consumed hold",
                     },
                 )
+            # Physical stock (quantity_on_hand) was already deducted when hold was consumed.
+            # Here we only clear any remaining reserved_quantity and create ledger entry.
             before = stock.quantity_on_hand
-            stock.quantity_on_hand = before - total_qty
             stock.reserved_quantity = max(Decimal("0"), stock.reserved_quantity - total_qty)
             stock.version += 1
             self.db.add(

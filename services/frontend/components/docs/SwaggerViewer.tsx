@@ -1,6 +1,4 @@
-/**
- * Themed Swagger UI viewer scoped to the documentation page.
- */
+/** Themed Swagger UI viewer scoped to the documentation page. */
 
 import SwaggerUI from "swagger-ui-react";
 import "swagger-ui-react/swagger-ui.css";

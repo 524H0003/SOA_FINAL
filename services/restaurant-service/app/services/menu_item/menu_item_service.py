@@ -1,5 +1,8 @@
 """MenuItemService implementing UC-008 menu CRUD, state machine, version bump, and role split."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session, selectinload
+
 from app.core.media_url import resolve_image_key
 from app.models.category import Category
 from app.models.kitchen_station import KitchenStation
@@ -9,8 +12,6 @@ from app.models.menu_item_state import MenuItemState
 from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
 from app.schemas.menu_item.menu_item_modifier_input import MenuItemModifierInput
 from app.schemas.menu_item.menu_item_update_request import MenuItemUpdateRequest
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session, selectinload
 
 _ALLOWED_TRANSITIONS: dict[MenuItemState, set[MenuItemState]] = {
     MenuItemState.DRAFT: {MenuItemState.AVAILABLE, MenuItemState.ARCHIVED},

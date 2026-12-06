@@ -1,7 +1,6 @@
 """Stateful httpx.MockTransport harness for peer Auth, Order, and Payment clients."""
 
 import httpx
-
 from shared.security.user_claims import UserClaims
 
 
@@ -20,7 +19,7 @@ class MockServiceState:
     def __init__(self) -> None:
         """Initialize empty token and peer-service response registries."""
         self.tokens: dict[str, UserClaims] = {}
-        self.session_orders: dict[str, list[dict[str, str]]] = {}
+        self.session_orders: dict[str, list[dict[str, str | bool]]] = {}
         self.branch_orders: dict[str, list[dict[str, str]]] = {}
         self.order_payments: dict[str, list[dict[str, str]]] = {}
 

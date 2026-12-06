@@ -1,19 +1,23 @@
 """RoleService managing 16-bit RBAC lookup rows and permission catalog."""
 
+from fastapi import HTTPException, status
+from shared.security.bitmask import (
+    INVENTORY_PRICE_WRITE,
+    MAX_RBAC_BITMASK,
+    MENU_MANAGE,
+    PERMISSION_CATALOG,
+    RECIPE_MANAGE,
+    SHELF_LIFE_CONFIG,
+    USER_READ,
+    USER_WRITE,
+)
+from sqlalchemy.orm import Session
+
 from app.models.user import User
 from app.models.user_role import UserRole
 from app.schemas.role.permission_catalog_item import PermissionCatalogItem
 from app.schemas.role.permission_catalog_response import PermissionCatalogResponse
 from app.schemas.role.role_response import RoleResponse
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
-from shared.security.bitmask import (
-    MAX_RBAC_BITMASK,
-    PERMISSION_CATALOG,
-    USER_READ,
-    USER_WRITE,
-)
 
 
 class RoleService:
@@ -87,16 +91,23 @@ class RoleService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "ROLE_NOT_FOUND", "message": f"Role '{role_name}' not found"},
             )
-        if role_name == "IT_ADMIN" and not (
-            (role_bitmask & USER_WRITE) and (role_bitmask & USER_READ)
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "ADMIN_PERMISSION_PROTECTED",
-                    "message": "Cannot revoke USER_READ or USER_WRITE permission from IT_ADMIN role",
-                },
+        if role_name == "IT_ADMIN":
+            protected_bits = (
+                USER_READ
+                | USER_WRITE
+                | MENU_MANAGE
+                | INVENTORY_PRICE_WRITE
+                | SHELF_LIFE_CONFIG
+                | RECIPE_MANAGE
             )
+            if (role_bitmask & protected_bits) != protected_bits:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail={
+                        "code": "ADMIN_PERMISSION_PROTECTED",
+                        "message": "Cannot revoke protected permissions from IT_ADMIN role",
+                    },
+                )
         role.role_bitmask = role_bitmask
         if description is not None:
             role.description = description

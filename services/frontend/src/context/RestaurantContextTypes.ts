@@ -1,6 +1,4 @@
-/**
- * Typed React Context contracts exposed by RestaurantProvider.
- */
+/** Typed React Context contracts exposed by RestaurantProvider. */
 
 import type {
   AccountStatus,
@@ -48,7 +46,9 @@ export interface RestaurantOperations {
     tableId: string,
   ) => Promise<OperationResult<TableSession>>;
   /** Closes an active table session. */
-  readonly closeTableSession: (tableId: string) => Promise<OperationResult<null>>;
+  readonly closeTableSession: (
+    tableId: string,
+  ) => Promise<OperationResult<null>>;
   /** Cancels a table reservation. */
   readonly cancelTableReservation: (
     tableId: string,
@@ -70,7 +70,9 @@ export interface RestaurantOperations {
     },
   ) => Promise<OperationResult<DiningTable>>;
   /** Deletes a dining table. */
-  readonly deleteDiningTable: (tableId: string) => Promise<OperationResult<null>>;
+  readonly deleteDiningTable: (
+    tableId: string,
+  ) => Promise<OperationResult<null>>;
   /** Renames a table area within a branch. */
   readonly renameTableArea: (
     branchId: string,
@@ -180,7 +182,9 @@ export interface RestaurantOperations {
     expiryDatesMap?: ReadonlyMap<string, string>,
   ) => Promise<OperationResult<PurchaseOrder>>;
   /** Cancels a purchase order (UC-042). */
-  readonly cancelPurchaseOrder: (poId: string) => Promise<OperationResult<null>>;
+  readonly cancelPurchaseOrder: (
+    poId: string,
+  ) => Promise<OperationResult<null>>;
   /** Finalizes end-of-day stocktake (UC-024). */
   readonly finalizeEndOfDayStocktake: (
     countedMap: Map<string, number>,
@@ -227,6 +231,7 @@ export interface RestaurantOperations {
     ingredientId: string,
     openedShelfLifeHours: number,
     primaryExpiryDate?: string,
+    storageCondition?: string,
   ) => Promise<OperationResult<Ingredient>>;
   /** Updates thermal label template configuration. */
   readonly updateLabelTemplateConfig: (
@@ -236,9 +241,10 @@ export interface RestaurantOperations {
   readonly upsertPrepTemplate: (payload: {
     readonly id?: string;
     readonly name: string;
-    readonly sourceIngredientId: string;
+    readonly sourceIngredientId?: string;
     readonly unit: string;
     readonly prepShelfLifeHours: number;
+    readonly storageCondition?: string;
   }) => Promise<OperationResult<PrepTemplate>>;
   /** Opens a raw ingredient package and prints a label. */
   readonly openIngredientPackage: (

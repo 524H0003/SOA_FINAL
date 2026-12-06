@@ -4,6 +4,12 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from fastapi import HTTPException
+from pydantic import ValidationError
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN, INVENTORY_PRICE_WRITE, ROLE_BITMASKS
+from starlette.requests import Request
+
 from app.clients.payment_client import PaymentClient
 from app.clients.restaurant_client import RestaurantClient
 from app.core.auth_guard import AuthGuard
@@ -12,13 +18,7 @@ from app.schemas.procurement.purchase_order_line_input import PurchaseOrderLineI
 from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
 from app.schemas.waste.waste_disposal_create_request import WasteDisposalCreateRequest
 from app.services.recipe.recipe_service import convert_quantity
-from fastapi import HTTPException
-from pydantic import ValidationError
-from starlette.requests import Request
 from tests.mock_peer_state import MockPeerState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, INVENTORY_PRICE_WRITE, ROLE_BITMASKS
 
 
 def _make_request(cookie_header: str | None = None) -> Request:

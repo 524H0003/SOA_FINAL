@@ -5,6 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import quote
 from uuid import uuid4
 
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_snapshot import OrderSnapshot
 from app.clients.promotion_client import PromotionClient
@@ -13,7 +15,6 @@ from app.models.payment_attempt import PaymentAttempt
 from app.models.payment_gateway_config import PaymentGatewayConfig
 from app.models.payment_method import PaymentMethod
 from app.schemas.payment.payment_attempt_response import PaymentAttemptResponse
-from sqlalchemy.orm import Session
 
 VN_TZ = timezone(timedelta(hours=7))
 _ONLINE_METHODS = {PaymentMethod.ONLINE_SEPAY, PaymentMethod.BANK_TRANSFER, PaymentMethod.E_WALLET}

@@ -44,7 +44,10 @@ export interface PortalConfigEditorViewProps {
   readonly onSaved: () => Promise<void> | void;
 }
 
-/** Editor for customer home announcement and hero banner slides (MARKETING / IT_ADMIN). */
+/**
+ * Editor for customer home announcement and hero banner slides (MARKETING /
+ * IT_ADMIN).
+ */
 export function PortalConfigEditorView({
   config,
   onBack,

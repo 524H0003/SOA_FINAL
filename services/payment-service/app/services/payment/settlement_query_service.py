@@ -4,6 +4,9 @@ from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
 from app.clients.promotion_client import PromotionClient
@@ -23,8 +26,6 @@ from app.schemas.payment.session_settlement_response import SessionSettlementRes
 from app.schemas.payment.tip_pool_response import TipPoolResponse
 from app.schemas.payment.tip_record_response import TipRecordResponse
 from app.services.payment.payment_helper import PaymentHelper
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class SettlementQueryService:
@@ -91,7 +92,6 @@ class SettlementQueryService:
             )
             if linked_attempt is not None:
                 return self._serialize_settlement(existing, linked_attempt), False
-
         orders = await self.order_client.list_session_orders(
             data.session_id,
             cookies=cookies,
@@ -117,7 +117,31 @@ class SettlementQueryService:
                     "message": "Session has no quoted unpaid orders ready to settle",
                 },
             )
-
+        # Prevent duplicate settlement while orders are in PAYMENT_PENDING
+        existing_active = (
+            self.db.query(SessionSettlement)
+            .filter(
+                SessionSettlement.session_id == data.session_id,
+                SessionSettlement.is_deleted.is_(False),
+                SessionSettlement.status.in_(
+                    [
+                        PaymentStatus.PENDING,
+                        PaymentStatus.PENDING_CASH,
+                        PaymentStatus.PAYMENT_PENDING,
+                        PaymentStatus.RECONCILING,
+                    ]
+                ),
+            )
+            .first()
+        )
+        if existing_active is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "SETTLEMENT_ALREADY_IN_PROGRESS",
+                    "message": "Session already has an active settlement in progress",
+                },
+            )
         for order in payable_orders:
             await PaymentHelper.protect_order_holds(
                 order,
@@ -130,7 +154,6 @@ class SettlementQueryService:
                 quote_version=order.quote_version or None,
                 request_id=request_id,
             )
-
         food_total = PaymentHelper.quantize(
             sum((o.total_amount for o in payable_orders), Decimal("0.00"))
         )
@@ -143,7 +166,6 @@ class SettlementQueryService:
             if data.method == PaymentMethod.CASH
             else PaymentStatus.PENDING
         )
-
         settlement = SessionSettlement(
             session_id=data.session_id,
             branch_id=branch_id,

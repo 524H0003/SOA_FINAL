@@ -2,6 +2,9 @@
 
 from datetime import UTC, datetime, time, timedelta
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.prep_template import PrepTemplate
 from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label import ShelfLifeLabel
@@ -15,8 +18,6 @@ from app.schemas.shelf_life.shelf_life_disposal_report_request import (
 )
 from app.schemas.shelf_life.shelf_life_label_create_request import ShelfLifeLabelCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class ShelfLifeService:
@@ -73,6 +74,14 @@ class ShelfLifeService:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "PREP_TEMPLATE_NOT_FOUND", "message": "Prep template not found"},
+            )
+        if template.source_ingredient_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "PREP_TEMPLATE_INVALID",
+                    "message": "Prep template missing source ingredient",
+                },
             )
         return template.source_ingredient_id, template.prep_shelf_life_hours
 

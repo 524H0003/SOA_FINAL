@@ -3,6 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
@@ -20,9 +23,6 @@ from app.schemas.order.order_update_request import OrderUpdateRequest
 from app.services.order.hold_orchestrator import HoldOrchestrator
 from app.services.order.order_serializer import OrderSerializer
 from app.services.order.quote_validator import QuoteValidator
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
 
 class QuoteService:
     """Orchestrates Restaurant price validation, Inventory holds, and Promotion holds."""
@@ -176,12 +176,6 @@ class QuoteService:
             hold_refs=hold_refs,
             expires_at=expires_at,
         )
-        if prev_status in {
-            OrderStatus.CONFIRMED,
-            OrderStatus.SERVED,
-            OrderStatus.COMPLETED,
-        }:
-            order.status = prev_status
         self.db.commit()
         self.db.refresh(order)
         return OrderSerializer.serialize(self.db, order)
@@ -209,6 +203,19 @@ class QuoteService:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={"code": "ORDER_LOCKED", "message": "Order is locked and cannot be edited"},
+            )
+        # Check for blocking payments (UC-014)
+        if await self.payment_client.has_blocking_payment(
+            order_id,
+            cookies=cookies,
+            request_id=request_id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "ORDER_LOCKED",
+                    "message": "Order has blocking payment and cannot be edited",
+                },
             )
         if (
             data.expected_quote_version is not None
@@ -313,7 +320,6 @@ class QuoteService:
     ) -> OrderResponse:
         """Update priority or trigger safe requote on an unlocked order (UC-014)."""
         order = self._get_order(order_id)
-        prev_status = order.status
         allowed_requote = {
             OrderStatus.PENDING,
             OrderStatus.INVENTORY_RESERVED,

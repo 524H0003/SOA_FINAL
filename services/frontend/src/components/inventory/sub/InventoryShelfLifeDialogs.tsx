@@ -10,12 +10,26 @@ import {
 } from "@/components/ui/select";
 import {
   CenteredFormDialog,
+  DatePickerField,
   FormFieldError,
-  FormTwoColGrid,
-  FullWidthSelectBox,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import type { Ingredient } from "@/src/types/restaurant";
+import type { ShelfLifeTimeUnit } from "../InventoryShelfLifeSection";
+
+/** Safely gets the label for a time unit, avoiding object injection. */
+function getTimeUnitLabel(unit: ShelfLifeTimeUnit): string {
+  switch (unit) {
+    case "HOUR":
+      return "Giờ";
+    case "DAY":
+      return "Ngày";
+    case "MONTH":
+      return "Tháng";
+    default:
+      return "";
+  }
+}
 
 /** Props for Shelf-Life governance & prep template modals. */
 export interface InventoryShelfLifeDialogsProps {
@@ -25,25 +39,28 @@ export interface InventoryShelfLifeDialogsProps {
   readonly onRuleExpiryChange: (val: string) => void;
   readonly ruleHoursInput: string;
   readonly onRuleHoursChange: (val: string) => void;
+  readonly ruleTimeUnit: ShelfLifeTimeUnit;
+  readonly onRuleTimeUnitChange: (unit: ShelfLifeTimeUnit) => void;
+  readonly ruleStorageInput: string;
+  readonly onRuleStorageChange: (val: string) => void;
   readonly ruleError: string;
   readonly onSaveRule: () => void;
   readonly prepModalOpen: boolean;
   readonly onPrepModalOpenChange: (open: boolean) => void;
-  readonly prepEditingId: string | undefined;
+  readonly prepEditingId?: string;
   readonly prepName: string;
   readonly onPrepNameChange: (val: string) => void;
-  readonly prepSourceId: string;
-  readonly onPrepSourceIdChange: (val: string) => void;
-  readonly prepUnit: string;
-  readonly onPrepUnitChange: (val: string) => void;
   readonly prepHours: string;
   readonly onPrepHoursChange: (val: string) => void;
+  readonly prepTimeUnit: ShelfLifeTimeUnit;
+  readonly onPrepTimeUnitChange: (unit: ShelfLifeTimeUnit) => void;
+  readonly prepStorage: string;
+  readonly onPrepStorageChange: (val: string) => void;
   readonly prepErrors: ReadonlyMap<string, string>;
-  readonly branchIngredients: readonly Ingredient[];
   readonly onSavePrepTemplate: () => void;
 }
 
-/** Governance modals for editing raw ingredient shelf-life rules and BTP templates. */
+/** Renders Shelf-Life rule and Prep Template governance modals. */
 export function InventoryShelfLifeDialogs({
   ruleModalIng,
   onCloseRuleModal,
@@ -51,6 +68,10 @@ export function InventoryShelfLifeDialogs({
   onRuleExpiryChange,
   ruleHoursInput,
   onRuleHoursChange,
+  ruleTimeUnit,
+  onRuleTimeUnitChange,
+  ruleStorageInput,
+  onRuleStorageChange,
   ruleError,
   onSaveRule,
   prepModalOpen,
@@ -58,14 +79,13 @@ export function InventoryShelfLifeDialogs({
   prepEditingId,
   prepName,
   onPrepNameChange,
-  prepSourceId,
-  onPrepSourceIdChange,
-  prepUnit,
-  onPrepUnitChange,
   prepHours,
   onPrepHoursChange,
+  prepTimeUnit,
+  onPrepTimeUnitChange,
+  prepStorage,
+  onPrepStorageChange,
   prepErrors,
-  branchIngredients,
   onSavePrepTemplate,
 }: InventoryShelfLifeDialogsProps): React.JSX.Element {
   return (
@@ -73,33 +93,69 @@ export function InventoryShelfLifeDialogs({
       <CenteredFormDialog
         open={ruleModalIng !== null}
         onOpenChange={(open) => {
-          if (!open) onCloseRuleModal();
+          if (!open) {
+            onCloseRuleModal();
+          }
         }}
-        title={`Quy chuẩn & HSD gốc — ${ruleModalIng?.name ?? ""}`}
-        description="Cập nhật chuẩn giờ sau khui và HSD gốc NCC."
+        title={`Hạn sử dụng — ${ruleModalIng?.name ?? ""}`}
+        description={
+          "Cập nhật hạn sử dụng nhà cung cấp, thời gian dùng sau khi " +
+          "mở và nhiệt độ bảo quản."
+        }
         footer={<Button onClick={onSaveRule}>Lưu cấu hình</Button>}
       >
         <Stack gap="md">
           <Stack gap="xs">
-            <Label htmlFor="rule-primary-expiry">HSD gốc bao bì NCC</Label>
-            <Input
-              id="rule-primary-expiry"
-              type="date"
+            <Label>Hạn sử dụng (NCC)</Label>
+            <DatePickerField
               value={ruleExpiryInput}
-              onChange={(e) => onRuleExpiryChange(e.target.value)}
+              placeholder="Chọn hạn sử dụng..."
+              onChange={onRuleExpiryChange}
             />
           </Stack>
           <Stack gap="xs">
-            <Label htmlFor="rule-hours">Số giờ sử dụng sau khi khui bao bì</Label>
-            <Input
-              id="rule-hours"
-              type="number"
-              min="1"
-              aria-invalid={ruleError.length > 0}
-              value={ruleHoursInput}
-              onChange={(e) => onRuleHoursChange(e.target.value)}
-            />
+            <Label htmlFor="rule-hours">Thời gian dùng sau khi mở</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="rule-hours"
+                type="number"
+                min="1"
+                placeholder="VD: 24, 3..."
+                aria-invalid={ruleError.length > 0}
+                value={ruleHoursInput}
+                onChange={(e) => onRuleHoursChange(e.target.value)}
+                className="flex-1"
+              />
+              <div className="w-28 shrink-0">
+                <Select
+                  value={ruleTimeUnit}
+                  onValueChange={(v) => {
+                    if (v === "HOUR" || v === "DAY" || v === "MONTH") {
+                      onRuleTimeUnitChange(v);
+                    }
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue>{getTimeUnitLabel(ruleTimeUnit)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="HOUR">Giờ</SelectItem>
+                    <SelectItem value="DAY">Ngày</SelectItem>
+                    <SelectItem value="MONTH">Tháng</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             <FormFieldError message={ruleError || undefined} />
+          </Stack>
+          <Stack gap="xs">
+            <Label htmlFor="rule-storage">Nhiệt độ bảo quản (°C)</Label>
+            <Input
+              id="rule-storage"
+              placeholder="VD: 0-5, -18"
+              value={ruleStorageInput}
+              onChange={(e) => onRuleStorageChange(e.target.value)}
+            />
           </Stack>
         </Stack>
       </CenteredFormDialog>
@@ -108,7 +164,7 @@ export function InventoryShelfLifeDialogs({
         open={prepModalOpen}
         onOpenChange={onPrepModalOpenChange}
         title={prepEditingId ? "Chỉnh sửa chuẩn BTP" : "Thêm chuẩn BTP sơ chế"}
-        description="Chuẩn giờ sử dụng tính từ lúc bếp bắt đầu chế biến mẻ BTP."
+        description="Chuẩn thời gian sử dụng tính từ lúc bếp bắt đầu chế biến mẻ BTP."
         footer={<Button onClick={onSavePrepTemplate}>Lưu chuẩn BTP</Button>}
       >
         <Stack gap="md">
@@ -124,54 +180,51 @@ export function InventoryShelfLifeDialogs({
             <FormFieldError message={prepErrors.get("name")} />
           </Stack>
           <Stack gap="xs">
-            <Label>Nguyên liệu gốc cấu thành</Label>
-            <FullWidthSelectBox>
-              <Select
-                value={prepSourceId}
-                onValueChange={(v) => {
-                  if (v) onPrepSourceIdChange(v);
-                }}
-              >
-                <SelectTrigger aria-invalid={prepErrors.has("sourceId")}>
-                  <SelectValue>
-                    {branchIngredients.find((i) => i.id === prepSourceId)?.name ??
-                      "Chọn nguyên liệu gốc..."}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {branchIngredients.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {i.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FullWidthSelectBox>
-            <FormFieldError message={prepErrors.get("sourceId")} />
-          </Stack>
-          <FormTwoColGrid>
-            <Stack gap="xs">
-              <Label htmlFor="prep-unit">Đơn vị mẻ</Label>
-              <Input
-                id="prep-unit"
-                placeholder="VD: Nồi, Khay..."
-                value={prepUnit}
-                onChange={(e) => onPrepUnitChange(e.target.value)}
-              />
-            </Stack>
-            <Stack gap="xs">
-              <Label htmlFor="prep-hours">Hạn dùng chuẩn (giờ)</Label>
+            <Label htmlFor="prep-hours">Hạn dùng chuẩn</Label>
+            <div className="flex items-center gap-2">
               <Input
                 id="prep-hours"
                 type="number"
                 min="1"
+                placeholder="VD: 8, 3..."
                 aria-invalid={prepErrors.has("hours")}
                 value={prepHours}
                 onChange={(e) => onPrepHoursChange(e.target.value)}
+                className="flex-1"
               />
-              <FormFieldError message={prepErrors.get("hours")} />
-            </Stack>
-          </FormTwoColGrid>
+              <div className="w-28 shrink-0">
+                <Select
+                  value={prepTimeUnit}
+                  onValueChange={(v) => {
+                    if (v === "HOUR" || v === "DAY" || v === "MONTH") {
+                      onPrepTimeUnitChange(v);
+                    }
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue>{getTimeUnitLabel(prepTimeUnit)}</SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="HOUR">Giờ</SelectItem>
+                    <SelectItem value="DAY">Ngày</SelectItem>
+                    <SelectItem value="MONTH">Tháng</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <FormFieldError message={prepErrors.get("hours")} />
+          </Stack>
+          <Stack gap="xs">
+            <Label htmlFor="prep-storage">Nhiệt độ bảo quản (°C)</Label>
+            <Input
+              id="prep-storage"
+              placeholder="VD: 0-5, -18"
+              aria-invalid={prepErrors.has("storage")}
+              value={prepStorage}
+              onChange={(e) => onPrepStorageChange(e.target.value)}
+            />
+            <FormFieldError message={prepErrors.get("storage")} />
+          </Stack>
         </Stack>
       </CenteredFormDialog>
     </>

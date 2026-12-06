@@ -7,7 +7,10 @@ import {
   pollSepayStatus,
 } from "@/src/services/sepayApi";
 
-/** Hook managing real VietQR creation and webhook polling against payment-service. */
+/**
+ * Hook managing real VietQR creation and webhook polling against
+ * payment-service.
+ */
 export function usePosQrPayment(
   sessionId: string | null,
   amount: number,
@@ -64,9 +67,7 @@ export function usePosQrPayment(
               timerRef.current = null;
             }
             setIsConfirmingSePay(true);
-            window.setTimeout(() => {
-              onConfirmedRef.current();
-            }, 900);
+            onConfirmedRef.current();
           }
         });
       }, 1000);
@@ -78,7 +79,8 @@ export function usePosQrPayment(
       } else if (rawMsg.includes("ORDER_PAYMENT_IN_PROGRESS")) {
         friendlyMsg = "Bàn đang có giao dịch thanh toán đang xử lý.";
       } else if (rawMsg.includes("UPSTREAM_ERROR")) {
-        friendlyMsg = "Dịch vụ thanh toán tạm thời gián đoạn, vui lòng thử lại.";
+        friendlyMsg =
+          "Dịch vụ thanh toán tạm thời gián đoạn, vui lòng thử lại.";
       } else if (rawMsg && !rawMsg.startsWith("{")) {
         friendlyMsg = rawMsg;
       }

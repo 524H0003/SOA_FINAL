@@ -3,6 +3,9 @@
 import secrets
 from datetime import UTC, datetime
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.models.branch import Branch
@@ -11,8 +14,6 @@ from app.models.table_session import TableSession
 from app.models.table_session_status import TableSessionStatus
 from app.models.table_status import TableStatus
 from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class TableSessionService:
@@ -162,7 +163,11 @@ class TableSessionService:
         cookies: dict[str, str] | None,
         request_id: str | None,
     ) -> list[str]:
-        """Verify all non-cancelled orders in session are payment-settled and served/completed."""
+        """Verify all non-cancelled orders in session are payment-settled and served/completed.
+
+        If payment_succeeded is True, allow closing regardless of order status
+        (paid orders can be closed).
+        """
         orders = await self.order_client.get_session_orders(
             session_id,
             cookies=cookies,
@@ -173,6 +178,7 @@ class TableSessionService:
             normalized = order.status.upper()
             if normalized == "CANCELLED":
                 continue
+            # If payment succeeded, allow session close regardless of order status
             if order.payment_succeeded:
                 continue
             if normalized not in {"COMPLETED", "SERVED"}:

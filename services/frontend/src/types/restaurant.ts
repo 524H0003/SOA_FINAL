@@ -245,8 +245,16 @@ export interface Ingredient extends EntityWithId {
   readonly primaryExpiryDate?: string;
   /** Standard shelf-life hours after opening package (configured by Admin). */
   readonly openedShelfLifeHours?: number;
+  readonly storageCondition?: string;
   /** Current unit purchase cost in VND for BOM Cost Matrix (UC-037). */
   readonly unitCost?: number;
+  /** Optional supplier reference (id, contract code, or name). */
+  readonly supplierRef?: string;
+  /** Whether ingredient is active (ON/OFF). */
+  readonly isActive?: boolean;
+  readonly specification?: string;
+  readonly usageInstructions?: string;
+  readonly imageUrl?: string;
 }
 
 /** Cart draft item before placing an order round. */
@@ -496,6 +504,9 @@ export interface PrepTemplate extends EntityWithId {
   readonly unit: string;
   /** Standard shelf-life hours after preparation (configured by Admin). */
   readonly prepShelfLifeHours: number;
+  readonly storageCondition?: string;
+  readonly code?: string;
+  readonly isActive?: boolean;
 }
 
 /** Tracked shelf-life label for opened raw ingredients or prep batches. */

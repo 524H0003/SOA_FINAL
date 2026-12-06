@@ -2,6 +2,9 @@
 
 from datetime import UTC, datetime
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
@@ -13,8 +16,6 @@ from app.schemas.stock.stock_receipt_response import StockReceiptResponse
 from app.services.recipe.recipe_service import convert_quantity
 from app.services.stock.stock_query_service import get_or_create_stock
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class StockReceiptService:
@@ -164,7 +165,10 @@ class StockReceiptService:
         received_by: str,
         idempotency_key: str | None = None,
     ) -> tuple[StockReceiptResponse, bool]:
-        """Create an inbound receipt idempotently (UC-021); returns (response, created)."""
+        """Create an inbound receipt idempotently (UC-021); returns (response, created).
+        
+        Validates that the target warehouse is MAIN type (only MAIN warehouses can receive inbound stock).
+        """
         if idempotency_key:
             existing = (
                 self.db.query(StockReceipt)
@@ -177,7 +181,7 @@ class StockReceiptService:
             if existing is not None:
                 return self.serialize(existing), False
 
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        warehouse = self.warehouse_service.get_main_warehouse(data.branch_id)
         receipt = self.apply_receipt_in_tx(
             data,
             warehouse_id=warehouse.id,

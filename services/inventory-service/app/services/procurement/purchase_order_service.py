@@ -3,6 +3,9 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.purchase_order import PurchaseOrder
 from app.models.purchase_order_line import PurchaseOrderLine
@@ -18,8 +21,6 @@ from app.schemas.stock.stock_receipt_line_input import StockReceiptLineInput
 from app.services.recipe.recipe_service import convert_quantity
 from app.services.stock.stock_receipt_service import StockReceiptService
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class PurchaseOrderService:

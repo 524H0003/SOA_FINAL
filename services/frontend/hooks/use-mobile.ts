@@ -4,9 +4,10 @@ import * as React from "react";
 const MOBILE_BREAKPOINT = 768;
 
 /**
- * Hook that returns whether the current viewport is mobile-sized.
- * Uses a MediaQueryList listener to react to viewport size changes.
- * @returns true if viewport width is below MOBILE_BREAKPOINT, false otherwise.
+ * Hook that returns whether the current viewport is mobile-sized. Uses a
+ * MediaQueryList listener to react to viewport size changes.
+ *
+ * @returns True if viewport width is below MOBILE_BREAKPOINT, false otherwise.
  */
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(

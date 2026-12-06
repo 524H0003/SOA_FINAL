@@ -1,6 +1,10 @@
 """Main FastAPI application for Inventory & Procurement Microservice."""
 
 import uvicorn
+from fastapi_controllers import create_router
+from shared.app_factory import create_app, parse_cors_origins
+from sqlalchemy import Engine
+
 from app.controllers import (
     hold,
     ingredient,
@@ -11,6 +15,7 @@ from app.controllers import (
     stock_adjustment,
     stock_issue,
     stock_receipt,
+    stock_transfer,
     stocktake,
     supplier,
     warehouse,
@@ -19,10 +24,6 @@ from app.controllers import (
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, init_database
-from fastapi_controllers import create_router
-from sqlalchemy import Engine
-
-from shared.app_factory import create_app, parse_cors_origins
 
 
 def get_engine() -> Engine:
@@ -37,6 +38,7 @@ routers = [
     create_router(stock.StockController),
     create_router(stock_receipt.StockReceiptController),
     create_router(stock_issue.StockIssueController),
+    create_router(stock_transfer.StockTransferController),
     create_router(stocktake.StocktakeController),
     create_router(stock_adjustment.StockAdjustmentController),
     create_router(hold.HoldController),

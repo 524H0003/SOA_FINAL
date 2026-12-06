@@ -1,6 +1,4 @@
-import {
-  KitchenShelfLifeSection,
-} from "@/src/components/kitchen/KitchenShelfLifeSection";
+import { KitchenShelfLifeSection } from "@/src/components/kitchen/KitchenShelfLifeSection";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
@@ -18,9 +16,10 @@ function KitchenShelfLifePage(): React.JSX.Element {
       .filter((w) => w.branchId === state.activeBranchId)
       .map((w) => w.id),
   );
-  const branchIngredients = state.ingredients.filter((i) =>
-    branchWarehouseIds.has(i.warehouseId),
-  );
+  const branchIngredients =
+    branchWarehouseIds.size > 0
+      ? state.ingredients.filter((i) => branchWarehouseIds.has(i.warehouseId))
+      : state.ingredients;
 
   return (
     <BackofficeLayout
@@ -30,6 +29,7 @@ function KitchenShelfLifePage(): React.JSX.Element {
       <PageContainer>
         <KitchenShelfLifeSection
           branchIngredients={branchIngredients}
+          suppliers={state.suppliers}
           prepTemplates={state.prepTemplates}
           labelTemplateConfig={state.labelTemplateConfig}
         />

@@ -4,6 +4,9 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.payment_client import PaymentClient
 from app.core.config import settings
 from app.models.event_outbox import EventOutbox
@@ -15,8 +18,6 @@ from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_response import HoldResponse
 from app.services.hold.hold_calculator import HoldCalculator
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class HoldService:
@@ -117,7 +118,10 @@ class HoldService:
         *,
         idempotency_key: str | None = None,
     ) -> tuple[HoldResponse, bool]:
-        """Atomically reserve BOM ingredients for checkout (UC-026); returns (resp, created)."""
+        """Atomically reserve BOM ingredients for checkout (UC-026); returns (resp, created).
+
+        Uses KITCHEN warehouse since holds are for order picking in kitchen operations.
+        """
         payload_hash = HoldCalculator.compute_payload_hash(data)
         if idempotency_key:
             existing = (
@@ -139,7 +143,7 @@ class HoldService:
                     )
                 return HoldCalculator.serialize_group(existing), False
 
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
         requirements = HoldCalculator.calculate_requirements(self.db, data)
         locked_stocks = self._lock_required_stocks(warehouse.id, requirements)
 
@@ -207,7 +211,10 @@ class HoldService:
         return HoldCalculator.serialize_group(holds)
 
     def consume_hold(self, hold_id: str, data: HoldActionRequest | None = None) -> HoldResponse:
-        """Mark hold CONSUMED after verified payment and emit StockConsumed outbox (UC-027)."""
+        """Mark hold CONSUMED after verified payment.
+
+        Deduct stock and emit StockConsumed outbox (UC-027).
+        """
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
         consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
@@ -232,6 +239,11 @@ class HoldService:
                     status_code=status.HTTP_409_CONFLICT,
                     detail={"code": "HOLD_EXPIRED", "message": "Reserved hold has expired"},
                 )
+            # Deduct stock: reduce both quantity_on_hand and reserved_quantity
+            stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
+            if stock is not None:
+                stock.quantity_on_hand = max(Decimal("0"), stock.quantity_on_hand - hold.quantity)
+                stock.reserved_quantity = max(Decimal("0"), stock.reserved_quantity - hold.quantity)
             hold.status = HoldStatus.CONSUMED
             hold.consumed_at = now
             changed = True

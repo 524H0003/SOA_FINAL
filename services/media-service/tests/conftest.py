@@ -5,17 +5,17 @@ from collections.abc import Generator
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ROLE_BITMASKS
+
 from app.core.auth_guard import get_user_auth_client
 from app.core.config import settings
 from app.core.dependencies import get_media_service
 from app.main import app
 from app.services.media_service import MediaService
-from fastapi.testclient import TestClient
 from tests.fake_storage import FakeStorage
 from tests.mock_service_state import MockServiceState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ROLE_BITMASKS
 
 
 @pytest.fixture

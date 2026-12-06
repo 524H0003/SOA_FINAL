@@ -2,8 +2,9 @@
 
 from datetime import datetime
 
-from app.models.payment_method import PaymentMethod
 from pydantic import BaseModel, ConfigDict
+
+from app.models.payment_method import PaymentMethod
 
 
 class GatewayConfigResponse(BaseModel):

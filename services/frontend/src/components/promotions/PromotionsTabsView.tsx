@@ -1,4 +1,10 @@
-import { ExternalLink, Pencil, Plus, TicketPercent, Trash2 } from "lucide-react";
+import {
+  ExternalLink,
+  Pencil,
+  Plus,
+  TicketPercent,
+  Trash2,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +41,10 @@ import {
   type PromotionsController,
 } from "./usePromotionsController";
 
-/** Unified promotions management view combining voucher rules and live usage stats. */
+/**
+ * Unified promotions management view combining voucher rules and live usage
+ * stats.
+ */
 export function PromotionsTabsView({
   ctrl,
 }: {
@@ -176,7 +185,9 @@ export function PromotionsTabsView({
                           </TableCell>
                           <TableCell>
                             <CenteredCell>
-                              <MetricValue>{formatVnd(discountSum)}</MetricValue>
+                              <MetricValue>
+                                {formatVnd(discountSum)}
+                              </MetricValue>
                             </CenteredCell>
                           </TableCell>
                           <TableCell>

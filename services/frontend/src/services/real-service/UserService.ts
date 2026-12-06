@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service - Staff User & 16-bit RBAC Operations backed by
- * Phase 1 `user-auth-service` `/api/v1/admin/users` endpoints.
+ * Real Restaurant Service - Staff User & 16-bit RBAC Operations backed by Phase
+ * 1 `user-auth-service` `/api/v1/admin/users` endpoints.
  */
 
 import { frontendRoleToBackend } from "@/src/utils/formatters";

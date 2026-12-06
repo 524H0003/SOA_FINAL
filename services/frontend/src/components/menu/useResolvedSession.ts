@@ -32,9 +32,8 @@ export function useResolvedSession(
       return null;
     }
     if (Array.isArray(tablesOrKey)) {
-      const matched = (tablesOrKey as readonly DiningTable[]).find(
-        (t) => t.id === resolved.table.id,
-      );
+      const tables: readonly DiningTable[] = tablesOrKey;
+      const matched = tables.find((t) => t.id === resolved.table.id);
       if (matched) {
         return { ...resolved, table: matched };
       }

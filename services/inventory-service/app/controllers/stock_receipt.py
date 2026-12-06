@@ -1,17 +1,17 @@
 """StockReceiptController implementing UC-021 idempotent inbound receiving."""
 
+from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_receipt_create_request import StockReceiptCreateRequest
 from app.schemas.stock.stock_receipt_response import StockReceiptResponse
 from app.services.stock.stock_receipt_service import StockReceiptService
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
-from fastapi_controllers import get, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN
 
 
 @router(prefix="/api/v1/receipts")

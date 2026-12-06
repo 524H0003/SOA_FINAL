@@ -1,16 +1,16 @@
 """StockAdjustmentController implementing UC-024 approved variance adjustments."""
 
+from fastapi import Depends, Query, Request, status
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
 from app.schemas.stock.stock_adjustment_response import StockAdjustmentResponse
 from app.services.stock.stock_adjustment_service import StockAdjustmentService
-from fastapi import Depends, Query, Request, status
-from fastapi_controllers import get, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN
 
 
 @router(prefix="/api/v1/stock-adjustments")

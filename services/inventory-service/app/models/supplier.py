@@ -1,10 +1,10 @@
 """Supplier ORM model matching inventory-service-erd.puml (UC-042)."""
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class Supplier(Base, BaseEntity):

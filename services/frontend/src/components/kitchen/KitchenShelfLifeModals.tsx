@@ -1,3 +1,4 @@
+import { KitchenTimePickerPopover } from "./KitchenTimePickerPopover";
 import { ChevronDown, ChevronUp, Check, Printer } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,12 @@ export interface PreviewLabelDraft {
   readonly itemName: string;
   /** Unit shown on the sticker. */
   readonly unit: string;
+  /** Standard shelf-life hours after opening/prep. */
+  readonly shelfLifeHours: number;
+  /** Primary expiry date (YYYY-MM-DD) for raw ingredients. */
+  readonly primaryExpiryDate?: string;
+  /** Storage temperature/condition (e.g. 0–5°C, -18°C). */
+  readonly storageCondition: string;
   /** ISO timestamp when the batch was started. */
   readonly startedAt: string;
   /** ISO timestamp of the computed effective expiry. */
@@ -42,15 +49,18 @@ export const DEFAULT_LABEL_CONFIG: LabelTemplateConfig = {
   showTypeBadge: true,
   showStartedAt: true,
   showCreatedBy: true,
-  storageNote: "Bảo quản mát 0–4°C • FIFO dùng trước",
+  storageNote: "0–5°C",
 };
 
-/** Computes bounded preview expiry ISO timestamp. */
+/** Computes bounded preview expiry ISO timestamp from an optional start time. */
 export function computePreviewExpiryIso(
   hours: number,
   primaryExpiryDate?: string,
+  startedAtIso?: string,
 ): string {
-  const targetMs = Date.now() + hours * 3600000;
+  const baseMs = startedAtIso ? new Date(startedAtIso).getTime() : Date.now();
+  const safeBaseMs = Number.isNaN(baseMs) ? Date.now() : baseMs;
+  const targetMs = safeBaseMs + hours * 3600000;
   if (!primaryExpiryDate) {
     return new Date(targetMs).toISOString();
   }
@@ -59,6 +69,17 @@ export function computePreviewExpiryIso(
     return new Date(targetMs).toISOString();
   }
   return new Date(Math.min(targetMs, primaryEndMs)).toISOString();
+}
+
+/** Extracts local HH:mm string from an ISO timestamp for <input type="time">. */
+function toLocalTimeInput(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) {
+    return "00:00";
+  }
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
 }
 
 /** Props for detail inspection & thermal sticker preview dialogs. */
@@ -76,10 +97,6 @@ export interface KitchenShelfLifeModalsProps {
   readonly detailIng: Ingredient | undefined;
   /** Prep template backing the opened batch. */
   readonly detailPrep: PrepTemplate | undefined;
-  /** Source ingredient of the opened prep batch. */
-  readonly detailSourceIng: Ingredient | undefined;
-  /** Computed preview expiry ISO timestamp for the opened batch. */
-  readonly detailPreviewExpiryIso: string;
   /** Batches ticked for label printing. */
   readonly selectedIds: ReadonlySet<string>;
   /** Toggles one batch in the print selection. */
@@ -92,6 +109,11 @@ export interface KitchenShelfLifeModalsProps {
   readonly printCounts: ReadonlyMap<string, number>;
   /** Updates the copy count for one batch. */
   readonly onUpdatePrintCount: (id: string, val: number) => void;
+  /**
+   * Updates the opened/prepped time (HH:mm) for one batch and recomputes
+   * expiry.
+   */
+  readonly onUpdateStartedTime: (id: string, hhmm: string) => void;
   /** Active thermal sticker template configuration. */
   readonly activeConfig: LabelTemplateConfig;
   /** Confirms the queued label print run. */
@@ -124,9 +146,9 @@ export function KitchenShelfLifeRow({
       <button
         type="button"
         onClick={onInspect}
-        className="flex items-center text-left min-w-0 flex-1 cursor-pointer"
+        className="flex min-w-0 flex-1 cursor-pointer items-center text-left"
       >
-        <strong className="text-sm sm:text-base font-bold text-foreground">
+        <strong className="text-foreground text-sm font-bold sm:text-base">
           {name}
         </strong>
       </button>
@@ -139,7 +161,7 @@ export function KitchenShelfLifeRow({
         onClick={onToggle}
         className={
           "flex size-6 shrink-0 items-center justify-center rounded-md border-2 " +
-          "transition-colors cursor-pointer " +
+          "cursor-pointer transition-colors " +
           (isChecked
             ? "border-primary bg-primary text-primary-foreground"
             : "border-muted-foreground/40 bg-background")
@@ -151,20 +173,22 @@ export function KitchenShelfLifeRow({
   );
 }
 
-/** Renders the ingredient/BTP detail modal and the multi-sticker print preview modal. */
+/**
+ * Renders the ingredient/BTP detail modal and the multi-sticker print preview
+ * modal.
+ */
 export function KitchenShelfLifeModals({
   detailTarget,
   onCloseDetail,
   detailIng,
   detailPrep,
-  detailSourceIng,
-  detailPreviewExpiryIso,
   selectedIds,
   onToggleSelect,
   previewDrafts,
   onClosePreview,
   printCounts,
   onUpdatePrintCount,
+  onUpdateStartedTime,
   activeConfig,
   onConfirmPrint,
 }: KitchenShelfLifeModalsProps): React.JSX.Element {
@@ -227,8 +251,12 @@ export function KitchenShelfLifeModals({
               </SurfaceBox>
               <SurfaceBox>
                 <InlineRow justify="between">
-                  <MutedText>Hạn sử dụng nếu khui ngay lúc này</MutedText>
-                  <strong>{formatDateTimeVn(detailPreviewExpiryIso)}</strong>
+                  <MutedText>Nhiệt độ bảo quản</MutedText>
+                  <strong>
+                    {detailIng.storageCondition ||
+                      activeConfig.storageNote ||
+                      "0–5°C"}
+                  </strong>
                 </InlineRow>
               </SurfaceBox>
             </>
@@ -242,30 +270,18 @@ export function KitchenShelfLifeModals({
               </SurfaceBox>
               <SurfaceBox>
                 <InlineRow justify="between">
-                  <MutedText>Nguyên liệu gốc cấu thành</MutedText>
-                  <strong>{detailPrep.sourceIngredientName}</strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
-                  <MutedText>HSD gốc của NVL cấu thành</MutedText>
-                  <strong>
-                    {detailSourceIng?.primaryExpiryDate
-                      ? formatDateVn(detailSourceIng.primaryExpiryDate)
-                      : "Chưa cập nhật"}
-                  </strong>
-                </InlineRow>
-              </SurfaceBox>
-              <SurfaceBox>
-                <InlineRow justify="between">
                   <MutedText>Chuẩn dùng sau sơ chế</MutedText>
                   <strong>{detailPrep.prepShelfLifeHours} giờ</strong>
                 </InlineRow>
               </SurfaceBox>
               <SurfaceBox>
                 <InlineRow justify="between">
-                  <MutedText>Hạn sử dụng nếu làm ngay lúc này</MutedText>
-                  <strong>{formatDateTimeVn(detailPreviewExpiryIso)}</strong>
+                  <MutedText>Nhiệt độ bảo quản</MutedText>
+                  <strong>
+                    {detailPrep.storageCondition ||
+                      activeConfig.storageNote ||
+                      "0–5°C"}
+                  </strong>
                 </InlineRow>
               </SurfaceBox>
             </>
@@ -280,7 +296,7 @@ export function KitchenShelfLifeModals({
         }}
         size="lg"
         title="Xem trước tem Date"
-        description="Khổ tem chữ nhật tiêu chuẩn dán hộp / khay bảo quản."
+        description=""
         footer={
           <Button onClick={onConfirmPrint}>
             <Printer />
@@ -288,15 +304,15 @@ export function KitchenShelfLifeModals({
           </Button>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {previewDrafts.map((lbl) => {
             const qty = printCounts.get(lbl.id) ?? 1;
             return (
               <div
                 key={lbl.id}
                 className={
-                  "rounded-xl border-2 border-dashed border-foreground/30 " +
-                  "bg-card p-4 flex flex-col justify-between gap-3 min-h-44"
+                  "border-foreground/30 rounded-xl border-2 border-dashed " +
+                  "bg-card flex min-h-44 flex-col justify-between gap-3 p-4"
                 }
               >
                 <div className="flex items-start justify-between gap-2">
@@ -317,7 +333,7 @@ export function KitchenShelfLifeModals({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[11px]">
                       Số lượng:
                     </span>
                     <div
@@ -337,20 +353,20 @@ export function KitchenShelfLifeModals({
                         }
                         className={
                           "h-7 w-9 border-0 bg-transparent text-center text-xs " +
-                          "font-bold px-1 shadow-none focus-visible:ring-0 " +
+                          "px-1 font-bold shadow-none focus-visible:ring-0 " +
                           "[appearance:textfield] " +
                           "[&::-webkit-outer-spin-button]:appearance-none " +
                           "[&::-webkit-inner-spin-button]:appearance-none"
                         }
                         aria-label={`Số lượng ${lbl.itemName}`}
                       />
-                      <div className="flex flex-col border-l border-border">
+                      <div className="border-border flex flex-col border-l">
                         <button
                           type="button"
                           aria-label={`Tăng số lượng ${lbl.itemName}`}
                           onClick={() => onUpdatePrintCount(lbl.id, qty + 1)}
                           className={
-                            "px-1 py-0.5 hover:bg-muted text-foreground " +
+                            "hover:bg-muted text-foreground px-1 py-0.5 " +
                             "cursor-pointer leading-none"
                           }
                         >
@@ -361,7 +377,7 @@ export function KitchenShelfLifeModals({
                           aria-label={`Giảm số lượng ${lbl.itemName}`}
                           onClick={() => onUpdatePrintCount(lbl.id, qty - 1)}
                           className={
-                            "px-1 py-0.5 border-t border-border hover:bg-muted " +
+                            "border-border hover:bg-muted border-t px-1 py-0.5 " +
                             "text-foreground cursor-pointer leading-none"
                           }
                         >
@@ -372,30 +388,58 @@ export function KitchenShelfLifeModals({
                   </div>
                 </div>
 
-                <strong className="text-base font-extrabold leading-snug text-foreground">
+                <strong className="text-foreground text-base leading-snug font-extrabold">
                   {lbl.itemName}
                 </strong>
 
-                <div className="border-t border-border/80 pt-2.5 flex flex-col gap-1">
+                <div className="border-border/80 flex flex-col gap-1.5 border-t pt-2.5">
                   {activeConfig.showStartedAt ? (
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-muted-foreground">
+                        {lbl.kind === "RAW" ? "Ngày mở:" : "Ngày sơ chế:"}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <KitchenTimePickerPopover
+                          value={toLocalTimeInput(lbl.startedAt)}
+                          ariaLabel={`Chọn giờ ${lbl.itemName}`}
+                          onConfirm={(hhmm) =>
+                            onUpdateStartedTime(lbl.id, hhmm)
+                          }
+                        />
+                        <span className="text-muted-foreground text-[11px] tabular-nums">
+                          {new Date(lbl.startedAt).toLocaleDateString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                  {lbl.kind === "RAW" ? (
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">Mở / Làm:</span>
+                      <span className="text-muted-foreground">
+                        HSD gốc (NCC):
+                      </span>
                       <span className="font-medium tabular-nums">
-                        {formatDateTimeVn(lbl.startedAt)}
+                        {lbl.primaryExpiryDate
+                          ? formatDateVn(lbl.primaryExpiryDate)
+                          : "Chưa cập nhật"}
                       </span>
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold text-foreground">HSD:</span>
-                    <strong className="font-extrabold text-destructive tabular-nums">
+                    <span className="text-foreground font-bold">HSD:</span>
+                    <strong className="text-destructive font-extrabold tabular-nums">
                       {formatDateTimeVn(lbl.effectiveExpiryAt)}
                     </strong>
                   </div>
-                  {activeConfig.storageNote.length > 0 ? (
-                    <span className="text-[11px] text-muted-foreground">
-                      {activeConfig.storageNote}
-                    </span>
-                  ) : null}
+                  <div className="flex items-center justify-between pt-0.5 text-xs">
+                    <span className="text-muted-foreground">Bảo quản:</span>
+                    <Badge variant="secondary" className="text-[11px]">
+                      {lbl.storageCondition}
+                    </Badge>
+                  </div>
                 </div>
               </div>
             );

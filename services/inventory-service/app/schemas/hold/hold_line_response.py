@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
-from app.models.hold_status import HoldStatus
 from pydantic import BaseModel, ConfigDict
+
+from app.models.hold_status import HoldStatus
 
 
 class HoldLineResponse(BaseModel):

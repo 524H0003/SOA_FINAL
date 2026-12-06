@@ -2,7 +2,10 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { CustomerLayout } from "@/src/components/layout/CustomerLayout";
-import { EmptyState, PageContainer } from "@/src/components/layout/LayoutPrimitives";
+import {
+  EmptyState,
+  PageContainer,
+} from "@/src/components/layout/LayoutPrimitives";
 
 /** Catch-all 404 page rendered for unrecognized routes. */
 function NotFoundPage(): React.JSX.Element {

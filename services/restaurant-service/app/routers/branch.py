@@ -1,5 +1,11 @@
 """BranchController implementing UC-007 branch lifecycle and UC-009 branch tables/areas."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE
+from sqlalchemy.orm import Session
+
 from app.clients.order_client import OrderClient
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
@@ -10,12 +16,6 @@ from app.schemas.branch.table_area_rename_request import TableAreaRenameRequest
 from app.schemas.table.table_response import TableResponse
 from app.services.branch.branch_service import BranchService
 from app.services.table.table_service import TableService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE
 
 
 def get_order_client() -> OrderClient:

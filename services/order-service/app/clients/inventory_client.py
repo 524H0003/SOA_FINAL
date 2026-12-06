@@ -1,11 +1,11 @@
 """InventoryClient orchestrating atomic BOM holds for UC-013, UC-014, UC-015, UC-016."""
 
 import httpx
+from fastapi import HTTPException, status
+from shared.clients.base import BaseClient
+
 from app.clients.stock_hold_summary import StockHoldSummary
 from app.core.config import settings
-from fastapi import HTTPException, status
-
-from shared.clients.base import BaseClient
 
 
 class InventoryClient(BaseClient[StockHoldSummary]):

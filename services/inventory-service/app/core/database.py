@@ -2,15 +2,15 @@
 
 from collections.abc import Generator
 
-from app.core.config import settings
-from sqlalchemy import Engine
-from sqlalchemy.orm import DeclarativeBase, Session
-
 from shared.database import (
     create_engine_from_settings,
     create_session_factory,
     init_db,
 )
+from sqlalchemy import Engine, text
+from sqlalchemy.orm import DeclarativeBase, Session
+
+from app.core.config import settings
 
 
 class Base(DeclarativeBase):
@@ -55,9 +55,25 @@ def init_database() -> None:
     from app.models.stock_ledger import StockLedger  # noqa: F401, PLC0415
     from app.models.stock_receipt import StockReceipt  # noqa: F401, PLC0415
     from app.models.stock_receipt_line import StockReceiptLine  # noqa: F401, PLC0415
+    from app.models.stock_transfer import StockTransfer  # noqa: F401, PLC0415
+    from app.models.stock_transfer_line import StockTransferLine  # noqa: F401, PLC0415
+    from app.models.stock_transfer_status import StockTransferStatus  # noqa: F401, PLC0415
     from app.models.stocktake import Stocktake  # noqa: F401, PLC0415
     from app.models.supplier import Supplier  # noqa: F401, PLC0415
     from app.models.warehouse import Warehouse  # noqa: F401, PLC0415
+    from app.models.warehouse_type import WarehouseType  # noqa: F401, PLC0415
     from app.models.waste_disposal import WasteDisposal  # noqa: F401, PLC0415
 
     init_db(Base.metadata, engine)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(
+                text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS specification VARCHAR(255);")
+            )
+            conn.execute(
+                text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS usage_instructions TEXT;")
+            )
+            conn.execute(text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS image_url TEXT;"))
+            conn.execute(
+                text("ALTER TABLE prep_templates ADD COLUMN IF NOT EXISTS code VARCHAR(64);")
+            )

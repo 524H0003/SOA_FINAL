@@ -2,6 +2,9 @@
 
 from datetime import UTC, datetime
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.hold_status import HoldStatus
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
@@ -13,8 +16,6 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.stock.stock_issue_create_request import StockIssueCreateRequest
 from app.services.recipe.recipe_service import convert_quantity
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class StockIssueService:
@@ -34,16 +35,19 @@ class StockIssueService:
         )
 
     def list_issues(self, branch_id: str | None = None) -> list[StockIssue]:
-        """List stock issues optionally filtered by branch default warehouse."""
+        """List stock issues optionally filtered by branch kitchen warehouse."""
         query = self.db.query(StockIssue).filter(StockIssue.is_deleted.is_(False))
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            warehouse = self.warehouse_service.get_kitchen_warehouse(branch_id)
             query = query.filter(StockIssue.warehouse_id == warehouse.id)
         return query.order_by(StockIssue.created_at.desc()).all()
 
     def create_issue(self, data: StockIssueCreateRequest, *, issued_by: str) -> StockIssue:
-        """Create a DRAFT stock issue/pick document validating warehouse, ingredient, and unit."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        """Create a DRAFT stock issue/pick document validating warehouse, ingredient, and unit.
+        
+        Validates that the target warehouse is KITCHEN type (only KITCHEN warehouses can issue stock).
+        """
+        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
         ingredient = (
             self.db.query(Ingredient)
             .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))

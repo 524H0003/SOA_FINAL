@@ -2,10 +2,11 @@
 
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.models.session import UserSession
 from app.services.security.security_service import SecurityService
-from sqlalchemy.orm import Session
 
 
 class SessionService:

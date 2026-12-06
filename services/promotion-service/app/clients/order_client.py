@@ -1,10 +1,10 @@
 """OrderClient querying completed orders for UC-040 Reporting Facade."""
 
 import httpx
+from shared.clients.base import BaseClient
+
 from app.clients.completed_order_summary import CompletedOrderSummary
 from app.core.config import settings
-
-from shared.clients.base import BaseClient
 
 
 class OrderClient(BaseClient[CompletedOrderSummary]):

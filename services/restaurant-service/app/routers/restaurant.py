@@ -1,5 +1,11 @@
 """RestaurantController implementing UC-006 public menu and brand CRUD."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.helpers.response_serializers import serialize_restaurant, serialize_restaurant_detail
@@ -9,12 +15,6 @@ from app.schemas.restaurant.restaurant_detail_response import RestaurantDetailRe
 from app.schemas.restaurant.restaurant_response import RestaurantResponse
 from app.schemas.restaurant.restaurant_update_request import RestaurantUpdateRequest
 from app.services.restaurant.restaurant_service import RestaurantService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE
 
 
 @router(prefix="/api/v1/restaurants")

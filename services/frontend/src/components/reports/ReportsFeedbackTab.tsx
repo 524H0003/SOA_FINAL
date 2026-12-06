@@ -75,9 +75,8 @@ export function ReportsFeedbackTab({
             <Stack gap="xs">
               <CardTitle>Đánh giá &amp; Phản hồi từ khách hàng</CardTitle>
               <CardDescription>
-                Tổng hợp{" "}
-                {filtered.length.toLocaleString("vi-VN")} nhận xét từ bàn ăn
-                theo từng mức sao.
+                Tổng hợp {filtered.length.toLocaleString("vi-VN")} nhận xét từ
+                bàn ăn theo từng mức sao.
               </CardDescription>
             </Stack>
             <InlineRow>
@@ -107,10 +106,10 @@ export function ReportsFeedbackTab({
             />
           ) : (
             <Stack gap="lg">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {paged.map((fb) => (
-                  <Card key={fb.id} className="py-0 gap-0">
-                    <div className="p-4 flex flex-col gap-3">
+                  <Card key={fb.id} className="gap-0 py-0">
+                    <div className="flex flex-col gap-3 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <InlineRow>
                           <Badge variant="outline">Bàn {fb.tableNumber}</Badge>
@@ -119,7 +118,7 @@ export function ReportsFeedbackTab({
                         <MutedText>{formatDateTimeVn(fb.createdAt)}</MutedText>
                       </div>
 
-                      <div className="text-xs font-medium text-foreground">
+                      <div className="text-foreground text-xs font-medium">
                         {fb.customerName || "Khách tại bàn"}
                         {fb.customerPhone ? ` · ${fb.customerPhone}` : ""}
                       </div>
@@ -131,13 +130,13 @@ export function ReportsFeedbackTab({
                             className={
                               idx < fb.rating
                                 ? "size-4 fill-amber-400 text-amber-400"
-                                : "size-4 text-muted-foreground/30"
+                                : "text-muted-foreground/30 size-4"
                             }
                           />
                         ))}
                       </div>
 
-                      <p className="text-sm text-foreground leading-relaxed">
+                      <p className="text-foreground text-sm leading-relaxed">
                         {fb.comment}
                       </p>
                     </div>

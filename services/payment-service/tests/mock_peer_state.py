@@ -4,7 +4,6 @@ import json
 from dataclasses import dataclass, field
 
 import httpx
-
 from shared.security.bitmask import ROLE_BITMASKS
 
 

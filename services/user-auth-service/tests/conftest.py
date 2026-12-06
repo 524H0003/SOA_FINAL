@@ -5,6 +5,9 @@ from __future__ import annotations
 import sys
 
 import pytest
+from sqlalchemy.orm import Session
+from test_utils.fixtures import apply_test_fixtures
+
 from app.core import database as db_module
 from app.core.config import settings
 from app.core.database import Base, get_db, init_database
@@ -18,8 +21,6 @@ from app.models.user_audit_log import UserAuditLog
 from app.models.user_role import UserRole
 from app.models.user_status import UserStatus
 from app.services.security.security_service import SecurityService
-from sqlalchemy.orm import Session
-from test_utils.fixtures import apply_test_fixtures
 
 models = [
     UserRole,

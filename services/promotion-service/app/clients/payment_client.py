@@ -3,11 +3,11 @@
 from datetime import date
 
 import httpx
+from shared.clients.base import BaseClient
+
 from app.clients.payment_tx_summary import PaymentTxSummary
 from app.clients.tip_record_summary import TipRecordSummary
 from app.core.config import settings
-
-from shared.clients.base import BaseClient
 
 
 class PaymentClient(BaseClient[PaymentTxSummary]):

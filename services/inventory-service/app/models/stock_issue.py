@@ -3,13 +3,13 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.core.database import Base
-from app.models.stock_issue_status import StockIssueStatus
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, DateTime, ForeignKey, Numeric, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.stock_issue_status import StockIssueStatus
 
 
 class StockIssue(Base, BaseEntity):

@@ -217,7 +217,8 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
     bit: PERMISSIONS.PROMO_MANAGE,
     code: "PROMO_MANAGE",
     label: "Quản lý Khuyến mãi",
-    description: "Tạo mã khuyến mãi, điều chỉnh trang chủ và theo dõi lượt dùng",
+    description:
+      "Tạo mã khuyến mãi, điều chỉnh trang chủ và theo dõi lượt dùng",
   },
   {
     bit: PERMISSIONS.INVENTORY_PRICE_WRITE,
@@ -235,7 +236,8 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
     bit: PERMISSIONS.REPORT_VIEW,
     code: "REPORT_VIEW",
     label: "Xem Báo cáo & Đánh giá",
-    description: "Xem doanh thu thuần, giá vốn món ăn, quỹ tip và phản hồi khách",
+    description:
+      "Xem doanh thu thuần, giá vốn món ăn, quỹ tip và phản hồi khách",
   },
   {
     bit: PERMISSIONS.SUPPLIER_MANAGE,

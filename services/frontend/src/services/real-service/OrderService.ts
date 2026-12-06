@@ -20,7 +20,10 @@ function makeIdempotencyKey(prefix: string): string {
 
 /** Order placement, KDS progression, payment settlement, and service calls. */
 export class OrderService {
-  /** Submits a hotpot order round, locks quote, and optionally starts online pay. */
+  /**
+   * Submits a hotpot order round, locks quote, and optionally starts online
+   * pay.
+   */
   public async placeOrder(
     params: PlaceOrderParams,
   ): Promise<OperationResult<OrderRecord>> {
@@ -177,7 +180,10 @@ export class OrderService {
     };
   }
 
-  /** Marks a SERVED kitchen ticket COMPLETED after delivery to the table (UC-018). */
+  /**
+   * Marks a SERVED kitchen ticket COMPLETED after delivery to the table
+   * (UC-018).
+   */
   public async deliverOrderLines(
     orderId: string,
     _lineIndex?: number,

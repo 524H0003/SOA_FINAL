@@ -1,6 +1,4 @@
-import {
-  InventoryShelfLifeSection,
-} from "@/src/components/inventory/InventoryShelfLifeSection";
+import { InventoryShelfLifeSection } from "@/src/components/inventory/InventoryShelfLifeSection";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
@@ -11,6 +9,7 @@ import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Standalone Shelf-Life Governance & Thermal Label Configuration page:
+ *
  * - Primary NCC expiry dates, post-open ingredient hours & prep standards
  * - Thermal label layout & content designer for Admin/HTTT
  */
@@ -26,9 +25,11 @@ function ShelfLifeManagementPage(): React.JSX.Element {
       .filter((w) => w.branchId === state.activeBranchId)
       .map((w) => w.id),
   );
-  const branchIngredients = state.ingredients.filter((i) =>
+  const matchedIngredients = state.ingredients.filter((i) =>
     branchWarehouseIds.has(i.warehouseId),
   );
+  const branchIngredients =
+    matchedIngredients.length > 0 ? matchedIngredients : state.ingredients;
 
   return (
     <BackofficeLayout
@@ -39,13 +40,22 @@ function ShelfLifeManagementPage(): React.JSX.Element {
         <InventoryShelfLifeSection
           isAdmin={isAdmin}
           branchIngredients={branchIngredients}
+          suppliers={state.suppliers}
           prepTemplates={state.prepTemplates}
           labelTemplateConfig={state.labelTemplateConfig}
-          onUpdatePostOpenHours={async (ingId, hrs, primaryExpiryDate) => {
+          onUpdatePostOpenHours={async (
+            ingId,
+            hrs,
+            primaryExpiryDate,
+            storageCondition,
+            extra,
+          ) => {
             const res = await restaurantService.updateIngredientShelfLifeRule(
               ingId,
               hrs,
               primaryExpiryDate,
+              storageCondition,
+              extra,
             );
             if (!res.ok) {
               toast.error(res.message);
@@ -64,7 +74,8 @@ function ShelfLifeManagementPage(): React.JSX.Element {
             refreshState();
           }}
           onSaveLabelTemplateConfig={async (config) => {
-            const res = await restaurantService.updateLabelTemplateConfig(config);
+            const res =
+              await restaurantService.updateLabelTemplateConfig(config);
             if (!res.ok) {
               toast.error(res.message);
               return;

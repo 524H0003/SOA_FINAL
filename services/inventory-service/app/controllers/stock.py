@@ -1,16 +1,21 @@
 """StockController implementing UC-025 stock visibility, low-stock alerts, and ledger."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import get, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    ORDER_PROCESS,
+    REPORT_VIEW,
+    SHELF_LIFE_CONFIG,
+)
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_ledger_response import StockLedgerResponse
 from app.schemas.stock.stock_query_response import StockQueryResponse
 from app.services.stock.stock_query_service import StockQueryService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import get, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, REPORT_VIEW
 
 
 @router(prefix="/api/v1/stock")
@@ -39,7 +44,10 @@ class StockController:
         low_stock_only: bool = Query(False),
     ) -> StockQueryResponse:
         """Return physical, reserved, available stock and low-stock flags for a branch."""
-        claims = await self.auth.require_any_permission(request, [INVENTORY_MAN, REPORT_VIEW])
+        claims = await self.auth.require_any_permission(
+            request,
+            [INVENTORY_MAN, REPORT_VIEW, ORDER_PROCESS, SHELF_LIFE_CONFIG],
+        )
         effective_branch = branch_id or claims.branch_id
         if effective_branch is None:
             raise HTTPException(
@@ -65,7 +73,10 @@ class StockController:
         ingredient_id: str | None = Query(None),
     ) -> list[StockLedgerResponse]:
         """List immutable stock_ledger audit movements within branch scope."""
-        claims = await self.auth.require_any_permission(request, [INVENTORY_MAN, REPORT_VIEW])
+        claims = await self.auth.require_any_permission(
+            request,
+            [INVENTORY_MAN, REPORT_VIEW, ORDER_PROCESS, SHELF_LIFE_CONFIG],
+        )
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch)

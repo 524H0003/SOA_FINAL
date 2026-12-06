@@ -1,10 +1,11 @@
 """ShelfLifeCatalogResponse schema for GET /api/v1/shelf-life/items (UC-038)."""
 
+from pydantic import BaseModel
+
 from app.schemas.shelf_life.label_template_config_response import LabelTemplateConfigResponse
 from app.schemas.shelf_life.prep_template_response import PrepTemplateResponse
 from app.schemas.shelf_life.shelf_life_label_response import ShelfLifeLabelResponse
 from app.schemas.shelf_life.shelf_life_rule_response import ShelfLifeRuleResponse
-from pydantic import BaseModel
 
 
 class ShelfLifeCatalogResponse(BaseModel):

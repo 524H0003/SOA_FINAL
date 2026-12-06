@@ -2,6 +2,9 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.menu_item_detail import MenuItemDetail
 from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
@@ -11,8 +14,6 @@ from app.models.quote_status import QuoteStatus
 from app.schemas.order.order_response import OrderResponse
 from app.schemas.order.quote_response import QuoteResponse
 from app.schemas.order_item.order_item_response import OrderItemResponse
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class OrderSerializer:

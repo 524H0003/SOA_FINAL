@@ -2,6 +2,9 @@
 
 import secrets
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.branch import Branch
 from app.models.table import Table
 from app.models.table_operation import TableOperation
@@ -13,8 +16,6 @@ from app.schemas.table.table_create_request import TableCreateRequest
 from app.schemas.table.table_operation_request import TableOperationRequest
 from app.schemas.table.table_response import TableResponse
 from app.schemas.table.table_update_request import TableUpdateRequest
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class TableService:

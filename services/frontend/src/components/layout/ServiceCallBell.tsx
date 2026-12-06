@@ -8,8 +8,8 @@ import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatTimeShort, hasBitPermission } from "@/src/utils/formatters";
 
 /**
- * Header notification bell surfacing pending table service & cash calls
- * for branch floor staff and branch managers (excluding system admin).
+ * Header notification bell surfacing pending table service & cash calls for
+ * branch floor staff and branch managers (excluding system admin).
  */
 export function ServiceCallBell(): React.JSX.Element | null {
   const { state, currentUser, refreshState } = useRestaurant();
@@ -59,17 +59,17 @@ export function ServiceCallBell(): React.JSX.Element | null {
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Thông báo gọi phục vụ tại bàn"
         className={
-          "relative size-9 sm:size-10 rounded-xl border border-border/80 " +
+          "border-border/80 relative size-9 rounded-xl border sm:size-10 " +
           "bg-background hover:bg-muted flex items-center justify-center " +
-          "text-foreground transition-colors cursor-pointer"
+          "text-foreground cursor-pointer transition-colors"
         }
       >
         <BellRing className="size-4 sm:size-4.5" />
         {pendingCalls.length > 0 ? (
           <span
             className={
-              "absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full " +
-              "bg-destructive text-white text-[11px] font-bold flex " +
+              "absolute -top-1.5 -right-1.5 h-5 min-w-5 rounded-full px-1 " +
+              "bg-destructive flex text-[11px] font-bold text-white " +
               "items-center justify-center shadow-xs"
             }
           >
@@ -81,14 +81,14 @@ export function ServiceCallBell(): React.JSX.Element | null {
       {open ? (
         <div
           className={
-            "absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border " +
-            "border-border bg-popover text-popover-foreground shadow-lg z-50 " +
+            "absolute right-0 mt-2 w-80 rounded-2xl border sm:w-96 " +
+            "border-border bg-popover text-popover-foreground z-50 shadow-lg " +
             "overflow-hidden"
           }
         >
           <div
             className={
-              "px-4 py-3 border-b border-border/70 flex items-center " +
+              "border-border/70 flex items-center border-b px-4 py-3 " +
               "justify-between"
             }
           >
@@ -97,27 +97,27 @@ export function ServiceCallBell(): React.JSX.Element | null {
             </strong>
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-border/50">
+          <div className="divide-border/50 max-h-80 divide-y overflow-y-auto">
             {pendingCalls.length === 0 ? (
-              <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+              <p className="text-muted-foreground px-4 py-6 text-center text-xs">
                 Hiện không có yêu cầu gọi bàn nào.
               </p>
             ) : (
               pendingCalls.map((call) => (
                 <div
                   key={call.id}
-                  className="px-4 py-3 flex items-start justify-between gap-3"
+                  className="flex items-start justify-between gap-3 px-4 py-3"
                 >
-                  <div className="flex flex-col gap-0.5 min-w-0">
+                  <div className="flex min-w-0 flex-col gap-0.5">
                     <div className="flex items-center gap-2">
-                      <strong className="text-sm font-bold text-foreground">
+                      <strong className="text-foreground text-sm font-bold">
                         Bàn {call.tableNumber}
                       </strong>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-muted-foreground text-[11px]">
                         {formatTimeShort(call.createdAt)}
                       </span>
                     </div>
-                    <span className="text-xs text-muted-foreground break-words">
+                    <span className="text-muted-foreground text-xs break-words">
                       {call.requestType}
                     </span>
                   </div>

@@ -1,5 +1,8 @@
 """WasteDisposalService implementing UC-039 waste/loss vouchers with ledger debit."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
@@ -7,8 +10,6 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.waste.waste_disposal_create_request import WasteDisposalCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class WasteDisposalService:

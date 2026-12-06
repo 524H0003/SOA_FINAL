@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
+
 from tests.mock_peer_state import MockPeerState
 
 

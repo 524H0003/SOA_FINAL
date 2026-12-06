@@ -57,9 +57,7 @@ function KitchenPage(): React.JSX.Element {
     "BAR",
   ];
   const effectiveStation: StationFilter =
-    allowedStations.length === 1
-      ? (allowedStations[0] ?? "BAR")
-      : station;
+    allowedStations.length === 1 ? (allowedStations[0] ?? "BAR") : station;
 
   const branchOrders = state.orders
     .filter((ord) => ord.branchId === state.activeBranchId)
@@ -137,11 +135,13 @@ function KitchenPage(): React.JSX.Element {
     ord.lines.some((line) => isLineInView(line)),
   );
 
-  const servedSinceRef = useRef<Record<string, number>>({});
+  const servedSinceRef = useRef<Map<string, number>>(new Map());
 
   /** Moves order ticket to next preparation stage. */
   async function handleAdvance(orderId: string): Promise<void> {
-    servedSinceRef.current[orderId] = Date.now();
+    if (!servedSinceRef.current.has(orderId)) {
+      servedSinceRef.current.set(orderId, Date.now());
+    }
     const res = await restaurantService.advanceKitchenOrder(orderId);
     refreshState();
     if (!res.ok) {
@@ -150,8 +150,14 @@ function KitchenPage(): React.JSX.Element {
   }
 
   /** Marks an individual dish ready on KDS so service staff can run it early. */
-  async function handleToggleLine(orderId: string, lineIndex: number): Promise<void> {
-    const res = await restaurantService.toggleOrderLineReady(orderId, lineIndex);
+  async function handleToggleLine(
+    orderId: string,
+    lineIndex: number,
+  ): Promise<void> {
+    const res = await restaurantService.toggleOrderLineReady(
+      orderId,
+      lineIndex,
+    );
     refreshState();
     if (!res.ok) {
       toast.error(res.message);
@@ -218,11 +224,11 @@ function KitchenPage(): React.JSX.Element {
                   }));
 
                 const isServed = viewMode === "SERVED";
-                if (isServed && servedSinceRef.current[ord.id] === undefined) {
-                  servedSinceRef.current[ord.id] = nowMs;
+                if (isServed && !servedSinceRef.current.has(ord.id)) {
+                  servedSinceRef.current.set(ord.id, nowMs);
                 }
                 const startMs = isServed
-                  ? (servedSinceRef.current[ord.id] ?? nowMs)
+                  ? (servedSinceRef.current.get(ord.id) ?? nowMs)
                   : new Date(ord.createdAt).getTime();
                 const elapsedSeconds = Math.max(
                   0,

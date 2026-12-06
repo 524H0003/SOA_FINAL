@@ -14,6 +14,9 @@ import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/RealRestaurantService";
 import { formatVnd } from "@/src/utils/formatters";
 
+/**
+ * Props for PosVoucherPickerDialog component.
+ */
 export interface PosVoucherPickerDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
@@ -25,7 +28,10 @@ export interface PosVoucherPickerDialogProps {
   readonly onClearCode: () => void;
 }
 
-/** Dialog allowing single-voucher selection or manual private code entry for a table bill. */
+/**
+ * Dialog allowing single-voucher selection or manual private code entry for a
+ * table bill.
+ */
 export function PosVoucherPickerDialog({
   open,
   onOpenChange,

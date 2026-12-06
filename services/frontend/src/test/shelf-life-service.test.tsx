@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { inventoryApi, inventoryOpsApi, restaurantApi } from "@/src/services/api";
+import {
+  inventoryApi,
+  inventoryOpsApi,
+  restaurantApi,
+} from "@/src/services/api";
 import { ShelfLifeService } from "@/src/services/real-service/ShelfLifeService";
 
 const SAMPLE_LABEL = {
