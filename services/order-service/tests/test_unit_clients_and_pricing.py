@@ -17,7 +17,7 @@ from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
 from app.core.auth_guard import AuthGuard
-from app.models.kitchen_station import KitchenStation
+
 from app.schemas.order.order_quote_request import OrderQuoteRequest
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.services.order.order_serializer import OrderSerializer
@@ -74,7 +74,7 @@ def test_order_serializer_resolves_modifier_pricing_and_rejects_unavailable() ->
     price, factor, station = OrderSerializer.resolve_item_pricing(dish, "Large")
     assert price == Decimal("125000.00")
     assert factor == Decimal("1.50")
-    assert station == KitchenStation.HOT_POT
+    assert station == "HOT_POT"
 
     with pytest.raises(HTTPException) as bad_mod:
         OrderSerializer.resolve_item_pricing(dish, "NoSuchModifier")

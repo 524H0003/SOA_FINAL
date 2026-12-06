@@ -15,7 +15,6 @@ from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core.auth_guard import AuthGuard
 from app.core.media_url import format_media_url, resolve_image_key
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_state import MenuItemState
 from app.schemas.branch.branch_create_request import BranchCreateRequest
 from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
@@ -58,7 +57,7 @@ def test_request_schemas_forbid_extra_and_enforce_bounds() -> None:
         MenuItemCreateRequest(
             category_id="c1",
             name="Dish",
-            station=KitchenStation.HOT_POT,
+            station="HOT_POT",
             price=Decimal("-1.00"),
             prep_time_minutes=5,
         )

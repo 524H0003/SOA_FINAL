@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.helpers.response_serializers import serialize_menu_item
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_state import MenuItemState
 from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
 from app.schemas.menu_item.menu_item_response import MenuItemResponse
@@ -34,7 +33,7 @@ class MenuItemController:
     async def list_items(
         self,
         category_id: str | None = Query(None),
-        station: KitchenStation | None = Query(None),
+        station: str | None = Query(None),
         state: MenuItemState | None = Query(None),
         is_available: bool | None = Query(None),
     ) -> list[MenuItemResponse]:

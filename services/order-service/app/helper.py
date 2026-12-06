@@ -5,7 +5,6 @@ from contextlib import closing
 from decimal import Decimal
 
 from app.core.database import get_db, init_database
-from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.order_status import OrderStatus
@@ -52,7 +51,7 @@ def seed_demo_order(branch_id: str = "demo-branch-d1") -> bool:
                 order_id=order.id,
                 menu_item_id="demo-item-mala",
                 menu_item_name="Sichuan Mala Broth",
-                station=KitchenStation.HOT_POT,
+                station="HOT_POT",
                 modifier_name="Large Pot",
                 quantity_factor=Decimal("1.50"),
                 quantity=1,
@@ -68,7 +67,7 @@ def seed_demo_order(branch_id: str = "demo-branch-d1") -> bool:
                 order_id=order.id,
                 menu_item_id="demo-item-tea",
                 menu_item_name="Iced Plum Tea",
-                station=KitchenStation.BAR,
+                station="BAR",
                 quantity_factor=Decimal("1.00"),
                 quantity=1,
                 unit_price=Decimal("35000.00"),
