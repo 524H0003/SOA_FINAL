@@ -8,6 +8,7 @@ import {
 import { ReportsFeedbackTab } from "@/src/components/reports/ReportsFeedbackTab";
 import { ReportsNetRevenueSection } from "@/src/components/reports/ReportsNetRevenueSection";
 import { ReportsTipTab } from "@/src/components/reports/ReportsTipTab";
+import { TraceabilityViewer } from "@/src/components/reports/TraceabilityViewer";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
 
@@ -17,7 +18,7 @@ import { PERMISSIONS } from "@/src/types/restaurant";
  * Feedback logs.
  */
 function ReportsPage(): React.JSX.Element {
-  const { state } = useRestaurant();
+  const { state, currentUser } = useRestaurant();
 
   const branchReviews = state.reviews.filter(
     (r) => r.branchId === state.activeBranchId,
@@ -36,6 +37,7 @@ function ReportsPage(): React.JSX.Element {
                 <TabsTrigger value="revenue">Doanh thu</TabsTrigger>
                 <TabsTrigger value="tips">Quỹ tiền Tip</TabsTrigger>
                 <TabsTrigger value="feedback">Phản hồi khách hàng</TabsTrigger>
+                <TabsTrigger value="traceability">Truy xuất</TabsTrigger>
               </TabsList>
             </ScrollRow>
 
@@ -48,6 +50,7 @@ function ReportsPage(): React.JSX.Element {
               orders={state.orders}
             />
             <ReportsFeedbackTab reviews={branchReviews} />
+            <TraceabilityViewer currentUser={currentUser} />
           </Tabs>
         </LargeTabsBox>
       </PageContainer>

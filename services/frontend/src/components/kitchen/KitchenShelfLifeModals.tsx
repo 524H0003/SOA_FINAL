@@ -118,6 +118,8 @@ export interface KitchenShelfLifeModalsProps {
   readonly activeConfig: LabelTemplateConfig;
   /** Confirms the queued label print run. */
   readonly onConfirmPrint: () => void;
+  /** Creates a RAW_OPENED label for the currently inspected ingredient. */
+  readonly onCreateLabel?: (ingredientId: string) => Promise<void>;
 }
 
 /** Single selectable row in the Kitchen Shelf-Life checklist. */
@@ -191,6 +193,7 @@ export function KitchenShelfLifeModals({
   onUpdateStartedTime,
   activeConfig,
   onConfirmPrint,
+  onCreateLabel,
 }: KitchenShelfLifeModalsProps): React.JSX.Element {
   return (
     <>
@@ -207,20 +210,35 @@ export function KitchenShelfLifeModals({
         }
         footer={
           detailTarget ? (
-            <Button
-              variant={
-                selectedIds.has(detailTarget.id) ? "secondary" : "default"
-              }
-              onClick={() => {
-                onToggleSelect(detailTarget.id);
-                onCloseDetail();
-              }}
-            >
-              <Check />
-              {selectedIds.has(detailTarget.id)
-                ? "Bỏ khỏi danh sách in"
-                : "Thêm vào in tem"}
-            </Button>
+            <>
+              {detailTarget.kind === "RAW" && detailIng && onCreateLabel ? (
+                <Button
+                  variant="default"
+                  onClick={() => {
+                    onCreateLabel(detailIng.id);
+                    onCloseDetail();
+                  }}
+                  className="mr-2"
+                >
+                  <Printer />
+                  Tạo tem khui gói
+                </Button>
+              ) : null}
+              <Button
+                variant={
+                  selectedIds.has(detailTarget.id) ? "secondary" : "default"
+                }
+                onClick={() => {
+                  onToggleSelect(detailTarget.id);
+                  onCloseDetail();
+                }}
+              >
+                <Check />
+                {selectedIds.has(detailTarget.id)
+                  ? "Bỏ khỏi danh sách in"
+                  : "Thêm vào in tem"}
+              </Button>
+            </>
           ) : null
         }
       >

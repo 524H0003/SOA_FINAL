@@ -139,8 +139,20 @@ export const restaurantService = {
   ) => inventoryService.addIngredient(payload),
   updateIngredientPrice: (ingredientId: string, unitCost: number) =>
     inventoryService.updateIngredientPrice(ingredientId, unitCost),
-  addWarehouse: (branchId: string, name: string, storageType: string) =>
-    inventoryService.addWarehouse(branchId, name, storageType),
+  addWarehouse: (
+    branchId: string,
+    name: string,
+    warehouseType?: "MAIN" | "KITCHEN",
+    parentWarehouseId?: string | null,
+    isDefault?: boolean,
+  ) =>
+    inventoryService.addWarehouse(
+      branchId,
+      name,
+      warehouseType,
+      parentWarehouseId,
+      isDefault,
+    ),
   addSupplier: (payload: Parameters<typeof inventoryService.addSupplier>[0]) =>
     inventoryService.addSupplier(payload),
   createPurchaseOrder: (
@@ -159,6 +171,21 @@ export const restaurantService = {
     closedBy?: string,
   ) =>
     inventoryService.finalizeEndOfDayStocktake(countedMap, branchId, closedBy),
+  createStockTransfer: (
+    data: Parameters<typeof inventoryService.createStockTransfer>[0],
+  ) => inventoryService.createStockTransfer(data),
+  completeStockTransfer: (
+    transferId: string,
+  ) => inventoryService.completeStockTransfer(transferId),
+  listStockTransfers: (
+    params?: Parameters<typeof inventoryService.listStockTransfers>[0],
+  ) => inventoryService.listStockTransfers(params),
+  getStockTransfer: (
+    transferId: string,
+  ) => inventoryService.getStockTransfer(transferId),
+  getOrderTraceability: (
+    orderId: string,
+  ) => inventoryService.getOrderTraceability(orderId),
 
   // Promotion
   createVoucher: (

@@ -37,6 +37,7 @@ export function usePosController() {
   const [posVoucherInput, setPosVoucherInput] = useState<string>("");
   const [posVoucherCode, setPosVoucherCode] = useState<string | null>(null);
   const [cashTendered, setCashTendered] = useState<string>("");
+  const [tipInput, setTipInput] = useState<string>("");
   const [payMethodTab, setPayMethodTab] = useState<"CASH" | "QR">("QR");
   const [isPaying, setIsPaying] = useState<boolean>(false);
   const [receiptTarget, setReceiptTarget] = useState<ReceiptTarget | null>(
@@ -70,6 +71,7 @@ export function usePosController() {
       setSelectedTableId(tableParam);
       setPosDraft([]);
       setCashTendered("");
+      setTipInput("");
       setPayMethodTab("QR");
       setPosVoucherCode(null);
       setPosVoucherInput("");
@@ -301,10 +303,10 @@ export function usePosController() {
     if (
       method === "PAID_CASH" &&
       parsedCash > 0 &&
-      parsedCash < netUnpaidTotal
+      parsedCash < payableTotal
     ) {
       toast.error(
-        `Tiền khách đưa còn thiếu ${formatVnd(netUnpaidTotal - parsedCash)}.`,
+        `Tiền khách đưa còn thiếu ${formatVnd(payableTotal - parsedCash)}.`,
       );
       return;
     }
@@ -314,6 +316,7 @@ export function usePosController() {
         sessionId,
         method,
         posVoucherCode,
+        parsedTip,
       );
       cancelSePaySimulation();
       setQrOpen(false);
@@ -330,6 +333,7 @@ export function usePosController() {
         });
       }
       setCashTendered("");
+      setTipInput("");
       setPayMethodTab("CASH");
       setPosVoucherCode(null);
       setPosVoucherInput("");
@@ -409,7 +413,9 @@ export function usePosController() {
   }
 
   const parsedCash = Number(cashTendered.replace(/[^0-9]/g, "")) || 0;
-  const changeAmount = Math.max(0, parsedCash - netUnpaidTotal);
+  const parsedTip = Number(tipInput.replace(/[^0-9]/g, "")) || 0;
+  const payableTotal = netUnpaidTotal + parsedTip;
+  const changeAmount = Math.max(0, parsedCash - payableTotal);
   const draftTotal = posDraft.reduce((s, d) => s + d.unitPrice * d.quantity, 0);
 
   const {
@@ -444,6 +450,10 @@ export function usePosController() {
     setPosVoucherCode,
     cashTendered,
     setCashTendered,
+    tipInput,
+    setTipInput,
+    parsedTip,
+    payableTotal,
     payMethodTab,
     setPayMethodTab,
     isPaying,

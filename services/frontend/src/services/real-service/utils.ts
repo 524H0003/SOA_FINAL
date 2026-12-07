@@ -320,7 +320,12 @@ export function convertApiWarehouse(api: ApiWarehouse): Warehouse {
     id: api.id,
     branchId: api.branch_id,
     name: api.name,
+    warehouseType: api.warehouse_type,
+    parentWarehouseId: api.parent_warehouse_id,
+    isDefault: api.is_default,
     storageType: api.storage_type ?? "Kho tổng",
+    location: api.location ?? null,
+    isActive: api.is_active ?? true,
   };
 }
 

@@ -165,7 +165,9 @@ export interface RestaurantOperations {
   readonly addWarehouse: (
     branchId: string,
     name: string,
-    storageType: string,
+    warehouseType?: "MAIN" | "KITCHEN",
+    parentWarehouseId?: string | null,
+    isDefault?: boolean,
   ) => Promise<OperationResult<Warehouse>>;
   /** Adds a signed supplier (UC-042). */
   readonly addSupplier: (

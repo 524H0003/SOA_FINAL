@@ -29,6 +29,9 @@ import {
   printViaIframe,
 } from "./kitchenPrintHelpers";
 import { renderDetailView } from "./kitchenDetailViews";
+import { toast } from "@/src/components/layout/PillToaster";
+import { restaurantService } from "@/src/services/restaurantService";
+import { useRestaurant } from "@/src/context/RestaurantContext";
 
 /** Props for Kitchen Shelf-Life thermal printing workstation. */
 export interface KitchenShelfLifeSectionProps {
@@ -68,6 +71,7 @@ export function KitchenShelfLifeSection({
   labelTemplateConfig,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
   const activeConfig = labelTemplateConfig ?? DEFAULT_LABEL_CONFIG;
+  const { refreshState } = useRestaurant();
 
   const [mode, setMode] = useState<"RAW" | "PREP">("RAW");
   const [draftQuery, setDraftQuery] = useState<string>("");
@@ -460,7 +464,7 @@ export function KitchenShelfLifeSection({
         />
       </Stack>
       <KitchenShelfLifeModals
-        detailTarget={null}
+        detailTarget={detailTarget}
         onCloseDetail={() => setDetailTarget(null)}
         detailIng={detailIng}
         detailPrep={detailPrep}
@@ -473,6 +477,20 @@ export function KitchenShelfLifeSection({
         onUpdateStartedTime={handleUpdateStartedTime}
         activeConfig={activeConfig}
         onConfirmPrint={handleConfirmPrint}
+        onCreateLabel={async (ingredientId: string) => {
+          const res = await restaurantService.openIngredientPackage(
+            ingredientId,
+            "1.000",
+            1,
+            "Kitchen Staff",
+          );
+          if (res.ok) {
+            toast.success(res.message);
+            refreshState();
+          } else {
+            toast.error(res.message);
+          }
+        }}
       />
     </>
   );

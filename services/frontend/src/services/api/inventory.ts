@@ -13,8 +13,18 @@ export interface ApiWarehouse {
   readonly branch_id: string;
   /** Warehouse name. */
   readonly name: string;
+  /** Warehouse type: MAIN or KITCHEN. */
+  readonly warehouse_type: "MAIN" | "KITCHEN";
+  /** Parent warehouse UUID (required for KITCHEN, null for MAIN). */
+  readonly parent_warehouse_id: string | null;
+  /** Whether this is the default warehouse for the branch. */
+  readonly is_default: boolean;
   /** Storage type e.g. COLD / DRY. */
   readonly storage_type?: string | null;
+  /** Optional physical location/address. */
+  readonly location?: string | null;
+  /** Whether the warehouse is active. */
+  readonly is_active?: boolean;
 }
 
 /** Ingredient returned by /api/v1/ingredients. */
@@ -163,7 +173,10 @@ export const inventoryApi = {
   async createWarehouse(data: {
     readonly branch_id: string;
     readonly name: string;
-    readonly storage_type: string;
+    readonly warehouse_type?: "MAIN" | "KITCHEN";
+    readonly parent_warehouse_id?: string | null;
+    readonly is_default?: boolean;
+    readonly storage_type?: string;
   }): Promise<ApiResult<ApiWarehouse>> {
     return apiClient.post<ApiWarehouse>("/api/v1/warehouses", data, {
       errorPrefix: "Failed to create warehouse",
@@ -330,5 +343,91 @@ export const inventoryApi = {
       data,
       { errorPrefix: "Failed to close stocktake" },
     );
+  },
+
+  /** Stock transfer line payload for create/complete. */
+  /** Creates a stock transfer (DRAFT) from MAIN to KITCHEN warehouse. */
+  async createStockTransfer(data: {
+    readonly document_no: string;
+    readonly source_warehouse_id: string;
+    readonly dest_warehouse_id: string;
+    readonly lines: readonly {
+      readonly ingredient_id: string;
+      readonly lot_no: string;
+      readonly expiry_date: string;
+      readonly requested_qty: number;
+      readonly unit: string;
+    }[];
+    readonly notes?: string;
+  }): Promise<ApiResult<{ readonly id: string }>> {
+    return apiClient.post<{ readonly id: string }>("/api/v1/stock-transfers", data, {
+      errorPrefix: "Failed to create stock transfer",
+    });
+  },
+
+  /** Completes a stock transfer (Ship + Receive). */
+  async completeStockTransfer(
+    id: string,
+  ): Promise<ApiResult<{ readonly id: string }>> {
+    return apiClient.post<{ readonly id: string }>(
+      `/api/v1/stock-transfers/${id}/complete`,
+      {},
+      { errorPrefix: "Failed to complete stock transfer" },
+    );
+  },
+
+  /** Lists stock transfers with optional filters. */
+  async listStockTransfers(params?: {
+    readonly branch_id?: string;
+    readonly transfer_status?: string;
+    readonly limit?: number;
+    readonly offset?: number;
+  }): Promise<ApiResult<readonly unknown[]>> {
+    return apiClient.get<readonly unknown[]>("/api/v1/stock-transfers", {
+      params,
+      errorPrefix: "Failed to list stock transfers",
+    });
+  },
+
+  /** Gets a stock transfer by ID with all lines. */
+  async getStockTransfer(
+    id: string,
+  ): Promise<ApiResult<unknown>> {
+    return apiClient.get<unknown>(`/api/v1/stock-transfers/${id}`, {
+      errorPrefix: "Failed to get stock transfer",
+    });
+  },
+
+  /** Gets order traceability chain. */
+  async getOrderTraceability(
+    orderId: string,
+  ): Promise<ApiResult<{
+    readonly order_id: string;
+    readonly trace_chain: readonly {
+      readonly order_id: string;
+      readonly trace_type: string;
+      readonly ingredient_id: string;
+      readonly ingredient_name: string | null;
+      readonly warehouse_id: string;
+      readonly warehouse_name: string | null;
+      readonly quantity: number;
+      readonly ledger_id: string;
+      readonly ledger_created_at: string | null;
+      readonly receipt_chain: readonly {
+        readonly receipt_id: string | null;
+        readonly receipt_document_no: string | null;
+        readonly receipt_received_at: string | null;
+        readonly lot_no: string;
+        readonly expiry_date: string | null;
+        readonly received_qty: number;
+        readonly unit: string;
+        readonly supplier_code: string | null;
+        readonly supplier_name: string | null;
+      }[];
+    }[];
+  }>> {
+    return apiClient.get(`/api/v1/traceability/order/${orderId}`, {
+      errorPrefix: "Failed to get order traceability",
+    });
   },
 };

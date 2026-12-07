@@ -70,6 +70,10 @@ export function PosWorkspaceView({
     setPosVoucherCode,
     cashTendered,
     setCashTendered,
+    tipInput,
+    setTipInput,
+    parsedTip,
+    payableTotal,
     payMethodTab,
     setPayMethodTab,
     isPaying,
@@ -114,6 +118,7 @@ export function PosWorkspaceView({
                 setSelectedTableId(id);
                 setPosDraft([]);
                 setCashTendered("");
+                setTipInput("");
                 setPayMethodTab("QR");
                 setPosVoucherCode(null);
                 setPosVoucherInput("");
@@ -298,6 +303,42 @@ export function PosWorkspaceView({
                                 onChange={setPayMethodTab}
                               />
 
+                              <Stack gap="xs">
+                                <Label htmlFor="tip-amount">
+                                  Tiền tip (VND) — tách riêng khỏi doanh thu
+                                </Label>
+                                <Input
+                                  id="tip-amount"
+                                  placeholder="Nhập tiền tip (không bắt buộc)..."
+                                  value={tipInput}
+                                  onChange={(e) => setTipInput(e.target.value)}
+                                />
+                                <InlineRow gap="sm">
+                                  {[0, 10000, 20000, 50000].map((amt) => (
+                                    <Button
+                                      key={amt}
+                                      size="sm"
+                                      variant={
+                                        parsedTip === amt
+                                          ? "default"
+                                          : "outline"
+                                      }
+                                      onClick={() => setTipInput(String(amt))}
+                                    >
+                                      {amt === 0 ? "Không tip" : formatVnd(amt)}
+                                    </Button>
+                                  ))}
+                                </InlineRow>
+                                {parsedTip > 0 ? (
+                                  <InlineRow justify="between">
+                                    <MutedText>Tổng thu (món + tip)</MutedText>
+                                    <MetricValue>
+                                      {formatVnd(payableTotal)}
+                                    </MetricValue>
+                                  </InlineRow>
+                                ) : null}
+                              </Stack>
+
                               {payMethodTab === "CASH" ? (
                                 <Stack gap="xs">
                                   <Label htmlFor="cash-tender">
@@ -312,24 +353,24 @@ export function PosWorkspaceView({
                                     }
                                   />
                                   <PosQuickCashRow
-                                    exactAmount={netUnpaidTotal}
+                                    exactAmount={payableTotal}
                                     currentValue={cashTendered}
                                     onSelectAmount={(amt) =>
                                       setCashTendered(String(amt))
                                     }
                                   />
                                   {parsedCash > 0 &&
-                                  parsedCash < netUnpaidTotal ? (
+                                  parsedCash < payableTotal ? (
                                     <InlineRow justify="between">
                                       <MutedText>
                                         Tiền khách đưa còn thiếu
                                       </MutedText>
                                       <MetricValue>
-                                        {formatVnd(netUnpaidTotal - parsedCash)}
+                                        {formatVnd(payableTotal - parsedCash)}
                                       </MetricValue>
                                     </InlineRow>
                                   ) : null}
-                                  {parsedCash >= netUnpaidTotal &&
+                                  {parsedCash >= payableTotal &&
                                   parsedCash > 0 ? (
                                     <InlineRow justify="between">
                                       <MutedText>Tiền thừa</MutedText>
@@ -389,7 +430,7 @@ export function PosWorkspaceView({
                               ) : (
                                 <>
                                   <Banknote />
-                                  Thu tiền mặt · {formatVnd(netUnpaidTotal)}
+                                  Thu tiền mặt · {formatVnd(payableTotal)}
                                 </>
                               )}
                             </Button>
@@ -403,7 +444,7 @@ export function PosWorkspaceView({
                               {isCreatingQr
                                 ? "Đang tạo mã QR..."
                                 : `Hiện mã QR chuyển khoản · ` +
-                                  formatVnd(netUnpaidTotal)}
+                                  formatVnd(payableTotal)}
                             </Button>
                           )}
                         </PosFullWidthAction>

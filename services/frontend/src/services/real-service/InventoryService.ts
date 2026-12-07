@@ -120,12 +120,17 @@ export class InventoryService {
   public async addWarehouse(
     branchId: string,
     name: string,
-    storageType: string,
+    warehouseType: "MAIN" | "KITCHEN" = "MAIN",
+    parentWarehouseId: string | null = null,
+    isDefault: boolean = false,
   ): Promise<OperationResult<Warehouse>> {
     const res = await inventoryApi.createWarehouse({
       branch_id: branchId,
       name: name.trim(),
-      storage_type: storageType.trim() || "Kho lạnh",
+      warehouse_type: warehouseType,
+      parent_warehouse_id: parentWarehouseId,
+      is_default: isDefault,
+      storage_type: warehouseType === "KITCHEN" ? "Kho bếp" : "Kho tổng",
     });
     if (!res.ok) {
       return { ok: false, message: res.error.message };
@@ -287,6 +292,151 @@ export class InventoryService {
       data: {
         ...convertApiStocktake(closeRes.data, branchId),
         closedBy: closedBy ?? "Quản lý chi nhánh",
+      },
+    };
+  }
+
+  /** Creates a stock transfer from MAIN to KITCHEN warehouse. */
+  public async createStockTransfer(data: {
+    documentNo: string;
+    sourceWarehouseId: string;
+    destWarehouseId: string;
+    lines: readonly {
+      ingredientId: string;
+      lotNo: string;
+      expiryDate: string;
+      requestedQty: number;
+      unit: string;
+    }[];
+    notes?: string;
+  }): Promise<OperationResult<{ id: string }>> {
+    const res = await inventoryApi.createStockTransfer({
+      document_no: data.documentNo,
+      source_warehouse_id: data.sourceWarehouseId,
+      dest_warehouse_id: data.destWarehouseId,
+      lines: data.lines.map((line) => ({
+        ingredient_id: line.ingredientId,
+        lot_no: line.lotNo,
+        expiry_date: line.expiryDate,
+        requested_qty: line.requestedQty,
+        unit: line.unit,
+      })),
+      notes: data.notes,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã tạo chuyển kho ${data.documentNo}.`,
+      data: { id: res.data.id },
+    };
+  }
+
+  /** Completes a stock transfer (ship + receive). */
+  public async completeStockTransfer(
+    transferId: string,
+  ): Promise<OperationResult<{ id: string }>> {
+    const res = await inventoryApi.completeStockTransfer(transferId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã hoàn tất chuyển kho.`,
+      data: { id: res.data.id },
+    };
+  }
+
+  /** Lists stock transfers with optional filters. */
+  public async listStockTransfers(params?: {
+    branchId?: string;
+    transferStatus?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<OperationResult<readonly unknown[]>> {
+    const res = await inventoryApi.listStockTransfers({
+      branch_id: params?.branchId,
+      transfer_status: params?.transferStatus,
+      limit: params?.limit,
+      offset: params?.offset,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "", data: res.data };
+  }
+
+  /** Gets a stock transfer by ID. */
+  public async getStockTransfer(
+    transferId: string,
+  ): Promise<OperationResult<unknown>> {
+    const res = await inventoryApi.getStockTransfer(transferId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "", data: res.data };
+  }
+
+  /** Gets order traceability chain. */
+  public async getOrderTraceability(
+    orderId: string,
+  ): Promise<OperationResult<{
+    orderId: string;
+    traceChain: readonly {
+      orderId: string;
+      traceType: string;
+      ingredientId: string;
+      ingredientName: string | null;
+      warehouseId: string;
+      warehouseName: string | null;
+      quantity: number;
+      ledgerId: string;
+      ledgerCreatedAt: string | null;
+      receiptChain: readonly {
+        receiptId: string | null;
+        receiptDocumentNo: string | null;
+        receiptReceivedAt: string | null;
+        lotNo: string;
+        expiryDate: string | null;
+        receivedQty: number;
+        unit: string;
+        supplierCode: string | null;
+        supplierName: string | null;
+      }[];
+    }[];
+  }>> {
+    const res = await inventoryApi.getOrderTraceability(orderId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "",
+      data: {
+        orderId: res.data.order_id,
+        traceChain: res.data.trace_chain.map((item) => ({
+          orderId: item.order_id,
+          traceType: item.trace_type,
+          ingredientId: item.ingredient_id,
+          ingredientName: item.ingredient_name,
+          warehouseId: item.warehouse_id,
+          warehouseName: item.warehouse_name,
+          quantity: item.quantity,
+          ledgerId: item.ledger_id,
+          ledgerCreatedAt: item.ledger_created_at,
+          receiptChain: item.receipt_chain.map((r) => ({
+            receiptId: r.receipt_id,
+            receiptDocumentNo: r.receipt_document_no,
+            receiptReceivedAt: r.receipt_received_at,
+            lotNo: r.lot_no,
+            expiryDate: r.expiry_date,
+            receivedQty: r.received_qty,
+            unit: r.unit,
+            supplierCode: r.supplier_code,
+            supplierName: r.supplier_name,
+          })),
+        })),
       },
     };
   }

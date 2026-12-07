@@ -217,8 +217,18 @@ export interface MenuItem extends EntityWithId {
 export interface Warehouse extends BranchEntity {
   /** Display name of warehouse. */
   readonly name: string;
+  /** Warehouse type: MAIN (main warehouse) or KITCHEN (kitchen station). */
+  readonly warehouseType: "MAIN" | "KITCHEN";
+  /** Parent warehouse UUID (required for KITCHEN, null for MAIN). */
+  readonly parentWarehouseId: string | null;
+  /** Whether this is the default warehouse for the branch. */
+  readonly isDefault: boolean;
   /** Storage type description such as Kho lạnh, Kho khô. */
   readonly storageType: string;
+  /** Optional physical location/address. */
+  readonly location?: string | null;
+  /** Whether the warehouse is active. */
+  readonly isActive?: boolean;
 }
 
 /** Inventory ingredient tracking physical, held, consumed, and available stock. */

@@ -24,7 +24,9 @@ import {
 } from "@/src/components/inventory/InventoryPoDialogs";
 import { InventoryProcurementSection } from "@/src/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
+import { InventoryStockTransferSection } from "@/src/components/inventory/InventoryStockTransferSection";
 import { InventoryWasteSection } from "@/src/components/inventory/InventoryWasteSection";
+import { InventoryWarehouseSection } from "@/src/components/inventory/InventoryWarehouseSection";
 import { type InventoryController } from "./useInventoryController";
 
 /** Main inventory management tabs and dialogs view. */
@@ -105,6 +107,7 @@ export function InventoryMainView({
     setBomErrors,
     countedInputs,
     activeBranch,
+    branchWarehouses,
     branchIngredients,
     effectiveBranchIngredients,
     branchPurchaseOrders,
@@ -218,26 +221,26 @@ export function InventoryMainView({
                         <TabsTrigger value="waste">
                           Xuất hủy / Hao hụt
                         </TabsTrigger>
+                        <TabsTrigger value="warehouse">
+                          Quản lý Kho
+                        </TabsTrigger>
+                        <TabsTrigger value="stock-transfer">
+                          Chuyển kho
+                        </TabsTrigger>
                         <TabsTrigger value="daily-export">
                           Xuất bán theo ngày
+                        </TabsTrigger>
+                        <TabsTrigger value="stocktake">
+                          Kiểm kê cuối ngày
                         </TabsTrigger>
                       </>
                     ) : null}
                     <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
-                    {hasInventoryMan ? (
-                      <>
-                        <TabsTrigger value="stocktake">
-                          Kiểm kê cuối ngày
-                        </TabsTrigger>
-                        <TabsTrigger value="daily-export">
-                          Xuất bán theo ngày
-                        </TabsTrigger>
-                      </>
-                    ) : (
+                    {!hasInventoryMan ? (
                       <TabsTrigger value="daily-export">
                         Xuất bán theo ngày
                       </TabsTrigger>
-                    )}
+                    ) : null}
                   </TabsList>
                 </ScrollRow>
 
@@ -286,6 +289,12 @@ export function InventoryMainView({
                         return true;
                       }}
                     />
+                    <InventoryWarehouseSection
+                      warehouses={branchWarehouses}
+                      branchId={state.activeBranchId}
+                      currentUser={currentUser}
+                      onRefresh={refreshState}
+                    />
                   </>
                 ) : null}
                 <InventoryIngredientPriceSection
@@ -317,18 +326,32 @@ export function InventoryMainView({
                   }}
                 />
                 {hasInventoryMan ? (
-                  <InventoryBomStocktakeSection
-                    stocktakeGroups={stocktakeGroups}
-                    collapsedGroups={collapsedGroups}
-                    onToggleGroup={(name) =>
-                      toggleGroupVisibility(setCollapsedGroups, name)
-                    }
-                    countedInputs={countedInputs}
-                    onUpdateCountInput={updateCountInput}
-                    branchStocktakeHistoryCount={branchStocktakeHistory.length}
-                    onOpenHistoryModal={() => setHistoryModalOpen(true)}
-                    onFinalizeStocktake={handleFinalizeStocktake}
-                  />
+                  <>
+                    <InventoryWarehouseSection
+                      warehouses={branchWarehouses}
+                      branchId={state.activeBranchId}
+                      currentUser={currentUser}
+                      onRefresh={refreshState}
+                    />
+                    <InventoryStockTransferSection
+                      warehouses={branchWarehouses}
+                      ingredients={branchIngredients}
+                      currentUser={currentUser}
+                      onRefresh={refreshState}
+                    />
+                    <InventoryBomStocktakeSection
+                      stocktakeGroups={stocktakeGroups}
+                      collapsedGroups={collapsedGroups}
+                      onToggleGroup={(name) =>
+                        toggleGroupVisibility(setCollapsedGroups, name)
+                      }
+                      countedInputs={countedInputs}
+                      onUpdateCountInput={updateCountInput}
+                      branchStocktakeHistoryCount={branchStocktakeHistory.length}
+                      onOpenHistoryModal={() => setHistoryModalOpen(true)}
+                      onFinalizeStocktake={handleFinalizeStocktake}
+                    />
+                  </>
                 ) : null}
                 <InventoryDailyExportSection
                   activeBranchId={state.activeBranchId}
