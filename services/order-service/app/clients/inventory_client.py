@@ -56,7 +56,6 @@ class InventoryClient(BaseClient[StockHoldSummary]):
             status.HTTP_422_UNPROCESSABLE_CONTENT,
         ):
             error_body = response.json()
-            print(f"[DEBUG] Inventory create_hold error: {error_body}")
             # Extract inner error from envelope if present
             if isinstance(error_body, dict) and "error" in error_body:
                 inner = error_body["error"]

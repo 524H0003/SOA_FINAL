@@ -128,7 +128,6 @@ class HoldService:
         """
         payload_hash = HoldCalculator.compute_payload_hash(data)
         if idempotency_key:
-            # Exclude terminal/transitional states from idempotency check so re-runs with same key work
             excluded_statuses = (
                 HoldStatus.CONSUMED,
                 HoldStatus.PAYMENT_PENDING,
