@@ -10,14 +10,22 @@ from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_rule import ShelfLifeRule
 from app.models.stock import Stock
-from app.schemas.shelf_life.label_template_config_request import LabelTemplateConfigRequest
-from app.schemas.shelf_life.label_template_config_response import LabelTemplateConfigResponse
+from app.schemas.shelf_life.label_template_config_request import (
+    LabelTemplateConfigRequest,
+)
+from app.schemas.shelf_life.label_template_config_response import (
+    LabelTemplateConfigResponse,
+)
 from app.schemas.shelf_life.prep_template_response import PrepTemplateResponse
-from app.schemas.shelf_life.prep_template_upsert_request import PrepTemplateUpsertRequest
+from app.schemas.shelf_life.prep_template_upsert_request import (
+    PrepTemplateUpsertRequest,
+)
 from app.schemas.shelf_life.shelf_life_catalog_response import ShelfLifeCatalogResponse
 from app.schemas.shelf_life.shelf_life_label_response import ShelfLifeLabelResponse
 from app.schemas.shelf_life.shelf_life_rule_response import ShelfLifeRuleResponse
-from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
+from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
+    ShelfLifeRuleUpsertRequest,
+)
 
 
 class ShelfLifeConfigService:
@@ -37,7 +45,10 @@ class ShelfLifeConfigService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         return ingredient
 
@@ -109,7 +120,10 @@ class ShelfLifeConfigService:
         if data.template_id:
             template = (
                 self.db.query(PrepTemplate)
-                .filter(PrepTemplate.id == data.template_id, PrepTemplate.is_deleted.is_(False))
+                .filter(
+                    PrepTemplate.id == data.template_id,
+                    PrepTemplate.is_deleted.is_(False),
+                )
                 .first()
             )
         if template is None:

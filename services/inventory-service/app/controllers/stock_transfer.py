@@ -96,7 +96,10 @@ class StockTransferController:
         if not transfer:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "TRANSFER_NOT_FOUND", "message": "Stock transfer not found"},
+                detail={
+                    "code": "TRANSFER_NOT_FOUND",
+                    "message": "Stock transfer not found",
+                },
             )
         # Validate branch scope
         # We need to check the source warehouse branch

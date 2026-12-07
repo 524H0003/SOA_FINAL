@@ -44,7 +44,10 @@ class WasteDisposalService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         stock = (
             self.db.query(Stock)

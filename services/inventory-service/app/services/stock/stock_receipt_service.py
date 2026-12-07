@@ -106,7 +106,10 @@ class StockReceiptService:
         for line in data.lines:
             ingredient = (
                 self.db.query(Ingredient)
-                .filter(Ingredient.id == line.ingredient_id, Ingredient.is_deleted.is_(False))
+                .filter(
+                    Ingredient.id == line.ingredient_id,
+                    Ingredient.is_deleted.is_(False),
+                )
                 .first()
             )
             if ingredient is None:

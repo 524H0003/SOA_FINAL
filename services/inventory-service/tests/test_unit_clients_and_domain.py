@@ -15,7 +15,9 @@ from app.clients.restaurant_client import RestaurantClient
 from app.core.auth_guard import AuthGuard
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
 from app.schemas.procurement.purchase_order_line_input import PurchaseOrderLineInput
-from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
+from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
+    ShelfLifeRuleUpsertRequest,
+)
 from app.schemas.waste.waste_disposal_create_request import WasteDisposalCreateRequest
 from app.services.recipe.recipe_service import convert_quantity
 from tests.mock_peer_state import MockPeerState
@@ -126,7 +128,12 @@ async def test_restaurant_client_validates_branches_and_menu_items() -> None:
         if request.url.path == "/api/v1/branches/b1":
             return httpx.Response(
                 200,
-                json={"id": "b1", "restaurant_id": "r1", "name": "D1", "is_serving": True},
+                json={
+                    "id": "b1",
+                    "restaurant_id": "r1",
+                    "name": "D1",
+                    "is_serving": True,
+                },
             )
         if request.url.path == "/api/v1/branches/missing":
             return httpx.Response(404, json={"detail": "not found"})

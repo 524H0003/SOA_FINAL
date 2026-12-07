@@ -26,7 +26,11 @@ class WasteDisposalController:
         self.service = WasteDisposalService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[WasteDisposalResponse], summary="List Waste Disposals (UC-039)")
+    @get(
+        "",
+        response_model=list[WasteDisposalResponse],
+        summary="List Waste Disposals (UC-039)",
+    )
     async def list_disposals(
         self,
         request: Request,

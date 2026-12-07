@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
-from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
+from app.schemas.stock.stock_adjustment_create_request import (
+    StockAdjustmentCreateRequest,
+)
 from app.schemas.stock.stock_adjustment_response import StockAdjustmentResponse
 from app.services.stock.stock_adjustment_service import StockAdjustmentService
 
@@ -26,7 +28,11 @@ class StockAdjustmentController:
         self.service = StockAdjustmentService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[StockAdjustmentResponse], summary="List Stock Adjustments")
+    @get(
+        "",
+        response_model=list[StockAdjustmentResponse],
+        summary="List Stock Adjustments",
+    )
     async def list_adjustments(
         self,
         request: Request,

@@ -2,7 +2,9 @@
 
 from typing import TypedDict
 
-from app.schemas.traceability.traceability_order_item_dict import TraceabilityOrderItemDict
+from app.schemas.traceability.traceability_order_item_dict import (
+    TraceabilityOrderItemDict,
+)
 
 
 class TraceabilityOrderResponseDict(TypedDict):

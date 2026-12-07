@@ -14,8 +14,12 @@ from app.models.supplier import Supplier
 from app.models.warehouse import Warehouse
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
 from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
-from app.schemas.shelf_life.label_template_config_request import LabelTemplateConfigRequest
-from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
+from app.schemas.shelf_life.label_template_config_request import (
+    LabelTemplateConfigRequest,
+)
+from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
+    ShelfLifeRuleUpsertRequest,
+)
 from app.services.ingredient.ingredient_service import IngredientService
 from app.services.procurement.supplier_service import SupplierService
 from app.services.shelf_life.shelf_life_config_service import ShelfLifeConfigService

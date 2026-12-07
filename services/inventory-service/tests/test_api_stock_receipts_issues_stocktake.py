@@ -65,7 +65,10 @@ def test_uc025_stock_query_and_uc021_idempotent_receipts(
         client.post(
             "/api/v1/receipts",
             json=payload,
-            headers={"Cookie": "access_token=manager_b1", "Idempotency-Key": "rec-idem-2"},
+            headers={
+                "Cookie": "access_token=manager_b1",
+                "Idempotency-Key": "rec-idem-2",
+            },
         ).status_code
         == 409
     )
@@ -214,7 +217,11 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     # Stocktake for KITCHEN warehouse where stock was transferred
     st = client.post(
         "/api/v1/stocktakes",
-        json={"branch_id": b1, "summary": "Night shift close", "warehouse_type": "KITCHEN"},
+        json={
+            "branch_id": b1,
+            "summary": "Night shift close",
+            "warehouse_type": "KITCHEN",
+        },
         headers={"Cookie": "access_token=manager_b1"},
     )
     assert st.status_code == 201

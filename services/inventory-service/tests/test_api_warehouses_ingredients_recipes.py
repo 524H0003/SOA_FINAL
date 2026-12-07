@@ -77,7 +77,12 @@ def test_uc019_warehouses_default_uniqueness_and_protection(
     # Create, update, and soft-delete empty warehouse for branch-2
     created = client.post(
         "/api/v1/warehouses",
-        json={"branch_id": b2, "name": "D7 Default", "location": "D7", "is_default": True},
+        json={
+            "branch_id": b2,
+            "name": "D7 Default",
+            "location": "D7",
+            "is_default": True,
+        },
         headers={"Cookie": "access_token=manager_b2"},
     )
     assert created.status_code == 201

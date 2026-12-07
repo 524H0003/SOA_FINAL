@@ -3,7 +3,12 @@
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, post, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, RECIPE_MANAGE, REPORT_VIEW
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    ORDER_PROCESS,
+    RECIPE_MANAGE,
+    REPORT_VIEW,
+)
 from sqlalchemy.orm import Session
 
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
@@ -42,7 +47,11 @@ class RecipeController:
         )
         return self.service.list_recipes(menu_item_id=menu_item_id, active_only=active_only)
 
-    @get("/{recipe_id}", response_model=RecipeResponse, summary="Get BOM Version (UC-020)")
+    @get(
+        "/{recipe_id}",
+        response_model=RecipeResponse,
+        summary="Get BOM Version (UC-020)",
+    )
     async def get_recipe(self, recipe_id: str, request: Request) -> RecipeResponse:
         """Retrieve a specific BOM version."""
         await self.auth.require_any_permission(

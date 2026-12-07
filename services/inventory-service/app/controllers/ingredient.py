@@ -84,7 +84,11 @@ class IngredientController:
             for i in self.service.list_ingredients(category=category, keyword=q)
         ]
 
-    @get("/{ingredient_id}", response_model=IngredientResponse, summary="Get Ingredient (UC-018)")
+    @get(
+        "/{ingredient_id}",
+        response_model=IngredientResponse,
+        summary="Get Ingredient (UC-018)",
+    )
     async def get_ingredient(self, ingredient_id: str, request: Request) -> IngredientResponse:
         """Retrieve a catalog ingredient by UUID."""
         await self.auth.require_any_permission(
@@ -102,7 +106,10 @@ class IngredientController:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         return IngredientResponse.model_validate(ingredient)
 

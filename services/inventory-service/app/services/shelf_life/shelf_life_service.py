@@ -16,7 +16,9 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.shelf_life.shelf_life_disposal_report_request import (
     ShelfLifeDisposalReportRequest,
 )
-from app.schemas.shelf_life.shelf_life_label_create_request import ShelfLifeLabelCreateRequest
+from app.schemas.shelf_life.shelf_life_label_create_request import (
+    ShelfLifeLabelCreateRequest,
+)
 from app.services.warehouse.warehouse_service import WarehouseService
 
 
@@ -44,13 +46,19 @@ class ShelfLifeService:
                 )
             rule = (
                 self.db.query(ShelfLifeRule)
-                .filter(ShelfLifeRule.id == data.rule_id, ShelfLifeRule.is_deleted.is_(False))
+                .filter(
+                    ShelfLifeRule.id == data.rule_id,
+                    ShelfLifeRule.is_deleted.is_(False),
+                )
                 .first()
             )
             if rule is None:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail={"code": "SHELF_LIFE_RULE_NOT_FOUND", "message": "Rule not found"},
+                    detail={
+                        "code": "SHELF_LIFE_RULE_NOT_FOUND",
+                        "message": "Rule not found",
+                    },
                 )
             return rule.ingredient_id, rule.shelf_life_hours
 
@@ -73,7 +81,10 @@ class ShelfLifeService:
         if template is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "PREP_TEMPLATE_NOT_FOUND", "message": "Prep template not found"},
+                detail={
+                    "code": "PREP_TEMPLATE_NOT_FOUND",
+                    "message": "Prep template not found",
+                },
             )
         if template.source_ingredient_id is None:
             raise HTTPException(
@@ -153,7 +164,10 @@ class ShelfLifeService:
         if label is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         if label.status != ShelfLifeLabelStatus.ACTIVE:
             raise HTTPException(
@@ -179,7 +193,10 @@ class ShelfLifeService:
         if label is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         if label.status != ShelfLifeLabelStatus.PENDING_DISPOSAL:
             raise HTTPException(
@@ -242,12 +259,18 @@ class ShelfLifeService:
         if label is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         if label.status == ShelfLifeLabelStatus.DISPOSED:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "LABEL_ALREADY_DISPOSED", "message": "Cannot void disposed label"},
+                detail={
+                    "code": "LABEL_ALREADY_DISPOSED",
+                    "message": "Cannot void disposed label",
+                },
             )
         label.status = ShelfLifeLabelStatus.VOIDED
         label.is_deleted = True

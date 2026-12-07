@@ -31,7 +31,11 @@ class StocktakeController:
         self.warehouse_service = WarehouseService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[StocktakeResponse], summary="List Stocktake History (UC-023)")
+    @get(
+        "",
+        response_model=list[StocktakeResponse],
+        summary="List Stocktake History (UC-023)",
+    )
     async def list_stocktakes(
         self,
         request: Request,
@@ -51,7 +55,11 @@ class StocktakeController:
             )
         ]
 
-    @get("/{stocktake_id}", response_model=StocktakeResponse, summary="Get Stocktake (UC-023)")
+    @get(
+        "/{stocktake_id}",
+        response_model=StocktakeResponse,
+        summary="Get Stocktake (UC-023)",
+    )
     async def get_stocktake(self, stocktake_id: str, request: Request) -> StocktakeResponse:
         """Retrieve a single stocktake session within branch scope."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
@@ -59,7 +67,10 @@ class StocktakeController:
         if session is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+                detail={
+                    "code": "STOCKTAKE_NOT_FOUND",
+                    "message": "Stocktake not found",
+                },
             )
         warehouse = self.warehouse_service.get_by_id(session.warehouse_id)
         if warehouse is not None:
@@ -106,7 +117,10 @@ class StocktakeController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+                detail={
+                    "code": "STOCKTAKE_NOT_FOUND",
+                    "message": "Stocktake not found",
+                },
             )
         warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
         if warehouse is not None:
@@ -130,7 +144,10 @@ class StocktakeController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+                detail={
+                    "code": "STOCKTAKE_NOT_FOUND",
+                    "message": "Stocktake not found",
+                },
             )
         warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
         if warehouse is not None:

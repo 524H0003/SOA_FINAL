@@ -96,7 +96,11 @@ class HoldService:
             avail = (stock.quantity_on_hand - stock.reserved_quantity) if stock else Decimal("0")
             if stock is None or avail < req_qty:
                 insufficient.append(
-                    {"ingredient_id": ing_id, "required": str(req_qty), "available": str(avail)}
+                    {
+                        "ingredient_id": ing_id,
+                        "required": str(req_qty),
+                        "available": str(avail),
+                    }
                 )
             else:
                 locked_stocks[ing_id] = stock
@@ -224,7 +228,11 @@ class HoldService:
         """
         holds = self._load_group(hold_id)
         now = datetime.now(UTC)
-        consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
+        consumable = {
+            HoldStatus.RESERVED,
+            HoldStatus.PAYMENT_PENDING,
+            HoldStatus.RECONCILING,
+        }
         changed = False
         for hold in holds:
             HoldCalculator.verify_guard(hold, data)
@@ -244,7 +252,10 @@ class HoldService:
             ):
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail={"code": "HOLD_EXPIRED", "message": "Reserved hold has expired"},
+                    detail={
+                        "code": "HOLD_EXPIRED",
+                        "message": "Reserved hold has expired",
+                    },
                 )
             # Deduct stock: reduce both quantity_on_hand and reserved_quantity
             stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()

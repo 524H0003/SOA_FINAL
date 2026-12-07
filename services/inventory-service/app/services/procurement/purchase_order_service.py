@@ -12,9 +12,15 @@ from app.models.purchase_order_line import PurchaseOrderLine
 from app.models.purchase_order_status import PurchaseOrderStatus
 from app.models.stock_receipt import StockReceipt
 from app.models.supplier import Supplier
-from app.schemas.procurement.purchase_order_create_request import PurchaseOrderCreateRequest
-from app.schemas.procurement.purchase_order_line_response import PurchaseOrderLineResponse
-from app.schemas.procurement.purchase_order_receive_request import PurchaseOrderReceiveRequest
+from app.schemas.procurement.purchase_order_create_request import (
+    PurchaseOrderCreateRequest,
+)
+from app.schemas.procurement.purchase_order_line_response import (
+    PurchaseOrderLineResponse,
+)
+from app.schemas.procurement.purchase_order_receive_request import (
+    PurchaseOrderReceiveRequest,
+)
 from app.schemas.procurement.purchase_order_response import PurchaseOrderResponse
 from app.schemas.stock.stock_receipt_create_request import StockReceiptCreateRequest
 from app.schemas.stock.stock_receipt_line_input import StockReceiptLineInput
@@ -129,7 +135,10 @@ class PurchaseOrderService:
         for line in data.lines:
             ingredient = (
                 self.db.query(Ingredient)
-                .filter(Ingredient.id == line.ingredient_id, Ingredient.is_deleted.is_(False))
+                .filter(
+                    Ingredient.id == line.ingredient_id,
+                    Ingredient.is_deleted.is_(False),
+                )
                 .first()
             )
             if ingredient is None:

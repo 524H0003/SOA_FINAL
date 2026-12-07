@@ -115,7 +115,11 @@ class WarehouseService:
             .filter(
                 StockHold.warehouse_id == warehouse_id,
                 StockHold.status.in_(
-                    [HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING]
+                    [
+                        HoldStatus.RESERVED,
+                        HoldStatus.PAYMENT_PENDING,
+                        HoldStatus.RECONCILING,
+                    ]
                 ),
                 StockHold.is_deleted.is_(False),
             )
@@ -283,7 +287,10 @@ class WarehouseService:
         if warehouse is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Warehouse not found"},
+                detail={
+                    "code": "WAREHOUSE_NOT_FOUND",
+                    "message": "Warehouse not found",
+                },
             )
 
         # Validate hierarchy constraints if warehouse_type or parent_warehouse_id is changing
@@ -359,7 +366,10 @@ class WarehouseService:
         if warehouse is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Warehouse not found"},
+                detail={
+                    "code": "WAREHOUSE_NOT_FOUND",
+                    "message": "Warehouse not found",
+                },
             )
         if self._has_blocking_inventory(warehouse.id):
             raise HTTPException(

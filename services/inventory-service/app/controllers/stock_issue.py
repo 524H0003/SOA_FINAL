@@ -58,7 +58,10 @@ class StockIssueController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCK_ISSUE_NOT_FOUND", "message": "Stock issue not found"},
+                detail={
+                    "code": "STOCK_ISSUE_NOT_FOUND",
+                    "message": "Stock issue not found",
+                },
             )
         warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
         if warehouse is not None:
@@ -67,7 +70,11 @@ class StockIssueController:
             self.service.confirm_issue(issue_id, confirmed_by=claims.sub)
         )
 
-    @get("", response_model=list[StockIssueResponse], summary="List Stock Issues (UC-022)")
+    @get(
+        "",
+        response_model=list[StockIssueResponse],
+        summary="List Stock Issues (UC-022)",
+    )
     async def list_issues(
         self,
         request: Request,
@@ -91,7 +98,10 @@ class StockIssueController:
         if issue is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCK_ISSUE_NOT_FOUND", "message": "Stock issue not found"},
+                detail={
+                    "code": "STOCK_ISSUE_NOT_FOUND",
+                    "message": "Stock issue not found",
+                },
             )
         warehouse = self.warehouse_service.get_by_id(issue.warehouse_id)
         if warehouse is not None:

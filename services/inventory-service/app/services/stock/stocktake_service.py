@@ -147,12 +147,18 @@ class StocktakeService:
         if session is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+                detail={
+                    "code": "STOCKTAKE_NOT_FOUND",
+                    "message": "Stocktake not found",
+                },
             )
         if session.status != StocktakeStatus.OPEN:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "STOCKTAKE_CLOSED", "message": "Stocktake is already closed"},
+                detail={
+                    "code": "STOCKTAKE_CLOSED",
+                    "message": "Stocktake is already closed",
+                },
             )
         book_by_ing = {
             str(entry["ingredient_id"]): Decimal(str(entry["book_quantity"]))
@@ -286,12 +292,18 @@ class StocktakeService:
         if session is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+                detail={
+                    "code": "STOCKTAKE_NOT_FOUND",
+                    "message": "Stocktake not found",
+                },
             )
         if session.status != StocktakeStatus.OPEN:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "STOCKTAKE_CLOSED", "message": "Stocktake is already closed"},
+                detail={
+                    "code": "STOCKTAKE_CLOSED",
+                    "message": "Stocktake is already closed",
+                },
             )
         settled_holds = self._reconcile_consumed_holds(session, closed_by=closed_by)
         self._apply_manual_losses(session, closed_by=closed_by)

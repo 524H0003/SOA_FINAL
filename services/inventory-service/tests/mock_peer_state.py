@@ -51,7 +51,12 @@ class MockPeerState:
             if token is None or token not in self.tokens:
                 return httpx.Response(
                     401,
-                    json={"detail": {"code": "INVALID_TOKEN", "message": "Invalid session"}},
+                    json={
+                        "detail": {
+                            "code": "INVALID_TOKEN",
+                            "message": "Invalid session",
+                        }
+                    },
                 )
             return httpx.Response(200, json=self.tokens[token].model_dump())
 

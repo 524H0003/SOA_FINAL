@@ -67,7 +67,10 @@ class RestaurantClient(BaseClient[BranchSummary]):
         if response.status_code == status.HTTP_404_NOT_FOUND:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "MENU_ITEM_NOT_FOUND", "message": "Menu item not found"},
+                detail={
+                    "code": "MENU_ITEM_NOT_FOUND",
+                    "message": "Menu item not found",
+                },
             )
         try:
             response.raise_for_status()

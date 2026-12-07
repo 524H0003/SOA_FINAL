@@ -130,7 +130,10 @@ class IngredientService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         if data.name is not None and data.name != ingredient.name:
             dup = (
@@ -145,7 +148,10 @@ class IngredientService:
             if dup is not None:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail={"code": "INGREDIENT_EXISTS", "message": "Ingredient name already used"},
+                    detail={
+                        "code": "INGREDIENT_EXISTS",
+                        "message": "Ingredient name already used",
+                    },
                 )
             ingredient.name = data.name
         if data.category is not None:
@@ -176,7 +182,10 @@ class IngredientService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         old_cost = ingredient.unit_cost
         ingredient.unit_cost = new_unit_cost
@@ -238,7 +247,10 @@ class IngredientService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         ingredient.is_deleted = True
         ingredient.is_active = False

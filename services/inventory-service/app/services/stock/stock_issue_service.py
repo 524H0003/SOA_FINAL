@@ -58,7 +58,10 @@ class StockIssueService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         converted_qty = convert_quantity(data.quantity_issued, data.unit, ingredient.unit)
         issue = StockIssue(
@@ -85,12 +88,18 @@ class StockIssueService:
         if issue is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCK_ISSUE_NOT_FOUND", "message": "Stock issue not found"},
+                detail={
+                    "code": "STOCK_ISSUE_NOT_FOUND",
+                    "message": "Stock issue not found",
+                },
             )
         if issue.status == StockIssueStatus.CONFIRMED:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "ISSUE_ALREADY_CONFIRMED", "message": "Issue already confirmed"},
+                detail={
+                    "code": "ISSUE_ALREADY_CONFIRMED",
+                    "message": "Issue already confirmed",
+                },
             )
 
         already_consumed = False

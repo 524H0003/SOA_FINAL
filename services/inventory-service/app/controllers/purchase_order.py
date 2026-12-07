@@ -9,8 +9,12 @@ from sqlalchemy.orm import Session
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.models.purchase_order_status import PurchaseOrderStatus
-from app.schemas.procurement.purchase_order_create_request import PurchaseOrderCreateRequest
-from app.schemas.procurement.purchase_order_receive_request import PurchaseOrderReceiveRequest
+from app.schemas.procurement.purchase_order_create_request import (
+    PurchaseOrderCreateRequest,
+)
+from app.schemas.procurement.purchase_order_receive_request import (
+    PurchaseOrderReceiveRequest,
+)
 from app.schemas.procurement.purchase_order_response import PurchaseOrderResponse
 from app.services.procurement.purchase_order_service import PurchaseOrderService
 
@@ -28,7 +32,11 @@ class PurchaseOrderController:
         self.service = PurchaseOrderService(db)
         self.auth = AuthGuard(auth_client)
 
-    @get("", response_model=list[PurchaseOrderResponse], summary="List Purchase Orders (UC-042)")
+    @get(
+        "",
+        response_model=list[PurchaseOrderResponse],
+        summary="List Purchase Orders (UC-042)",
+    )
     async def list_purchase_orders(
         self,
         request: Request,
@@ -42,7 +50,11 @@ class PurchaseOrderController:
             self.auth.enforce_branch_scope(claims, effective_branch)
         return self.service.list_purchase_orders(branch_id=effective_branch, po_status=po_status)
 
-    @get("/{po_id}", response_model=PurchaseOrderResponse, summary="Get Purchase Order (UC-042)")
+    @get(
+        "/{po_id}",
+        response_model=PurchaseOrderResponse,
+        summary="Get Purchase Order (UC-042)",
+    )
     async def get_purchase_order(self, po_id: str, request: Request) -> PurchaseOrderResponse:
         """Retrieve a purchase order by UUID within caller branch scope."""
         claims = await self.auth.require_permission(request, SUPPLIER_MANAGE)

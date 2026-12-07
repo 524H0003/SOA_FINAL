@@ -11,9 +11,15 @@ from app.models.supplier import Supplier
 from app.models.warehouse import Warehouse
 from app.schemas.traceability.stock_by_lot_item_dict import StockByLotItemDict
 from app.schemas.traceability.traceability_lot_item_dict import TraceabilityLotItemDict
-from app.schemas.traceability.traceability_lot_response_dict import TraceabilityLotResponseDict
-from app.schemas.traceability.traceability_order_response_dict import TraceabilityOrderResponseDict
-from app.services.traceability.traceability_lookup_helper import TraceabilityLookupHelper
+from app.schemas.traceability.traceability_lot_response_dict import (
+    TraceabilityLotResponseDict,
+)
+from app.schemas.traceability.traceability_order_response_dict import (
+    TraceabilityOrderResponseDict,
+)
+from app.services.traceability.traceability_lookup_helper import (
+    TraceabilityLookupHelper,
+)
 from app.services.traceability.traceability_order_tracer import TraceabilityOrderTracer
 
 

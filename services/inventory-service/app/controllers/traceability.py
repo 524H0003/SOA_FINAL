@@ -10,7 +10,9 @@ from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.traceability.stock_by_lot_response import StockByLotResponse
 from app.schemas.traceability.traceability_lot_response import TraceabilityLotResponse
-from app.schemas.traceability.traceability_order_response import TraceabilityOrderResponse
+from app.schemas.traceability.traceability_order_response import (
+    TraceabilityOrderResponse,
+)
 from app.services.traceability.traceability_service import TraceabilityService
 
 

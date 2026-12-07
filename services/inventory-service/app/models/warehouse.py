@@ -29,5 +29,8 @@ class Warehouse(Base, BaseEntity):
 
     # Self-referential relationship for MAIN -> KITCHEN hierarchy
     parent_warehouse: Mapped["Warehouse | None"] = relationship(
-        "Warehouse", remote_side="Warehouse.id", backref="child_warehouses", lazy="selectin"
+        "Warehouse",
+        remote_side="Warehouse.id",
+        backref="child_warehouses",
+        lazy="selectin",
     )

@@ -40,7 +40,11 @@ class InventoryEventConsumer(EventConsumer):
     ) -> None:
         """Transition reserved/pending/reconciling holds to CONSUMED and emit StockConsumed."""
         now = datetime.now(UTC)
-        consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
+        consumable = {
+            HoldStatus.RESERVED,
+            HoldStatus.PAYMENT_PENDING,
+            HoldStatus.RECONCILING,
+        }
         updated_groups: set[str] = set()
         group_branch: dict[str, str] = {}
         for hold in holds:
@@ -77,7 +81,11 @@ class InventoryEventConsumer(EventConsumer):
     ) -> None:
         """Release unconsumed holds and restore available stock without modifying physical qty."""
         now = datetime.now(UTC)
-        releasable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
+        releasable = {
+            HoldStatus.RESERVED,
+            HoldStatus.PAYMENT_PENDING,
+            HoldStatus.RECONCILING,
+        }
         released_groups: set[str] = set()
         for hold in holds:
             if hold.status not in releasable:

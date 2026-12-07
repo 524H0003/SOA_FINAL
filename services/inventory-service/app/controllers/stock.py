@@ -60,7 +60,10 @@ class StockController:
         if effective_branch is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail={"code": "BRANCH_ID_REQUIRED", "message": "branch_id query param required"},
+                detail={
+                    "code": "BRANCH_ID_REQUIRED",
+                    "message": "branch_id query param required",
+                },
             )
         self.auth.enforce_branch_scope(claims, effective_branch)
         return self.service.query_stock(

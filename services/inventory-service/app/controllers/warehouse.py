@@ -60,7 +60,11 @@ class WarehouseController:
             for w in self.service.list_warehouses(branch_id=effective_branch)
         ]
 
-    @get("/{warehouse_id}", response_model=WarehouseResponse, summary="Get Warehouse (UC-019)")
+    @get(
+        "/{warehouse_id}",
+        response_model=WarehouseResponse,
+        summary="Get Warehouse (UC-019)",
+    )
     async def get_warehouse(self, warehouse_id: str, request: Request) -> WarehouseResponse:
         """Retrieve a warehouse by UUID within caller branch scope."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
@@ -68,7 +72,10 @@ class WarehouseController:
         if warehouse is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Warehouse not found"},
+                detail={
+                    "code": "WAREHOUSE_NOT_FOUND",
+                    "message": "Warehouse not found",
+                },
             )
         self.auth.enforce_branch_scope(claims, warehouse.branch_id, allow_none_branch_id=False)
         return WarehouseResponse.model_validate(warehouse)
@@ -95,7 +102,11 @@ class WarehouseController:
         )
         return WarehouseResponse.model_validate(created)
 
-    @patch("/{warehouse_id}", response_model=WarehouseResponse, summary="Update Warehouse (UC-019)")
+    @patch(
+        "/{warehouse_id}",
+        response_model=WarehouseResponse,
+        summary="Update Warehouse (UC-019)",
+    )
     async def update_warehouse(
         self,
         warehouse_id: str,
@@ -108,7 +119,10 @@ class WarehouseController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Warehouse not found"},
+                detail={
+                    "code": "WAREHOUSE_NOT_FOUND",
+                    "message": "Warehouse not found",
+                },
             )
         self.auth.enforce_branch_scope(claims, existing.branch_id, allow_none_branch_id=False)
         return WarehouseResponse.model_validate(self.service.update(warehouse_id, body))
@@ -125,7 +139,10 @@ class WarehouseController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Warehouse not found"},
+                detail={
+                    "code": "WAREHOUSE_NOT_FOUND",
+                    "message": "Warehouse not found",
+                },
             )
         self.auth.enforce_branch_scope(claims, existing.branch_id, allow_none_branch_id=False)
         self.service.soft_delete(warehouse_id)

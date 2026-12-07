@@ -10,7 +10,9 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.models.stocktake import Stocktake
 from app.models.stocktake_status import StocktakeStatus
 from app.models.warehouse import Warehouse
-from app.schemas.stock.stock_adjustment_create_request import StockAdjustmentCreateRequest
+from app.schemas.stock.stock_adjustment_create_request import (
+    StockAdjustmentCreateRequest,
+)
 from app.services.warehouse.warehouse_service import WarehouseService
 
 

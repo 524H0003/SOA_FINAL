@@ -48,7 +48,11 @@ class SupplierController:
             for s in self.service.list_suppliers(active_only=active_only)
         ]
 
-    @get("/{supplier_id}", response_model=SupplierResponse, summary="Get Supplier (UC-042)")
+    @get(
+        "/{supplier_id}",
+        response_model=SupplierResponse,
+        summary="Get Supplier (UC-042)",
+    )
     async def get_supplier(self, supplier_id: str, request: Request) -> SupplierResponse:
         """Retrieve a contracted supplier by UUID."""
         await self.auth.require_permission(request, SUPPLIER_MANAGE)
@@ -75,7 +79,11 @@ class SupplierController:
         await self.auth.require_permission(request, SUPPLIER_MANAGE)
         return SupplierResponse.model_validate(self.service.create(body))
 
-    @patch("/{supplier_id}", response_model=SupplierResponse, summary="Update Supplier (UC-042)")
+    @patch(
+        "/{supplier_id}",
+        response_model=SupplierResponse,
+        summary="Update Supplier (UC-042)",
+    )
     async def update_supplier(
         self,
         supplier_id: str,
