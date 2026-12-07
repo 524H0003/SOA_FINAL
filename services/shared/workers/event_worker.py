@@ -141,6 +141,7 @@ class EventWorker:
                 if not self._running:
                     break
                 await asyncio.sleep(1)
+                continue
 
     async def _run_gauge_loop(self) -> None:
         """Periodically update outbox_pending_total gauge from DB."""
