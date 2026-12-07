@@ -263,20 +263,27 @@ def _seed_inventory_and_shelf_life(
     dish_by_name: dict[str, dict[str, object]],
 ) -> str:
     """Seed warehouses, 8 ingredients, 8 BOMs, 2 suppliers, 1 pending PO, and shelf-life."""
-    # Create MAIN warehouse (default)
-    main_wh = _get_or_create(
-        manager,
-        f"/api/v1/warehouses?branch_id={br_id}",
-        "name",
-        "Kho Tổng",
-        {
-            "branch_id": br_id,
-            "name": "Kho Tổng",
-            "warehouse_type": "MAIN",
-            "storage_type": "COLD",
-            "is_default": True,
-        },
-    )
+    # Create MAIN warehouse (default) - idempotent: reuse existing MAIN if present
+    # API response uses storage_type + is_default, not warehouse_type
+    main_wh = None
+    for row in _as_list(manager.json("GET", f"/api/v1/warehouses?branch_id={br_id}", (200,))):
+        if row.get("is_default") is True:
+            main_wh = row
+            break
+    if main_wh is None:
+        main_wh = _get_or_create(
+            manager,
+            f"/api/v1/warehouses?branch_id={br_id}",
+            "name",
+            "Kho Tổng",
+            {
+                "branch_id": br_id,
+                "name": "Kho Tổng",
+                "warehouse_type": "MAIN",
+                "storage_type": "COLD",
+                "is_default": True,
+            },
+        )
     main_wh_id = str(main_wh["id"])
 
     # Create KITCHEN warehouse (child of MAIN)
@@ -613,7 +620,41 @@ def run_order_flow(
                 order_status = str(order.get("status", "")).upper()
                 if order_id and order_status not in ("COMPLETED", "CANCELLED"):
                     print(f"[DEBUG] Cancel stale order {order_id} (status={order_status})")
-                    waiter.request("POST", f"/api/v1/orders/{order_id}/cancel", {"reason": "Cleanup for new test"})
+                    cancel_status, _ = waiter.request("POST", f"/api/v1/orders/{order_id}/cancel", {"reason": "Cleanup for new test"})
+                    if cancel_status == 409:
+                        # Order has payment blocking cancel - check if it's PENDING_CASH, PAYMENT_PENDING, or RECONCILING
+                        pay_status, pay_body = waiter.request("GET", f"/api/v1/payments/transactions?branch_id={branch_id}&order_id={order_id}")
+                        print(f"[DEBUG] Get transactions for order {order_id}: status={pay_status}, body={pay_body}")
+                        if pay_status == 200:
+                            import json as _json
+                            transactions = _json.loads(pay_body) if isinstance(pay_body, str) else (pay_body if isinstance(pay_body, list) else [])
+                            for txn in transactions:
+                                attempt_id = txn.get("id")
+                                txn_status = txn.get("status")
+                                print(f"[DEBUG] Transaction: attempt_id={attempt_id}, status={txn_status}")
+                                if attempt_id and txn_status in ("PENDING_CASH", "PENDING", "PAYMENT_PENDING", "RECONCILING"):
+                                    # Try to mark payment as FAILED via results endpoint (requires PAYMENT_MAN)
+                                    result_status, result_body = waiter.request("POST", "/api/v1/payments/results", {
+                                        "attempt_id": attempt_id,
+                                        "status": "FAILED",
+                                        "gateway_ref": f"cleanup:{attempt_id}",
+                                        "amount_received": "0",
+                                        "currency": "VND",
+                                        "verified_by": "test_cleanup",
+                                        "gateway_response": {}
+                                    })
+                                    print(f"[DEBUG] Mark payment FAILED for attempt {attempt_id}: status={result_status}, body={result_body}")
+                            # Try cancel again after attempting to resolve payment
+                            cancel_status2, _ = waiter.request("POST", f"/api/v1/orders/{order_id}/cancel", {"reason": "Cleanup for new test"})
+                            print(f"[DEBUG] Retry cancel order {order_id}: status={cancel_status2}")
+
+    # After cleaning up all orders, retry closing any still-open sessions
+    existing_sessions = _as_list(waiter.json("GET", f"/api/v1/table-sessions?branch_id={branch_id}&table_id={table_id}", (200,)))
+    for sess in existing_sessions:
+        if str(sess.get("status", "")).upper() in ("OPEN", "ORDERING", "SERVING"):
+            print(f"[DEBUG] Final retry close session {sess['id']}")
+            close_status, close_body = waiter.request("POST", "/api/v1/table-sessions/close", {"session_id": str(sess["id"])})
+            print(f"[DEBUG] Final retry close session {sess['id']}: status={close_status}, body={close_body}")
 
     # Wait for holds to be released after order cancellation (async processing)
     import time as _time
