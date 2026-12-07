@@ -60,8 +60,10 @@ Nguyên tắc thiết kế kiểm thử:
 | FR-050 / UC-042 / BR-022 | TC-046 nhà cung cấp và vòng đời PO | Integration | Quản lý/HTTT (`SUPPLIER_MANAGE`) tạo NCC, lập PO (`PENDING`), kiểm đếm nhận hàng (`RECEIVED`) tăng tồn + sổ cái chống trùng, hoặc hủy PO (`CANCELLED`). |
 | FR-051 / UC-043 | TC-047 yêu cầu phục vụ tại bàn | API | Khách hàng gửi yêu cầu từ phiên QR hợp lệ (`POST /api/v1/service-calls`); Nhân viên phục vụ tiếp nhận và đóng yêu cầu. |
 | FR-052 / UC-044 / BR-023 | TC-048 thanh toán gộp phiên bàn và quỹ tiền tip | Integration | Gộp nhiều đợt đơn chưa thanh toán của phiên bàn bằng một `idempotency_key`, hạch toán `tip_amount` tách khỏi doanh thu và tùy chọn đóng phiên bàn. |
-| FR-046 / UC-038 / BR-008 | TC-049 báo hủy và duyệt hủy lô hết hạn | Integration | Bếp báo hủy tem (`ACTIVE` → `PENDING_DISPOSAL`), Quản lý duyệt hủy (`DISPOSED`) trừ physical + ghi sổ cái; HTTT hủy tem in lỗi có kiểm toán. |
-
+| FR-046 / UC-038 / BR-008 | TC-049 báo hủy và duyệt hủy lô hết hạn | Integration | Bếp báo hủy tem (`ACTIVE` → `PENDING_DISPOSAL`), Quản lý duyệt hủy (`DISPOSED`) trừ physical + ghi sổ cái; HTTT hủy tem in lỗi có kiểm toán. || FR-053 / UC-045 / BR-024 | TC-050 quản lý phân cấp kho MAIN/KITCHEN | API | Tạo 1 MAIN (is_default) + nhiều KITCHEN (parent=MAIN) mỗi chi nhánh; KITCHEN bắt buộc có parent MAIN cùng branch; MAIN không được có parent; chỉ MAIN được is_default; xóa mềm chặn khi MAIN có KITCHEN con hoặc kho đang dùng. |
+| FR-054 / UC-046 / BR-025 | TC-051 chuyển kho MAIN→KITCHEN | Integration | Manager (INVENTORY_MAN) tạo phiếu chuyển DRAFT (source=MAIN, dest=KITCHEN, cùng branch, document_no duy nhất); duyệt/complete trừ source stock, cộng dest stock, ghi 2 StockLedger (TRANSFER_OUT/IN), kế thừa lot_no/supplier_ref/expiry_date từ source; chặn khi source stock không đủ. |
+| FR-055 / UC-047 / BR-026 | TC-052 truy vết ngược Order → Lô → NCC | API | GET /api/v1/traceability/order/{order_id} trả chuỗi đầy đủ: Order → StockHold/Issue → StockLedger(HOLD_CONSUME/ISSUE) → StockTransferLine → StockReceiptLine (lot_no, supplier_ref, expiry_date) → StockReceipt (supplier_ref/PO) → Supplier. |
+| FR-056 / UC-048 / BR-027 | TC-053 KDS chỉ lấy từ KITCHEN | Integration | StockIssue validate warehouse_id phải type KITCHEN; KDS (ORDER_PROCESS) không thể tạo StockIssue từ MAIN; StockReceipt validate warehouse_id phải type MAIN. |
 ## 2.1. Định nghĩa ca kiểm thử (TC)
 
 Bảng dưới đây định nghĩa **48 ca kiểm thử (`TC-002`–`TC-049`)** được truy vết trong ma trận ở mục 2. Mỗi TC là một kịch bản kiểm thử cụ thể thực thi được độc lập.
@@ -116,6 +118,10 @@ Bảng dưới đây định nghĩa **48 ca kiểm thử (`TC-002`–`TC-049`)**
 | TC-047 | Yêu cầu phục vụ tại bàn | API | Khách gửi yêu cầu theo phiên QR; Nhân viên phục vụ tiếp nhận và đóng yêu cầu. |
 | TC-048 | Thanh toán gộp phiên bàn và quỹ tiền tip | Integration | Gộp nhiều đơn chưa thanh toán của phiên bàn, tách `tip_amount` vào quỹ tiền tip và đóng phiên bàn tùy chọn. |
 | TC-049 | Báo hủy và duyệt hủy lô hết hạn | Integration | Bếp báo hủy (`PENDING_DISPOSAL`), Quản lý duyệt hủy (`DISPOSED`) trừ physical; HTTT hủy tem lỗi. |
+| TC-050 | Quản lý phân cấp kho MAIN/KITCHEN | API | Tạo 1 MAIN (is_default) + nhiều KITCHEN (parent=MAIN) mỗi chi nhánh; KITCHEN bắt buộc có parent MAIN cùng branch; MAIN không được có parent; chỉ MAIN được is_default; xóa mềm chặn khi MAIN có KITCHEN con hoặc kho đang dùng. |
+| TC-051 | Chuyển kho MAIN→KITCHEN | Integration | Manager tạo phiếu DRAFT (source=MAIN, dest=KITCHEN, cùng branch, document_no duy nhất); duyệt/complete trừ source, cộng dest, ghi 2 StockLedger (TRANSFER_OUT/IN), kế thừa lot_no/supplier_ref/expiry_date; chặn khi source stock không đủ. |
+| TC-052 | Truy vết ngược Order → Lô → NCC | API | GET /api/v1/traceability/order/{order_id} trả chuỗi đầy đủ: Order → StockHold/Issue → StockLedger(HOLD_CONSUME/ISSUE) → StockTransferLine → StockReceiptLine (lot_no, supplier_ref, expiry_date) → StockReceipt (supplier_ref/PO) → Supplier. |
+| TC-053 | KDS chỉ lấy từ KITCHEN | Integration | StockIssue validate warehouse_id phải type KITCHEN; KDS (ORDER_PROCESS) không thể tạo StockIssue từ MAIN; StockReceipt validate warehouse_id phải type MAIN. |
 
 ## 3. Phân lớp kiểm thử
 
@@ -126,7 +132,7 @@ Bảng dưới đây định nghĩa **48 ca kiểm thử (`TC-002`–`TC-049`)**
 - Trợ giúp idempotency và RBAC Bitmask 16-bit: `(role_bitmask & required_bit) == required_bit`.
 - Bọc client: timeout, lan truyền cookie/`X-Request-ID`, chuyển đổi lỗi thượng nguồn sang lỗi service hiện tại.
 - Outbox/loại bỏ trùng lặp: ghi trong cùng giao dịch; bản ghi trùng bị bỏ qua.
-- **Phát hành số liệu**: các phương thức kiểu của `MetricsBundle` phát đúng tên số liệu, nhãn và giá trị (kiểm thử đơn vị cho `record_order_confirmed`, `record_payment_succeeded`, `record_stock_consumed`, `record_voucher_consumed`, `set_payments_pending`, `set_stock_holds_active`, `observe_stock_hold_age`, `record_stock_reconciled`, `set_voucher_holds_active`, `record_outbox_retry`, `record_dlq_message`, `record_dedup_duplicate`).
+- **Phát hành số liệu**: các phương thức kiểu của `MetricsBundle` phát đúng tên số liệu, nhãn và giá trị (kiểm thử đơn vị cho `record_order_confirmed`, `record_payment_succeeded`, `record_stock_consumed`, `record_voucher_consumed`, `set_payments_pending`, `set_stock_holds_active`, `observe_stock_hold_age`, `record_stock_reconciled`, `set_voucher_holds_active`, `record_outbox_retry`, `record_dlq_message`, `record_dedup_duplicate`, `record_stock_transfer_completed`, `record_stock_transfer_failed`, `observe_stock_transfer_duration`).
 - **Thước đo tiến trình nền**: `EventWorker.gauge_loop` cập nhật `outbox_pending_total` bằng `COUNT(*)` từ DB mỗi khoảng.
 
 ### 3.2. Kiểm thử tích hợp
@@ -134,20 +140,20 @@ Bảng dưới đây định nghĩa **48 ca kiểm thử (`TC-002`–`TC-049`)**
 - Mỗi service với cơ sở dữ liệu riêng trong môi trường cô lập.
 - PostgreSQL cho hành vi ràng buộc, khóa cạnh tranh (`SELECT ... FOR UPDATE`) và giao dịch.
 - RabbitMQ thật hoặc mô phỏng có kiểm soát để kiểm tra phát lại và DLQ.
-- Luồng liên service trọng yếu: `UC-013`, `UC-028`–`UC-031`, `UC-023`/`UC-027`, `UC-042`, `UC-044`.
+- Luồng liên service trọng yếu: `UC-013`, `UC-028`–`UC-031`, `UC-023`/`UC-027`, `UC-042`, `UC-044`, `UC-045`–`UC-048`.
 
 ### 3.3. Kiểm thử API / chức năng
 
-- Luồng thành công theo **48 ca kiểm thử (`TC-002`–`TC-049`)** trong bảng truy vết.
-- Trường hợp biên: số lượng âm, thiếu `primary_expiry_date`, mật khẩu < 8 ký tự, tự xóa HTTT cuối cùng, giữ chỗ hết hạn nhưng tiền chưa rõ, xuất hủy vượt tồn khả dụng, nhận hàng PO trùng lặp, webhook `sepay.vn` thiếu `Apikey` hoặc sai `accountNumber`, ảnh sai định dạng hoặc vượt 5MB, xóa ảnh thiếu `MENU_MANAGE`.
+- Luồng thành công theo **53 ca kiểm thử (`TC-002`–`TC-053`)** trong bảng truy vết.
+- Trường hợp biên: số lượng âm, thiếu `primary_expiry_date`, mật khẩu < 8 ký tự, tự xóa HTTT cuối cùng, giữ chỗ hết hạn nhưng tiền chưa rõ, xuất hủy vượt tồn khả dụng, nhận hàng PO trùng lặp, webhook `sepay.vn` thiếu `Apikey` hoặc sai `accountNumber`, ảnh sai định dạng hoặc vượt 5MB, xóa ảnh thiếu `MENU_MANAGE`, tạo kho MAIN thứ 2 trên cùng chi nhánh (`409`), tạo KITCHEN không có parent MAIN (`400`), chuyển kho source không phải MAIN hoặc dest không phải KITCHEN (`400`), chuyển kho vượt source stock (`409`), truy vết order không tồn tại (`404`), StockIssue từ MAIN (`400`), StockReceipt vào KITCHEN (`400`).
 - Luồng lỗi: `401`/`403`/`404`/`409`/`422` theo bao lỗi chuẩn hóa.
 - Ủy quyền: vai trò, bitmask 16-bit, sở hữu và phạm vi chi nhánh theo [INTEGRATION_SECURITY.md](INTEGRATION_SECURITY.md).
 
 ### 3.4. Kiểm thử giám sát / quan sát
 
 - Prometheus công bố `/metrics` cho 7 API service (6 nghiệp vụ + Media), 4 tiến trình nền, RabbitMQ → tổng 12 mục tiêu UP.
-- Sau luồng demo: `orders_confirmed_total > 0`, `payments_succeeded_total > 0`, `stock_consumed_total > 0`, `voucher_consumed_total > 0`, `outbox_pending_total` phản ánh backlog thực tế.
-- Luồng lỗi: `payment_reconciliation_required_total`, `dlq_messages_total`, `dedup_duplicates_total` tăng đúng kỳ vọng.
+- Sau luồng demo: `orders_confirmed_total > 0`, `payments_succeeded_total > 0`, `stock_consumed_total > 0`, `voucher_consumed_total > 0`, `outbox_pending_total` phản ánh backlog thực tế, `stock_transfer_completed_total > 0`.
+- Luồng lỗi: `payment_reconciliation_required_total`, `dlq_messages_total`, `dedup_duplicates_total`, `stock_transfer_failed_total` tăng đúng kỳ vọng.
 - Nguồn dữ liệu Grafana UID `Prometheus` và bảng điều khiển UID `soa-final-overview` đã được thiết lập; các bảng điều khiển trong mục 4.3 của [DEPLOYMENT_MONITORING.md](DEPLOYMENT_MONITORING.md) có dữ liệu.
 - Script `scripts/verify_e2e.py` xác minh 12 mục tiêu + mẫu số liệu + thiết lập Grafana.
 

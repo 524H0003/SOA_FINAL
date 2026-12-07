@@ -128,6 +128,7 @@ class QuoteService:
     ) -> OrderResponse:
         """Validate current prices, reserve BOM stock & voucher, and save versioned Quote."""
         order = self._get_order(data.order_id)
+        print(f"[DEBUG] finalize_quote: order_id={data.order_id}, order_status={order.status}, quote_version={order.quote_version}")
         if order.status != OrderStatus.PENDING:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -151,22 +152,28 @@ class QuoteService:
             items,
             request_id=request_id,
         )
+        print(f"[DEBUG] finalize_quote: subtotal={subtotal}, hold_items={hold_items}")
         next_version = order.quote_version + 1
-        (
-            discount,
-            tax_amount,
-            total,
-            hold_refs,
-            expires_at,
-        ) = await self.orchestrator.reserve_and_price(
-            order=order,
-            next_version=next_version,
-            hold_items=hold_items,
-            subtotal=subtotal,
-            voucher_code=data.voucher_code,
-            idempotency_key=idempotency_key,
-            request_id=request_id,
-        )
+        try:
+            (
+                discount,
+                tax_amount,
+                total,
+                hold_refs,
+                expires_at,
+            ) = await self.orchestrator.reserve_and_price(
+                order=order,
+                next_version=next_version,
+                hold_items=hold_items,
+                subtotal=subtotal,
+                voucher_code=data.voucher_code,
+                idempotency_key=idempotency_key,
+                request_id=request_id,
+            )
+        except HTTPException as e:
+            print(f"[DEBUG] finalize_quote: reserve_and_price failed: {e.detail}")
+            raise
+        print(f"[DEBUG] finalize_quote: reserve_and_price succeeded: discount={discount}, tax={tax_amount}, total={total}")
         self._save_new_quote(
             order=order,
             version=next_version,

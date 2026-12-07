@@ -124,11 +124,18 @@ class HoldService:
         """
         payload_hash = HoldCalculator.compute_payload_hash(data)
         if idempotency_key:
+            # Exclude terminal/transitional states from idempotency check so re-runs with same key work
+            excluded_statuses = (
+                HoldStatus.CONSUMED,
+                HoldStatus.PAYMENT_PENDING,
+                HoldStatus.RELEASED,
+            )
             existing = (
                 self.db.query(StockHold)
                 .filter(
                     StockHold.idempotency_key == idempotency_key,
                     StockHold.is_deleted.is_(False),
+                    StockHold.status.notin_(excluded_statuses),
                 )
                 .all()
             )

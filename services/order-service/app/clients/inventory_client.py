@@ -55,9 +55,18 @@ class InventoryClient(BaseClient[StockHoldSummary]):
             status.HTTP_409_CONFLICT,
             status.HTTP_422_UNPROCESSABLE_CONTENT,
         ):
+            error_body = response.json()
+            print(f"[DEBUG] Inventory create_hold error: {error_body}")
+            # Extract inner error from envelope if present
+            if isinstance(error_body, dict) and "error" in error_body:
+                inner = error_body["error"]
+                raise HTTPException(
+                    status_code=response.status_code,
+                    detail=inner,
+                )
             raise HTTPException(
                 status_code=response.status_code,
-                detail=response.json().get("detail", response.json()),
+                detail=error_body.get("detail", error_body),
             )
         try:
             response.raise_for_status()

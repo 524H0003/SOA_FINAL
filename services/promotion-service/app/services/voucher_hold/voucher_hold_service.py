@@ -66,11 +66,26 @@ class VoucherHoldService:
                 .filter(
                     VoucherHold.idempotency_key == idempotency_key,
                     VoucherHold.is_deleted.is_(False),
+                    VoucherHold.status != VoucherHoldStatus.CONSUMED,
                 )
                 .first()
             )
             if existing is not None:
                 return self._serialize(existing), False
+
+            # Delete any CONSUMED hold with the same idempotency_key to avoid unique constraint violation
+            consumed_hold = (
+                self.db.query(VoucherHold)
+                .filter(
+                    VoucherHold.idempotency_key == idempotency_key,
+                    VoucherHold.is_deleted.is_(False),
+                    VoucherHold.status == VoucherHoldStatus.CONSUMED,
+                )
+                .first()
+            )
+            if consumed_hold is not None:
+                self.db.delete(consumed_hold)
+                self.db.flush()
 
         normalized = data.voucher_code.strip().upper()
         campaign = (

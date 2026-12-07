@@ -44,9 +44,11 @@ class StockController:
         q: str | None = Query(None),
         low_stock_only: bool = Query(False),
         warehouse_type: WarehouseType | None = Query(None),
+        warehouse_id: str | None = Query(None),
     ) -> StockQueryResponse:
         """Return physical, reserved, available stock and low-stock flags for a branch.
 
+        If warehouse_id is provided, filters to that specific warehouse.
         If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
         Otherwise, uses the default warehouse for the branch.
         """
@@ -66,6 +68,7 @@ class StockController:
             keyword=q,
             low_stock_only=low_stock_only,
             warehouse_type=warehouse_type,
+            warehouse_id=warehouse_id,
         )
 
     @get(
@@ -79,9 +82,11 @@ class StockController:
         branch_id: str | None = Query(None),
         ingredient_id: str | None = Query(None),
         warehouse_type: WarehouseType | None = Query(None),
+        warehouse_id: str | None = Query(None),
     ) -> list[StockLedgerResponse]:
         """List immutable stock_ledger audit movements within branch scope.
 
+        If warehouse_id is provided, filters to that specific warehouse.
         If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
         Otherwise, uses the default warehouse for the branch.
         """
@@ -96,5 +101,6 @@ class StockController:
             branch_id=effective_branch,
             ingredient_id=ingredient_id,
             warehouse_type=warehouse_type,
+            warehouse_id=warehouse_id,
         )
         return [StockLedgerResponse.model_validate(e) for e in entries]

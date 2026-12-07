@@ -63,13 +63,30 @@ class StockQueryService:
         keyword: str | None = None,
         low_stock_only: bool = False,
         warehouse_type: WarehouseType | None = None,
+        warehouse_id: str | None = None,
     ) -> StockQueryResponse:
         """Return physical, reserved, available, and low-stock flags for a branch warehouse.
 
+        If warehouse_id is provided, filters to that specific warehouse.
         If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
         Otherwise, uses the default warehouse for the branch.
         """
-        if warehouse_type:
+        if warehouse_id:
+            warehouse = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.id == warehouse_id,
+                    Warehouse.branch_id == branch_id,
+                    Warehouse.is_active.is_(True),
+                    Warehouse.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if warehouse is None:
+                raise ValueError(
+                    f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'"
+                )
+        elif warehouse_type:
             warehouse = (
                 self.db.query(Warehouse)
                 .filter(
@@ -147,14 +164,30 @@ class StockQueryService:
         branch_id: str | None = None,
         ingredient_id: str | None = None,
         warehouse_type: WarehouseType | None = None,
+        warehouse_id: str | None = None,
     ) -> list[StockLedger]:
         """Return immutable stock_ledger audit entries.
 
-        Filtered by branch, ingredient, and warehouse type.
+        Filtered by branch, ingredient, and warehouse type or specific warehouse.
         """
         query = self.db.query(StockLedger).filter(StockLedger.is_deleted.is_(False))
         if branch_id:
-            if warehouse_type:
+            if warehouse_id:
+                warehouse = (
+                    self.db.query(Warehouse)
+                    .filter(
+                        Warehouse.id == warehouse_id,
+                        Warehouse.branch_id == branch_id,
+                        Warehouse.is_active.is_(True),
+                        Warehouse.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if warehouse is None:
+                    raise ValueError(
+                        f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'"
+                    )
+            elif warehouse_type:
                 warehouse = (
                     self.db.query(Warehouse)
                     .filter(

@@ -43,10 +43,13 @@ class StockTransferController:
         """Create a new stock transfer from MAIN to KITCHEN warehouse in DRAFT status."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
         # Validate branch scope - source warehouse must be in user's branch
-        # The service will validate warehouse types and same-branch constraint
-        self.auth.enforce_branch_scope(
-            claims, payload.source_warehouse_id, allow_none_branch_id=False
-        )
+        source_warehouse = self.service.session.get(Warehouse, payload.source_warehouse_id)
+        if not source_warehouse:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "SOURCE_WAREHOUSE_NOT_FOUND", "message": "Source warehouse not found"},
+            )
+        self.auth.enforce_branch_scope(claims, source_warehouse.branch_id, allow_none_branch_id=False)
         return self.service.create_transfer(payload, claims.sub)
 
     @post(
