@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -159,10 +158,6 @@ export function InventoryWasteSection({
             <InlineRow justify="between">
               <Stack gap="xs">
                 <CardTitle>Lịch sử Xuất hủy & Hao hụt</CardTitle>
-                <CardDescription>
-                  Quản lý ghi nhận hàng hư hỏng, làm rớt hoặc quá hạn kèm lý do
-                  bắt buộc để trừ kho và lưu vết cho HTTT đối soát.
-                </CardDescription>
               </Stack>
               <Button onClick={openCreateModal}>
                 <Plus />

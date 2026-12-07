@@ -186,11 +186,10 @@ export function DishImagePickerBox({
   }
 
   const wrapCls =
-    "flex flex-col gap-4 rounded-2xl border bg-muted/25 p-4 sm:flex-row " +
-    "sm:items-center";
+    "flex flex-col gap-3 rounded-2xl border bg-muted/25 p-4 min-w-0 overflow-hidden";
   const previewBoxCls =
-    "relative flex h-44 w-full shrink-0 items-center justify-center " +
-    "overflow-hidden rounded-2xl border bg-muted/50 sm:w-52";
+    "relative flex h-40 w-full shrink-0 items-center justify-center " +
+    "overflow-hidden rounded-xl border bg-muted/50";
 
   return (
     <div className={wrapCls}>
@@ -209,7 +208,7 @@ export function DishImagePickerBox({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
         <input
           ref={fileInputRef}
           type="file"

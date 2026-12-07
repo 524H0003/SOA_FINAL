@@ -119,7 +119,6 @@ export function InventoryCatalogDialogs(
   p: InventoryCatalogDialogsProps,
 ): React.JSX.Element {
   const {
-    activeBranchName,
     clearFieldError,
     supModalOpen,
     setSupModalOpen,
@@ -302,11 +301,8 @@ export function InventoryCatalogDialogs(
         open={historyModalOpen}
         onOpenChange={setHistoryModalOpen}
         size="lg"
-        title={`Lịch sử Báo cáo kiểm kê — ${activeBranchName}`}
-        description={
-          "Toàn bộ biên bản đối soát tồn kho cuối ngày đã lưu " +
-          "tại chi nhánh này."
-        }
+        title="Lịch sử Báo cáo kiểm kê"
+        description="Toàn bộ biên bản đối soát tồn kho cuối ngày đã lưu."
         footer={
           <Button onClick={() => setHistoryModalOpen(false)}>Đóng</Button>
         }
@@ -314,7 +310,7 @@ export function InventoryCatalogDialogs(
         {branchStocktakeHistory.length === 0 ? (
           <EmptyState
             icon={<CheckSquare />}
-            title="Chưa có biên bản kiểm kê nào tại chi nhánh này"
+            title="Chưa có biên bản kiểm kê nào"
             description={
               "Nhấn Chốt kiểm kê cuối ngày sau khi đóng hết bàn " +
               "để lưu báo cáo."

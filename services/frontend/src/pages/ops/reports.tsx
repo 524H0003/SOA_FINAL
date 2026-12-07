@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   LargeTabsBox,
@@ -50,7 +50,9 @@ function ReportsPage(): React.JSX.Element {
               orders={state.orders}
             />
             <ReportsFeedbackTab reviews={branchReviews} />
-            <TraceabilityViewer currentUser={currentUser} />
+            <TabsContent value="traceability">
+              <TraceabilityViewer currentUser={currentUser} />
+            </TabsContent>
           </Tabs>
         </LargeTabsBox>
       </PageContainer>

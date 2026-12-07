@@ -44,6 +44,8 @@ export interface UserPermissionPanelProps {
   readonly onSave: () => void;
   /** Whether current viewer has USER_WRITE permission to edit RBAC. */
   readonly canEdit?: boolean;
+  /** Whether the target user is the currently signed-in admin. */
+  readonly isSelf?: boolean;
   /** Optional new password draft for admin password reset. */
   readonly resetPassword?: string;
   /** Updates resetPassword draft. */
@@ -64,6 +66,7 @@ export function UserPermissionPanel({
   onBack,
   onSave,
   canEdit = true,
+  isSelf = false,
   resetPassword = "",
   onResetPasswordChange,
 }: UserPermissionPanelProps): React.JSX.Element {
@@ -101,16 +104,18 @@ export function UserPermissionPanel({
                 <Badge variant="outline">{getRoleLabel(draftRole)}</Badge>
               </InlineRow>
 
-              <InlineRow>
-                <Label>Khóa tài khoản</Label>
-                <Switch
-                  disabled={!canEdit}
-                  checked={draftStatus === "LOCKED"}
-                  onCheckedChange={(locked) =>
-                    onDraftStatusChange(locked ? "LOCKED" : "ACTIVE")
-                  }
-                />
-              </InlineRow>
+              {draftRole !== "ADMIN" && !isSelf ? (
+                <InlineRow>
+                  <Label>Khóa tài khoản</Label>
+                  <Switch
+                    disabled={!canEdit}
+                    checked={draftStatus === "LOCKED"}
+                    onCheckedChange={(locked) =>
+                      onDraftStatusChange(locked ? "LOCKED" : "ACTIVE")
+                    }
+                  />
+                </InlineRow>
+              ) : null}
             </InlineRow>
           </div>
         </CardHeader>

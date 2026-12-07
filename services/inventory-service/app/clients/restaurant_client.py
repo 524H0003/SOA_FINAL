@@ -78,6 +78,28 @@ class RestaurantClient(BaseClient[BranchSummary]):
             raise self._translate_http_error(exc) from exc
         return MenuItemSummary.model_validate(response.json())
 
+    async def set_menu_item_availability(
+        self,
+        menu_item_id: str,
+        *,
+        is_available: bool,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> MenuItemSummary | None:
+        """Best-effort sync of dish is_available flag to Restaurant Service."""
+        try:
+            response = await self.patch(
+                f"/api/v1/menu-items/{menu_item_id}",
+                json={"is_available": is_available},
+                cookies=cookies,
+                request_id=request_id,
+            )
+            if response.is_success:
+                return MenuItemSummary.model_validate(response.json())
+        except httpx.HTTPError:
+            return None
+        return None
+
 
 def get_restaurant_client() -> RestaurantClient:
     """Dependency factory returning a RestaurantClient instance."""

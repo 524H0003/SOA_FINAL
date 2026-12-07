@@ -71,9 +71,9 @@ class TestTraceability:
             "GET", f"/api/v1/warehouses?branch_id={e2e_context.branch_id}", (200,)
         )
         main_wh = next((w for w in warehouses if w.get("warehouse_type") == "MAIN"), None)
-        kitchen_wh = next((w for w in warehouses if w.get("warehouse_type") == "KITCHEN"), None)
+        kitchen_wh = next((w for w in warehouses if w.get("warehouse_type") == "ZONE"), None)
         assert main_wh is not None, "MAIN warehouse not found"
-        assert kitchen_wh is not None, "KITCHEN warehouse not found"
+        assert kitchen_wh is not None, "ZONE warehouse not found"
         main_wh_id = main_wh["id"]
         kitchen_wh_id = kitchen_wh["id"]
 

@@ -15,8 +15,10 @@ import type {
   Ingredient,
   LabelTemplateConfig,
   PrepTemplate,
+  ShelfLifeLabel,
   Supplier,
 } from "@/src/types/restaurant";
+import { ShelfLifeLabelsCard } from "@/src/components/inventory/ShelfLifeLabelsCard";
 import { KitchenSelectedLabelsCard } from "./KitchenSelectedLabelsCard";
 import {
   formatDefaultBtpCode,
@@ -41,6 +43,8 @@ export interface KitchenShelfLifeSectionProps {
   readonly suppliers?: readonly Supplier[];
   /** Standardized semi-finished prep templates governed by Admin. */
   readonly prepTemplates: readonly PrepTemplate[];
+  /** Tracked shelf-life labels list. */
+  readonly shelfLifeLabels?: readonly ShelfLifeLabel[];
   /** Thermal label layout & content settings governed by Admin/HTTT. */
   readonly labelTemplateConfig?: LabelTemplateConfig;
 }
@@ -68,10 +72,12 @@ export function KitchenShelfLifeSection({
   branchIngredients,
   suppliers = [],
   prepTemplates,
+  shelfLifeLabels,
   labelTemplateConfig,
 }: KitchenShelfLifeSectionProps): React.JSX.Element {
   const activeConfig = labelTemplateConfig ?? DEFAULT_LABEL_CONFIG;
-  const { refreshState } = useRestaurant();
+  const { state, currentUser, refreshState } = useRestaurant();
+  const visibleLabels = shelfLifeLabels ?? state.shelfLifeLabels ?? [];
 
   const [mode, setMode] = useState<"RAW" | "PREP">("RAW");
   const [draftQuery, setDraftQuery] = useState<string>("");
@@ -267,8 +273,35 @@ export function KitchenShelfLifeSection({
     );
   }
 
-  /** Prints clean standalone HTML stickers: 1 sticker centered per page. */
-  function handleConfirmPrint(): void {
+  /** Persists shelf-life label records via API and prints standalone HTML stickers. */
+  async function handleConfirmPrint(): Promise<void> {
+    const staffName = currentUser?.fullName || "Kitchen Staff";
+    for (const draft of previewDrafts) {
+      const qty = Math.max(1, printCounts.get(draft.id) ?? 1);
+      const batchLabel = `${qty} ${draft.unit}`.trim();
+      const res =
+        draft.kind === "RAW"
+          ? await restaurantService.openIngredientPackage(
+              draft.id,
+              batchLabel,
+              qty,
+              staffName,
+            )
+          : await restaurantService.createPrepBatchLabel(
+              draft.id,
+              batchLabel,
+              qty,
+              staffName,
+            );
+      if (!res.ok) {
+        toast.error(res.message);
+        return;
+      }
+    }
+
+    toast.success(`Đã lưu và in ${previewDrafts.length} mẫu tem Date.`);
+    refreshState();
+
     const html = generatePrintHtml(previewDrafts, printCounts, activeConfig);
     printViaIframe(html);
 
@@ -462,6 +495,12 @@ export function KitchenShelfLifeSection({
           items={selectedSummaryItems}
           onRemove={toggleSelect}
         />
+        <ShelfLifeLabelsCard
+          labels={visibleLabels}
+          canReportDisposal
+          actorName={currentUser?.fullName || "Kitchen Staff"}
+          onRefresh={refreshState}
+        />
       </Stack>
       <KitchenShelfLifeModals
         detailTarget={detailTarget}
@@ -476,7 +515,7 @@ export function KitchenShelfLifeSection({
         onUpdatePrintCount={updatePrintCount}
         onUpdateStartedTime={handleUpdateStartedTime}
         activeConfig={activeConfig}
-        onConfirmPrint={handleConfirmPrint}
+        onConfirmPrint={() => void handleConfirmPrint()}
         onCreateLabel={async (ingredientId: string) => {
           const res = await restaurantService.openIngredientPackage(
             ingredientId,

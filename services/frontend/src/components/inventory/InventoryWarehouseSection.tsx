@@ -33,7 +33,9 @@ import { z } from "zod";
 /** Warehouse type schema. */
 const warehouseSchema = z.object({
   name: z.string().min(1, "Tên kho là bắt buộc"),
-  warehouseType: z.enum(["MAIN", "KITCHEN"] as const, { message: "Loại kho là bắt buộc" }),
+  warehouseType: z.enum(["MAIN", "ZONE"] as const, {
+    message: "Loại kho là bắt buộc",
+  }),
   parentWarehouseId: z.string().nullable().optional(),
   isDefault: z.boolean(),
   storageType: z.string(),
@@ -54,7 +56,7 @@ export function InventoryWarehouseSection({
   readonly warehouses: readonly {
     readonly id: string;
     readonly name: string;
-    readonly warehouseType: "MAIN" | "KITCHEN";
+    readonly warehouseType: "MAIN" | "ZONE";
     readonly parentWarehouseId: string | null;
     readonly isDefault: boolean;
     readonly storageType: string;
@@ -75,11 +77,12 @@ export function InventoryWarehouseSection({
   const [selectedWarehouse, setSelectedWarehouse] =
     useState<WarehouseWithId | null>(null);
 
+  const defaultWarehouseType: "MAIN" | "ZONE" = "MAIN";
   const form = useForm<WarehouseFormValues>({
     resolver: zodResolver(warehouseSchema),
     defaultValues: {
       name: "",
-      warehouseType: "MAIN" as "MAIN" | "KITCHEN",
+      warehouseType: defaultWarehouseType,
       parentWarehouseId: null,
       isDefault: false,
       storageType: "Kho tổng",
@@ -88,8 +91,8 @@ export function InventoryWarehouseSection({
   });
 
   const mainWarehouses = warehouses.filter((w) => w.warehouseType === "MAIN");
-  const kitchenWarehouses = warehouses.filter(
-    (w) => w.warehouseType === "KITCHEN",
+  const zoneWarehouses = warehouses.filter(
+    (w) => w.warehouseType === "ZONE",
   );
 
   const onSubmit = async (data: WarehouseFormValues) => {
@@ -98,15 +101,15 @@ export function InventoryWarehouseSection({
       return;
     }
 
-    // Validate: Only one MAIN warehouse per branch
+    // Validate: Only one MAIN warehouse
     if (data.warehouseType === "MAIN" && mainWarehouses.length > 0) {
-      toast.error("Chỉ được tạo một kho chính (MAIN) cho chi nhánh");
+      toast.error("Chỉ được tạo một kho chính (MAIN)");
       return;
     }
 
-    // Validate: KITCHEN must have parent MAIN
-    if (data.warehouseType === "KITCHEN" && !data.parentWarehouseId) {
-      toast.error("Kho bếp (KITCHEN) phải có kho chính (MAIN) làm cha");
+    // Validate: ZONE must have parent MAIN
+    if (data.warehouseType === "ZONE" && !data.parentWarehouseId) {
+      toast.error("Kho khu vực (ZONE) phải có kho chính (MAIN) làm cha");
       return;
     }
 
@@ -141,19 +144,25 @@ export function InventoryWarehouseSection({
       return;
     }
 
-    // Prevent deleting KITCHEN if it has children
-    const hasChildren = kitchenWarehouses.some(
+    // Prevent deleting if it has children
+    const hasChildren = zoneWarehouses.some(
       (w) => w.parentWarehouseId === selectedWarehouse.id,
     );
     if (hasChildren) {
-      toast.error("Không thể xóa kho bếp có con");
+      toast.error("Không thể xóa kho đang có kho con");
       setIsDeleteDialogOpen(false);
       return;
     }
 
-    // TODO: Implement deleteWarehouse API call
-    toast.error("Chức năng xóa kho chưa được triển khai");
+    const res = await restaurantService.deleteWarehouse(selectedWarehouse.id);
     setIsDeleteDialogOpen(false);
+    setSelectedWarehouse(null);
+    if (!res.ok) {
+      toast.error(res.message);
+      return;
+    }
+    toast.success(res.message);
+    onRefresh();
   };
 
   return (
@@ -225,18 +234,18 @@ export function InventoryWarehouseSection({
         )}
       </div>
 
-      {/* KITCHEN Warehouses */}
+      {/* ZONE Warehouses */}
       <div className="space-y-3">
         <h3 className="text-lg font-semibold text-muted-foreground">
-          Kho bếp (KITCHEN)
+          Kho khu vực — Bếp / Bar (ZONE)
         </h3>
-        {kitchenWarehouses.length === 0 ? (
+        {zoneWarehouses.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Chưa có kho bếp nào.
+            Chưa có kho khu vực (Bếp / Bar) nào.
           </p>
         ) : (
           <div className="grid gap-3">
-            {kitchenWarehouses.map((wh) => {
+            {zoneWarehouses.map((wh) => {
               const parent = mainWarehouses.find(
                 (m) => m.id === wh.parentWarehouseId,
               );
@@ -245,17 +254,18 @@ export function InventoryWarehouseSection({
                   key={wh.id}
                   className="flex items-center justify-between rounded-lg border p-4"
                 >
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold">{wh.name}</span>
+                      <span className="truncate font-semibold">{wh.name}</span>
+                      <Badge variant="outline">ZONE</Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="truncate text-sm text-muted-foreground">
                       Cha: {parent?.name ?? "Không xác định"} •{" "}
                       {wh.storageType}
                       {wh.location && ` • ${wh.location}`}
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     {hasInventoryMan && (
                       <Button
                         variant="ghost"
@@ -278,11 +288,11 @@ export function InventoryWarehouseSection({
 
       {/* Create Dialog */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Tạo kho mới</DialogTitle>
             <DialogDescription>
-              Tạo kho chính (MAIN) hoặc kho bếp (KITCHEN) cho chi nhánh này.
+              Tạo kho chính (MAIN) hoặc kho khu vực — Bếp / Bar (ZONE).
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -296,7 +306,7 @@ export function InventoryWarehouseSection({
                     {...field}
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Ví dụ: Kho chính, Kho bếp 1"
+                    placeholder="Ví dụ: Kho chính, Kho Bếp, Kho Bar"
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
@@ -311,7 +321,19 @@ export function InventoryWarehouseSection({
                   <Select
                     name={field.name}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(val) => {
+                      field.onChange(val);
+                      if (
+                        val === "ZONE" &&
+                        mainWarehouses[0] &&
+                        !form.getValues("parentWarehouseId")
+                      ) {
+                        form.setValue(
+                          "parentWarehouseId",
+                          mainWarehouses[0].id,
+                        );
+                      }
+                    }}
                   >
                     <SelectTrigger
                       id={field.name}
@@ -321,14 +343,16 @@ export function InventoryWarehouseSection({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="MAIN">Kho chính (MAIN)</SelectItem>
-                      <SelectItem value="KITCHEN">Kho bếp (KITCHEN)</SelectItem>
+                      <SelectItem value="ZONE">
+                        Kho khu vực — Bếp / Bar (ZONE)
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
             />
-            {form.watch("warehouseType") === "KITCHEN" && (
+            {form.watch("warehouseType") === "ZONE" && (
               <Controller
                 name="parentWarehouseId"
                 control={form.control}

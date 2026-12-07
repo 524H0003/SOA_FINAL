@@ -126,7 +126,7 @@ def test_uc038_shelf_life_config_labels_and_disposal_approval(
     assert approved.json()["status"] == "DISPOSED"
     beef_after = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "KITCHEN"},
+        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "ZONE"},
         headers={"Cookie": "access_token=manager_b1"},
     ).json()["items"][0]
     assert Decimal(beef_after["physical"]) == Decimal("13.0000")
@@ -195,7 +195,15 @@ def test_uc039_waste_disposal_and_uc042_suppliers_and_po(
         == 1
     )
 
-    # UC-042 Suppliers CRUD
+    # UC-042 Suppliers CRUD (IT_ADMIN has SUPPLIER_MANAGE; MANAGER cannot modify suppliers)
+    assert (
+        client.post(
+            "/api/v1/suppliers",
+            json={"name": "Blocked Mgr", "phone": "02839990000", "contract_code": "CTR-MGR"},
+            headers={"Cookie": "access_token=manager_b1"},
+        ).status_code
+        == 403
+    )
     sup = client.post(
         "/api/v1/suppliers",
         json={
@@ -203,8 +211,9 @@ def test_uc039_waste_disposal_and_uc042_suppliers_and_po(
             "phone": "02839990001",
             "category": "MEAT",
             "contract_code": "CTR-001",
+            "is_primary": True,
         },
-        headers={"Cookie": "access_token=manager_b1"},
+        headers={"Cookie": "access_token=it_admin"},
     )
     assert sup.status_code == 201
     sup_id = sup.json()["id"]
@@ -212,7 +221,7 @@ def test_uc039_waste_disposal_and_uc042_suppliers_and_po(
         client.post(
             "/api/v1/suppliers",
             json={"name": "Dup", "phone": "02839990002", "contract_code": "CTR-001"},
-            headers={"Cookie": "access_token=manager_b1"},
+            headers={"Cookie": "access_token=it_admin"},
         ).status_code
         == 409
     )
@@ -220,7 +229,7 @@ def test_uc039_waste_disposal_and_uc042_suppliers_and_po(
         client.patch(
             f"/api/v1/suppliers/{sup_id}",
             json={"phone": "02839990009"},
-            headers={"Cookie": "access_token=manager_b1"},
+            headers={"Cookie": "access_token=it_admin"},
         ).status_code
         == 200
     )
@@ -308,7 +317,7 @@ def test_uc039_waste_disposal_and_uc042_suppliers_and_po(
     # The test queries KITCHEN, so it should be 12kg
     beef_final = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "KITCHEN"},
+        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "ZONE"},
         headers={"Cookie": "access_token=manager_b1"},
     ).json()["items"][0]
     assert Decimal(beef_final["physical"]) == Decimal("12.0000")

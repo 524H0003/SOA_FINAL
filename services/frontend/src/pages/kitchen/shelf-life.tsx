@@ -31,6 +31,7 @@ function KitchenShelfLifePage(): React.JSX.Element {
           branchIngredients={branchIngredients}
           suppliers={state.suppliers}
           prepTemplates={state.prepTemplates}
+          shelfLifeLabels={state.shelfLifeLabels}
           labelTemplateConfig={state.labelTemplateConfig}
         />
       </PageContainer>

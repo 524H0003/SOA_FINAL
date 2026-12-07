@@ -2,10 +2,12 @@ import {
   Banknote,
   CalendarRange,
   Download,
+  Package,
   QrCode,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,10 +35,17 @@ import {
   LargeTableBox,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
+import { restaurantService } from "@/src/services/restaurantService";
 import type { OrderRecord } from "@/src/types/restaurant";
-import { formatTimeShort, formatVnd } from "@/src/utils/formatters";
+import { formatVnd } from "@/src/utils/formatters";
 
 import { toLocalYmd } from "./reportMatrixHelpers";
+import {
+  type ConsolidatedSessionBill,
+  downloadRevenueCsv,
+  formatDisplayYmd,
+  formatPaidDateTime,
+} from "./reportRevenueCsvHelpers";
 
 /** Props accepted by ReportsNetRevenueSection. */
 export interface ReportsNetRevenueSectionProps {
@@ -49,120 +58,9 @@ export interface ReportsNetRevenueSectionProps {
 type RevenueRangeMode = "TODAY" | "WEEK" | "MONTH" | "CUSTOM";
 type PaymentFilter = "ALL" | "PAID_ONLINE" | "PAID_CASH";
 
-interface ConsolidatedSessionBill {
-  readonly key: string;
-  readonly tableNumber: string;
-  readonly paidIso: string;
-  readonly paymentMethod: "PAID_ONLINE" | "PAID_CASH";
-  readonly voucherCodes: readonly string[];
-  readonly discountAmount: number;
-  readonly finalTotal: number; // food total only (excludes tip)
-  readonly tipAmount: number;
-}
-
-/** Formats `YYYY-MM-DD` string into `DD/MM/YYYY`. */
-function formatDisplayYmd(ymd: string): string {
-  return `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
-}
-
-/** Formats ISO timestamp into concise local `DD/MM/YYYY · HH:mm`. */
-function formatPaidDateTime(iso: string): string {
-  const local = toLocalYmd(new Date(iso));
-  return `${formatDisplayYmd(local)} · ${formatTimeShort(iso)}`;
-}
-
-/** Escapes a single CSV cell for Vietnamese Excel compatibility. */
-function escapeCsv(value: string | number): string {
-  const raw = String(value);
-  return `"${raw.replaceAll('"', '""')}"`;
-}
-
-/** Exports consolidated revenue bills to a UTF-8 BOM CSV ledger file. */
-function downloadRevenueCsv(
-  bills: readonly ConsolidatedSessionBill[],
-  fromDate: string,
-  toDate: string,
-  totals: {
-    readonly total: number;
-    readonly online: number;
-    readonly cash: number;
-    readonly tips: number;
-  },
-): void {
-  const rows: string[] = [
-    [escapeCsv("BÁO CÁO DOANH THU BÁN HÀNG")].join(","),
-    [
-      escapeCsv(
-        `Kỳ đối soát: ${formatDisplayYmd(fromDate)} - ${formatDisplayYmd(toDate)}`,
-      ),
-    ].join(","),
-    [escapeCsv("Tổng doanh thu món ăn (VND)"), escapeCsv(totals.total)].join(
-      ",",
-    ),
-    [escapeCsv("Chuyển khoản Online (VND)"), escapeCsv(totals.online)].join(
-      ",",
-    ),
-    [escapeCsv("Tiền mặt (VND)"), escapeCsv(totals.cash)].join(","),
-    [escapeCsv("Tổng tiền tip (VND)"), escapeCsv(totals.tips)].join(","),
-    "",
-    [
-      escapeCsv("STT"),
-      escapeCsv("Thời gian thanh toán"),
-      escapeCsv("Bàn"),
-      escapeCsv("Hình thức thanh toán"),
-      escapeCsv("Mã ưu đãi"),
-      escapeCsv("Giảm giá (VND)"),
-      escapeCsv("Thực thu món ăn (VND)"),
-      escapeCsv("Tip (VND)"),
-    ].join(","),
-  ];
-
-  bills.forEach((bill, idx) => {
-    rows.push(
-      [
-        escapeCsv(idx + 1),
-        escapeCsv(formatPaidDateTime(bill.paidIso)),
-        escapeCsv(bill.tableNumber ? `Bàn ${bill.tableNumber}` : "—"),
-        escapeCsv(
-          bill.paymentMethod === "PAID_ONLINE" ? "Chuyển khoản" : "Tiền mặt",
-        ),
-        escapeCsv(bill.voucherCodes.join(", ") || "—"),
-        escapeCsv(bill.discountAmount),
-        escapeCsv(bill.finalTotal),
-        escapeCsv(bill.tipAmount),
-      ].join(","),
-    );
-  });
-
-  rows.push(
-    [
-      escapeCsv(""),
-      escapeCsv("TỔNG CỘNG"),
-      escapeCsv(""),
-      escapeCsv(""),
-      escapeCsv(""),
-      escapeCsv(bills.reduce((s, b) => s + b.discountAmount, 0)),
-      escapeCsv(bills.reduce((s, b) => s + b.finalTotal, 0)),
-      escapeCsv(bills.reduce((s, b) => s + b.tipAmount, 0)),
-    ].join(","),
-  );
-
-  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
-    type: "text/csv;charset=utf-8;",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `bao-cao-doanh-thu-${fromDate}_${toDate}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
 /**
  * Pure financial revenue report tab consolidating end-of-meal session bills
- * into Online (SePay VietQR) and Cash channels without inventory/COGS mixing.
+ * into Online (SePay VietQR) and Cash channels.
  */
 export function ReportsNetRevenueSection({
   activeBranchId,
@@ -190,6 +88,38 @@ export function ReportsNetRevenueSection({
   const [customOpen, setCustomOpen] = useState<boolean>(false);
   const [draftFrom, setDraftFrom] = useState<string>(firstOfMonth);
   const [draftTo, setDraftTo] = useState<string>(lastOfMonth);
+  const [matrixSummary, setMatrixSummary] = useState<{
+    readonly bomCost: number;
+    readonly grossProfit: number;
+    readonly costRatioPct: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!activeBranchId || fromDate > toDate) {
+      setMatrixSummary(null);
+      return;
+    }
+    let cancelled = false;
+    void restaurantService
+      .getRevenueCostMatrix(activeBranchId, fromDate, toDate)
+      .then((res) => {
+        if (cancelled) {
+          return;
+        }
+        if (res.ok && res.data) {
+          setMatrixSummary({
+            bomCost: Number(res.data.total_bom_ingredient_cost) || 0,
+            grossProfit: Number(res.data.total_gross_profit) || 0,
+            costRatioPct: Number(res.data.average_cost_ratio_pct) || 0,
+          });
+        } else {
+          setMatrixSummary(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBranchId, fromDate, toDate]);
 
   const invalidDraftRange = draftFrom > draftTo;
 
@@ -234,8 +164,7 @@ export function ReportsNetRevenueSection({
         ),
       );
       const groupTipAmount = group.reduce((s, o) => s + (o.tipAmount ?? 0), 0);
-      const groupFoodTotal =
-        group.reduce((s, o) => s + o.finalTotal, 0) - groupTipAmount;
+      const groupFoodTotal = group.reduce((s, o) => s + o.finalTotal, 0);
       bills.push({
         key,
         tableNumber: group.find((o) => o.tableNumber)?.tableNumber ?? "",
@@ -361,6 +290,29 @@ export function ReportsNetRevenueSection({
                 value={formatVnd(cashRevenue)}
                 hint={`${cashBills.length} hóa đơn tại quầy`}
                 action={<Banknote className="text-muted-foreground size-4" />}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <KpiTile
+                label="Giá vốn BOM (NVL)"
+                value={
+                  matrixSummary ? formatVnd(matrixSummary.bomCost) : "—"
+                }
+                hint={
+                  matrixSummary
+                    ? `Tỷ trọng giá vốn: ${matrixSummary.costRatioPct.toFixed(1)}%`
+                    : "Đang đối soát định mức BOM..."
+                }
+                action={<Package className="text-muted-foreground size-4" />}
+              />
+              <KpiTile
+                label="Lợi nhuận gộp (Trước thuế)"
+                value={
+                  matrixSummary ? formatVnd(matrixSummary.grossProfit) : "—"
+                }
+                hint="Doanh thu món thuần - Giá vốn BOM"
+                action={<TrendingUp className="text-muted-foreground size-4" />}
               />
             </div>
 

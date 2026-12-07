@@ -16,10 +16,10 @@ def test_uc025_stock_query_and_uc021_idempotent_receipts(
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
-    # Broth has 10 <= min_threshold 12 -> 1 low-stock alert (query KITCHEN warehouse where stock is)
+    # Broth has 8 <= min_threshold 12 -> 1 low-stock alert (query ZONE warehouse where stock is)
     stock_resp = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "low_stock_only": True, "warehouse_type": "KITCHEN"},
+        params={"branch_id": b1, "low_stock_only": True, "warehouse_type": "ZONE"},
         headers={"Cookie": "access_token=manager_b1"},
     )
     assert stock_resp.status_code == 200
@@ -214,13 +214,13 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     ).json()
     assert client.post(f"/api/v1/holds/{hold['hold_id']}/consume").status_code == 200
 
-    # Stocktake for KITCHEN warehouse where stock was transferred
+    # Stocktake for ZONE warehouse where stock was transferred
     st = client.post(
         "/api/v1/stocktakes",
         json={
             "branch_id": b1,
             "summary": "Night shift close",
-            "warehouse_type": "KITCHEN",
+            "warehouse_type": "ZONE",
         },
         headers={"Cookie": "access_token=manager_b1"},
     )
@@ -252,10 +252,10 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     assert closed.json()["status"] == "CLOSED"
 
     # Physical beef = 15 - 0.2 (consumed hold) - 1.0 (manual loss) = 13.8, reserved = 0
-    # Stock is in KITCHEN warehouse (15kg transferred from MAIN)
+    # Stock is in ZONE warehouse (15kg transferred from MAIN)
     beef_stock = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "KITCHEN"},
+        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "ZONE"},
         headers={"Cookie": "access_token=manager_b1"},
     ).json()["items"][0]
     assert Decimal(beef_stock["physical"]) == Decimal("13.8000")
@@ -337,7 +337,7 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
         len(
             client.get(
                 "/api/v1/stocktakes",
-                params={"branch_id": b1, "warehouse_type": "KITCHEN"},
+                params={"branch_id": b1, "warehouse_type": "ZONE"},
                 headers={"Cookie": "access_token=manager_b1"},
             ).json()
         )

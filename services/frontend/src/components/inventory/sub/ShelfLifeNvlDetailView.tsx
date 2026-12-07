@@ -221,6 +221,17 @@ export function ShelfLifeNvlDetailView({
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <Label className="text-muted-foreground text-xs">
+              Ngày điều chỉnh
+            </Label>
+            <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
+              {ingredient.updatedAt
+                ? formatDateVn(ingredient.updatedAt.slice(0, 10))
+                : "Chưa cập nhật"}
+            </div>
+          </div>
+
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
             <Label htmlFor="nvl-active-switch">Trạng thái</Label>
             <div className="flex items-center gap-3 pt-1">

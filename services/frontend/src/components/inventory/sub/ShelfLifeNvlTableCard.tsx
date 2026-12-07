@@ -238,6 +238,14 @@ export function ShelfLifeNvlTableCard({
                 </TableHead>
                 <TableHead
                   className={
+                    "bg-muted/50 min-w-[145px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
+                  <CenteredCell>Ngày điều chỉnh</CenteredCell>
+                </TableHead>
+                <TableHead
+                  className={
                     "bg-muted/50 min-w-[120px] border-b px-4 py-3.5 " +
                     "text-sm font-semibold whitespace-nowrap"
                   }
@@ -260,7 +268,7 @@ export function ShelfLifeNvlTableCard({
               {rows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={10}
+                    colSpan={11}
                     className="text-muted-foreground py-10 text-center text-[15px]"
                   >
                     Không tìm thấy nguyên vật liệu phù hợp.
@@ -344,6 +352,13 @@ export function ShelfLifeNvlTableCard({
                     <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
                       <CenteredCell>
                         {row.ing.storageCondition || "0–5°C"}
+                      </CenteredCell>
+                    </TableCell>
+                    <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
+                      <CenteredCell>
+                        {row.ing.updatedAt
+                          ? formatDateVn(row.ing.updatedAt.slice(0, 10))
+                          : "Chưa cập nhật"}
                       </CenteredCell>
                     </TableCell>
                     <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">

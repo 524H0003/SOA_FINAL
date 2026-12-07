@@ -1,3 +1,5 @@
+import { BellRing } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -233,7 +235,6 @@ export function OrdersMainView({
     <CustomerLayout
       mode="standard"
       isSeated
-      onCallService={() => setServiceCallOpen(true)}
       tableBadgeText={ordersBadgeTitle}
     >
       <PageContainer size="spacious">
@@ -242,11 +243,32 @@ export function OrdersMainView({
             title="Bàn chưa có đơn gọi món nào"
             description="Hãy mở thực đơn Lẩu À la carte để chọn món cho bàn."
             action={
-              <Button onClick={() => navigate("/menu")}>Vào Thực đơn</Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button onClick={() => navigate("/menu")}>Vào Thực đơn</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setServiceCallOpen(true)}
+                >
+                  <BellRing className="text-orange-600" />
+                  Gọi phục vụ
+                </Button>
+              </div>
             }
           />
         ) : (
           <Stack gap="lg">
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setServiceCallOpen(true)}
+              >
+                <BellRing className="text-orange-600" />
+                Gọi phục vụ
+              </Button>
+            </div>
             <SessionBillCard
               tableNumber={activeTable?.tableNumber ?? "---"}
               sessionId={activeSessionId ?? "---"}

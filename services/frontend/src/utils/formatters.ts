@@ -162,7 +162,7 @@ export function hasBitPermission(
   return (userBitmask & requiredBit) === requiredBit;
 }
 
-/** Metadata list of all 13 active 16-bit RBAC flags aligned with backend. */
+/** Metadata list of all 14 active 16-bit RBAC flags aligned with backend. */
 export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.USER_READ,
@@ -242,7 +242,15 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.SUPPLIER_MANAGE,
     code: "SUPPLIER_MANAGE",
-    label: "Nhà cung cấp & Nhập hàng",
-    description: "Quản lý nhà cung cấp, tạo đơn đặt hàng và kiểm đếm nhập kho",
+    label: "Quản lý Nhà cung cấp",
+    description:
+      "Thêm, sửa, khóa nhà cung cấp và cấu hình NCC chính / dự phòng",
+  },
+  {
+    bit: PERMISSIONS.PO_MANAGE,
+    code: "PO_MANAGE",
+    label: "Đặt hàng & Phiếu nhập (PO)",
+    description:
+      "Lập đơn đặt hàng NCC, chuyển NCC dự phòng và kiểm đếm nhập kho",
   },
 ];

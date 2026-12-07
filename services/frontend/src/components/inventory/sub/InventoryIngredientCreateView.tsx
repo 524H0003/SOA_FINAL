@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -123,10 +122,6 @@ export function InventoryIngredientCreateView(
             <CardTitle className="text-lg">
               Thông tin định danh &amp; Bảo quản
             </CardTitle>
-            <CardDescription>
-              Khai báo nguyên liệu mới vào danh mục kho của nhà hàng. thông số
-              chuẩn để liên kết với định lượng BOM và Kiểm soát Date.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Stack gap="lg">
@@ -247,9 +242,6 @@ export function InventoryIngredientCreateView(
             <CardTitle className="text-lg">
               Tồn kho &amp; Kiểm soát HSD
             </CardTitle>
-            <CardDescription>
-              Thiết lập tồn đầu kỳ, mức cảnh báo đặt hàng và hạn sử dụng gốc.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Stack gap="lg">
@@ -307,10 +299,6 @@ export function InventoryIngredientCreateView(
                   }}
                 />
                 <FormFieldError message={ingErrors.get("expiry")} />
-                <p className="text-muted-foreground text-xs">
-                  Bắt buộc nhập khi tồn đầu lớn hơn 0 để theo dõi lô hàng sắp
-                  hết hạn.
-                </p>
               </Stack>
             </Stack>
           </CardContent>

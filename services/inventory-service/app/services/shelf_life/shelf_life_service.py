@@ -106,7 +106,7 @@ class ShelfLifeService:
 
         Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
         """
-        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
         ingredient_id, hours = self._resolve_label_source(data)
         prepared_at = data.prepared_at or datetime.now(UTC)
         if prepared_at.tzinfo is None:
@@ -206,7 +206,7 @@ class ShelfLifeService:
                     "message": "Label must be PENDING_DISPOSAL before approval",
                 },
             )
-        warehouse = self.warehouse_service.get_kitchen_warehouse(label.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(label.branch_id)
         stock = (
             self.db.query(Stock)
             .filter(

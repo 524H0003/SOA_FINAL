@@ -19,6 +19,19 @@ export interface ApiSupplier {
   readonly contract_code?: string | null;
   /** Active status. */
   readonly is_active: boolean;
+  /** Default primary supplier flag. */
+  readonly is_primary?: boolean;
+  /** Ordered list of backup supplier IDs. */
+  readonly backup_supplier_ids?: readonly string[];
+}
+
+/** Supplier external SKU mapping record. */
+export interface ApiSupplierSku {
+  readonly id: string;
+  readonly supplier_id: string;
+  readonly ingredient_id: string;
+  readonly supplier_sku: string;
+  readonly supplier_item_name?: string | null;
 }
 
 /** Purchase order line item returned inside ApiPurchaseOrder.lines. */
@@ -81,6 +94,7 @@ export interface ApiPrepTemplate {
   readonly storage_condition?: string | null;
   readonly code?: string | null;
   readonly is_active?: boolean;
+  readonly updated_at?: string | null;
 }
 
 /** Shelf-life rule summary returned inside GET /api/v1/shelf-life/items. */
@@ -146,8 +160,10 @@ function resolveShelfLifeBranchId(branchId?: string): string {
 export interface ApiWasteDisposal {
   /** Disposal UUID. */
   readonly id: string;
-  /** Branch UUID. */
-  readonly branch_id: string;
+  /** Optional branch UUID. */
+  readonly branch_id?: string;
+  /** Warehouse UUID where waste occurred. */
+  readonly warehouse_id?: string;
   /** Ingredient UUID. */
   readonly ingredient_id: string;
   /** Quantity disposed. */
@@ -177,10 +193,55 @@ export const inventoryOpsApi = {
     readonly phone: string;
     readonly category: string;
     readonly contract_code: string;
+    readonly is_primary?: boolean;
+    readonly backup_supplier_ids?: readonly string[];
   }): Promise<ApiResult<ApiSupplier>> {
     return apiClient.post<ApiSupplier>("/api/v1/suppliers", data, {
       errorPrefix: "Failed to add supplier",
     });
+  },
+
+  /** Updates supplier metadata / primary & backup configuration (SUPPLIER_MANAGE). */
+  async updateSupplier(
+    supplierId: string,
+    data: {
+      readonly name?: string;
+      readonly phone?: string;
+      readonly category?: string;
+      readonly is_active?: boolean;
+      readonly is_primary?: boolean;
+      readonly backup_supplier_ids?: readonly string[];
+    },
+  ): Promise<ApiResult<ApiSupplier>> {
+    return apiClient.patch<ApiSupplier>(`/api/v1/suppliers/${supplierId}`, data, {
+      errorPrefix: "Failed to update supplier",
+    });
+  },
+
+  /** Lists supplier SKU mappings to internal ingredients. */
+  async listSupplierSkus(
+    supplierId: string,
+  ): Promise<ApiResult<readonly ApiSupplierSku[]>> {
+    return apiClient.get<readonly ApiSupplierSku[]>(
+      `/api/v1/suppliers/${supplierId}/skus`,
+      { errorPrefix: "Failed to list supplier SKUs" },
+    );
+  },
+
+  /** Creates or updates a supplier SKU -> internal ingredient_id mapping. */
+  async upsertSupplierSku(
+    supplierId: string,
+    data: {
+      readonly ingredient_id: string;
+      readonly supplier_sku: string;
+      readonly supplier_item_name?: string | null;
+    },
+  ): Promise<ApiResult<ApiSupplierSku>> {
+    return apiClient.post<ApiSupplierSku>(
+      `/api/v1/suppliers/${supplierId}/skus`,
+      data,
+      { errorPrefix: "Failed to upsert supplier SKU" },
+    );
   },
 
   /** Lists purchase orders (UC-042). */

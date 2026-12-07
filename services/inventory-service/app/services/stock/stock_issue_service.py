@@ -35,21 +35,24 @@ class StockIssueService:
         )
 
     def list_issues(self, branch_id: str | None = None) -> list[StockIssue]:
-        """List stock issues optionally filtered by branch kitchen warehouse."""
+        """List stock issues optionally filtered by branch ZONE warehouses."""
         query = self.db.query(StockIssue).filter(StockIssue.is_deleted.is_(False))
         if branch_id:
-            warehouse = self.warehouse_service.get_kitchen_warehouse(branch_id)
-            query = query.filter(StockIssue.warehouse_id == warehouse.id)
+            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
+            wh_ids = [w.id for w in zone_whs] if zone_whs else [
+                self.warehouse_service.get_zone_warehouse(branch_id).id
+            ]
+            query = query.filter(StockIssue.warehouse_id.in_(wh_ids))
         return query.order_by(StockIssue.created_at.desc()).all()
 
     def create_issue(self, data: StockIssueCreateRequest, *, issued_by: str) -> StockIssue:
         """Create a DRAFT stock issue/pick document.
 
         Validates warehouse, ingredient, and unit. The target
-        warehouse must be KITCHEN type (only KITCHEN warehouses
+        warehouse must be ZONE type (only ZONE warehouses
         can issue stock).
         """
-        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
         ingredient = (
             self.db.query(Ingredient)
             .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))

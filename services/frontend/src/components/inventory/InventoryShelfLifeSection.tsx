@@ -6,8 +6,11 @@ import type {
   Ingredient,
   LabelTemplateConfig,
   PrepTemplate,
+  ShelfLifeLabel,
   Supplier,
 } from "@/src/types/restaurant";
+
+import { ShelfLifeLabelsCard } from "./ShelfLifeLabelsCard";
 
 import { ShelfLifeBtpDetailView } from "./sub/ShelfLifeBtpDetailView";
 import { ShelfLifeBtpTableCard } from "./sub/ShelfLifeBtpTableCard";
@@ -15,10 +18,16 @@ import {
   formatDefaultBtpCode,
   formatNvlCode,
   formatShelfLifeDuration,
+  fromHours,
   normalizeImageUrl,
   normalizeNvlUnit,
+  normalizeStorageTemp,
   resolveSupplierInfo,
+  type ShelfLifeTimeUnit,
+  stripStorageTempUnit,
+  toHours,
 } from "./sub/shelfLifeMetaHelpers";
+export type { ShelfLifeTimeUnit } from "./sub/shelfLifeMetaHelpers";
 import { ShelfLifeNvlDetailView } from "./sub/ShelfLifeNvlDetailView";
 import { ShelfLifeNvlTableCard } from "./sub/ShelfLifeNvlTableCard";
 
@@ -54,61 +63,15 @@ export interface InventoryShelfLifeSectionProps {
   }) => void;
   readonly labelTemplateConfig?: LabelTemplateConfig;
   readonly onSaveLabelTemplateConfig?: (config: LabelTemplateConfig) => void;
+  readonly shelfLifeLabels?: readonly ShelfLifeLabel[];
+  readonly canApproveDisposal?: boolean;
+  readonly actorName?: string;
+  readonly onRefreshLabels?: () => void;
 }
 
-/**
- * Time unit for shelf-life values.
- * - HOUR: Hours
- * - DAY: Days (24 hours)
- * - MONTH: Months (30 days = 720 hours)
- */
-export type ShelfLifeTimeUnit = "HOUR" | "DAY" | "MONTH";
+// Helpers extracted to ./sub/shelfLifeMetaHelpers
 
-/**
- * Converts a shelf-life value with unit to total hours.
- * @param val - The shelf-life value.
- * @param unit - The time unit (HOUR, DAY, or MONTH).
- * @returns The equivalent value in hours.
- */
-function toHours(val: number, unit: ShelfLifeTimeUnit): number {
-  if (unit === "MONTH") return Math.round(val * 30 * 24);
-  if (unit === "DAY") return Math.round(val * 24);
-  return Math.round(val);
-}
-
-/**
- * Converts total hours to the largest appropriate unit (month/day/hour).
- * @param hours - The total hours to convert.
- * @returns An object with the value and unit.
- */
-function fromHours(hours: number): { value: string; unit: ShelfLifeTimeUnit } {
-  if (hours >= 720 && hours % 720 === 0) {
-    return { value: String(hours / 720), unit: "MONTH" };
-  }
-  if (hours >= 48 && hours % 24 === 0) {
-    return { value: String(hours / 24), unit: "DAY" };
-  }
-  return { value: String(hours), unit: "HOUR" };
-}
-
-/** Normalizes a storage temperature string by removing degree symbols and 'C'. */
-function normalizeStorageTemp(raw: string): string {
-  const cleaned = raw
-    .trim()
-    .replace(/[°º]?\s*[cC]$/, "")
-    .trim();
-  return cleaned ? `${cleaned}°C` : "0–5°C";
-}
-
-function stripStorageTempUnit(val?: string): string {
-  if (!val) return "";
-  return val
-    .trim()
-    .replace(/[°º]?\s*[cC]$/, "")
-    .trim();
-}
-
-/** Renders Shelf-Life Rules Governance tabs (NVL and BTP) backed by PostgreSQL. */
+/** Renders Shelf-Life Rules Governance tabs (NVL, BTP, Labels) backed by PostgreSQL. */
 export function InventoryShelfLifeSection({
   isAdmin,
   branchIngredients,
@@ -116,8 +79,12 @@ export function InventoryShelfLifeSection({
   prepTemplates,
   onUpdatePostOpenHours,
   onUpsertPrepTemplate,
+  shelfLifeLabels = [],
+  canApproveDisposal = false,
+  actorName = "Quản lý / Admin",
+  onRefreshLabels,
 }: InventoryShelfLifeSectionProps): React.JSX.Element {
-  const [activeTab, setActiveTab] = useState<"nvl" | "btp">("nvl");
+  const [activeTab, setActiveTab] = useState<"nvl" | "btp" | "labels">("nvl");
 
   // NVL search & filter state
   const [draftQuery, setDraftQuery] = useState<string>("");
@@ -417,6 +384,7 @@ export function InventoryShelfLifeSection({
           });
         }}
         isActive={btpIsActive}
+        updatedAt={activeBtpRow?.tpl.updatedAt}
         onIsActiveChange={setBtpIsActive}
         hoursInput={btpHoursInput}
         onHoursChange={(val) => {
@@ -454,11 +422,16 @@ export function InventoryShelfLifeSection({
       <Tabs
         value={activeTab}
         onValueChange={(v) => {
-          if (v === "nvl" || v === "btp") setActiveTab(v);
+          if (v === "nvl" || v === "btp" || v === "labels") setActiveTab(v);
         }}
       >
         <div className="flex justify-center">
-          <div className="bg-card flex items-center gap-1.5 rounded-full border p-1 shadow-xs">
+          <div
+            className={
+              "bg-card flex flex-wrap items-center justify-center " +
+              "gap-1.5 rounded-full border p-1 shadow-xs"
+            }
+          >
             <button
               type="button"
               onClick={() => setActiveTab("nvl")}
@@ -484,6 +457,19 @@ export function InventoryShelfLifeSection({
               }
             >
               Bán thành phẩm (BTP)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("labels")}
+              className={
+                "inline-flex h-9 items-center rounded-full px-4 " +
+                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
+                (activeTab === "labels"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Tem Date & Duyệt hủy ({shelfLifeLabels.length})
             </button>
           </div>
         </div>
@@ -531,6 +517,16 @@ export function InventoryShelfLifeSection({
             onPageChange={setBtpCurrentPage}
             onSelectRow={openBtpDetail}
             onCreateNew={() => openBtpDetail()}
+          />
+        </TabsContent>
+
+        <TabsContent value="labels">
+          <ShelfLifeLabelsCard
+            labels={shelfLifeLabels}
+            canApproveDisposal={canApproveDisposal}
+            canCancelAdmin={isAdmin}
+            actorName={actorName}
+            onRefresh={() => onRefreshLabels?.()}
           />
         </TabsContent>
       </Tabs>

@@ -68,7 +68,7 @@ class StockQueryService:
         """Return physical, reserved, available, and low-stock flags for a branch warehouse.
 
         If warehouse_id is provided, filters to that specific warehouse.
-        If warehouse_type is provided, filters to that specific warehouse type (MAIN or KITCHEN).
+        If warehouse_type is provided, filters to matching warehouses of that type (MAIN or ZONE).
         Otherwise, uses the default warehouse for the branch.
         """
         if warehouse_id:
@@ -84,8 +84,9 @@ class StockQueryService:
             )
             if warehouse is None:
                 raise ValueError(f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'")
+            wh_ids = [warehouse.id]
         elif warehouse_type:
-            warehouse = (
+            matching_warehouses = (
                 self.db.query(Warehouse)
                 .filter(
                     Warehouse.branch_id == branch_id,
@@ -93,20 +94,23 @@ class StockQueryService:
                     Warehouse.is_active.is_(True),
                     Warehouse.is_deleted.is_(False),
                 )
-                .first()
+                .all()
             )
-            if warehouse is None:
+            if not matching_warehouses:
                 raise ValueError(
                     f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
                 )
+            warehouse = next((w for w in matching_warehouses if w.is_default), matching_warehouses[0])
+            wh_ids = [w.id for w in matching_warehouses]
         else:
             warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            wh_ids = [warehouse.id]
 
         rows = (
             self.db.query(Stock, Ingredient)
             .join(Ingredient, Stock.ingredient_id == Ingredient.id)
             .filter(
-                Stock.warehouse_id == warehouse.id,
+                Stock.warehouse_id.in_(wh_ids),
                 Stock.is_deleted.is_(False),
                 Ingredient.is_deleted.is_(False),
             )
@@ -132,7 +136,7 @@ class StockQueryService:
             items.append(
                 StockItemResponse(
                     stock_id=stock.id,
-                    warehouse_id=warehouse.id,
+                    warehouse_id=stock.warehouse_id,
                     branch_id=branch_id,
                     ingredient_id=ingredient.id,
                     ingredient_name=ingredient.name,
@@ -185,8 +189,9 @@ class StockQueryService:
                     raise ValueError(
                         f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'"
                     )
+                wh_ids = [warehouse.id]
             elif warehouse_type:
-                warehouse = (
+                matching = (
                     self.db.query(Warehouse)
                     .filter(
                         Warehouse.branch_id == branch_id,
@@ -194,15 +199,17 @@ class StockQueryService:
                         Warehouse.is_active.is_(True),
                         Warehouse.is_deleted.is_(False),
                     )
-                    .first()
+                    .all()
                 )
-                if warehouse is None:
+                if not matching:
                     raise ValueError(
                         f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
                     )
+                wh_ids = [w.id for w in matching]
             else:
                 warehouse = self.warehouse_service.get_default_for_branch(branch_id)
-            query = query.filter(StockLedger.warehouse_id == warehouse.id)
+                wh_ids = [warehouse.id]
+            query = query.filter(StockLedger.warehouse_id.in_(wh_ids))
         if ingredient_id:
             query = query.filter(StockLedger.ingredient_id == ingredient_id)
         return query.order_by(StockLedger.created_at.desc()).all()

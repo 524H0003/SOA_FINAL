@@ -79,27 +79,46 @@ class WarehouseService:
             )
         return warehouse
 
-    def get_kitchen_warehouse(self, branch_id: str) -> Warehouse:
-        """Return the KITCHEN warehouse for a branch or raise 404."""
+    def get_zone_warehouses(self, branch_id: str) -> list[Warehouse]:
+        """Return all active non-deleted ZONE warehouses for a branch."""
+        return (
+            self.db.query(Warehouse)
+            .filter(
+                Warehouse.branch_id == branch_id,
+                Warehouse.warehouse_type == WarehouseType.ZONE,
+                Warehouse.is_active.is_(True),
+                Warehouse.is_deleted.is_(False),
+            )
+            .order_by(Warehouse.created_at.asc())
+            .all()
+        )
+
+    def get_zone_warehouse(self, branch_id: str) -> Warehouse:
+        """Return the primary active ZONE warehouse (e.g. Kitchen/Bar) for a branch or raise 404."""
         warehouse = (
             self.db.query(Warehouse)
             .filter(
                 Warehouse.branch_id == branch_id,
-                Warehouse.warehouse_type == WarehouseType.KITCHEN,
+                Warehouse.warehouse_type == WarehouseType.ZONE,
                 Warehouse.is_active.is_(True),
                 Warehouse.is_deleted.is_(False),
             )
+            .order_by(Warehouse.created_at.asc())
             .first()
         )
         if warehouse is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={
-                    "code": "KITCHEN_WAREHOUSE_NOT_FOUND",
-                    "message": f"KITCHEN warehouse not configured for branch '{branch_id}'",
+                    "code": "ZONE_WAREHOUSE_NOT_FOUND",
+                    "message": f"ZONE warehouse not configured for branch '{branch_id}'",
                 },
             )
         return warehouse
+
+    def get_kitchen_warehouse(self, branch_id: str) -> Warehouse:
+        """Backward-compatible alias returning the primary ZONE warehouse."""
+        return self.get_zone_warehouse(branch_id)
 
     def list_warehouses(self, branch_id: str | None = None) -> list[Warehouse]:
         """List non-deleted warehouses optionally scoped to a branch."""
@@ -195,14 +214,14 @@ class WarehouseService:
                     },
                 )
 
-        # KITCHEN warehouse must have a parent MAIN warehouse
-        if warehouse_type == WarehouseType.KITCHEN:
+        # Operational child warehouses (ZONE: Kitchen/Bar) must have a parent MAIN warehouse
+        if warehouse_type == WarehouseType.ZONE:
             if parent_warehouse_id is None:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail={
                         "code": "PARENT_WAREHOUSE_REQUIRED",
-                        "message": "KITCHEN warehouse must have a parent MAIN warehouse",
+                        "message": "ZONE warehouse must have a parent MAIN warehouse",
                     },
                 )
             parent = self.get_by_id(parent_warehouse_id)
@@ -253,12 +272,12 @@ class WarehouseService:
         )
 
         # Only MAIN warehouse can be default
-        if data.warehouse_type == WarehouseType.KITCHEN and data.is_default:
+        if data.warehouse_type == WarehouseType.ZONE and data.is_default:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={
-                    "code": "KITCHEN_CANNOT_BE_DEFAULT",
-                    "message": "KITCHEN warehouse cannot be the default warehouse",
+                    "code": "ZONE_CANNOT_BE_DEFAULT",
+                    "message": "ZONE warehouse cannot be the default warehouse",
                 },
             )
 
@@ -339,12 +358,12 @@ class WarehouseService:
                 exclude_warehouse_id=warehouse.id,
             )
 
-        if new_type == WarehouseType.KITCHEN and data.is_default is True:
+        if new_type == WarehouseType.ZONE and data.is_default is True:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={
-                    "code": "KITCHEN_CANNOT_BE_DEFAULT",
-                    "message": "KITCHEN warehouse cannot be the default warehouse",
+                    "code": "ZONE_CANNOT_BE_DEFAULT",
+                    "message": "ZONE warehouse cannot be the default warehouse",
                 },
             )
 
@@ -379,7 +398,7 @@ class WarehouseService:
                     "message": "Cannot delete warehouse with stock or open holds",
                 },
             )
-        # Check if this is a MAIN warehouse with child KITCHEN warehouses
+        # Check if this is a MAIN warehouse with child ZONE warehouses
         if warehouse.warehouse_type == WarehouseType.MAIN:
             children = (
                 self.db.query(Warehouse)
@@ -394,7 +413,7 @@ class WarehouseService:
                     status_code=status.HTTP_409_CONFLICT,
                     detail={
                         "code": "MAIN_HAS_CHILDREN",
-                        "message": "Cannot delete MAIN warehouse with active KITCHEN children",
+                        "message": "Cannot delete MAIN warehouse with active ZONE children",
                     },
                 )
 

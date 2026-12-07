@@ -43,8 +43,8 @@ class StockTransferService:
         if source.warehouse_type != WarehouseType.MAIN:
             raise ValueError("Source warehouse must be MAIN type")
 
-        if dest.warehouse_type != WarehouseType.KITCHEN:
-            raise ValueError("Destination warehouse must be KITCHEN type")
+        if dest.warehouse_type != WarehouseType.ZONE:
+            raise ValueError("Destination warehouse must be ZONE type")
 
         if source.branch_id != dest.branch_id:
             raise ValueError("Source and destination must be in the same branch")

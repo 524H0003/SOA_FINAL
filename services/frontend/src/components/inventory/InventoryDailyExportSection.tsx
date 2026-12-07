@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -182,12 +181,6 @@ export function InventoryDailyExportSection({
                 <CardTitle className="text-lg">
                   Xuất bán theo ngày &amp; Ma trận Cost
                 </CardTitle>
-                <CardDescription>
-                  Hiển thị dữ liệu xuất bán thực tế và chi phí nguyên liệu
-                  (COGS) theo từng món, từng ngày. {matrix.dayCount} ngày trong
-                  kỳ lọc. Cuộn dọc ở khung ngoài và kéo ngang ở cụm ngày bên
-                  phải.
-                </CardDescription>
               </div>
               <Button
                 variant="outline"

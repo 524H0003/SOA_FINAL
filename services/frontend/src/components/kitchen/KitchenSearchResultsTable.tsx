@@ -138,6 +138,14 @@ export function KitchenSearchResultsTable({
               </TableHead>
               <TableHead
                 className={
+                  "bg-muted/50 min-w-[145px] border-b px-4 py-3.5 " +
+                  "text-sm font-semibold whitespace-nowrap"
+                }
+              >
+                <CenteredCell>Ngày điều chỉnh</CenteredCell>
+              </TableHead>
+              <TableHead
+                className={
                   "bg-muted/95 sticky right-0 z-20 w-[105px] min-w-[105px] " +
                   "border-b border-l px-4 py-3.5 text-sm font-semibold " +
                   "whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] " +
@@ -241,6 +249,17 @@ export function KitchenSearchResultsTable({
                   </TableCell>
                   <TableCell
                     className={
+                      "border-b px-4 py-3.5 text-[15px] whitespace-nowrap"
+                    }
+                  >
+                    <CenteredCell>
+                      {ing.updatedAt
+                        ? formatDateVn(ing.updatedAt.slice(0, 10))
+                        : "Chưa cập nhật"}
+                    </CenteredCell>
+                  </TableCell>
+                  <TableCell
+                    className={
                       "bg-card group-hover:bg-muted/30 sticky right-0 z-10 " +
                       "border-b border-l px-4 py-3.5 whitespace-nowrap " +
                       "shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.06)]"
@@ -329,6 +348,14 @@ export function KitchenSearchResultsTable({
             </TableHead>
             <TableHead
               className={
+                "bg-muted/50 min-w-[145px] border-b px-4 py-3.5 " +
+                "text-sm font-semibold whitespace-nowrap"
+              }
+            >
+              <CenteredCell>Ngày điều chỉnh</CenteredCell>
+            </TableHead>
+            <TableHead
+              className={
                 "bg-muted/95 sticky right-0 z-20 w-[105px] min-w-[105px] " +
                 "border-b border-l px-4 py-3.5 text-sm font-semibold " +
                 "whitespace-nowrap shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.08)] " +
@@ -387,6 +414,17 @@ export function KitchenSearchResultsTable({
                   }
                 >
                   <CenteredCell>{tpl.storageCondition || "0–5°C"}</CenteredCell>
+                </TableCell>
+                <TableCell
+                  className={
+                    "border-b px-4 py-3.5 text-[15px] whitespace-nowrap"
+                  }
+                >
+                  <CenteredCell>
+                    {tpl.updatedAt
+                      ? formatDateVn(tpl.updatedAt.slice(0, 10))
+                      : "Chưa cập nhật"}
+                  </CenteredCell>
                 </TableCell>
                 <TableCell
                   className={

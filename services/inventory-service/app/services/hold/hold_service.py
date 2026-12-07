@@ -13,9 +13,12 @@ from app.models.event_outbox import EventOutbox
 from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
 from app.models.stock_hold import StockHold
+from app.models.stock_ledger import StockLedger
+from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.hold.hold_action_request import HoldActionRequest
 from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_response import HoldResponse
+from app.services.availability.availability_service import AvailabilityService
 from app.services.hold.hold_calculator import HoldCalculator
 from app.services.warehouse.warehouse_service import WarehouseService
 
@@ -65,8 +68,11 @@ class HoldService:
         if order_id:
             query = query.filter(StockHold.reference_id == order_id)
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
-            query = query.filter(StockHold.warehouse_id == warehouse.id)
+            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
+            wh_ids = [w.id for w in zone_whs] if zone_whs else [
+                self.warehouse_service.get_default_for_branch(branch_id).id
+            ]
+            query = query.filter(StockHold.warehouse_id.in_(wh_ids))
         rows = query.order_by(StockHold.created_at.desc()).all()
         grouped: dict[str, list[StockHold]] = {}
         for row in rows:
@@ -77,33 +83,44 @@ class HoldService:
         self,
         warehouse_id: str,
         requirements: dict[str, Decimal],
+        candidate_wh_ids: list[str] | None = None,
     ) -> dict[str, Stock]:
-        """Lock all required stock rows in deterministic order or rollback with 409."""
+        """Lock all required stock rows across ZONE warehouses in deterministic order."""
+        target_whs = candidate_wh_ids or [warehouse_id]
         locked_stocks: dict[str, Stock] = {}
         insufficient: list[dict[str, str]] = []
         for ing_id in sorted(requirements.keys()):
             req_qty = requirements[ing_id]
-            stock = (
+            stocks = (
                 self.db.query(Stock)
                 .filter(
-                    Stock.warehouse_id == warehouse_id,
+                    Stock.warehouse_id.in_(target_whs),
                     Stock.ingredient_id == ing_id,
                     Stock.is_deleted.is_(False),
                 )
+                .order_by(Stock.warehouse_id.asc())
                 .with_for_update()
-                .first()
+                .all()
             )
-            avail = (stock.quantity_on_hand - stock.reserved_quantity) if stock else Decimal("0")
-            if stock is None or avail < req_qty:
+            chosen: Stock | None = None
+            best_avail = Decimal("0")
+            for candidate in stocks:
+                avail = candidate.quantity_on_hand - candidate.reserved_quantity
+                if avail > best_avail:
+                    best_avail = avail
+                if avail >= req_qty:
+                    chosen = candidate
+                    break
+            if chosen is None:
                 insufficient.append(
                     {
                         "ingredient_id": ing_id,
                         "required": str(req_qty),
-                        "available": str(avail),
+                        "available": str(best_avail),
                     }
                 )
             else:
-                locked_stocks[ing_id] = stock
+                locked_stocks[ing_id] = chosen
         if insufficient:
             self.db.rollback()
             raise HTTPException(
@@ -153,9 +170,12 @@ class HoldService:
                     )
                 return HoldCalculator.serialize_group(existing), False
 
-        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
+        zone_wh_ids = [w.id for w in self.warehouse_service.get_zone_warehouses(data.branch_id)]
+        if not zone_wh_ids:
+            zone_wh_ids = [warehouse.id]
         requirements = HoldCalculator.calculate_requirements(self.db, data)
-        locked_stocks = self._lock_required_stocks(warehouse.id, requirements)
+        locked_stocks = self._lock_required_stocks(warehouse.id, requirements, zone_wh_ids)
 
         ttl = data.ttl_minutes or settings.HOLD_DEFAULT_TTL_MINUTES
         expires_at = datetime.now(UTC) + timedelta(minutes=ttl)
@@ -169,7 +189,7 @@ class HoldService:
                 idempotency_key=idempotency_key,
                 payload_hash=payload_hash,
                 stock_id=stock.id,
-                warehouse_id=warehouse.id,
+                warehouse_id=stock.warehouse_id,
                 ingredient_id=ing_id,
                 quantity=req_qty,
                 hold_type="CHECKOUT",
@@ -191,6 +211,10 @@ class HoldService:
                 producer="inventory-service",
                 payload={"hold_id": group_id, "order_id": data.order_id},
             )
+        )
+        AvailabilityService(self.db).recalculate_for_ingredients(
+            data.branch_id,
+            set(requirements.keys()),
         )
         self.db.commit()
         for h in created_holds:
@@ -259,12 +283,36 @@ class HoldService:
             # Deduct stock: reduce both quantity_on_hand and reserved_quantity
             stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
             if stock is not None:
-                stock.quantity_on_hand = max(Decimal("0"), stock.quantity_on_hand - hold.quantity)
+                before = stock.quantity_on_hand
+                stock.quantity_on_hand = max(Decimal("0"), before - hold.quantity)
                 stock.reserved_quantity = max(Decimal("0"), stock.reserved_quantity - hold.quantity)
+                stock.version += 1
+                self.db.add(
+                    StockLedger(
+                        stock_id=stock.id,
+                        warehouse_id=hold.warehouse_id,
+                        ingredient_id=hold.ingredient_id,
+                        change_type=StockLedgerType.HOLD_CONSUME,
+                        quantity_change=-hold.quantity,
+                        balance_before=before,
+                        balance_after=stock.quantity_on_hand,
+                        reference_type="STOCK_HOLD",
+                        reference_id=hold.hold_group_id,
+                        actor_id="system",
+                        reason=f"Consumed BOM hold for order {hold.reference_id}",
+                        is_deleted=False,
+                    )
+                )
             hold.status = HoldStatus.CONSUMED
             hold.consumed_at = now
             changed = True
         if changed:
+            wh = self.warehouse_service.get_by_id(holds[0].warehouse_id)
+            if wh is not None:
+                AvailabilityService(self.db).recalculate_for_ingredients(
+                    wh.branch_id,
+                    {h.ingredient_id for h in holds},
+                )
             self.db.add(
                 EventOutbox(
                     aggregate_type="StockHold",

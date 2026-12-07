@@ -70,9 +70,6 @@ export function PosWorkspaceView({
     setPosVoucherCode,
     cashTendered,
     setCashTendered,
-    tipInput,
-    setTipInput,
-    parsedTip,
     payableTotal,
     payMethodTab,
     setPayMethodTab,
@@ -118,7 +115,6 @@ export function PosWorkspaceView({
                 setSelectedTableId(id);
                 setPosDraft([]);
                 setCashTendered("");
-                setTipInput("");
                 setPayMethodTab("QR");
                 setPosVoucherCode(null);
                 setPosVoucherInput("");
@@ -302,42 +298,6 @@ export function PosWorkspaceView({
                                 method={payMethodTab}
                                 onChange={setPayMethodTab}
                               />
-
-                              <Stack gap="xs">
-                                <Label htmlFor="tip-amount">
-                                  Tiền tip (VND) — tách riêng khỏi doanh thu
-                                </Label>
-                                <Input
-                                  id="tip-amount"
-                                  placeholder="Nhập tiền tip (không bắt buộc)..."
-                                  value={tipInput}
-                                  onChange={(e) => setTipInput(e.target.value)}
-                                />
-                                <InlineRow gap="sm">
-                                  {[0, 10000, 20000, 50000].map((amt) => (
-                                    <Button
-                                      key={amt}
-                                      size="sm"
-                                      variant={
-                                        parsedTip === amt
-                                          ? "default"
-                                          : "outline"
-                                      }
-                                      onClick={() => setTipInput(String(amt))}
-                                    >
-                                      {amt === 0 ? "Không tip" : formatVnd(amt)}
-                                    </Button>
-                                  ))}
-                                </InlineRow>
-                                {parsedTip > 0 ? (
-                                  <InlineRow justify="between">
-                                    <MutedText>Tổng thu (món + tip)</MutedText>
-                                    <MetricValue>
-                                      {formatVnd(payableTotal)}
-                                    </MetricValue>
-                                  </InlineRow>
-                                ) : null}
-                              </Stack>
 
                               {payMethodTab === "CASH" ? (
                                 <Stack gap="xs">

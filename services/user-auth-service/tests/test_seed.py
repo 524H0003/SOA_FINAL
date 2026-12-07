@@ -59,4 +59,4 @@ def test_role_bootstrap_refreshes_canonical_bitmasks(db_session: Session) -> Non
 
     refreshed_admin = db_session.query(UserRole).filter(UserRole.role_name == "IT_ADMIN").first()
     assert refreshed_admin is not None
-    assert refreshed_admin.role_bitmask == 4871
+    assert refreshed_admin.role_bitmask == 6919

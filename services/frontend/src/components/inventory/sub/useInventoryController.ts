@@ -36,8 +36,8 @@ export function useInventoryController() {
   const [newIngCategory, setNewIngCategory] = useState<string>("");
   const [newIngUnit, setNewIngUnit] = useState<string>("");
   const [newIngShelfLifeHours, setNewIngShelfLifeHours] = useState<string>("");
-  const [newIngQty, setNewIngQty] = useState<string>("");
-  const [newIngMin, setNewIngMin] = useState<string>("");
+  const [newIngQty, setNewIngQty] = useState<string>("0");
+  const [newIngMin, setNewIngMin] = useState<string>("0");
   const [newIngPrimaryExpiry, setNewIngPrimaryExpiry] = useState<string>("");
   const [ingErrors, setIngErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),

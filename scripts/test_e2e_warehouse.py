@@ -25,15 +25,15 @@ class TestWarehouse:
         assert main_wh.get("is_default") is True, "MAIN warehouse should be default"
         main_wh_id = main_wh["id"]
 
-        # Manager can create KITCHEN warehouse (child of MAIN)
+        # Manager can create ZONE warehouse (child of MAIN)
         body = e2e_context.manager.json(
             "POST",
             "/api/v1/warehouses",
             (201,),
             {
-                "name": "Test Kitchen E2E TC-050",
+                "name": "Test Zone E2E TC-050",
                 "branch_id": e2e_context.branch_id,
-                "warehouse_type": "KITCHEN",
+                "warehouse_type": "ZONE",
                 "parent_warehouse_id": main_wh_id,
                 "is_default": False,
             },
@@ -41,17 +41,17 @@ class TestWarehouse:
         assert isinstance(body, dict), f"Expected dict, got {type(body)}"
         kitchen_wh_id = body.get("id", "")
         assert kitchen_wh_id
-        assert body.get("warehouse_type") == "KITCHEN"
+        assert body.get("warehouse_type") == "ZONE"
         assert body.get("parent_warehouse_id") == main_wh_id
         assert body.get("is_default") is False
 
-        # Verify KITCHEN appears in list
+        # Verify ZONE appears in list
         warehouses2 = e2e_context.manager.json(
             "GET", f"/api/v1/warehouses?branch_id={e2e_context.branch_id}", (200,)
         )
         kitchen_wh = next((w for w in warehouses2 if w.get("id") == kitchen_wh_id), None)
-        assert kitchen_wh is not None, "Created KITCHEN warehouse not found in list"
-        assert kitchen_wh.get("warehouse_type") == "KITCHEN"
+        assert kitchen_wh is not None, "Created ZONE warehouse not found in list"
+        assert kitchen_wh.get("warehouse_type") == "ZONE"
         assert kitchen_wh.get("parent_warehouse_id") == main_wh_id
 
         # Test: Cannot create second MAIN warehouse (should 409)
@@ -67,32 +67,32 @@ class TestWarehouse:
         )
         assert status == 409, f"Second MAIN should be 409, got {status}: {body}"
 
-        # Test: Cannot create KITCHEN without parent MAIN (should 400/422)
+        # Test: Cannot create ZONE without parent MAIN (should 400/422)
         status, body = e2e_context.manager.request(
             "POST",
             "/api/v1/warehouses",
             {
-                "name": "Orphan Kitchen",
+                "name": "Orphan Zone",
                 "branch_id": e2e_context.branch_id,
-                "warehouse_type": "KITCHEN",
+                "warehouse_type": "ZONE",
                 "is_default": False,
             },
         )
-        assert status in (400, 422), f"KITCHEN without parent should be 400/422, got {status}: {body}"
+        assert status in (400, 422), f"ZONE without parent should be 400/422, got {status}: {body}"
 
-        # Test: Cannot set KITCHEN as is_default (should 400/422)
+        # Test: Cannot set ZONE as is_default (should 400/422)
         status, body = e2e_context.manager.request(
             "POST",
             "/api/v1/warehouses",
             {
-                "name": "Default Kitchen",
+                "name": "Default Zone",
                 "branch_id": e2e_context.branch_id,
-                "warehouse_type": "KITCHEN",
+                "warehouse_type": "ZONE",
                 "parent_warehouse_id": main_wh_id,
                 "is_default": True,
             },
         )
-        assert status in (400, 422), f"KITCHEN as default should be 400/422, got {status}: {body}"
+        assert status in (400, 422), f"ZONE as default should be 400/422, got {status}: {body}"
 
         # Test: MAIN cannot have parent (MAIN uniqueness guard fires first -> 409)
         status, body = e2e_context.manager.request(
@@ -122,9 +122,9 @@ class TestWarehouse:
             "GET", f"/api/v1/warehouses?branch_id={e2e_context.branch_id}", (200,)
         )
         main_wh = next((w for w in warehouses if w.get("warehouse_type") == "MAIN"), None)
-        kitchen_wh = next((w for w in warehouses if w.get("warehouse_type") == "KITCHEN"), None)
+        kitchen_wh = next((w for w in warehouses if w.get("warehouse_type") == "ZONE"), None)
         assert main_wh is not None, "MAIN warehouse not found"
-        assert kitchen_wh is not None, "KITCHEN warehouse not found"
+        assert kitchen_wh is not None, "ZONE warehouse not found"
         main_wh_id = main_wh["id"]
         kitchen_wh_id = kitchen_wh["id"]
 

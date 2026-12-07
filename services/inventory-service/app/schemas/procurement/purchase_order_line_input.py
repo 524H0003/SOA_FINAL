@@ -8,7 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field
 class PurchaseOrderLineInput(BaseModel):
     """Ordered ingredient line inside a purchase order."""
 
-    ingredient_id: str = Field(..., min_length=1, max_length=36)
+    ingredient_id: str | None = Field(default=None, min_length=1, max_length=36)
+    supplier_sku: str | None = Field(default=None, min_length=1, max_length=64)
     unit: str = Field(..., min_length=1, max_length=20)
     ordered_qty: Decimal = Field(..., gt=Decimal("0"))
     unit_cost: Decimal = Field(..., ge=Decimal("0"))

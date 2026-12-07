@@ -4,7 +4,7 @@ from enum import StrEnum
 
 
 class WarehouseType(StrEnum):
-    """Warehouse classification supporting MAIN (central) and KITCHEN (operational) types."""
+    """Warehouse classification supporting MAIN (main stock) and ZONE (Kitchen/Bar) types."""
 
     MAIN = "MAIN"
-    KITCHEN = "KITCHEN"
+    ZONE = "ZONE"

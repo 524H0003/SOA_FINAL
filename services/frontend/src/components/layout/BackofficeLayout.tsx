@@ -36,7 +36,6 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { ServiceCallBell } from "@/src/components/layout/ServiceCallBell";
 import { UserProfileMenu } from "@/src/components/layout/UserProfileMenu";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
@@ -130,7 +129,10 @@ const BACKOFFICE_NAV: readonly NavItemConfig[] = [
     label: "Quản lý Kho",
     group: "Quản lý",
     requiredBit: 0,
-    anyOfMask: PERMISSIONS.INVENTORY_MAN | PERMISSIONS.INVENTORY_PRICE_WRITE,
+    anyOfMask:
+      PERMISSIONS.INVENTORY_MAN |
+      PERMISSIONS.INVENTORY_PRICE_WRITE |
+      PERMISSIONS.SUPPLIER_MANAGE,
     icon: <Package />,
   },
   {
@@ -201,7 +203,6 @@ export function BackofficeLayout({
     isAuthenticated,
     isSessionReady,
     isSwitchingBranch,
-    switchingBranchName,
     signOutUser,
   } = useRestaurant();
 
@@ -403,7 +404,6 @@ export function BackofficeLayout({
 
           <div className="flex shrink-0 items-center gap-3">
             {headerActions}
-            <ServiceCallBell />
             <UserProfileMenu />
           </div>
         </header>
@@ -414,11 +414,10 @@ export function BackofficeLayout({
               <div className="flex flex-col items-center gap-3 text-center">
                 <Loader2 className="text-primary size-8 animate-spin" />
                 <strong className="text-foreground text-base font-bold">
-                  Đang đồng bộ dữ liệu {switchingBranchName}...
+                  Đang đồng bộ dữ liệu hệ thống...
                 </strong>
                 <span className="text-muted-foreground text-sm">
-                  Vui lòng chờ hệ thống tải bàn ăn, đơn bếp và tồn kho chi nhánh
-                  mới.
+                  Vui lòng chờ hệ thống tải bàn ăn, đơn bếp và tồn kho.
                 </span>
               </div>
             </div>

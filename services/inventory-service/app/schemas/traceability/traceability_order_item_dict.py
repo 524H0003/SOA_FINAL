@@ -8,6 +8,8 @@ from app.schemas.traceability.receipt_chain_item_dict import ReceiptChainItemDic
 class TraceabilityOrderItemDict(TypedDict):
     """Order traceability item returned by traceability queries."""
 
+    entity_type: str
+    entity_id: str
     order_id: str
     trace_type: str
     ingredient_id: str

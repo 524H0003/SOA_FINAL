@@ -117,7 +117,14 @@ class SettlementQueryService:
                     "message": "Session has no quoted unpaid orders ready to settle",
                 },
             )
-        # Prevent duplicate settlement while orders are in PAYMENT_PENDING
+        food_total = PaymentHelper.quantize(
+            sum((o.total_amount for o in payable_orders), Decimal("0.00"))
+        )
+        tip = PaymentHelper.quantize(data.tip_amount)
+        payable_total = PaymentHelper.quantize(food_total + tip)
+        branch_id = payable_orders[0].branch_id
+        order_ids = [o.id for o in payable_orders]
+
         existing_active = (
             self.db.query(SessionSettlement)
             .filter(
@@ -135,13 +142,41 @@ class SettlementQueryService:
             .first()
         )
         if existing_active is not None:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "SETTLEMENT_ALREADY_IN_PROGRESS",
-                    "message": "Session already has an active settlement in progress",
-                },
-            )
+            if existing_active.status == PaymentStatus.PENDING:
+                linked_attempt = (
+                    self.db.query(PaymentAttempt)
+                    .filter(
+                        PaymentAttempt.settlement_id == existing_active.id,
+                        PaymentAttempt.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if (
+                    data.method != PaymentMethod.CASH
+                    and linked_attempt is not None
+                    and linked_attempt.method == data.method
+                    and existing_active.payable_total == payable_total
+                    and existing_active.tip_amount == tip
+                    and list(existing_active.order_ids or []) == order_ids
+                ):
+                    return self._serialize_settlement(existing_active, linked_attempt), False
+                existing_active.status = PaymentStatus.CANCELLED
+                if linked_attempt is not None and linked_attempt.status in {
+                    PaymentStatus.PENDING,
+                    PaymentStatus.PENDING_CASH,
+                    PaymentStatus.PAYMENT_PENDING,
+                    PaymentStatus.RECONCILING,
+                }:
+                    linked_attempt.status = PaymentStatus.CANCELLED
+                self.db.flush()
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail={
+                        "code": "SETTLEMENT_ALREADY_IN_PROGRESS",
+                        "message": "Session already has an active settlement in progress",
+                    },
+                )
         for order in payable_orders:
             await PaymentHelper.protect_order_holds(
                 order,
@@ -154,13 +189,6 @@ class SettlementQueryService:
                 quote_version=order.quote_version or None,
                 request_id=request_id,
             )
-        food_total = PaymentHelper.quantize(
-            sum((o.total_amount for o in payable_orders), Decimal("0.00"))
-        )
-        tip = PaymentHelper.quantize(data.tip_amount)
-        payable_total = PaymentHelper.quantize(food_total + tip)
-        branch_id = payable_orders[0].branch_id
-        order_ids = [o.id for o in payable_orders]
         initial_status = (
             PaymentStatus.PENDING_CASH
             if data.method == PaymentMethod.CASH

@@ -179,3 +179,52 @@ export async function pollSepayStatus(paymentId: string): Promise<string> {
   }
   return "pending";
 }
+
+/** Formats raw payment API error text/JSON into user-friendly Vietnamese. */
+export function formatPaymentErrorMessage(
+  raw: string,
+  fallback: string,
+): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return fallback;
+  }
+  let code = "";
+  let message = trimmed;
+  if (trimmed.startsWith("{")) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (typeof parsed === "object" && parsed !== null) {
+        const rec = Object.fromEntries(Object.entries(parsed));
+        const nested =
+          typeof rec.error === "object" && rec.error !== null
+            ? Object.fromEntries(Object.entries(rec.error))
+            : typeof rec.detail === "object" && rec.detail !== null
+              ? Object.fromEntries(Object.entries(rec.detail))
+              : rec;
+        if (typeof nested.code === "string") {
+          code = nested.code;
+        }
+        if (typeof nested.message === "string") {
+          message = nested.message;
+        }
+      }
+    } catch {
+      return fallback;
+    }
+  }
+  const combined = `${code} ${message}`;
+  if (combined.includes("NO_UNPAID_QUOTED_ORDERS")) {
+    return "Bàn chưa có đơn hợp lệ cần thanh toán.";
+  }
+  if (
+    combined.includes("SETTLEMENT_ALREADY_IN_PROGRESS") ||
+    combined.includes("ORDER_PAYMENT_IN_PROGRESS")
+  ) {
+    return "Bàn đang có giao dịch thanh toán đang xử lý.";
+  }
+  if (combined.includes("UPSTREAM_ERROR")) {
+    return "Dịch vụ thanh toán tạm thời gián đoạn, vui lòng thử lại.";
+  }
+  return message.startsWith("{") ? fallback : message;
+}

@@ -24,6 +24,7 @@ import {
 import {
   convertApiBranch,
   convertApiCampaignToVoucher,
+  convertApiDailyAvailability,
   convertApiIngredient,
   convertApiMenuItem,
   convertApiOrder,
@@ -33,6 +34,7 @@ import {
   convertApiServiceCall,
   convertApiShelfLifeLabel,
   convertApiStocktake,
+  convertApiStockTransfer,
   convertApiSupplier,
   convertApiTable,
   convertApiTableSession,
@@ -185,12 +187,21 @@ export class StateLoaderService {
     const branchParam = activeBranchId
       ? { branch_id: activeBranchId }
       : undefined;
+    const canReadTables =
+      (userBitmask &
+        (PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.PAYMENT_MAN |
+          PERMISSIONS.MENU_MANAGE |
+          PERMISSIONS.REPORT_VIEW)) !==
+        0 || hasStoredQrToken();
+
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
-      requestArrayIf(userBitmask > 0, () =>
+      requestArrayIf(canReadTables, () =>
         restaurantApi.listTables(branchParam),
       ),
-      requestArrayIf(userBitmask > 0, () =>
+      requestArrayIf(canReadTables, () =>
         restaurantApi.listTableSessions(
           activeBranchId
             ? { branch_id: activeBranchId, status: "OPEN" }
@@ -221,7 +232,8 @@ export class StateLoaderService {
           PERMISSIONS.RECIPE_MANAGE |
           PERMISSIONS.ORDER_PROCESS |
           PERMISSIONS.SHELF_LIFE_CONFIG |
-          PERMISSIONS.REPORT_VIEW,
+          PERMISSIONS.REPORT_VIEW |
+          PERMISSIONS.SUPPLIER_MANAGE,
         () => inventoryApi.listIngredients(),
       ),
       requestArray(
@@ -246,13 +258,16 @@ export class StateLoaderService {
       requestArray(
         userBitmask,
         PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.PO_MANAGE |
           PERMISSIONS.INVENTORY_MAN |
           PERMISSIONS.SHELF_LIFE_CONFIG |
           PERMISSIONS.ORDER_PROCESS,
         () => inventoryOpsApi.listSuppliers(),
       ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
-        inventoryOpsApi.listPurchaseOrders(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.PO_MANAGE,
+        () => inventoryOpsApi.listPurchaseOrders(branchParam),
       ),
       requestArray(
         userBitmask,
@@ -283,6 +298,18 @@ export class StateLoaderService {
         PERMISSIONS.PAYMENT_MAN | PERMISSIONS.REPORT_VIEW,
         () => paymentApi.listTransactions(),
       ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listStockTransfers(branchParam),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.MENU_MANAGE |
+          PERMISSIONS.RECIPE_MANAGE,
+        () => inventoryApi.listAvailability(branchParam),
+      ),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -305,6 +332,10 @@ export class StateLoaderService {
     const rawUsers = unwrapArray(results[17]);
     const rawPrices = unwrapArray(results[18]);
     const portalResult = results[19];
+    const rawCategories = unwrapArray(results[20]);
+    const rawTransactions = unwrapArray(results[21]);
+    const rawTransfers = unwrapArray(results[22]);
+    const rawAvailability = unwrapArray(results[23]);
     let portalConfig: PortalConfig | undefined = this.cachedState.portalConfig;
     if (
       portalResult?.status === "fulfilled" &&
@@ -349,7 +380,6 @@ export class StateLoaderService {
       );
     }
 
-    const rawCategories = unwrapArray(results[20]);
     const categoryNameById = new Map(rawCategories.map((c) => [c.id, c.name]));
     const menuItems = rawMenu.map((m) =>
       convertApiMenuItem(
@@ -380,7 +410,6 @@ export class StateLoaderService {
     const sessions = rawSessions.map((s) =>
       convertApiTableSession(s, roundCountBySession.get(s.id) ?? 0),
     );
-    const rawTransactions = unwrapArray(results[21]);
     const txByOrderId = new Map<
       string,
       {
@@ -449,6 +478,8 @@ export class StateLoaderService {
       sessions,
       menuItems,
       warehouses,
+      stockTransfers: rawTransfers.map(convertApiStockTransfer),
+      dailyAvailability: rawAvailability.map(convertApiDailyAvailability),
       ingredients,
       prepTemplates: rawPrepTemplates.map((p) =>
         convertApiPrepTemplate(
@@ -478,7 +509,11 @@ export class StateLoaderService {
           ),
         ),
       wasteRecords: rawWaste.map((w) =>
-        convertApiWasteDisposal(w, ingredientMap.get(w.ingredient_id)),
+        convertApiWasteDisposal(
+          w,
+          ingredientMap.get(w.ingredient_id),
+          warehouseBranchMap.get(w.warehouse_id ?? "") ?? activeBranchId,
+        ),
       ),
       orders,
       vouchers: rawCampaigns.map(convertApiCampaignToVoucher),
