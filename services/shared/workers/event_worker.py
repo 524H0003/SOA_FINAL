@@ -138,10 +138,8 @@ class EventWorker:
             except asyncio.CancelledError:
                 break
             except Exception:
-                if not self._running:
-                    break
+                # Log error but continue loop
                 await asyncio.sleep(1)
-                continue
 
     async def _run_gauge_loop(self) -> None:
         """Periodically update outbox_pending_total gauge from DB."""
