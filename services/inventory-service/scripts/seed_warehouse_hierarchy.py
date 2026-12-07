@@ -83,7 +83,9 @@ def seed_warehouses(db: Session) -> None:
             db.flush()
             print(f"Created KITCHEN warehouse for branch {branch_id}: {kitchen_warehouse.id}")
         else:
-            print(f"KITCHEN warehouse already exists for branch {branch_id}: {kitchen_warehouse.id}")
+            print(
+                f"KITCHEN warehouse already exists for branch {branch_id}: {kitchen_warehouse.id}"
+            )
 
     db.commit()
     print("Warehouse hierarchy seeding completed successfully!")

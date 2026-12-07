@@ -128,7 +128,9 @@ class QuoteService:
     ) -> OrderResponse:
         """Validate current prices, reserve BOM stock & voucher, and save versioned Quote."""
         order = self._get_order(data.order_id)
-        print(f"[DEBUG] finalize_quote: order_id={data.order_id}, order_status={order.status}, quote_version={order.quote_version}")
+        print(
+            f"[DEBUG] finalize_quote: order_id={data.order_id}, order_status={order.status}, quote_version={order.quote_version}"
+        )
         if order.status != OrderStatus.PENDING:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -173,7 +175,9 @@ class QuoteService:
         except HTTPException as e:
             print(f"[DEBUG] finalize_quote: reserve_and_price failed: {e.detail}")
             raise
-        print(f"[DEBUG] finalize_quote: reserve_and_price succeeded: discount={discount}, tax={tax_amount}, total={total}")
+        print(
+            f"[DEBUG] finalize_quote: reserve_and_price succeeded: discount={discount}, tax={tax_amount}, total={total}"
+        )
         self._save_new_quote(
             order=order,
             version=next_version,

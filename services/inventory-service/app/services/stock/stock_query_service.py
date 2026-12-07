@@ -83,9 +83,7 @@ class StockQueryService:
                 .first()
             )
             if warehouse is None:
-                raise ValueError(
-                    f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'"
-                )
+                raise ValueError(f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'")
         elif warehouse_type:
             warehouse = (
                 self.db.query(Warehouse)

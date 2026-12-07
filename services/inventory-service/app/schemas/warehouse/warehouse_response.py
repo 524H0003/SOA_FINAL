@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.models.warehouse_type import WarehouseType
 
+
 class WarehouseResponse(BaseModel):
     """Serialized branch warehouse record."""
 

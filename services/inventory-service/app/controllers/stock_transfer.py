@@ -47,9 +47,14 @@ class StockTransferController:
         if not source_warehouse:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "SOURCE_WAREHOUSE_NOT_FOUND", "message": "Source warehouse not found"},
+                detail={
+                    "code": "SOURCE_WAREHOUSE_NOT_FOUND",
+                    "message": "Source warehouse not found",
+                },
             )
-        self.auth.enforce_branch_scope(claims, source_warehouse.branch_id, allow_none_branch_id=False)
+        self.auth.enforce_branch_scope(
+            claims, source_warehouse.branch_id, allow_none_branch_id=False
+        )
         return self.service.create_transfer(payload, claims.sub)
 
     @post(
