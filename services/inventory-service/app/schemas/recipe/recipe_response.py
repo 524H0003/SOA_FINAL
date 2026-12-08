@@ -2,8 +2,9 @@
 
 from datetime import datetime
 
-from app.schemas.recipe.recipe_item_response import RecipeItemResponse
 from pydantic import BaseModel
+
+from app.schemas.recipe.recipe_item_response import RecipeItemResponse
 
 
 class RecipeResponse(BaseModel):

@@ -1,28 +1,38 @@
 """ShelfLifeController implementing UC-038 rules, prep templates, labels, and disposal."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, post, put, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, SHELF_LIFE_CONFIG
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.models.shelf_life_item_type import ShelfLifeItemType
-from app.schemas.shelf_life.label_template_config_request import LabelTemplateConfigRequest
-from app.schemas.shelf_life.label_template_config_response import LabelTemplateConfigResponse
+from app.schemas.shelf_life.label_template_config_request import (
+    LabelTemplateConfigRequest,
+)
+from app.schemas.shelf_life.label_template_config_response import (
+    LabelTemplateConfigResponse,
+)
 from app.schemas.shelf_life.prep_template_response import PrepTemplateResponse
-from app.schemas.shelf_life.prep_template_upsert_request import PrepTemplateUpsertRequest
+from app.schemas.shelf_life.prep_template_upsert_request import (
+    PrepTemplateUpsertRequest,
+)
 from app.schemas.shelf_life.shelf_life_catalog_response import ShelfLifeCatalogResponse
 from app.schemas.shelf_life.shelf_life_disposal_report_request import (
     ShelfLifeDisposalReportRequest,
 )
-from app.schemas.shelf_life.shelf_life_label_create_request import ShelfLifeLabelCreateRequest
+from app.schemas.shelf_life.shelf_life_label_create_request import (
+    ShelfLifeLabelCreateRequest,
+)
 from app.schemas.shelf_life.shelf_life_label_response import ShelfLifeLabelResponse
 from app.schemas.shelf_life.shelf_life_rule_response import ShelfLifeRuleResponse
-from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
+from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
+    ShelfLifeRuleUpsertRequest,
+)
 from app.services.shelf_life.shelf_life_config_service import ShelfLifeConfigService
 from app.services.shelf_life.shelf_life_service import ShelfLifeService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, post, put, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, SHELF_LIFE_CONFIG
 
 
 @router(prefix="/api/v1/shelf-life")
@@ -39,7 +49,11 @@ class ShelfLifeController:
         self.service = ShelfLifeService(db)
         self.auth = AuthGuard(auth_client)
 
-    @put("/rules", response_model=ShelfLifeRuleResponse, summary="Upsert Shelf-Life Rule (UC-038)")
+    @put(
+        "/rules",
+        response_model=ShelfLifeRuleResponse,
+        summary="Upsert Shelf-Life Rule (UC-038)",
+    )
     async def upsert_rule(
         self,
         body: ShelfLifeRuleUpsertRequest,
@@ -135,7 +149,10 @@ class ShelfLifeController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         self.auth.enforce_branch_scope(claims, existing.branch_id)
         return ShelfLifeLabelResponse.model_validate(self.service.report_disposal(label_id, body))
@@ -156,7 +173,10 @@ class ShelfLifeController:
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         self.auth.enforce_branch_scope(claims, existing.branch_id)
         return ShelfLifeLabelResponse.model_validate(

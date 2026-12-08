@@ -1,10 +1,10 @@
 """Supplier ORM model matching inventory-service-erd.puml (UC-042)."""
 
-from app.core.database import Base
-from sqlalchemy import Boolean, String
+from shared.base_entity import BaseEntity
+from sqlalchemy import JSON, Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class Supplier(Base, BaseEntity):
@@ -20,6 +20,12 @@ class Supplier(Base, BaseEntity):
         unique=True,
         nullable=False,
         index=True,
+    )
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    backup_supplier_ids: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

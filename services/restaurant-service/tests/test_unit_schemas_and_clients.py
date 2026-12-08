@@ -4,11 +4,17 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from fastapi import HTTPException
+from pydantic import ValidationError
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, ROLE_BITMASKS
+from shared.security.user_claims import UserClaims
+from starlette.requests import Request
+
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core.auth_guard import AuthGuard
 from app.core.media_url import format_media_url, resolve_image_key
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_state import MenuItemState
 from app.schemas.branch.branch_create_request import BranchCreateRequest
 from app.schemas.menu_item.menu_item_create_request import MenuItemCreateRequest
@@ -16,14 +22,7 @@ from app.schemas.review.review_create_request import ReviewCreateRequest
 from app.schemas.table.table_create_request import TableCreateRequest
 from app.schemas.tax_config.tax_config_create_request import TaxConfigCreateRequest
 from app.services.menu_item.menu_item_service import MenuItemService
-from fastapi import HTTPException
-from pydantic import ValidationError
-from starlette.requests import Request
 from tests.mock_service_state import MockServiceState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, ROLE_BITMASKS
-from shared.security.user_claims import UserClaims
 
 
 def _make_request(cookie_value: str | None = None) -> Request:
@@ -58,7 +57,7 @@ def test_request_schemas_forbid_extra_and_enforce_bounds() -> None:
         MenuItemCreateRequest(
             category_id="c1",
             name="Dish",
-            station=KitchenStation.HOT_POT,
+            station="HOT_POT",
             price=Decimal("-1.00"),
             prep_time_minutes=5,
         )

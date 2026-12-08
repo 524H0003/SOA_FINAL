@@ -1,0 +1,361 @@
+"""Integration tests covering BAR warehouse, Supplier/PO SoD, SKU map, pulls, shrinkage, and availability."""
+
+from datetime import date, timedelta
+from decimal import Decimal
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.models.event_outbox import EventOutbox
+from app.models.ingredient import Ingredient
+from app.models.stock import Stock
+from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
+
+
+@pytest.mark.integration
+def test_bar_warehouse_and_transfer(
+    client: TestClient,
+    db_session: Session,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify ZONE (Bar) warehouse creation under MAIN parent and MAIN -> ZONE transfer."""
+    b1 = seeded_inv["branch_1_id"]
+    main_wh = (
+        db_session.query(Warehouse)
+        .filter(Warehouse.branch_id == b1, Warehouse.warehouse_type == WarehouseType.MAIN)
+        .first()
+    )
+    assert main_wh is not None
+
+    bar = client.post(
+        "/api/v1/warehouses",
+        json={
+            "branch_id": b1,
+            "name": "D1 Bar Counter",
+            "warehouse_type": "ZONE",
+            "parent_warehouse_id": main_wh.id,
+            "is_default": False,
+        },
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert bar.status_code == 201
+    assert bar.json()["warehouse_type"] == "ZONE"
+    bar_id = bar.json()["id"]
+
+    tr = client.post(
+        "/api/v1/stock-transfers",
+        json={
+            "document_no": "TRF-BAR-001",
+            "source_warehouse_id": main_wh.id,
+            "dest_warehouse_id": bar_id,
+            "lines": [
+                {
+                    "ingredient_id": seeded_inv["beef_id"],
+                    "lot_no": "LOT-BAR-01",
+                    "expiry_date": (date.today() + timedelta(days=14)).isoformat(),
+                    "requested_qty": "2.0",
+                    "unit": "kg",
+                }
+            ],
+        },
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert tr.status_code == 201
+    tr_done = client.post(
+        f"/api/v1/stock-transfers/{tr.json()['id']}/complete",
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert tr_done.status_code == 200
+    assert tr_done.json()["status"] == "RECEIVED"
+
+
+@pytest.mark.integration
+def test_supplier_po_sod_and_sku_mapping(
+    client: TestClient,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify IT_ADMIN manages suppliers/SKUs, MANAGER manages POs via SKU mapping."""
+    b1 = seeded_inv["branch_1_id"]
+    beef_id = seeded_inv["beef_id"]
+
+    sup_primary = client.post(
+        "/api/v1/suppliers",
+        json={
+            "name": "Primary Beef Co",
+            "phone": "0901112233",
+            "category": "MEAT",
+            "contract_code": "CTR-PRIM",
+            "is_primary": True,
+        },
+        headers={"Cookie": "access_token=it_admin"},
+    )
+    assert sup_primary.status_code == 201
+    sup_id = sup_primary.json()["id"]
+    assert sup_primary.json()["is_primary"] is True
+
+    # IT_ADMIN binds external supplier SKU to internal ingredient_id
+    sku_resp = client.post(
+        f"/api/v1/suppliers/{sup_id}/skus",
+        json={
+            "ingredient_id": beef_id,
+            "supplier_sku": "EXT-I1345",
+            "supplier_item_name": "Boxed Beef I1345",
+        },
+        headers={"Cookie": "access_token=it_admin"},
+    )
+    assert sku_resp.status_code == 200
+    assert sku_resp.json()["supplier_sku"] == "EXT-I1345"
+
+    # MANAGER gets 403 on SKU map; IT_ADMIN gets 403 on PO create
+    assert (
+        client.post(
+            f"/api/v1/suppliers/{sup_id}/skus",
+            json={"ingredient_id": beef_id, "supplier_sku": "MGR-99"},
+            headers={"Cookie": "access_token=manager_b1"},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/api/v1/purchase-orders",
+            json={
+                "branch_id": b1,
+                "supplier_id": sup_id,
+                "lines": [{"supplier_sku": "EXT-I1345", "unit": "kg", "ordered_qty": "5", "unit_cost": "300000"}],
+            },
+            headers={"Cookie": "access_token=it_admin"},
+        ).status_code
+        == 403
+    )
+
+    # MANAGER creates PO using supplier_sku only -> resolves internal beef_id
+    po = client.post(
+        "/api/v1/purchase-orders",
+        json={
+            "branch_id": b1,
+            "supplier_id": sup_id,
+            "lines": [
+                {
+                    "supplier_sku": "EXT-I1345",
+                    "unit": "kg",
+                    "ordered_qty": "5.0",
+                    "unit_cost": "300000.0000",
+                }
+            ],
+        },
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert po.status_code == 201
+    assert po.json()["lines"][0]["ingredient_id"] == beef_id
+
+
+@pytest.mark.integration
+def test_stocktake_pull_shrinkage_threshold_and_audited_reset(
+    client: TestClient,
+    db_session: Session,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify pull-receipts, pull-exports, VND shrinkage alert, and audited reset."""
+    b1 = seeded_inv["branch_1_id"]
+    beef_id = seeded_inv["beef_id"]
+
+    # Raise beef unit_cost temporarily so variance triggers >= 50,000,000 VND threshold
+    beef = db_session.get(Ingredient, beef_id)
+    assert beef is not None
+    beef.unit_cost = Decimal("30000000.0000")
+    db_session.commit()
+
+    # Seed same-day receipt + waste disposal in MAIN warehouse for pull-on-demand
+    rec = client.post(
+        "/api/v1/receipts",
+        json={
+            "branch_id": b1,
+            "document_no": "REC-PULL-001",
+            "supplier_ref": "PullTest",
+            "lines": [
+                {
+                    "ingredient_id": beef_id,
+                    "lot_no": "LOT-PULL-1",
+                    "expiry_date": (date.today() + timedelta(days=10)).isoformat(),
+                    "received_qty": "5000",
+                    "unit": "g",
+                }
+            ],
+        },
+        headers={"Cookie": "access_token=manager_b1", "Idempotency-Key": "rec-pull-1"},
+    )
+    assert rec.status_code == 201
+
+    waste = client.post(
+        "/api/v1/waste-disposals",
+        json={
+            "branch_id": b1,
+            "ingredient_id": beef_id,
+            "quantity": "1.0",
+            "reason_category": "SPOILED",
+            "reason_detail": "Trim loss",
+        },
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert waste.status_code == 201
+
+    st = client.post(
+        "/api/v1/stocktakes",
+        json={"branch_id": b1},
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert st.status_code == 201
+    st_id = st.json()["id"]
+    beef_book = next(
+        Decimal(str(s["book_quantity"]))
+        for s in st.json()["snapshot_json"]
+        if s["ingredient_id"] == beef_id
+    )
+
+    pulled_rec = client.post(
+        f"/api/v1/stocktakes/{st_id}/pull-receipts",
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert pulled_rec.status_code == 200
+    assert len(pulled_rec.json()["pulled_receipts_json"]) >= 1
+
+    pulled_exp = client.post(
+        f"/api/v1/stocktakes/{st_id}/pull-exports",
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert pulled_exp.status_code == 200
+    assert len(pulled_exp.json()["pulled_exports_json"]) >= 1
+
+    # Record -2kg variance -> 2 * 30M = 60M VND >= 50M threshold
+    counted = client.post(
+        f"/api/v1/stocktakes/{st_id}/counts",
+        json={
+            "counts": [
+                {
+                    "ingredient_id": beef_id,
+                    "counted_quantity": str(beef_book - Decimal("2.0")),
+                    "manual_loss_quantity": "0.0",
+                }
+            ]
+        },
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert counted.status_code == 200
+    assert Decimal(counted.json()["shrinkage_value"]) == Decimal("60000000.00")
+    assert counted.json()["shrinkage_alert_triggered"] is True
+
+    reset = client.post(
+        f"/api/v1/stocktakes/{st_id}/reset-shrinkage",
+        json={"reason": "Approved monthly kitchen adjustment"},
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert reset.status_code == 200
+    assert Decimal(reset.json()["shrinkage_value"]) == Decimal("0.00")
+    assert reset.json()["shrinkage_alert_triggered"] is False
+
+    audits = client.get(
+        f"/api/v1/stocktakes/{st_id}/shrinkage-audits",
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert audits.status_code == 200
+    assert len(audits.json()) == 1
+    assert Decimal(audits.json()[0]["previous_shrinkage_value"]) == Decimal("60000000.00")
+    assert audits.json()[0]["reason"] == "Approved monthly kitchen adjustment"
+
+
+@pytest.mark.integration
+def test_daily_stock_availability_refresh_and_hold_depletion(
+    client: TestClient,
+    db_session: Session,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify shift availability cache computes servings and flags DishStockDepleted on zero."""
+    b1 = seeded_inv["branch_1_id"]
+
+    refreshed = client.post(
+        "/api/v1/availability/refresh",
+        json={"branch_id": b1, "sync_menu": False},
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert refreshed.status_code == 200
+    dish1 = next(row for row in refreshed.json() if row["menu_item_id"] == "dish-1")
+    # dish-1 needs 200g beef (15kg in kitchen -> 75 servings) and 500ml broth (8L in kitchen -> 16 servings)
+    assert dish1["max_servings"] == 16
+    assert dish1["is_available"] is True
+    assert dish1["is_low_stock"] is True  # broth physical 8L <= min_threshold 12L
+
+    # Reserve all 16 servings via Checkout Hold -> ZONE = 0, MAIN broth = 2L (4 servings)
+    # Tier 1: needs_replenishment=True, dish remains available while MAIN has stock
+    hold = client.post(
+        "/api/v1/holds",
+        json={
+            "branch_id": b1,
+            "order_id": "ord-avail-1",
+            "quote_version": 1,
+            "items": [{"menu_item_id": "dish-1", "quantity": 16}],
+        },
+        headers={"Idempotency-Key": "hold-avail-1"},
+    )
+    assert hold.status_code == 201
+    hold_id = hold.json()["hold_id"]
+
+    avail_after = client.get(
+        "/api/v1/availability",
+        params={"branch_id": b1},
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert avail_after.status_code == 200
+    dish1_after = next(row for row in avail_after.json() if row["menu_item_id"] == "dish-1")
+    assert dish1_after["max_servings"] == 0
+    assert dish1_after["main_max_servings"] == 4
+    assert dish1_after["needs_replenishment"] is True
+    assert dish1_after["is_available"] is True
+
+    # Consume hold and verify reverse traceability traces Order -> StockHold -> HOLD_CONSUME -> Transfer
+    consumed = client.post(f"/api/v1/holds/{hold_id}/consume")
+    assert consumed.status_code == 200
+    trace = client.get(
+        "/api/v1/traceability/order/ord-avail-1",
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert trace.status_code == 200
+    assert len(trace.json()["trace_chain"]) >= 1
+    assert trace.json()["trace_chain"][0]["entity_type"] == "STOCK_HOLD"
+    assert len(trace.json()["trace_chain"][0]["receipt_chain"]) >= 1
+
+    # Tier 2: Empty MAIN broth stock -> BOTH ZONE & MAIN = 0 -> dish flips to is_available=False
+    main_wh = (
+        db_session.query(Warehouse)
+        .filter(Warehouse.branch_id == b1, Warehouse.warehouse_type == WarehouseType.MAIN)
+        .first()
+    )
+    assert main_wh is not None
+    main_broth = (
+        db_session.query(Stock)
+        .filter(
+            Stock.warehouse_id == main_wh.id,
+            Stock.ingredient_id == seeded_inv["broth_id"],
+        )
+        .first()
+    )
+    assert main_broth is not None
+    main_broth.quantity_on_hand = Decimal("0.0000")
+    db_session.commit()
+
+    refreshed_empty = client.post(
+        "/api/v1/availability/refresh",
+        json={"branch_id": b1, "sync_menu": False},
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert refreshed_empty.status_code == 200
+    dish1_empty = next(row for row in refreshed_empty.json() if row["menu_item_id"] == "dish-1")
+    assert dish1_empty["max_servings"] == 0
+    assert dish1_empty["main_max_servings"] == 0
+    assert dish1_empty["needs_replenishment"] is False
+    assert dish1_empty["is_available"] is False
+    assert (
+        db_session.query(EventOutbox).filter(EventOutbox.event_type == "DishStockDepleted").count()
+        >= 1
+    )

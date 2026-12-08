@@ -162,7 +162,7 @@ export function hasBitPermission(
   return (userBitmask & requiredBit) === requiredBit;
 }
 
-/** Metadata list of all 12 active 16-bit RBAC flags aligned with backend. */
+/** Metadata list of all 14 active 16-bit RBAC flags aligned with backend. */
 export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.USER_READ,
@@ -197,8 +197,15 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
   {
     bit: PERMISSIONS.INVENTORY_MAN,
     code: "INVENTORY_MAN",
-    label: "Quản lý Kho, Công thức & Kiểm kê",
-    description: "Theo dõi tồn kho, thiết lập định mức món, hủy hàng và kiểm kê",
+    label: "Quản lý Kho & Kiểm kê",
+    description: "Theo dõi tồn kho, nhập xuất, hủy hàng và kiểm kê",
+  },
+  {
+    bit: PERMISSIONS.RECIPE_MANAGE,
+    code: "RECIPE_MANAGE",
+    label: "Công thức & BOM",
+    description:
+      "Xem và thiết lập công thức chế biến, định mức nguyên liệu món ăn",
   },
   {
     bit: PERMISSIONS.PAYMENT_MAN,
@@ -210,7 +217,8 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
     bit: PERMISSIONS.PROMO_MANAGE,
     code: "PROMO_MANAGE",
     label: "Quản lý Khuyến mãi",
-    description: "Tạo mã khuyến mãi, điều chỉnh trang chủ và theo dõi lượt dùng",
+    description:
+      "Tạo mã khuyến mãi, điều chỉnh trang chủ và theo dõi lượt dùng",
   },
   {
     bit: PERMISSIONS.INVENTORY_PRICE_WRITE,
@@ -228,12 +236,21 @@ export const PERMISSION_LIST: readonly PermissionMeta[] = [
     bit: PERMISSIONS.REPORT_VIEW,
     code: "REPORT_VIEW",
     label: "Xem Báo cáo & Đánh giá",
-    description: "Xem doanh thu thuần, giá vốn món ăn, quỹ tip và phản hồi khách",
+    description:
+      "Xem doanh thu thuần, giá vốn món ăn, quỹ tip và phản hồi khách",
   },
   {
     bit: PERMISSIONS.SUPPLIER_MANAGE,
     code: "SUPPLIER_MANAGE",
-    label: "Nhà cung cấp & Nhập hàng",
-    description: "Quản lý nhà cung cấp, tạo đơn đặt hàng và kiểm đếm nhập kho",
+    label: "Quản lý Nhà cung cấp",
+    description:
+      "Thêm, sửa, khóa nhà cung cấp và cấu hình NCC chính / dự phòng",
+  },
+  {
+    bit: PERMISSIONS.PO_MANAGE,
+    code: "PO_MANAGE",
+    label: "Đặt hàng & Phiếu nhập (PO)",
+    description:
+      "Lập đơn đặt hàng NCC, chuyển NCC dự phòng và kiểm đếm nhập kho",
   },
 ];

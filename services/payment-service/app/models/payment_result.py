@@ -2,12 +2,12 @@
 
 from datetime import datetime
 
-from app.core.database import Base
-from app.models.payment_status import PaymentStatus
+from shared.base_entity import BaseEntity
 from sqlalchemy import JSON, Boolean, DateTime, Enum, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.payment_status import PaymentStatus
 
 
 class PaymentResult(BaseEntity, Base):

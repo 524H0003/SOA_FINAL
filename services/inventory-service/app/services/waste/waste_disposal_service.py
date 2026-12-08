@@ -1,5 +1,8 @@
 """WasteDisposalService implementing UC-039 waste/loss vouchers with ledger debit."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
@@ -7,8 +10,6 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.waste.waste_disposal_create_request import WasteDisposalCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class WasteDisposalService:
@@ -20,11 +21,14 @@ class WasteDisposalService:
         self.warehouse_service = WarehouseService(db)
 
     def list_disposals(self, branch_id: str | None = None) -> list[WasteDisposal]:
-        """List waste disposal vouchers optionally filtered by branch default warehouse."""
+        """List waste disposal vouchers optionally filtered by branch ZONE warehouses."""
         query = self.db.query(WasteDisposal)
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
-            query = query.filter(WasteDisposal.warehouse_id == warehouse.id)
+            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
+            wh_ids = [w.id for w in zone_whs] if zone_whs else [
+                self.warehouse_service.get_zone_warehouse(branch_id).id
+            ]
+            query = query.filter(WasteDisposal.warehouse_id.in_(wh_ids))
         return query.order_by(WasteDisposal.created_at.desc()).all()
 
     def create_disposal(
@@ -34,7 +38,7 @@ class WasteDisposalService:
         disposed_by: str,
     ) -> WasteDisposal:
         """Deduct available physical stock, write StockLedger, and save WasteDisposal."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
         ingredient = (
             self.db.query(Ingredient)
             .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))
@@ -43,7 +47,10 @@ class WasteDisposalService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         stock = (
             self.db.query(Stock)

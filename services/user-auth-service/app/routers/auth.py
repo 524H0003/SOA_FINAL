@@ -1,5 +1,10 @@
 """AuthController implementing UC-001, UC-002, and internal cookie session verification."""
 
+from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi_controllers import get, post, router
+from shared.security.user_claims import UserClaims
+from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.core.database import get_db
 from app.helpers.rate_limiter import auth_rate_limiter
@@ -11,11 +16,6 @@ from app.services.auth.session_auth_service import SessionAuthService
 from app.services.security.security_service import SecurityService
 from app.services.user.session_service import SessionService
 from app.services.user.user_service import UserService
-from fastapi import Depends, HTTPException, Request, Response, status
-from fastapi_controllers import get, post, router
-from sqlalchemy.orm import Session
-
-from shared.security.user_claims import UserClaims
 
 
 def _client_key(request: Request, identifier: str = "") -> str:

@@ -7,7 +7,6 @@
 import type {
   BomItem,
   Branch,
-  CustomerReview,
   DiningTable,
   Ingredient,
   KitchenStation,
@@ -19,25 +18,17 @@ import type {
   PrepTemplate,
   PurchaseOrder,
   PurchaseOrderStatus,
-  ServiceCall,
   ShelfLifeLabel,
   ShelfLifeLabelStatus,
   ShelfLifeLabelType,
-  StocktakeRecord,
   Supplier,
   TableSession,
   TableStatus,
-  UserAccount,
-  Voucher,
   Warehouse,
-  WasteDisposalRecord,
 } from "@/src/types/restaurant";
-import { backendRoleToFrontend } from "@/src/utils/formatters";
-import type { ApiUserProfile } from "../api/auth";
 import type {
   ApiIngredient,
   ApiStockBalance,
-  ApiStocktake,
   ApiWarehouse,
 } from "../api/inventory";
 import type {
@@ -45,15 +36,11 @@ import type {
   ApiPurchaseOrder,
   ApiShelfLifeLabel,
   ApiSupplier,
-  ApiWasteDisposal,
 } from "../api/inventoryOps";
 import type { ApiOrder, ApiOrderItem } from "../api/order";
-import type { ApiCampaign } from "../api/promotion";
 import type {
   ApiBranch,
-  ApiCustomerReview,
   ApiMenuItem,
-  ApiServiceCall,
   ApiTable,
   ApiTableSession,
 } from "../api/restaurant";
@@ -212,6 +199,22 @@ export function convertApiTableSession(
   };
 }
 
+/** Narrows backend badge code into a valid MenuItem badge union value. */
+export function toMenuItemBadge(
+  value: string | null | undefined,
+): MenuItem["badge"] {
+  switch ((value ?? "").trim().toUpperCase()) {
+    case "HOT":
+      return "HOT";
+    case "NEW":
+      return "NEW";
+    case "BEST_SELLER":
+      return "BEST_SELLER";
+    default:
+      return undefined;
+  }
+}
+
 /** Converts ApiMenuItem to frontend MenuItem with attached BOM lines. */
 export function convertApiMenuItem(
   api: ApiMenuItem,
@@ -235,10 +238,14 @@ export function convertApiMenuItem(
       })),
     bom,
     imageUrl: normalizeImageUrl(api.image_url),
+    badge: toMenuItemBadge(api.badge),
   };
 }
 
-/** Extracts direct data URI or relative /media path so images load on both localhost and ngrok. */
+/**
+ * Extracts direct data URI or relative /media path so images load on both
+ * localhost and ngrok.
+ */
 function normalizeImageUrl(raw: string | null | undefined): string | undefined {
   if (!raw) {
     return undefined;
@@ -300,7 +307,12 @@ export function convertApiWarehouse(api: ApiWarehouse): Warehouse {
     id: api.id,
     branchId: api.branch_id,
     name: api.name,
+    warehouseType: api.warehouse_type,
+    parentWarehouseId: api.parent_warehouse_id,
+    isDefault: api.is_default,
     storageType: api.storage_type ?? "Kho tổng",
+    location: api.location ?? null,
+    isActive: api.is_active ?? true,
   };
 }
 
@@ -319,10 +331,21 @@ export function convertApiIngredient(
     hold: toNum(stock?.reserved ?? stock?.reserved_qty),
     consumedToday: 0,
     minThreshold: toNum(api.min_stock_level),
-    primaryExpiryDate: api.primary_expiry_date ?? undefined,
+    primaryExpiryDate:
+      stock?.primary_expiry_date ?? api.primary_expiry_date ?? undefined,
     openedShelfLifeHours: api.opened_shelf_life_hours ?? undefined,
+    storageCondition:
+      api.storage_condition && api.storage_condition !== "CHILLED"
+        ? api.storage_condition
+        : "0–5°C",
     unitCost: toNum(api.unit_cost),
     standardUnitCost: toNum(api.unit_cost),
+    supplierRef: api.supplier_ref ?? undefined,
+    isActive: api.is_active ?? true,
+    specification: api.specification ?? undefined,
+    usageInstructions: api.usage_instructions ?? undefined,
+    imageUrl: api.image_url ?? undefined,
+    updatedAt: api.updated_at ?? undefined,
   };
 }
 
@@ -335,6 +358,8 @@ export function convertApiSupplier(api: ApiSupplier): Supplier {
     category: api.category ?? "Tổng hợp",
     contractCode: api.contract_code ?? "",
     isActive: api.is_active,
+    isPrimary: api.is_primary ?? false,
+    backupSupplierIds: api.backup_supplier_ids ?? [],
   };
 }
 
@@ -370,22 +395,6 @@ export function convertApiPurchaseOrder(
   };
 }
 
-/** Converts ApiStocktake to frontend StocktakeRecord. */
-export function convertApiStocktake(
-  api: ApiStocktake,
-  branchId: string = "",
-): StocktakeRecord {
-  return {
-    id: api.id,
-    branchId,
-    closedAt: api.closed_at ?? api.counted_at,
-    closedBy: api.closed_by ?? "Quản lý chi nhánh",
-    totalItems: api.total_items,
-    discrepancyCount: api.discrepancy_count,
-    summary: api.summary ?? `Kiểm kê kho (${api.status})`,
-  };
-}
-
 /** Converts ApiPrepTemplate to frontend PrepTemplate. */
 export function convertApiPrepTemplate(
   api: ApiPrepTemplate,
@@ -394,10 +403,17 @@ export function convertApiPrepTemplate(
   return {
     id: api.id,
     name: api.name,
-    sourceIngredientId: api.source_ingredient_id,
+    sourceIngredientId: api.source_ingredient_id ?? "",
     sourceIngredientName,
     unit: api.unit,
     prepShelfLifeHours: api.prep_shelf_life_hours,
+    storageCondition:
+      api.storage_condition && api.storage_condition !== "CHILLED"
+        ? api.storage_condition
+        : "0–5°C",
+    code: api.code ?? undefined,
+    isActive: api.is_active ?? true,
+    updatedAt: api.updated_at ?? undefined,
   };
 }
 
@@ -421,92 +437,13 @@ export function convertApiShelfLifeLabel(
   };
 }
 
-/** Converts ApiWasteDisposal to frontend WasteDisposalRecord. */
-export function convertApiWasteDisposal(
-  api: ApiWasteDisposal,
-  ingredient?: Ingredient,
-): WasteDisposalRecord {
-  return {
-    id: api.id,
-    branchId: api.branch_id,
-    ingredientId: api.ingredient_id,
-    ingredientName: ingredient?.name ?? api.ingredient_id,
-    quantity: toNum(api.quantity),
-    unit: ingredient?.unit ?? "đv",
-    reasonCategory: api.reason_category,
-    reasonDetail: api.reason_detail ?? "",
-    createdBy: api.created_by ?? "Quản lý chi nhánh",
-    createdAt: api.created_at,
-  };
-}
-
-/** Converts ApiCampaign to frontend Voucher. */
-export function convertApiCampaignToVoucher(api: ApiCampaign): Voucher {
-  return {
-    id: api.id,
-    code: api.code,
-    campaignName: api.name,
-    discountType: api.discount_type === "PERCENT" ? "PERCENT" : "FIXED",
-    discountValue: toNum(api.discount_value),
-    maxDiscountAmount:
-      api.max_discount !== undefined && api.max_discount !== null
-        ? toNum(api.max_discount)
-        : null,
-    minOrderAmount: toNum(api.min_order_amount),
-    usageLimit: api.usage_limit ?? 1000,
-    heldCount: api.held_count ?? 0,
-    consumedCount: api.consumed_count ?? 0,
-    releasedCount: api.released_count ?? 0,
-    totalDiscountApplied:
-      api.total_discount_applied !== undefined
-        ? toNum(api.total_discount_applied)
-        : undefined,
-    validFrom: api.starts_at.slice(0, 10),
-    validUntil: api.ends_at.slice(0, 10),
-    branchId: api.branch_id ?? null,
-    isPublic: api.is_public,
-    isActive: api.is_active,
-  };
-}
-
-/** Converts ApiUserProfile to frontend UserAccount. */
-export function convertApiUserToAccount(api: ApiUserProfile): UserAccount {
-  return {
-    id: api.id ?? api.user_id ?? "",
-    email: api.email,
-    phone: api.phone ?? "",
-    fullName: api.full_name,
-    role: backendRoleToFrontend(api.role_name),
-    bitmask: api.permissions_bitmask,
-    status: api.is_active ? "ACTIVE" : "LOCKED",
-    branchId: api.branch_id ?? null,
-  };
-}
-
-/** Converts ApiServiceCall to frontend ServiceCall. */
-export function convertApiServiceCall(api: ApiServiceCall): ServiceCall {
-  return {
-    id: api.id,
-    branchId: api.branch_id,
-    tableNumber: api.table_number ?? "",
-    requestType: api.request_type,
-    resolved:
-      api.resolved === true || (api.status ?? "").toUpperCase() === "RESOLVED",
-    createdAt: api.created_at,
-  };
-}
-
-/** Converts ApiCustomerReview to frontend CustomerReview. */
-export function convertApiReview(api: ApiCustomerReview): CustomerReview {
-  return {
-    id: api.id,
-    branchId: api.branch_id,
-    tableNumber: api.table_number ?? "",
-    customerName: api.customer_name ?? undefined,
-    customerPhone: api.customer_phone ?? undefined,
-    rating: api.rating,
-    topic: api.topic ?? "Món ăn",
-    comment: api.comment ?? "",
-    createdAt: api.created_at,
-  };
-}
+export {
+  convertApiCampaignToVoucher,
+  convertApiDailyAvailability,
+  convertApiReview,
+  convertApiServiceCall,
+  convertApiStocktake,
+  convertApiStockTransfer,
+  convertApiUserToAccount,
+  convertApiWasteDisposal,
+} from "./utilsOps";

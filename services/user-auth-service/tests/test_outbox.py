@@ -3,14 +3,14 @@
 from uuid import uuid4
 
 import pytest
-from app.models.event_outbox import EventOutbox
-from app.models.processed_event import ProcessedEvent
-from sqlalchemy.orm import Session
-
 from shared.events.envelope import EventEnvelope
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 from shared.outbox.outbox_publisher import OutboxPublisher
+from sqlalchemy.orm import Session
+
+from app.models.event_outbox import EventOutbox
+from app.models.processed_event import ProcessedEvent
 
 pytestmark = pytest.mark.integration
 

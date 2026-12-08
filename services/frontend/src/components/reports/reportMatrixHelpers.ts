@@ -59,7 +59,10 @@ export interface DailyColumnTotal {
   readonly revenue: number;
   /** Total cost across visible dishes. */
   readonly cost: number | null;
-  /** Weighted COGS percentage (`cost / revenue * 100`), or null when unavailable. */
+  /**
+   * Weighted COGS percentage (`cost / revenue * 100`), or null when
+   * unavailable.
+   */
   readonly costPct: number | null;
 }
 
@@ -287,11 +290,7 @@ export function buildMonthlyCogsMatrix(
       revenue,
       cost,
       costPct:
-        revenue > 0
-          ? cost === null
-            ? null
-            : (cost / revenue) * 100
-          : 0,
+        revenue > 0 ? (cost === null ? null : (cost / revenue) * 100) : 0,
     };
   });
 
@@ -322,12 +321,11 @@ export function buildMonthlyCogsMatrix(
 
 /** Downloads the COGS matrix as UTF-8 BOM CSV for Excel. */
 export function downloadMatrixCsv(matrix: MonthlyCogsMatrix): void {
-  const dayHeaders = matrix.dailyTotals
-    .flatMap((d) => [
-      `${d.shortDate} - Xuất`,
-      `${d.shortDate} - Cost`,
-      `${d.shortDate} - % Cost`,
-    ]);
+  const dayHeaders = matrix.dailyTotals.flatMap((d) => [
+    `${d.shortDate} - Xuất`,
+    `${d.shortDate} - Cost`,
+    `${d.shortDate} - % Cost`,
+  ]);
 
   const header = [
     "Món ăn",

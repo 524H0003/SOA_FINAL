@@ -8,7 +8,10 @@ export interface ReceiptTarget {
   readonly sessionId: string;
 }
 
-/** Aggregates order lines into consolidated bill items by dish, modifier, and unit price. */
+/**
+ * Aggregates order lines into consolidated bill items by dish, modifier, and
+ * unit price.
+ */
 export function buildConsolidatedItems(
   orders: readonly {
     readonly lines: readonly {

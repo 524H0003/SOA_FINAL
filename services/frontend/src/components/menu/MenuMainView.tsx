@@ -54,7 +54,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { formatVnd } from "@/src/utils/formatters";
 import { toast } from "@/src/components/layout/PillToaster";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type MenuController } from "./useMenuController";
 
 /** Returns matching Lucide icon for each hotpot menu category item. */
@@ -88,17 +88,41 @@ export function MenuMainView({
   readonly ctrl: MenuController;
 }): React.JSX.Element {
   const {
-    navigate, state, refreshState, cart, updateCartQty, clearCart, removeFromCart,
-    tamperBlocked, setTamperBlocked, activeTable,
-    category, setCategory, keyword, setKeyword,
-    cartOpen, setCartOpen, serviceCallOpen, setServiceCallOpen,
-    pickingDish, setPickingDish,
-    selectedModId, setSelectedModId,
-    dishNote, setDishNote, dishQty, setDishQty,
-    categories, visibleItems, subtotal,
+    navigate,
+    state,
+    refreshState,
+    cart,
+    updateCartQty,
+    clearCart,
+    removeFromCart,
+    tamperBlocked,
+    setTamperBlocked,
+    activeTable,
+    category,
+    setCategory,
+    keyword,
+    setKeyword,
+    cartOpen,
+    setCartOpen,
+    serviceCallOpen,
+    setServiceCallOpen,
+    pickingDish,
+    setPickingDish,
+    selectedModId,
+    setSelectedModId,
+    dishNote,
+    setDishNote,
+    dishQty,
+    setDishQty,
+    categories,
+    visibleItems,
+    subtotal,
     pickingTotalPrice,
-    handleOpenDishDialog, handleConfirmAddDish, handleSubmitOrder,
-    isSeatedSession, badgeTitle,
+    handleOpenDishDialog,
+    handleConfirmAddDish,
+    handleSubmitOrder,
+    isSeatedSession,
+    badgeTitle,
   } = ctrl;
   const cartQty = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -148,10 +172,10 @@ export function MenuMainView({
                       type="button"
                       onClick={() => setServiceCallOpen(true)}
                       className={
-                        "flex items-center gap-1.5 h-10 px-3.5 rounded-full " +
-                        "border border-border/80 bg-card hover:bg-muted " +
-                        "text-foreground text-xs sm:text-sm font-semibold " +
-                        "shadow-xs transition-all active:scale-95 cursor-pointer"
+                        "flex h-10 items-center gap-1.5 rounded-full px-3.5 " +
+                        "border-border/80 bg-card hover:bg-muted border " +
+                        "text-foreground text-xs font-semibold sm:text-sm " +
+                        "cursor-pointer shadow-xs transition-all active:scale-95"
                       }
                       aria-label="Gọi phục vụ"
                     >
@@ -163,12 +187,12 @@ export function MenuMainView({
                       type="button"
                       onClick={() => setCartOpen(true)}
                       className={
-                        "flex items-center gap-1.5 sm:gap-2 h-10 px-4 " +
-                        "rounded-full text-xs sm:text-sm font-bold " +
+                        "flex h-10 items-center gap-1.5 px-4 sm:gap-2 " +
+                        "rounded-full text-xs font-bold sm:text-sm " +
                         "shadow-xs transition-all active:scale-95 " +
                         "cursor-pointer " +
                         (cartQty > 0
-                          ? "bg-orange-500 hover:bg-orange-600 text-white"
+                          ? "bg-orange-500 text-white hover:bg-orange-600"
                           : "bg-primary text-primary-foreground " +
                             "hover:bg-primary/90")
                       }
@@ -176,7 +200,7 @@ export function MenuMainView({
                       <ShoppingBag className="size-4" />
                       <span>Giỏ{cartQty > 0 ? ` (${cartQty})` : ""}</span>
                       {cartQty > 0 ? (
-                        <span className="font-extrabold hidden sm:inline">
+                        <span className="hidden font-extrabold sm:inline">
                           · {formatVnd(subtotal)}
                         </span>
                       ) : null}
@@ -191,9 +215,9 @@ export function MenuMainView({
                 <aside
                   aria-label="Danh mục món ăn"
                   className={
-                    "sticky top-20 w-32 sm:w-56 lg:w-60 shrink-0 flex " +
-                    "flex-col gap-1.5 sm:gap-2 max-h-[calc(100dvh-10rem)] " +
-                    "overflow-y-auto pr-2 sm:pr-4 border-r border-border/60"
+                    "sticky top-20 flex w-32 shrink-0 sm:w-56 lg:w-60 " +
+                    "max-h-[calc(100dvh-10rem)] flex-col gap-1.5 sm:gap-2 " +
+                    "border-border/60 overflow-y-auto border-r pr-2 sm:pr-4"
                   }
                 >
                   {categories.map((cat) => {
@@ -204,9 +228,9 @@ export function MenuMainView({
                         type="button"
                         onClick={() => setCategory(cat)}
                         className={
-                          "w-full h-11 sm:h-12 px-3 sm:px-4 rounded-full " +
-                          "flex items-center gap-2.5 sm:gap-3 text-left " +
-                          "text-xs sm:text-[15px] transition-all cursor-pointer " +
+                          "h-11 w-full rounded-full px-3 sm:h-12 sm:px-4 " +
+                          "flex items-center gap-2.5 text-left sm:gap-3 " +
+                          "cursor-pointer text-xs transition-all sm:text-[15px] " +
                           (isActive
                             ? "bg-primary text-primary-foreground " +
                               "font-bold shadow-sm"
@@ -221,13 +245,13 @@ export function MenuMainView({
                   })}
 
                   {!isSeatedSession ? (
-                    <div className="mt-3 pt-3 border-t border-border/60">
+                    <div className="border-border/60 mt-3 border-t pt-3">
                       <ReadOnlyPreviewBanner />
                     </div>
                   ) : null}
                 </aside>
 
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                   {visibleItems.length === 0 ? (
                     <EmptyState
                       title="Không tìm thấy món phù hợp"
@@ -270,9 +294,7 @@ export function MenuMainView({
                           </CardHeader>
                           <CardFooter>
                             <InlineRow justify="between">
-                              <MetricValue>
-                                {formatVnd(dish.price)}
-                              </MetricValue>
+                              <MetricValue>{formatVnd(dish.price)}</MetricValue>
                               {isSeatedSession ? (
                                 <Button
                                   size="lg"
@@ -315,7 +337,8 @@ export function MenuMainView({
               <Stack gap="md">
                 {(() => {
                   const visibleMods = (pickingDish?.modifiers ?? []).filter(
-                    (m) => !(m.name === "Tiêu chuẩn" && m.additionalPrice === 0),
+                    (m) =>
+                      !(m.name === "Tiêu chuẩn" && m.additionalPrice === 0),
                   );
                   if (visibleMods.length === 0) {
                     return null;

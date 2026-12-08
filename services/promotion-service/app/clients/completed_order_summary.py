@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.clients.completed_order_item_summary import CompletedOrderItemSummary
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.clients.completed_order_item_summary import CompletedOrderItemSummary
 
 
 class CompletedOrderSummary(BaseModel):

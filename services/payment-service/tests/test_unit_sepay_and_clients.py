@@ -5,6 +5,8 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from fastapi import HTTPException
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.order_client import OrderClient
 from app.clients.promotion_client import PromotionClient
@@ -13,7 +15,6 @@ from app.core.config import settings
 from app.schemas.payment.sepay_webhook_payload import SepayWebhookPayload
 from app.services.payment.payment_helper import PaymentHelper
 from app.services.payment.sepay_service import SepayService
-from fastapi import HTTPException
 
 
 @pytest.mark.unit
@@ -84,9 +85,8 @@ async def test_peer_clients_error_translation() -> None:
         assert e409.value.status_code == 409
 
         ic = InventoryClient(base_url="http://inventory-service", client=h409)
-        with pytest.raises(HTTPException) as ie:
-            await ic.protect_hold("h1", order_id="o1")
-        assert ie.value.status_code == 409
+        # protect_hold swallows 404/409 and returns None (hold may have expired)
+        await ic.protect_hold("h1", order_id="o1")
 
         pc = PromotionClient(base_url="http://promotion-service", client=h409)
         with pytest.raises(HTTPException) as pe:

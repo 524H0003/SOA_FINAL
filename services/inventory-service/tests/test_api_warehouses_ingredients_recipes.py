@@ -61,7 +61,7 @@ def test_uc019_warehouses_default_uniqueness_and_protection(
         client.post(
             "/api/v1/warehouses",
             json={"branch_id": b1, "name": "Second Default", "is_default": True},
-            headers={"Cookie": "access_token=it_admin"},
+            headers={"Cookie": "access_token=manager_b1"},
         ).status_code
         == 409
     )
@@ -69,7 +69,7 @@ def test_uc019_warehouses_default_uniqueness_and_protection(
         client.post(
             "/api/v1/warehouses",
             json={"branch_id": "unknown-branch", "name": "Ghost", "is_default": True},
-            headers={"Cookie": "access_token=it_admin"},
+            headers={"Cookie": "access_token=manager_global"},
         ).status_code
         == 404
     )
@@ -77,8 +77,13 @@ def test_uc019_warehouses_default_uniqueness_and_protection(
     # Create, update, and soft-delete empty warehouse for branch-2
     created = client.post(
         "/api/v1/warehouses",
-        json={"branch_id": b2, "name": "D7 Default", "location": "D7", "is_default": True},
-        headers={"Cookie": "access_token=it_admin"},
+        json={
+            "branch_id": b2,
+            "name": "D7 Default",
+            "location": "D7",
+            "is_default": True,
+        },
+        headers={"Cookie": "access_token=manager_b2"},
     )
     assert created.status_code == 201
     wh2 = created.json()["id"]
@@ -96,14 +101,14 @@ def test_uc019_warehouses_default_uniqueness_and_protection(
         client.patch(
             f"/api/v1/warehouses/{wh1}",
             json={"is_active": False},
-            headers={"Cookie": "access_token=it_admin"},
+            headers={"Cookie": "access_token=manager_b1"},
         ).status_code
         == 409
     )
     assert (
         client.delete(
             f"/api/v1/warehouses/{wh1}",
-            headers={"Cookie": "access_token=it_admin"},
+            headers={"Cookie": "access_token=manager_b1"},
         ).status_code
         == 409
     )
@@ -111,14 +116,14 @@ def test_uc019_warehouses_default_uniqueness_and_protection(
     assert (
         client.delete(
             f"/api/v1/warehouses/{wh2}",
-            headers={"Cookie": "access_token=it_admin"},
+            headers={"Cookie": "access_token=manager_b2"},
         ).status_code
         == 204
     )
     assert (
         client.get(
             f"/api/v1/warehouses/{wh2}",
-            headers={"Cookie": "access_token=it_admin"},
+            headers={"Cookie": "access_token=manager_b2"},
         ).status_code
         == 404
     )

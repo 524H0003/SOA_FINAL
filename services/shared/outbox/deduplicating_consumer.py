@@ -27,6 +27,12 @@ class DeduplicatingConsumer:
         self.consumer_name = consumer_name
         self.model = model
         self.metrics = metrics
+        if metrics is not None:
+            # Touch the counter so the series is exported even before the first
+            # duplicate is skipped; Grafana then shows 0 instead of "no data".
+            metrics.dedup_duplicates_total.labels(
+                consumer=consumer_name, event_type="any"
+            ).inc(0)
 
     def process(self, event: EventEnvelope, session: Session) -> bool:
         """Process an event once; return False when event_id was already recorded."""

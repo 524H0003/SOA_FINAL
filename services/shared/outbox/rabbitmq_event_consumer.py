@@ -1,5 +1,6 @@
 """RabbitMQ event consumer for processing events from the message broker."""
 
+import asyncio
 from contextlib import nullcontext
 
 import aio_pika
@@ -72,9 +73,26 @@ class RabbitMQEventConsumer:
         self._queue = queue
         return queue
 
+    async def _connect_with_retry(
+        self, max_attempts: int = 30, delay_seconds: float = 2.0
+    ) -> AbstractQueue:
+        """Declare the queue, retrying while the broker is unreachable."""
+        last_error: Exception | None = None
+        for attempt in range(1, max_attempts + 1):
+            try:
+                return await self._declare_queue()
+            except Exception as exc:  # noqa: BLE001 - retry on any transport failure
+                last_error = exc
+                self._connection = None
+                self._channel = None
+                if attempt < max_attempts:
+                    await asyncio.sleep(delay_seconds)
+        assert last_error is not None
+        raise last_error
+
     async def start_consuming(self) -> None:
-        """Start consuming events from the queue."""
-        queue = await self._declare_queue()
+        """Start consuming events from the queue, retrying until the broker is reachable."""
+        queue = await self._connect_with_retry()
 
         async with queue.iterator() as queue_iter:
             async for message in queue_iter:

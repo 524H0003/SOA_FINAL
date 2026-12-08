@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { restaurantService } from "@/src/services/RealRestaurantService";
-import type { ResolvedQrSession } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
+import type { ResolvedQrSession } from "@/src/services/restaurantService";
 import type { DiningTable } from "@/src/types/restaurant";
 
 /** Resolves a QR token to its table session via the live backend. */
@@ -32,9 +32,8 @@ export function useResolvedSession(
       return null;
     }
     if (Array.isArray(tablesOrKey)) {
-      const matched = (tablesOrKey as readonly DiningTable[]).find(
-        (t) => t.id === resolved.table.id,
-      );
+      const tables: readonly DiningTable[] = tablesOrKey;
+      const matched = tables.find((t) => t.id === resolved.table.id);
       if (matched) {
         return { ...resolved, table: matched };
       }

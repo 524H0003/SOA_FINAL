@@ -3,9 +3,10 @@
 from datetime import datetime
 from decimal import Decimal
 
+from pydantic import BaseModel
+
 from app.models.payment_status import PaymentStatus
 from app.schemas.payment.payment_attempt_response import PaymentAttemptResponse
-from pydantic import BaseModel
 
 
 class SessionSettlementResponse(BaseModel):

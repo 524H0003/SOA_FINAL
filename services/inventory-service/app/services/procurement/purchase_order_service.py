@@ -3,23 +3,31 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.purchase_order import PurchaseOrder
 from app.models.purchase_order_line import PurchaseOrderLine
 from app.models.purchase_order_status import PurchaseOrderStatus
 from app.models.stock_receipt import StockReceipt
 from app.models.supplier import Supplier
-from app.schemas.procurement.purchase_order_create_request import PurchaseOrderCreateRequest
-from app.schemas.procurement.purchase_order_line_response import PurchaseOrderLineResponse
-from app.schemas.procurement.purchase_order_receive_request import PurchaseOrderReceiveRequest
+from app.models.supplier_ingredient_sku import SupplierIngredientSku
+from app.schemas.procurement.purchase_order_create_request import (
+    PurchaseOrderCreateRequest,
+)
+from app.schemas.procurement.purchase_order_line_response import (
+    PurchaseOrderLineResponse,
+)
+from app.schemas.procurement.purchase_order_receive_request import (
+    PurchaseOrderReceiveRequest,
+)
 from app.schemas.procurement.purchase_order_response import PurchaseOrderResponse
 from app.schemas.stock.stock_receipt_create_request import StockReceiptCreateRequest
 from app.schemas.stock.stock_receipt_line_input import StockReceiptLineInput
 from app.services.recipe.recipe_service import convert_quantity
 from app.services.stock.stock_receipt_service import StockReceiptService
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class PurchaseOrderService:
@@ -90,6 +98,42 @@ class PurchaseOrderService:
         orders = query.order_by(PurchaseOrder.created_at.desc()).all()
         return [self._serialize(po) for po in orders]
 
+    def _resolve_line_ingredient_id(
+        self,
+        supplier_id: str,
+        ingredient_id: str | None,
+        supplier_sku: str | None,
+    ) -> str:
+        """Resolve internal ingredient_id directly or via supplier SKU mapping."""
+        if ingredient_id:
+            return ingredient_id
+        if supplier_sku:
+            mapping = (
+                self.db.query(SupplierIngredientSku)
+                .filter(
+                    SupplierIngredientSku.supplier_id == supplier_id,
+                    SupplierIngredientSku.supplier_sku == supplier_sku.strip(),
+                    SupplierIngredientSku.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if mapping is None:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "SUPPLIER_SKU_NOT_MAPPED",
+                        "message": f"Supplier SKU '{supplier_sku}' is not mapped to an ingredient",
+                    },
+                )
+            return mapping.ingredient_id
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "INGREDIENT_OR_SKU_REQUIRED",
+                "message": "Each PO line requires ingredient_id or mapped supplier_sku",
+            },
+        )
+
     def create(
         self,
         data: PurchaseOrderCreateRequest,
@@ -125,10 +169,19 @@ class PurchaseOrderService:
                 detail={"code": "SUPPLIER_INACTIVE", "message": "Supplier is inactive"},
             )
         warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        resolved_lines: list[tuple[str, object]] = []
         for line in data.lines:
+            resolved_ing_id = self._resolve_line_ingredient_id(
+                supplier.id,
+                line.ingredient_id,
+                line.supplier_sku,
+            )
             ingredient = (
                 self.db.query(Ingredient)
-                .filter(Ingredient.id == line.ingredient_id, Ingredient.is_deleted.is_(False))
+                .filter(
+                    Ingredient.id == resolved_ing_id,
+                    Ingredient.is_deleted.is_(False),
+                )
                 .first()
             )
             if ingredient is None:
@@ -136,10 +189,11 @@ class PurchaseOrderService:
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail={
                         "code": "INGREDIENT_NOT_FOUND",
-                        "message": f"Ingredient '{line.ingredient_id}' not found",
+                        "message": f"Ingredient '{resolved_ing_id}' not found",
                     },
                 )
             convert_quantity(line.ordered_qty, line.unit, ingredient.unit)
+            resolved_lines.append((resolved_ing_id, line))
 
         po = PurchaseOrder(
             branch_id=data.branch_id,
@@ -155,11 +209,14 @@ class PurchaseOrderService:
         self.db.add(po)
         self.db.flush()
 
-        for line in data.lines:
+        for resolved_ing_id, _ in resolved_lines:
+            pass
+        for idx, (resolved_ing_id, _) in enumerate(resolved_lines):
+            line = data.lines[idx]
             self.db.add(
                 PurchaseOrderLine(
                     purchase_order_id=po.id,
-                    ingredient_id=line.ingredient_id,
+                    ingredient_id=resolved_ing_id,
                     unit=line.unit,
                     ordered_qty=line.ordered_qty,
                     received_qty=Decimal("0.0000"),

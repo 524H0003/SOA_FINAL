@@ -1,381 +1,535 @@
-import { Pencil, Plus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Tabs,
-  TabsContent,
-} from "@/components/ui/tabs";
-import {
-  CenteredCell,
-  InlineRow,
-  LargeTableBox,
-  LargeTabsBox,
-} from "@/src/components/layout/LayoutPrimitives";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { LargeTabsBox } from "@/src/components/layout/LayoutPrimitives";
 import type {
   Ingredient,
   LabelTemplateConfig,
   PrepTemplate,
+  ShelfLifeLabel,
+  Supplier,
 } from "@/src/types/restaurant";
 
-import { formatDateVn } from "./inventoryHelpers";
-import { InventoryShelfLifeDialogs } from "./sub/InventoryShelfLifeDialogs";
+import { ShelfLifeLabelsCard } from "./ShelfLifeLabelsCard";
+
+import { ShelfLifeBtpDetailView } from "./sub/ShelfLifeBtpDetailView";
+import { ShelfLifeBtpTableCard } from "./sub/ShelfLifeBtpTableCard";
+import {
+  formatDefaultBtpCode,
+  formatNvlCode,
+  formatShelfLifeDuration,
+  fromHours,
+  normalizeImageUrl,
+  normalizeNvlUnit,
+  normalizeStorageTemp,
+  resolveSupplierInfo,
+  type ShelfLifeTimeUnit,
+  stripStorageTempUnit,
+  toHours,
+} from "./sub/shelfLifeMetaHelpers";
+export type { ShelfLifeTimeUnit } from "./sub/shelfLifeMetaHelpers";
+import { ShelfLifeNvlDetailView } from "./sub/ShelfLifeNvlDetailView";
+import { ShelfLifeNvlTableCard } from "./sub/ShelfLifeNvlTableCard";
+
+const PAGE_SIZE = 20;
 
 /** Props for Shelf-Life Rules, Primary Expiry Governance & Label Designer. */
 export interface InventoryShelfLifeSectionProps {
-  /** Whether current user belongs to Admin/HTTT governance role. */
   readonly isAdmin: boolean;
-  /** Active branch ingredients list. */
   readonly branchIngredients: readonly Ingredient[];
-  /** Standardized prep batch templates. */
+  readonly suppliers?: readonly Supplier[];
   readonly prepTemplates: readonly PrepTemplate[];
-  /** Admin updates standard post-open hours and optional primary expiry date. */
   readonly onUpdatePostOpenHours: (
     ingId: string,
     hours: number,
     primaryExpiryDate?: string,
+    storageCondition?: string,
+    extra?: {
+      readonly isActive?: boolean;
+      readonly specification?: string;
+      readonly usageInstructions?: string;
+      readonly imageUrl?: string;
+    },
   ) => void;
-  /** Admin creates or updates a standardized prep batch template. */
   readonly onUpsertPrepTemplate: (payload: {
-    /** Existing template ID when editing. */
     readonly id?: string;
-    /** Standardized prep batch name. */
+    readonly code?: string;
     readonly name: string;
-    /** Source ingredient identifier. */
-    readonly sourceIngredientId: string;
-    /** Output batch unit. */
+    readonly sourceIngredientId?: string;
     readonly unit: string;
-    /** Standard post-prep shelf-life hours. */
     readonly prepShelfLifeHours: number;
+    readonly storageCondition?: string;
+    readonly isActive?: boolean;
   }) => void;
-  /** Thermal label layout configuration governed by Admin/HTTT. */
   readonly labelTemplateConfig?: LabelTemplateConfig;
-  /** Admin updates the thermal label layout configuration. */
   readonly onSaveLabelTemplateConfig?: (config: LabelTemplateConfig) => void;
+  readonly shelfLifeLabels?: readonly ShelfLifeLabel[];
+  readonly canApproveDisposal?: boolean;
+  readonly actorName?: string;
+  readonly onRefreshLabels?: () => void;
 }
 
-/** Renders Shelf-Life Rules Governance tabs (NVL and BTP). */
+// Helpers extracted to ./sub/shelfLifeMetaHelpers
+
+/** Renders Shelf-Life Rules Governance tabs (NVL, BTP, Labels) backed by PostgreSQL. */
 export function InventoryShelfLifeSection({
   isAdmin,
   branchIngredients,
+  suppliers = [],
   prepTemplates,
   onUpdatePostOpenHours,
   onUpsertPrepTemplate,
+  shelfLifeLabels = [],
+  canApproveDisposal = false,
+  actorName = "Quản lý / Admin",
+  onRefreshLabels,
 }: InventoryShelfLifeSectionProps): React.JSX.Element {
-  const [activeTab, setActiveTab] = useState<"nvl" | "btp">("nvl");
-  const [ruleModalIng, setRuleModalIng] = useState<Ingredient | null>(null);
-  const [ruleHoursInput, setRuleHoursInput] = useState<string>("48");
-  const [ruleExpiryInput, setRuleExpiryInput] = useState<string>("");
-  const [ruleError, setRuleError] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<"nvl" | "btp" | "labels">("nvl");
 
-  const [prepModalOpen, setPrepModalOpen] = useState<boolean>(false);
-  const [editingPrepId, setEditingPrepId] = useState<string | null>(null);
-  const [prepName, setPrepName] = useState<string>("");
-  const [prepSourceId, setPrepSourceId] = useState<string>("");
-  const [prepUnit, setPrepUnit] = useState<string>("Khay");
-  const [prepHours, setPrepHours] = useState<string>("24");
-  const [prepErrors, setPrepErrors] = useState<Map<string, string>>(
+  // NVL search & filter state
+  const [draftQuery, setDraftQuery] = useState<string>("");
+  const [draftStatus, setDraftStatus] = useState<"ALL" | "ON" | "OFF">("ALL");
+  const [draftUnit, setDraftUnit] = useState<"ALL" | "PAK" | "KG">("ALL");
+  const [appliedQuery, setAppliedQuery] = useState<string>("");
+  const [appliedStatus, setAppliedStatus] = useState<"ALL" | "ON" | "OFF">(
+    "ALL",
+  );
+  const [appliedUnit, setAppliedUnit] = useState<"ALL" | "PAK" | "KG">("ALL");
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  // BTP search & filter state
+  const [btpDraftQuery, setBtpDraftQuery] = useState<string>("");
+  const [btpDraftStatus, setBtpDraftStatus] = useState<"ALL" | "ON" | "OFF">(
+    "ALL",
+  );
+  const [btpAppliedQuery, setBtpAppliedQuery] = useState<string>("");
+  const [btpAppliedStatus, setBtpAppliedStatus] = useState<
+    "ALL" | "ON" | "OFF"
+  >("ALL");
+  const [btpCurrentPage, setBtpCurrentPage] = useState<number>(1);
+
+  // NVL detail view state
+  const [detailIng, setDetailIng] = useState<Ingredient | null>(null);
+  const [detailHoursInput, setDetailHoursInput] = useState<string>("48");
+  const [detailTimeUnit, setDetailTimeUnit] =
+    useState<ShelfLifeTimeUnit>("HOUR");
+  const [detailExpiryInput, setDetailExpiryInput] = useState<string>("");
+  const [detailStorageInput, setDetailStorageInput] = useState<string>("0–5");
+  const [detailIsActive, setDetailIsActive] = useState<boolean>(true);
+  const [detailSpecInput, setDetailSpecInput] = useState<string>("");
+  const [detailUsageInput, setDetailUsageInput] = useState<string>("");
+  const [detailImageInput, setDetailImageInput] = useState<string>("");
+  const [detailError, setDetailError] = useState<string>("");
+
+  // BTP detail / create view state
+  const [btpDetailOpen, setBtpDetailOpen] = useState<boolean>(false);
+  const [editingBtpId, setEditingBtpId] = useState<string | null>(null);
+  const [btpCodeInput, setBtpCodeInput] = useState<string>("");
+  const [btpNameInput, setBtpNameInput] = useState<string>("");
+  const [btpIsActive, setBtpIsActive] = useState<boolean>(true);
+  const [btpHoursInput, setBtpHoursInput] = useState<string>("");
+  const [btpTimeUnit, setBtpTimeUnit] = useState<ShelfLifeTimeUnit>("HOUR");
+  const [btpStorageInput, setBtpStorageInput] = useState<string>("");
+  const [btpErrors, setBtpErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),
   );
 
-  /** Opens Admin modal to edit post-open hours and primary expiry date. */
-  function openRuleModal(ing: Ingredient): void {
-    setRuleModalIng(ing);
-    setRuleHoursInput(String(ing.openedShelfLifeHours ?? 48));
-    setRuleExpiryInput(ing.primaryExpiryDate ?? "");
-    setRuleError("");
+  const enrichedRows = useMemo(() => {
+    return branchIngredients.map((ing) => {
+      const nvlCode = formatNvlCode(ing.id);
+      const unitLabel = normalizeNvlUnit(ing.unit);
+      const supplier = resolveSupplierInfo(ing, suppliers);
+      const isActive = ing.isActive !== false;
+      return {
+        ing,
+        nvlCode,
+        unitLabel,
+        supplierCode: supplier.code,
+        supplierName: supplier.name,
+        isActive,
+      };
+    });
+  }, [branchIngredients, suppliers]);
+
+  const filteredRows = useMemo(() => {
+    const q = appliedQuery.trim().toLowerCase();
+    return enrichedRows.filter((row) => {
+      if (appliedStatus === "ON" && !row.isActive) return false;
+      if (appliedStatus === "OFF" && row.isActive) return false;
+      if (appliedUnit !== "ALL" && row.unitLabel !== appliedUnit) return false;
+      if (!q) return true;
+      return (
+        row.nvlCode.toLowerCase().includes(q) ||
+        row.ing.name.toLowerCase().includes(q) ||
+        row.supplierCode.toLowerCase().includes(q) ||
+        row.supplierName.toLowerCase().includes(q)
+      );
+    });
+  }, [enrichedRows, appliedQuery, appliedStatus, appliedUnit]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedRows = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredRows.slice(start, start + PAGE_SIZE);
+  }, [filteredRows, safePage]);
+
+  const enrichedBtpRows = useMemo(() => {
+    return prepTemplates.map((tpl) => {
+      const defaultCode = formatDefaultBtpCode(tpl.id);
+      const btpCode = tpl.code?.trim() || defaultCode;
+      const isActive = tpl.isActive !== false;
+      return { tpl, btpCode, defaultCode, isActive };
+    });
+  }, [prepTemplates]);
+
+  const filteredBtpRows = useMemo(() => {
+    const q = btpAppliedQuery.trim().toLowerCase();
+    return enrichedBtpRows.filter((row) => {
+      if (btpAppliedStatus === "ON" && !row.isActive) return false;
+      if (btpAppliedStatus === "OFF" && row.isActive) return false;
+      if (!q) return true;
+      return (
+        row.btpCode.toLowerCase().includes(q) ||
+        row.tpl.name.toLowerCase().includes(q)
+      );
+    });
+  }, [enrichedBtpRows, btpAppliedQuery, btpAppliedStatus]);
+
+  const btpTotalPages = Math.max(
+    1,
+    Math.ceil(filteredBtpRows.length / PAGE_SIZE),
+  );
+  const btpSafePage = Math.min(btpCurrentPage, btpTotalPages);
+  const paginatedBtpRows = useMemo(() => {
+    const start = (btpSafePage - 1) * PAGE_SIZE;
+    return filteredBtpRows.slice(start, start + PAGE_SIZE);
+  }, [filteredBtpRows, btpSafePage]);
+
+  function handleApplySearch(e?: React.FormEvent): void {
+    if (e) e.preventDefault();
+    setAppliedQuery(draftQuery);
+    setAppliedStatus(draftStatus);
+    setAppliedUnit(draftUnit);
+    setCurrentPage(1);
   }
 
-  /** Saves Admin post-open hours and optional primary expiry date. */
-  function handleSaveRule(): void {
-    if (!ruleModalIng) {
-      return;
-    }
-    const hrs = Number(ruleHoursInput);
-    if (ruleHoursInput.trim().length === 0 || Number.isNaN(hrs) || hrs <= 0) {
-      setRuleError("Vui lòng nhập số giờ hợp lệ (> 0).");
-      return;
-    }
-    onUpdatePostOpenHours(ruleModalIng.id, hrs, ruleExpiryInput);
-    setRuleModalIng(null);
+  function handleApplyBtpSearch(e?: React.FormEvent): void {
+    if (e) e.preventDefault();
+    setBtpAppliedQuery(btpDraftQuery);
+    setBtpAppliedStatus(btpDraftStatus);
+    setBtpCurrentPage(1);
   }
 
-  /** Opens Admin modal to create or edit a standardized prep batch template. */
-  function openPrepModal(existing?: PrepTemplate): void {
-    setEditingPrepId(existing?.id ?? null);
-    setPrepName(existing?.name ?? "");
-    setPrepSourceId(
-      existing?.sourceIngredientId ?? branchIngredients[0]?.id ?? "",
+  function openNvlDetail(ing: Ingredient): void {
+    const parsed = fromHours(ing.openedShelfLifeHours ?? 48);
+    setDetailIng(ing);
+    setDetailHoursInput(parsed.value);
+    setDetailTimeUnit(parsed.unit);
+    setDetailExpiryInput(ing.primaryExpiryDate ?? "");
+    setDetailStorageInput(
+      stripStorageTempUnit(ing.storageCondition ?? "0–5°C"),
     );
-    setPrepUnit(existing?.unit ?? "Khay");
-    setPrepHours(String(existing?.prepShelfLifeHours ?? 24));
-    setPrepErrors(new Map<string, string>());
-    setPrepModalOpen(true);
+    setDetailIsActive(ing.isActive !== false);
+    setDetailSpecInput(ing.specification ?? "");
+    setDetailUsageInput(ing.usageInstructions ?? "");
+    setDetailImageInput(ing.imageUrl ?? "");
+    setDetailError("");
   }
 
-  /** Validates and saves Admin prep batch template. */
-  function handleSavePrepTemplate(): void {
+  function handleConfirmDetailSave(): void {
+    if (!detailIng) return;
+    const rawNum = Number(detailHoursInput);
+    if (
+      detailHoursInput.trim().length === 0 ||
+      Number.isNaN(rawNum) ||
+      rawNum <= 0
+    ) {
+      setDetailError("Vui lòng nhập thời gian chuẩn sau khui hợp lệ (> 0).");
+      return;
+    }
+
+    onUpdatePostOpenHours(
+      detailIng.id,
+      toHours(rawNum, detailTimeUnit),
+      detailExpiryInput,
+      normalizeStorageTemp(detailStorageInput),
+      {
+        isActive: detailIsActive,
+        specification: detailSpecInput.trim(),
+        usageInstructions: detailUsageInput.trim(),
+        imageUrl: normalizeImageUrl(detailImageInput),
+      },
+    );
+    setDetailIng(null);
+  }
+
+  function openBtpDetail(existing?: PrepTemplate): void {
+    if (existing) {
+      const parsed = fromHours(existing.prepShelfLifeHours);
+      setEditingBtpId(existing.id);
+      setBtpCodeInput(existing.code ?? "");
+      setBtpNameInput(existing.name);
+      setBtpIsActive(existing.isActive !== false);
+      setBtpHoursInput(parsed.value);
+      setBtpTimeUnit(parsed.unit);
+      setBtpStorageInput(stripStorageTempUnit(existing.storageCondition));
+    } else {
+      setEditingBtpId(null);
+      setBtpCodeInput("");
+      setBtpNameInput("");
+      setBtpIsActive(true);
+      setBtpHoursInput("");
+      setBtpTimeUnit("HOUR");
+      setBtpStorageInput("0–5");
+    }
+    setBtpErrors(new Map<string, string>());
+    setBtpDetailOpen(true);
+  }
+
+  function handleConfirmBtpSave(): void {
     const nextErrors = new Map<string, string>();
-    if (prepName.trim().length === 0) {
+    if (btpNameInput.trim().length === 0) {
       nextErrors.set("name", "Vui lòng nhập tên bán thành phẩm.");
     }
-    if (!prepSourceId) {
-      nextErrors.set("sourceId", "Vui lòng chọn nguyên liệu gốc.");
+    if (btpStorageInput.trim().length === 0) {
+      nextErrors.set("storage", "Vui lòng nhập nhiệt độ bảo quản.");
     }
-    const hrs = Number(prepHours);
-    if (prepHours.trim().length === 0 || Number.isNaN(hrs) || hrs <= 0) {
-      nextErrors.set("hours", "Vui lòng nhập số giờ chuẩn (> 0).");
+    const rawNum = Number(btpHoursInput);
+    if (
+      btpHoursInput.trim().length === 0 ||
+      Number.isNaN(rawNum) ||
+      rawNum <= 0
+    ) {
+      nextErrors.set("hours", "Vui lòng nhập thời gian chuẩn (> 0).");
     }
     if (nextErrors.size > 0) {
-      setPrepErrors(nextErrors);
+      setBtpErrors(nextErrors);
       return;
     }
+
     onUpsertPrepTemplate({
-      id: editingPrepId ?? undefined,
-      name: prepName,
-      sourceIngredientId: prepSourceId,
-      unit: prepUnit,
-      prepShelfLifeHours: hrs,
+      id: editingBtpId ?? undefined,
+      code: btpCodeInput.trim() || undefined,
+      name: btpNameInput.trim(),
+      unit: "PAK",
+      prepShelfLifeHours: toHours(rawNum, btpTimeUnit),
+      storageCondition: normalizeStorageTemp(btpStorageInput),
+      isActive: btpIsActive,
     });
-    setPrepModalOpen(false);
+    setBtpDetailOpen(false);
+  }
+
+  const activeDetailRow = detailIng
+    ? (enrichedRows.find((r) => r.ing.id === detailIng.id) ?? null)
+    : null;
+
+  const activeBtpRow = editingBtpId
+    ? (enrichedBtpRows.find((r) => r.tpl.id === editingBtpId) ?? null)
+    : null;
+
+  if (detailIng && activeDetailRow) {
+    return (
+      <ShelfLifeNvlDetailView
+        ingredient={detailIng}
+        nvlCode={activeDetailRow.nvlCode}
+        unitLabel={activeDetailRow.unitLabel}
+        supplierCode={activeDetailRow.supplierCode}
+        supplierName={activeDetailRow.supplierName}
+        isAdmin={isAdmin}
+        isActive={detailIsActive}
+        onIsActiveChange={setDetailIsActive}
+        expiryInput={detailExpiryInput}
+        onExpiryChange={setDetailExpiryInput}
+        hoursInput={detailHoursInput}
+        onHoursChange={(val) => {
+          setDetailHoursInput(val);
+          setDetailError("");
+        }}
+        timeUnit={detailTimeUnit}
+        onTimeUnitChange={setDetailTimeUnit}
+        storageInput={detailStorageInput}
+        onStorageChange={setDetailStorageInput}
+        specificationInput={detailSpecInput}
+        onSpecificationChange={setDetailSpecInput}
+        usageInput={detailUsageInput}
+        onUsageChange={setDetailUsageInput}
+        imageUrlInput={detailImageInput}
+        onImageUrlChange={setDetailImageInput}
+        errorMessage={detailError}
+        formattedDuration={formatShelfLifeDuration(
+          detailIng.openedShelfLifeHours ?? 48,
+        )}
+        onBack={() => setDetailIng(null)}
+        onConfirmSave={handleConfirmDetailSave}
+      />
+    );
+  }
+
+  if (btpDetailOpen) {
+    return (
+      <ShelfLifeBtpDetailView
+        isNew={editingBtpId === null}
+        isAdmin={isAdmin}
+        codeInput={btpCodeInput}
+        onCodeChange={setBtpCodeInput}
+        defaultCodeHint={activeBtpRow?.defaultCode ?? "BTP-AUTO"}
+        nameInput={btpNameInput}
+        onNameChange={(val) => {
+          setBtpNameInput(val);
+          setBtpErrors((p) => {
+            const n = new Map(p);
+            n.delete("name");
+            return n;
+          });
+        }}
+        isActive={btpIsActive}
+        updatedAt={activeBtpRow?.tpl.updatedAt}
+        onIsActiveChange={setBtpIsActive}
+        hoursInput={btpHoursInput}
+        onHoursChange={(val) => {
+          setBtpHoursInput(val);
+          setBtpErrors((p) => {
+            const n = new Map(p);
+            n.delete("hours");
+            return n;
+          });
+        }}
+        timeUnit={btpTimeUnit}
+        onTimeUnitChange={setBtpTimeUnit}
+        storageInput={btpStorageInput}
+        onStorageChange={(val) => {
+          setBtpStorageInput(val);
+          setBtpErrors((p) => {
+            const n = new Map(p);
+            n.delete("storage");
+            return n;
+          });
+        }}
+        formattedDuration={formatShelfLifeDuration(
+          activeBtpRow?.tpl.prepShelfLifeHours ?? 24,
+        )}
+        formattedStorage={activeBtpRow?.tpl.storageCondition || "0–5°C"}
+        errors={btpErrors}
+        onBack={() => setBtpDetailOpen(false)}
+        onConfirmSave={handleConfirmBtpSave}
+      />
+    );
   }
 
   return (
-    <>
-      <LargeTabsBox>
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => {
-            if (v === "nvl" || v === "btp") setActiveTab(v);
-          }}
-        >
-          <div className="flex justify-center">
-            <div
+    <LargeTabsBox>
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => {
+          if (v === "nvl" || v === "btp" || v === "labels") setActiveTab(v);
+        }}
+      >
+        <div className="flex justify-center">
+          <div
+            className={
+              "bg-card flex flex-wrap items-center justify-center " +
+              "gap-1.5 rounded-full border p-1 shadow-xs"
+            }
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab("nvl")}
               className={
-                "flex items-center gap-1.5 rounded-full border bg-card p-1 shadow-xs"
+                "inline-flex h-9 items-center rounded-full px-4 " +
+                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
+                (activeTab === "nvl"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
               }
             >
-              <button
-                type="button"
-                onClick={() => setActiveTab("nvl")}
-                className={
-                  "inline-flex items-center h-9 px-4 rounded-full " +
-                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
-                  (activeTab === "nvl"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground")
-                }
-              >
-                Nguyên vật liệu (NVL)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("btp")}
-                className={
-                  "inline-flex items-center h-9 px-4 rounded-full " +
-                  "text-xs sm:text-sm font-bold transition-all cursor-pointer " +
-                  (activeTab === "btp"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground")
-                }
-              >
-                Bán thành phẩm (BTP)
-              </button>
-            </div>
+              Nguyên vật liệu (NVL)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("btp")}
+              className={
+                "inline-flex h-9 items-center rounded-full px-4 " +
+                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
+                (activeTab === "btp"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Bán thành phẩm (BTP)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("labels")}
+              className={
+                "inline-flex h-9 items-center rounded-full px-4 " +
+                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
+                (activeTab === "labels"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Tem Date & Duyệt hủy ({shelfLifeLabels.length})
+            </button>
           </div>
+        </div>
 
-          <TabsContent value="nvl">
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  HSD gốc (NCC) &amp; Quy chuẩn sau khui (NVL)
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <LargeTableBox>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Nguyên vật liệu</TableHead>
-                        <TableHead>HSD gốc NCC</TableHead>
-                        <TableHead>
-                          <CenteredCell>Chuẩn sau khui</CenteredCell>
-                        </TableHead>
-                        {isAdmin ? (
-                          <TableHead>
-                            <CenteredCell>Cấu hình HTTT</CenteredCell>
-                          </TableHead>
-                        ) : null}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {branchIngredients.map((ing) => (
-                        <TableRow key={ing.id}>
-                          <TableCell>
-                            <strong>{ing.name}</strong>
-                          </TableCell>
-                          <TableCell>
-                            {ing.primaryExpiryDate
-                              ? formatDateVn(ing.primaryExpiryDate)
-                              : "Chưa cập nhật"}
-                          </TableCell>
-                          <TableCell>
-                            <CenteredCell>
-                              <Badge variant="outline">
-                                {ing.openedShelfLifeHours ?? 48} giờ
-                              </Badge>
-                            </CenteredCell>
-                          </TableCell>
-                          {isAdmin ? (
-                            <TableCell>
-                              <CenteredCell>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => openRuleModal(ing)}
-                                >
-                                  Chỉnh chuẩn
-                                </Button>
-                              </CenteredCell>
-                            </TableCell>
-                          ) : null}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </LargeTableBox>
-              </CardContent>
-            </Card>
-          </TabsContent>
+        <TabsContent value="nvl">
+          <ShelfLifeNvlTableCard
+            draftQuery={draftQuery}
+            onDraftQueryChange={setDraftQuery}
+            draftUnit={appliedUnit}
+            onDraftUnitChange={(val) => {
+              setDraftUnit(val);
+              setAppliedUnit(val);
+              setCurrentPage(1);
+            }}
+            draftStatus={appliedStatus}
+            onDraftStatusChange={(val) => {
+              setDraftStatus(val);
+              setAppliedStatus(val);
+              setCurrentPage(1);
+            }}
+            onSubmitSearch={handleApplySearch}
+            rows={paginatedRows}
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            onSelectRow={openNvlDetail}
+          />
+        </TabsContent>
 
-          <TabsContent value="btp">
-            <Card>
-              <CardHeader>
-                <InlineRow justify="between">
-                  <CardTitle>Quy chuẩn Bán thành phẩm (BTP)</CardTitle>
-                  {isAdmin ? (
-                    <Button variant="outline" onClick={() => openPrepModal()}>
-                      <Plus />
-                      Thêm chuẩn BTP
-                    </Button>
-                  ) : null}
-                </InlineRow>
-              </CardHeader>
-              <CardContent>
-                <LargeTableBox>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Bán thành phẩm chuẩn (BTP)</TableHead>
-                        <TableHead>NVL gốc cấu thành</TableHead>
-                        <TableHead>
-                          <CenteredCell>Đơn vị</CenteredCell>
-                        </TableHead>
-                        <TableHead>
-                          <CenteredCell>HSD chuẩn sau sơ chế</CenteredCell>
-                        </TableHead>
-                        {isAdmin ? (
-                          <TableHead>
-                            <CenteredCell>Cấu hình HTTT</CenteredCell>
-                          </TableHead>
-                        ) : null}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {prepTemplates.map((tpl) => (
-                        <TableRow key={tpl.id}>
-                          <TableCell>
-                            <strong>{tpl.name}</strong>
-                          </TableCell>
-                          <TableCell>{tpl.sourceIngredientName}</TableCell>
-                          <TableCell>
-                            <CenteredCell>{tpl.unit}</CenteredCell>
-                          </TableCell>
-                          <TableCell>
-                            <CenteredCell>
-                              <Badge variant="secondary">
-                                {tpl.prepShelfLifeHours} giờ
-                              </Badge>
-                            </CenteredCell>
-                          </TableCell>
-                          {isAdmin ? (
-                            <TableCell>
-                              <CenteredCell>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => openPrepModal(tpl)}
-                                >
-                                  <Pencil />
-                                  Sửa chuẩn
-                                </Button>
-                              </CenteredCell>
-                            </TableCell>
-                          ) : null}
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </LargeTableBox>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </LargeTabsBox>
+        <TabsContent value="btp">
+          <ShelfLifeBtpTableCard
+            isAdmin={isAdmin}
+            draftQuery={btpDraftQuery}
+            onDraftQueryChange={setBtpDraftQuery}
+            draftStatus={btpAppliedStatus}
+            onDraftStatusChange={(val) => {
+              setBtpDraftStatus(val);
+              setBtpAppliedStatus(val);
+              setBtpCurrentPage(1);
+            }}
+            onSubmitSearch={handleApplyBtpSearch}
+            rows={paginatedBtpRows}
+            currentPage={btpSafePage}
+            totalPages={btpTotalPages}
+            onPageChange={setBtpCurrentPage}
+            onSelectRow={openBtpDetail}
+            onCreateNew={() => openBtpDetail()}
+          />
+        </TabsContent>
 
-      <InventoryShelfLifeDialogs
-        ruleModalIng={ruleModalIng}
-        onCloseRuleModal={() => setRuleModalIng(null)}
-        ruleExpiryInput={ruleExpiryInput}
-        onRuleExpiryChange={setRuleExpiryInput}
-        ruleHoursInput={ruleHoursInput}
-        onRuleHoursChange={(val) => {
-          setRuleHoursInput(val);
-          setRuleError("");
-        }}
-        ruleError={ruleError}
-        onSaveRule={handleSaveRule}
-        prepModalOpen={prepModalOpen}
-        onPrepModalOpenChange={setPrepModalOpen}
-        prepEditingId={editingPrepId ?? undefined}
-        prepName={prepName}
-        onPrepNameChange={(val) => {
-          setPrepName(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("name"); return n; });
-        }}
-        prepSourceId={prepSourceId}
-        onPrepSourceIdChange={(val) => {
-          setPrepSourceId(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("sourceId"); return n; });
-        }}
-        prepUnit={prepUnit}
-        onPrepUnitChange={setPrepUnit}
-        prepHours={prepHours}
-        onPrepHoursChange={(val) => {
-          setPrepHours(val);
-          setPrepErrors((p) => { const n = new Map(p); n.delete("hours"); return n; });
-        }}
-        prepErrors={prepErrors}
-        branchIngredients={branchIngredients}
-        onSavePrepTemplate={handleSavePrepTemplate}
-      />
-    </>
+        <TabsContent value="labels">
+          <ShelfLifeLabelsCard
+            labels={shelfLifeLabels}
+            canApproveDisposal={canApproveDisposal}
+            canCancelAdmin={isAdmin}
+            actorName={actorName}
+            onRefresh={() => onRefreshLabels?.()}
+          />
+        </TabsContent>
+      </Tabs>
+    </LargeTabsBox>
   );
 }

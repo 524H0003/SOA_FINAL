@@ -3,12 +3,12 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.core.database import Base
-from app.models.discount_type import DiscountType
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, DateTime, Enum, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.discount_type import DiscountType
 
 
 class Campaign(BaseEntity, Base):

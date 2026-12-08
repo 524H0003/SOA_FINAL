@@ -8,10 +8,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -20,11 +17,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-
-
-
-
 
 /** Centered empty-state placeholder with title, copy and optional action. */
 export function EmptyState({
@@ -52,9 +44,9 @@ export function EmptyState({
 
   return (
     <div className="mx-auto w-full max-w-xl py-6 sm:py-10">
-      <Card className="border border-border/80 shadow-xs">
+      <Card className="border-border/80 border shadow-xs">
         <CardContent>
-          <div className="flex flex-col items-center gap-4 py-8 px-4 text-center sm:px-6">
+          <div className="flex flex-col items-center gap-4 px-4 py-8 text-center sm:px-6">
             <div className={iconBoxCls}>
               {icon ?? <UtensilsCrossed className="size-7" />}
             </div>
@@ -113,7 +105,7 @@ export function CenteredFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={widthCls}>
         <DialogHeader className="pr-8">
-          <DialogTitle className="text-xl sm:text-2xl font-extrabold">
+          <DialogTitle className="text-xl font-extrabold sm:text-2xl">
             {title}
           </DialogTitle>
           {description ? (
@@ -168,7 +160,10 @@ export function FullWidthSelectBox({
   return <div className={cls}>{children}</div>;
 }
 
-/** Enlarged readable tab strip & card header styling wrapper for backoffice tabs. */
+/**
+ * Enlarged readable tab strip & card header styling wrapper for backoffice
+ * tabs.
+ */
 export function LargeTabsBox({
   children,
 }: {
@@ -209,7 +204,9 @@ export function FormTwoColGrid({
   /** Paired form fields arranged in two columns on desktop. */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
-  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
+  );
 }
 
 /** Inline red validation error caption displayed beneath invalid form fields. */
@@ -223,7 +220,7 @@ export function FormFieldError({
     return null;
   }
   return (
-    <p className="text-xs sm:text-sm font-medium text-destructive">{message}</p>
+    <p className="text-destructive text-xs font-medium sm:text-sm">{message}</p>
   );
 }
 
@@ -364,13 +361,13 @@ export function DatePickerField({
         <span
           className={
             value.trim().length > 0
-              ? "font-medium text-foreground tabular-nums"
+              ? "text-foreground font-medium tabular-nums"
               : "text-muted-foreground"
           }
         >
           {value.trim().length > 0 ? formatYmdToVn(value) : placeholder}
         </span>
-        <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+        <CalendarDays className="text-muted-foreground size-4 shrink-0" />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
@@ -390,7 +387,7 @@ export function DatePickerField({
               >
                 <ChevronLeft className="size-4" />
               </Button>
-              <span className="text-sm font-bold text-foreground">
+              <span className="text-foreground text-sm font-bold">
                 Tháng {month + 1}, {year}
               </span>
               <Button
@@ -408,7 +405,7 @@ export function DatePickerField({
               {WEEKDAY_HEADERS.map((wd) => (
                 <span
                   key={wd}
-                  className="text-xs font-semibold text-muted-foreground"
+                  className="text-muted-foreground text-xs font-semibold"
                 >
                   {wd}
                 </span>
@@ -445,7 +442,6 @@ export function DatePickerField({
                 );
               })}
             </div>
-
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>

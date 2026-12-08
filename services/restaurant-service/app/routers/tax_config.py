@@ -1,16 +1,16 @@
 """TaxConfigController exposing branch VAT rates."""
 
+from fastapi import Depends, Query, Request, status
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.tax_config.tax_config_create_request import TaxConfigCreateRequest
 from app.schemas.tax_config.tax_config_response import TaxConfigResponse
 from app.services.tax_config.tax_config_service import TaxConfigService
-from fastapi import Depends, Query, Request, status
-from fastapi_controllers import get, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE
 
 
 @router(prefix="/api/v1/tax-configs")

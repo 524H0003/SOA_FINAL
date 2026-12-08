@@ -1,18 +1,9 @@
 import { useState } from "react";
 
-
-
-
-
-
-
-
-
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type Voucher } from "@/src/types/restaurant";
-
 
 /** Formats YYYY-MM-DD date string into DD/MM/YYYY Vietnamese format. */
 export function formatDateVn(ymd: string): string {
@@ -27,7 +18,10 @@ export function formatDateVn(ymd: string): string {
 }
 
 /** Resolves human-friendly Vietnamese lifecycle status for a voucher. */
-export function getVoucherHealthLabel(voucher: Voucher, todayYmd: string): {
+export function getVoucherHealthLabel(
+  voucher: Voucher,
+  todayYmd: string,
+): {
   /** Short Vietnamese status label. */
   readonly label: string;
   /** Visual badge variant. */
@@ -135,7 +129,8 @@ export function usePromotionsController() {
     const valNum = Number(discountValue);
     const minNum = Number(minOrder);
     const limNum = Number(usageLimit);
-    const maxCapNum = maxDiscount.trim().length > 0 ? Number(maxDiscount) : null;
+    const maxCapNum =
+      maxDiscount.trim().length > 0 ? Number(maxDiscount) : null;
 
     if (cleanCode.length < 3) {
       errs.set("code", "Mã ưu đãi tối thiểu 3 ký tự.");
@@ -158,11 +153,7 @@ export function usePromotionsController() {
     if (minOrder.trim().length === 0 || Number.isNaN(minNum) || minNum < 0) {
       errs.set("minOrder", "Vui lòng nhập đơn tối thiểu hợp lệ (>= 0).");
     }
-    if (
-      usageLimit.trim().length === 0 ||
-      Number.isNaN(limNum) ||
-      limNum <= 0
-    ) {
+    if (usageLimit.trim().length === 0 || Number.isNaN(limNum) || limNum <= 0) {
       errs.set("usageLimit", "Vui lòng nhập giới hạn lượt (> 0).");
     }
     if (validUntil.trim().length === 0) {
@@ -230,15 +221,44 @@ export function usePromotionsController() {
   });
 
   return {
-    state, refreshState, query, setQuery, modalOpen, setModalOpen, editingCode,
-    code, setCode, campaignName, setCampaignName,
-    branchScope, setBranchScope, visibilityMode, setVisibilityMode,
-    discountType, setDiscountType, discountValue, setDiscountValue,
-    maxDiscount, setMaxDiscount, minOrder, setMinOrder,
-    usageLimit, setUsageLimit, validFrom, setValidFrom, validUntil, setValidUntil,
-    fieldErrors, setFieldErrors, todayYmd,
-    discountSumByCode, filteredVouchers,
-    clearFieldError, openVoucherModal, handleSaveVoucher, handleDeleteVoucher,
+    state,
+    refreshState,
+    query,
+    setQuery,
+    modalOpen,
+    setModalOpen,
+    editingCode,
+    code,
+    setCode,
+    campaignName,
+    setCampaignName,
+    branchScope,
+    setBranchScope,
+    visibilityMode,
+    setVisibilityMode,
+    discountType,
+    setDiscountType,
+    discountValue,
+    setDiscountValue,
+    maxDiscount,
+    setMaxDiscount,
+    minOrder,
+    setMinOrder,
+    usageLimit,
+    setUsageLimit,
+    validFrom,
+    setValidFrom,
+    validUntil,
+    setValidUntil,
+    fieldErrors,
+    setFieldErrors,
+    todayYmd,
+    discountSumByCode,
+    filteredVouchers,
+    clearFieldError,
+    openVoucherModal,
+    handleSaveVoucher,
+    handleDeleteVoucher,
   };
 }
 /** Promotion tab controller type shared by the promotions views. */

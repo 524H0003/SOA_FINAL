@@ -87,7 +87,10 @@ export interface AdminCreateUserRequest {
   readonly branch_id?: string | null;
 }
 
-/** Request payload for updating staff profile, branch, or active/suspended status. */
+/**
+ * Request payload for updating staff profile, branch, or active/suspended
+ * status.
+ */
 export interface AdminUpdateUserRequest {
   /** Updated full display name. */
   readonly full_name?: string;
@@ -113,6 +116,24 @@ export interface AdminAssignRoleRequest {
   readonly reason?: string;
 }
 
+/** Request payload for updating a role's 16-bit permission bitmask. */
+export interface AdminUpdateRoleRequest {
+  /** Updated 16-bit permission bitmask (0..65535). */
+  readonly role_bitmask: number;
+  /** Optional role description. */
+  readonly description?: string;
+}
+
+/** Role definition returned by /api/v1/admin/roles endpoints. */
+export interface ApiRoleResponse {
+  /** Canonical backend role name. */
+  readonly role_name: string;
+  /** 16-bit RBAC permission bitmask. */
+  readonly role_bitmask: number;
+  /** Role description. */
+  readonly description?: string | null;
+}
+
 /** Permission metadata item returned by GET /api/v1/admin/permissions. */
 export interface ApiPermissionEntry {
   /** Bit index (0..11). */
@@ -128,14 +149,11 @@ export interface ApiPermissionEntry {
 /** Authentication API using HttpOnly session cookies. */
 export const authApi = {
   /** Authenticates user and sets HttpOnly access/refresh cookies. */
-  async login(
-    credentials: LoginRequest,
-  ): Promise<ApiResult<ApiUserProfile>> {
-    return apiClient.post<ApiUserProfile>(
-      "/api/v1/auth/login",
-      credentials,
-      { skipAuthRefresh: true, errorPrefix: "Login failed" },
-    );
+  async login(credentials: LoginRequest): Promise<ApiResult<ApiUserProfile>> {
+    return apiClient.post<ApiUserProfile>("/api/v1/auth/login", credentials, {
+      skipAuthRefresh: true,
+      errorPrefix: "Login failed",
+    });
   },
 
   /** Reads public session status without triggering 401 probes for guests. */
@@ -209,7 +227,10 @@ export const adminApi = {
     );
   },
 
-  /** Assigns a canonical RBAC role to a user (POST /api/v1/admin/users/{id}/role). */
+  /**
+   * Assigns a canonical RBAC role to a user (POST
+   * /api/v1/admin/users/{id}/role).
+   */
   async assignUserRole(
     userId: string,
     data: AdminAssignRoleRequest,
@@ -218,6 +239,18 @@ export const adminApi = {
       `/api/v1/admin/users/${userId}/role`,
       data,
       { errorPrefix: "Failed to assign role" },
+    );
+  },
+
+  /** Updates a role's 16-bit bitmask (PATCH /api/v1/admin/roles/{roleName}). */
+  async updateRole(
+    roleName: string,
+    data: AdminUpdateRoleRequest,
+  ): Promise<ApiResult<ApiRoleResponse>> {
+    return apiClient.patch<ApiRoleResponse>(
+      `/api/v1/admin/roles/${encodeURIComponent(roleName)}`,
+      data,
+      { errorPrefix: "Failed to update role permissions" },
     );
   },
 

@@ -1,10 +1,4 @@
-import {
-  Banknote,
-  CheckCircle2,
-  Printer,
-  QrCode,
-  Ticket,
-} from "lucide-react";
+import { Banknote, CheckCircle2, Printer, QrCode, Ticket } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
 import { Button } from "@/components/ui/button";
@@ -17,9 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-
 import { Separator } from "@/components/ui/separator";
-
 
 import { formatVnd } from "@/src/utils/formatters";
 import type { ConsolidatedBillItem } from "../CustomerCartUi";
@@ -29,11 +21,9 @@ export function PaymentReceiptDialog({
   open,
   onOpenChange,
   receiptId,
-  branchName,
   tableNumber,
   paidAtLabel,
   paymentMethodLabel,
-  roundCount: _roundCount,
   items,
   subtotalVnd,
   discountVnd,
@@ -74,32 +64,33 @@ export function PaymentReceiptDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={
-          "sm:max-w-lg p-8 sm:p-10 gap-6 " +
-          "print:shadow-none print:border-none"
+          "gap-6 p-8 sm:max-w-lg sm:p-10 " +
+          "print:border-none print:shadow-none"
         }
       >
         {/* Screen view: clean centered payment success confirmation */}
-        <div className="flex flex-col items-center text-center gap-5 pt-2 print:hidden">
+        <div className="flex flex-col items-center gap-5 pt-2 text-center print:hidden">
           <div
             className={
-              "size-24 rounded-full bg-emerald-500/10 flex items-center " +
+              "flex size-24 items-center rounded-full bg-emerald-500/10 " +
               "justify-center"
             }
           >
             <CheckCircle2 className="size-14 text-emerald-600" />
           </div>
-          <DialogHeader className="space-y-2 items-center text-center sm:text-center">
-            <DialogTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <DialogHeader className="items-center space-y-2 text-center sm:text-center">
+            <DialogTitle className="text-2xl font-extrabold tracking-tight sm:text-3xl">
               Thanh toán thành công!
             </DialogTitle>
-            <strong className="text-4xl sm:text-5xl font-black tabular-nums pt-1">
+            <strong className="pt-1 text-4xl font-black tabular-nums sm:text-5xl">
               {finalTotalVnd}
             </strong>
-            <DialogDescription className="text-xs sm:text-sm pt-1">
-              Bàn {tableNumber} · Mã biên nhận {receiptId} · {paymentMethodLabel}
+            <DialogDescription className="pt-1 text-xs sm:text-sm">
+              Bàn {tableNumber} · Mã biên nhận {receiptId} ·{" "}
+              {paymentMethodLabel}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="w-full sm:justify-center pt-2">
+          <DialogFooter className="w-full pt-2 sm:justify-center">
             <Button size="lg" variant="outline" onClick={onPrint}>
               <Printer className="size-4" />
               In hóa đơn
@@ -110,16 +101,13 @@ export function PaymentReceiptDialog({
         {/* Print-only view: 80mm thermal bill */}
         <div
           data-printable-receipt="true"
-          className="hidden print:flex flex-col gap-3 text-foreground"
+          className="text-foreground hidden flex-col gap-3 print:flex"
         >
           <div
             className={
-              "space-y-1 text-center border-b border-dashed border-border pb-3"
+              "border-border space-y-1 border-b border-dashed pb-3 text-center"
             }
           >
-            <div className="text-xs font-semibold uppercase tracking-wide">
-              {branchName}
-            </div>
             <div className="text-base font-extrabold uppercase">
               Hóa đơn thanh toán · {receiptId}
             </div>
@@ -132,7 +120,7 @@ export function PaymentReceiptDialog({
             <div
               className={
                 "flex items-center justify-between text-[11px] font-semibold " +
-                "uppercase border-b border-dashed border-border pb-1"
+                "border-border border-b border-dashed pb-1 uppercase"
               }
             >
               <span>Món gọi</span>
@@ -141,19 +129,19 @@ export function PaymentReceiptDialog({
             {items.map((item) => (
               <div
                 key={`${item.name}::${item.modifierName}::${item.unitPrice}`}
-                className="flex items-start justify-between gap-3 text-sm py-0.5"
+                className="flex items-start justify-between gap-3 py-0.5 text-sm"
               >
-                <div className="flex flex-col min-w-0">
+                <div className="flex min-w-0 flex-col">
                   <span className="font-medium">
                     {item.quantity}× {item.name}
                   </span>
                   {item.modifierName && item.modifierName !== "Tiêu chuẩn" ? (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {item.modifierName}
                     </span>
                   ) : null}
                 </div>
-                <span className="font-semibold tabular-nums whitespace-nowrap">
+                <span className="font-semibold whitespace-nowrap tabular-nums">
                   {formatVnd(item.lineTotal)}
                 </span>
               </div>
@@ -162,18 +150,20 @@ export function PaymentReceiptDialog({
 
           <div
             className={
-              "border-t border-dashed border-border pt-3 " +
+              "border-border border-t border-dashed pt-3 " +
               "flex flex-col gap-1.5 text-sm"
             }
           >
             <div className="flex items-center justify-between">
               <span>Tạm tính</span>
-              <span className="tabular-nums font-medium">{subtotalVnd}</span>
+              <span className="font-medium tabular-nums">{subtotalVnd}</span>
             </div>
             {discountVnd ? (
               <div className="flex items-center justify-between">
                 <span>Giảm giá ({voucherCode ?? "Ưu đãi"})</span>
-                <span className="tabular-nums font-semibold">-{discountVnd}</span>
+                <span className="font-semibold tabular-nums">
+                  -{discountVnd}
+                </span>
               </div>
             ) : null}
             <Separator className="my-1" />
@@ -187,7 +177,7 @@ export function PaymentReceiptDialog({
             </div>
           </div>
 
-          <p className="text-center text-xs border-t border-dashed border-border pt-2.5">
+          <p className="border-border border-t border-dashed pt-2.5 text-center text-xs">
             Cảm ơn Quý khách và hẹn gặp lại!
           </p>
         </div>
@@ -198,12 +188,12 @@ export function PaymentReceiptDialog({
 
 /**
  * Large, customer-ready QR display dialog rendering a scannable 280x280px SVG
- * QR code on a high-contrast white quiet-zone card without raw URL or dev clutter.
+ * QR code on a high-contrast white quiet-zone card without raw URL or dev
+ * clutter.
  */
 export function QrDisplayModal({
   open,
   onOpenChange,
-  branchName,
   tableNumber,
   qrValue,
   qrImageUrl,
@@ -235,15 +225,12 @@ export function QrDisplayModal({
 }): React.JSX.Element {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl p-6 sm:p-8 gap-5">
-        <DialogHeader className="text-center items-center pr-6 space-y-1.5">
-          <span className="text-xs sm:text-sm font-medium text-muted-foreground">
-            {branchName}
-          </span>
-          <DialogTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+      <DialogContent className="gap-5 p-6 sm:max-w-xl sm:p-8">
+        <DialogHeader className="items-center space-y-1.5 pr-6 text-center">
+          <DialogTitle className="text-2xl font-extrabold tracking-tight sm:text-3xl">
             Bàn {tableNumber}
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground pt-0.5">
+          <DialogDescription className="text-muted-foreground pt-0.5 text-sm">
             {isConfirming
               ? "Đang xác nhận giao dịch chuyển khoản..."
               : guideText}
@@ -253,14 +240,14 @@ export function QrDisplayModal({
         {isConfirming ? (
           <div
             className={
-              "mx-auto w-full max-w-sm min-h-[300px] rounded-3xl border " +
+              "mx-auto min-h-[300px] w-full max-w-sm rounded-3xl border " +
               "border-border/80 bg-muted/30 flex flex-col items-center " +
               "justify-center gap-6 p-8 text-center"
             }
           >
-            <div className="relative flex items-center justify-center size-24">
-              <span className="absolute inset-0 rounded-full bg-emerald-500/15 animate-ping" />
-              <span className="absolute inset-2 rounded-full bg-emerald-500/20 animate-pulse" />
+            <div className="relative flex size-24 items-center justify-center">
+              <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/15" />
+              <span className="absolute inset-2 animate-pulse rounded-full bg-emerald-500/20" />
               <div
                 className={
                   "relative size-16 rounded-full bg-emerald-500 " +
@@ -272,10 +259,10 @@ export function QrDisplayModal({
               </div>
             </div>
             <div className="flex flex-col items-center gap-1.5 text-center">
-              <p className="text-base font-bold tracking-tight text-foreground">
+              <p className="text-foreground text-base font-bold tracking-tight">
                 Đang xác nhận giao dịch
               </p>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-muted-foreground text-xs">
                 Đã nhận tín hiệu từ ngân hàng, đang cập nhật hóa đơn...
               </span>
             </div>
@@ -283,8 +270,8 @@ export function QrDisplayModal({
         ) : (
           <div
             className={
-              "mx-auto rounded-3xl border-2 border-border/80 bg-white " +
-              "p-5 sm:p-6 shadow-sm flex items-center justify-center"
+              "border-border/80 mx-auto rounded-3xl border-2 bg-white " +
+              "flex items-center justify-center p-5 shadow-sm sm:p-6"
             }
           >
             {qrImageUrl ? (
@@ -304,7 +291,7 @@ export function QrDisplayModal({
             ) : (
               <div
                 className={
-                  "size-70 flex items-center justify-center text-muted-foreground"
+                  "text-muted-foreground flex size-70 items-center justify-center"
                 }
               >
                 <QrCode className="size-16" />
@@ -315,13 +302,13 @@ export function QrDisplayModal({
 
         {amountText ? (
           <div className="flex flex-col items-center gap-2 text-center">
-            <strong className="text-2xl sm:text-3xl font-extrabold tabular-nums">
+            <strong className="text-2xl font-extrabold tabular-nums sm:text-3xl">
               {amountText}
             </strong>
           </div>
         ) : null}
 
-        <DialogFooter className="gap-2 sm:gap-3 sm:justify-center pt-1">
+        <DialogFooter className="gap-2 pt-1 sm:justify-center sm:gap-3">
           {actions}
         </DialogFooter>
       </DialogContent>
@@ -343,13 +330,13 @@ export function PosPaymentMethodTabs({
   readonly onChange: (method: "CASH" | "QR") => void;
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-muted/70 p-1">
+    <div className="bg-muted/70 grid grid-cols-2 gap-1.5 rounded-xl p-1">
       <button
         type="button"
         onClick={() => onChange("QR")}
         className={
-          "h-10 rounded-lg text-xs sm:text-sm font-bold flex items-center " +
-          "justify-center gap-2 transition-all cursor-pointer " +
+          "flex h-10 items-center rounded-lg text-xs font-bold sm:text-sm " +
+          "cursor-pointer justify-center gap-2 transition-all " +
           (method === "QR"
             ? "bg-background text-foreground shadow-xs"
             : "text-muted-foreground hover:text-foreground")
@@ -362,8 +349,8 @@ export function PosPaymentMethodTabs({
         type="button"
         onClick={() => onChange("CASH")}
         className={
-          "h-10 rounded-lg text-xs sm:text-sm font-bold flex items-center " +
-          "justify-center gap-2 transition-all cursor-pointer " +
+          "flex h-10 items-center rounded-lg text-xs font-bold sm:text-sm " +
+          "cursor-pointer justify-center gap-2 transition-all " +
           (method === "CASH"
             ? "bg-background text-foreground shadow-xs"
             : "text-muted-foreground hover:text-foreground")
@@ -384,7 +371,7 @@ export function PosActionPair({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-2 gap-2.5 w-full [&>button]:w-full">
+    <div className="grid w-full grid-cols-2 gap-2.5 [&>button]:w-full">
       {children}
     </div>
   );
@@ -398,7 +385,7 @@ export function PosFullWidthAction({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="w-full flex flex-col gap-2 [&>button]:w-full">
+    <div className="flex w-full flex-col gap-2 [&>button]:w-full">
       {children}
     </div>
   );
@@ -433,7 +420,7 @@ export function VoucherQuickPickBar({
   }
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1">
-      <span className="text-xs font-medium text-muted-foreground">
+      <span className="text-muted-foreground text-xs font-medium">
         Chọn nhanh:
       </span>
       {items.map((item) => {

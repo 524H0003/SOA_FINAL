@@ -4,6 +4,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
+from app.models.warehouse_type import WarehouseType
+
 
 class WarehouseResponse(BaseModel):
     """Serialized branch warehouse record."""
@@ -11,6 +13,8 @@ class WarehouseResponse(BaseModel):
     id: str
     branch_id: str
     name: str
+    warehouse_type: WarehouseType
+    parent_warehouse_id: str | None = None
     storage_type: str
     location: str | None = None
     is_default: bool

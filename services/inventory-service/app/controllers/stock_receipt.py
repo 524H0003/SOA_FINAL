@@ -1,17 +1,17 @@
 """StockReceiptController implementing UC-021 idempotent inbound receiving."""
 
+from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import INVENTORY_MAN
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.stock.stock_receipt_create_request import StockReceiptCreateRequest
 from app.schemas.stock.stock_receipt_response import StockReceiptResponse
 from app.services.stock.stock_receipt_service import StockReceiptService
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
-from fastapi_controllers import get, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN
 
 
 @router(prefix="/api/v1/receipts")
@@ -53,7 +53,11 @@ class StockReceiptController:
             response.status_code = status.HTTP_200_OK
         return receipt
 
-    @get("", response_model=list[StockReceiptResponse], summary="List Stock Receipts (UC-021)")
+    @get(
+        "",
+        response_model=list[StockReceiptResponse],
+        summary="List Stock Receipts (UC-021)",
+    )
     async def list_receipts(
         self,
         request: Request,
@@ -66,7 +70,11 @@ class StockReceiptController:
             self.auth.enforce_branch_scope(claims, effective_branch)
         return self.service.list_receipts(branch_id=effective_branch)
 
-    @get("/{receipt_id}", response_model=StockReceiptResponse, summary="Get Stock Receipt")
+    @get(
+        "/{receipt_id}",
+        response_model=StockReceiptResponse,
+        summary="Get Stock Receipt",
+    )
     async def get_receipt(self, receipt_id: str, request: Request) -> StockReceiptResponse:
         """Retrieve a single inbound stock receipt within branch scope."""
         claims = await self.auth.require_permission(request, INVENTORY_MAN)
@@ -74,7 +82,10 @@ class StockReceiptController:
         if receipt is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "RECEIPT_NOT_FOUND", "message": "Stock receipt not found"},
+                detail={
+                    "code": "RECEIPT_NOT_FOUND",
+                    "message": "Stock receipt not found",
+                },
             )
         warehouse = self.warehouse_service.get_by_id(receipt.warehouse_id)
         if warehouse is not None:

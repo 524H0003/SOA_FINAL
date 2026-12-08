@@ -1,7 +1,8 @@
 """StockQueryResponse schema for GET /api/v1/stock (UC-025)."""
 
-from app.schemas.stock.stock_item_response import StockItemResponse
 from pydantic import BaseModel
+
+from app.schemas.stock.stock_item_response import StockItemResponse
 
 
 class StockQueryResponse(BaseModel):

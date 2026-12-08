@@ -1,18 +1,24 @@
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   EmptyState,
   GridLayout,
+  InlineRow,
   type KdsStationCount,
   KdsTicketCard,
   KdsToolbar,
+  MutedText,
   PageContainer,
   Stack,
+  SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import {
   type KitchenStation,
   type OrderRecord,
@@ -44,6 +50,8 @@ function KitchenPage(): React.JSX.Element {
   const [viewMode, setViewMode] = useState<"ACTIVE" | "SERVED">("ACTIVE");
   const [station, setStation] = useState<StationFilter>("ALL");
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [isRefreshingPrep, setIsRefreshingPrep] = useState<boolean>(false);
+  const [showPrepDetails, setShowPrepDetails] = useState<boolean>(false);
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
@@ -57,9 +65,7 @@ function KitchenPage(): React.JSX.Element {
     "BAR",
   ];
   const effectiveStation: StationFilter =
-    allowedStations.length === 1
-      ? (allowedStations[0] ?? "BAR")
-      : station;
+    allowedStations.length === 1 ? (allowedStations[0] ?? "BAR") : station;
 
   const branchOrders = state.orders
     .filter((ord) => ord.branchId === state.activeBranchId)
@@ -137,11 +143,13 @@ function KitchenPage(): React.JSX.Element {
     ord.lines.some((line) => isLineInView(line)),
   );
 
-  const servedSinceRef = useRef<Record<string, number>>({});
+  const servedSinceRef = useRef<Map<string, number>>(new Map());
 
   /** Moves order ticket to next preparation stage. */
   async function handleAdvance(orderId: string): Promise<void> {
-    servedSinceRef.current[orderId] = Date.now();
+    if (!servedSinceRef.current.has(orderId)) {
+      servedSinceRef.current.set(orderId, Date.now());
+    }
     const res = await restaurantService.advanceKitchenOrder(orderId);
     refreshState();
     if (!res.ok) {
@@ -150,8 +158,14 @@ function KitchenPage(): React.JSX.Element {
   }
 
   /** Marks an individual dish ready on KDS so service staff can run it early. */
-  async function handleToggleLine(orderId: string, lineIndex: number): Promise<void> {
-    const res = await restaurantService.toggleOrderLineReady(orderId, lineIndex);
+  async function handleToggleLine(
+    orderId: string,
+    lineIndex: number,
+  ): Promise<void> {
+    const res = await restaurantService.toggleOrderLineReady(
+      orderId,
+      lineIndex,
+    );
     refreshState();
     if (!res.ok) {
       toast.error(res.message);
@@ -170,6 +184,33 @@ function KitchenPage(): React.JSX.Element {
     }
   }
 
+  const branchAvailability = (state.dailyAvailability ?? []).filter(
+    (d) => d.branchId === state.activeBranchId,
+  );
+  const replenishItems = branchAvailability.filter((d) => d.needsReplenishment);
+  const depletedItems = branchAvailability.filter((d) => !d.isAvailable);
+  const menuNameById = new Map(state.menuItems.map((m) => [m.id, m.name]));
+  const ingNameById = new Map(state.ingredients.map((i) => [i.id, i.name]));
+
+  /** Recalculates shift availability across ZONE and MAIN warehouses. */
+  async function handleRefreshShiftPrep(): Promise<void> {
+    if (!state.activeBranchId) {
+      return;
+    }
+    setIsRefreshingPrep(true);
+    const res = await restaurantService.refreshShiftAvailability(
+      state.activeBranchId,
+      true,
+    );
+    setIsRefreshingPrep(false);
+    if (!res.ok) {
+      toast.error(res.error.message);
+      return;
+    }
+    toast.success("Đã đồng bộ tồn kho đầu ca (Kho khu vực & Kho chính).");
+    refreshState();
+  }
+
   return (
     <BackofficeLayout
       sectionTitle="KDS"
@@ -177,6 +218,93 @@ function KitchenPage(): React.JSX.Element {
     >
       <PageContainer>
         <Stack gap="lg">
+          <SurfaceBox>
+            <Stack gap="sm">
+              <InlineRow justify="between">
+                <InlineRow gap="sm">
+                  <strong>
+                    Chuẩn bị nguyên liệu đầu ca (Kho Bếp / Bar · ZONE)
+                  </strong>
+                  {replenishItems.length > 0 ? (
+                    <Badge variant="default">
+                      <AlertTriangle className="mr-1 size-3.5" />
+                      {replenishItems.length} món cần tiếp kho (MAIN → ZONE)
+                    </Badge>
+                  ) : null}
+                  {depletedItems.length > 0 ? (
+                    <Badge variant="destructive">
+                      {depletedItems.length} món tạm hết cả Kho Bếp & Kho Chính
+                    </Badge>
+                  ) : null}
+                </InlineRow>
+                <InlineRow gap="xs">
+                  {branchAvailability.length > 0 ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setShowPrepDetails((p) => !p)}
+                    >
+                      {showPrepDetails ? "Thu gọn" : "Chi tiết tồn ca"}
+                    </Button>
+                  ) : null}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={isRefreshingPrep}
+                    onClick={() => void handleRefreshShiftPrep()}
+                  >
+                    <RefreshCw
+                      className={isRefreshingPrep ? "animate-spin" : ""}
+                    />
+                    Đồng bộ tồn ca
+                  </Button>
+                </InlineRow>
+              </InlineRow>
+
+              {replenishItems.length > 0 ? (
+                <MutedText>
+                  Cần chuyển hàng từ Kho Chính → Kho Khu Vực:{" "}
+                  {replenishItems
+                    .slice(0, 4)
+                    .map((item) => {
+                      const dishName =
+                        menuNameById.get(item.menuItemId) ?? item.menuItemId;
+                      const ingName = item.limitingIngredientId
+                        ? ingNameById.get(item.limitingIngredientId)
+                        : undefined;
+                      const ingLabel = ingName ? ` (${ingName})` : "";
+                      return `${dishName}${ingLabel}: Kho Chính còn ${
+                        item.mainMaxServings
+                      } suất`;
+                    })
+                    .join(" · ")}
+                </MutedText>
+              ) : null}
+
+              {showPrepDetails && branchAvailability.length > 0 ? (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-1">
+                  {branchAvailability.slice(0, 12).map((row) => (
+                    <div
+                      key={row.id}
+                      className={
+                        "flex items-center justify-between rounded-lg " +
+                        "border bg-background px-3 py-2 text-xs"
+                      }
+                    >
+                      <span className="truncate font-medium max-w-[170px]">
+                        {menuNameById.get(row.menuItemId) ?? row.menuItemId}
+                      </span>
+                      <MutedText>
+                        Khu vực: {row.maxServings} | Chính:{" "}
+                        {row.mainMaxServings}
+                      </MutedText>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </Stack>
+          </SurfaceBox>
+
           <KdsToolbar
             viewMode={viewMode}
             onViewModeChange={setViewMode}
@@ -218,11 +346,11 @@ function KitchenPage(): React.JSX.Element {
                   }));
 
                 const isServed = viewMode === "SERVED";
-                if (isServed && servedSinceRef.current[ord.id] === undefined) {
-                  servedSinceRef.current[ord.id] = nowMs;
+                if (isServed && !servedSinceRef.current.has(ord.id)) {
+                  servedSinceRef.current.set(ord.id, nowMs);
                 }
                 const startMs = isServed
-                  ? (servedSinceRef.current[ord.id] ?? nowMs)
+                  ? (servedSinceRef.current.get(ord.id) ?? nowMs)
                   : new Date(ord.createdAt).getTime();
                 const elapsedSeconds = Math.max(
                   0,

@@ -3,11 +3,11 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.kitchen_station import KitchenStation
+from pydantic import BaseModel, ConfigDict, Field
+
 from app.models.menu_item_badge import MenuItemBadge
 from app.models.menu_item_state import MenuItemState
 from app.schemas.menu_item.menu_item_modifier_response import MenuItemModifierResponse
-from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemResponse(BaseModel):
@@ -17,7 +17,7 @@ class MenuItemResponse(BaseModel):
     category_id: str
     name: str
     description: str | None = None
-    station: KitchenStation
+    station: str
     price: Decimal
     prep_time_minutes: int
     image_url: str | None = None

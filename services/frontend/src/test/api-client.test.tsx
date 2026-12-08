@@ -21,7 +21,9 @@ describe("ApiClient (HttpOnly cookie auth, QR session, idempotency)", () => {
       }),
     );
 
-    const res = await client.get<{ readonly status: string }>("/api/v1/branches");
+    const res = await client.get<{ readonly status: string }>(
+      "/api/v1/branches",
+    );
 
     expect(res.ok).toBe(true);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -56,7 +58,10 @@ describe("ApiClient (HttpOnly cookie auth, QR session, idempotency)", () => {
 
   it("refreshes HttpOnly session cookie once on 401 and retries request", async () => {
     // Simulate a logged-in staff user so the refresh guard allows the refresh
-    window.sessionStorage.setItem("activeUser", JSON.stringify({ role: "CASHIER" }));
+    window.sessionStorage.setItem(
+      "activeUser",
+      JSON.stringify({ role: "CASHIER" }),
+    );
 
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -83,16 +88,18 @@ describe("ApiClient (HttpOnly cookie auth, QR session, idempotency)", () => {
       expect(res.data.total_tips).toBe(50000);
     }
     expect(fetchSpy).toHaveBeenCalledTimes(3);
-    expect(String(fetchSpy.mock.calls[1]?.[0])).toContain("/api/v1/auth/refresh");
+    expect(String(fetchSpy.mock.calls[1]?.[0])).toContain(
+      "/api/v1/auth/refresh",
+    );
     expect(fetchSpy.mock.calls[1]?.[1]?.credentials).toBe("include");
   });
 
   it("extracts structured error messages from FastAPI envelopes", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
-        JSON.stringify({ detail: { message: "Voucher expired" } }),
-        { status: 400, headers: { "Content-Type": "application/json" } },
-      ),
+      new Response(JSON.stringify({ detail: { message: "Voucher expired" } }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      }),
     );
 
     const res = await client.post("/api/v1/promotions/apply", {

@@ -5,6 +5,8 @@ from contextlib import closing
 from datetime import date, timedelta
 from decimal import Decimal
 
+from sqlalchemy.orm import Session
+
 from app.core.database import get_db, init_database
 from app.models.ingredient import Ingredient
 from app.models.shelf_life_item_type import ShelfLifeItemType
@@ -12,13 +14,16 @@ from app.models.supplier import Supplier
 from app.models.warehouse import Warehouse
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
 from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
-from app.schemas.shelf_life.label_template_config_request import LabelTemplateConfigRequest
-from app.schemas.shelf_life.shelf_life_rule_upsert_request import ShelfLifeRuleUpsertRequest
+from app.schemas.shelf_life.label_template_config_request import (
+    LabelTemplateConfigRequest,
+)
+from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
+    ShelfLifeRuleUpsertRequest,
+)
 from app.services.ingredient.ingredient_service import IngredientService
 from app.services.procurement.supplier_service import SupplierService
 from app.services.shelf_life.shelf_life_config_service import ShelfLifeConfigService
 from app.services.stock.stock_query_service import get_or_create_stock
-from sqlalchemy.orm import Session
 
 
 def _ensure_demo_ingredient(

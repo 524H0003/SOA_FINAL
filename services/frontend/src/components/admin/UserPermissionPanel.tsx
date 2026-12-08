@@ -14,6 +14,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import {
   type AccountStatus,
+  PERMISSIONS,
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
@@ -43,6 +44,8 @@ export interface UserPermissionPanelProps {
   readonly onSave: () => void;
   /** Whether current viewer has USER_WRITE permission to edit RBAC. */
   readonly canEdit?: boolean;
+  /** Whether the target user is the currently signed-in admin. */
+  readonly isSelf?: boolean;
   /** Optional new password draft for admin password reset. */
   readonly resetPassword?: string;
   /** Updates resetPassword draft. */
@@ -63,12 +66,13 @@ export function UserPermissionPanel({
   onBack,
   onSave,
   canEdit = true,
+  isSelf = false,
   resetPassword = "",
   onResetPasswordChange,
 }: UserPermissionPanelProps): React.JSX.Element {
   return (
     <Stack gap="lg">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <Button variant="outline" onClick={onBack}>
           <ArrowLeft />
           Quay lại danh sách
@@ -100,16 +104,18 @@ export function UserPermissionPanel({
                 <Badge variant="outline">{getRoleLabel(draftRole)}</Badge>
               </InlineRow>
 
-              <InlineRow>
-                <Label>Khóa tài khoản</Label>
-                <Switch
-                  disabled={!canEdit}
-                  checked={draftStatus === "LOCKED"}
-                  onCheckedChange={(locked) =>
-                    onDraftStatusChange(locked ? "LOCKED" : "ACTIVE")
-                  }
-                />
-              </InlineRow>
+              {draftRole !== "ADMIN" && !isSelf ? (
+                <InlineRow>
+                  <Label>Khóa tài khoản</Label>
+                  <Switch
+                    disabled={!canEdit}
+                    checked={draftStatus === "LOCKED"}
+                    onCheckedChange={(locked) =>
+                      onDraftStatusChange(locked ? "LOCKED" : "ACTIVE")
+                    }
+                  />
+                </InlineRow>
+              ) : null}
             </InlineRow>
           </div>
         </CardHeader>
@@ -118,7 +124,7 @@ export function UserPermissionPanel({
           <Stack gap="md">
             {canEdit && onResetPasswordChange ? (
               <SurfaceBox>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <Label htmlFor="rbac-reset-password">
                     Đặt lại mật khẩu mới
                   </Label>
@@ -134,22 +140,33 @@ export function UserPermissionPanel({
               </SurfaceBox>
             ) : null}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {PERMISSION_LIST.map((perm) => (
-              <SurfaceBox key={perm.code}>
-                <InlineRow justify="between">
-                  <Stack gap="xs">
-                    <strong>{perm.label}</strong>
-                    <MutedText>{perm.description}</MutedText>
-                  </Stack>
-                  <Switch
-                    disabled={!canEdit}
-                    checked={hasBitPermission(draftMask, perm.bit)}
-                    onCheckedChange={() => onToggleBit(perm.bit)}
-                  />
-                </InlineRow>
-              </SurfaceBox>
-            ))}
+            <MutedText>
+              Thay đổi sẽ áp dụng cho toàn bộ tài khoản thuộc vai trò{" "}
+              {getRoleLabel(draftRole)}.
+            </MutedText>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {PERMISSION_LIST.filter(
+                (perm) => perm.bit !== PERMISSIONS.USER_READ,
+              ).map((perm) => {
+                const isLockedAdminPerm =
+                  draftRole === "ADMIN" && perm.bit === PERMISSIONS.USER_WRITE;
+                return (
+                  <SurfaceBox key={perm.code}>
+                    <InlineRow justify="between">
+                      <Stack gap="xs">
+                        <strong>{perm.label}</strong>
+                        <MutedText>{perm.description}</MutedText>
+                      </Stack>
+                      <Switch
+                        disabled={!canEdit || isLockedAdminPerm}
+                        checked={hasBitPermission(draftMask, perm.bit)}
+                        onCheckedChange={() => onToggleBit(perm.bit)}
+                      />
+                    </InlineRow>
+                  </SurfaceBox>
+                );
+              })}
             </div>
           </Stack>
         </CardContent>

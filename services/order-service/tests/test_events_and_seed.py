@@ -4,16 +4,16 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+from shared.events.envelope import EventEnvelope
+from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
+from sqlalchemy.orm import Session
+
 from app import helper
 from app.consumers.order_event_consumer import OrderEventConsumer
 from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.order_status import OrderStatus
 from app.models.processed_event import ProcessedEvent
-from sqlalchemy.orm import Session
-
-from shared.events.envelope import EventEnvelope
-from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 
 
 @pytest.mark.integration

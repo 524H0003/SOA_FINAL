@@ -2,9 +2,7 @@ import { useState } from "react";
 
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import {
-  restaurantService,
-} from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { computeAvailableStock } from "@/src/services/real-service/utils";
 import {
   type BomItem,
@@ -13,7 +11,11 @@ import {
   type PurchaseOrder,
 } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
-import { type PoDraftLine, getTodayYmd, groupIngredientsByCategory } from "@/src/components/inventory/inventoryHelpers";
+import {
+  type PoDraftLine,
+  getTodayYmd,
+  groupIngredientsByCategory,
+} from "@/src/components/inventory/inventoryHelpers";
 import { useInventoryProcurement } from "./useInventoryProcurement";
 
 /** Controller hook for inventory, procurement, BOM, and stocktake console. */
@@ -34,8 +36,8 @@ export function useInventoryController() {
   const [newIngCategory, setNewIngCategory] = useState<string>("");
   const [newIngUnit, setNewIngUnit] = useState<string>("");
   const [newIngShelfLifeHours, setNewIngShelfLifeHours] = useState<string>("");
-  const [newIngQty, setNewIngQty] = useState<string>("");
-  const [newIngMin, setNewIngMin] = useState<string>("");
+  const [newIngQty, setNewIngQty] = useState<string>("0");
+  const [newIngMin, setNewIngMin] = useState<string>("0");
   const [newIngPrimaryExpiry, setNewIngPrimaryExpiry] = useState<string>("");
   const [ingErrors, setIngErrors] = useState<Map<string, string>>(
     () => new Map<string, string>(),
@@ -103,6 +105,16 @@ export function useInventoryController() {
   const branchIngredients = state.ingredients.filter((i) =>
     branchWarehouseIds.has(i.warehouseId),
   );
+  // For Admin/IT_ADMIN with INVENTORY_PRICE_WRITE, fall back to all
+  // ingredients if branch has no warehouses
+  const canEditPrice = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.INVENTORY_PRICE_WRITE,
+  );
+  const effectiveBranchIngredients =
+    branchIngredients.length > 0 || !canEditPrice
+      ? branchIngredients
+      : state.ingredients;
   const branchPurchaseOrders = state.purchaseOrders.filter(
     (p) => p.branchId === state.activeBranchId,
   );
@@ -167,18 +179,56 @@ export function useInventoryController() {
 
   /** Opens Create Ingredient view with clean, default fields. */
   const procurement = useInventoryProcurement({
-    state, refreshState, setActiveTab, branchWarehouses, branchIngredients,
-    clearFieldError, newIngName, setNewIngName, newIngCategory, setNewIngCategory,
-    newIngUnit, setNewIngUnit, newIngShelfLifeHours, setNewIngShelfLifeHours,
-    newIngQty, setNewIngQty, newIngMin, setNewIngMin,
-    newIngPrimaryExpiry, setNewIngPrimaryExpiry, setIngErrors, setIngModalOpen,
-    supName, setSupName, supPhone, setSupPhone, supCategory, setSupCategory,
-    supContract, setSupContract, setSupErrors, setSupModalOpen,
-    poSupplierId, setPoSupplierId, poOrderDate, setPoOrderDate,
-    poExpectedDate, setPoExpectedDate, poNote, setPoNote,
-    poDraftLines, setPoDraftLines, setPoErrors, setPoModalOpen,
-    receivePoTarget, setReceivePoTarget, receiptInputs, setReceiptInputs,
-    receiptExpiries, setReceiptExpiries,
+    state,
+    refreshState,
+    setActiveTab,
+    branchWarehouses,
+    branchIngredients,
+    clearFieldError,
+    newIngName,
+    setNewIngName,
+    newIngCategory,
+    setNewIngCategory,
+    newIngUnit,
+    setNewIngUnit,
+    newIngShelfLifeHours,
+    setNewIngShelfLifeHours,
+    newIngQty,
+    setNewIngQty,
+    newIngMin,
+    setNewIngMin,
+    newIngPrimaryExpiry,
+    setNewIngPrimaryExpiry,
+    setIngErrors,
+    setIngModalOpen,
+    supName,
+    setSupName,
+    supPhone,
+    setSupPhone,
+    supCategory,
+    setSupCategory,
+    supContract,
+    setSupContract,
+    setSupErrors,
+    setSupModalOpen,
+    poSupplierId,
+    setPoSupplierId,
+    poOrderDate,
+    setPoOrderDate,
+    poExpectedDate,
+    setPoExpectedDate,
+    poNote,
+    setPoNote,
+    poDraftLines,
+    setPoDraftLines,
+    setPoErrors,
+    setPoModalOpen,
+    receivePoTarget,
+    setReceivePoTarget,
+    receiptInputs,
+    setReceiptInputs,
+    receiptExpiries,
+    setReceiptExpiries,
   });
   function handleSaveBomLine(): void {
     if (!bomDish) {
@@ -282,33 +332,101 @@ export function useInventoryController() {
     : 0;
 
   return {
-    state, currentUser, refreshState,
-    activeTab, setActiveTab, query, setQuery,
-    ingModalOpen, setIngModalOpen, newIngName, setNewIngName,
-    newIngCategory, setNewIngCategory, newIngUnit, setNewIngUnit,
-    newIngShelfLifeHours, setNewIngShelfLifeHours, newIngQty, setNewIngQty,
-    newIngMin, setNewIngMin, newIngPrimaryExpiry, setNewIngPrimaryExpiry,
-    ingErrors, setIngErrors, historyModalOpen, setHistoryModalOpen,
-    collapsedStockGroups, setCollapsedStockGroups,
-    collapsedGroups, setCollapsedGroups,
-    supModalOpen, setSupModalOpen, supName, setSupName,
-    supPhone, setSupPhone, supCategory, setSupCategory,
-    supContract, setSupContract, supErrors, setSupErrors,
-    poModalOpen, setPoModalOpen, poSupplierId, setPoSupplierId,
-    poOrderDate, setPoOrderDate, poExpectedDate, setPoExpectedDate,
-    poNote, setPoNote, poDraftLines, poErrors, setPoErrors,
-    receivePoTarget, setReceivePoTarget, receiptInputs, receiptExpiries,
-    selectedBomMenuId, bomModalOpen, setBomModalOpen,
-    bomIngId, setBomIngId, bomQty, setBomQty,
-    bomEditingExisting, bomErrors, setBomErrors,
-    countedInputs, activeBranch, branchWarehouses, branchIngredients,
-    branchPurchaseOrders, branchStocktakeHistory, branchWasteRecords,
-    visibleIngredients, stockGroups, stocktakeGroups, lowStockItems,
-    pendingQtyByIngredient, pendingPoCount, bomDish, bomIngredientPool,
-    selectedBomIngredient, clearFieldError,
+    state,
+    currentUser,
+    refreshState,
+    activeTab,
+    setActiveTab,
+    query,
+    setQuery,
+    ingModalOpen,
+    setIngModalOpen,
+    newIngName,
+    setNewIngName,
+    newIngCategory,
+    setNewIngCategory,
+    newIngUnit,
+    setNewIngUnit,
+    newIngShelfLifeHours,
+    setNewIngShelfLifeHours,
+    newIngQty,
+    setNewIngQty,
+    newIngMin,
+    setNewIngMin,
+    newIngPrimaryExpiry,
+    setNewIngPrimaryExpiry,
+    ingErrors,
+    setIngErrors,
+    historyModalOpen,
+    setHistoryModalOpen,
+    collapsedStockGroups,
+    setCollapsedStockGroups,
+    collapsedGroups,
+    setCollapsedGroups,
+    supModalOpen,
+    setSupModalOpen,
+    supName,
+    setSupName,
+    supPhone,
+    setSupPhone,
+    supCategory,
+    setSupCategory,
+    supContract,
+    setSupContract,
+    supErrors,
+    setSupErrors,
+    poModalOpen,
+    setPoModalOpen,
+    poSupplierId,
+    setPoSupplierId,
+    poOrderDate,
+    setPoOrderDate,
+    poExpectedDate,
+    setPoExpectedDate,
+    poNote,
+    setPoNote,
+    poDraftLines,
+    poErrors,
+    setPoErrors,
+    receivePoTarget,
+    setReceivePoTarget,
+    receiptInputs,
+    receiptExpiries,
+    selectedBomMenuId,
+    bomModalOpen,
+    setBomModalOpen,
+    bomIngId,
+    setBomIngId,
+    bomQty,
+    setBomQty,
+    bomEditingExisting,
+    bomErrors,
+    setBomErrors,
+    countedInputs,
+    activeBranch,
+    branchWarehouses,
+    branchIngredients,
+    effectiveBranchIngredients,
+    branchPurchaseOrders,
+    branchStocktakeHistory,
+    branchWasteRecords,
+    visibleIngredients,
+    stockGroups,
+    stocktakeGroups,
+    lowStockItems,
+    pendingQtyByIngredient,
+    pendingPoCount,
+    bomDish,
+    bomIngredientPool,
+    selectedBomIngredient,
+    clearFieldError,
     ...procurement,
-    handleSaveBomLine, toggleGroupVisibility, updateCountInput,
-    handleFinalizeStocktake, draftPoTotal, receiptActualTotal,
+    handleSaveBomLine,
+    toggleGroupVisibility,
+    updateCountInput,
+    handleFinalizeStocktake,
+    draftPoTotal,
+    receiptActualTotal,
   };
 }
 

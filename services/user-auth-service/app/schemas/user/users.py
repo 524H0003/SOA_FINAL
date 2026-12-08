@@ -2,14 +2,17 @@
 
 from typing import Self
 
-from app.helpers.phone_normalizer import PhoneNormalizer
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.helpers.phone_normalizer import PhoneNormalizer
 
 
 class LoginRequest(BaseModel):
     """Credentials payload requiring login username/email or phone plus password."""
 
-    email: str | None = Field(default=None, min_length=3, max_length=255, examples=["customer@hotpot.vn"])
+    email: str | None = Field(
+        default=None, min_length=3, max_length=255, examples=["customer@hotpot.vn"]
+    )
     phone: str | None = Field(default=None, examples=["0901234567"])
     password: str = Field(..., min_length=1, max_length=128, examples=["SecurePass123"])
 

@@ -1,17 +1,22 @@
 """RecipeController implementing UC-020 versioned dish BOM endpoints."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    ORDER_PROCESS,
+    RECIPE_MANAGE,
+    REPORT_VIEW,
+)
+from sqlalchemy.orm import Session
+
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.recipe.recipe_create_request import RecipeCreateRequest
 from app.schemas.recipe.recipe_response import RecipeResponse
 from app.services.recipe.recipe_service import RecipeService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW
 
 
 @router(prefix="/api/v1/recipes")
@@ -38,16 +43,20 @@ class RecipeController:
         """List dish BOMs filtered by menu_item_id."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
+            [RECIPE_MANAGE, INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
         )
         return self.service.list_recipes(menu_item_id=menu_item_id, active_only=active_only)
 
-    @get("/{recipe_id}", response_model=RecipeResponse, summary="Get BOM Version (UC-020)")
+    @get(
+        "/{recipe_id}",
+        response_model=RecipeResponse,
+        summary="Get BOM Version (UC-020)",
+    )
     async def get_recipe(self, recipe_id: str, request: Request) -> RecipeResponse:
         """Retrieve a specific BOM version."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
+            [RECIPE_MANAGE, INVENTORY_MAN, ORDER_PROCESS, REPORT_VIEW],
         )
         recipe = self.service.get_by_id(recipe_id)
         if recipe is None:
@@ -69,7 +78,7 @@ class RecipeController:
         request: Request,
     ) -> RecipeResponse:
         """Verify dish via Restaurant Service and publish next active BOM version."""
-        await self.auth.require_permission(request, INVENTORY_MAN)
+        await self.auth.require_permission(request, RECIPE_MANAGE)
         request_id = getattr(request.state, "request_id", None)
         return await self.service.create(
             body,
@@ -84,5 +93,5 @@ class RecipeController:
     )
     async def delete_recipe(self, recipe_id: str, request: Request) -> None:
         """Soft-delete a BOM version."""
-        await self.auth.require_permission(request, INVENTORY_MAN)
+        await self.auth.require_permission(request, RECIPE_MANAGE)
         self.service.soft_delete(recipe_id)

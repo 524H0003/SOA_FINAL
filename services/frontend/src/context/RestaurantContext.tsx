@@ -14,7 +14,7 @@ import {
 } from "react";
 
 import { toast } from "@/src/components/layout/PillToaster";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import type {
   CartItem,
   OperationResult,

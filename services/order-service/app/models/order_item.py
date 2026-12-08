@@ -2,13 +2,11 @@
 
 from decimal import Decimal
 
-from app.core.database import Base
-from app.models.kitchen_station import KitchenStation
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, ForeignKey, Integer, Numeric, String, Text
-from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class OrderItem(Base, BaseEntity):
@@ -24,9 +22,9 @@ class OrderItem(Base, BaseEntity):
     )
     menu_item_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     menu_item_name: Mapped[str] = mapped_column(String(255), nullable=False, default="")
-    station: Mapped[KitchenStation] = mapped_column(
-        SQLEnum(KitchenStation),
-        default=KitchenStation.HOT_POT,
+    station: Mapped[str] = mapped_column(
+        String(50),
+        default="HOT_POT",
         nullable=False,
         index=True,
     )

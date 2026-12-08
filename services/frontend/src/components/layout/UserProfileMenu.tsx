@@ -1,11 +1,4 @@
-import {
-  Flame,
-  LogOut,
-  Moon,
-  ShieldCheck,
-  Sun,
-  User,
-} from "lucide-react";
+import { Flame, LogOut, Moon, ShieldCheck, Sun, User } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -14,7 +7,10 @@ import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { getRoleLabel } from "@/src/utils/formatters";
 
-/** Extracts 2-letter uppercase initials from display name (ignoring role suffix). */
+/**
+ * Extracts 2-letter uppercase initials from display name (ignoring role
+ * suffix).
+ */
 function getInitials(name: string): string {
   const clean = name.replace(/\([^)]*\)/g, "").trim();
   const parts = clean.split(/\s+/).filter(Boolean);
@@ -27,17 +23,12 @@ function getInitials(name: string): string {
 }
 
 /**
- * Modern circular user profile trigger & floating menu dropdown inspired
- * by top-tier enterprise platforms (Google, Apple, Linear, Toast POS).
+ * Modern circular user profile trigger & floating menu dropdown inspired by
+ * top-tier enterprise platforms (Google, Apple, Linear, Toast POS).
  */
 export function UserProfileMenu(): React.JSX.Element {
   const navigate = useNavigate();
-  const {
-    currentUser,
-    signOutUser,
-    theme,
-    toggleTheme,
-  } = useRestaurant();
+  const { currentUser, signOutUser, theme, toggleTheme } = useRestaurant();
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -108,9 +99,9 @@ export function UserProfileMenu(): React.JSX.Element {
         aria-expanded={isOpen}
       >
         {isCustomer ? (
-          <User className="size-5 text-muted-foreground" />
+          <User className="text-muted-foreground size-5" />
         ) : (
-          <span className="tracking-tight text-primary font-extrabold">
+          <span className="text-primary font-extrabold tracking-tight">
             {initials}
           </span>
         )}
@@ -119,7 +110,7 @@ export function UserProfileMenu(): React.JSX.Element {
         {!isCustomer ? (
           <span
             className={
-              "absolute bottom-0 right-0 size-3 rounded-full border-2 " +
+              "absolute right-0 bottom-0 size-3 rounded-full border-2 " +
               "border-background bg-emerald-500"
             }
           />
@@ -130,24 +121,28 @@ export function UserProfileMenu(): React.JSX.Element {
       {isOpen ? (
         <div className={dropdownCls}>
           {/* Header Card: User Information */}
-          <div className="flex items-center gap-3 p-3 rounded-2xl bg-muted/50 mb-1.5">
+          <div className="bg-muted/50 mb-1.5 flex items-center gap-3 rounded-2xl p-3">
             <div
               className={
                 "flex size-12 shrink-0 items-center justify-center " +
-                "rounded-full bg-primary/10 text-primary font-black text-lg border"
+                "bg-primary/10 text-primary rounded-full border text-lg font-black"
               }
             >
-              {isCustomer ? <Flame className="size-6 text-orange-600" /> : initials}
+              {isCustomer ? (
+                <Flame className="size-6 text-orange-600" />
+              ) : (
+                initials
+              )}
             </div>
 
-            <div className="flex flex-col min-w-0 flex-1 gap-1">
-              <span className="text-sm sm:text-base font-bold leading-snug">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-sm leading-snug font-bold sm:text-base">
                 {currentUser.fullName}
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge
                   variant={isCustomer ? "secondary" : "default"}
-                  className="text-[11px] font-semibold px-2 py-0.5 shrink-0"
+                  className="shrink-0 px-2 py-0.5 text-[11px] font-semibold"
                 >
                   {getRoleLabel(currentUser.role)}
                 </Badge>
@@ -155,7 +150,7 @@ export function UserProfileMenu(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="my-1.5 h-px bg-border" />
+          <div className="bg-border my-1.5 h-px" />
 
           {/* Theme & Utility Settings */}
           <button
@@ -163,7 +158,7 @@ export function UserProfileMenu(): React.JSX.Element {
             onClick={toggleTheme}
             className={
               "flex w-full items-center justify-between rounded-xl px-3 " +
-              "py-2 text-sm font-medium hover:bg-accent transition-colors"
+              "hover:bg-accent py-2 text-sm font-medium transition-colors"
             }
           >
             <span className="flex items-center gap-2.5">
@@ -183,7 +178,7 @@ export function UserProfileMenu(): React.JSX.Element {
             </Badge>
           </button>
 
-          <div className="my-1.5 h-px bg-border" />
+          <div className="bg-border my-1.5 h-px" />
 
           {/* Bottom Action: Logout or Staff Login */}
           {!isCustomer ? (
@@ -192,7 +187,7 @@ export function UserProfileMenu(): React.JSX.Element {
               onClick={handleLogout}
               className={
                 "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 " +
-                "text-sm font-semibold text-destructive hover:bg-destructive/10 " +
+                "text-destructive hover:bg-destructive/10 text-sm font-semibold " +
                 "transition-colors"
               }
             >
@@ -208,7 +203,7 @@ export function UserProfileMenu(): React.JSX.Element {
               }}
               className={
                 "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 " +
-                "text-sm font-semibold text-primary hover:bg-primary/10 " +
+                "text-primary hover:bg-primary/10 text-sm font-semibold " +
                 "transition-colors"
               }
             >

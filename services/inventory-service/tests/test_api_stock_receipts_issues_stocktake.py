@@ -16,10 +16,10 @@ def test_uc025_stock_query_and_uc021_idempotent_receipts(
     b1 = seeded_inv["branch_1_id"]
     beef_id = seeded_inv["beef_id"]
 
-    # Broth has 10 <= min_threshold 12 -> 1 low-stock alert
+    # Broth has 8 <= min_threshold 12 -> 1 low-stock alert (query ZONE warehouse where stock is)
     stock_resp = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "low_stock_only": True},
+        params={"branch_id": b1, "low_stock_only": True, "warehouse_type": "ZONE"},
         headers={"Cookie": "access_token=manager_b1"},
     )
     assert stock_resp.status_code == 200
@@ -65,17 +65,22 @@ def test_uc025_stock_query_and_uc021_idempotent_receipts(
         client.post(
             "/api/v1/receipts",
             json=payload,
-            headers={"Cookie": "access_token=manager_b1", "Idempotency-Key": "rec-idem-2"},
+            headers={
+                "Cookie": "access_token=manager_b1",
+                "Idempotency-Key": "rec-idem-2",
+            },
         ).status_code
         == 409
     )
 
+    # Receipt goes to MAIN warehouse, so query MAIN to verify
     after = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "q": "Beef"},
+        params={"branch_id": b1, "q": "Beef", "warehouse_type": "MAIN"},
         headers={"Cookie": "access_token=manager_b1"},
     ).json()
-    assert Decimal(after["items"][0]["physical"]) == Decimal("25.0000")
+    # MAIN had 5kg after transfer, +5kg from receipt = 10kg
+    assert Decimal(after["items"][0]["physical"]) == Decimal("10.0000")
     assert after["items"][0]["primary_expiry_date"] == earlier_exp
 
     assert (
@@ -209,9 +214,14 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     ).json()
     assert client.post(f"/api/v1/holds/{hold['hold_id']}/consume").status_code == 200
 
+    # Stocktake for ZONE warehouse where stock was transferred
     st = client.post(
         "/api/v1/stocktakes",
-        json={"branch_id": b1, "summary": "Night shift close"},
+        json={
+            "branch_id": b1,
+            "summary": "Night shift close",
+            "warehouse_type": "ZONE",
+        },
         headers={"Cookie": "access_token=manager_b1"},
     )
     assert st.status_code == 201
@@ -241,13 +251,14 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     assert closed.status_code == 200
     assert closed.json()["status"] == "CLOSED"
 
-    # Physical beef = 20 - 0.2 (consumed hold) - 1.0 (manual loss) = 18.8, reserved = 0
+    # Physical beef = 15 - 0.2 (consumed hold) - 1.0 (manual loss) = 13.8, reserved = 0
+    # Stock is in ZONE warehouse (15kg transferred from MAIN)
     beef_stock = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "q": "US Beef"},
+        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "ZONE"},
         headers={"Cookie": "access_token=manager_b1"},
     ).json()["items"][0]
-    assert Decimal(beef_stock["physical"]) == Decimal("18.8000")
+    assert Decimal(beef_stock["physical"]) == Decimal("13.8000")
     assert Decimal(beef_stock["reserved"]) == Decimal("0.0000")
     current_ver = beef_stock["version"]
 
@@ -296,13 +307,14 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     )
 
     # Valid approved adjustment succeeds
+    # Physical is 13.8, counted 13.0 -> difference = -0.8
     adj = client.post(
         "/api/v1/stock-adjustments",
         json={
             "branch_id": b1,
             "stocktake_id": st_id,
             "ingredient_id": beef_id,
-            "counted_quantity": "18.0",
+            "counted_quantity": "13.0",
             "expected_version": current_ver,
             "approval_ref": "APR-003",
             "reason": "Approved count correction",
@@ -325,7 +337,7 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
         len(
             client.get(
                 "/api/v1/stocktakes",
-                params={"branch_id": b1},
+                params={"branch_id": b1, "warehouse_type": "ZONE"},
                 headers={"Cookie": "access_token=manager_b1"},
             ).json()
         )

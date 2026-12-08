@@ -56,16 +56,49 @@ export function PosWorkspaceView({
 }): React.JSX.Element {
   const [voucherOpen, setVoucherOpen] = useState<boolean>(false);
   const {
-    isAdminMonitor, setSelectedTableId,
-    activeCategory, setActiveCategory, dishQuery, setDishQuery, posDraft, setPosDraft,
-    posVoucherInput, setPosVoucherInput, posVoucherCode, setPosVoucherCode,
-    cashTendered, setCashTendered,
-    payMethodTab, setPayMethodTab, isPaying, isCreatingQr, activeTable,
-    unpaidTotal, paidTotal, hasOrdered, cookingRounds, hasCooking, posDiscount, netUnpaidTotal,
-    consolidatedItems, categories, filteredDishes, tableTabs,
-    handleOpenDishDialog, handleUpdateDraftQty, handleRemoveDraftLine,
-    handleApplyPosVoucher, handleClearPosVoucher, handleSendPosDraft, handleBatchPay,
-    handleOpenQrPayment, handleCloseSession, parsedCash, changeAmount, draftTotal,
+    isAdminMonitor,
+    setSelectedTableId,
+    activeCategory,
+    setActiveCategory,
+    dishQuery,
+    setDishQuery,
+    posDraft,
+    setPosDraft,
+    posVoucherInput,
+    setPosVoucherInput,
+    posVoucherCode,
+    setPosVoucherCode,
+    cashTendered,
+    setCashTendered,
+    payableTotal,
+    payMethodTab,
+    setPayMethodTab,
+    isPaying,
+    isCreatingQr,
+    activeTable,
+    unpaidTotal,
+    paidTotal,
+    hasOrdered,
+    cookingRounds,
+    hasCooking,
+    posDiscount,
+    netUnpaidTotal,
+    consolidatedItems,
+    categories,
+    filteredDishes,
+    tableTabs,
+    handleOpenDishDialog,
+    handleUpdateDraftQty,
+    handleRemoveDraftLine,
+    handleApplyPosVoucher,
+    handleClearPosVoucher,
+    handleSendPosDraft,
+    handleBatchPay,
+    handleOpenQrPayment,
+    handleCloseSession,
+    parsedCash,
+    changeAmount,
+    draftTotal,
   } = ctrl;
   return (
     <BackofficeLayout
@@ -153,9 +186,7 @@ export function PosWorkspaceView({
                 <Card>
                   <CardHeader>
                     <InlineRow justify="between">
-                      <CardTitle>
-                        Phiếu bàn {activeTable.tableNumber}
-                      </CardTitle>
+                      <CardTitle>Phiếu bàn {activeTable.tableNumber}</CardTitle>
                       {posDraft.length > 0 ? (
                         <Badge>{posDraft.length} món chưa gửi bếp</Badge>
                       ) : unpaidTotal === 0 ? (
@@ -211,13 +242,17 @@ export function PosWorkspaceView({
                             <button
                               type="button"
                               onClick={() => setVoucherOpen(true)}
-                              className="flex w-full items-center justify-between rounded-lg border border-border px-3 py-2.5 text-sm hover:bg-muted/50 cursor-pointer"
+                                className={
+                                  "border-border hover:bg-muted/50 " +
+                                  "flex w-full cursor-pointer items-center " +
+                                  "justify-between rounded-lg border px-3 py-2.5 text-sm"
+                                }
                             >
                               <span className="flex items-center gap-2 font-medium">
                                 <TicketPercent className="size-4" />
                                 Ưu đãi
                               </span>
-                              <span className="flex items-center gap-1.5 text-muted-foreground">
+                              <span className="text-muted-foreground flex items-center gap-1.5">
                                 {posVoucherCode ? (
                                   <Badge variant="secondary">
                                     {posVoucherCode} (-{formatVnd(posDiscount)})
@@ -278,29 +313,27 @@ export function PosWorkspaceView({
                                     }
                                   />
                                   <PosQuickCashRow
-                                    exactAmount={netUnpaidTotal}
+                                    exactAmount={payableTotal}
                                     currentValue={cashTendered}
                                     onSelectAmount={(amt) =>
                                       setCashTendered(String(amt))
                                     }
                                   />
                                   {parsedCash > 0 &&
-                                  parsedCash < netUnpaidTotal ? (
+                                  parsedCash < payableTotal ? (
                                     <InlineRow justify="between">
                                       <MutedText>
                                         Tiền khách đưa còn thiếu
                                       </MutedText>
                                       <MetricValue>
-                                        {formatVnd(netUnpaidTotal - parsedCash)}
+                                        {formatVnd(payableTotal - parsedCash)}
                                       </MetricValue>
                                     </InlineRow>
                                   ) : null}
-                                  {parsedCash >= netUnpaidTotal &&
+                                  {parsedCash >= payableTotal &&
                                   parsedCash > 0 ? (
                                     <InlineRow justify="between">
-                                      <MutedText>
-                                        Tiền thừa
-                                      </MutedText>
+                                      <MutedText>Tiền thừa</MutedText>
                                       <MetricValue>
                                         {formatVnd(changeAmount)}
                                       </MetricValue>
@@ -309,8 +342,8 @@ export function PosWorkspaceView({
                                 </Stack>
                               ) : (
                                 <MutedText>
-                                  Mở mã QR ngân hàng kèm trạng thái xác nhận
-                                  tự động cho khách quét.
+                                  Mở mã QR ngân hàng kèm trạng thái xác nhận tự
+                                  động cho khách quét.
                                 </MutedText>
                               )}
                             </>
@@ -357,7 +390,7 @@ export function PosWorkspaceView({
                               ) : (
                                 <>
                                   <Banknote />
-                                  Thu tiền mặt · {formatVnd(netUnpaidTotal)}
+                                  Thu tiền mặt · {formatVnd(payableTotal)}
                                 </>
                               )}
                             </Button>
@@ -371,7 +404,7 @@ export function PosWorkspaceView({
                               {isCreatingQr
                                 ? "Đang tạo mã QR..."
                                 : `Hiện mã QR chuyển khoản · ` +
-                                  formatVnd(netUnpaidTotal)}
+                                  formatVnd(payableTotal)}
                             </Button>
                           )}
                         </PosFullWidthAction>

@@ -54,6 +54,8 @@ export interface ApiMenuItem {
   readonly price: number | string;
   /** Image URL. */
   readonly image_url?: string | null;
+  /** Merchandising badge e.g. HOT, NEW, BEST_SELLER. */
+  readonly badge?: string | null;
   /** Availability boolean. */
   readonly is_available: boolean;
   /** State string e.g. AVAILABLE / UNAVAILABLE. */
@@ -343,13 +345,19 @@ export const restaurantApi = {
     readonly table_id: string;
     readonly branch_id: string;
   }): Promise<ApiResult<ApiTableSession>> {
-    return apiClient.post<ApiTableSession>("/api/v1/table-sessions/open", data, {
-      errorPrefix: "Failed to open table session",
-    });
+    return apiClient.post<ApiTableSession>(
+      "/api/v1/table-sessions/open",
+      data,
+      {
+        errorPrefix: "Failed to open table session",
+      },
+    );
   },
 
   /** Closes a settled table session (UC-011). */
-  async closeTableSession(sessionId: string): Promise<ApiResult<ApiTableSession>> {
+  async closeTableSession(
+    sessionId: string,
+  ): Promise<ApiResult<ApiTableSession>> {
     return apiClient.post<ApiTableSession>(
       "/api/v1/table-sessions/close",
       { session_id: sessionId },
@@ -386,7 +394,10 @@ export const restaurantApi = {
     );
   },
 
-  /** Lists customer reviews for a branch (UC-041), unwrapping ReviewSummaryResponse. */
+  /**
+   * Lists customer reviews for a branch (UC-041), unwrapping
+   * ReviewSummaryResponse.
+   */
   async listReviews(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiCustomerReview[]>> {

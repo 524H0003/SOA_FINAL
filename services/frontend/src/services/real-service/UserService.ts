@@ -1,6 +1,6 @@
 /**
- * Real Restaurant Service - Staff User & 16-bit RBAC Operations backed by
- * Phase 1 `user-auth-service` `/api/v1/admin/users` endpoints.
+ * Real Restaurant Service - Staff User & 16-bit RBAC Operations backed by Phase
+ * 1 `user-auth-service` `/api/v1/admin/users` endpoints.
  */
 
 import { frontendRoleToBackend } from "@/src/utils/formatters";
@@ -41,7 +41,7 @@ export class UserService {
     };
   }
 
-  /** Updates user role via /role and account status/password via PATCH /admin/users/{id}. */
+  /** Updates user role, role 16-bit bitmask, and account status/password. */
   public async updateUserRbac(
     userId: string,
     role: UserRole,
@@ -49,12 +49,20 @@ export class UserService {
     status: AccountStatus,
     newPassword?: string,
   ): Promise<OperationResult<null>> {
-    void bitmask;
+    const backendRole = frontendRoleToBackend(role);
     const roleRes = await adminApi.assignUserRole(userId, {
-      role_name: frontendRoleToBackend(role),
+      role_name: backendRole,
     });
     if (!roleRes.ok) {
       return { ok: false, message: roleRes.error.message };
+    }
+    if (role !== "CUSTOMER") {
+      const bitmaskRes = await adminApi.updateRole(backendRole, {
+        role_bitmask: bitmask,
+      });
+      if (!bitmaskRes.ok) {
+        return { ok: false, message: bitmaskRes.error.message };
+      }
     }
     const cleanPassword = newPassword?.trim();
     const statusRes = await adminApi.updateUser(userId, {

@@ -6,12 +6,13 @@ import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
 /**
  * Unified Dish Recipe (SOP) & BOM governance page:
+ *
  * - Kitchen / Managers browse plating photos, BOM weights & SOP steps
  * - Admin/HTTT creates dishes and edits BOM quantities & preparation steps
  */
@@ -19,7 +20,7 @@ function KitchenRecipesPage(): React.JSX.Element {
   const { state, currentUser, refreshState } = useRestaurant();
   const isAdmin = hasBitPermission(
     currentUser?.bitmask ?? 0,
-    PERMISSIONS.USER_WRITE,
+    PERMISSIONS.RECIPE_MANAGE,
   );
 
   const branchWarehouseIds = new Set(
@@ -34,7 +35,9 @@ function KitchenRecipesPage(): React.JSX.Element {
     branchIngredients.length > 0 ? branchIngredients : state.ingredients;
 
   /** Persists dish info, BOM ingredients, and SOP preparation steps together. */
-  async function handleUpsertDishRecipe(payload: UpsertDishRecipePayload): Promise<boolean> {
+  async function handleUpsertDishRecipe(
+    payload: UpsertDishRecipePayload,
+  ): Promise<boolean> {
     const existing = payload.id
       ? state.menuItems.find((m) => m.id === payload.id)
       : undefined;
@@ -76,11 +79,7 @@ function KitchenRecipesPage(): React.JSX.Element {
   return (
     <BackofficeLayout
       sectionTitle="Công thức & BOM"
-      anyOfMask={
-        PERMISSIONS.ORDER_PROCESS |
-        PERMISSIONS.INVENTORY_MAN |
-        PERMISSIONS.USER_WRITE
-      }
+      anyOfMask={PERMISSIONS.RECIPE_MANAGE | PERMISSIONS.ORDER_PROCESS}
     >
       <PageContainer>
         <KitchenRecipeSection

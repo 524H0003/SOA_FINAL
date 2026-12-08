@@ -1,11 +1,13 @@
 """OrderService implementing UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
 from app.models.event_outbox import EventOutbox
-from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.order_status import OrderStatus
@@ -14,8 +16,6 @@ from app.models.quote_status import QuoteStatus
 from app.schemas.order.order_response import OrderResponse
 from app.services.order.hold_orchestrator import HoldOrchestrator
 from app.services.order.order_serializer import OrderSerializer
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class OrderService:
@@ -212,7 +212,7 @@ class OrderService:
         self,
         branch_id: str,
         *,
-        station: KitchenStation | None = None,
+        station: str | None = None,
     ) -> list[OrderResponse]:
         """Return CONFIRMED and SERVED kitchen queue orders filtered by branch & station."""
         orders = (
@@ -333,6 +333,7 @@ class OrderService:
                 detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
             )
         if order.status not in (
+            OrderStatus.PENDING,
             OrderStatus.SERVED,
             OrderStatus.PAYMENT_PENDING,
             OrderStatus.INVENTORY_RESERVED,

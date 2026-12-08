@@ -2,8 +2,9 @@
 
 from datetime import datetime
 
-from app.models.shelf_life_item_type import ShelfLifeItemType
 from pydantic import BaseModel, ConfigDict
+
+from app.models.shelf_life_item_type import ShelfLifeItemType
 
 
 class ShelfLifeRuleResponse(BaseModel):

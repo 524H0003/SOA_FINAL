@@ -60,11 +60,15 @@ export interface PermissionBits {
    * (UC-040).
    */
   readonly REPORT_VIEW: number;
-  /** Bit 11 (2048): Manage food suppliers and purchase orders (UC-042). */
+  /** Bit 11 (2048): Manage food suppliers and primary/backup config (UC-042). */
   readonly SUPPLIER_MANAGE: number;
+  /** Bit 12 (4096): Manage dish recipes and BOM (UC-020). */
+  readonly RECIPE_MANAGE: number;
+  /** Bit 13 (8192): Create, receive, and cancel purchase orders (UC-042). */
+  readonly PO_MANAGE: number;
 }
 
-/** Canonical 16-bit RBAC permission bit flags (bits 0..11 active). */
+/** Canonical 16-bit RBAC permission bit flags (bits 0..13 active). */
 export const PERMISSIONS: PermissionBits = {
   USER_READ: 1,
   USER_WRITE: 2,
@@ -78,6 +82,8 @@ export const PERMISSIONS: PermissionBits = {
   SHELF_LIFE_CONFIG: 512,
   REPORT_VIEW: 1024,
   SUPPLIER_MANAGE: 2048,
+  RECIPE_MANAGE: 4096,
+  PO_MANAGE: 8192,
 };
 
 /** Default 16-bit RBAC bitmask presets aligned with backend ROLE_BITMASKS. */
@@ -86,8 +92,8 @@ export const ROLE_DEFAULT_BITMASKS: Record<UserRole, number> = {
   CASHIER: 73,
   KITCHEN: 17,
   MARKETING: 129,
-  MANAGER: 3177,
-  ADMIN: 775,
+  MANAGER: 13417,
+  ADMIN: 6919,
 };
 
 /** Minimal entity with only an identifier. */
@@ -214,8 +220,18 @@ export interface MenuItem extends EntityWithId {
 export interface Warehouse extends BranchEntity {
   /** Display name of warehouse. */
   readonly name: string;
+  /** Warehouse type: MAIN (main warehouse) or ZONE (Kitchen / Bar zone). */
+  readonly warehouseType: "MAIN" | "ZONE";
+  /** Parent warehouse UUID (required for ZONE, null for MAIN). */
+  readonly parentWarehouseId: string | null;
+  /** Whether this is the default warehouse for the branch. */
+  readonly isDefault: boolean;
   /** Storage type description such as Kho lạnh, Kho khô. */
   readonly storageType: string;
+  /** Optional physical location/address. */
+  readonly location?: string | null;
+  /** Whether the warehouse is active. */
+  readonly isActive?: boolean;
 }
 
 /** Inventory ingredient tracking physical, held, consumed, and available stock. */
@@ -242,8 +258,17 @@ export interface Ingredient extends EntityWithId {
   readonly primaryExpiryDate?: string;
   /** Standard shelf-life hours after opening package (configured by Admin). */
   readonly openedShelfLifeHours?: number;
+  readonly storageCondition?: string;
   /** Current unit purchase cost in VND for BOM Cost Matrix (UC-037). */
   readonly unitCost?: number;
+  /** Optional supplier reference (id, contract code, or name). */
+  readonly supplierRef?: string;
+  /** Whether ingredient is active (ON/OFF). */
+  readonly isActive?: boolean;
+  readonly specification?: string;
+  readonly usageInstructions?: string;
+  readonly imageUrl?: string;
+  readonly updatedAt?: string;
 }
 
 /** Cart draft item before placing an order round. */
@@ -420,6 +445,10 @@ export interface Supplier extends EntityWithId {
   readonly contractCode: string;
   /** Whether supplier contract is active. */
   readonly isActive: boolean;
+  /** Default primary supplier flag. */
+  readonly isPrimary?: boolean;
+  /** Ordered list of backup supplier IDs. */
+  readonly backupSupplierIds?: readonly string[];
 }
 
 /** Procurement lifecycle state for a purchase order. */
@@ -461,6 +490,46 @@ export interface PurchaseOrder extends BranchEntity {
   readonly lines: readonly PurchaseOrderLine[];
 }
 
+/** Stock transfer line entity. */
+export interface StockTransferLineRecord {
+  readonly id: string;
+  readonly ingredientId: string;
+  readonly lotNo: string;
+  readonly expiryDate: string;
+  readonly requestedQty: number;
+  readonly shippedQty: number;
+  readonly receivedQty: number;
+  readonly unit: string;
+  readonly status: string;
+}
+
+/** Stock transfer document moving goods from MAIN -> ZONE (Kitchen / Bar). */
+export interface StockTransferRecord {
+  readonly id: string;
+  readonly documentNo: string;
+  readonly sourceWarehouseId: string;
+  readonly destWarehouseId: string;
+  readonly status: string;
+  readonly requestedAt: string;
+  readonly receivedAt?: string | null;
+  readonly notes?: string | null;
+  readonly lines: readonly StockTransferLineRecord[];
+}
+
+/** Per-dish daily availability synced across ZONE & MAIN warehouses. */
+export interface DailyStockAvailabilityRecord {
+  readonly id: string;
+  readonly branchId: string;
+  readonly shiftDate: string;
+  readonly menuItemId: string;
+  readonly maxServings: number;
+  readonly mainMaxServings: number;
+  readonly isLowStock: boolean;
+  readonly needsReplenishment: boolean;
+  readonly isAvailable: boolean;
+  readonly limitingIngredientId?: string | null;
+}
+
 /** Persisted end-of-day stocktake audit report saved on shift closure. */
 export interface StocktakeRecord extends BranchEntity {
   /** ISO timestamp when stocktake was finalized. */
@@ -473,6 +542,12 @@ export interface StocktakeRecord extends BranchEntity {
   readonly discrepancyCount: number;
   /** Concise Vietnamese summary of key variances or exact match. */
   readonly summary: string;
+  /** Monetary shrinkage value in VND. */
+  readonly shrinkageValue?: number;
+  /** Alert threshold triggered flag. */
+  readonly shrinkageAlertTriggered?: boolean;
+  /** Lifecycle status OPEN or CLOSED. */
+  readonly status?: string;
 }
 
 /** Type of kitchen shelf-life label: opened raw package or prep batch. */
@@ -493,6 +568,10 @@ export interface PrepTemplate extends EntityWithId {
   readonly unit: string;
   /** Standard shelf-life hours after preparation (configured by Admin). */
   readonly prepShelfLifeHours: number;
+  readonly storageCondition?: string;
+  readonly code?: string;
+  readonly isActive?: boolean;
+  readonly updatedAt?: string;
 }
 
 /** Tracked shelf-life label for opened raw ingredients or prep batches. */
@@ -593,6 +672,10 @@ export interface RestaurantState {
   readonly menuItems: readonly MenuItem[];
   /** Warehouses across branches. */
   readonly warehouses: readonly Warehouse[];
+  /** Internal stock transfers moving MAIN -> ZONE. */
+  readonly stockTransfers?: readonly StockTransferRecord[];
+  /** Per-dish daily availability synced across ZONE & MAIN warehouses. */
+  readonly dailyAvailability?: readonly DailyStockAvailabilityRecord[];
   /** Inventory ingredients. */
   readonly ingredients: readonly Ingredient[];
   /** Standardized prep batch templates governed by Admin. */

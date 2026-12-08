@@ -24,6 +24,7 @@ import {
 import {
   convertApiBranch,
   convertApiCampaignToVoucher,
+  convertApiDailyAvailability,
   convertApiIngredient,
   convertApiMenuItem,
   convertApiOrder,
@@ -33,6 +34,7 @@ import {
   convertApiServiceCall,
   convertApiShelfLifeLabel,
   convertApiStocktake,
+  convertApiStockTransfer,
   convertApiSupplier,
   convertApiTable,
   convertApiTableSession,
@@ -50,7 +52,10 @@ function hasStoredQrToken(): boolean {
   if (typeof window === "undefined") {
     return false;
   }
-  return (window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "").trim().length > 0;
+  return (
+    (window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "").trim().length >
+    0
+  );
 }
 
 /** Extracts successful array payload or falls back to empty array. */
@@ -119,7 +124,7 @@ export class StateLoaderService {
   constructor() {
     const savedBranch =
       typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "";
     this.cachedState = createEmptyRestaurantState(savedBranch);
   }
@@ -168,7 +173,7 @@ export class StateLoaderService {
     const savedBranch =
       preferredBranchId ??
       (typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "");
     const activeBranchId =
       branches.find((b) => b.id === savedBranch)?.id ??
@@ -179,25 +184,29 @@ export class StateLoaderService {
       window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranchId);
     }
 
-    const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
+    const branchParam = activeBranchId
+      ? { branch_id: activeBranchId }
+      : undefined;
+    const canReadTables =
+      (userBitmask &
+        (PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.PAYMENT_MAN |
+          PERMISSIONS.MENU_MANAGE |
+          PERMISSIONS.REPORT_VIEW)) !==
+        0 || hasStoredQrToken();
+
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.ORDER_CREATE | PERMISSIONS.MENU_MANAGE,
-        () => restaurantApi.listTables(branchParam),
+      requestArrayIf(canReadTables, () =>
+        restaurantApi.listTables(branchParam),
       ),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.ORDER_CREATE |
-          PERMISSIONS.PAYMENT_MAN |
-          PERMISSIONS.MENU_MANAGE,
-        () =>
-          restaurantApi.listTableSessions(
-            activeBranchId
-              ? { branch_id: activeBranchId, status: "OPEN" }
-              : { status: "OPEN" },
-          ),
+      requestArrayIf(canReadTables, () =>
+        restaurantApi.listTableSessions(
+          activeBranchId
+            ? { branch_id: activeBranchId, status: "OPEN" }
+            : { status: "OPEN" },
+        ),
       ),
       requestArray(userBitmask, PERMISSIONS.ORDER_CREATE, () =>
         restaurantApi.listServiceCalls(branchParam),
@@ -217,27 +226,54 @@ export class StateLoaderService {
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listWarehouses(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listIngredients(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW |
+          PERMISSIONS.SUPPLIER_MANAGE,
+        () => inventoryApi.listIngredients(),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listStock(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listStock(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listRecipes(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listRecipes(),
       ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listStocktakes({ branch_id: activeBranchId }),
       ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
-        inventoryOpsApi.listSuppliers(),
-      ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
-        inventoryOpsApi.listPurchaseOrders(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.PO_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.ORDER_PROCESS,
+        () => inventoryOpsApi.listSuppliers(),
       ),
       requestArray(
         userBitmask,
-        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        PERMISSIONS.PO_MANAGE,
+        () => inventoryOpsApi.listPurchaseOrders(branchParam),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.INVENTORY_MAN,
         () => inventoryOpsApi.listPrepTemplates(),
       ),
       requestArray(
@@ -262,6 +298,18 @@ export class StateLoaderService {
         PERMISSIONS.PAYMENT_MAN | PERMISSIONS.REPORT_VIEW,
         () => paymentApi.listTransactions(),
       ),
+      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
+        inventoryApi.listStockTransfers(branchParam),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.MENU_MANAGE |
+          PERMISSIONS.RECIPE_MANAGE,
+        () => inventoryApi.listAvailability(branchParam),
+      ),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -284,6 +332,10 @@ export class StateLoaderService {
     const rawUsers = unwrapArray(results[17]);
     const rawPrices = unwrapArray(results[18]);
     const portalResult = results[19];
+    const rawCategories = unwrapArray(results[20]);
+    const rawTransactions = unwrapArray(results[21]);
+    const rawTransfers = unwrapArray(results[22]);
+    const rawAvailability = unwrapArray(results[23]);
     let portalConfig: PortalConfig | undefined = this.cachedState.portalConfig;
     if (
       portalResult?.status === "fulfilled" &&
@@ -328,10 +380,7 @@ export class StateLoaderService {
       );
     }
 
-    const rawCategories = unwrapArray(results[20]);
-    const categoryNameById = new Map(
-      rawCategories.map((c) => [c.id, c.name]),
-    );
+    const categoryNameById = new Map(rawCategories.map((c) => [c.id, c.name]));
     const menuItems = rawMenu.map((m) =>
       convertApiMenuItem(
         {
@@ -361,10 +410,13 @@ export class StateLoaderService {
     const sessions = rawSessions.map((s) =>
       convertApiTableSession(s, roundCountBySession.get(s.id) ?? 0),
     );
-    const rawTransactions = unwrapArray(results[21]);
     const txByOrderId = new Map<
       string,
-      { readonly tipAmount: number; readonly method: string; readonly refCode: string }
+      {
+        readonly tipAmount: number;
+        readonly method: string;
+        readonly refCode: string;
+      }
     >();
     for (const tx of rawTransactions) {
       if (tx.status.toUpperCase() === "SUCCEEDED" && tx.order_id) {
@@ -389,7 +441,9 @@ export class StateLoaderService {
         ...base,
         tipAmount: tx.tipAmount,
         paymentStatus:
-          tx.method === "CASH" ? ("PAID_CASH" as const) : ("PAID_ONLINE" as const),
+          tx.method === "CASH"
+            ? ("PAID_CASH" as const)
+            : ("PAID_ONLINE" as const),
         receiptId: base.receiptId ?? `RCP-${tx.refCode}`,
       };
     });
@@ -424,11 +478,13 @@ export class StateLoaderService {
       sessions,
       menuItems,
       warehouses,
+      stockTransfers: rawTransfers.map(convertApiStockTransfer),
+      dailyAvailability: rawAvailability.map(convertApiDailyAvailability),
       ingredients,
       prepTemplates: rawPrepTemplates.map((p) =>
         convertApiPrepTemplate(
           p,
-          ingredientMap.get(p.source_ingredient_id)?.name ?? "",
+          ingredientMap.get(p.source_ingredient_id ?? "")?.name ?? "",
         ),
       ),
       shelfLifeLabels: rawLabels.map(convertApiShelfLifeLabel),
@@ -442,7 +498,10 @@ export class StateLoaderService {
         ),
       ),
       stocktakeHistory: rawStocktakes
-        .filter((stocktake) => stocktake.status === "CLOSED" || stocktake.total_items > 0)
+        .filter(
+          (stocktake) =>
+            stocktake.status === "CLOSED" || stocktake.total_items > 0,
+        )
         .map((stocktake) =>
           convertApiStocktake(
             stocktake,
@@ -450,7 +509,11 @@ export class StateLoaderService {
           ),
         ),
       wasteRecords: rawWaste.map((w) =>
-        convertApiWasteDisposal(w, ingredientMap.get(w.ingredient_id)),
+        convertApiWasteDisposal(
+          w,
+          ingredientMap.get(w.ingredient_id),
+          warehouseBranchMap.get(w.warehouse_id ?? "") ?? activeBranchId,
+        ),
       ),
       orders,
       vouchers: rawCampaigns.map(convertApiCampaignToVoucher),

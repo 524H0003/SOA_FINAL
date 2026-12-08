@@ -1,5 +1,18 @@
 """IngredientController implementing UC-018 ingredient CRUD and UC-037 price management."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    INVENTORY_PRICE_WRITE,
+    ORDER_PROCESS,
+    RECIPE_MANAGE,
+    REPORT_VIEW,
+    SHELF_LIFE_CONFIG,
+)
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
@@ -12,17 +25,6 @@ from app.schemas.ingredient.ingredient_price_update_request import (
 from app.schemas.ingredient.ingredient_response import IngredientResponse
 from app.schemas.ingredient.ingredient_update_request import IngredientUpdateRequest
 from app.services.ingredient.ingredient_service import IngredientService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import delete, get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import (
-    INVENTORY_MAN,
-    INVENTORY_PRICE_WRITE,
-    ORDER_PROCESS,
-    REPORT_VIEW,
-)
 
 
 @router(prefix="/api/v1/ingredients")
@@ -68,25 +70,46 @@ class IngredientController:
         """List non-deleted catalog ingredients."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, ORDER_PROCESS, REPORT_VIEW],
+            [
+                INVENTORY_MAN,
+                INVENTORY_PRICE_WRITE,
+                ORDER_PROCESS,
+                RECIPE_MANAGE,
+                REPORT_VIEW,
+                SHELF_LIFE_CONFIG,
+            ],
         )
         return [
             IngredientResponse.model_validate(i)
             for i in self.service.list_ingredients(category=category, keyword=q)
         ]
 
-    @get("/{ingredient_id}", response_model=IngredientResponse, summary="Get Ingredient (UC-018)")
+    @get(
+        "/{ingredient_id}",
+        response_model=IngredientResponse,
+        summary="Get Ingredient (UC-018)",
+    )
     async def get_ingredient(self, ingredient_id: str, request: Request) -> IngredientResponse:
         """Retrieve a catalog ingredient by UUID."""
         await self.auth.require_any_permission(
             request,
-            [INVENTORY_MAN, INVENTORY_PRICE_WRITE, ORDER_PROCESS, REPORT_VIEW],
+            [
+                INVENTORY_MAN,
+                INVENTORY_PRICE_WRITE,
+                ORDER_PROCESS,
+                RECIPE_MANAGE,
+                REPORT_VIEW,
+                SHELF_LIFE_CONFIG,
+            ],
         )
         ingredient = self.service.get_by_id(ingredient_id)
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         return IngredientResponse.model_validate(ingredient)
 

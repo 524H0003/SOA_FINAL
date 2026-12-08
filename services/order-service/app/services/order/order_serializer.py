@@ -2,8 +2,10 @@
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.menu_item_detail import MenuItemDetail
-from app.models.kitchen_station import KitchenStation
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.quote import Quote
@@ -11,8 +13,6 @@ from app.models.quote_status import QuoteStatus
 from app.schemas.order.order_response import OrderResponse
 from app.schemas.order.quote_response import QuoteResponse
 from app.schemas.order_item.order_item_response import OrderItemResponse
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class OrderSerializer:
@@ -27,7 +27,7 @@ class OrderSerializer:
     def resolve_item_pricing(
         menu_item: MenuItemDetail,
         modifier_name: str | None,
-    ) -> tuple[Decimal, Decimal, KitchenStation]:
+    ) -> tuple[Decimal, Decimal, str]:
         """Validate availability and resolve (unit_price, quantity_factor, station)."""
         if not menu_item.is_available or menu_item.state.upper() != "AVAILABLE":
             raise HTTPException(
@@ -54,10 +54,9 @@ class OrderSerializer:
                 )
             unit_price = unit_price + matched.price_delta
             quantity_factor = matched.quantity_factor
-        try:
-            station = KitchenStation(menu_item.station.upper())
-        except ValueError:
-            station = KitchenStation.HOT_POT
+
+        station = menu_item.station.upper()
+
         return OrderSerializer.quantize_money(unit_price), quantity_factor, station
 
     @staticmethod
@@ -84,7 +83,7 @@ class OrderSerializer:
         db: Session,
         order: Order,
         *,
-        station_filter: KitchenStation | None = None,
+        station_filter: str | None = None,
         compensation_pending: bool = False,
     ) -> OrderResponse:
         """Serialize Order with non-deleted items and latest ACTIVE/LOCKED quote."""

@@ -1,8 +1,9 @@
 """PermissionCatalogResponse schema for GET /api/v1/admin/permissions/catalog."""
 
+from pydantic import BaseModel
+
 from app.schemas.role.permission_catalog_item import PermissionCatalogItem
 from app.schemas.role.role_response import RoleResponse
-from pydantic import BaseModel
 
 
 class PermissionCatalogResponse(BaseModel):

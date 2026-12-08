@@ -3,13 +3,16 @@
 from datetime import date
 from decimal import Decimal
 
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
+from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.stock.stock_item_response import StockItemResponse
 from app.schemas.stock.stock_query_response import StockQueryResponse
 from app.services.warehouse.warehouse_service import WarehouseService
-from sqlalchemy.orm import Session
 
 
 def get_or_create_stock(
@@ -59,14 +62,55 @@ class StockQueryService:
         *,
         keyword: str | None = None,
         low_stock_only: bool = False,
+        warehouse_type: WarehouseType | None = None,
+        warehouse_id: str | None = None,
     ) -> StockQueryResponse:
-        """Return physical, reserved, available, and low-stock flags for a branch warehouse."""
-        warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+        """Return physical, reserved, available, and low-stock flags for a branch warehouse.
+
+        If warehouse_id is provided, filters to that specific warehouse.
+        If warehouse_type is provided, filters to matching warehouses of that type (MAIN or ZONE).
+        Otherwise, uses the default warehouse for the branch.
+        """
+        if warehouse_id:
+            warehouse = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.id == warehouse_id,
+                    Warehouse.branch_id == branch_id,
+                    Warehouse.is_active.is_(True),
+                    Warehouse.is_deleted.is_(False),
+                )
+                .first()
+            )
+            if warehouse is None:
+                raise ValueError(f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'")
+            wh_ids = [warehouse.id]
+        elif warehouse_type:
+            matching_warehouses = (
+                self.db.query(Warehouse)
+                .filter(
+                    Warehouse.branch_id == branch_id,
+                    Warehouse.warehouse_type == warehouse_type,
+                    Warehouse.is_active.is_(True),
+                    Warehouse.is_deleted.is_(False),
+                )
+                .all()
+            )
+            if not matching_warehouses:
+                raise ValueError(
+                    f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
+                )
+            warehouse = next((w for w in matching_warehouses if w.is_default), matching_warehouses[0])
+            wh_ids = [w.id for w in matching_warehouses]
+        else:
+            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+            wh_ids = [warehouse.id]
+
         rows = (
             self.db.query(Stock, Ingredient)
             .join(Ingredient, Stock.ingredient_id == Ingredient.id)
             .filter(
-                Stock.warehouse_id == warehouse.id,
+                Stock.warehouse_id.in_(wh_ids),
                 Stock.is_deleted.is_(False),
                 Ingredient.is_deleted.is_(False),
             )
@@ -92,7 +136,7 @@ class StockQueryService:
             items.append(
                 StockItemResponse(
                     stock_id=stock.id,
-                    warehouse_id=warehouse.id,
+                    warehouse_id=stock.warehouse_id,
                     branch_id=branch_id,
                     ingredient_id=ingredient.id,
                     ingredient_name=ingredient.name,
@@ -121,12 +165,51 @@ class StockQueryService:
         *,
         branch_id: str | None = None,
         ingredient_id: str | None = None,
+        warehouse_type: WarehouseType | None = None,
+        warehouse_id: str | None = None,
     ) -> list[StockLedger]:
-        """Return immutable stock_ledger audit entries filtered by branch and ingredient."""
+        """Return immutable stock_ledger audit entries.
+
+        Filtered by branch, ingredient, and warehouse type or specific warehouse.
+        """
         query = self.db.query(StockLedger).filter(StockLedger.is_deleted.is_(False))
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
-            query = query.filter(StockLedger.warehouse_id == warehouse.id)
+            if warehouse_id:
+                warehouse = (
+                    self.db.query(Warehouse)
+                    .filter(
+                        Warehouse.id == warehouse_id,
+                        Warehouse.branch_id == branch_id,
+                        Warehouse.is_active.is_(True),
+                        Warehouse.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if warehouse is None:
+                    raise ValueError(
+                        f"Warehouse '{warehouse_id}' not found for branch '{branch_id}'"
+                    )
+                wh_ids = [warehouse.id]
+            elif warehouse_type:
+                matching = (
+                    self.db.query(Warehouse)
+                    .filter(
+                        Warehouse.branch_id == branch_id,
+                        Warehouse.warehouse_type == warehouse_type,
+                        Warehouse.is_active.is_(True),
+                        Warehouse.is_deleted.is_(False),
+                    )
+                    .all()
+                )
+                if not matching:
+                    raise ValueError(
+                        f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
+                    )
+                wh_ids = [w.id for w in matching]
+            else:
+                warehouse = self.warehouse_service.get_default_for_branch(branch_id)
+                wh_ids = [warehouse.id]
+            query = query.filter(StockLedger.warehouse_id.in_(wh_ids))
         if ingredient_id:
             query = query.filter(StockLedger.ingredient_id == ingredient_id)
         return query.order_by(StockLedger.created_at.desc()).all()
