@@ -320,9 +320,7 @@ class StocktakeService:
                 )
         waste_totals: dict[str, Decimal] = {}
         disposals = (
-            self.db.query(WasteDisposal)
-            .filter(WasteDisposal.warehouse_id.in_(wh_ids))
-            .all()
+            self.db.query(WasteDisposal).filter(WasteDisposal.warehouse_id.in_(wh_ids)).all()
         )
         for waste in disposals:
             if _utc_date(waste.created_at) == target_day:

@@ -21,6 +21,7 @@ from app.core.auth_guard import get_user_auth_client
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.main import app
+from app.models.daily_stock_availability import DailyStockAvailability
 from app.models.event_outbox import EventOutbox
 from app.models.ingredient import Ingredient
 from app.models.ingredient_price_history import IngredientPriceHistory
@@ -33,12 +34,11 @@ from app.models.recipe import Recipe
 from app.models.recipe_item import RecipeItem
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_rule import ShelfLifeRule
+from app.models.shrinkage_reset_audit_log import ShrinkageResetAuditLog
 from app.models.stock import Stock
 from app.models.stock_adjustment import StockAdjustment
 from app.models.stock_hold import StockHold
 from app.models.stock_issue import StockIssue
-from app.models.daily_stock_availability import DailyStockAvailability
-from app.models.shrinkage_reset_audit_log import ShrinkageResetAuditLog
 from app.models.stock_ledger import StockLedger
 from app.models.stock_receipt import StockReceipt
 from app.models.stock_receipt_line import StockReceiptLine

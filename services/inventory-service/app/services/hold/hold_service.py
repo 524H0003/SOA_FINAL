@@ -69,9 +69,11 @@ class HoldService:
             query = query.filter(StockHold.reference_id == order_id)
         if branch_id:
             zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
-            wh_ids = [w.id for w in zone_whs] if zone_whs else [
-                self.warehouse_service.get_default_for_branch(branch_id).id
-            ]
+            wh_ids = (
+                [w.id for w in zone_whs]
+                if zone_whs
+                else [self.warehouse_service.get_default_for_branch(branch_id).id]
+            )
             query = query.filter(StockHold.warehouse_id.in_(wh_ids))
         rows = query.order_by(StockHold.created_at.desc()).all()
         grouped: dict[str, list[StockHold]] = {}

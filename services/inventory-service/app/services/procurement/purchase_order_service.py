@@ -209,8 +209,6 @@ class PurchaseOrderService:
         self.db.add(po)
         self.db.flush()
 
-        for resolved_ing_id, _ in resolved_lines:
-            pass
         for idx, (resolved_ing_id, _) in enumerate(resolved_lines):
             line = data.lines[idx]
             self.db.add(

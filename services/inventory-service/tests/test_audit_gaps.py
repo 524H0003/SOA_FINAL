@@ -1,4 +1,4 @@
-"""Integration tests covering BAR warehouse, Supplier/PO SoD, SKU map, pulls, shrinkage, and availability."""
+"""Integration tests BAR warehouse, Supplier/PO SoD, SKU map, pulls, shrinkage, and availability."""
 
 from datetime import date, timedelta
 from decimal import Decimal
@@ -123,7 +123,14 @@ def test_supplier_po_sod_and_sku_mapping(
             json={
                 "branch_id": b1,
                 "supplier_id": sup_id,
-                "lines": [{"supplier_sku": "EXT-I1345", "unit": "kg", "ordered_qty": "5", "unit_cost": "300000"}],
+                "lines": [
+                    {
+                        "supplier_sku": "EXT-I1345",
+                        "unit": "kg",
+                        "ordered_qty": "5",
+                        "unit_cost": "300000",
+                    }
+                ],
             },
             headers={"Cookie": "access_token=it_admin"},
         ).status_code
@@ -281,7 +288,7 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     )
     assert refreshed.status_code == 200
     dish1 = next(row for row in refreshed.json() if row["menu_item_id"] == "dish-1")
-    # dish-1 needs 200g beef (15kg in kitchen -> 75 servings) and 500ml broth (8L in kitchen -> 16 servings)
+    # dish-1 needs 200g beef (15kg in kitchen -> 75 servings) and 500ml broth
     assert dish1["max_servings"] == 16
     assert dish1["is_available"] is True
     assert dish1["is_low_stock"] is True  # broth physical 8L <= min_threshold 12L
@@ -313,7 +320,7 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     assert dish1_after["needs_replenishment"] is True
     assert dish1_after["is_available"] is True
 
-    # Consume hold and verify reverse traceability traces Order -> StockHold -> HOLD_CONSUME -> Transfer
+    # hold and verify reverse traceability traces Order -> StockHold -> HOLD_CONSUME -> Transfer
     consumed = client.post(f"/api/v1/holds/{hold_id}/consume")
     assert consumed.status_code == 200
     trace = client.get(

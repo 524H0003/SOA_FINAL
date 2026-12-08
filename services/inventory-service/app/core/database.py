@@ -95,19 +95,19 @@ def init_database() -> None:
             conn.execute(
                 text(
                     "ALTER TABLE suppliers "
-                    "ADD COLUMN IF NOT EXISTS backup_supplier_ids JSONB NOT NULL DEFAULT '[]'::jsonb;"
+                    "ADD COLUMN IF NOT EXISTS backup_supplier_ids JSONB NOT NULL DEFAULT '[]'::jsonb;"  # noqa: E501
                 )
             )
             conn.execute(
                 text(
                     "ALTER TABLE stocktakes "
-                    "ADD COLUMN IF NOT EXISTS pulled_receipts_json JSONB NOT NULL DEFAULT '[]'::jsonb;"
+                    "ADD COLUMN IF NOT EXISTS pulled_receipts_json JSONB NOT NULL DEFAULT '[]'::jsonb;"  # noqa: E501
                 )
             )
             conn.execute(
                 text(
                     "ALTER TABLE stocktakes "
-                    "ADD COLUMN IF NOT EXISTS pulled_exports_json JSONB NOT NULL DEFAULT '[]'::jsonb;"
+                    "ADD COLUMN IF NOT EXISTS pulled_exports_json JSONB NOT NULL DEFAULT '[]'::jsonb;"  # noqa: E501
                 )
             )
             conn.execute(

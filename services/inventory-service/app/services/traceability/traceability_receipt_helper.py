@@ -53,7 +53,7 @@ class TraceabilityReceiptHelper:
     def trace_receipt_chain(
         self, ingredient_id: str, warehouse_id: str
     ) -> list[ReceiptChainItemDict]:
-        """Trace back from stock (direct MAIN receipt or ZONE transfer) to receipt lines & supplier."""
+        """Trace back stock (direct MAIN receipt or ZONE transfer) to receipt lines & supplier."""
         receipt_lines = (
             self.db.query(StockReceiptLine)
             .join(StockReceipt, StockReceiptLine.receipt_id == StockReceipt.id)
