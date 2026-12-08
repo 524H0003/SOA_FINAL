@@ -423,4 +423,4 @@ class HoldService:
                 released_count += 1
         if released_count > 0 or protected_count > 0:
             self.db.commit()
-        return {"released": released_count, "protected": protected_count}
+        return {"released_count": released_count, "protected_count": protected_count}

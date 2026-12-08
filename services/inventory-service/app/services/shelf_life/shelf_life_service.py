@@ -6,8 +6,11 @@ from decimal import Decimal
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.models.prep_template import PrepTemplate
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_label_status import ShelfLifeLabelStatus
+from app.models.shelf_life_item_type import ShelfLifeItemType
+from app.models.shelf_life_rule import ShelfLifeRule
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
@@ -29,10 +32,11 @@ class ShelfLifeService:
         self,
         data: ShelfLifeLabelCreateRequest,
         *,
+        warehouse_id: str,
         created_by: str,
     ) -> ShelfLifeLabel:
         """Create a new shelf life label for a received batch."""
-        warehouse = self.warehouse_service.get_by_id(data.warehouse_id)
+        warehouse = self.warehouse_service.get_by_id(warehouse_id)
         if warehouse is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -41,9 +45,75 @@ class ShelfLifeService:
                     "message": "Warehouse not found",
                 },
             )
+
+        # Resolve ingredient_id from rule or prep_template
+        ingredient_id = None
+        if data.label_type == ShelfLifeItemType.RAW_OPENED:
+            if not data.rule_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "RULE_ID_REQUIRED",
+                        "message": "rule_id is required for RAW_OPENED label type",
+                    },
+                )
+            rule = (
+                self.db.query(ShelfLifeRule)
+                .filter(ShelfLifeRule.id == data.rule_id, ShelfLifeRule.is_deleted.is_(False))
+                .first()
+            )
+            if rule is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "RULE_NOT_FOUND",
+                        "message": "Shelf life rule not found",
+                    },
+                )
+            ingredient_id = rule.ingredient_id
+        elif data.label_type == ShelfLifeItemType.PREP_BATCH:
+            if not data.prep_template_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "PREP_TEMPLATE_ID_REQUIRED",
+                        "message": "prep_template_id is required for PREP_BATCH label type",
+                    },
+                )
+            prep = (
+                self.db.query(PrepTemplate)
+                .filter(PrepTemplate.id == data.prep_template_id, PrepTemplate.is_deleted.is_(False))
+                .first()
+            )
+            if prep is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "PREP_TEMPLATE_NOT_FOUND",
+                        "message": "Prep template not found",
+                    },
+                )
+            if prep.source_ingredient_id is None:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail={
+                        "code": "PREP_TEMPLATE_MISSING_INGREDIENT",
+                        "message": "Prep template has no source ingredient",
+                    },
+                )
+            ingredient_id = prep.source_ingredient_id
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "INVALID_LABEL_TYPE",
+                    "message": f"Unsupported label type: {data.label_type}",
+                },
+            )
+
         label = ShelfLifeLabel(
             warehouse_id=warehouse.id,
-            ingredient_id=data.ingredient_id,
+            ingredient_id=ingredient_id,
             lot_no=data.lot_no,
             expiry_date=data.expiry_date,
             received_qty=data.received_qty,

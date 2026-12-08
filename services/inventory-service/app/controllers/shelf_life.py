@@ -33,6 +33,7 @@ from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
 )
 from app.services.shelf_life.shelf_life_config_service import ShelfLifeConfigService
 from app.services.shelf_life.shelf_life_service import ShelfLifeService
+from app.services.warehouse.warehouse_service import WarehouseService
 
 
 @router(prefix="/api/v1/shelf-life")
@@ -128,8 +129,10 @@ class ShelfLifeController:
         """Create an ACTIVE Date label computing min(primary, secondary) expiry (KDS)."""
         claims = await self.auth.require_any_permission(request, [ORDER_PROCESS, INVENTORY_MAN])
         self.auth.enforce_branch_scope(claims, body.branch_id)
+        warehouse_service = WarehouseService(self.service.db)
+        warehouse = warehouse_service.get_default_for_branch(body.branch_id)
         return ShelfLifeLabelResponse.model_validate(
-            self.service.create_label(body, printed_by=claims.sub)
+            self.service.create_label(body, warehouse_id=warehouse.id, created_by=claims.sub)
         )
 
     @post(
