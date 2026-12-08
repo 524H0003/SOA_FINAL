@@ -15,3 +15,5 @@ class ReceiptChainItemDict(TypedDict):
     unit: str
     supplier_code: str | None
     supplier_name: str | None
+    supplier_sku: str | None
+    supplier_item_name: str | None

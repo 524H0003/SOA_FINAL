@@ -1,4 +1,6 @@
-"""WasteDisposalService implementing UC-039 waste/loss vouchers with ledger debit."""
+"""WasteDisposalService for recording ingredient waste and disposal (UC-039)."""
+
+from decimal import Decimal
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -7,29 +9,19 @@ from app.models.ingredient import Ingredient
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
+from app.models.warehouse import Warehouse
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.waste.waste_disposal_create_request import WasteDisposalCreateRequest
 from app.services.warehouse.warehouse_service import WarehouseService
 
 
 class WasteDisposalService:
-    """Records direct waste/spoilage disposals protecting active checkout holds (UC-039)."""
+    """Record waste disposal events with stock deduction and ledger audit trail."""
 
     def __init__(self, db: Session) -> None:
         """Initialize WasteDisposalService with DB session."""
         self.db = db
         self.warehouse_service = WarehouseService(db)
-
-    def list_disposals(self, branch_id: str | None = None) -> list[WasteDisposal]:
-        """List waste disposal vouchers optionally filtered by branch ZONE warehouses."""
-        query = self.db.query(WasteDisposal)
-        if branch_id:
-            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
-            wh_ids = [w.id for w in zone_whs] if zone_whs else [
-                self.warehouse_service.get_zone_warehouse(branch_id).id
-            ]
-            query = query.filter(WasteDisposal.warehouse_id.in_(wh_ids))
-        return query.order_by(WasteDisposal.created_at.desc()).all()
 
     def create_disposal(
         self,
@@ -37,8 +29,17 @@ class WasteDisposalService:
         *,
         disposed_by: str,
     ) -> WasteDisposal:
-        """Deduct available physical stock, write StockLedger, and save WasteDisposal."""
-        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
+        """Create a waste disposal record, deduct stock, and create ledger entry."""
+        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        if warehouse is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={
+                    "code": "WAREHOUSE_NOT_FOUND",
+                    "message": "Default warehouse not found for branch",
+                },
+            )
+
         ingredient = (
             self.db.query(Ingredient)
             .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))
@@ -52,6 +53,7 @@ class WasteDisposalService:
                     "message": "Ingredient not found",
                 },
             )
+
         stock = (
             self.db.query(Stock)
             .filter(
@@ -74,6 +76,17 @@ class WasteDisposalService:
         stock.quantity_on_hand = before - data.quantity
         stock.version += 1
 
+        # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry
+        source_ledger = self.db.query(StockLedger).filter(
+            StockLedger.warehouse_id == warehouse.id,
+            StockLedger.ingredient_id == ingredient.id,
+            StockLedger.change_type == StockLedgerType.INBOUND,
+            StockLedger.is_deleted.is_(False),
+        ).order_by(StockLedger.created_at.desc()).first()
+
+        supplier_sku = source_ledger.supplier_sku if source_ledger else None
+        supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
+
         ledger = StockLedger(
             stock_id=stock.id,
             warehouse_id=warehouse.id,
@@ -86,6 +99,8 @@ class WasteDisposalService:
             reference_id=ingredient.id,
             actor_id=disposed_by,
             reason=f"{data.reason_category}: {data.reason_detail or ''}".strip(": "),
+            supplier_sku=supplier_sku,
+            supplier_item_name=supplier_item_name,
             is_deleted=False,
         )
         self.db.add(ledger)

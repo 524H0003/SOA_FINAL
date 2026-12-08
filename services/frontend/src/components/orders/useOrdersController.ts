@@ -206,10 +206,10 @@ export function useOrdersController() {
                 if (!cancelled) {
                   refreshState();
                 }
-              }, 1000);
+              }, 3000);
             }
           });
-        }, 1500);
+        }, 3000);
       })
       .catch((err: unknown) => {
         if (cancelled) {

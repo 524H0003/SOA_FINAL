@@ -14,5 +14,7 @@ class PurchaseOrderLineResponse(BaseModel):
     ordered_qty: Decimal
     received_qty: Decimal
     unit_cost: Decimal
+    supplier_sku: str | None = None
+    supplier_item_name: str | None = None
 
     model_config = ConfigDict(from_attributes=True)

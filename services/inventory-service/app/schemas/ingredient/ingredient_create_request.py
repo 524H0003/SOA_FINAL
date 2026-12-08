@@ -5,7 +5,6 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 class IngredientCreateRequest(BaseModel):
     """Payload to create an ingredient with optional initial stock for a branch."""
 
@@ -19,5 +18,6 @@ class IngredientCreateRequest(BaseModel):
     supplier_ref: str | None = Field(default=None, max_length=255)
     initial_quantity: Decimal = Field(default=Decimal("0.0000"), ge=Decimal("0"))
     primary_expiry_date: date | None = Field(default=None)
+    is_active: bool = Field(default=True)
 
     model_config = ConfigDict(extra="forbid")

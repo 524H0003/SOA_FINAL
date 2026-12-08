@@ -31,4 +31,6 @@ class StockReceiptLine(Base, BaseEntity):
     expiry_date: Mapped[date] = mapped_column(Date, nullable=False)
     received_qty: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    supplier_sku: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    supplier_item_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

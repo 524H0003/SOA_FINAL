@@ -254,11 +254,6 @@ export function InventoryMainView({
                       </TabsTrigger>
                     ) : null}
                     <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
-                    {!hasInventoryMan ? (
-                      <TabsTrigger value="daily-export">
-                        Xuất bán theo ngày
-                      </TabsTrigger>
-                    ) : null}
                   </TabsList>
                 </ScrollRow>
 

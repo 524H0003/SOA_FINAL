@@ -14,5 +14,7 @@ class StockReceiptLineInput(BaseModel):
     expiry_date: date
     received_qty: Decimal = Field(..., gt=Decimal("0"))
     unit: str = Field(..., min_length=1, max_length=20)
+    supplier_sku: str | None = Field(default=None, max_length=100)
+    supplier_item_name: str | None = Field(default=None, max_length=255)
 
     model_config = ConfigDict(extra="forbid")

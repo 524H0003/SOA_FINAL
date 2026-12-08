@@ -102,6 +102,11 @@ export function UserPermissionPanel({
               <InlineRow>
                 <Label>Vai trò</Label>
                 <Badge variant="outline">{getRoleLabel(draftRole)}</Badge>
+                {isSelf && draftRole === "ADMIN" && (
+                  <span className="text-xs text-amber-600 dark:text-amber-400 ml-2">
+                    (Không thể tự thay đổi vai trò ADMIN)
+                  </span>
+                )}
               </InlineRow>
 
               {draftRole !== "ADMIN" && !isSelf ? (
@@ -115,7 +120,17 @@ export function UserPermissionPanel({
                     }
                   />
                 </InlineRow>
-              ) : null}
+              ) : (
+                isSelf && draftRole === "ADMIN" && (
+                  <InlineRow>
+                    <Label>Khóa tài khoản</Label>
+                    <Badge variant="secondary">Bảo vệ</Badge>
+                    <span className="text-xs text-amber-600 dark:text-amber-400 ml-2">
+                      (Không thể tự khóa tài khoản)
+                    </span>
+                  </InlineRow>
+                )
+              )}
             </InlineRow>
           </div>
         </CardHeader>
@@ -151,15 +166,22 @@ export function UserPermissionPanel({
               ).map((perm) => {
                 const isLockedAdminPerm =
                   draftRole === "ADMIN" && perm.bit === PERMISSIONS.USER_WRITE;
+                const isSelfAdminWriteLock =
+                  isSelf && draftRole === "ADMIN" && perm.bit === PERMISSIONS.USER_WRITE;
                 return (
                   <SurfaceBox key={perm.code}>
                     <InlineRow justify="between">
                       <Stack gap="xs">
                         <strong>{perm.label}</strong>
                         <MutedText>{perm.description}</MutedText>
+                        {(isLockedAdminPerm || isSelfAdminWriteLock) && (
+                          <span className="text-xs text-amber-600 dark:text-amber-400">
+                            (Không thể tự gỡ quyền này)
+                          </span>
+                        )}
                       </Stack>
                       <Switch
-                        disabled={!canEdit || isLockedAdminPerm}
+                        disabled={!canEdit || isLockedAdminPerm || isSelfAdminWriteLock}
                         checked={hasBitPermission(draftMask, perm.bit)}
                         onCheckedChange={() => onToggleBit(perm.bit)}
                       />

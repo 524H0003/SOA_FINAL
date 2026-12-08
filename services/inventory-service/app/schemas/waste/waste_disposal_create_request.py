@@ -4,7 +4,6 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 class WasteDisposalCreateRequest(BaseModel):
     """Manager waste/loss voucher payload."""
 

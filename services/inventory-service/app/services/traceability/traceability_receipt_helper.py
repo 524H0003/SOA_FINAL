@@ -48,6 +48,8 @@ class TraceabilityReceiptHelper:
             if supplier
             else (receipt.supplier_ref if receipt else None),
             "supplier_name": supplier.name if supplier else None,
+            "supplier_sku": line.supplier_sku,
+            "supplier_item_name": line.supplier_item_name,
         }
 
     def trace_receipt_chain(
@@ -140,6 +142,8 @@ class TraceabilityReceiptHelper:
                         "unit": tline.unit,
                         "supplier_code": supplier.contract_code if supplier else tline.lot_no,
                         "supplier_name": supplier.name if supplier else None,
+                        "supplier_sku": None,
+                        "supplier_item_name": None,
                     }
                 )
         return chain

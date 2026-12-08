@@ -155,6 +155,23 @@ class StockTransferService:
                 )
             source_stock.quantity_on_hand -= line.requested_qty
 
+            # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry for this lot
+            source_ledger = self.session.execute(
+                select(StockLedger)
+                .where(
+                    and_(
+                        StockLedger.warehouse_id == transfer.source_warehouse_id,
+                        StockLedger.ingredient_id == line.ingredient_id,
+                        StockLedger.change_type == StockLedgerType.INBOUND,
+                        StockLedger.is_deleted.is_(False),
+                    )
+                )
+                .order_by(StockLedger.created_at.desc())
+            ).scalar_one_or_none()
+
+            supplier_sku = source_ledger.supplier_sku if source_ledger else None
+            supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
+
             # Create TRANSFER_OUT ledger at source
             self.session.add(
                 StockLedger(
@@ -169,6 +186,8 @@ class StockTransferService:
                     reference_id=transfer.id,
                     actor_id=user_id,
                     reason=f"Transfer out {transfer.document_no} line {line.id}",
+                    supplier_sku=supplier_sku,
+                    supplier_item_name=supplier_item_name,
                     is_deleted=False,
                 )
             )
@@ -215,6 +234,8 @@ class StockTransferService:
                     reference_id=transfer.id,
                     actor_id=user_id,
                     reason=f"Transfer in {transfer.document_no} line {line.id}",
+                    supplier_sku=supplier_sku,
+                    supplier_item_name=supplier_item_name,
                     is_deleted=False,
                 )
             )
@@ -250,12 +271,11 @@ class StockTransferService:
             query = query.where(StockTransfer.status == status)
 
         query = query.order_by(StockTransfer.requested_at.desc()).limit(limit).offset(offset)
-
         transfers = self.session.execute(query).scalars().all()
         return [self._to_response(t) for t in transfers]
 
     def _to_response(self, transfer: StockTransfer) -> StockTransferResponse:
-        """Convert StockTransfer model to response schema."""
+        """Convert StockTransfer to response DTO."""
         lines = [
             StockTransferLineResponse(
                 id=line.id,
@@ -272,7 +292,6 @@ class StockTransferService:
             )
             for line in transfer.lines
         ]
-
         return StockTransferResponse(
             id=transfer.id,
             document_no=transfer.document_no,

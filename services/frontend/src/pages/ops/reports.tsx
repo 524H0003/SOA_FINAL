@@ -18,7 +18,7 @@ import { PERMISSIONS } from "@/src/types/restaurant";
  * Feedback logs.
  */
 function ReportsPage(): React.JSX.Element {
-  const { state, currentUser } = useRestaurant();
+  const { state } = useRestaurant();
 
   const branchReviews = state.reviews.filter(
     (r) => r.branchId === state.activeBranchId,
@@ -51,7 +51,7 @@ function ReportsPage(): React.JSX.Element {
             />
             <ReportsFeedbackTab reviews={branchReviews} />
             <TabsContent value="traceability">
-              <TraceabilityViewer currentUser={currentUser} />
+              <TraceabilityViewer />
             </TabsContent>
           </Tabs>
         </LargeTabsBox>

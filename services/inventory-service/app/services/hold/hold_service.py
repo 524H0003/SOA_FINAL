@@ -287,6 +287,18 @@ class HoldService:
                 stock.quantity_on_hand = max(Decimal("0"), before - hold.quantity)
                 stock.reserved_quantity = max(Decimal("0"), stock.reserved_quantity - hold.quantity)
                 stock.version += 1
+
+                # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry
+                source_ledger = self.db.query(StockLedger).filter(
+                    StockLedger.warehouse_id == hold.warehouse_id,
+                    StockLedger.ingredient_id == hold.ingredient_id,
+                    StockLedger.change_type == StockLedgerType.INBOUND,
+                    StockLedger.is_deleted.is_(False),
+                ).order_by(StockLedger.created_at.desc()).first()
+
+                supplier_sku = source_ledger.supplier_sku if source_ledger else None
+                supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
+
                 self.db.add(
                     StockLedger(
                         stock_id=stock.id,
@@ -300,6 +312,8 @@ class HoldService:
                         reference_id=hold.hold_group_id,
                         actor_id="system",
                         reason=f"Consumed BOM hold for order {hold.reference_id}",
+                        supplier_sku=supplier_sku,
+                        supplier_item_name=supplier_item_name,
                         is_deleted=False,
                     )
                 )
@@ -401,12 +415,10 @@ class HoldService:
                 for hold in group_holds:
                     stock = self.db.query(Stock).filter(Stock.id == hold.stock_id).first()
                     if stock is not None:
-                        stock.reserved_quantity = max(
-                            Decimal("0"),
-                            stock.reserved_quantity - hold.quantity,
-                        )
+                        stock.reserved_quantity = max(Decimal("0"), stock.reserved_quantity - hold.quantity)
                     hold.status = HoldStatus.RELEASED
                     hold.released_at = now
                 released_count += 1
-        self.db.commit()
-        return {"released_count": released_count, "protected_count": protected_count}
+        if released_count > 0 or protected_count > 0:
+            self.db.commit()
+        return {"released": released_count, "protected": protected_count}

@@ -246,6 +246,15 @@ def test_stocktake_pull_shrinkage_threshold_and_audited_reset(
     assert Decimal(counted.json()["shrinkage_value"]) == Decimal("60000000.00")
     assert counted.json()["shrinkage_alert_triggered"] is True
 
+    # Close stocktake before resetting shrinkage (required by reset_shrinkage)
+    close = client.post(
+        f"/api/v1/stocktakes/{st_id}/close",
+        json={"summary": "End of day stocktake"},
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert close.status_code == 200
+    assert close.json()["status"] == "CLOSED"
+
     reset = client.post(
         f"/api/v1/stocktakes/{st_id}/reset-shrinkage",
         json={"reason": "Approved monthly kitchen adjustment"},

@@ -129,6 +129,8 @@ class StockReceiptService:
                     expiry_date=line.expiry_date,
                     received_qty=converted_qty,
                     unit=ingredient.unit,
+                    supplier_sku=line.supplier_sku,
+                    supplier_item_name=line.supplier_item_name,
                     is_deleted=False,
                 )
             )
@@ -156,6 +158,8 @@ class StockReceiptService:
                     reference_id=receipt.id,
                     actor_id=received_by,
                     reason=f"Receipt {data.document_no} lot {line.lot_no}",
+                    supplier_sku=line.supplier_sku,
+                    supplier_item_name=line.supplier_item_name,
                     is_deleted=False,
                 )
             )

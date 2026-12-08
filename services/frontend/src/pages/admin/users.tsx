@@ -162,6 +162,12 @@ function AdminUsersPage(): React.JSX.Element {
       toast.error("Mật khẩu mới phải có tối thiểu 8 ký tự.");
       return;
     }
+    // Prevent admin from changing their own role
+    const isSelf = rbacTarget.id === currentUser.id;
+    if (isSelf && draftRole !== rbacTarget.role) {
+      toast.error("Không thể tự thay đổi vai trò của chính mình.");
+      return;
+    }
     const effectiveMask =
       draftMask |
       PERMISSIONS.USER_READ |

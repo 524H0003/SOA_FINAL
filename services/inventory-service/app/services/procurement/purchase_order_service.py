@@ -103,10 +103,41 @@ class PurchaseOrderService:
         supplier_id: str,
         ingredient_id: str | None,
         supplier_sku: str | None,
-    ) -> str:
-        """Resolve internal ingredient_id directly or via supplier SKU mapping."""
+    ) -> tuple[str, str | None, str | None]:
+        """Resolve internal ingredient_id directly or via supplier SKU mapping.
+        
+        Returns (ingredient_id, supplier_sku, supplier_item_name)
+        """
         if ingredient_id:
-            return ingredient_id
+            # If ingredient_id provided directly, try to find supplier_sku mapping for it
+            if supplier_sku:
+                mapping = (
+                    self.db.query(SupplierIngredientSku)
+                    .filter(
+                        SupplierIngredientSku.supplier_id == supplier_id,
+                        SupplierIngredientSku.supplier_sku == supplier_sku.strip(),
+                        SupplierIngredientSku.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if mapping is None:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail={
+                            "code": "SUPPLIER_SKU_NOT_MAPPED",
+                            "message": f"Supplier SKU '{supplier_sku}' is not mapped to an ingredient",
+                        },
+                    )
+                if mapping.ingredient_id != ingredient_id:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail={
+                            "code": "SKU_INGREDIENT_MISMATCH",
+                            "message": f"Supplier SKU '{supplier_sku}' maps to ingredient '{mapping.ingredient_id}', not '{ingredient_id}'",
+                        },
+                    )
+                return ingredient_id, supplier_sku, mapping.supplier_item_name
+            return ingredient_id, None, None
         if supplier_sku:
             mapping = (
                 self.db.query(SupplierIngredientSku)
@@ -125,7 +156,7 @@ class PurchaseOrderService:
                         "message": f"Supplier SKU '{supplier_sku}' is not mapped to an ingredient",
                     },
                 )
-            return mapping.ingredient_id
+            return mapping.ingredient_id, supplier_sku, mapping.supplier_item_name
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={
@@ -169,9 +200,9 @@ class PurchaseOrderService:
                 detail={"code": "SUPPLIER_INACTIVE", "message": "Supplier is inactive"},
             )
         warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
-        resolved_lines: list[tuple[str, object]] = []
+        resolved_lines: list[tuple[str, object, str | None, str | None]] = []
         for line in data.lines:
-            resolved_ing_id = self._resolve_line_ingredient_id(
+            resolved_ing_id, resolved_sku, resolved_item_name = self._resolve_line_ingredient_id(
                 supplier.id,
                 line.ingredient_id,
                 line.supplier_sku,
@@ -193,7 +224,7 @@ class PurchaseOrderService:
                     },
                 )
             convert_quantity(line.ordered_qty, line.unit, ingredient.unit)
-            resolved_lines.append((resolved_ing_id, line))
+            resolved_lines.append((resolved_ing_id, line, resolved_sku, resolved_item_name))
 
         po = PurchaseOrder(
             branch_id=data.branch_id,
@@ -209,10 +240,7 @@ class PurchaseOrderService:
         self.db.add(po)
         self.db.flush()
 
-        for resolved_ing_id, _ in resolved_lines:
-            pass
-        for idx, (resolved_ing_id, _) in enumerate(resolved_lines):
-            line = data.lines[idx]
+        for idx, (resolved_ing_id, line, resolved_sku, resolved_item_name) in enumerate(resolved_lines):
             self.db.add(
                 PurchaseOrderLine(
                     purchase_order_id=po.id,
@@ -221,6 +249,8 @@ class PurchaseOrderService:
                     ordered_qty=line.ordered_qty,
                     received_qty=Decimal("0.0000"),
                     unit_cost=line.unit_cost,
+                    supplier_sku=resolved_sku,
+                    supplier_item_name=resolved_item_name,
                 )
             )
         self.db.commit()
@@ -280,6 +310,8 @@ class PurchaseOrderService:
                     expiry_date=received.expiry_date,
                     received_qty=received.received_qty,
                     unit=po_line.unit,
+                    supplier_sku=po_line.supplier_sku,
+                    supplier_item_name=po_line.supplier_item_name,
                 )
             )
 

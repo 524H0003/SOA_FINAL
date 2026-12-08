@@ -144,6 +144,18 @@ class StockIssueService:
             before = stock.quantity_on_hand
             stock.quantity_on_hand = before - issue.quantity_issued
             stock.version += 1
+
+            # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry
+            source_ledger = self.db.query(StockLedger).filter(
+                StockLedger.warehouse_id == issue.warehouse_id,
+                StockLedger.ingredient_id == issue.ingredient_id,
+                StockLedger.change_type == StockLedgerType.INBOUND,
+                StockLedger.is_deleted.is_(False),
+            ).order_by(StockLedger.created_at.desc()).first()
+
+            supplier_sku = source_ledger.supplier_sku if source_ledger else None
+            supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
+
             self.db.add(
                 StockLedger(
                     stock_id=stock.id,
@@ -157,6 +169,8 @@ class StockIssueService:
                     reference_id=issue.id,
                     actor_id=confirmed_by,
                     reason=issue.notes or f"Confirmed issue {issue.reference_type}",
+                    supplier_sku=supplier_sku,
+                    supplier_item_name=supplier_item_name,
                     is_deleted=False,
                 )
             )

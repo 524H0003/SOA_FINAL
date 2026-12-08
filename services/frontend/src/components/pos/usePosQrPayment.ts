@@ -71,7 +71,7 @@ export function usePosQrPayment(
             onConfirmedRef.current();
           }
         });
-      }, 1000);
+      }, 3000);
     } catch (err) {
       const rawMsg = err instanceof Error ? err.message : "";
       toast.error(
