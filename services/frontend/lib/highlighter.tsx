@@ -50,22 +50,28 @@ function getHighlighter() {
   return highlighter;
 }
 
-function getLanguage(language: string) {
+function getLanguage(language: string): keyof typeof languages | "ansi" | null {
   const name = language.toLowerCase();
 
   if (name === "ansi") {
     return name;
   }
 
-  if (name in languages) {
+  if (Object.prototype.hasOwnProperty.call(languages, name)) {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- safe after hasOwn
     return name as keyof typeof languages;
   }
 
+  // eslint-disable-next-line security/detect-object-injection
   return aliases[name] ?? null;
 }
 
-// Loads a language and returns a highlighter for it, or null for a language
-// that is not listed.
+/**
+ * Loads a language and returns a highlighter for it, or null for a language
+ * that is not listed.
+ * @param language - The language identifier (e.g., "typescript", "python", "bash")
+ * @returns A highlighter object with a highlight function, or null if language is not supported
+ */
 export async function loadHighlighter(language: string) {
   const lang = getLanguage(language);
 
@@ -76,7 +82,11 @@ export async function loadHighlighter(language: string) {
   const shiki = await getHighlighter();
 
   if (lang !== "ansi" && !shiki.getLoadedLanguages().includes(lang)) {
-    await shiki.loadLanguage(languages[lang]);
+    // eslint-disable-next-line security/detect-object-injection -- intentional load
+    await shiki.loadLanguage(
+      // eslint-disable-next-line security/detect-object-injection -- intentional load
+      languages[lang],
+    );
   }
 
   return {
@@ -94,6 +104,7 @@ export async function loadHighlighter(language: string) {
       // ANSI has no grammar state, so each line is tokenized on its own and
       // gets the same colors whether it arrives in one piece or streams.
       const tokens =
+        // eslint-disable-next-line security/detect-object-injection -- intentional
         lang === "ansi"
           ? code.split("\n").flatMap((line) => tokenize(line))
           : tokenize(code);
@@ -103,6 +114,7 @@ export async function loadHighlighter(language: string) {
           line.map((token, index) => (
             <span
               key={index}
+              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- shiki
               style={token.htmlStyle as React.CSSProperties}
               className="text-(--shiki-light) dark:text-(--shiki-dark)"
             >
@@ -116,7 +128,13 @@ export async function loadHighlighter(language: string) {
   };
 }
 
-// Returns one React node per line, or null for a language that is not listed.
+/**
+ * Returns highlighted code as React nodes, or null for a language that is not listed.
+ * @param code - The source code to highlight
+ * @param language - The language identifier (e.g., "typescript", "python", "bash")
+ * @returns Array of React nodes representing highlighted lines,
+ *   or null if language is not supported
+ */
 export async function highlightCode(code: string, language: string) {
   const highlighter = await loadHighlighter(language);
 

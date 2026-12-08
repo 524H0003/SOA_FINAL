@@ -4,7 +4,6 @@ import httpx
 import pytest
 from fastapi import HTTPException
 from pydantic import BaseModel
-
 from shared.clients.base import BaseClient
 from shared.clients.user_auth_client import UserAuthClient
 

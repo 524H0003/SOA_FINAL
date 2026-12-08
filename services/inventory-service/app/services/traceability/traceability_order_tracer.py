@@ -2,6 +2,7 @@
 
 from sqlalchemy.orm import Session
 
+from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
 from app.models.stock_hold import StockHold
 from app.models.stock_issue import StockIssue

@@ -100,7 +100,9 @@ class StockQueryService:
                 raise ValueError(
                     f"{warehouse_type.value} warehouse not found for branch '{branch_id}'"
                 )
-            warehouse = next((w for w in matching_warehouses if w.is_default), matching_warehouses[0])
+            warehouse = next(
+                (w for w in matching_warehouses if w.is_default), matching_warehouses[0]
+            )
             wh_ids = [w.id for w in matching_warehouses]
         else:
             warehouse = self.warehouse_service.get_default_for_branch(branch_id)

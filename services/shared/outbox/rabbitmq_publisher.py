@@ -4,7 +4,6 @@ import asyncio
 
 import aio_pika
 from aio_pika.abc import AbstractChannel, AbstractRobustConnection
-
 from shared.events.envelope import EventEnvelope
 from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.publisher import EventPublisher

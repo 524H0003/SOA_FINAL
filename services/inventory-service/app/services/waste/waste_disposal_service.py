@@ -23,6 +23,19 @@ class WasteDisposalService:
         self.db = db
         self.warehouse_service = WarehouseService(db)
 
+    def list_disposals(self, branch_id: str | None = None) -> list[WasteDisposal]:
+        """List waste disposal vouchers optionally filtered by branch ZONE warehouses."""
+        query = self.db.query(WasteDisposal)
+        if branch_id:
+            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
+            wh_ids = (
+                [w.id for w in zone_whs]
+                if zone_whs
+                else [self.warehouse_service.get_zone_warehouse(branch_id).id]
+            )
+            query = query.filter(WasteDisposal.warehouse_id.in_(wh_ids))
+        return query.order_by(WasteDisposal.created_at.desc()).all()
+
     def create_disposal(
         self,
         data: WasteDisposalCreateRequest,

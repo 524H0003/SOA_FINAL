@@ -2,6 +2,12 @@ import * as React from "react";
 
 import { loadHighlighter } from "@/lib/highlighter";
 
+/**
+ * Hook to highlight code with a given language.
+ * @param value - The source code to highlight
+ * @param language - The language identifier (e.g., "typescript", "python", "bash")
+ * @returns Array of React nodes representing highlighted lines
+ */
 export function useHighlightedCode(value: string, language: string) {
   // A trailing newline would render as an extra empty line.
   const code = value.endsWith("\n") ? value.slice(0, -1) : value;

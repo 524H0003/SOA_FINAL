@@ -45,7 +45,7 @@ class AvailabilityService:
     def _warehouse_available_by_type(
         self, branch_id: str, wtype: WarehouseType
     ) -> dict[str, Decimal]:
-        """Aggregate available ingredient quantities for a branch across warehouses of type wtype."""
+        """Aggregate available ingredient quantities for a branch across warehouses of type."""
         warehouses = (
             self.db.query(Warehouse)
             .filter(
@@ -73,7 +73,7 @@ class AvailabilityService:
             avail[stock.ingredient_id] = avail.get(stock.ingredient_id, Decimal("0")) + free
         return avail
 
-    def _compute_for_recipes(
+    def _compute_for_recipes(  # noqa: C901
         self,
         branch_id: str,
         recipes: list[Recipe],

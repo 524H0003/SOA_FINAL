@@ -180,6 +180,200 @@ class StocktakeService:
         self.db.refresh(session)
         return session
 
+    def _update_shrinkage_metrics(self, session: Stocktake) -> None:
+        """Compute monetary shrinkage variance in VND and evaluate threshold alert."""
+        ing_ids = [str(line["ingredient_id"]) for line in session.counts_json]
+        cost_by_id: dict[str, Decimal] = {}
+        if ing_ids:
+            rows = self.db.query(Ingredient).filter(Ingredient.id.in_(ing_ids)).all()
+            cost_by_id = {row.id: row.unit_cost for row in rows}
+        total_value = Decimal("0.00")
+        for line in session.counts_json:
+            variance = Decimal(str(line.get("variance", "0")))
+            manual_loss = Decimal(str(line.get("manual_loss_quantity", "0")))
+            loss_qty = max(Decimal("0"), -variance, manual_loss)
+            unit_cost = cost_by_id.get(str(line["ingredient_id"]), Decimal("0"))
+            total_value += loss_qty * unit_cost
+        session.shrinkage_value = total_value.quantize(Decimal("0.01"))
+        session.shrinkage_alert_triggered = (
+            session.shrinkage_value >= session.shrinkage_alert_threshold
+        )
+
+    def _branch_warehouse_ids(self, warehouse_id: str) -> list[str]:
+        """Return all non-deleted warehouse IDs in the same branch as warehouse_id."""
+        warehouse = self.db.query(Warehouse).filter(Warehouse.id == warehouse_id).first()
+        if warehouse is None:
+            return [warehouse_id]
+        rows = (
+            self.db.query(Warehouse.id)
+            .filter(
+                Warehouse.branch_id == warehouse.branch_id,
+                Warehouse.is_deleted.is_(False),
+            )
+            .all()
+        )
+        return [row[0] for row in rows] or [warehouse_id]
+
+    def pull_receipts(self, stocktake_id: str) -> Stocktake:
+        """Aggregate same-day inbound StockReceipts / PO deliveries across the branch."""
+        session = self.get_by_id(stocktake_id)
+        if session is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        target_day = _utc_date(session.counted_at)
+        wh_ids = self._branch_warehouse_ids(session.warehouse_id)
+        receipts = (
+            self.db.query(StockReceipt)
+            .filter(
+                StockReceipt.warehouse_id.in_(wh_ids),
+                StockReceipt.is_deleted.is_(False),
+            )
+            .all()
+        )
+        today_receipt_ids = [r.id for r in receipts if _utc_date(r.received_at) == target_day]
+        totals: dict[str, Decimal] = {}
+        units: dict[str, str] = {}
+        if today_receipt_ids:
+            lines = (
+                self.db.query(StockReceiptLine)
+                .filter(
+                    StockReceiptLine.receipt_id.in_(today_receipt_ids),
+                    StockReceiptLine.is_deleted.is_(False),
+                )
+                .all()
+            )
+            ings = {
+                i.id: i
+                for i in self.db.query(Ingredient)
+                .filter(Ingredient.id.in_({line.ingredient_id for line in lines}))
+                .all()
+            }
+            for line in lines:
+                ing = ings.get(line.ingredient_id)
+                target_unit = ing.unit if ing is not None else line.unit
+                qty = (
+                    convert_quantity(line.received_qty, line.unit, target_unit)
+                    if ing is not None
+                    else line.received_qty
+                )
+                totals[line.ingredient_id] = totals.get(line.ingredient_id, Decimal("0")) + qty
+                units[line.ingredient_id] = target_unit
+        session.pulled_receipts_json = [
+            {
+                "ingredient_id": ing_id,
+                "receipt_qty": str(qty),
+                "unit": units.get(ing_id, ""),
+            }
+            for ing_id, qty in sorted(totals.items())
+        ]
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def pull_exports(self, stocktake_id: str) -> Stocktake:
+        """Aggregate same-day BOM consumed holds + waste disposals across the branch."""
+        session = self.get_by_id(stocktake_id)
+        if session is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        target_day = _utc_date(session.counted_at)
+        wh_ids = self._branch_warehouse_ids(session.warehouse_id)
+        bom_totals: dict[str, Decimal] = {}
+        holds = (
+            self.db.query(StockHold)
+            .filter(
+                StockHold.warehouse_id.in_(wh_ids),
+                StockHold.status == HoldStatus.CONSUMED,
+                StockHold.is_deleted.is_(False),
+            )
+            .all()
+        )
+        for hold in holds:
+            stamp = hold.consumed_at or hold.created_at
+            if _utc_date(stamp) == target_day:
+                bom_totals[hold.ingredient_id] = (
+                    bom_totals.get(hold.ingredient_id, Decimal("0")) + hold.quantity
+                )
+        waste_totals: dict[str, Decimal] = {}
+        disposals = (
+            self.db.query(WasteDisposal).filter(WasteDisposal.warehouse_id.in_(wh_ids)).all()
+        )
+        for waste in disposals:
+            if _utc_date(waste.created_at) == target_day:
+                waste_totals[waste.ingredient_id] = (
+                    waste_totals.get(waste.ingredient_id, Decimal("0")) + waste.quantity
+                )
+        all_ings = sorted(set(bom_totals) | set(waste_totals))
+        ing_units: dict[str, str] = {}
+        if all_ings:
+            ing_units = {
+                row.id: row.unit
+                for row in self.db.query(Ingredient).filter(Ingredient.id.in_(all_ings)).all()
+            }
+        session.pulled_exports_json = [
+            {
+                "ingredient_id": ing_id,
+                "bom_consumed_qty": str(bom_totals.get(ing_id, Decimal("0"))),
+                "waste_qty": str(waste_totals.get(ing_id, Decimal("0"))),
+                "total_export_qty": str(
+                    bom_totals.get(ing_id, Decimal("0")) + waste_totals.get(ing_id, Decimal("0"))
+                ),
+                "unit": ing_units.get(ing_id, ""),
+            }
+            for ing_id in all_ings
+        ]
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def reset_shrinkage(
+        self,
+        stocktake_id: str,
+        reason: str,
+        *,
+        actor_id: str,
+    ) -> Stocktake:
+        """Reset computed stocktake shrinkage to 0 while recording an immutable audit log."""
+        session = self.get_by_id(stocktake_id)
+        if session is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        audit = ShrinkageResetAuditLog(
+            stocktake_id=session.id,
+            warehouse_id=session.warehouse_id,
+            previous_shrinkage_value=session.shrinkage_value,
+            reason=reason.strip(),
+            reset_by=actor_id,
+            reset_at=datetime.now(UTC),
+        )
+        session.shrinkage_value = Decimal("0.00")
+        session.shrinkage_alert_triggered = False
+        self.db.add(audit)
+        self.db.commit()
+        self.db.refresh(session)
+        return session
+
+    def list_shrinkage_audits(self, stocktake_id: str) -> list[ShrinkageResetAuditLog]:
+        """List shrinkage reset audit history entries for a stocktake."""
+        session = self.get_by_id(stocktake_id)
+        if session is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        return (
+            self.db.query(ShrinkageResetAuditLog)
+            .filter(ShrinkageResetAuditLog.stocktake_id == stocktake_id)
+            .order_by(ShrinkageResetAuditLog.reset_at.desc())
+            .all()
+        )
+
     def _reconcile_consumed_holds(self, session: Stocktake, *, closed_by: str) -> int:
         """Clear reserved qty for CONSUMED BOM holds (physical already deducted at consume time)."""
         consumed_holds = (

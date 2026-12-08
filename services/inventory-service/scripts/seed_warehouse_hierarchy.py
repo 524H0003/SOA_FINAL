@@ -4,11 +4,9 @@
 import sys
 from uuid import uuid4
 
-from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.core.database import Base, init_database
+from app.core.database import init_database
 from app.models.warehouse import Warehouse
 from app.models.warehouse_type import WarehouseType
 
