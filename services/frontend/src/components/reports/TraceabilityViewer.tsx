@@ -12,11 +12,7 @@ import { toast } from "@/src/components/layout/PillToaster";
 import { restaurantService } from "@/src/services/restaurantService";
 
 /** Traceability viewer component. */
-export function TraceabilityViewer({
-  currentUser: _currentUser,
-}: {
-  readonly currentUser: { readonly bitmask: number } | null;
-}): React.JSX.Element {
+export function TraceabilityViewer(): React.JSX.Element {
   const [orderId, setOrderId] = useState<string>("");
   const [traceData, setTraceData] = useState<{
     orderId: string;
@@ -134,7 +130,14 @@ export function TraceabilityViewer({
                     key={`${item.ledgerId}-${index}`}
                     open={index < 3}
                   >
-                    <CollapsibleTrigger className="bg-muted/50 hover:bg-muted/70 w-full rounded-lg p-3 text-left transition-colors">
+                    <CollapsibleTrigger
+                      className={
+                        /* tw */ `
+                          bg-muted/50 hover:bg-muted/70 w-full rounded-lg p-3
+                          text-left transition-colors
+                        `
+                      }
+                    >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <span className="font-mono text-sm">
@@ -187,7 +190,14 @@ export function TraceabilityViewer({
                                     {receipt.receivedQty} {receipt.unit}
                                   </Badge>
                                 </div>
-                                <div className="text-muted-foreground mt-1 grid grid-cols-2 gap-2 text-xs">
+                                <div
+                                  className={
+                                    /* tw */ `
+                                      text-muted-foreground mt-1 grid
+                                      grid-cols-2 gap-2 text-xs
+                                    `
+                                  }
+                                >
                                   <div>
                                     Lô:{" "}
                                     <span className="font-mono">
