@@ -5,14 +5,13 @@ from contextlib import nullcontext
 
 import aio_pika
 from aio_pika.abc import AbstractChannel, AbstractQueue, AbstractRobustConnection
-from sqlalchemy.orm import Session, sessionmaker
-
 from shared.events.envelope import EventEnvelope
 from shared.metrics.context import metrics_context
 from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 from shared.outbox.processed_event import ProcessedEvent
+from sqlalchemy.orm import Session, sessionmaker
 
 
 class RabbitMQEventConsumer:
@@ -81,13 +80,12 @@ class RabbitMQEventConsumer:
         for attempt in range(1, max_attempts + 1):
             try:
                 return await self._declare_queue()
-            except Exception as exc:  # noqa: BLE001 - retry on any transport failure
+            except Exception as exc:
                 last_error = exc
                 self._connection = None
                 self._channel = None
                 if attempt < max_attempts:
                     await asyncio.sleep(delay_seconds)
-        assert last_error is not None
         raise last_error
 
     async def start_consuming(self) -> None:

@@ -51,7 +51,7 @@ function ReportsPage(): React.JSX.Element {
             />
             <ReportsFeedbackTab reviews={branchReviews} />
             <TabsContent value="traceability">
-              <TraceabilityViewer currentUser={currentUser} />
+              <TraceabilityViewer />
             </TabsContent>
           </Tabs>
         </LargeTabsBox>

@@ -70,9 +70,7 @@ class AvailabilityService:
         avail: dict[str, Decimal] = {}
         for stock in stocks:
             free = max(Decimal("0"), stock.quantity_on_hand - stock.reserved_quantity)
-            avail[stock.ingredient_id] = (
-                avail.get(stock.ingredient_id, Decimal("0")) + free
-            )
+            avail[stock.ingredient_id] = avail.get(stock.ingredient_id, Decimal("0")) + free
         return avail
 
     def _compute_for_recipes(  # noqa: C901
@@ -86,18 +84,12 @@ class AvailabilityService:
         """Recompute DailyStockAvailability rows with two-tier ZONE vs MAIN logic."""
         if not recipes:
             return [], []
-        zone_avail_by_ing = self._warehouse_available_by_type(
-            branch_id, WarehouseType.ZONE
-        )
-        main_avail_by_ing = self._warehouse_available_by_type(
-            branch_id, WarehouseType.MAIN
-        )
+        zone_avail_by_ing = self._warehouse_available_by_type(branch_id, WarehouseType.ZONE)
+        main_avail_by_ing = self._warehouse_available_by_type(branch_id, WarehouseType.MAIN)
         recipe_ids = [r.id for r in recipes]
         items = (
             self.db.query(RecipeItem)
-            .filter(
-                RecipeItem.recipe_id.in_(recipe_ids), RecipeItem.is_deleted.is_(False)
-            )
+            .filter(RecipeItem.recipe_id.in_(recipe_ids), RecipeItem.is_deleted.is_(False))
             .all()
         )
         items_by_recipe: dict[str, list[RecipeItem]] = {}
@@ -121,9 +113,7 @@ class AvailabilityService:
             .filter(
                 DailyStockAvailability.branch_id == branch_id,
                 DailyStockAvailability.shift_date == target_date,
-                DailyStockAvailability.menu_item_id.in_(
-                    [r.menu_item_id for r in recipes]
-                ),
+                DailyStockAvailability.menu_item_id.in_([r.menu_item_id for r in recipes]),
             )
             .all()
         }
@@ -146,10 +136,7 @@ class AvailabilityService:
                 else:
                     raw_zone = zone_avail_by_ing.get(ing.id, Decimal("0"))
                     raw_main = main_avail_by_ing.get(ing.id, Decimal("0"))
-                    if (
-                        ing.min_threshold > Decimal("0")
-                        and raw_zone <= ing.min_threshold
-                    ):
+                    if ing.min_threshold > Decimal("0") and raw_zone <= ing.min_threshold:
                         low_stock = True
                     try:
                         zone_conv = convert_quantity(raw_zone, ing.unit, bom.unit)
@@ -167,14 +154,10 @@ class AvailabilityService:
                 if min_main_servings is None or main_servings < min_main_servings:
                     min_main_servings = main_servings
             final_servings = min_zone_servings if min_zone_servings is not None else 0
-            final_main_servings = (
-                min_main_servings if min_main_servings is not None else 0
-            )
+            final_main_servings = min_main_servings if min_main_servings is not None else 0
             if final_servings == 0:
                 low_stock = True
-            needs_replenishment = (
-                low_stock or final_servings == 0
-            ) and final_main_servings > 0
+            needs_replenishment = (low_stock or final_servings == 0) and final_main_servings > 0
             is_avail = final_servings > 0 or final_main_servings > 0
 
             row = existing_rows.get(recipe.menu_item_id)
