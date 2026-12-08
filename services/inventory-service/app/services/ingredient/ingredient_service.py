@@ -2,8 +2,10 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from uuid import uuid4
 
 from fastapi import HTTPException, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models.ingredient import Ingredient
@@ -50,8 +52,36 @@ class IngredientService:
             query = query.filter(Ingredient.category == category)
         if keyword:
             pattern = f"%{keyword}%"
-            query = query.filter(Ingredient.name.ilike(pattern))
+            query = query.filter(
+                or_(Ingredient.name.ilike(pattern), Ingredient.sku.ilike(pattern))
+            )
         return query.order_by(Ingredient.name.asc()).all()
+
+    def _resolve_unique_sku(
+        self,
+        raw_sku: str | None,
+        *,
+        exclude_id: str | None = None,
+    ) -> str:
+        """Normalize an internal SKU or auto-generate NVL-XXXXXXXX and enforce uniqueness."""
+        clean = raw_sku.strip().upper() if raw_sku and raw_sku.strip() else ""
+        if not clean:
+            return f"NVL-{uuid4().hex[:8].upper()}"
+        query = self.db.query(Ingredient).filter(
+            Ingredient.sku == clean,
+            Ingredient.is_deleted.is_(False),
+        )
+        if exclude_id is not None:
+            query = query.filter(Ingredient.id != exclude_id)
+        if query.first() is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "INGREDIENT_SKU_EXISTS",
+                    "message": f"Ingredient SKU '{clean}' already exists",
+                },
+            )
+        return clean
 
     def create(self, data: IngredientCreateRequest, *, actor_id: str) -> Ingredient:
         """Create ingredient, require primary_expiry_date when physical > 0, bind default stock."""
@@ -77,7 +107,9 @@ class IngredientService:
                 },
             )
         warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        resolved_sku = self._resolve_unique_sku(data.sku)
         ingredient = Ingredient(
+            sku=resolved_sku,
             name=data.name,
             category=data.category,
             unit=data.unit,
@@ -154,6 +186,8 @@ class IngredientService:
                     },
                 )
             ingredient.name = data.name
+        if data.sku is not None:
+            ingredient.sku = self._resolve_unique_sku(data.sku, exclude_id=ingredient.id)
         if data.category is not None:
             ingredient.category = data.category
         if data.unit is not None:

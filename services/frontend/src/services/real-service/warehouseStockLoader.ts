@@ -37,6 +37,7 @@ export async function loadWarehouseStocks(
       rows.push({
         warehouseId: s.warehouse_id,
         ingredientId: s.ingredient_id,
+        sku: ing?.sku ?? undefined,
         ingredientName: ing?.name ?? s.ingredient_id,
         unit: ing?.unit ?? "",
         quantityOnHand: physical,

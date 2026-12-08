@@ -32,6 +32,7 @@ export function useInventoryController() {
   const [query, setQuery] = useState<string>("");
 
   const [ingModalOpen, setIngModalOpen] = useState<boolean>(false);
+  const [newIngSku, setNewIngSku] = useState<string>("");
   const [newIngName, setNewIngName] = useState<string>("");
   const [newIngCategory, setNewIngCategory] = useState<string>("");
   const [newIngUnit, setNewIngUnit] = useState<string>("");
@@ -125,9 +126,24 @@ export function useInventoryController() {
     (r) => r.branchId === state.activeBranchId,
   );
 
+  const supplierSkusByIng = new Map<string, string[]>();
+  for (const mapping of state.supplierSkus ?? []) {
+    const existing = supplierSkusByIng.get(mapping.ingredientId) ?? [];
+    existing.push(mapping.supplierSku.toLowerCase());
+    supplierSkusByIng.set(mapping.ingredientId, existing);
+  }
   const visibleIngredients = branchIngredients.filter((i) => {
     const q = query.trim().toLowerCase();
-    return q.length === 0 || i.name.toLowerCase().includes(q);
+    if (q.length === 0) {
+      return true;
+    }
+    if (
+      i.name.toLowerCase().includes(q) ||
+      (i.sku ?? "").toLowerCase().includes(q)
+    ) {
+      return true;
+    }
+    return (supplierSkusByIng.get(i.id) ?? []).some((s) => s.includes(q));
   });
 
   const stockGroups = groupIngredientsByCategory(visibleIngredients);
@@ -185,6 +201,8 @@ export function useInventoryController() {
     branchWarehouses,
     branchIngredients,
     clearFieldError,
+    newIngSku,
+    setNewIngSku,
     newIngName,
     setNewIngName,
     newIngCategory,
@@ -333,6 +351,8 @@ export function useInventoryController() {
 
   return {
     state,
+    newIngSku,
+    setNewIngSku,
     currentUser,
     refreshState,
     activeTab,

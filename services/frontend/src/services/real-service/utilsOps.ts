@@ -3,8 +3,11 @@ import type {
   DailyStockAvailabilityRecord,
   Ingredient,
   ServiceCall,
+  StocktakeLineDetail,
+  StocktakeLineSupplier,
   StocktakeRecord,
   StockTransferRecord,
+  SupplierSkuMapping,
   UserAccount,
   Voucher,
   WasteDisposalRecord,
@@ -16,7 +19,7 @@ import type {
   ApiStocktake,
   ApiStockTransfer,
 } from "../api/inventory";
-import type { ApiWasteDisposal } from "../api/inventoryOps";
+import type { ApiSupplierSku, ApiWasteDisposal } from "../api/inventoryOps";
 import type { ApiCampaign } from "../api/promotion";
 import type { ApiCustomerReview, ApiServiceCall } from "../api/restaurant";
 
@@ -32,11 +35,102 @@ function toSafeNum(val: number | string | null | undefined): number {
   return 0;
 }
 
+/** Type guard verifying plain object values from raw API JSON arrays. */
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return typeof val === "object" && val !== null && !Array.isArray(val);
+}
+
+/** Safely converts unknown JSON field values to strings. */
+function toSafeStr(val: unknown): string {
+  if (typeof val === "string") {
+    return val;
+  }
+  if (typeof val === "number" || typeof val === "boolean") {
+    return String(val);
+  }
+  return "";
+}
+
+/** Safely parses numeric/string unknown field values via toSafeNum. */
+function toSafeUnknownNum(val: unknown): number {
+  if (typeof val === "number" || typeof val === "string") {
+    return toSafeNum(val);
+  }
+  return 0;
+}
+
+/** Parses one supplier mapping entry stored on a persisted stocktake count row. */
+function parseStocktakeSupplier(raw: unknown): StocktakeLineSupplier | null {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+  const fields = new Map<string, unknown>(Object.entries(raw));
+  const supplierId = toSafeStr(fields.get("supplier_id"));
+  const supplierSku = toSafeStr(fields.get("supplier_sku"));
+  if (!supplierId && !supplierSku) {
+    return null;
+  }
+  const itemName = toSafeStr(fields.get("supplier_item_name"));
+  return {
+    supplierId,
+    supplierName: toSafeStr(fields.get("supplier_name")),
+    supplierSku,
+    supplierItemName: itemName || undefined,
+  };
+}
+
+/** Parses one persisted count line from ApiStocktake.counts_json. */
+function parseStocktakeLine(raw: unknown): StocktakeLineDetail | null {
+  if (!isPlainRecord(raw)) {
+    return null;
+  }
+  const fields = new Map<string, unknown>(Object.entries(raw));
+  const ingredientId = toSafeStr(fields.get("ingredient_id"));
+  if (!ingredientId) {
+    return null;
+  }
+  const rawSuppliers = fields.get("suppliers");
+  const suppliers: StocktakeLineSupplier[] = Array.isArray(rawSuppliers)
+    ? rawSuppliers
+        .map(parseStocktakeSupplier)
+        .filter((item): item is StocktakeLineSupplier => item !== null)
+    : [];
+  const skuCode = toSafeStr(fields.get("ingredient_sku"));
+  return {
+    ingredientId,
+    ingredientSku: skuCode || undefined,
+    ingredientName: toSafeStr(fields.get("ingredient_name")),
+    unit: toSafeStr(fields.get("unit")),
+    bookQuantity: toSafeUnknownNum(fields.get("book_quantity")),
+    countedQuantity: toSafeUnknownNum(fields.get("counted_quantity")),
+    manualLossQuantity: toSafeUnknownNum(fields.get("manual_loss_quantity")),
+    variance: toSafeUnknownNum(fields.get("variance")),
+    unitCost: toSafeUnknownNum(fields.get("unit_cost")),
+    lossQuantity: toSafeUnknownNum(fields.get("loss_quantity")),
+    lossValue: toSafeUnknownNum(fields.get("loss_value")),
+    suppliers,
+  };
+}
+
+/** Converts ApiSupplierSku to frontend SupplierSkuMapping. */
+export function convertApiSupplierSku(api: ApiSupplierSku): SupplierSkuMapping {
+  return {
+    id: api.id,
+    supplierId: api.supplier_id,
+    ingredientId: api.ingredient_id,
+    supplierSku: api.supplier_sku,
+    supplierItemName: api.supplier_item_name ?? undefined,
+  };
+}
+
 /** Converts ApiStocktake to frontend StocktakeRecord. */
 export function convertApiStocktake(
   api: ApiStocktake,
   branchId: string = "",
 ): StocktakeRecord {
+  const counts = (api.counts_json ?? [])
+    .map(parseStocktakeLine)
+    .filter((item): item is StocktakeLineDetail => item !== null);
   return {
     id: api.id,
     branchId,
@@ -49,6 +143,7 @@ export function convertApiStocktake(
       api.shrinkage_value !== undefined ? toSafeNum(api.shrinkage_value) : 0,
     shrinkageAlertTriggered: Boolean(api.shrinkage_alert_triggered),
     status: api.status,
+    counts,
   };
 }
 

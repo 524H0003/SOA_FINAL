@@ -52,6 +52,16 @@ class SupplierController:
         ]
 
     @get(
+        "/skus",
+        response_model=list[SupplierSkuResponse],
+        summary="List All Supplier SKU Mappings",
+    )
+    async def list_all_supplier_skus(self, request: Request) -> list[SupplierSkuResponse]:
+        """List all supplier-to-ingredient SKU mappings across active suppliers."""
+        await self.auth.require_any_permission(request, [SUPPLIER_MANAGE, PO_MANAGE, INVENTORY_MAN])
+        return [SupplierSkuResponse.model_validate(m) for m in self.service.list_all_skus()]
+
+    @get(
         "/{supplier_id}",
         response_model=SupplierResponse,
         summary="Get Supplier (UC-042)",
@@ -118,7 +128,7 @@ class SupplierController:
         request: Request,
     ) -> list[SupplierSkuResponse]:
         """List vendor SKU-to-ingredient mappings for a supplier."""
-        await self.auth.require_any_permission(request, [SUPPLIER_MANAGE, PO_MANAGE])
+        await self.auth.require_any_permission(request, [SUPPLIER_MANAGE, PO_MANAGE, INVENTORY_MAN])
         return [SupplierSkuResponse.model_validate(m) for m in self.service.list_skus(supplier_id)]
 
     @post(

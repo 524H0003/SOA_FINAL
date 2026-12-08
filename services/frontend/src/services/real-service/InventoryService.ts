@@ -74,6 +74,7 @@ export class InventoryService {
 
     const res = await inventoryApi.createIngredient({
       branch_id: branchId,
+      sku: payload.sku?.trim() || undefined,
       name: payload.name.trim(),
       category: payload.category?.trim() || "Tổng hợp",
       unit: payload.unit.trim(),
@@ -256,6 +257,8 @@ export class InventoryService {
       order_note: payload.note.trim() || undefined,
       lines: payload.lines.map((line) => ({
         ingredient_id: line.ingredientId,
+        supplier_sku: line.supplierSku?.trim() || undefined,
+        supplier_item_name: line.supplierItemName?.trim() || undefined,
         unit: unitByIngredient.get(line.ingredientId) ?? "kg",
         ordered_qty: line.orderedQty,
         unit_cost: line.unitCost,

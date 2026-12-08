@@ -42,6 +42,7 @@ import {
   convertApiStocktake,
   convertApiStockTransfer,
   convertApiSupplier,
+  convertApiSupplierSku,
   convertApiTable,
   convertApiTableSession,
   convertApiUserToAccount,
@@ -245,6 +246,13 @@ export class StateLoaderService {
       requestArrayIf(Boolean(branchParam), () =>
         inventoryApi.listAvailability(branchParam),
       ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.PO_MANAGE |
+          PERMISSIONS.INVENTORY_MAN,
+        () => inventoryOpsApi.listAllSupplierSkus(),
+      ),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -271,6 +279,7 @@ export class StateLoaderService {
     const rawTransactions = unwrapArray(results[21]);
     const rawTransfers = unwrapArray(results[22]);
     const rawAvailability = unwrapArray(results[23]);
+    const rawSupplierSkus = unwrapArray(results[24]);
     let portalConfig: PortalConfig | undefined = this.cachedState.portalConfig;
     if (
       portalResult?.status === "fulfilled" &&
@@ -438,6 +447,7 @@ export class StateLoaderService {
       shelfLifeLabels: rawLabels.map(convertApiShelfLifeLabel),
       labelTemplateConfig: this.cachedState.labelTemplateConfig,
       suppliers,
+      supplierSkus: rawSupplierSkus.map(convertApiSupplierSku),
       purchaseOrders: rawPos.map((po) =>
         convertApiPurchaseOrder(
           po,

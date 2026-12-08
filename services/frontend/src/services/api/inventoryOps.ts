@@ -42,6 +42,10 @@ export interface ApiPurchaseOrderLine {
   readonly ingredient_id: string;
   /** Optional snapshot ingredient name. */
   readonly ingredient_name?: string | null;
+  /** Supplier SKU code saved on purchase order line. */
+  readonly supplier_sku?: string | null;
+  /** Optional supplier catalog item name. */
+  readonly supplier_item_name?: string | null;
   /** Measurement unit. */
   readonly unit: string;
   /** Ordered quantity. */
@@ -235,6 +239,13 @@ export const inventoryOpsApi = {
     );
   },
 
+  /** Lists all active supplier-to-ingredient SKU mappings across suppliers. */
+  async listAllSupplierSkus(): Promise<ApiResult<readonly ApiSupplierSku[]>> {
+    return apiClient.get<readonly ApiSupplierSku[]>("/api/v1/suppliers/skus", {
+      errorPrefix: "Failed to list all supplier SKUs",
+    });
+  },
+
   /** Creates or updates a supplier SKU -> internal ingredient_id mapping. */
   async upsertSupplierSku(
     supplierId: string,
@@ -270,6 +281,8 @@ export const inventoryOpsApi = {
     readonly order_note?: string;
     readonly lines: readonly {
       readonly ingredient_id: string;
+      readonly supplier_sku?: string;
+      readonly supplier_item_name?: string;
       readonly unit: string;
       readonly ordered_qty: number;
       readonly unit_cost: number;

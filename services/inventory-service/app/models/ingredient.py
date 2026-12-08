@@ -14,6 +14,7 @@ class Ingredient(Base, BaseEntity):
 
     __tablename__ = "ingredients"
 
+    sku: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     category: Mapped[str] = mapped_column(String(100), nullable=False, default="GENERAL")
     unit: Mapped[str] = mapped_column(String(20), nullable=False)

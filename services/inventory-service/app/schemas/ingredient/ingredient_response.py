@@ -10,6 +10,7 @@ class IngredientResponse(BaseModel):
     """Serialized catalog ingredient record."""
 
     id: str
+    sku: str | None = None
     name: str
     category: str
     unit: str

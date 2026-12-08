@@ -103,47 +103,72 @@ class PurchaseOrderService:
         supplier_id: str,
         ingredient_id: str | None,
         supplier_sku: str | None,
+        supplier_item_name: str | None = None,
     ) -> tuple[str, str | None, str | None]:
-        """Resolve internal ingredient_id directly or via supplier SKU mapping.
-        
-        Returns (ingredient_id, supplier_sku, supplier_item_name)
-        """
+        """Resolve internal ingredient_id and auto-save or reuse supplier SKU mapping."""
+        clean_sku = supplier_sku.strip() if supplier_sku and supplier_sku.strip() else None
+        clean_name = (
+            supplier_item_name.strip()
+            if supplier_item_name and supplier_item_name.strip()
+            else None
+        )
         if ingredient_id:
-            # If ingredient_id provided directly, try to find supplier_sku mapping for it
-            if supplier_sku:
+            if clean_sku:
                 mapping = (
                     self.db.query(SupplierIngredientSku)
                     .filter(
                         SupplierIngredientSku.supplier_id == supplier_id,
-                        SupplierIngredientSku.supplier_sku == supplier_sku.strip(),
-                        SupplierIngredientSku.is_deleted.is_(False),
+                        SupplierIngredientSku.supplier_sku == clean_sku,
                     )
                     .first()
                 )
                 if mapping is None:
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail={
-                            "code": "SUPPLIER_SKU_NOT_MAPPED",
-                            "message": f"Supplier SKU '{supplier_sku}' is not mapped to an ingredient",
-                        },
+                    mapping = SupplierIngredientSku(
+                        supplier_id=supplier_id,
+                        ingredient_id=ingredient_id,
+                        supplier_sku=clean_sku,
+                        supplier_item_name=clean_name,
+                        is_deleted=False,
                     )
-                if mapping.ingredient_id != ingredient_id:
+                    self.db.add(mapping)
+                    self.db.flush()
+                    return ingredient_id, clean_sku, mapping.supplier_item_name
+                if not mapping.is_deleted and mapping.ingredient_id != ingredient_id:
                     raise HTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST,
                         detail={
                             "code": "SKU_INGREDIENT_MISMATCH",
-                            "message": f"Supplier SKU '{supplier_sku}' maps to ingredient '{mapping.ingredient_id}', not '{ingredient_id}'",
+                            "message": (
+                                f"Supplier SKU '{clean_sku}' maps to ingredient "
+                                f"'{mapping.ingredient_id}', not '{ingredient_id}'"
+                            ),
                         },
                     )
-                return ingredient_id, supplier_sku, mapping.supplier_item_name
+                if mapping.is_deleted:
+                    mapping.ingredient_id = ingredient_id
+                    mapping.is_deleted = False
+                if clean_name and not mapping.supplier_item_name:
+                    mapping.supplier_item_name = clean_name
+                return ingredient_id, clean_sku, mapping.supplier_item_name
+            saved = (
+                self.db.query(SupplierIngredientSku)
+                .filter(
+                    SupplierIngredientSku.supplier_id == supplier_id,
+                    SupplierIngredientSku.ingredient_id == ingredient_id,
+                    SupplierIngredientSku.is_deleted.is_(False),
+                )
+                .order_by(SupplierIngredientSku.updated_at.desc())
+                .first()
+            )
+            if saved is not None:
+                return ingredient_id, saved.supplier_sku, saved.supplier_item_name
             return ingredient_id, None, None
-        if supplier_sku:
+        if clean_sku:
             mapping = (
                 self.db.query(SupplierIngredientSku)
                 .filter(
                     SupplierIngredientSku.supplier_id == supplier_id,
-                    SupplierIngredientSku.supplier_sku == supplier_sku.strip(),
+                    SupplierIngredientSku.supplier_sku == clean_sku,
                     SupplierIngredientSku.is_deleted.is_(False),
                 )
                 .first()
@@ -153,10 +178,10 @@ class PurchaseOrderService:
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail={
                         "code": "SUPPLIER_SKU_NOT_MAPPED",
-                        "message": f"Supplier SKU '{supplier_sku}' is not mapped to an ingredient",
+                        "message": f"Supplier SKU '{clean_sku}' is not mapped to an ingredient",
                     },
                 )
-            return mapping.ingredient_id, supplier_sku, mapping.supplier_item_name
+            return mapping.ingredient_id, clean_sku, mapping.supplier_item_name
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={
@@ -202,10 +227,29 @@ class PurchaseOrderService:
         warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
         resolved_lines: list[tuple[str, object, str | None, str | None]] = []
         for line in data.lines:
+            target_ing_id = line.ingredient_id
+            if target_ing_id is not None:
+                ing_exists = (
+                    self.db.query(Ingredient.id)
+                    .filter(
+                        Ingredient.id == target_ing_id,
+                        Ingredient.is_deleted.is_(False),
+                    )
+                    .first()
+                )
+                if ing_exists is None:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail={
+                            "code": "INGREDIENT_NOT_FOUND",
+                            "message": f"Ingredient '{target_ing_id}' not found",
+                        },
+                    )
             resolved_ing_id, resolved_sku, resolved_item_name = self._resolve_line_ingredient_id(
                 supplier.id,
-                line.ingredient_id,
+                target_ing_id,
                 line.supplier_sku,
+                line.supplier_item_name,
             )
             ingredient = (
                 self.db.query(Ingredient)

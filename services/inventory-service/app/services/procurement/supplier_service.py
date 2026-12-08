@@ -102,6 +102,18 @@ class SupplierService:
         supplier.is_active = False
         self.db.commit()
 
+    def list_all_skus(self) -> list[SupplierIngredientSku]:
+        """List all active SKU-to-ingredient mappings across all suppliers."""
+        return (
+            self.db.query(SupplierIngredientSku)
+            .filter(SupplierIngredientSku.is_deleted.is_(False))
+            .order_by(
+                SupplierIngredientSku.ingredient_id.asc(),
+                SupplierIngredientSku.supplier_sku.asc(),
+            )
+            .all()
+        )
+
     def list_skus(self, supplier_id: str) -> list[SupplierIngredientSku]:
         """List active SKU-to-ingredient mappings for a supplier."""
         supplier = self.get_by_id(supplier_id)

@@ -31,6 +31,8 @@ export interface ApiWarehouse {
 export interface ApiIngredient {
   /** Ingredient UUID. */
   readonly id: string;
+  /** Restaurant-owned ingredient SKU code (e.g. NVL-XXXXXXXX). */
+  readonly sku?: string | null;
   /** Ingredient name. */
   readonly name: string;
   /** Category label. */
@@ -275,6 +277,7 @@ export const inventoryApi = {
   /** Creates an ingredient with optional opening stock (UC-019). */
   async createIngredient(data: {
     readonly branch_id: string;
+    readonly sku?: string;
     readonly name: string;
     readonly category: string;
     readonly unit: string;

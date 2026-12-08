@@ -9,6 +9,7 @@ class IngredientCreateRequest(BaseModel):
     """Payload to create an ingredient with optional initial stock for a branch."""
 
     branch_id: str = Field(..., min_length=1, max_length=36)
+    sku: str | None = Field(default=None, max_length=64)
     name: str = Field(..., min_length=1, max_length=255)
     category: str = Field(default="GENERAL", min_length=1, max_length=100)
     unit: str = Field(..., min_length=1, max_length=20)

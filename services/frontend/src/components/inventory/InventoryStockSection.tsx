@@ -24,8 +24,12 @@ import {
   StocktakeGroupRow,
 } from "@/src/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/real-service/utils";
+import type { Supplier, SupplierSkuMapping } from "@/src/types/restaurant";
 
-import { type StocktakeGroup } from "./inventoryHelpers";
+import {
+  groupSupplierSkusByIngredient,
+  type StocktakeGroup,
+} from "./inventoryHelpers";
 
 /** Props for the branch stock & low-stock alert tab. */
 export interface InventoryStockSectionProps {
@@ -35,6 +39,10 @@ export interface InventoryStockSectionProps {
   readonly onQueryChange: (val: string) => void;
   /** Grouped ingredients filtered by search query. */
   readonly stockGroups: readonly StocktakeGroup[];
+  /** Contracted suppliers used to display mapped supplier names per SKU. */
+  readonly suppliers?: readonly Supplier[];
+  /** Many-to-one external supplier SKU mappings across all suppliers. */
+  readonly supplierSkus?: readonly SupplierSkuMapping[];
   /** Set of collapsed group names. */
   readonly collapsedStockGroups: ReadonlySet<string>;
   /** Toggles collapsed state for a category group. */
@@ -52,12 +60,15 @@ export function InventoryStockSection({
   query,
   onQueryChange,
   stockGroups,
+  suppliers = [],
+  supplierSkus = [],
   collapsedStockGroups,
   onToggleGroup,
   pendingQtyByIngredient,
   onOpenCreateIngredientModal,
   onOpenCreatePoModal,
 }: InventoryStockSectionProps): React.JSX.Element {
+  const supplierSkuMap = groupSupplierSkusByIngredient(supplierSkus, suppliers);
   return (
     <>
       <TabsContent value="stock">
@@ -69,7 +80,7 @@ export function InventoryStockSection({
               </Stack>
               <InlineRow>
                 <SearchField
-                  placeholder="Tìm nguyên liệu..."
+                  placeholder="Tìm tên, SKU nhà hàng, SKU NCC..."
                   value={query}
                   onChange={onQueryChange}
                 />
@@ -95,7 +106,9 @@ export function InventoryStockSection({
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead>Mã SKU nhà hàng</TableHead>
                       <TableHead>Nguyên liệu</TableHead>
+                      <TableHead>Mã SKU theo NCC</TableHead>
                       <TableHead>Đơn vị</TableHead>
                       <TableHead>Tồn vật lý</TableHead>
                       <TableHead>Đang giữ</TableHead>
@@ -112,7 +125,7 @@ export function InventoryStockSection({
                         <Fragment key={group.name}>
                           <StocktakeGroupRow
                             title={group.name}
-                            colSpan={8}
+                            colSpan={10}
                             collapsed={isCollapsed}
                             onToggle={() => onToggleGroup(group.name)}
                           />
@@ -123,10 +136,40 @@ export function InventoryStockSection({
                                 const isLow = avail <= ing.minThreshold;
                                 const pendingQty =
                                   pendingQtyByIngredient.get(ing.id) ?? 0;
+                                const mappedSuppliers =
+                                  supplierSkuMap.get(ing.id) ?? [];
                                 return (
                                   <TableRow key={ing.id}>
                                     <TableCell>
+                                      <Badge
+                                        variant="outline"
+                                        className="font-mono text-xs"
+                                      >
+                                        {ing.sku || "—"}
+                                      </Badge>
+                                    </TableCell>
+                                    <TableCell>
                                       <strong>{ing.name}</strong>
+                                    </TableCell>
+                                    <TableCell>
+                                      {mappedSuppliers.length === 0 ? (
+                                        <span className="text-muted-foreground text-xs">
+                                          Chưa gán SKU NCC
+                                        </span>
+                                      ) : (
+                                        <div className="flex flex-wrap gap-1">
+                                          {mappedSuppliers.map((item) => (
+                                            <Badge
+                                              key={`${item.supplierId}-${item.supplierSku}`}
+                                              variant="secondary"
+                                              className="text-xs"
+                                            >
+                                              {item.supplierName}:{" "}
+                                              {item.supplierSku}
+                                            </Badge>
+                                          ))}
+                                        </div>
+                                      )}
                                     </TableCell>
                                     <TableCell>{ing.unit}</TableCell>
                                     <TableCell>

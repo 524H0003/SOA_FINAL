@@ -6,43 +6,35 @@ import {
   RotateCcw,
   ShieldAlert,
 } from "lucide-react";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TabsContent } from "@/components/ui/tabs";
 import {
-  CenteredCell,
-  CenteredFormDialog,
-  CompactNumberField,
   InlineRow,
-  LargeTableBox,
   MetricValue,
   MutedText,
   Stack,
-  StockVarianceBadge,
-  StocktakeGroupRow,
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import type { ApiShrinkageResetAudit } from "@/src/services/api/inventory";
 import { restaurantService } from "@/src/services/restaurantService";
-import type { StocktakeRecord } from "@/src/types/restaurant";
+import type {
+  StocktakeRecord,
+  Supplier,
+  SupplierSkuMapping,
+} from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
-import { formatDateTimeVn, type StocktakeGroup } from "./inventoryHelpers";
+import {
+  computeLiveShrinkageSummary,
+  type StocktakeGroup,
+} from "./inventoryHelpers";
+import { InventoryStocktakeDialogs } from "./sub/InventoryStocktakeDialogs";
+import { InventoryStocktakeTable } from "./sub/InventoryStocktakeTable";
 
 /** Props for end-of-day stocktake tab. */
 export interface InventoryBomStocktakeSectionProps {
@@ -50,6 +42,10 @@ export interface InventoryBomStocktakeSectionProps {
   readonly activeBranchId?: string;
   /** Stocktake history records for displaying VND shrinkage and audits. */
   readonly branchStocktakes?: readonly StocktakeRecord[];
+  /** Contracted suppliers for rendering per-ingredient supplier info. */
+  readonly suppliers?: readonly Supplier[];
+  /** Many-to-one supplier SKU mappings linked to branch ingredients. */
+  readonly supplierSkus?: readonly SupplierSkuMapping[];
   /** Reloads synchronized state after stocktake pull/reset actions. */
   readonly onRefresh?: () => void;
   /** Stocktake grouped ingredients. */
@@ -74,6 +70,8 @@ export interface InventoryBomStocktakeSectionProps {
 export function InventoryBomStocktakeSection({
   activeBranchId = "",
   branchStocktakes = [],
+  suppliers = [],
+  supplierSkus = [],
   onRefresh,
   stocktakeGroups,
   collapsedGroups,
@@ -208,6 +206,11 @@ export function InventoryBomStocktakeSection({
     setAuditsModalOpen(true);
   }
 
+  const { liveShrinkageVnd, liveLossCount } = computeLiveShrinkageSummary(
+    stocktakeGroups,
+    countedInputs,
+  );
+
   return (
     <>
       <TabsContent value="stocktake">
@@ -216,7 +219,20 @@ export function InventoryBomStocktakeSection({
             <InlineRow justify="between">
               <InlineRow>
                 <Stack gap="xs">
-                  <MutedText>Thất thoát / Khấu hao kiểm kê (VND)</MutedText>
+                  <MutedText>
+                    Tổng thất thoát phiên kiểm kê hiện tại (VND)
+                  </MutedText>
+                  <InlineRow>
+                    <MetricValue>{formatVnd(liveShrinkageVnd)}</MetricValue>
+                    {liveLossCount > 0 ? (
+                      <Badge variant="destructive">
+                        {liveLossCount} mặt hàng hao hụt
+                      </Badge>
+                    ) : null}
+                  </InlineRow>
+                </Stack>
+                <Stack gap="xs">
+                  <MutedText>Tổng thất thoát kỳ chốt / kéo gần nhất</MutedText>
                   <InlineRow>
                     <MetricValue>
                       {formatVnd(effectiveShrinkageVnd)}
@@ -296,218 +312,33 @@ export function InventoryBomStocktakeSection({
               </InlineRow>
             </CardHeader>
             <CardContent>
-              <LargeTableBox>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Nguyên liệu</TableHead>
-                      <TableHead>
-                        <CenteredCell>Tồn sổ sách</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Đã tiêu thụ hôm nay</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Dự kiến cuối ngày</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Số đếm thực tế (nếu lệch)</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Chênh lệch</CenteredCell>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {stocktakeGroups.map((group) => {
-                      const isCollapsed = collapsedGroups.has(group.name);
-                      return (
-                        <Fragment key={group.name}>
-                          <StocktakeGroupRow
-                            title={group.name}
-                            colSpan={6}
-                            collapsed={isCollapsed}
-                            onToggle={() => onToggleGroup(group.name)}
-                          />
-                          {isCollapsed
-                            ? null
-                            : group.items.map((ing) => {
-                                const expected = Math.max(
-                                  0,
-                                  Number(
-                                    (ing.physical - ing.consumedToday).toFixed(
-                                      3,
-                                    ),
-                                  ),
-                                );
-                                const rawInput = (
-                                  countedInputs.get(ing.id) ?? ""
-                                ).trim();
-                                const parsedCount = Number(rawInput);
-                                const hasInput =
-                                  rawInput.length > 0 &&
-                                  !Number.isNaN(parsedCount) &&
-                                  parsedCount >= 0;
-                                const diff = hasInput
-                                  ? Number((parsedCount - expected).toFixed(3))
-                                  : 0;
-
-                                return (
-                                  <TableRow key={ing.id}>
-                                    <TableCell>
-                                      <Stack gap="xs">
-                                        <span>
-                                          <strong>{ing.name}</strong> (
-                                          {ing.unit})
-                                        </span>
-                                        {pulledReceipts.has(ing.id) ||
-                                        pulledExports.has(ing.id) ? (
-                                          <MutedText>
-                                            {pulledReceipts.has(ing.id)
-                                              ? `Nhập kéo: +${pulledReceipts.get(ing.id)} `
-                                              : ""}
-                                            {pulledExports.has(ing.id)
-                                              ? `Xuất kéo: -${
-                                                  pulledExports.get(ing.id)
-                                                    ?.totalExportQty ?? 0
-                                                }`
-                                              : ""}
-                                          </MutedText>
-                                        ) : null}
-                                      </Stack>
-                                    </TableCell>
-                                    <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>
-                                          {ing.physical}
-                                        </MetricValue>
-                                      </CenteredCell>
-                                    </TableCell>
-                                    <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>
-                                          {ing.consumedToday}
-                                        </MetricValue>
-                                      </CenteredCell>
-                                    </TableCell>
-                                    <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>{expected}</MetricValue>
-                                      </CenteredCell>
-                                    </TableCell>
-                                    <TableCell>
-                                      <CenteredCell>
-                                        <CompactNumberField>
-                                          <Input
-                                            type="number"
-                                            step="0.1"
-                                            min="0"
-                                            placeholder="Nhập..."
-                                            value={
-                                              countedInputs.get(ing.id) ?? ""
-                                            }
-                                            onChange={(e) =>
-                                              onUpdateCountInput(
-                                                ing.id,
-                                                e.target.value,
-                                              )
-                                            }
-                                          />
-                                        </CompactNumberField>
-                                      </CenteredCell>
-                                    </TableCell>
-                                    <TableCell>
-                                      <CenteredCell>
-                                        <StockVarianceBadge
-                                          hasInput={hasInput}
-                                          diff={diff}
-                                          unit={ing.unit}
-                                        />
-                                      </CenteredCell>
-                                    </TableCell>
-                                  </TableRow>
-                                );
-                              })}
-                        </Fragment>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </LargeTableBox>
+              <InventoryStocktakeTable
+                stocktakeGroups={stocktakeGroups}
+                collapsedGroups={collapsedGroups}
+                onToggleGroup={onToggleGroup}
+                countedInputs={countedInputs}
+                onUpdateCountInput={onUpdateCountInput}
+                suppliers={suppliers}
+                supplierSkus={supplierSkus}
+                pulledReceipts={pulledReceipts}
+                pulledExports={pulledExports}
+                liveShrinkageVnd={liveShrinkageVnd}
+              />
             </CardContent>
           </Card>
         </Stack>
       </TabsContent>
 
-      <CenteredFormDialog
-        open={resetModalOpen}
-        onOpenChange={setResetModalOpen}
-        size="md"
-        title="Reset khấu hao kiểm kê về 0"
-        description="Thao tác này ghi nhận bất biến vào Accounting Audit Log."
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setResetModalOpen(false)}>
-              Hủy
-            </Button>
-            <Button onClick={() => void handleConfirmReset()}>
-              Xác nhận Reset
-            </Button>
-          </>
-        }
-      >
-        <Stack gap="xs">
-          <Label htmlFor="shrinkage-reset-reason">
-            Lý do bắt buộc (Audit Reason)
-          </Label>
-          <Input
-            id="shrinkage-reset-reason"
-            placeholder="Ví dụ: Đã đối soát hóa đơn điều chỉnh..."
-            value={resetReason}
-            onChange={(e) => setResetReason(e.target.value)}
-          />
-        </Stack>
-      </CenteredFormDialog>
-
-      <CenteredFormDialog
-        open={auditsModalOpen}
-        onOpenChange={setAuditsModalOpen}
-        size="lg"
-        title="Nhật ký Audit Log Reset khấu hao"
-        description="Lịch sử reset giá trị thất thoát không thể chỉnh sửa."
-        footer={
-          <Button variant="outline" onClick={() => setAuditsModalOpen(false)}>
-            Đóng
-          </Button>
-        }
-      >
-        {audits.length === 0 ? (
-          <MutedText>Chưa có bản ghi reset khấu hao nào.</MutedText>
-        ) : (
-          <LargeTableBox>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Thời gian</TableHead>
-                  <TableHead>Giá trị cũ</TableHead>
-                  <TableHead>Lý do</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {audits.map((a) => (
-                  <TableRow key={a.id}>
-                    <TableCell>{formatDateTimeVn(a.reset_at)}</TableCell>
-                    <TableCell>
-                      {formatVnd(Number(a.previous_shrinkage_value) || 0)}
-                    </TableCell>
-                    <TableCell>{a.reason}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </LargeTableBox>
-        )}
-      </CenteredFormDialog>
+      <InventoryStocktakeDialogs
+        resetModalOpen={resetModalOpen}
+        setResetModalOpen={setResetModalOpen}
+        resetReason={resetReason}
+        setResetReason={setResetReason}
+        onConfirmReset={() => void handleConfirmReset()}
+        auditsModalOpen={auditsModalOpen}
+        setAuditsModalOpen={setAuditsModalOpen}
+        audits={audits}
+      />
     </>
   );
 }

@@ -18,6 +18,8 @@ from app.models.stock_receipt import StockReceipt
 from app.models.stock_receipt_line import StockReceiptLine
 from app.models.stocktake import Stocktake
 from app.models.stocktake_status import StocktakeStatus
+from app.models.supplier import Supplier
+from app.models.supplier_ingredient_sku import SupplierIngredientSku
 from app.models.warehouse import Warehouse
 from app.models.warehouse_type import WarehouseType
 from app.models.waste_disposal import WasteDisposal
@@ -208,20 +210,69 @@ class StocktakeService:
         self.db.refresh(session)
         return session
 
+    def _load_ingredient_metadata(
+        self,
+        ingredient_ids: list[str],
+    ) -> tuple[dict[str, Ingredient], dict[str, list[dict[str, str]]]]:
+        """Load ingredient catalog info and mapped supplier SKUs for stocktake lines."""
+        if not ingredient_ids:
+            return {}, {}
+        ing_rows = self.db.query(Ingredient).filter(Ingredient.id.in_(ingredient_ids)).all()
+        ing_by_id = {row.id: row for row in ing_rows}
+        sku_rows = (
+            self.db.query(SupplierIngredientSku, Supplier)
+            .join(Supplier, SupplierIngredientSku.supplier_id == Supplier.id)
+            .filter(
+                SupplierIngredientSku.ingredient_id.in_(ingredient_ids),
+                SupplierIngredientSku.is_deleted.is_(False),
+                Supplier.is_deleted.is_(False),
+            )
+            .order_by(Supplier.name.asc(), SupplierIngredientSku.supplier_sku.asc())
+            .all()
+        )
+        suppliers_by_ing: dict[str, list[dict[str, str]]] = {}
+        for sku_row, supplier_row in sku_rows:
+            suppliers_by_ing.setdefault(sku_row.ingredient_id, []).append(
+                {
+                    "supplier_id": supplier_row.id,
+                    "supplier_name": supplier_row.name,
+                    "supplier_sku": sku_row.supplier_sku,
+                    "supplier_item_name": sku_row.supplier_item_name or "",
+                }
+            )
+        return ing_by_id, suppliers_by_ing
+
     def _update_shrinkage_metrics(self, session: Stocktake) -> None:
-        """Compute monetary shrinkage variance in VND and evaluate threshold alert."""
+        """Compute monetary shrinkage variance in VND and enrich count rows."""
         ing_ids = [str(line["ingredient_id"]) for line in session.counts_json]
-        cost_by_id: dict[str, Decimal] = {}
-        if ing_ids:
-            rows = self.db.query(Ingredient).filter(Ingredient.id.in_(ing_ids)).all()
-            cost_by_id = {row.id: row.unit_cost for row in rows}
+        ing_by_id, suppliers_by_ing = self._load_ingredient_metadata(ing_ids)
         total_value = Decimal("0.00")
+        enriched: list[dict[str, object]] = []
         for line in session.counts_json:
+            ing_id = str(line["ingredient_id"])
+            ing = ing_by_id.get(ing_id)
             variance = Decimal(str(line.get("variance", "0")))
             manual_loss = Decimal(str(line.get("manual_loss_quantity", "0")))
             loss_qty = max(Decimal("0"), -variance, manual_loss)
-            unit_cost = cost_by_id.get(str(line["ingredient_id"]), Decimal("0"))
-            total_value += loss_qty * unit_cost
+            unit_cost = ing.unit_cost if ing is not None else Decimal("0")
+            line_loss_value = (loss_qty * unit_cost).quantize(Decimal("0.01"))
+            total_value += line_loss_value
+            enriched.append(
+                {
+                    **line,
+                    "ingredient_sku": (ing.sku if ing is not None else None)
+                    or line.get("ingredient_sku"),
+                    "ingredient_name": (ing.name if ing is not None else None)
+                    or line.get("ingredient_name")
+                    or "",
+                    "unit": (ing.unit if ing is not None else None) or line.get("unit") or "",
+                    "unit_cost": str(unit_cost),
+                    "loss_quantity": str(loss_qty),
+                    "loss_value": str(line_loss_value),
+                    "suppliers": suppliers_by_ing.get(ing_id, []),
+                }
+            )
+        session.counts_json = enriched
         session.shrinkage_value = total_value.quantize(Decimal("0.01"))
         session.shrinkage_alert_triggered = (
             session.shrinkage_value >= session.shrinkage_alert_threshold

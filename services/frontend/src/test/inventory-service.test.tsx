@@ -4,7 +4,16 @@ import { apiClient } from "@/src/services/api/client";
 import { resolveDishZoneStatus } from "@/src/components/pos/posTypes";
 import { InventoryExtendedService } from "@/src/services/real-service/InventoryExtendedService";
 import { InventoryService } from "@/src/services/real-service/InventoryService";
-import { convertApiIngredient } from "@/src/services/real-service/utils";
+import {
+  convertApiIngredient,
+  convertApiPurchaseOrder,
+  convertApiStocktake,
+  convertApiSupplierSku,
+} from "@/src/services/real-service/utils";
+import {
+  findSavedSupplierSku,
+  groupSupplierSkusByIngredient,
+} from "@/src/components/inventory/inventoryHelpers";
 import { loadWarehouseStocks } from "@/src/services/real-service/warehouseStockLoader";
 
 describe("InventoryService", () => {
@@ -273,5 +282,163 @@ describe("InventoryService", () => {
     );
     expect(replenished.canOrder).toBe(true);
     expect(replenished.tone).toBe("ok");
+  });
+
+  it("maps restaurant SKU, many-to-1 supplier SKUs, PO SKU, and stocktake", async () => {
+    const ing = convertApiIngredient({
+      id: "ing-1",
+      sku: "NVL-BO-001",
+      name: "Ba chi bo My",
+      unit: "kg",
+      unit_cost: 300000,
+    });
+    expect(ing.sku).toBe("NVL-BO-001");
+
+    const map1 = convertApiSupplierSku({
+      id: "map-1",
+      supplier_id: "sup-1",
+      ingredient_id: "ing-1",
+      supplier_sku: "NCC1-BO",
+      supplier_item_name: "Alpha Beef",
+    });
+    const map2 = convertApiSupplierSku({
+      id: "map-2",
+      supplier_id: "sup-2",
+      ingredient_id: "ing-1",
+      supplier_sku: "NCC2-BEEF",
+    });
+    expect(findSavedSupplierSku([map1, map2], "sup-1", "ing-1")).toBe("NCC1-BO");
+    expect(findSavedSupplierSku([map1, map2], "sup-2", "ing-1")).toBe("NCC2-BEEF");
+    expect(findSavedSupplierSku([map1, map2], "sup-3", "ing-1")).toBe("");
+
+    const grouped = groupSupplierSkusByIngredient(
+      [map1, map2],
+      [
+        { id: "sup-1", name: "NCC Alpha" },
+        { id: "sup-2", name: "NCC Beta" },
+      ],
+    );
+    expect(grouped.get("ing-1")).toHaveLength(2);
+
+    const createPoSpy = vi.spyOn(inventoryOpsApi, "createPurchaseOrder").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "po-sku-1",
+        branch_id: "br-1",
+        supplier_id: "sup-1",
+        status: "PENDING",
+        created_at: "2026-12-08T10:00:00Z",
+        lines: [
+          {
+            ingredient_id: "ing-1",
+            ingredient_name: "Ba chi bo My",
+            supplier_sku: "NCC1-BO",
+            unit: "kg",
+            ordered_qty: 5,
+            received_qty: 0,
+            unit_cost: 290000,
+          },
+        ],
+      },
+    });
+    vi.spyOn(inventoryApi, "listIngredients").mockResolvedValue({
+      ok: true,
+      data: [
+        {
+          id: "ing-1",
+          sku: "NVL-BO-001",
+          name: "Ba chi bo My",
+          unit: "kg",
+          unit_cost: 300000,
+        },
+      ],
+    });
+
+    const poRes = await inventoryService.createPurchaseOrder({
+      branchId: "br-1",
+      supplierId: "sup-1",
+      orderDate: "2026-12-08",
+      expectedDate: "2026-12-09",
+      note: "",
+      lines: [
+        {
+          ingredientId: "ing-1",
+          supplierSku: "NCC1-BO",
+          orderedQty: 5,
+          unitCost: 290000,
+        },
+      ],
+    });
+    expect(poRes.ok).toBe(true);
+    expect(createPoSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lines: [expect.objectContaining({ supplier_sku: "NCC1-BO" })],
+      }),
+    );
+
+    const convertedPo = convertApiPurchaseOrder(
+      {
+        id: "po-sku-1",
+        branch_id: "br-1",
+        supplier_id: "sup-1",
+        status: "PENDING",
+        created_at: "2026-12-08T10:00:00Z",
+        lines: [
+          {
+            ingredient_id: "ing-1",
+            ingredient_name: "Ba chi bo My",
+            supplier_sku: "NCC1-BO",
+            unit: "kg",
+            ordered_qty: 5,
+            unit_cost: 290000,
+          },
+        ],
+      },
+      "NCC Alpha",
+    );
+    expect(convertedPo.lines[0]?.supplierSku).toBe("NCC1-BO");
+
+    const stocktake = convertApiStocktake(
+      {
+        id: "st-1",
+        warehouse_id: "wh-1",
+        counted_by: "Manager",
+        counted_at: "2026-12-08T18:00:00Z",
+        total_items: 1,
+        discrepancy_count: 1,
+        summary: "1 mat hang hao hut",
+        snapshot_json: [],
+        counts_json: [
+          {
+            ingredient_id: "ing-1",
+            ingredient_sku: "NVL-BO-001",
+            ingredient_name: "Ba chi bo My",
+            unit: "kg",
+            book_quantity: "10",
+            counted_quantity: "8.5",
+            manual_loss_quantity: "0",
+            variance: "-1.5",
+            unit_cost: "300000",
+            loss_quantity: "1.5",
+            loss_value: "450000.00",
+            suppliers: [
+              { supplier_id: "sup-1", supplier_name: "NCC Alpha", supplier_sku: "NCC1-BO" },
+              { supplier_id: "sup-2", supplier_name: "NCC Beta", supplier_sku: "NCC2-BEEF" },
+            ],
+          },
+        ],
+        shrinkage_value: "450000.00",
+        shrinkage_alert_triggered: false,
+        closed_by: "Manager",
+        closed_at: "2026-12-08T18:05:00Z",
+        status: "CLOSED",
+      },
+      "br-1",
+    );
+    expect(stocktake.shrinkageValue).toBe(450000);
+    expect(stocktake.counts).toHaveLength(1);
+    expect(stocktake.counts?.[0]?.ingredientSku).toBe("NVL-BO-001");
+    expect(stocktake.counts?.[0]?.lossValue).toBe(450000);
+    expect(stocktake.counts?.[0]?.suppliers).toHaveLength(2);
   });
 });

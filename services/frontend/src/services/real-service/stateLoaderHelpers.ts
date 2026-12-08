@@ -64,6 +64,7 @@ export function createEmptyRestaurantState(
     shelfLifeLabels: [],
     labelTemplateConfig: undefined,
     suppliers: [],
+    supplierSkus: [],
     purchaseOrders: [],
     stocktakeHistory: [],
     wasteRecords: [],

@@ -32,6 +32,10 @@ export interface InventoryIngredientCreateViewProps {
     setter: React.Dispatch<React.SetStateAction<Map<string, string>>>,
     key: string,
   ) => void;
+  /** Optional custom restaurant ingredient SKU code. */
+  readonly newIngSku: string;
+  /** Restaurant ingredient SKU setter. */
+  readonly setNewIngSku: (v: string) => void;
   /** Ingredient name value. */
   readonly newIngName: string;
   /** Ingredient name setter. */
@@ -78,6 +82,8 @@ export function InventoryIngredientCreateView(
 ): React.JSX.Element {
   const {
     clearFieldError,
+    newIngSku,
+    setNewIngSku,
     newIngName,
     setNewIngName,
     newIngCategory,
@@ -120,6 +126,22 @@ export function InventoryIngredientCreateView(
           </CardHeader>
           <CardContent>
             <Stack gap="lg">
+              <Stack gap="xs">
+                <Label htmlFor="ing-sku">Mã SKU nhà hàng (tuỳ chọn)</Label>
+                <Input
+                  id="ing-sku"
+                  className="h-11 font-mono uppercase"
+                  placeholder="Để trống để tự sinh NVL-XXXXXXXX..."
+                  aria-invalid={ingErrors.has("sku")}
+                  value={newIngSku}
+                  onChange={(e) => {
+                    setNewIngSku(e.target.value);
+                    clearFieldError(setIngErrors, "sku");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("sku")} />
+              </Stack>
+
               <Stack gap="xs">
                 <Label htmlFor="ing-name">Tên nguyên liệu</Label>
                 <Input

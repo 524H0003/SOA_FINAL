@@ -548,3 +548,200 @@ def test_three_step_kds_replenishment_handshake(
     )
     assert dish1_restored["max_servings"] == 3
     assert dish1_restored["is_available"] is True
+
+
+@pytest.mark.integration
+def test_ingredient_sku_auto_save_and_multi_supplier_skus(
+    client: TestClient,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify internal ingredient SKU, PO supplier SKU auto-save/1-to-N map, and stocktake loss."""
+    b1 = seeded_inv["branch_1_id"]
+    hdr = {"Cookie": "access_token=manager_b1"}
+
+    # 1. Auto-generated internal SKU and custom unique SKU check (409 on conflict)
+    auto_ing = client.post(
+        "/api/v1/ingredients",
+        json={
+            "branch_id": b1,
+            "name": "Wagyu Slice",
+            "category": "MEAT",
+            "unit": "kg",
+            "unit_cost": "450000",
+        },
+        headers=hdr,
+    )
+    assert auto_ing.status_code == 201
+    assert str(auto_ing.json()["sku"]).startswith("NVL-")
+
+    custom_ing = client.post(
+        "/api/v1/ingredients",
+        json={
+            "branch_id": b1,
+            "sku": "nvl-custom-01",
+            "name": "Truffle Oil",
+            "category": "SAUCE",
+            "unit": "l",
+            "unit_cost": "200000",
+            "initial_quantity": "5",
+            "primary_expiry_date": (date.today() + timedelta(days=10)).isoformat(),
+        },
+        headers=hdr,
+    )
+    assert custom_ing.status_code == 201
+    custom_id = custom_ing.json()["id"]
+    assert custom_ing.json()["sku"] == "NVL-CUSTOM-01"
+
+    dup = client.post(
+        "/api/v1/ingredients",
+        json={
+            "branch_id": b1,
+            "sku": "NVL-CUSTOM-01",
+            "name": "Duplicate SKU",
+            "unit": "l",
+        },
+        headers=hdr,
+    )
+    assert dup.status_code == 409
+
+    # Search by restaurant internal SKU
+    search = client.get(
+        "/api/v1/ingredients",
+        params={"branch_id": b1, "keyword": "NVL-CUSTOM-01"},
+        headers=hdr,
+    )
+    assert search.status_code == 200
+    assert any(item["id"] == custom_id for item in search.json())
+
+    # 2. Register 2 suppliers (SUPPLIER_MANAGE -> it_admin) and verify PO auto-save
+    admin_hdr = {"Cookie": "access_token=it_admin"}
+    sup1 = client.post(
+        "/api/v1/suppliers",
+        json={
+            "name": "Supplier Alpha",
+            "phone": "0901111111",
+            "category": "SAUCE",
+            "contract_code": "CTR-SKU-01",
+        },
+        headers=admin_hdr,
+    )
+    assert sup1.status_code == 201
+    sup1_id = sup1.json()["id"]
+
+    sup2 = client.post(
+        "/api/v1/suppliers",
+        json={
+            "name": "Supplier Beta",
+            "phone": "0902222222",
+            "category": "SAUCE",
+            "contract_code": "CTR-SKU-02",
+        },
+        headers=admin_hdr,
+    )
+    assert sup2.status_code == 201
+    sup2_id = sup2.json()["id"]
+
+    # First PO with explicit supplier_sku auto-saves (sup1_id, NCC1-TRUFFLE) -> custom_id
+    po1 = client.post(
+        "/api/v1/purchase-orders",
+        json={
+            "branch_id": b1,
+            "supplier_id": sup1_id,
+            "lines": [
+                {
+                    "ingredient_id": custom_id,
+                    "supplier_sku": "NCC1-TRUFFLE",
+                    "supplier_item_name": "Alpha Truffle 1L",
+                    "unit": "l",
+                    "ordered_qty": "2",
+                    "unit_cost": "195000",
+                }
+            ],
+        },
+        headers=hdr,
+    )
+    assert po1.status_code == 201
+    assert po1.json()["lines"][0]["supplier_sku"] == "NCC1-TRUFFLE"
+
+    # Second PO from same supplier without supplier_sku auto-populates saved SKU
+    po2 = client.post(
+        "/api/v1/purchase-orders",
+        json={
+            "branch_id": b1,
+            "supplier_id": sup1_id,
+            "lines": [
+                {
+                    "ingredient_id": custom_id,
+                    "unit": "l",
+                    "ordered_qty": "1",
+                    "unit_cost": "195000",
+                }
+            ],
+        },
+        headers=hdr,
+    )
+    assert po2.status_code == 201
+    assert po2.json()["lines"][0]["supplier_sku"] == "NCC1-TRUFFLE"
+
+    # Third PO from different supplier maps another supplier_sku to the SAME ingredient
+    po3 = client.post(
+        "/api/v1/purchase-orders",
+        json={
+            "branch_id": b1,
+            "supplier_id": sup2_id,
+            "lines": [
+                {
+                    "ingredient_id": custom_id,
+                    "supplier_sku": "NCC2-TRF-99",
+                    "unit": "l",
+                    "ordered_qty": "3",
+                    "unit_cost": "198000",
+                }
+            ],
+        },
+        headers=hdr,
+    )
+    assert po3.status_code == 201
+    assert po3.json()["lines"][0]["supplier_sku"] == "NCC2-TRF-99"
+
+    # GET /api/v1/suppliers/skus returns both supplier SKUs for the single ingredient
+    all_skus = client.get("/api/v1/suppliers/skus", headers=hdr)
+    assert all_skus.status_code == 200
+    mapped_for_custom = [
+        row for row in all_skus.json() if row["ingredient_id"] == custom_id
+    ]
+    assert {row["supplier_sku"] for row in mapped_for_custom} == {
+        "NCC1-TRUFFLE",
+        "NCC2-TRF-99",
+    }
+
+    # 3. Stocktake records counts_json with internal SKU, supplier list, and per-row VND loss
+    st = client.post("/api/v1/stocktakes", json={"branch_id": b1}, headers=hdr)
+    assert st.status_code == 201
+    st_id = st.json()["id"]
+    book_qty = next(
+        Decimal(str(s["book_quantity"]))
+        for s in st.json()["snapshot_json"]
+        if s["ingredient_id"] == custom_id
+    )
+    counted = client.post(
+        f"/api/v1/stocktakes/{st_id}/counts",
+        json={
+            "counts": [
+                {
+                    "ingredient_id": custom_id,
+                    "counted_quantity": str(book_qty - Decimal("1.5")),
+                    "manual_loss_quantity": "0",
+                }
+            ]
+        },
+        headers=hdr,
+    )
+    assert counted.status_code == 200
+    body = counted.json()
+    assert Decimal(body["shrinkage_value"]) == Decimal("300000.00")
+    line = body["counts_json"][0]
+    assert line["ingredient_sku"] == "NVL-CUSTOM-01"
+    assert Decimal(line["loss_value"]) == Decimal("300000.00")
+    supplier_skus = {s["supplier_sku"] for s in line["suppliers"]}
+    assert supplier_skus == {"NCC1-TRUFFLE", "NCC2-TRF-99"}

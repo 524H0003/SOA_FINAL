@@ -178,6 +178,19 @@ def init_database() -> None:
                     "ADD COLUMN IF NOT EXISTS supplier_item_name VARCHAR(255);"
                 )
             )
+            conn.execute(
+                text("ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS sku VARCHAR(64);")
+            )
+            conn.execute(
+                text(
+                    "UPDATE ingredients "
+                    "SET sku = 'NVL-' || UPPER(SUBSTRING(REPLACE(id, '-', '') FROM 1 FOR 8)) "
+                    "WHERE sku IS NULL OR BTRIM(sku) = '';"
+                )
+            )
+            conn.execute(
+                text("CREATE UNIQUE INDEX IF NOT EXISTS ix_ingredients_sku ON ingredients (sku);")
+            )
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as auto_conn:
             auto_conn.execute(text("ALTER TYPE warehousetype ADD VALUE IF NOT EXISTS 'ZONE';"))
             auto_conn.execute(

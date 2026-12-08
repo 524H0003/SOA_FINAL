@@ -64,6 +64,7 @@ export function InventoryPoDialogs(
   p: InventoryPoDialogsProps,
 ): React.JSX.Element {
   const {
+    branchIngredients,
     receivePoTarget,
     setReceivePoTarget,
     receiptInputs,
@@ -73,6 +74,9 @@ export function InventoryPoDialogs(
     receiptActualTotal,
     onConfirmReceivePo,
   } = p;
+  const skuByIng = new Map(
+    branchIngredients.map((ing) => [ing.id, ing.sku ?? ""]),
+  );
   return (
     <CenteredFormDialog
       open={receivePoTarget !== null}
@@ -160,7 +164,15 @@ export function InventoryPoDialogs(
                   return (
                     <TableRow key={line.ingredientId}>
                       <TableCell>
-                        <strong>{line.ingredientName}</strong>
+                        <Stack gap="xs">
+                          <strong>{line.ingredientName}</strong>
+                          <MutedText>
+                            SKU kho: {skuByIng.get(line.ingredientId) || "—"}
+                            {line.supplierSku
+                              ? ` · SKU NCC: ${line.supplierSku}`
+                              : ""}
+                          </MutedText>
+                        </Stack>
                       </TableCell>
                       <TableCell>
                         <CenteredCell>

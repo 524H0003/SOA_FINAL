@@ -1,4 +1,5 @@
-import { CheckSquare } from "lucide-react";
+import { CheckSquare, ChevronDown, ChevronUp } from "lucide-react";
+import { Fragment, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import {
   FullWidthSelectBox,
   LargeTableBox,
   MetricValue,
+  MutedText,
   RefCodeText,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
@@ -36,6 +38,7 @@ import {
 import { type Ingredient } from "@/src/types/restaurant";
 
 import type { MenuItem, StocktakeRecord } from "@/src/types/restaurant";
+import { formatVnd } from "@/src/utils/formatters";
 import { formatDateTimeVn } from "../inventoryHelpers";
 
 /**
@@ -150,6 +153,9 @@ export function InventoryCatalogDialogs(
     setHistoryModalOpen,
     branchStocktakeHistory,
   } = p;
+  const [expandedStocktakeId, setExpandedStocktakeId] = useState<string | null>(
+    null,
+  );
   return (
     <>
       <CenteredFormDialog
@@ -333,35 +339,149 @@ export function InventoryCatalogDialogs(
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {branchStocktakeHistory.map((rec) => (
-                  <TableRow key={rec.id}>
-                    <TableCell>
-                      <RefCodeText>{rec.id}</RefCodeText>
-                    </TableCell>
-                    <TableCell>{formatDateTimeVn(rec.closedAt)}</TableCell>
-                    <TableCell>
-                      <CenteredCell>
-                        <MetricValue>{rec.totalItems} mục</MetricValue>
-                      </CenteredCell>
-                    </TableCell>
-                    <TableCell>
-                      <CenteredCell>
-                        <Badge
-                          variant={
-                            rec.discrepancyCount > 0
-                              ? "destructive"
-                              : "secondary"
-                          }
-                        >
-                          {rec.discrepancyCount > 0
-                            ? `${rec.discrepancyCount} lệch`
-                            : "Khớp 100%"}
-                        </Badge>
-                      </CenteredCell>
-                    </TableCell>
-                    <TableCell>{rec.summary}</TableCell>
-                  </TableRow>
-                ))}
+                {branchStocktakeHistory.map((rec) => {
+                  const isExpanded = expandedStocktakeId === rec.id;
+                  const countLines = rec.counts ?? [];
+                  return (
+                    <Fragment key={rec.id}>
+                      <TableRow>
+                        <TableCell>
+                          <RefCodeText>{rec.id}</RefCodeText>
+                        </TableCell>
+                        <TableCell>{formatDateTimeVn(rec.closedAt)}</TableCell>
+                        <TableCell>
+                          <CenteredCell>
+                            <MetricValue>{rec.totalItems} mục</MetricValue>
+                          </CenteredCell>
+                        </TableCell>
+                        <TableCell>
+                          <CenteredCell>
+                            <Badge
+                              variant={
+                                rec.discrepancyCount > 0
+                                  ? "destructive"
+                                  : "secondary"
+                              }
+                            >
+                              {rec.discrepancyCount > 0
+                                ? `${rec.discrepancyCount} lệch`
+                                : "Khớp 100%"}
+                            </Badge>
+                          </CenteredCell>
+                        </TableCell>
+                        <TableCell>
+                          <Stack gap="xs">
+                            <span className="text-destructive">
+                              <MetricValue>
+                                Thất thoát: {formatVnd(rec.shrinkageValue ?? 0)}
+                              </MetricValue>
+                            </span>
+                            <MutedText>{rec.summary}</MutedText>
+                            <div>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  setExpandedStocktakeId(
+                                    isExpanded ? null : rec.id,
+                                  )
+                                }
+                              >
+                                {isExpanded ? (
+                                  <>
+                                    <ChevronUp className="mr-1 size-4" />
+                                    Ẩn chi tiết ({countLines.length})
+                                  </>
+                                ) : (
+                                  <>
+                                    <ChevronDown className="mr-1 size-4" />
+                                    Chi tiết NVL &amp; NCC ({countLines.length})
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                      {isExpanded ? (
+                        <TableRow>
+                          <TableCell colSpan={5}>
+                            {countLines.length === 0 ? (
+                              <MutedText>
+                                Biên bản chưa lưu chi tiết từng nguyên liệu.
+                              </MutedText>
+                            ) : (
+                              <Table>
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHead>SKU nhà hàng</TableHead>
+                                    <TableHead>Nguyên liệu</TableHead>
+                                    <TableHead>NCC &amp; SKU NCC</TableHead>
+                                    <TableHead>Sổ sách</TableHead>
+                                    <TableHead>Thực đếm</TableHead>
+                                    <TableHead>Thất thoát (VND)</TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {countLines.map((line) => (
+                                    <TableRow key={line.ingredientId}>
+                                      <TableCell className="font-mono text-xs">
+                                        {line.ingredientSku || "—"}
+                                      </TableCell>
+                                      <TableCell>
+                                        {line.ingredientName ||
+                                          line.ingredientId}{" "}
+                                        {line.unit ? `(${line.unit})` : ""}
+                                      </TableCell>
+                                      <TableCell>
+                                        {line.suppliers.length === 0 ? (
+                                          <MutedText>Chưa gán NCC</MutedText>
+                                        ) : (
+                                          <div className="flex flex-wrap gap-1">
+                                            {line.suppliers.map((sup) => (
+                                              <Badge
+                                                key={`${sup.supplierId}-${sup.supplierSku}`}
+                                                variant="outline"
+                                                className="text-xs"
+                                              >
+                                                {sup.supplierName} (
+                                                {sup.supplierSku})
+                                              </Badge>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </TableCell>
+                                      <TableCell>
+                                        {line.bookQuantity}
+                                      </TableCell>
+                                      <TableCell>
+                                        {line.countedQuantity}
+                                      </TableCell>
+                                      <TableCell>
+                                        <span
+                                          className={
+                                            line.lossValue > 0
+                                              ? "text-destructive"
+                                              : undefined
+                                          }
+                                        >
+                                          <MetricValue>
+                                            {formatVnd(line.lossValue)}
+                                          </MetricValue>
+                                        </span>
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
               </TableBody>
             </Table>
           </LargeTableBox>

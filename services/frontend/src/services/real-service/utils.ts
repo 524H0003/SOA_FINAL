@@ -323,6 +323,7 @@ export function convertApiIngredient(
 ): Ingredient {
   return {
     id: api.id,
+    sku: api.sku ?? undefined,
     warehouseId: stock?.warehouse_id ?? "",
     name: api.name,
     category: api.category ?? undefined,
@@ -387,6 +388,8 @@ export function convertApiPurchaseOrder(
         line.ingredient_name ??
         ingredientNames?.get(line.ingredient_id) ??
         line.ingredient_id,
+      supplierSku: line.supplier_sku ?? undefined,
+      supplierItemName: line.supplier_item_name ?? undefined,
       unit: line.unit,
       orderedQty: toNum(line.ordered_qty),
       receivedQty: toNum(line.received_qty),
@@ -444,6 +447,7 @@ export {
   convertApiServiceCall,
   convertApiStocktake,
   convertApiStockTransfer,
+  convertApiSupplierSku,
   convertApiUserToAccount,
   convertApiWasteDisposal,
 } from "./utilsOps";

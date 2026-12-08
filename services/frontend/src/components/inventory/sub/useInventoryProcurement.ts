@@ -2,13 +2,12 @@ import { type Dispatch, type SetStateAction } from "react";
 
 import { toast } from "@/src/components/layout/PillToaster";
 import {
+  findSavedSupplierSku,
   getTodayYmd,
   type PoDraftLine,
+  validateAndBuildPoDraft,
 } from "@/src/components/inventory/inventoryHelpers";
-import {
-  type CreatePurchaseOrderLineInput,
-  restaurantService,
-} from "@/src/services/restaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import {
   type Ingredient,
   type PurchaseOrder,
@@ -27,6 +26,8 @@ export interface InventoryProcurementParams {
     setter: Dispatch<SetStateAction<Map<string, string>>>,
     key: string,
   ) => void;
+  readonly newIngSku: string;
+  readonly setNewIngSku: Dispatch<SetStateAction<string>>;
   readonly newIngName: string;
   readonly setNewIngName: Dispatch<SetStateAction<string>>;
   readonly newIngCategory: string;
@@ -82,6 +83,8 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     branchWarehouses,
     branchIngredients,
     clearFieldError,
+    newIngSku,
+    setNewIngSku,
     newIngName,
     setNewIngName,
     newIngCategory,
@@ -128,6 +131,7 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     setReceiptExpiries,
   } = params;
   function openCreateIngredientModal(): void {
+    setNewIngSku("");
     setNewIngName("");
     setNewIngCategory("");
     setNewIngUnit("");
@@ -191,6 +195,7 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     }
 
     const res = await restaurantService.addIngredient({
+      sku: newIngSku.trim() || undefined,
       name: newIngName,
       category: newIngCategory,
       warehouseId: resolvedWh,
@@ -275,6 +280,7 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
         preselectedIds.map((id, idx) => ({
           rowKey: `row-${Date.now()}-${idx}`,
           ingredientId: id,
+          supplierSku: "",
           orderedQty: "",
           unitCost: "",
         })),
@@ -284,12 +290,33 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
         {
           rowKey: `row-${Date.now()}-0`,
           ingredientId: "",
+          supplierSku: "",
           orderedQty: "",
           unitCost: "",
         },
       ]);
     }
     setPoModalOpen(true);
+  }
+
+  /** Switches selected PO supplier and auto-fills pre-saved supplier SKUs. */
+  function handleChangePoSupplier(nextSupplierId: string): void {
+    setPoSupplierId(nextSupplierId);
+    clearFieldError(setPoErrors, "supplierId");
+    const skuList = state.supplierSkus ?? [];
+    setPoDraftLines((prev) =>
+      prev.map((row) => {
+        const saved = findSavedSupplierSku(
+          skuList,
+          nextSupplierId,
+          row.ingredientId,
+        );
+        if (saved) {
+          clearFieldError(setPoErrors, `${row.rowKey}:supplierSku`);
+        }
+        return { ...row, supplierSku: saved };
+      }),
+    );
   }
 
   /** Appends an empty ingredient row to PO draft modal. */
@@ -299,6 +326,7 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
       {
         rowKey: `row-${Date.now()}-${prev.length}`,
         ingredientId: "",
+        supplierSku: "",
         orderedQty: "",
         unitCost: "",
       },
@@ -310,18 +338,39 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     setPoDraftLines((prev) => prev.filter((r) => r.rowKey !== rowKey));
   }
 
-  /** Updates field on a specific PO draft line cleanly without object mutation. */
+  /** Updates field on a specific PO draft line cleanly without mutation. */
   function updatePoDraftLine(
     rowKey: string,
     patch: Partial<
-      Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">
+      Pick<
+        PoDraftLine,
+        "ingredientId" | "supplierSku" | "orderedQty" | "unitCost"
+      >
     >,
   ): void {
+    const skuList = state.supplierSkus ?? [];
     setPoDraftLines((prev) =>
-      prev.map((row) => (row.rowKey === rowKey ? { ...row, ...patch } : row)),
+      prev.map((row) => {
+        if (row.rowKey !== rowKey) {
+          return row;
+        }
+        if (patch.ingredientId !== undefined) {
+          const saved = findSavedSupplierSku(
+            skuList,
+            poSupplierId,
+            patch.ingredientId,
+          );
+          return { ...row, ...patch, supplierSku: saved };
+        }
+        return { ...row, ...patch };
+      }),
     );
     if (patch.ingredientId !== undefined) {
       clearFieldError(setPoErrors, `${rowKey}:ingredientId`);
+      clearFieldError(setPoErrors, `${rowKey}:supplierSku`);
+    }
+    if (patch.supplierSku !== undefined) {
+      clearFieldError(setPoErrors, `${rowKey}:supplierSku`);
     }
     if (patch.orderedQty !== undefined) {
       clearFieldError(setPoErrors, `${rowKey}:orderedQty`);
@@ -333,60 +382,14 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
 
   /** Submits a new PENDING purchase order without touching physical stock yet. */
   async function handleSubmitPurchaseOrder(): Promise<void> {
-    const nextErrors = new Map<string, string>();
-    if (!poSupplierId) {
-      nextErrors.set("supplierId", "Vui lòng chọn nhà cung cấp đã ký kết.");
-    }
-    if (!poOrderDate) {
-      nextErrors.set("orderDate", "Vui lòng chọn ngày đặt hàng.");
-    }
-    if (!poExpectedDate) {
-      nextErrors.set("expectedDate", "Vui lòng chọn ngày giao dự kiến.");
-    } else if (poOrderDate && poExpectedDate < poOrderDate) {
-      nextErrors.set(
-        "expectedDate",
-        "Ngày giao dự kiến phải từ ngày đặt hàng trở đi.",
-      );
-    }
-
-    const parsedLines: CreatePurchaseOrderLineInput[] = [];
-    for (const row of poDraftLines) {
-      if (!row.ingredientId) {
-        nextErrors.set(`${row.rowKey}:ingredientId`, "Chọn nguyên liệu.");
-      }
-      const qtyNum = Number(row.orderedQty);
-      const costNum = Number(row.unitCost);
-      if (
-        row.orderedQty.trim().length === 0 ||
-        Number.isNaN(qtyNum) ||
-        qtyNum <= 0
-      ) {
-        nextErrors.set(`${row.rowKey}:orderedQty`, "Nhập SL > 0.");
-      }
-      if (
-        row.unitCost.trim().length === 0 ||
-        Number.isNaN(costNum) ||
-        costNum < 0
-      ) {
-        nextErrors.set(`${row.rowKey}:unitCost`, "Nhập đơn giá >= 0.");
-      }
-      if (
-        row.ingredientId &&
-        !Number.isNaN(qtyNum) &&
-        qtyNum > 0 &&
-        !Number.isNaN(costNum) &&
-        costNum >= 0
-      ) {
-        parsedLines.push({
-          ingredientId: row.ingredientId,
-          orderedQty: qtyNum,
-          unitCost: costNum,
-        });
-      }
-    }
-
-    if (nextErrors.size > 0) {
-      setPoErrors(nextErrors);
+    const { errors, parsedLines } = validateAndBuildPoDraft(
+      poSupplierId,
+      poOrderDate,
+      poExpectedDate,
+      poDraftLines,
+    );
+    if (errors.size > 0) {
+      setPoErrors(errors);
       return;
     }
 
@@ -483,6 +486,7 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     openCreateSupplierModal,
     handleCreateSupplier,
     openCreatePoModal,
+    handleChangePoSupplier,
     handleAddPoDraftRow,
     handleRemovePoDraftRow,
     updatePoDraftLine,

@@ -183,6 +183,7 @@ export function InventoryWarehouseStatusCards({
                     <Table>
                       <TableHeader>
                         <TableRow>
+                          <TableHead>Mã SKU nhà hàng</TableHead>
                           <TableHead>Nguyên liệu</TableHead>
                           <TableHead className="text-right">Vật lý</TableHead>
                           <TableHead className="text-right">Đang giữ</TableHead>
@@ -195,6 +196,9 @@ export function InventoryWarehouseStatusCards({
                       <TableBody>
                         {items.map((item) => (
                           <TableRow key={`${item.warehouseId}-${item.ingredientId}`}>
+                            <TableCell className="text-muted-foreground font-mono text-xs">
+                              {item.sku || "—"}
+                            </TableCell>
                             <TableCell className="text-xs font-medium">
                               {item.ingredientName} ({item.unit})
                             </TableCell>

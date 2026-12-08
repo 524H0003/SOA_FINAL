@@ -236,6 +236,8 @@ export interface Warehouse extends BranchEntity {
 
 /** Inventory ingredient tracking physical, held, consumed, and available stock. */
 export interface Ingredient extends EntityWithId {
+  /** Restaurant-owned unique ingredient SKU code (e.g. NVL-XXXXXXXX). */
+  readonly sku?: string;
   /** Standard unit cost in VND used by COGS reports. */
   readonly standardUnitCost?: number;
   /** Warehouse identifier storing this ingredient. */
@@ -460,6 +462,10 @@ export interface PurchaseOrderLine {
   readonly ingredientId: string;
   /** Snapshot ingredient display name. */
   readonly ingredientName: string;
+  /** Supplier-assigned SKU saved when placing/receiving this line. */
+  readonly supplierSku?: string;
+  /** Optional supplier catalog item name snapshot. */
+  readonly supplierItemName?: string;
   /** Measurement unit such as kg, lít. */
   readonly unit: string;
   /** Ordered quantity requested from supplier. */
@@ -523,6 +529,8 @@ export interface WarehouseStockItem {
   readonly warehouseId: string;
   /** Ingredient UUID. */
   readonly ingredientId: string;
+  /** Restaurant internal SKU code for this ingredient. */
+  readonly sku?: string;
   /** Ingredient display name. */
   readonly ingredientName: string;
   /** Measurement unit e.g. kg, l. */
@@ -551,6 +559,58 @@ export interface DailyStockAvailabilityRecord {
   readonly limitingIngredientId?: string | null;
 }
 
+/** Mapped supplier and supplier SKU entry linked to an internal ingredient. */
+export interface SupplierSkuMapping extends EntityWithId {
+  /** Supplier UUID. */
+  readonly supplierId: string;
+  /** Restaurant ingredient UUID. */
+  readonly ingredientId: string;
+  /** External supplier SKU code for ordering/intake. */
+  readonly supplierSku: string;
+  /** Optional product name used on supplier invoices. */
+  readonly supplierItemName?: string;
+}
+
+/** Supplier detail attached to a persisted stocktake count row. */
+export interface StocktakeLineSupplier {
+  /** Supplier UUID. */
+  readonly supplierId: string;
+  /** Supplier company name. */
+  readonly supplierName: string;
+  /** Mapped supplier SKU code. */
+  readonly supplierSku: string;
+  /** Optional supplier catalog item name. */
+  readonly supplierItemName?: string;
+}
+
+/** Detailed per-ingredient count & shrinkage row persisted in stocktake audit. */
+export interface StocktakeLineDetail {
+  /** Ingredient UUID. */
+  readonly ingredientId: string;
+  /** Restaurant internal SKU code. */
+  readonly ingredientSku?: string;
+  /** Ingredient display name. */
+  readonly ingredientName: string;
+  /** Measurement unit. */
+  readonly unit: string;
+  /** Expected book quantity before closing. */
+  readonly bookQuantity: number;
+  /** Counted actual physical quantity. */
+  readonly countedQuantity: number;
+  /** Manually reported waste/spoilage loss quantity. */
+  readonly manualLossQuantity: number;
+  /** Counted minus expected book variance. */
+  readonly variance: number;
+  /** Ingredient standard unit cost in VND. */
+  readonly unitCost: number;
+  /** Effective shrinkage quantity for VND calculation. */
+  readonly lossQuantity: number;
+  /** Monetary shrinkage value in VND for this line. */
+  readonly lossValue: number;
+  /** Suppliers & supplier SKUs mapped to this ingredient. */
+  readonly suppliers: readonly StocktakeLineSupplier[];
+}
+
 /** Persisted end-of-day stocktake audit report saved on shift closure. */
 export interface StocktakeRecord extends BranchEntity {
   /** ISO timestamp when stocktake was finalized. */
@@ -569,6 +629,8 @@ export interface StocktakeRecord extends BranchEntity {
   readonly shrinkageAlertTriggered?: boolean;
   /** Lifecycle status OPEN or CLOSED. */
   readonly status?: string;
+  /** Detailed per-ingredient count, supplier, and loss breakdown. */
+  readonly counts?: readonly StocktakeLineDetail[];
 }
 
 /** Type of kitchen shelf-life label: opened raw package or prep batch. */
@@ -709,6 +771,8 @@ export interface RestaurantState {
   readonly labelTemplateConfig?: LabelTemplateConfig;
   /** Signed procurement suppliers. */
   readonly suppliers: readonly Supplier[];
+  /** Many-to-one external supplier SKU mappings to restaurant ingredients. */
+  readonly supplierSkus?: readonly SupplierSkuMapping[];
   /** Purchase orders & goods receipts across branches. */
   readonly purchaseOrders: readonly PurchaseOrder[];
   /** Stocktake audit report history. */

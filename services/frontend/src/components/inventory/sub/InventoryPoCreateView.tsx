@@ -1,5 +1,6 @@
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -39,10 +40,14 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/real-service/utils";
-import { type Ingredient, type Supplier } from "@/src/types/restaurant";
+import {
+  type Ingredient,
+  type Supplier,
+  type SupplierSkuMapping,
+} from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
-import { type PoDraftLine } from "../inventoryHelpers";
+import { findSavedSupplierSku, type PoDraftLine } from "../inventoryHelpers";
 
 /** Props for full-screen Supplier Purchase Order (PO) creation view. */
 export interface InventoryPoCreateViewProps {
@@ -52,6 +57,8 @@ export interface InventoryPoCreateViewProps {
   readonly suppliers: readonly Supplier[];
   /** Branch ingredients list. */
   readonly branchIngredients: readonly Ingredient[];
+  /** Mapped external supplier SKUs for auto-filling by (supplier, ingredient). */
+  readonly supplierSkus?: readonly SupplierSkuMapping[];
   /** Clears a field error from a Map state setter. */
   readonly clearFieldError: (
     setter: React.Dispatch<React.SetStateAction<Map<string, string>>>,
@@ -59,7 +66,7 @@ export interface InventoryPoCreateViewProps {
   ) => void;
   /** Selected supplier id. */
   readonly poSupplierId: string;
-  /** Supplier id setter. */
+  /** Supplier id setter (with auto-fill of mapped supplier SKUs). */
   readonly setPoSupplierId: (v: string) => void;
   /** Delivery note. */
   readonly poNote: string;
@@ -81,7 +88,10 @@ export interface InventoryPoCreateViewProps {
   readonly onUpdatePoDraftLine: (
     rowKey: string,
     patch: Partial<
-      Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">
+      Pick<
+        PoDraftLine,
+        "ingredientId" | "supplierSku" | "orderedQty" | "unitCost"
+      >
     >,
   ) => void;
   /** Removes a draft line row. */
@@ -107,6 +117,7 @@ export function InventoryPoCreateView(
   const {
     suppliers,
     branchIngredients,
+    supplierSkus = [],
     clearFieldError,
     poSupplierId,
     setPoSupplierId,
@@ -249,6 +260,7 @@ export function InventoryPoCreateView(
                 <TableHeader>
                   <TableRow>
                     <TableHead>Nguyên liệu</TableHead>
+                    <TableHead>Mã SKU NCC (*)</TableHead>
                     <TableHead>Số lượng đặt</TableHead>
                     <TableHead>Đơn giá nhập (đ)</TableHead>
                     <TableHead>
@@ -267,6 +279,15 @@ export function InventoryPoCreateView(
                     const qtyNum = Number(row.orderedQty) || 0;
                     const costNum = Number(row.unitCost) || 0;
                     const lineTotal = Math.max(0, qtyNum * costNum);
+                    const savedSku = findSavedSupplierSku(
+                      supplierSkus,
+                      poSupplierId,
+                      row.ingredientId,
+                    );
+                    const matchesSaved =
+                      savedSku.length > 0 &&
+                      savedSku.toUpperCase() ===
+                        row.supplierSku.trim().toUpperCase();
                     return (
                       <TableRow key={row.rowKey}>
                         <TableCell>
@@ -296,6 +317,7 @@ export function InventoryPoCreateView(
                                 <SelectContent>
                                   {branchIngredients.map((ing) => (
                                     <SelectItem key={ing.id} value={ing.id}>
+                                      {ing.sku ? `[${ing.sku}] ` : ""}
                                       {ing.name} · Tồn:{" "}
                                       {computeAvailableStock(ing)} {ing.unit}
                                     </SelectItem>
@@ -303,9 +325,43 @@ export function InventoryPoCreateView(
                                 </SelectContent>
                               </Select>
                             </FullWidthSelectBox>
+                            {chosenIng?.sku ? (
+                              <MutedText>
+                                SKU nhà hàng: {chosenIng.sku}
+                              </MutedText>
+                            ) : null}
                             <FormFieldError
                               message={poErrors.get(
                                 `${row.rowKey}:ingredientId`,
+                              )}
+                            />
+                          </Stack>
+                        </TableCell>
+                        <TableCell>
+                          <Stack gap="xs">
+                            <Input
+                              placeholder="VD: NCC-BO-01"
+                              className="font-mono uppercase"
+                              aria-invalid={poErrors.has(
+                                `${row.rowKey}:supplierSku`,
+                              )}
+                              value={row.supplierSku}
+                              onChange={(e) =>
+                                onUpdatePoDraftLine(row.rowKey, {
+                                  supplierSku: e.target.value,
+                                })
+                              }
+                            />
+                            {matchesSaved ? (
+                              <Badge variant="secondary" className="w-fit text-xs">
+                                Đã lưu sẵn theo NCC
+                              </Badge>
+                            ) : row.supplierSku.trim().length > 0 ? (
+                              <MutedText>Sẽ tự lưu cho lần sau</MutedText>
+                            ) : null}
+                            <FormFieldError
+                              message={poErrors.get(
+                                `${row.rowKey}:supplierSku`,
                               )}
                             />
                           </Stack>

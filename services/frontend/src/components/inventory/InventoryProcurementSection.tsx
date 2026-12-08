@@ -37,6 +37,8 @@ export interface InventoryProcurementSectionProps {
   readonly branchPurchaseOrders: readonly PurchaseOrder[];
   /** Signed suppliers list. */
   readonly suppliers: readonly Supplier[];
+  /** Optional lookup map of ingredientId -> restaurant internal SKU. */
+  readonly ingredientSkuById?: ReadonlyMap<string, string>;
   /** Opens Add Supplier modal. */
   readonly onOpenCreateSupplierModal: () => void;
   /** Opens Create PO modal. */
@@ -55,6 +57,7 @@ export interface InventoryProcurementSectionProps {
 export function InventoryProcurementSection({
   branchPurchaseOrders,
   suppliers,
+  ingredientSkuById,
   onOpenCreateSupplierModal,
   onOpenCreatePoModal,
   onOpenReceivePoModal,
@@ -149,19 +152,38 @@ export function InventoryProcurementSection({
                             </TableCell>
                             <TableCell>
                               <Stack gap="xs">
-                                {po.lines.map((line) => (
-                                  <span key={line.ingredientId}>
-                                    {line.ingredientName}: đặt{" "}
-                                    <strong>
-                                      {line.orderedQty} {line.unit}
-                                    </strong>
-                                    {po.status === "RECEIVED"
-                                      ? ` · thực nhận ` +
-                                        `${line.receivedQty} ` +
-                                        `${line.unit}`
-                                      : ""}
-                                  </span>
-                                ))}
+                                {po.lines.map((line) => {
+                                  const internalSku = ingredientSkuById?.get(
+                                    line.ingredientId,
+                                  );
+                                  return (
+                                    <span key={line.ingredientId}>
+                                      {internalSku ? (
+                                        <Badge
+                                          variant="outline"
+                                          className="mr-1 font-mono text-xs"
+                                        >
+                                          {internalSku}
+                                        </Badge>
+                                      ) : null}
+                                      {line.ingredientName}: đặt{" "}
+                                      <strong>
+                                        {line.orderedQty} {line.unit}
+                                      </strong>
+                                      {line.supplierSku ? (
+                                        <MutedText>
+                                          {" "}
+                                          (SKU NCC: {line.supplierSku})
+                                        </MutedText>
+                                      ) : null}
+                                      {po.status === "RECEIVED"
+                                        ? ` · thực nhận ` +
+                                          `${line.receivedQty} ` +
+                                          `${line.unit}`
+                                        : ""}
+                                    </span>
+                                  );
+                                })}
                               </Stack>
                             </TableCell>
                             <TableCell>

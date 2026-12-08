@@ -46,6 +46,8 @@ export function InventoryMainView({
     setQuery,
     ingModalOpen,
     setIngModalOpen,
+    newIngSku,
+    setNewIngSku,
     newIngName,
     setNewIngName,
     newIngCategory,
@@ -83,7 +85,6 @@ export function InventoryMainView({
     poModalOpen,
     setPoModalOpen,
     poSupplierId,
-    setPoSupplierId,
     poOrderDate,
     setPoOrderDate,
     poExpectedDate,
@@ -128,6 +129,7 @@ export function InventoryMainView({
     openCreateSupplierModal,
     handleCreateSupplier,
     openCreatePoModal,
+    handleChangePoSupplier,
     handleAddPoDraftRow,
     handleRemovePoDraftRow,
     updatePoDraftLine,
@@ -171,9 +173,10 @@ export function InventoryMainView({
             activeBranchName={activeBranch?.name ?? ""}
             suppliers={state.suppliers}
             branchIngredients={branchIngredients}
+            supplierSkus={state.supplierSkus ?? []}
             clearFieldError={clearFieldError}
             poSupplierId={poSupplierId}
-            setPoSupplierId={setPoSupplierId}
+            setPoSupplierId={handleChangePoSupplier}
             poNote={poNote}
             setPoNote={setPoNote}
             poOrderDate={poOrderDate}
@@ -194,6 +197,8 @@ export function InventoryMainView({
           <InventoryIngredientCreateView
             activeBranchName={activeBranch?.name ?? ""}
             clearFieldError={clearFieldError}
+            newIngSku={newIngSku}
+            setNewIngSku={setNewIngSku}
             newIngName={newIngName}
             setNewIngName={setNewIngName}
             newIngCategory={newIngCategory}
@@ -263,6 +268,8 @@ export function InventoryMainView({
                       query={query}
                       onQueryChange={setQuery}
                       stockGroups={stockGroups}
+                      suppliers={state.suppliers}
+                      supplierSkus={state.supplierSkus ?? []}
                       collapsedStockGroups={collapsedStockGroups}
                       onToggleGroup={(name) =>
                         toggleGroupVisibility(setCollapsedStockGroups, name)
@@ -274,6 +281,11 @@ export function InventoryMainView({
                     <InventoryProcurementSection
                       branchPurchaseOrders={branchPurchaseOrders}
                       suppliers={state.suppliers}
+                      ingredientSkuById={
+                        new Map(
+                          branchIngredients.map((i) => [i.id, i.sku ?? ""]),
+                        )
+                      }
                       canManagePo={hasPoManage}
                       canManageSuppliers={hasSupplierManage}
                       onOpenCreateSupplierModal={openCreateSupplierModal}
@@ -367,6 +379,8 @@ export function InventoryMainView({
                     <InventoryBomStocktakeSection
                       activeBranchId={state.activeBranchId}
                       branchStocktakes={branchStocktakeHistory}
+                      suppliers={state.suppliers}
+                      supplierSkus={state.supplierSkus ?? []}
                       onRefresh={refreshState}
                       stocktakeGroups={stocktakeGroups}
                       collapsedGroups={collapsedGroups}
