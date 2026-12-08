@@ -3,11 +3,11 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import DateTime, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class IngredientPriceHistory(Base, BaseEntity):

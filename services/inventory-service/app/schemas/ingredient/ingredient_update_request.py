@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class IngredientUpdateRequest(BaseModel):
     """Partial update payload for ingredient attributes (price uses UC-037 endpoint)."""
 
+    sku: str | None = Field(default=None, max_length=64)
     name: str | None = Field(default=None, min_length=1, max_length=255)
     category: str | None = Field(default=None, min_length=1, max_length=100)
     unit: str | None = Field(default=None, min_length=1, max_length=20)

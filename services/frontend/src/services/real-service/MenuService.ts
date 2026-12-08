@@ -12,6 +12,7 @@ import type {
   OperationResult,
   UpsertMenuItemPayload,
 } from "./types";
+import { stateLoader } from "./state";
 import { convertApiMenuItem } from "./utils";
 
 /** Menu catalog and dish BOM recipe service. */
@@ -71,15 +72,20 @@ export class MenuService {
       return { ok: false, message: res.error.message };
     }
     const converted = convertApiMenuItem(res.data);
+    const item: MenuItem = {
+      ...converted,
+      category:
+        res.data.category_name?.trim() ||
+        payload.category ||
+        converted.category,
+    };
+    stateLoader.upsertCachedMenuItem(item);
     return {
       ok: true,
       message: payload.id
         ? `Đã cập nhật món ${res.data.name}.`
         : `Đã thêm món ${res.data.name} vào thực đơn.`,
-      data: {
-        ...converted,
-        category: res.data.category_name?.trim() || payload.category || converted.category,
-      },
+      data: item,
     };
   }
 
@@ -89,6 +95,7 @@ export class MenuService {
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
+    stateLoader.removeCachedMenuItem(menuId);
     return {
       ok: true,
       message: "Đã xóa món ăn khỏi thực đơn.",

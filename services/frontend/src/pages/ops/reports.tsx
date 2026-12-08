@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   LargeTabsBox,
@@ -6,8 +6,9 @@ import {
   ScrollRow,
 } from "@/src/components/layout/LayoutPrimitives";
 import { ReportsFeedbackTab } from "@/src/components/reports/ReportsFeedbackTab";
-import { ReportsRevenueTab } from "@/src/components/reports/ReportsRevenueTab";
+import { ReportsNetRevenueSection } from "@/src/components/reports/ReportsNetRevenueSection";
 import { ReportsTipTab } from "@/src/components/reports/ReportsTipTab";
+import { TraceabilityViewer } from "@/src/components/reports/TraceabilityViewer";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { PERMISSIONS } from "@/src/types/restaurant";
 
@@ -18,10 +19,6 @@ import { PERMISSIONS } from "@/src/types/restaurant";
  */
 function ReportsPage(): React.JSX.Element {
   const { state } = useRestaurant();
-
-  const activeBranch = state.branches.find(
-    (b) => b.id === state.activeBranchId,
-  );
 
   const branchReviews = state.reviews.filter(
     (r) => r.branchId === state.activeBranchId,
@@ -37,20 +34,15 @@ function ReportsPage(): React.JSX.Element {
           <Tabs defaultValue="revenue">
             <ScrollRow>
               <TabsList>
-                <TabsTrigger value="revenue">
-                  Doanh thu &amp; Ma trận Cost
-                </TabsTrigger>
+                <TabsTrigger value="revenue">Doanh thu</TabsTrigger>
                 <TabsTrigger value="tips">Quỹ tiền Tip</TabsTrigger>
                 <TabsTrigger value="feedback">Phản hồi khách hàng</TabsTrigger>
+                <TabsTrigger value="traceability">Truy xuất</TabsTrigger>
               </TabsList>
             </ScrollRow>
 
-            <ReportsRevenueTab
-              activeBranchName={activeBranch?.name ?? ""}
+            <ReportsNetRevenueSection
               activeBranchId={state.activeBranchId}
-              menuItems={state.menuItems}
-              ingredients={state.ingredients}
-              purchaseOrders={state.purchaseOrders}
               orders={state.orders}
             />
             <ReportsTipTab
@@ -58,6 +50,9 @@ function ReportsPage(): React.JSX.Element {
               orders={state.orders}
             />
             <ReportsFeedbackTab reviews={branchReviews} />
+            <TabsContent value="traceability">
+              <TraceabilityViewer />
+            </TabsContent>
           </Tabs>
         </LargeTabsBox>
       </PageContainer>

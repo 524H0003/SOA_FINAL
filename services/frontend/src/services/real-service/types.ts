@@ -80,6 +80,8 @@ export interface UpsertMenuItemPayload {
 
 /** Input payload for adding a new inventory ingredient. */
 export interface AddIngredientPayload {
+  /** Optional custom restaurant ingredient SKU (auto-generated when omitted). */
+  readonly sku?: string;
   /** Ingredient name. */
   readonly name: string;
   /** Operational food group. */
@@ -114,6 +116,10 @@ export interface AddSupplierPayload {
 export interface CreatePurchaseOrderLineInput {
   /** Ingredient UUID. */
   readonly ingredientId: string;
+  /** Supplier SKU code saved automatically into supplier_ingredient_skus. */
+  readonly supplierSku?: string;
+  /** Optional supplier catalog item name. */
+  readonly supplierItemName?: string;
   /** Ordered quantity. */
   readonly orderedQty: number;
   /** Negotiated unit cost in VND. */

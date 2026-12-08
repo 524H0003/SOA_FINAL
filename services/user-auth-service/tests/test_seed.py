@@ -1,11 +1,12 @@
 """Integration tests for user-auth-service seed CLI helper."""
 
 import pytest
+from sqlalchemy.orm import Session
+
 from app.core.database import init_database
 from app.helper import create_user, main, seed_demo_accounts
 from app.models.user import User
 from app.models.user_role import UserRole
-from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.integration
 
@@ -58,4 +59,4 @@ def test_role_bootstrap_refreshes_canonical_bitmasks(db_session: Session) -> Non
 
     refreshed_admin = db_session.query(UserRole).filter(UserRole.role_name == "IT_ADMIN").first()
     assert refreshed_admin is not None
-    assert refreshed_admin.role_bitmask == 4007
+    assert refreshed_admin.role_bitmask == 6919

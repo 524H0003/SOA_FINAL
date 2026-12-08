@@ -1,14 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { type PosTableTab } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type CartItem, type MenuItem } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
-import { buildConsolidatedItems, type ReceiptTarget } from "./posTypes";
+import {
+  buildConsolidatedItems,
+  resolveDishZoneStatus,
+  type ReceiptTarget,
+} from "./posTypes";
 import { usePosQrPayment } from "./usePosQrPayment";
+import {
+  useCategories,
+  useFilteredDishes,
+  useQuickPickVouchers,
+  useReceiptDerivedState,
+  useTableTabs,
+} from "./posReceiptHelpers";
 
 /** Controller hook for POS workspace state and actions. */
 export function usePosController() {
@@ -82,7 +92,9 @@ export function usePosController() {
         : [],
     [sessionId, state.orders],
   );
-  const unpaidOrders = sessionOrders.filter((o) => o.paymentStatus === "UNPAID");
+  const unpaidOrders = sessionOrders.filter(
+    (o) => o.paymentStatus === "UNPAID",
+  );
   const unpaidTotal = unpaidOrders.reduce((s, o) => s + o.finalTotal, 0);
   const paidOrders = sessionOrders.filter((o) => o.paymentStatus !== "UNPAID");
   const paidTotal = paidOrders.reduce((s, o) => s + o.finalTotal, 0);
@@ -101,24 +113,10 @@ export function usePosController() {
   const posDiscount = voucherEval.discountAmount;
   const netUnpaidTotal = Math.max(0, unpaidTotal - posDiscount);
 
-  const todayYmd = new Date().toISOString().slice(0, 10);
-  const quickPickVouchers = state.vouchers
-    .filter(
-      (v) =>
-        v.isActive &&
-        v.isPublic !== false &&
-        (!v.validFrom || todayYmd >= v.validFrom) &&
-        todayYmd <= v.validUntil &&
-        (!v.branchId || v.branchId === state.activeBranchId) &&
-        v.heldCount + v.consumedCount < v.usageLimit,
-    )
-    .map((v) => ({
-      code: v.code,
-      subtitle:
-        v.discountType === "PERCENT"
-          ? `Giảm ${v.discountValue}%`
-          : `Giảm ${formatVnd(v.discountValue)}`,
-    }));
+  const quickPickVouchers = useQuickPickVouchers(
+    state.vouchers,
+    state.activeBranchId,
+  );
 
   const consolidatedItems = useMemo(
     () =>
@@ -128,51 +126,15 @@ export function usePosController() {
     [unpaidOrders, paidOrders],
   );
 
-  const categories = useMemo(() => {
-    const unique = new Set<string>();
-    for (const m of state.menuItems) {
-      unique.add(m.category);
-    }
-    return ["Tất cả", ...Array.from(unique)];
-  }, [state.menuItems]);
+  const categories = useCategories(state.menuItems);
 
-  const filteredDishes = useMemo(() => {
-    const clean = dishQuery.trim().toLowerCase();
-    return state.menuItems.filter((m) => {
-      const catMatch =
-        activeCategory === "Tất cả" || m.category === activeCategory;
-      if (!catMatch) {
-        return false;
-      }
-      return clean.length === 0 || m.name.toLowerCase().includes(clean);
-    });
-  }, [state.menuItems, activeCategory, dishQuery]);
+  const filteredDishes = useFilteredDishes(
+    state.menuItems,
+    activeCategory,
+    dishQuery,
+  );
 
-  const tableTabs: readonly PosTableTab[] = occupiedTables.map((t) => {
-    const tblOrders = t.activeSessionId
-      ? state.orders.filter(
-          (o) =>
-            o.sessionId === t.activeSessionId && o.status !== "CANCELLED",
-        )
-      : [];
-    const tblUnpaidTotal = tblOrders
-      .filter((o) => o.paymentStatus === "UNPAID")
-      .reduce((sum, o) => sum + o.finalTotal, 0);
-    const tblPaidTotal = tblOrders
-      .filter((o) => o.paymentStatus !== "UNPAID")
-      .reduce((sum, o) => sum + o.finalTotal, 0);
-
-    return {
-      id: t.id,
-      tableNumber: t.tableNumber,
-      areaName: t.areaName,
-      billState:
-        tblUnpaidTotal > 0 ? "UNPAID" : tblOrders.length > 0 ? "PAID" : "EMPTY",
-      billTotalText: formatVnd(
-        tblUnpaidTotal > 0 ? tblUnpaidTotal : tblPaidTotal,
-      ),
-    };
-  });
+  const tableTabs = useTableTabs(occupiedTables, state);
 
   const currentModifier = pickingDish?.modifiers.find(
     (m) => m.id === selectedModId,
@@ -196,8 +158,28 @@ export function usePosController() {
     });
   }
 
+  const branchAvailability = (state.dailyAvailability ?? []).filter(
+    (d) => d.branchId === state.activeBranchId,
+  );
+  const availByMenuId = new Map(
+    branchAvailability.map((a) => [a.menuItemId, a]),
+  );
+
+  /** Checks whether ZONE stock allows adding dish to POS draft. */
+  function ensureZoneAvailable(dish: MenuItem): boolean {
+    const status = resolveDishZoneStatus(dish, availByMenuId.get(dish.id));
+    if (!status.canOrder) {
+      toast.error(status.label);
+      return false;
+    }
+    return true;
+  }
+
   /** Adds a quick default-modifier dish to service POS draft list. */
   function handleQuickAddPos(dish: MenuItem): void {
+    if (!ensureZoneAvailable(dish)) {
+      return;
+    }
     const mod = dish.modifiers[0];
     const modId = mod?.id ?? "DEF";
     const lineKey = `${dish.id}::${modId}::POS`;
@@ -219,6 +201,9 @@ export function usePosController() {
 
   /** Opens dish modifier and kitchen note dialog for table order assistance. */
   function handleOpenDishDialog(dish: MenuItem): void {
+    if (!ensureZoneAvailable(dish)) {
+      return;
+    }
     setPickingDish(dish);
     setSelectedModId(dish.modifiers[0]?.id ?? "");
     setDishNote("");
@@ -319,8 +304,13 @@ export function usePosController() {
     refreshState();
   }
 
-  /** Executes end-of-meal settlement and keeps table in paid state until cleared. */
-  async function handleBatchPay(method: "PAID_CASH" | "PAID_ONLINE"): Promise<void> {
+  /**
+   * Executes end-of-meal settlement and keeps table in paid state until
+   * cleared.
+   */
+  async function handleBatchPay(
+    method: "PAID_CASH" | "PAID_ONLINE",
+  ): Promise<void> {
     if (!sessionId || isPaying) {
       return;
     }
@@ -337,13 +327,9 @@ export function usePosController() {
       );
       return;
     }
-    if (
-      method === "PAID_CASH" &&
-      parsedCash > 0 &&
-      parsedCash < netUnpaidTotal
-    ) {
+    if (method === "PAID_CASH" && parsedCash > 0 && parsedCash < payableTotal) {
       toast.error(
-        `Tiền khách đưa còn thiếu ${formatVnd(netUnpaidTotal - parsedCash)}.`,
+        `Tiền khách đưa còn thiếu ${formatVnd(payableTotal - parsedCash)}.`,
       );
       return;
     }
@@ -353,11 +339,12 @@ export function usePosController() {
         sessionId,
         method,
         posVoucherCode,
+        0,
       );
       cancelSePaySimulation();
       setQrOpen(false);
-      await Promise.resolve(refreshState());
       if (!res.ok) {
+        void Promise.resolve(refreshState());
         toast.error(res.message);
         return;
       }
@@ -372,6 +359,7 @@ export function usePosController() {
       setPayMethodTab("CASH");
       setPosVoucherCode(null);
       setPosVoucherInput("");
+      void Promise.resolve(refreshState());
     } finally {
       setIsPaying(false);
     }
@@ -447,82 +435,106 @@ export function usePosController() {
   }
 
   const parsedCash = Number(cashTendered.replace(/[^0-9]/g, "")) || 0;
-  const changeAmount = Math.max(0, parsedCash - netUnpaidTotal);
+  const payableTotal = netUnpaidTotal;
+  const changeAmount = Math.max(0, parsedCash - payableTotal);
   const draftTotal = posDraft.reduce((s, d) => s + d.unitPrice * d.quantity, 0);
 
-  const receiptOrders = useMemo(
-    () =>
-      receiptTarget
-        ? state.orders.filter(
-            (o) =>
-              o.sessionId === receiptTarget.sessionId &&
-              o.status !== "CANCELLED",
-          )
-        : [],
-    [receiptTarget, state.orders],
-  );
-
-  const receiptItems = useMemo(
-    () => buildConsolidatedItems(receiptOrders),
-    [receiptOrders],
-  );
-
-  const receiptSubtotal = receiptOrders.reduce((s, o) => s + o.subtotal, 0);
-  const receiptDiscount = receiptOrders.reduce(
-    (s, o) => s + o.discountAmount,
-    0,
-  );
-  const receiptFinalTotal = receiptOrders.reduce((s, o) => s + o.finalTotal, 0);
-  const receiptVoucherCodes = Array.from(
-    new Set(
-      receiptOrders
-        .map((o) => o.voucherCode)
-        .filter((v): v is string => v !== null),
-    ),
-  );
-  const latestPaidOrder = receiptOrders[receiptOrders.length - 1];
-  const activeBranchName =
-    state.branches.find((b) => b.id === state.activeBranchId)?.name ??
-    "Lẩu À la carte — Quận 1";
-  const receiptBranchName =
-    state.branches.find((b) => b.id === latestPaidOrder?.branchId)?.name ??
-    activeBranchName;
+  const {
+    receiptOrders,
+    receiptItems,
+    receiptSubtotal,
+    receiptDiscount,
+    receiptFinalTotal,
+    receiptVoucherCodes,
+    latestPaidOrder,
+    activeBranchName,
+    receiptBranchName,
+  } = useReceiptDerivedState(receiptTarget, state);
 
   return {
-    state, currentUser, refreshState,
-    isAdminMonitor, occupiedTables,
-    selectedTableId, setSelectedTableId,
-    activeCategory, setActiveCategory,
-    dishQuery, setDishQuery,
-    posDraft, setPosDraft,
-    posVoucherInput, setPosVoucherInput,
-    posVoucherCode, setPosVoucherCode,
-    cashTendered, setCashTendered,
-    payMethodTab, setPayMethodTab, isPaying,
-    qrOpen, setQrOpen, qrSession, isCreatingQr,
+    state,
+    currentUser,
+    refreshState,
+    isAdminMonitor,
+    occupiedTables,
+    selectedTableId,
+    setSelectedTableId,
+    activeCategory,
+    setActiveCategory,
+    dishQuery,
+    setDishQuery,
+    posDraft,
+    setPosDraft,
+    posVoucherInput,
+    setPosVoucherInput,
+    posVoucherCode,
+    setPosVoucherCode,
+    cashTendered,
+    setCashTendered,
+    payableTotal,
+    payMethodTab,
+    setPayMethodTab,
+    isPaying,
+    qrOpen,
+    setQrOpen,
+    qrSession,
+    isCreatingQr,
     isConfirmingSePay,
-    receiptTarget, setReceiptTarget,
-    pickingDish, setPickingDish,
-    selectedModId, setSelectedModId,
-    dishNote, setDishNote,
-    dishQty, setDishQty,
+    receiptTarget,
+    setReceiptTarget,
+    pickingDish,
+    setPickingDish,
+    selectedModId,
+    setSelectedModId,
+    dishNote,
+    setDishNote,
+    dishQty,
+    setDishQty,
     cancelSePaySimulation,
-    activeTable, sessionId, sessionOrders,
-    unpaidOrders, unpaidTotal, paidTotal, hasOrdered, cookingRounds, hasCooking,
-    voucherEval, posDiscount, netUnpaidTotal,
-    quickPickVouchers, consolidatedItems,
-    categories, filteredDishes, tableTabs,
-    currentModifier, pickingUnitPrice, pickingTotalPrice,
-    handleQuickAddPos, handleOpenDishDialog, handleConfirmCustomizeDish,
-    handleUpdateDraftQty, handleRemoveDraftLine,
-    handleApplyPosVoucher, handleClearPosVoucher,
-    handleSendPosDraft, handleBatchPay,
-    handleOpenQrPayment, handleCloseSession,
-    parsedCash, changeAmount, draftTotal,
-    receiptOrders, receiptItems,
-    receiptSubtotal, receiptDiscount, receiptFinalTotal,
-    receiptVoucherCodes, latestPaidOrder,
-    activeBranchName, receiptBranchName,
+    activeTable,
+    sessionId,
+    sessionOrders,
+    unpaidOrders,
+    unpaidTotal,
+    paidTotal,
+    hasOrdered,
+    cookingRounds,
+    hasCooking,
+    voucherEval,
+    posDiscount,
+    netUnpaidTotal,
+    quickPickVouchers,
+    consolidatedItems,
+    categories,
+    filteredDishes,
+    branchAvailability,
+    tableTabs,
+    currentModifier,
+    pickingUnitPrice,
+    pickingTotalPrice,
+    handleQuickAddPos,
+    handleOpenDishDialog,
+    handleConfirmCustomizeDish,
+    handleUpdateDraftQty,
+    handleRemoveDraftLine,
+    handleApplyPosVoucher,
+    handleClearPosVoucher,
+    handleSendPosDraft,
+    handleBatchPay,
+    handleOpenQrPayment,
+    handleCloseSession,
+    parsedCash,
+    changeAmount,
+    draftTotal,
+    receiptOrders,
+    receiptItems,
+    receiptSubtotal,
+    receiptDiscount,
+    receiptFinalTotal,
+    receiptVoucherCodes,
+    latestPaidOrder,
+    activeBranchName,
+    receiptBranchName,
   };
 }
 

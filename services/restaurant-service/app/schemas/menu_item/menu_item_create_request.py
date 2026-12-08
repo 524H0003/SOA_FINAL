@@ -2,11 +2,11 @@
 
 from decimal import Decimal
 
-from app.models.kitchen_station import KitchenStation
+from pydantic import BaseModel, ConfigDict, Field
+
 from app.models.menu_item_badge import MenuItemBadge
 from app.models.menu_item_state import MenuItemState
 from app.schemas.menu_item.menu_item_modifier_input import MenuItemModifierInput
-from pydantic import BaseModel, ConfigDict, Field
 
 
 class MenuItemCreateRequest(BaseModel):
@@ -15,7 +15,7 @@ class MenuItemCreateRequest(BaseModel):
     category_id: str = Field(..., min_length=1, max_length=36)
     name: str = Field(..., min_length=1, max_length=255)
     description: str | None = Field(default=None)
-    station: KitchenStation = Field(default=KitchenStation.HOT_POT)
+    station: str = Field(default="HOT_POT")
     price: Decimal = Field(..., ge=Decimal("0"))
     prep_time_minutes: int = Field(default=15, ge=0)
     image_key: str | None = Field(default=None)

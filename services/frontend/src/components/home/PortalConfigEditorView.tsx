@@ -14,7 +14,7 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import {
   type PortalBannerSlide,
   type PortalConfig,
@@ -44,7 +44,10 @@ export interface PortalConfigEditorViewProps {
   readonly onSaved: () => Promise<void> | void;
 }
 
-/** Editor for customer home announcement and hero banner slides (MARKETING / IT_ADMIN). */
+/**
+ * Editor for customer home announcement and hero banner slides (MARKETING /
+ * IT_ADMIN).
+ */
 export function PortalConfigEditorView({
   config,
   onBack,

@@ -37,8 +37,8 @@ export class TableService {
       typeof window !== "undefined" &&
       Boolean(
         window.sessionStorage.getItem("activeUser") ??
-          window.localStorage.getItem("activeUser") ??
-          window.localStorage.getItem("accessToken"),
+        window.localStorage.getItem("activeUser") ??
+        window.localStorage.getItem("accessToken"),
       );
     const tableRes = hasStaffSession
       ? await restaurantApi.getTable(apiSession.table_id)
@@ -114,7 +114,11 @@ export class TableService {
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
-    return { ok: true, message: "Đã hủy đặt trước bàn thành công.", data: null };
+    return {
+      ok: true,
+      message: "Đã hủy đặt trước bàn thành công.",
+      data: null,
+    };
   }
 
   /** Adds a new dining table to a branch floor map. */

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import {
   type KitchenStation,
   type MenuItem,
@@ -182,16 +182,40 @@ export function useCatalogController() {
     : [...STANDARD_CATEGORIES, dishCat];
 
   return {
-    state, refreshState, canEditCatalog,
-    draftQuery, setDraftQuery, submittedQuery,
-    categoryFilter, setCategoryFilter,
-    dishModalOpen, setDishModalOpen, editingId,
-    dishName, setDishName, dishCat, setDishCat,
-    dishStation, setDishStation, dishPrice, setDishPrice,
-    dishDesc, setDishDesc, dishImageUrl, setDishImageUrl,
-    dishBadge, setDishBadge, dishErrors, setDishErrors,
-    openDishEditor, handleSaveDish, handleDeleteDish, handleSubmitSearch, handleClearSearch,
-    filteredMenu, categoryChoices,
+    state,
+    refreshState,
+    canEditCatalog,
+    draftQuery,
+    setDraftQuery,
+    submittedQuery,
+    categoryFilter,
+    setCategoryFilter,
+    dishModalOpen,
+    setDishModalOpen,
+    editingId,
+    dishName,
+    setDishName,
+    dishCat,
+    setDishCat,
+    dishStation,
+    setDishStation,
+    dishPrice,
+    setDishPrice,
+    dishDesc,
+    setDishDesc,
+    dishImageUrl,
+    setDishImageUrl,
+    dishBadge,
+    setDishBadge,
+    dishErrors,
+    setDishErrors,
+    openDishEditor,
+    handleSaveDish,
+    handleDeleteDish,
+    handleSubmitSearch,
+    handleClearSearch,
+    filteredMenu,
+    categoryChoices,
   };
 }
 

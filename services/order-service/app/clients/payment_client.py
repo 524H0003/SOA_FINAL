@@ -1,10 +1,10 @@
 """PaymentClient checking blocking payments for UC-014 edit and UC-015 cancel."""
 
 import httpx
+from shared.clients.base import BaseClient
+
 from app.clients.payment_transaction_summary import PaymentTransactionSummary
 from app.core.config import settings
-
-from shared.clients.base import BaseClient
 
 
 class PaymentClient(BaseClient[PaymentTransactionSummary]):

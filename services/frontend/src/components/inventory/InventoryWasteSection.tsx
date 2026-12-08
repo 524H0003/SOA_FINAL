@@ -3,13 +3,7 @@ import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -75,6 +69,7 @@ const WASTE_PER_PAGE = 7;
 
 /**
  * Warehouse Waste & Spoilage Disposal tab:
+ *
  * - Managers log spoiled/dropped/expired stock with mandatory audit reasons
  * - Stock is deducted immediately and logged chronologically for HTTT review
  */
@@ -158,10 +153,6 @@ export function InventoryWasteSection({
             <InlineRow justify="between">
               <Stack gap="xs">
                 <CardTitle>Lịch sử Xuất hủy & Hao hụt</CardTitle>
-                <CardDescription>
-                  Quản lý ghi nhận hàng hư hỏng, làm rớt hoặc quá hạn kèm lý do
-                  bắt buộc để trừ kho và lưu vết cho HTTT đối soát.
-                </CardDescription>
               </Stack>
               <Button onClick={openCreateModal}>
                 <Plus />
@@ -242,12 +233,10 @@ export function InventoryWasteSection({
         description={
           "Số lượng hủy sẽ trừ trực tiếp vào tồn kho thực tế và lưu lại cho HTTT."
         }
-        footer={
-          <Button onClick={handleConfirmWaste}>Xác nhận xuất hủy</Button>
-        }
+        footer={<Button onClick={handleConfirmWaste}>Xác nhận xuất hủy</Button>}
       >
         <Stack gap="md">
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+          <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-12">
             <div className="sm:col-span-6">
               <Stack gap="xs">
                 <Label htmlFor="waste-ing">Nguyên liệu / Hàng hóa</Label>
@@ -294,7 +283,7 @@ export function InventoryWasteSection({
                   readOnly
                   tabIndex={-1}
                   className={
-                    "bg-stone-100 text-stone-900 font-semibold " +
+                    "bg-stone-100 font-semibold text-stone-900 " +
                     "cursor-default focus-visible:ring-0"
                   }
                   value={

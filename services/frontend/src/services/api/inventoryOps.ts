@@ -19,6 +19,19 @@ export interface ApiSupplier {
   readonly contract_code?: string | null;
   /** Active status. */
   readonly is_active: boolean;
+  /** Default primary supplier flag. */
+  readonly is_primary?: boolean;
+  /** Ordered list of backup supplier IDs. */
+  readonly backup_supplier_ids?: readonly string[];
+}
+
+/** Supplier external SKU mapping record. */
+export interface ApiSupplierSku {
+  readonly id: string;
+  readonly supplier_id: string;
+  readonly ingredient_id: string;
+  readonly supplier_sku: string;
+  readonly supplier_item_name?: string | null;
 }
 
 /** Purchase order line item returned inside ApiPurchaseOrder.lines. */
@@ -29,6 +42,10 @@ export interface ApiPurchaseOrderLine {
   readonly ingredient_id: string;
   /** Optional snapshot ingredient name. */
   readonly ingredient_name?: string | null;
+  /** Supplier SKU code saved on purchase order line. */
+  readonly supplier_sku?: string | null;
+  /** Optional supplier catalog item name. */
+  readonly supplier_item_name?: string | null;
   /** Measurement unit. */
   readonly unit: string;
   /** Ordered quantity. */
@@ -71,12 +88,17 @@ export interface ApiPrepTemplate {
   readonly id: string;
   /** Semi-finished prep name. */
   readonly name: string;
-  /** Primary ingredient UUID. */
-  readonly source_ingredient_id: string;
+  /** Primary ingredient UUID (optional). */
+  readonly source_ingredient_id?: string | null;
   /** Output unit. */
   readonly unit: string;
   /** Standard shelf life in hours. */
   readonly prep_shelf_life_hours: number;
+  /** Storage temperature/condition. */
+  readonly storage_condition?: string | null;
+  readonly code?: string | null;
+  readonly is_active?: boolean;
+  readonly updated_at?: string | null;
 }
 
 /** Shelf-life rule summary returned inside GET /api/v1/shelf-life/items. */
@@ -134,7 +156,7 @@ function resolveShelfLifeBranchId(branchId?: string): string {
     return branchId;
   }
   return typeof window !== "undefined"
-    ? window.localStorage.getItem("activeBranchId") ?? ""
+    ? (window.localStorage.getItem("activeBranchId") ?? "")
     : "";
 }
 
@@ -142,8 +164,10 @@ function resolveShelfLifeBranchId(branchId?: string): string {
 export interface ApiWasteDisposal {
   /** Disposal UUID. */
   readonly id: string;
-  /** Branch UUID. */
-  readonly branch_id: string;
+  /** Optional branch UUID. */
+  readonly branch_id?: string;
+  /** Warehouse UUID where waste occurred. */
+  readonly warehouse_id?: string;
   /** Ingredient UUID. */
   readonly ingredient_id: string;
   /** Quantity disposed. */
@@ -173,10 +197,69 @@ export const inventoryOpsApi = {
     readonly phone: string;
     readonly category: string;
     readonly contract_code: string;
+    readonly is_primary?: boolean;
+    readonly backup_supplier_ids?: readonly string[];
   }): Promise<ApiResult<ApiSupplier>> {
     return apiClient.post<ApiSupplier>("/api/v1/suppliers", data, {
       errorPrefix: "Failed to add supplier",
     });
+  },
+
+  /**
+   * Updates supplier metadata / primary & backup configuration
+   * (SUPPLIER_MANAGE).
+   */
+  async updateSupplier(
+    supplierId: string,
+    data: {
+      readonly name?: string;
+      readonly phone?: string;
+      readonly category?: string;
+      readonly is_active?: boolean;
+      readonly is_primary?: boolean;
+      readonly backup_supplier_ids?: readonly string[];
+    },
+  ): Promise<ApiResult<ApiSupplier>> {
+    return apiClient.patch<ApiSupplier>(
+      `/api/v1/suppliers/${supplierId}`,
+      data,
+      {
+        errorPrefix: "Failed to update supplier",
+      },
+    );
+  },
+
+  /** Lists supplier SKU mappings to internal ingredients. */
+  async listSupplierSkus(
+    supplierId: string,
+  ): Promise<ApiResult<readonly ApiSupplierSku[]>> {
+    return apiClient.get<readonly ApiSupplierSku[]>(
+      `/api/v1/suppliers/${supplierId}/skus`,
+      { errorPrefix: "Failed to list supplier SKUs" },
+    );
+  },
+
+  /** Lists all active supplier-to-ingredient SKU mappings across suppliers. */
+  async listAllSupplierSkus(): Promise<ApiResult<readonly ApiSupplierSku[]>> {
+    return apiClient.get<readonly ApiSupplierSku[]>("/api/v1/suppliers/skus", {
+      errorPrefix: "Failed to list all supplier SKUs",
+    });
+  },
+
+  /** Creates or updates a supplier SKU -> internal ingredient_id mapping. */
+  async upsertSupplierSku(
+    supplierId: string,
+    data: {
+      readonly ingredient_id: string;
+      readonly supplier_sku: string;
+      readonly supplier_item_name?: string | null;
+    },
+  ): Promise<ApiResult<ApiSupplierSku>> {
+    return apiClient.post<ApiSupplierSku>(
+      `/api/v1/suppliers/${supplierId}/skus`,
+      data,
+      { errorPrefix: "Failed to upsert supplier SKU" },
+    );
   },
 
   /** Lists purchase orders (UC-042). */
@@ -198,6 +281,8 @@ export const inventoryOpsApi = {
     readonly order_note?: string;
     readonly lines: readonly {
       readonly ingredient_id: string;
+      readonly supplier_sku?: string;
+      readonly supplier_item_name?: string;
       readonly unit: string;
       readonly ordered_qty: number;
       readonly unit_cost: number;
@@ -229,7 +314,9 @@ export const inventoryOpsApi = {
   },
 
   /** Cancels a pending purchase order (UC-042). */
-  async cancelPurchaseOrder(poId: string): Promise<ApiResult<ApiPurchaseOrder>> {
+  async cancelPurchaseOrder(
+    poId: string,
+  ): Promise<ApiResult<ApiPurchaseOrder>> {
     return apiClient.post<ApiPurchaseOrder>(
       `/api/v1/purchase-orders/${poId}/cancel`,
       {},
@@ -243,14 +330,38 @@ export const inventoryOpsApi = {
     data: {
       readonly opened_shelf_life_hours: number;
       readonly primary_expiry_date?: string;
+      readonly storage_condition?: string;
+      readonly is_active?: boolean;
+      readonly specification?: string | null;
+      readonly usage_instructions?: string | null;
+      readonly image_url?: string | null;
     },
   ): Promise<ApiResult<Record<string, unknown>>> {
+    const payload: Record<string, unknown> = {
+      ingredient_id: ingredientId,
+      shelf_life_hours: data.opened_shelf_life_hours,
+    };
+    if (data.primary_expiry_date) {
+      payload.primary_expiry_date = data.primary_expiry_date;
+    }
+    if (data.storage_condition) {
+      payload.storage_condition = data.storage_condition;
+    }
+    if (data.is_active !== undefined) {
+      payload.is_active = data.is_active;
+    }
+    if (data.specification !== undefined) {
+      payload.specification = data.specification;
+    }
+    if (data.usage_instructions !== undefined) {
+      payload.usage_instructions = data.usage_instructions;
+    }
+    if (data.image_url !== undefined) {
+      payload.image_url = data.image_url;
+    }
     return apiClient.put<Record<string, unknown>>(
       "/api/v1/shelf-life/rules",
-      {
-        ingredient_id: ingredientId,
-        shelf_life_hours: data.opened_shelf_life_hours,
-      },
+      payload,
       { errorPrefix: "Failed to update shelf-life rule" },
     );
   },
@@ -286,9 +397,12 @@ export const inventoryOpsApi = {
   async createPrepTemplate(data: {
     readonly template_id?: string;
     readonly name: string;
-    readonly source_ingredient_id: string;
+    readonly source_ingredient_id?: string | null;
     readonly unit: string;
     readonly prep_shelf_life_hours: number;
+    readonly storage_condition?: string;
+    readonly code?: string | null;
+    readonly is_active?: boolean;
   }): Promise<ApiResult<ApiPrepTemplate>> {
     return apiClient.put<ApiPrepTemplate>(
       "/api/v1/shelf-life/prep-templates",
@@ -297,7 +411,10 @@ export const inventoryOpsApi = {
     );
   },
 
-  /** Lists active and historical shelf-life labels via GET /api/v1/shelf-life/items. */
+  /**
+   * Lists active and historical shelf-life labels via GET
+   * /api/v1/shelf-life/items.
+   */
   async listShelfLifeLabels(params?: {
     readonly branch_id?: string;
   }): Promise<ApiResult<readonly ApiShelfLifeLabel[]>> {

@@ -1,4 +1,6 @@
 import {
+  BellRing,
+  Check,
   Copy,
   CreditCard,
   DoorClosed,
@@ -21,8 +23,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
+import { toast } from "@/src/components/layout/PillToaster";
 import {
   EmptyState,
   GridLayout,
@@ -37,12 +39,9 @@ import {
   TableSessionDetailBox,
   TableStatusBadge,
 } from "@/src/components/layout/LayoutPrimitives";
-import {
-  PERMISSIONS,
-} from "@/src/types/restaurant";
-import {
-  formatVnd,
-} from "@/src/utils/formatters";
+import { restaurantService } from "@/src/services/restaurantService";
+import { PERMISSIONS } from "@/src/types/restaurant";
+import { formatTimeShort, formatVnd } from "@/src/utils/formatters";
 
 import {
   formatElapsedDining,
@@ -58,14 +57,42 @@ export function TablesFloorView({
   readonly ctrl: TablesController;
 }): React.JSX.Element {
   const {
-    navigate, state, areaFilter, setAreaFilter,
-    qrTable, setQrTable, setAreaModalOpen, setEditingAreaTarget, setNewAreaInput,
-    isAdmin, canManageTables, branch, areas, visibleTables,
-    occupiedCount, availableCount, reservedCount,
-    handleOpenSession, handleCancelReservation, handleCloseSession,
-    openTableDialog, handleDeleteTable, getQrUrlForTable,
+    navigate,
+    state,
+    refreshState,
+    areaFilter,
+    setAreaFilter,
+    qrTable,
+    setQrTable,
+    setAreaModalOpen,
+    setEditingAreaTarget,
+    setNewAreaInput,
+    isAdmin,
+    canManageTables,
+    branch,
+    areas,
+    visibleTables,
+    occupiedCount,
+    availableCount,
+    reservedCount,
+    handleOpenSession,
+    handleCancelReservation,
+    handleCloseSession,
+    openTableDialog,
+    handleDeleteTable,
+    getQrUrlForTable,
     handleCopyQrLink,
   } = ctrl;
+  const openServiceCalls = (state.serviceCalls ?? []).filter(
+    (c) => c.branchId === state.activeBranchId && !c.resolved,
+  );
+
+  async function handleResolveServiceCall(callId: string): Promise<void> {
+    await restaurantService.resolveServiceCall(callId);
+    toast.success("Đã tiếp nhận và hoàn tất yêu cầu gọi phục vụ.");
+    refreshState();
+  }
+
   return (
     <BackofficeLayout
       sectionTitle="Quản lý Bàn"
@@ -77,6 +104,53 @@ export function TablesFloorView({
     >
       <PageContainer>
         <Stack gap="lg">
+          {!isAdmin && openServiceCalls.length > 0 ? (
+            <SurfaceBox>
+              <Stack gap="sm">
+                <InlineRow justify="between">
+                  <InlineRow gap="sm">
+                    <BellRing className="size-4 text-amber-600" />
+                    <strong>
+                      Yêu cầu gọi phục vụ từ khách hàng (
+                      {openServiceCalls.length})
+                    </strong>
+                  </InlineRow>
+                </InlineRow>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {openServiceCalls.map((call) => (
+                    <div
+                      key={call.id}
+                      className={
+                        "flex items-center justify-between gap-2 " +
+                        "bg-background rounded-lg border p-3"
+                      }
+                    >
+                      <Stack gap="xs">
+                        <InlineRow gap="xs">
+                          <Badge variant="default">
+                            Bàn {call.tableNumber || "?"}
+                          </Badge>
+                          <span className="text-sm font-medium">
+                            {call.requestType}
+                          </span>
+                        </InlineRow>
+                        <MutedText>{formatTimeShort(call.createdAt)}</MutedText>
+                      </Stack>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void handleResolveServiceCall(call.id)}
+                      >
+                        <Check className="mr-1 size-3.5" />
+                        Tiếp nhận / Hoàn tất
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </Stack>
+            </SurfaceBox>
+          ) : null}
+
           <TableFloorFilterBar
             areas={areas}
             activeArea={areaFilter}

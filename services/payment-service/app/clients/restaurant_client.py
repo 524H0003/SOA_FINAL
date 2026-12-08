@@ -1,11 +1,11 @@
 """RestaurantClient validating QR sessions and closing sessions after UC-044 settlement."""
 
 import httpx
+from fastapi import HTTPException, status
+from shared.clients.base import BaseClient
+
 from app.clients.table_session_summary import TableSessionSummary
 from app.core.config import settings
-from fastapi import HTTPException, status
-
-from shared.clients.base import BaseClient
 
 
 class RestaurantClient(BaseClient[TableSessionSummary]):

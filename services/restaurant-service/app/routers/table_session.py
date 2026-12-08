@@ -1,5 +1,11 @@
 """TableSessionController implementing UC-010 open and UC-011 verified close."""
 
+from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ORDER_CREATE, PAYMENT_MAN
+from sqlalchemy.orm import Session
+
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core.auth_guard import AuthGuard, get_user_auth_client
@@ -10,12 +16,6 @@ from app.schemas.table_session.table_session_close_request import TableSessionCl
 from app.schemas.table_session.table_session_open_request import TableSessionOpenRequest
 from app.schemas.table_session.table_session_response import TableSessionResponse
 from app.services.table_session.table_session_service import TableSessionService
-from fastapi import Depends, HTTPException, Query, Request, Response, status
-from fastapi_controllers import get, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import MENU_MANAGE, ORDER_CREATE, PAYMENT_MAN
 
 
 def get_payment_client() -> PaymentClient:
@@ -72,16 +72,19 @@ class TableSessionController:
         self,
         body: TableSessionCloseRequest,
         request: Request,
+        x_session_token: str | None = Header(default=None, alias="X-Session-Token"),
     ) -> TableSessionResponse:
         """Verify zero unpaid/incomplete orders via Order & Payment Services, then close session."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, PAYMENT_MAN])
         existing = self.service.get_by_id(body.session_id)
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "SESSION_NOT_FOUND", "message": "Table session not found"},
             )
-        self.auth.enforce_branch_scope(claims, existing.branch_id)
+        is_qr_owner = bool(x_session_token and existing.qr_token == x_session_token)
+        if not is_qr_owner:
+            claims = await self.auth.require_any_permission(request, [ORDER_CREATE, PAYMENT_MAN])
+            self.auth.enforce_branch_scope(claims, existing.branch_id)
         request_id = getattr(request.state, "request_id", None)
         closed = await self.service.close_session(
             body.session_id,
@@ -107,10 +110,7 @@ class TableSessionController:
             )
             return [TableSessionResponse.model_validate(s) for s in sessions]
 
-        claims = await self.auth.require_any_permission(
-            request,
-            [ORDER_CREATE, PAYMENT_MAN, MENU_MANAGE],
-        )
+        claims = await self.auth.verify(request)
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch)
@@ -124,10 +124,7 @@ class TableSessionController:
     @get("/{session_id}", response_model=TableSessionResponse, summary="Get Table Session")
     async def get_session(self, session_id: str, request: Request) -> TableSessionResponse:
         """Retrieve a table session within branch scope."""
-        claims = await self.auth.require_any_permission(
-            request,
-            [ORDER_CREATE, PAYMENT_MAN, MENU_MANAGE],
-        )
+        claims = await self.auth.verify(request)
         session = self.service.get_by_id(session_id)
         if session is None:
             raise HTTPException(

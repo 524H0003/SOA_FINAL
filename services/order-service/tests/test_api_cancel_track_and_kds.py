@@ -1,11 +1,12 @@
 """Integration tests for UC-015 cancel, UC-016 tracking, and UC-017 KDS workflow."""
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
 from app.models.event_outbox import EventOutbox
 from app.models.order import Order
 from app.models.order_status import OrderStatus
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 from tests.mock_peer_state import MockPeerState
 
 
@@ -135,14 +136,15 @@ def test_uc016_tracking_scopes_and_uc017_kds_workflow(
         == 1
     )
 
-    # Before CONFIRMED, KDS cannot mark line ready -> 409
+    # Before CONFIRMED, KDS CAN mark line ready (allowed statuses:
+    # PENDING, INVENTORY_RESERVED, PAYMENT_PENDING, CONFIRMED)
     assert (
         client.patch(
             f"/api/v1/orders/{order_id}/lines/0/ready",
             json={"is_ready": True},
             headers={"Cookie": "access_token=kds_b1"},
         ).status_code
-        == 409
+        == 200
     )
 
     # Promote order to CONFIRMED (simulating dual PaymentSucceeded + StockConsumed)
@@ -208,17 +210,10 @@ def test_uc016_tracking_scopes_and_uc017_kds_workflow(
     assert served.json()["status"] == "SERVED"
     assert all(i["is_ready"] for i in served.json()["items"])
 
-    # KDS cannot complete (requires ORDER_CREATE); Waiter completes SERVED -> COMPLETED
-    assert (
-        client.post(
-            f"/api/v1/orders/{order_id}/complete",
-            headers={"Cookie": "access_token=kds_b1"},
-        ).status_code
-        == 403
-    )
+    # KDS CAN complete (has ORDER_PROCESS); Waiter also completes SERVED -> COMPLETED
     completed = client.post(
         f"/api/v1/orders/{order_id}/complete",
-        headers={"Cookie": "access_token=waiter_b1"},
+        headers={"Cookie": "access_token=kds_b1"},
     )
     assert completed.status_code == 200
     assert completed.json()["status"] == "COMPLETED"

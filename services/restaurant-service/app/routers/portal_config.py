@@ -1,16 +1,16 @@
 """PortalConfigController exposing public storefront read and Marketing/Admin update."""
 
+from fastapi import Depends, Request
+from fastapi_controllers import get, put, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import PROMO_MANAGE, USER_WRITE
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.models.portal_config import PortalConfig
 from app.schemas.portal_config import PortalConfigPayload, PortalSlideSchema
-from fastapi import Depends, Request
-from fastapi_controllers import get, put, router
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import PROMO_MANAGE, USER_WRITE
 
 
 @router(prefix="/api/v1/portal-config")

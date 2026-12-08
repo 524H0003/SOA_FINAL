@@ -1,8 +1,9 @@
 """OrderUpdateRequest schema for PATCH /api/v1/orders/{orderId} (UC-014)."""
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from app.models.order_priority import OrderPriority
 from app.schemas.order.requote_item_input import RequoteItemInput
-from pydantic import BaseModel, ConfigDict, Field
 
 
 class OrderUpdateRequest(BaseModel):

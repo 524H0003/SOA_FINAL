@@ -1,7 +1,6 @@
 """Configuration settings for Order & Kitchen (KDS) Microservice."""
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 from shared.service_settings import BaseServiceSettings
 
 

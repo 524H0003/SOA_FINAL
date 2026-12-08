@@ -213,8 +213,8 @@ Bảng tra cứu `user_role` lưu ánh xạ vai trò và `role_bitmask` theo chu
 | `WAITER_CASHIER` | Nhân viên phục vụ (`ACT-02`) | `73` (`1\|8\|64`) | Quản lý bàn/khu vực, mở/đóng phiên bàn, xử lý yêu cầu bàn (`UC-043`), hỗ trợ đơn, thu tiền mặt và tất toán gộp phiên bàn (`UC-009`–`UC-016`, `UC-030`, `UC-044`). |
 | `KITCHEN_KDS` | Bếp / KDS (`ACT-06`) | `17` (`1\|16`) | Xử lý đơn KDS theo phân khu (`UC-017`), lấy nguyên liệu (`UC-022`), in tem hạn sử dụng và báo hủy lô hết hạn (`UC-038`). |
 | `MARKETING` | Nhân viên marketing (`ACT-04`) | `129` (`1\|128`) | Quản lý chiến dịch, mã ưu đãi công khai/riêng tư và xem báo cáo sử dụng ưu đãi (`UC-033`, `UC-036`). |
-| `MANAGER` | Quản lý (`ACT-03`) | `3305` (`1\|8\|32\|64\|128\|1024\|2048`) | Bật/tắt trạng thái bán món chi nhánh (`UC-008`), quản lý kho/NVL/BOM/kiểm kê/duyệt hủy hạn sử dụng/xuất hủy (`UC-018`–`UC-025`, `UC-038`, `UC-039`), nhà cung cấp & PO (`UC-042`), xem bảng giá (`UC-037`), ưu đãi (`UC-033`, `UC-036`), báo cáo & đánh giá (`UC-040`, `UC-041`). |
-| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `4007` (`1\|2\|4\|32\|128\|256\|512\|1024\|2048`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh (`UC-007`), thực đơn & SOP (`UC-008`), điều chỉnh bảng giá NVL (`UC-037`), cấu hình quy chuẩn hạn sử dụng/BTP/mẫu tem & hủy tem lỗi (`UC-038`), quản lý NCC/PO, tồn kho, ưu đãi, báo cáo và đánh giá. |
+| `MANAGER` | Quản lý (`ACT-03`) | `3177` (`1\|8\|16\|32\|64\|128\|1024\|2048`) | Bật/tắt trạng thái bán món chi nhánh (`UC-008`), quản lý kho/NVL/BOM/kiểm kê/duyệt hủy hạn sử dụng/xuất hủy (`UC-018`–`UC-025`, `UC-038`, `UC-039`), nhà cung cấp & PO (`UC-042`), xem bảng giá (`UC-037`), ưu đãi (`UC-033`, `UC-036`), báo cáo & đánh giá (`UC-040`, `UC-041`). |
+| `IT_ADMIN` | Quản trị HTTT (`ACT-05`) | `775` (`1\|8\|32\|256\|512`) | Quản trị nhân sự & phân quyền (`UC-004`, `UC-005`), chi nhánh (`UC-007`), thực đơn & SOP (`UC-008`), điều chỉnh bảng giá NVL (`UC-037`), cấu hình quy chuẩn hạn sử dụng/BTP/mẫu tem & hủy tem lỗi (`UC-038`), quản lý NCC/PO, tồn kho, ưu đãi, báo cáo và đánh giá. |
 
 ### 4.3. UC / Endpoint → Quyền
 

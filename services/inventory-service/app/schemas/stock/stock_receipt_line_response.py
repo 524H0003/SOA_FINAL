@@ -15,5 +15,7 @@ class StockReceiptLineResponse(BaseModel):
     expiry_date: date
     received_qty: Decimal
     unit: str
+    supplier_sku: str | None = None
+    supplier_item_name: str | None = None
 
     model_config = ConfigDict(from_attributes=True)

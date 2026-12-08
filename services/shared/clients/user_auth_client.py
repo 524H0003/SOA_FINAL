@@ -1,7 +1,6 @@
 """User Auth Service HTTP client forwarding HttpOnly session cookies."""
 
 import httpx
-
 from shared.clients.base import BaseClient
 from shared.security.user_claims import UserClaims
 

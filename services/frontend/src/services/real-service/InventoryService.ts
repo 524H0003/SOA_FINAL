@@ -74,6 +74,7 @@ export class InventoryService {
 
     const res = await inventoryApi.createIngredient({
       branch_id: branchId,
+      sku: payload.sku?.trim() || undefined,
       name: payload.name.trim(),
       category: payload.category?.trim() || "Tổng hợp",
       unit: payload.unit.trim(),
@@ -116,16 +117,21 @@ export class InventoryService {
     };
   }
 
-  /** Adds a new warehouse location to a branch. */
+  /** Adds a new warehouse location to a branch (MAIN or ZONE). */
   public async addWarehouse(
     branchId: string,
     name: string,
-    storageType: string,
+    warehouseType: "MAIN" | "ZONE" = "MAIN",
+    parentWarehouseId: string | null = null,
+    isDefault: boolean = false,
   ): Promise<OperationResult<Warehouse>> {
     const res = await inventoryApi.createWarehouse({
       branch_id: branchId,
       name: name.trim(),
-      storage_type: storageType.trim() || "Kho lạnh",
+      warehouse_type: warehouseType,
+      parent_warehouse_id: parentWarehouseId,
+      is_default: isDefault,
+      storage_type: warehouseType === "ZONE" ? "Khu vực chế biến" : "Kho tổng",
     });
     if (!res.ok) {
       return { ok: false, message: res.error.message };
@@ -137,15 +143,31 @@ export class InventoryService {
     };
   }
 
+  /** Soft-deletes a warehouse when no stock or active children exist. */
+  public async deleteWarehouse(
+    warehouseId: string,
+  ): Promise<OperationResult<null>> {
+    const res = await inventoryApi.deleteWarehouse(warehouseId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return { ok: true, message: "Đã xóa kho thành công.", data: null };
+  }
+
   /** Registers a new signed food & beverage supplier (UC-042). */
   public async addSupplier(
-    payload: AddSupplierPayload,
+    payload: AddSupplierPayload & {
+      readonly isPrimary?: boolean;
+      readonly backupSupplierIds?: readonly string[];
+    },
   ): Promise<OperationResult<Supplier>> {
     const res = await inventoryOpsApi.createSupplier({
       name: payload.name.trim(),
       phone: payload.phone.trim(),
       category: payload.category.trim(),
       contract_code: payload.contractCode.trim(),
+      is_primary: payload.isPrimary,
+      backup_supplier_ids: payload.backupSupplierIds,
     });
     if (!res.ok) {
       return { ok: false, message: res.error.message };
@@ -154,6 +176,68 @@ export class InventoryService {
       ok: true,
       message: `Đã thêm nhà cung cấp ${res.data.name}.`,
       data: convertApiSupplier(res.data),
+    };
+  }
+
+  /**
+   * Updates supplier configuration (primary/backups/active) under
+   * SUPPLIER_MANAGE.
+   */
+  public async updateSupplier(
+    supplierId: string,
+    payload: {
+      readonly name?: string;
+      readonly phone?: string;
+      readonly category?: string;
+      readonly isActive?: boolean;
+      readonly isPrimary?: boolean;
+      readonly backupSupplierIds?: readonly string[];
+    },
+  ): Promise<OperationResult<Supplier>> {
+    const res = await inventoryOpsApi.updateSupplier(supplierId, {
+      name: payload.name,
+      phone: payload.phone,
+      category: payload.category,
+      is_active: payload.isActive,
+      is_primary: payload.isPrimary,
+      backup_supplier_ids: payload.backupSupplierIds,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: `Đã cập nhật nhà cung cấp ${res.data.name}.`,
+      data: convertApiSupplier(res.data),
+    };
+  }
+
+  /** Lists SKU mappings for a supplier. */
+  public async listSupplierSkus(supplierId: string) {
+    return inventoryOpsApi.listSupplierSkus(supplierId);
+  }
+
+  /** Binds an external supplier SKU to an internal ingredient_id. */
+  public async upsertSupplierSku(
+    supplierId: string,
+    payload: {
+      readonly ingredientId: string;
+      readonly supplierSku: string;
+      readonly supplierItemName?: string;
+    },
+  ): Promise<OperationResult<null>> {
+    const res = await inventoryOpsApi.upsertSupplierSku(supplierId, {
+      ingredient_id: payload.ingredientId,
+      supplier_sku: payload.supplierSku.trim(),
+      supplier_item_name: payload.supplierItemName?.trim() || null,
+    });
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã lưu ánh xạ mã SKU nhà cung cấp.",
+      data: null,
     };
   }
 
@@ -173,6 +257,8 @@ export class InventoryService {
       order_note: payload.note.trim() || undefined,
       lines: payload.lines.map((line) => ({
         ingredient_id: line.ingredientId,
+        supplier_sku: line.supplierSku?.trim() || undefined,
+        supplier_item_name: line.supplierItemName?.trim() || undefined,
         unit: unitByIngredient.get(line.ingredientId) ?? "kg",
         ordered_qty: line.orderedQty,
         unit_cost: line.unitCost,

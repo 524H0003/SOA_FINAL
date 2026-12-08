@@ -1,10 +1,4 @@
-import {
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -57,10 +51,7 @@ export interface BomCatalogViewProps {
   /** Available ingredients for BOM assignment. */
   readonly ingredientPool: readonly Ingredient[];
   /** Saves updated BOM list for a dish. */
-  readonly onUpdateMenuBom: (
-    menuId: string,
-    bom: readonly BomItem[],
-  ) => void;
+  readonly onUpdateMenuBom: (menuId: string, bom: readonly BomItem[]) => void;
 }
 
 const ITEMS_PER_PAGE = 7;
@@ -88,8 +79,7 @@ export function BomCatalogView({
 
   const cleanQuery = query.trim().toLowerCase();
   const filtered = menuItems.filter((m) => {
-    const matchStation =
-      stationFilter === "ALL" || m.station === stationFilter;
+    const matchStation = stationFilter === "ALL" || m.station === stationFilter;
     const matchQuery =
       cleanQuery.length === 0 || m.name.toLowerCase().includes(cleanQuery);
     return matchStation && matchQuery;
@@ -177,11 +167,11 @@ export function BomCatalogView({
       <Card>
         <CardHeader>
           <Stack gap="md">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full">
-              <div className="relative flex-1 flex items-center">
+            <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center">
+              <div className="relative flex flex-1 items-center">
                 <Search
                   className={
-                    "size-4 text-muted-foreground absolute left-3.5 " +
+                    "text-muted-foreground absolute left-3.5 size-4 " +
                     "pointer-events-none"
                   }
                 />
@@ -192,7 +182,7 @@ export function BomCatalogView({
                     setPage(1);
                   }}
                   placeholder="Tìm món ăn cần cấu hình định mức BOM..."
-                  className="h-10 rounded-full pl-9 pr-9 w-full"
+                  className="h-10 w-full rounded-full pr-9 pl-9"
                 />
                 {query.length > 0 ? (
                   <button
@@ -203,7 +193,7 @@ export function BomCatalogView({
                       setPage(1);
                     }}
                     className={
-                      "absolute right-3 text-muted-foreground " +
+                      "text-muted-foreground absolute right-3 " +
                       "hover:text-foreground cursor-pointer"
                     }
                   >
@@ -235,7 +225,7 @@ export function BomCatalogView({
           </Stack>
         </CardHeader>
 
-        <CardContent className="min-h-[480px] flex flex-col justify-between gap-4">
+        <CardContent className="flex min-h-[480px] flex-col justify-between gap-4">
           {paged.length === 0 ? (
             <EmptyState
               title="Không tìm thấy món ăn phù hợp"

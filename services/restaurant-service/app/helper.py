@@ -5,7 +5,6 @@ from contextlib import closing
 from decimal import Decimal
 
 from app.core.database import get_db, init_database
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item_badge import MenuItemBadge
 from app.models.restaurant import Restaurant
 from app.schemas.branch.branch_create_request import BranchCreateRequest
@@ -92,7 +91,7 @@ def seed_demo_restaurant() -> bool:
                 category_id=broth_cat.id,
                 name="Sichuan Mala Broth",
                 description="Signature numbing spicy broth",
-                station=KitchenStation.HOT_POT,
+                station="HOT_POT",
                 price=Decimal("189000.00"),
                 prep_time_minutes=10,
                 image_key="menu_items/2026/01/demo-mala-broth.jpg",

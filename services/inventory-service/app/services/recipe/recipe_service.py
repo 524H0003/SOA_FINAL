@@ -3,6 +3,9 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.restaurant_client import RestaurantClient
 from app.models.ingredient import Ingredient
 from app.models.recipe import Recipe
@@ -10,8 +13,6 @@ from app.models.recipe_item import RecipeItem
 from app.schemas.recipe.recipe_create_request import RecipeCreateRequest
 from app.schemas.recipe.recipe_item_response import RecipeItemResponse
 from app.schemas.recipe.recipe_response import RecipeResponse
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 _UNIT_TO_BASE: dict[str, tuple[str, Decimal]] = {
     "g": ("mass", Decimal("1")),
@@ -111,7 +112,10 @@ class RecipeService:
             seen.add(line.ingredient_id)
             ingredient = (
                 self.db.query(Ingredient)
-                .filter(Ingredient.id == line.ingredient_id, Ingredient.is_deleted.is_(False))
+                .filter(
+                    Ingredient.id == line.ingredient_id,
+                    Ingredient.is_deleted.is_(False),
+                )
                 .first()
             )
             if ingredient is None:

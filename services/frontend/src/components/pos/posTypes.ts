@@ -1,4 +1,50 @@
 import { type ConsolidatedBillItem } from "@/src/components/layout/LayoutPrimitives";
+import { type DailyStockAvailabilityRecord } from "@/src/types/restaurant";
+
+/** Resolved ZONE-backed ordering status for a menu item. */
+export interface DishZoneStatus {
+  /** True when both catalog toggle and ZONE stock allow ordering. */
+  readonly canOrder: boolean;
+  /** Concise Vietnamese availability label. */
+  readonly label: string;
+  /** Highlight tone for badges and labels. */
+  readonly tone: "ok" | "low" | "out";
+}
+
+/**
+ * Computes ZONE-backed dish availability status from menu flag and shift
+ * DailyStockAvailabilityRecord.
+ */
+export function resolveDishZoneStatus(
+  dish: { readonly isAvailable: boolean },
+  avail?: DailyStockAvailabilityRecord,
+): DishZoneStatus {
+  if (!dish.isAvailable) {
+    return { canOrder: false, label: "Tạm ngưng phục vụ", tone: "out" };
+  }
+  if (!avail) {
+    return { canOrder: true, label: "Đang bán", tone: "ok" };
+  }
+  if (!avail.isAvailable || avail.maxServings <= 0) {
+    return {
+      canOrder: false,
+      label: "Hết tại Bếp/Bar — chờ tiếp kho",
+      tone: "out",
+    };
+  }
+  if (avail.isLowStock || avail.maxServings <= 5) {
+    return {
+      canOrder: true,
+      label: `Sắp hết · Còn ${avail.maxServings} suất`,
+      tone: "low",
+    };
+  }
+  return {
+    canOrder: true,
+    label: `Còn ${avail.maxServings} suất`,
+    tone: "ok",
+  };
+}
 
 /** Target session and receipt identifier rendered in PaymentReceiptDialog. */
 export interface ReceiptTarget {
@@ -8,7 +54,10 @@ export interface ReceiptTarget {
   readonly sessionId: string;
 }
 
-/** Aggregates order lines into consolidated bill items by dish, modifier, and unit price. */
+/**
+ * Aggregates order lines into consolidated bill items by dish, modifier, and
+ * unit price.
+ */
 export function buildConsolidatedItems(
   orders: readonly {
     readonly lines: readonly {

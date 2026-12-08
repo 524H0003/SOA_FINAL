@@ -1,11 +1,11 @@
 """OrderClient fetching order snapshots and locking quotes for UC-028 and UC-044."""
 
 import httpx
+from fastapi import HTTPException, status
+from shared.clients.base import BaseClient
+
 from app.clients.order_snapshot import OrderSnapshot
 from app.core.config import settings
-from fastapi import HTTPException, status
-
-from shared.clients.base import BaseClient
 
 
 class OrderClient(BaseClient[OrderSnapshot]):

@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { useResolvedSession } from "./useResolvedSession";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
+import { resolveDishZoneStatus } from "@/src/components/pos/posTypes";
 import type { MenuItem } from "@/src/types/restaurant";
 
 /** Normalizes Vietnamese text for accent-insensitive search matching. */
@@ -75,31 +76,32 @@ export function useMenuController() {
 
   useEffect(() => {
     const run = async (): Promise<void> => {
-    if (legacyBranch !== null || legacyTable !== null) {
-      setTamperBlocked(true);
-      return;
-    }
-    if (qrTokenParam === null) {
-      setTamperBlocked(false);
-      return;
-    }
-    const resolved = await restaurantService.resolveSessionByQrToken(qrTokenParam);
-    if (!resolved) {
-      setTamperBlocked(true);
-      return;
-    }
-    if (selectedTableId.length > 0 && selectedTableId !== resolved.table.id) {
-      clearCart();
-    }
+      if (legacyBranch !== null || legacyTable !== null) {
+        setTamperBlocked(true);
+        return;
+      }
+      if (qrTokenParam === null) {
+        setTamperBlocked(false);
+        return;
+      }
+      const resolved =
+        await restaurantService.resolveSessionByQrToken(qrTokenParam);
+      if (!resolved) {
+        setTamperBlocked(true);
+        return;
+      }
+      if (selectedTableId.length > 0 && selectedTableId !== resolved.table.id) {
+        clearCart();
+      }
 
-    setTamperBlocked(false);
-    if (state.activeBranchId !== resolved.table.branchId) {
-      selectBranch(resolved.table.branchId);
-    }
-    if (activeQrToken !== qrTokenParam) {
-      setActiveQrToken(qrTokenParam);
-    }
-    window.history.replaceState(null, "", "/menu");
+      setTamperBlocked(false);
+      if (state.activeBranchId !== resolved.table.branchId) {
+        selectBranch(resolved.table.branchId);
+      }
+      if (activeQrToken !== qrTokenParam) {
+        setActiveQrToken(qrTokenParam);
+      }
+      window.history.replaceState(null, "", "/menu");
     };
     void run();
   }, [
@@ -122,12 +124,12 @@ export function useMenuController() {
 
   const isActiveSessionPaid = Boolean(
     activeTable?.activeSessionId &&
-      state.orders.some(
-        (o) =>
-          o.sessionId === activeTable.activeSessionId &&
-          o.status !== "CANCELLED" &&
-          o.paymentStatus !== "UNPAID",
-      ),
+    state.orders.some(
+      (o) =>
+        o.sessionId === activeTable.activeSessionId &&
+        o.status !== "CANCELLED" &&
+        o.paymentStatus !== "UNPAID",
+    ),
   );
 
   useEffect(() => {
@@ -167,8 +169,20 @@ export function useMenuController() {
     (pickingDish?.price ?? 0) + (currentModifier?.additionalPrice ?? 0);
   const pickingTotalPrice = pickingUnitPrice * dishQty;
 
+  const branchAvailability = (state.dailyAvailability ?? []).filter(
+    (d) => d.branchId === state.activeBranchId,
+  );
+  const availByMenuId = new Map(
+    branchAvailability.map((a) => [a.menuItemId, a]),
+  );
+
   /** Opens dish customization dialog preselecting the first modifier. */
   function handleOpenDishDialog(dish: MenuItem): void {
+    const zoneStatus = resolveDishZoneStatus(dish, availByMenuId.get(dish.id));
+    if (!zoneStatus.canOrder) {
+      toast.error(zoneStatus.label);
+      return;
+    }
     setPickingDish(dish);
     setSelectedModId(dish.modifiers[0]?.id ?? "");
     setDishNote("");
@@ -241,17 +255,45 @@ export function useMenuController() {
       : undefined;
 
   return {
-    navigate, state, refreshState, cart, updateCartQty, clearCart, removeFromCart,
-    tamperBlocked, setTamperBlocked, resolvedSession, activeTable,
-    category, setCategory, keyword, setKeyword,
-    cartOpen, setCartOpen, serviceCallOpen, setServiceCallOpen,
-    pickingDish, setPickingDish,
-    selectedModId, setSelectedModId,
-    dishNote, setDishNote, dishQty, setDishQty,
-    categories, visibleItems, subtotal,
-    currentModifier, pickingUnitPrice, pickingTotalPrice,
-    handleOpenDishDialog, handleConfirmAddDish, handleSubmitOrder,
-    isSeatedSession, badgeTitle,
+    navigate,
+    state,
+    refreshState,
+    cart,
+    updateCartQty,
+    clearCart,
+    removeFromCart,
+    tamperBlocked,
+    setTamperBlocked,
+    resolvedSession,
+    activeTable,
+    category,
+    setCategory,
+    keyword,
+    setKeyword,
+    cartOpen,
+    setCartOpen,
+    serviceCallOpen,
+    setServiceCallOpen,
+    pickingDish,
+    setPickingDish,
+    selectedModId,
+    setSelectedModId,
+    dishNote,
+    setDishNote,
+    dishQty,
+    setDishQty,
+    categories,
+    visibleItems,
+    branchAvailability,
+    subtotal,
+    currentModifier,
+    pickingUnitPrice,
+    pickingTotalPrice,
+    handleOpenDishDialog,
+    handleConfirmAddDish,
+    handleSubmitOrder,
+    isSeatedSession,
+    badgeTitle,
   };
 }
 

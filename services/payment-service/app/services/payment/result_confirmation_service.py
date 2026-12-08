@@ -3,6 +3,10 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from fastapi import HTTPException, status
+from shared.metrics.context import get_metrics_bundle
+from sqlalchemy.orm import Session
+
 from app.clients.restaurant_client import RestaurantClient
 from app.models.event_outbox import EventOutbox
 from app.models.payment_attempt import PaymentAttempt
@@ -15,10 +19,6 @@ from app.schemas.payment.payment_attempt_response import PaymentAttemptResponse
 from app.schemas.payment.payment_result_confirm_request import PaymentResultConfirmRequest
 from app.schemas.payment.payment_result_response import PaymentResultResponse
 from app.services.payment.payment_helper import PaymentHelper
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
-
-from shared.metrics.context import get_metrics_bundle
 
 _ALLOWED_OUTCOMES = {
     PaymentStatus.SUCCEEDED,

@@ -2,6 +2,9 @@
 
 from datetime import UTC, datetime
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
@@ -13,8 +16,6 @@ from app.schemas.stock.stock_receipt_response import StockReceiptResponse
 from app.services.recipe.recipe_service import convert_quantity
 from app.services.stock.stock_query_service import get_or_create_stock
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class StockReceiptService:
@@ -105,7 +106,10 @@ class StockReceiptService:
         for line in data.lines:
             ingredient = (
                 self.db.query(Ingredient)
-                .filter(Ingredient.id == line.ingredient_id, Ingredient.is_deleted.is_(False))
+                .filter(
+                    Ingredient.id == line.ingredient_id,
+                    Ingredient.is_deleted.is_(False),
+                )
                 .first()
             )
             if ingredient is None:
@@ -125,6 +129,8 @@ class StockReceiptService:
                     expiry_date=line.expiry_date,
                     received_qty=converted_qty,
                     unit=ingredient.unit,
+                    supplier_sku=line.supplier_sku,
+                    supplier_item_name=line.supplier_item_name,
                     is_deleted=False,
                 )
             )
@@ -152,6 +158,8 @@ class StockReceiptService:
                     reference_id=receipt.id,
                     actor_id=received_by,
                     reason=f"Receipt {data.document_no} lot {line.lot_no}",
+                    supplier_sku=line.supplier_sku,
+                    supplier_item_name=line.supplier_item_name,
                     is_deleted=False,
                 )
             )
@@ -164,7 +172,12 @@ class StockReceiptService:
         received_by: str,
         idempotency_key: str | None = None,
     ) -> tuple[StockReceiptResponse, bool]:
-        """Create an inbound receipt idempotently (UC-021); returns (response, created)."""
+        """Create an inbound receipt idempotently (UC-021).
+
+        Returns (response, created). Validates that the target
+        warehouse is MAIN type (only MAIN warehouses can
+        receive inbound stock).
+        """
         if idempotency_key:
             existing = (
                 self.db.query(StockReceipt)
@@ -177,7 +190,7 @@ class StockReceiptService:
             if existing is not None:
                 return self.serialize(existing), False
 
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        warehouse = self.warehouse_service.get_main_warehouse(data.branch_id)
         receipt = self.apply_receipt_in_tx(
             data,
             warehouse_id=warehouse.id,

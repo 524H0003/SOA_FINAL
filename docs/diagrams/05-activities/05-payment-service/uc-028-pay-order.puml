@@ -14,7 +14,7 @@ if (Đã có?) then (Có)
   stop
 else (Chưa)
   :Gọi Order Service (SYS-03) lấy đơn đã khóa, tổng phải trả, quote version (UC-016);
-  if (Đơn PAYMENT_IN_PROGRESS, quote version khớp?) then (Có)
+  if (Đơn PAYMENT_PENDING, quote version khớp?) then (Có)
     :Tạo giao dịch PENDING trong database riêng với provider và gateway_config_id;
   else (Không)
     :Trả lỗi (đơn không sẵn sàng, version sai);

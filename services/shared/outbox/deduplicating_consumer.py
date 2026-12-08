@@ -2,14 +2,13 @@
 
 from contextlib import nullcontext
 
-from sqlalchemy.orm import Session
-
 from shared.events.envelope import EventEnvelope
 from shared.metrics.context import metrics_context
 from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
 from shared.outbox.processed_event import ProcessedEvent
 from shared.outbox.processed_event_mixin import ProcessedEventMixin
+from sqlalchemy.orm import Session
 
 
 class DeduplicatingConsumer:
@@ -27,6 +26,10 @@ class DeduplicatingConsumer:
         self.consumer_name = consumer_name
         self.model = model
         self.metrics = metrics
+        if metrics is not None:
+            # Touch the counter so the series is exported even before the first
+            # duplicate is skipped; Grafana then shows 0 instead of "no data".
+            metrics.dedup_duplicates_total.labels(consumer=consumer_name, event_type="any").inc(0)
 
     def process(self, event: EventEnvelope, session: Session) -> bool:
         """Process an event once; return False when event_id was already recorded."""

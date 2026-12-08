@@ -6,6 +6,9 @@ from collections.abc import Generator
 
 import httpx
 import pytest
+from shared.clients.user_auth_client import UserAuthClient
+from test_utils.fixtures import apply_test_fixtures
+
 from app.clients.inventory_client import InventoryClient, get_inventory_client
 from app.clients.order_client import OrderClient, get_order_client
 from app.clients.promotion_client import PromotionClient, get_promotion_client
@@ -23,10 +26,7 @@ from app.models.processed_event import ProcessedEvent
 from app.models.receipt import Receipt
 from app.models.session_settlement import SessionSettlement
 from app.models.tip_record import TipRecord
-from test_utils.fixtures import apply_test_fixtures
 from tests.mock_peer_state import MockPeerState
-
-from shared.clients.user_auth_client import UserAuthClient
 
 models = [
     PaymentGatewayConfig,

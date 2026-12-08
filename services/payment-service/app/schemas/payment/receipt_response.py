@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.payment_method import PaymentMethod
 from pydantic import BaseModel
+
+from app.models.payment_method import PaymentMethod
 
 
 class ReceiptResponse(BaseModel):

@@ -5,6 +5,9 @@ import json
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.ingredient import Ingredient
 from app.models.recipe import Recipe
 from app.models.recipe_item import RecipeItem
@@ -14,8 +17,6 @@ from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_line_response import HoldLineResponse
 from app.schemas.hold.hold_response import HoldResponse
 from app.services.recipe.recipe_service import convert_quantity
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class HoldCalculator:
@@ -71,12 +72,18 @@ class HoldCalculator:
         if data.order_id is not None and hold.reference_id != data.order_id:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "HOLD_ORDER_MISMATCH", "message": "Hold order_id mismatch"},
+                detail={
+                    "code": "HOLD_ORDER_MISMATCH",
+                    "message": "Hold order_id mismatch",
+                },
             )
         if data.quote_version is not None and hold.quote_version != data.quote_version:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "HOLD_QUOTE_MISMATCH", "message": "Hold quote_version mismatch"},
+                detail={
+                    "code": "HOLD_QUOTE_MISMATCH",
+                    "message": "Hold quote_version mismatch",
+                },
             )
 
     @staticmethod
@@ -118,7 +125,10 @@ class HoldCalculator:
             for line in recipe_items:
                 ingredient = (
                     db.query(Ingredient)
-                    .filter(Ingredient.id == line.ingredient_id, Ingredient.is_deleted.is_(False))
+                    .filter(
+                        Ingredient.id == line.ingredient_id,
+                        Ingredient.is_deleted.is_(False),
+                    )
                     .first()
                 )
                 if ingredient is None:

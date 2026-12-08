@@ -32,17 +32,15 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import {
   type AccountStatus,
   PERMISSIONS,
+  ROLE_DEFAULT_BITMASKS,
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
-import {
-  getRoleLabel,
-  hasBitPermission,
-} from "@/src/utils/formatters";
+import { getRoleLabel, hasBitPermission } from "@/src/utils/formatters";
 
 /** Resolves valid role label safely without type assertion. */
 function parseRoleValue(val: string | null): UserRole {
@@ -56,6 +54,24 @@ function parseRoleValue(val: string | null): UserRole {
       return val;
     default:
       return "CUSTOMER";
+  }
+}
+
+/** Maps UserRole safely without dynamic property indexing. */
+function getDefaultBitmaskForRole(role: UserRole): number {
+  switch (role) {
+    case "CUSTOMER":
+      return ROLE_DEFAULT_BITMASKS.CUSTOMER;
+    case "CASHIER":
+      return ROLE_DEFAULT_BITMASKS.CASHIER;
+    case "KITCHEN":
+      return ROLE_DEFAULT_BITMASKS.KITCHEN;
+    case "MARKETING":
+      return ROLE_DEFAULT_BITMASKS.MARKETING;
+    case "MANAGER":
+      return ROLE_DEFAULT_BITMASKS.MANAGER;
+    case "ADMIN":
+      return ROLE_DEFAULT_BITMASKS.ADMIN;
   }
 }
 
@@ -122,12 +138,21 @@ function AdminUsersPage(): React.JSX.Element {
     setResetPassword("");
   }
 
-  /** Toggles one permission bit inside the draft bitmask sum. */
+  /** Toggles one editable permission bit inside the draft bitmask sum. */
   function togglePermissionBit(bit: number): void {
+    if (bit === PERMISSIONS.USER_READ) {
+      return;
+    }
+    if (draftRole === "ADMIN" && bit === PERMISSIONS.USER_WRITE) {
+      return;
+    }
     setDraftMask((prev) => prev ^ bit);
   }
 
-  /** Saves updated role, bitmask, active lock status, and optional password reset. */
+  /**
+   * Saves updated role, bitmask, active lock status, and optional password
+   * reset.
+   */
   async function handleSaveRbac(): Promise<void> {
     if (!rbacTarget) {
       return;
@@ -137,11 +162,25 @@ function AdminUsersPage(): React.JSX.Element {
       toast.error("Mật khẩu mới phải có tối thiểu 8 ký tự.");
       return;
     }
+    // Prevent admin from changing their own role
+    const isSelf = rbacTarget.id === currentUser.id;
+    if (isSelf && draftRole !== rbacTarget.role) {
+      toast.error("Không thể tự thay đổi vai trò của chính mình.");
+      return;
+    }
+    const effectiveMask =
+      draftMask |
+      PERMISSIONS.USER_READ |
+      (draftRole === "ADMIN" ? PERMISSIONS.USER_WRITE : 0);
+    const effectiveStatus: AccountStatus =
+      draftRole === "ADMIN" || rbacTarget.id === currentUser.id
+        ? "ACTIVE"
+        : draftStatus;
     const res = await restaurantService.updateUserRbac(
       rbacTarget.id,
       draftRole,
-      draftMask,
-      draftStatus,
+      effectiveMask,
+      effectiveStatus,
       cleanReset || undefined,
     );
     if (!res.ok) {
@@ -175,18 +214,7 @@ function AdminUsersPage(): React.JSX.Element {
       return;
     }
 
-    const defaultBit =
-      newRole === "ADMIN"
-        ? 255
-        : newRole === "CASHIER"
-          ? 72
-          : newRole === "KITCHEN"
-            ? 16
-            : newRole === "MANAGER"
-              ? 125
-              : newRole === "MARKETING"
-                ? 128
-                : 8;
+    const defaultBit = getDefaultBitmaskForRole(newRole);
     const res = await restaurantService.createUserAccount({
       fullName: newName,
       email: cleanEmail,
@@ -196,7 +224,16 @@ function AdminUsersPage(): React.JSX.Element {
       bitmask: defaultBit,
     });
     if (!res.ok) {
-      setUserErrors(new Map([["email", res.message]]));
+      const lowerMsg = res.message.toLowerCase();
+      if (
+        lowerMsg.includes("phone") ||
+        lowerMsg.includes("điện thoại") ||
+        lowerMsg.includes("sđt")
+      ) {
+        setUserErrors(new Map([["phone", res.message]]));
+      } else {
+        setUserErrors(new Map([["email", res.message]]));
+      }
       return;
     }
     setCreateOpen(false);
@@ -230,6 +267,7 @@ function AdminUsersPage(): React.JSX.Element {
             onBack={() => setRbacTarget(null)}
             onSave={handleSaveRbac}
             canEdit={canWriteUsers}
+            isSelf={rbacTarget.id === currentUser.id}
             resetPassword={resetPassword}
             onResetPasswordChange={setResetPassword}
           />
@@ -280,111 +318,114 @@ function AdminUsersPage(): React.JSX.Element {
                   </InlineRow>
                 </InlineRow>
               </CardHeader>
-            <CardContent>
-              <LargeTableBox>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Mã NV</TableHead>
-                      <TableHead>Họ và tên</TableHead>
-                      <TableHead>Tên đăng nhập</TableHead>
-                      <TableHead>Vai trò</TableHead>
-                      <TableHead>Trạng thái</TableHead>
-                      <TableHead>Thao tác</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {visibleUsers.map((usr) => (
-                      <TableRow key={usr.id}>
-                        <TableCell>
-                          <Badge variant="outline">
-                            NV-{usr.id.slice(0, 6).toUpperCase()}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <strong>{usr.fullName}</strong>
-                        </TableCell>
-                        <TableCell>{usr.email}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
-                            {getRoleLabel(usr.role)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              usr.status === "ACTIVE"
-                                ? "default"
-                                : "destructive"
-                            }
-                          >
-                            {usr.status === "ACTIVE" ? "Hoạt động" : "Đã khóa"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <InlineRow gap="xs">
-                            {usr.role === "CUSTOMER" ? (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={async () => {
-                                  const nextStatus =
-                                    usr.status === "ACTIVE"
-                                      ? "LOCKED"
-                                      : "ACTIVE";
-                                  const res = await restaurantService.updateUserRbac(
-                                    usr.id,
-                                    usr.role,
-                                    usr.bitmask,
-                                    nextStatus,
-                                  );
-                                  if (!res.ok) {
-                                    toast.error(res.message);
-                                    return;
-                                  }
-                                  toast.success(
-                                    nextStatus === "LOCKED"
-                                      ? `Đã khóa tài khoản ${usr.fullName}.`
-                                      : `Đã mở khóa tài khoản ${usr.fullName}.`,
-                                  );
-                                  refreshState();
-                                }}
-                              >
-                                {usr.status === "ACTIVE"
-                                  ? "Khóa tài khoản"
-                                  : "Mở khóa"}
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleOpenRbacSheet(usr)}
-                              >
-                                <Shield />
-                                Phân quyền
-                              </Button>
-                            )}
-                            {canWriteUsers && usr.role !== "ADMIN" ? (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                disabled={usr.id === currentUser.id}
-                                aria-label={`Xóa ${usr.fullName}`}
-                                onClick={() => setDeleteTarget(usr)}
-                              >
-                                <Trash2 />
-                              </Button>
-                            ) : null}
-                          </InlineRow>
-                        </TableCell>
+              <CardContent>
+                <LargeTableBox>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Mã NV</TableHead>
+                        <TableHead>Họ và tên</TableHead>
+                        <TableHead>Tên đăng nhập</TableHead>
+                        <TableHead>Vai trò</TableHead>
+                        <TableHead>Trạng thái</TableHead>
+                        <TableHead>Thao tác</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </LargeTableBox>
-            </CardContent>
-          </Card>
-        </Stack>
+                    </TableHeader>
+                    <TableBody>
+                      {visibleUsers.map((usr) => (
+                        <TableRow key={usr.id}>
+                          <TableCell>
+                            <Badge variant="outline">
+                              NV-{usr.id.slice(0, 6).toUpperCase()}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <strong>{usr.fullName}</strong>
+                          </TableCell>
+                          <TableCell>{usr.email}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">
+                              {getRoleLabel(usr.role)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                usr.status === "ACTIVE"
+                                  ? "default"
+                                  : "destructive"
+                              }
+                            >
+                              {usr.status === "ACTIVE"
+                                ? "Hoạt động"
+                                : "Đã khóa"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <InlineRow gap="xs">
+                              {usr.role === "CUSTOMER" ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={async () => {
+                                    const nextStatus =
+                                      usr.status === "ACTIVE"
+                                        ? "LOCKED"
+                                        : "ACTIVE";
+                                    const res =
+                                      await restaurantService.updateUserRbac(
+                                        usr.id,
+                                        usr.role,
+                                        usr.bitmask,
+                                        nextStatus,
+                                      );
+                                    if (!res.ok) {
+                                      toast.error(res.message);
+                                      return;
+                                    }
+                                    toast.success(
+                                      nextStatus === "LOCKED"
+                                        ? `Đã khóa tài khoản ${usr.fullName}.`
+                                        : `Đã mở khóa tài khoản ${usr.fullName}.`,
+                                    );
+                                    refreshState();
+                                  }}
+                                >
+                                  {usr.status === "ACTIVE"
+                                    ? "Khóa tài khoản"
+                                    : "Mở khóa"}
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleOpenRbacSheet(usr)}
+                                >
+                                  <Shield />
+                                  Phân quyền
+                                </Button>
+                              )}
+                              {canWriteUsers && usr.role !== "ADMIN" ? (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={usr.id === currentUser.id}
+                                  aria-label={`Xóa ${usr.fullName}`}
+                                  onClick={() => setDeleteTarget(usr)}
+                                >
+                                  <Trash2 />
+                                </Button>
+                              ) : null}
+                            </InlineRow>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </LargeTableBox>
+              </CardContent>
+            </Card>
+          </Stack>
         )}
       </PageContainer>
 

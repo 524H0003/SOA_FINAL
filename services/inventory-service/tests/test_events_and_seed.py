@@ -4,6 +4,10 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+from shared.events.envelope import EventEnvelope
+from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
+from sqlalchemy.orm import Session
+
 from app import helper
 from app.consumers.inventory_event_consumer import InventoryEventConsumer
 from app.models.event_outbox import EventOutbox
@@ -11,13 +15,10 @@ from app.models.hold_status import HoldStatus
 from app.models.processed_event import ProcessedEvent
 from app.models.stock import Stock
 from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.schemas.hold.hold_create_request import HoldCreateRequest
 from app.schemas.hold.hold_dish_item_input import HoldDishItemInput
 from app.services.hold.hold_service import HoldService
-from sqlalchemy.orm import Session
-
-from shared.events.envelope import EventEnvelope
-from shared.outbox.deduplicating_consumer import DeduplicatingConsumer
 
 
 @pytest.mark.integration
@@ -94,8 +95,26 @@ def test_event_consumer_handles_payment_and_cancel_events_idempotently(
     assert consumer.process(ev_other, db_session) is True
     db_session.commit()
 
+    # Query ZONE warehouse stock where holds are created
+    kitchen_wh = (
+        db_session.query(Warehouse)
+        .filter(
+            Warehouse.branch_id == b1,
+            Warehouse.warehouse_type == WarehouseType.ZONE,
+            Warehouse.is_active.is_(True),
+            Warehouse.is_deleted.is_(False),
+        )
+        .first()
+    )
+    assert kitchen_wh is not None
     beef_stock = (
-        db_session.query(Stock).filter(Stock.ingredient_id == seeded_inv["beef_id"]).first()
+        db_session.query(Stock)
+        .filter(
+            Stock.ingredient_id == seeded_inv["beef_id"],
+            Stock.warehouse_id == kitchen_wh.id,
+            Stock.is_deleted.is_(False),
+        )
+        .first()
     )
     assert beef_stock is not None
     # Only h1 (0.2kg) remains reserved pending end-of-day close; h2 (0.4kg) was released

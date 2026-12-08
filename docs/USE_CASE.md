@@ -98,9 +98,13 @@ Phân loại dưới đây xác định thứ tự ưu tiên xây dựng và tr�
 - `UC-032`: Tra cứu giao dịch và biên nhận
 - `UC-033`, `UC-036`: Quản lý chiến dịch/mã ưu đãi (`is_public`), báo cáo sử dụng ưu đãi
 - `UC-037`–`UC-043`: Quản lý bảng giá NVL, kiểm soát hạn sử dụng / mẫu BTP / mẫu tem nhiệt & in tem hạn sử dụng, xuất hủy kho, báo cáo Doanh thu / Ma trận Giá vốn / quỹ tiền tip theo ngày, gửi & xem đánh giá khách hàng, quản lý nhà cung cấp & đơn đặt hàng nhập kho (PO), yêu cầu phục vụ tại bàn
+- `UC-045`: Quản lý phân cấp kho MAIN/KITCHEN (1 MAIN + nhiều KITCHEN mỗi chi nhánh, KITCHEN bắt buộc parent MAIN, chỉ MAIN được is_default)
+- `UC-046`: Chuyển kho MAIN→KITCHEN (Manager tạo phiếu DRAFT, duyệt/complete ghi TRANSFER_OUT/IN, kế thừa lot_no/supplier_ref/expiry_date)
+- `UC-047`: Truy vết ngược Order → Lô → NCC (GET /api/v1/traceability/order/{order_id} trả chuỗi đầy đủ)
+- `UC-048`: KDS chỉ lấy từ KITCHEN (StockIssue validate warehouse type KITCHEN, StockReceipt validate warehouse type MAIN)
 - `FR-044` / `BR-021`: Cấu hình và định tuyến đa cổng thanh toán; `sepay.vn` là cổng demo mặc định.
 
-Hệ thống sử dụng dải định danh liên tục **`UC-001`–`UC-044`** (44 Use Case). Khách hàng được phép tự sửa hồ sơ (`UC-003`) hoặc gọi món trực tiếp qua mã QR phiên bàn.
+Hệ thống sử dụng dải định danh liên tục **`UC-001`–`UC-048`** (48 Use Case). Khách hàng được phép tự sửa hồ sơ (`UC-003`) hoặc gọi món trực tiếp qua mã QR phiên bàn.
 
 ### Tổng quan hệ thống
 
@@ -131,7 +135,7 @@ Mỗi service chỉ đọc và ghi DB của mình. Không đọc hoặc JOIN DB 
 
 | Chủ đề | Quyết định chốt | Nguồn chốt |
 | --- | --- | --- |
-| Định danh | Sử dụng **44 Use Case (`UC-001`–`UC-044`)**, 6 tác nhân người (`ACT-01`–`ACT-06`), 8 tác nhân hệ thống (`SYS-01`–`SYS-08`), **51 yêu cầu chức năng (`FR-002`–`FR-052`)** và **23 quy tắc nghiệp vụ (`BR-001`–`BR-023`)**. | Tài liệu này, TEST_PLAN.md |
+| Định danh | Sử dụng **48 Use Case (`UC-001`–`UC-048`)**, 6 tác nhân người (`ACT-01`–`ACT-06`), 8 tác nhân hệ thống (`SYS-01`–`SYS-08`), **56 yêu cầu chức năng (`FR-002`–`FR-057`)** và **27 quy tắc nghiệp vụ (`BR-001`–`BR-027`)**. | Tài liệu này, TEST_PLAN.md |
 | Quyền khách hàng | Khách hàng được phép tự sửa hồ sơ (`UC-003`), gọi món qua QR / phiên bàn, gửi yêu cầu phục vụ tại bàn (`UC-043`), chọn tiền tip (`UC-044`) và gửi đánh giá (`UC-041`). | BR-002, INTEGRATION_SECURITY.md |
 | Hồ sơ cá nhân | `UC-003` cho phép khách hàng xem và sửa hồ sơ (họ tên, SĐT, ngày sinh) qua `GET/PUT /api/v1/users/me`; nhân sự chỉ xem, không tự sửa. | FR-004, UC-003 |
 | RBAC Bitmask | Sử dụng RBAC Bitmask **16-bit (bits 0–15)** qua bảng tra cứu `user_role(role_name, role_bitmask)` gồm 12 quyền tường minh và 4 bit dự phòng. | BR-004, INTEGRATION_SECURITY.md |
@@ -296,8 +300,13 @@ Trạng thái bao phủ thể hiện truy vết thiết kế. `Thiết kế` ngh
 | FR-050 | Quản lý nhà cung cấp ký hợp đồng (`Supplier`) và đơn đặt hàng nhập kho (`PurchaseOrder`: `PENDING → RECEIVED / CANCELLED`) liên kết tăng tồn kho. | UC-042 | Thiết kế |
 | FR-051 | Khách hàng tại phiên bàn QR gửi yêu cầu phục vụ (`ServiceCall`) và Nhân viên phục vụ tiếp nhận, đánh dấu đã xử lý. | UC-043 | Thiết kế |
 | FR-052 | Thanh toán gộp toàn bộ đợt đơn chưa thanh toán trong một phiên bàn, tùy chọn ghi nhận tiền tip tách khỏi doanh thu món ăn và tùy chọn đóng phiên bàn. | UC-044 | Thiết kế |
+| FR-053 | Quản lý phân cấp kho: 1 MAIN (is_default) + nhiều KITCHEN (parent=MAIN) mỗi chi nhánh; KITCHEN bắt buộc có parent MAIN cùng branch; MAIN không được có parent; chỉ MAIN được is_default; xóa mềm chặn khi MAIN có KITCHEN con hoặc kho đang dùng. | UC-045 | Thiết kế |
+| FR-054 | Chuyển kho MAIN→KITCHEN: Manager (INVENTORY_MAN) tạo phiếu DRAFT (source=MAIN, dest=KITCHEN, cùng branch, document_no duy nhất); duyệt/complete trừ source stock, cộng dest stock, ghi 2 StockLedger (TRANSFER_OUT/IN), kế thừa lot_no/supplier_ref/expiry_date từ source; chặn khi source stock không đủ. | UC-046 | Thiết kế |
+| FR-055 | Truy vết ngược Order → Lô → NCC: GET /api/v1/traceability/order/{order_id} trả chuỗi đầy đủ: Order → StockHold/Issue → StockLedger(HOLD_CONSUME/ISSUE) → StockTransferLine → StockReceiptLine (lot_no, supplier_ref, expiry_date) → StockReceipt (supplier_ref/PO) → Supplier. | UC-047 | Thiết kế |
+| FR-056 | KDS chỉ lấy từ KITCHEN: StockIssue validate warehouse_id phải type KITCHEN; KDS (ORDER_PROCESS) không thể tạo StockIssue từ MAIN; StockReceipt validate warehouse_id phải type MAIN. | UC-048 | Thiết kế |
+| FR-057 | Ghi StockLedger type HOLD_CONSUME khi consume hold (trừ physical); không ghi ledger khi chỉ reserve/release hold (chỉ cập nhật reserved_quantity). | UC-027 | Thiết kế |
 
-Có **51 FR** hoạt động liên tục từ `FR-002` đến `FR-052`. Toàn bộ **44 UC (`UC-001`–`UC-044`)** đều được truy vết đầy đủ bởi FR thiết kế.
+Có **56 FR** hoạt động liên tục từ `FR-002` đến `FR-057`. Toàn bộ **48 UC (`UC-001`–`UC-048`)** đều được truy vết đầy đủ bởi FR thiết kế.
 
 ## 8. Tóm tắt quy tắc nghiệp vụ
 
@@ -326,13 +335,17 @@ Có **51 FR** hoạt động liên tục từ `FR-002` đến `FR-052`. Toàn b�
 | BR-021 | Định tuyến và xác thực cổng thanh toán | Payment chọn cổng đang hoạt động theo phương thức/nhà cung cấp dịch vụ và ưu tiên; `sepay.vn` là mặc định demo, xác thực webhook bằng `Authorization: Apikey <key>` (từ chối mặc định) và hỗ trợ HMAC theo nhà cung cấp dịch vụ. Không hỗ trợ hoàn tiền. | UC-028, UC-029, UC-031, UC-032, UC-044 |
 | BR-022 | Nhà cung cấp và vòng đời PO nhập kho | Đơn đặt hàng PO chỉ chuyển `PENDING → RECEIVED` hoặc `PENDING → CANCELLED`; xác nhận nhận hàng thực đếm ghi đồng bộ `stock_receipts`, `stock_ledger` và cập nhật tồn kho trong cùng giao dịch nội bộ, chống nhận hàng trùng. | UC-021, UC-042 |
 | BR-023 | Thanh toán gộp phiên bàn và quỹ tiền tip | Thanh toán gộp khóa toàn bộ đơn chưa thanh toán của phiên bàn theo một `idempotency_key`; `tip_amount >= 0` hạch toán tách biệt hoàn toàn khỏi doanh thu món ăn để tổng hợp vào quỹ tiền tip. | UC-011, UC-040, UC-044 |
+| BR-024 | Phân cấp kho MAIN/KITCHEN | 1 branch = 1 MAIN (is_default) + nhiều KITCHEN (parent=MAIN); KITCHEN bắt buộc parent MAIN cùng branch; MAIN không được có parent; chỉ MAIN được is_default; xóa mềm chặn khi MAIN có KITCHEN con hoặc kho đang dùng. | UC-045 |
+| BR-025 | Chuyển kho MAIN→KITCHEN có sổ cái | Manager (INVENTORY_MAN) tạo phiếu DRAFT (source=MAIN, dest=KITCHEN, cùng branch, document_no duy nhất); duyệt/complete trừ source, cộng dest, ghi 2 StockLedger (TRANSFER_OUT/IN), kế thừa lot_no/supplier_ref/expiry_date; chặn khi source stock không đủ. | UC-046 |
+| BR-026 | Truy vết ngược Order → Lô → NCC | GET /api/v1/traceability/order/{order_id} trả chuỗi đầy đủ: Order → StockHold/Issue → StockLedger(HOLD_CONSUME/ISSUE) → StockTransferLine → StockReceiptLine (lot_no, supplier_ref, expiry_date) → StockReceipt (supplier_ref/PO) → Supplier. | UC-047 |
+| BR-027 | KDS chỉ lấy từ KITCHEN; Nhập chỉ vào MAIN | StockIssue validate warehouse_id phải type KITCHEN; KDS (ORDER_PROCESS) không thể tạo StockIssue từ MAIN; StockReceipt validate warehouse_id phải type MAIN. | UC-048 |
 
 ## 9. Kiểm tra chất lượng
 
 | Kiểm tra | Tiêu chí rà soát | Tham chiếu |
 | --- | --- | --- |
 | Phạm vi | Sáu miền nghiệp vụ; Order quản lý đơn/báo giá/KDS, Payment quản lý tiền và quỹ tiền tip. | Phần 2 |
-| Định danh | 6 ACT (`ACT-01`–`ACT-06`), 8 SYS (`SYS-01`–`SYS-08`), **44 UC (`UC-001`–`UC-044`)**, **51 FR (`FR-002`–`FR-052`)** và **23 BR (`BR-001`–`BR-023`)** đánh số liên tục, không trùng, không bỏ trống. | Phần 3–4, 7–8 |
+| Định danh | 6 ACT (`ACT-01`–`ACT-06`), 8 SYS (`SYS-01`–`SYS-08`), **48 UC (`UC-001`–`UC-048`)**, **56 FR (`FR-002`–`FR-057`)** và **27 BR (`BR-001`–`BR-027`)** đánh số liên tục, không trùng, không bỏ trống. | Phần 3–4, 7–8 |
 | Điều phối | Tuân thủ máy trạng thái và hợp đồng sự kiện qua RabbitMQ. | [Luồng điều phối](diagrams/07-architecture/choreography-flow.puml) |
 | An toàn | Xóa mềm, bảo vệ giữ chỗ, chặn tự xóa / xóa HTTT cuối cùng, cookie HttpOnly/Secure/SameSite, webhook từ chối mặc định và RBAC Bitmask 16-bit. | BR-003, BR-004, BR-008, BR-017, BR-021 |
 | Hiệu năng | Thỏa thuận mức dịch vụ phản hồi `p95 < 500ms`, 50–100 người dùng đồng thời trên Docker Compose local. | BR-018, phần 10 |

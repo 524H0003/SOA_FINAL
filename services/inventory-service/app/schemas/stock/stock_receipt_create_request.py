@@ -1,7 +1,8 @@
 """StockReceiptCreateRequest schema for POST /api/v1/receipts (UC-021)."""
 
-from app.schemas.stock.stock_receipt_line_input import StockReceiptLineInput
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.stock.stock_receipt_line_input import StockReceiptLineInput
 
 
 class StockReceiptCreateRequest(BaseModel):

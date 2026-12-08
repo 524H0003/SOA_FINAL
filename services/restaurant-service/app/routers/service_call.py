@@ -1,16 +1,16 @@
 """ServiceCallController implementing UC-043 QR customer table calls and waiter resolution."""
 
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ORDER_CREATE
+from sqlalchemy.orm import Session
+
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.schemas.service_call.service_call_create_request import ServiceCallCreateRequest
 from app.schemas.service_call.service_call_response import ServiceCallResponse
 from app.services.service_call.service_call_service import ServiceCallService
-from fastapi import Depends, HTTPException, Query, Request, status
-from fastapi_controllers import get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ORDER_CREATE
 
 
 @router(prefix="/api/v1/service-calls")

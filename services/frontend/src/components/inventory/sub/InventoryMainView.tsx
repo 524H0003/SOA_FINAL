@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   LargeTabsBox,
@@ -7,29 +7,27 @@ import {
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 
-import {
-  InventoryBomStocktakeSection,
-} from "@/src/components/inventory/InventoryBomStocktakeSection";
+import { InventoryBomStocktakeSection } from "@/src/components/inventory/InventoryBomStocktakeSection";
 import {
   InventoryCatalogDialogs,
   InventoryIngredientCreateView,
 } from "@/src/components/inventory/InventoryCatalogDialogs";
-import {
-  InventoryIngredientPriceSection,
-} from "@/src/components/inventory/InventoryIngredientPriceSection";
+import { InventoryDailyExportSection } from "@/src/components/inventory/InventoryDailyExportSection";
+import { InventoryIngredientPriceSection } from "@/src/components/inventory/InventoryIngredientPriceSection";
 import {
   InventoryPoCreateView,
   InventoryPoDialogs,
 } from "@/src/components/inventory/InventoryPoDialogs";
-import {
-  InventoryProcurementSection,
-} from "@/src/components/inventory/InventoryProcurementSection";
+import { InventoryProcurementSection } from "@/src/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
+import { InventoryStockTransferSection } from "@/src/components/inventory/InventoryStockTransferSection";
+import { InventorySupplierSection } from "@/src/components/inventory/InventorySupplierSection";
 import { InventoryWasteSection } from "@/src/components/inventory/InventoryWasteSection";
+import { InventoryWarehouseSection } from "@/src/components/inventory/InventoryWarehouseSection";
 import { type InventoryController } from "./useInventoryController";
 
 /** Main inventory management tabs and dialogs view. */
@@ -39,47 +37,135 @@ export function InventoryMainView({
   readonly ctrl: InventoryController;
 }): React.JSX.Element {
   const {
-    state, currentUser, refreshState,
-    activeTab, setActiveTab, query, setQuery,
-    ingModalOpen, setIngModalOpen, newIngName, setNewIngName,
-    newIngCategory, setNewIngCategory, newIngUnit, setNewIngUnit,
-    newIngShelfLifeHours, setNewIngShelfLifeHours, newIngQty, setNewIngQty,
-    newIngMin, setNewIngMin, newIngPrimaryExpiry, setNewIngPrimaryExpiry,
-    ingErrors, setIngErrors, historyModalOpen, setHistoryModalOpen,
-    collapsedStockGroups, setCollapsedStockGroups,
-    collapsedGroups, setCollapsedGroups,
-    supModalOpen, setSupModalOpen, supName, setSupName,
-    supPhone, setSupPhone, supCategory, setSupCategory,
-    supContract, setSupContract, supErrors, setSupErrors,
-    poModalOpen, setPoModalOpen, poSupplierId, setPoSupplierId,
-    poOrderDate, setPoOrderDate, poExpectedDate, setPoExpectedDate,
-    poNote, setPoNote, poDraftLines, poErrors, setPoErrors,
-    receivePoTarget, setReceivePoTarget, receiptInputs, receiptExpiries,
-    bomModalOpen, setBomModalOpen,
-    bomIngId, setBomIngId, bomQty, setBomQty,
-    bomEditingExisting, bomErrors, setBomErrors,
-    countedInputs, activeBranch, branchIngredients,
-    branchPurchaseOrders, branchStocktakeHistory, branchWasteRecords,
-    stockGroups, stocktakeGroups, lowStockItems,
-    pendingQtyByIngredient, pendingPoCount, bomDish, bomIngredientPool,
-    selectedBomIngredient, clearFieldError,
-    openCreateIngredientModal, handleCreateIngredient,
-    openCreateSupplierModal, handleCreateSupplier,
-    openCreatePoModal, handleAddPoDraftRow, handleRemovePoDraftRow,
-    updatePoDraftLine, handleSubmitPurchaseOrder,
-    openReceivePoModal, updateReceiptInput, updateReceiptExpiry,
-    handleConfirmReceivePo, handleCancelPo,
-    handleSaveBomLine, toggleGroupVisibility, updateCountInput,
-    handleFinalizeStocktake, draftPoTotal, receiptActualTotal,
+    state,
+    currentUser,
+    refreshState,
+    activeTab,
+    setActiveTab,
+    query,
+    setQuery,
+    ingModalOpen,
+    setIngModalOpen,
+    newIngSku,
+    setNewIngSku,
+    newIngName,
+    setNewIngName,
+    newIngCategory,
+    setNewIngCategory,
+    newIngUnit,
+    setNewIngUnit,
+    newIngShelfLifeHours,
+    setNewIngShelfLifeHours,
+    newIngQty,
+    setNewIngQty,
+    newIngMin,
+    setNewIngMin,
+    newIngPrimaryExpiry,
+    setNewIngPrimaryExpiry,
+    ingErrors,
+    setIngErrors,
+    historyModalOpen,
+    setHistoryModalOpen,
+    collapsedStockGroups,
+    setCollapsedStockGroups,
+    collapsedGroups,
+    setCollapsedGroups,
+    supModalOpen,
+    setSupModalOpen,
+    supName,
+    setSupName,
+    supPhone,
+    setSupPhone,
+    supCategory,
+    setSupCategory,
+    supContract,
+    setSupContract,
+    supErrors,
+    setSupErrors,
+    poModalOpen,
+    setPoModalOpen,
+    poSupplierId,
+    poOrderDate,
+    setPoOrderDate,
+    poExpectedDate,
+    setPoExpectedDate,
+    poNote,
+    setPoNote,
+    poDraftLines,
+    poErrors,
+    setPoErrors,
+    receivePoTarget,
+    setReceivePoTarget,
+    receiptInputs,
+    receiptExpiries,
+    bomModalOpen,
+    setBomModalOpen,
+    bomIngId,
+    setBomIngId,
+    bomQty,
+    setBomQty,
+    bomEditingExisting,
+    bomErrors,
+    setBomErrors,
+    countedInputs,
+    activeBranch,
+    branchWarehouses,
+    branchIngredients,
+    effectiveBranchIngredients,
+    branchPurchaseOrders,
+    branchStocktakeHistory,
+    branchWasteRecords,
+    stockGroups,
+    stocktakeGroups,
+    lowStockItems,
+    pendingQtyByIngredient,
+    pendingPoCount,
+    bomDish,
+    bomIngredientPool,
+    selectedBomIngredient,
+    clearFieldError,
+    openCreateIngredientModal,
+    handleCreateIngredient,
+    openCreateSupplierModal,
+    handleCreateSupplier,
+    openCreatePoModal,
+    handleChangePoSupplier,
+    handleAddPoDraftRow,
+    handleRemovePoDraftRow,
+    updatePoDraftLine,
+    handleSubmitPurchaseOrder,
+    openReceivePoModal,
+    updateReceiptInput,
+    updateReceiptExpiry,
+    handleConfirmReceivePo,
+    handleCancelPo,
+    handleSaveBomLine,
+    toggleGroupVisibility,
+    updateCountInput,
+    handleFinalizeStocktake,
+    draftPoTotal,
+    receiptActualTotal,
   } = ctrl;
   const hasInventoryMan = hasBitPermission(
     currentUser?.bitmask ?? 0,
     PERMISSIONS.INVENTORY_MAN,
   );
+  const hasPoManage = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.PO_MANAGE,
+  );
+  const hasSupplierManage = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.SUPPLIER_MANAGE,
+  );
   return (
     <BackofficeLayout
-      sectionTitle={hasInventoryMan ? "Quản lý Kho" : "Bảng giá NVL"}
-      anyOfMask={PERMISSIONS.INVENTORY_MAN | PERMISSIONS.INVENTORY_PRICE_WRITE}
+      sectionTitle={hasInventoryMan ? "Quản lý Kho" : "Bảng giá NVL & NCC"}
+      anyOfMask={
+        PERMISSIONS.INVENTORY_MAN |
+        PERMISSIONS.INVENTORY_PRICE_WRITE |
+        PERMISSIONS.SUPPLIER_MANAGE
+      }
     >
       <PageContainer>
         {poModalOpen ? (
@@ -87,9 +173,10 @@ export function InventoryMainView({
             activeBranchName={activeBranch?.name ?? ""}
             suppliers={state.suppliers}
             branchIngredients={branchIngredients}
+            supplierSkus={state.supplierSkus ?? []}
             clearFieldError={clearFieldError}
             poSupplierId={poSupplierId}
-            setPoSupplierId={setPoSupplierId}
+            setPoSupplierId={handleChangePoSupplier}
             poNote={poNote}
             setPoNote={setPoNote}
             poOrderDate={poOrderDate}
@@ -110,6 +197,8 @@ export function InventoryMainView({
           <InventoryIngredientCreateView
             activeBranchName={activeBranch?.name ?? ""}
             clearFieldError={clearFieldError}
+            newIngSku={newIngSku}
+            setNewIngSku={setNewIngSku}
             newIngName={newIngName}
             setNewIngName={setNewIngName}
             newIngCategory={newIngCategory}
@@ -130,125 +219,194 @@ export function InventoryMainView({
             onCreateIngredient={handleCreateIngredient}
           />
         ) : (
-        <Stack gap="lg">
-          <LargeTabsBox>
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <ScrollRow>
-                <TabsList>
-                  {hasInventoryMan ? (
-                    <>
-                      <TabsTrigger value="stock">
-                        Tồn kho
-                        {lowStockItems.length > 0
-                          ? ` (${lowStockItems.length})`
-                          : ""}
+          <Stack gap="lg">
+            <LargeTabsBox>
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <ScrollRow>
+                  <TabsList>
+                    {hasInventoryMan ? (
+                      <>
+                        <TabsTrigger value="stock">
+                          Tồn kho
+                          {lowStockItems.length > 0
+                            ? ` (${lowStockItems.length})`
+                            : ""}
+                        </TabsTrigger>
+                        {hasPoManage || hasInventoryMan ? (
+                          <TabsTrigger value="procurement">
+                            Nhập hàng NCC
+                            {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
+                          </TabsTrigger>
+                        ) : null}
+                        <TabsTrigger value="waste">
+                          Xuất hủy / Hao hụt
+                        </TabsTrigger>
+                        <TabsTrigger value="warehouse">Quản lý Kho</TabsTrigger>
+                        <TabsTrigger value="stock-transfer">
+                          Chuyển kho
+                        </TabsTrigger>
+                        <TabsTrigger value="daily-export">
+                          Xuất bán theo ngày
+                        </TabsTrigger>
+                        <TabsTrigger value="stocktake">
+                          Kiểm kê cuối ngày
+                        </TabsTrigger>
+                      </>
+                    ) : null}
+                    {hasSupplierManage || hasInventoryMan ? (
+                      <TabsTrigger value="suppliers">
+                        Nhà cung cấp & SKU
                       </TabsTrigger>
-                      <TabsTrigger value="procurement">
-                        Nhập hàng NCC
-                        {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
-                      </TabsTrigger>
-                      <TabsTrigger value="waste">Xuất hủy / Hao hụt</TabsTrigger>
-                    </>
-                  ) : null}
-                  <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
-                  {hasInventoryMan ? (
-                    <TabsTrigger value="stocktake">
-                      Kiểm kê cuối ngày
-                    </TabsTrigger>
-                  ) : null}
-                </TabsList>
-              </ScrollRow>
+                    ) : null}
+                    <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
+                  </TabsList>
+                </ScrollRow>
 
-          {hasInventoryMan ? (
-            <>
-              <InventoryStockSection
-                query={query}
-                onQueryChange={setQuery}
-                stockGroups={stockGroups}
-                collapsedStockGroups={collapsedStockGroups}
-                onToggleGroup={(name) =>
-                  toggleGroupVisibility(setCollapsedStockGroups, name)
-                }
-                pendingQtyByIngredient={pendingQtyByIngredient}
-                onOpenCreateIngredientModal={openCreateIngredientModal}
-                onOpenCreatePoModal={openCreatePoModal}
-              />
-              <InventoryProcurementSection
-                branchPurchaseOrders={branchPurchaseOrders}
-                suppliers={state.suppliers}
-                onOpenCreateSupplierModal={openCreateSupplierModal}
-                onOpenCreatePoModal={() => openCreatePoModal()}
-                onOpenReceivePoModal={openReceivePoModal}
-                onCancelPo={handleCancelPo}
-              />
-              <InventoryWasteSection
-                branchIngredients={branchIngredients}
-                wasteRecords={branchWasteRecords}
-                onRecordWaste={async (payload) => {
-                  const res = await restaurantService.recordWasteDisposal({
-                    branchId: state.activeBranchId,
-                    ingredientId: payload.ingredientId,
-                    quantity: payload.quantity,
-                    reasonCategory: payload.reasonCategory,
-                    reasonDetail: payload.reasonDetail,
-                    staffName: currentUser?.fullName ?? "Quản lý Kho",
-                  });
-                  if (!res.ok) {
-                    toast.error(res.message);
-                    return false;
+                {hasInventoryMan ? (
+                  <>
+                    <InventoryStockSection
+                      query={query}
+                      onQueryChange={setQuery}
+                      stockGroups={stockGroups}
+                      suppliers={state.suppliers}
+                      supplierSkus={state.supplierSkus ?? []}
+                      collapsedStockGroups={collapsedStockGroups}
+                      onToggleGroup={(name) =>
+                        toggleGroupVisibility(setCollapsedStockGroups, name)
+                      }
+                      pendingQtyByIngredient={pendingQtyByIngredient}
+                      onOpenCreateIngredientModal={openCreateIngredientModal}
+                      onOpenCreatePoModal={openCreatePoModal}
+                    />
+                    <InventoryProcurementSection
+                      branchPurchaseOrders={branchPurchaseOrders}
+                      suppliers={state.suppliers}
+                      ingredientSkuById={
+                        new Map(
+                          branchIngredients.map((i) => [i.id, i.sku ?? ""]),
+                        )
+                      }
+                      canManagePo={hasPoManage}
+                      canManageSuppliers={hasSupplierManage}
+                      onOpenCreateSupplierModal={openCreateSupplierModal}
+                      onOpenCreatePoModal={() => openCreatePoModal()}
+                      onOpenReceivePoModal={openReceivePoModal}
+                      onCancelPo={handleCancelPo}
+                    />
+                    <InventoryWasteSection
+                      branchIngredients={branchIngredients}
+                      wasteRecords={branchWasteRecords}
+                      onRecordWaste={async (payload) => {
+                        const res = await restaurantService.recordWasteDisposal(
+                          {
+                            branchId: state.activeBranchId,
+                            ingredientId: payload.ingredientId,
+                            quantity: payload.quantity,
+                            reasonCategory: payload.reasonCategory,
+                            reasonDetail: payload.reasonDetail,
+                            staffName: currentUser?.fullName ?? "Quản lý Kho",
+                          },
+                        );
+                        if (!res.ok) {
+                          toast.error(res.message);
+                          return false;
+                        }
+                        toast.success(res.message);
+                        refreshState();
+                        return true;
+                      }}
+                    />
+                  </>
+                ) : null}
+                {hasSupplierManage || hasInventoryMan ? (
+                  <InventorySupplierSection
+                    suppliers={state.suppliers}
+                    ingredients={effectiveBranchIngredients}
+                    canManageSuppliers={hasSupplierManage}
+                    onOpenCreateSupplierModal={openCreateSupplierModal}
+                    onRefresh={refreshState}
+                  />
+                ) : null}
+                <InventoryIngredientPriceSection
+                  branchIngredients={effectiveBranchIngredients}
+                  purchaseOrders={branchPurchaseOrders}
+                  priceLogs={(state.ingredientPriceLogs ?? []).filter(
+                    (l) => l.branchId === state.activeBranchId,
+                  )}
+                  canEditPrice={
+                    currentUser
+                      ? hasBitPermission(
+                          currentUser.bitmask,
+                          PERMISSIONS.INVENTORY_PRICE_WRITE,
+                        )
+                      : false
                   }
-                  toast.success(res.message);
-                  refreshState();
-                  return true;
-                }}
-              />
-            </>
-          ) : null}
-          <InventoryIngredientPriceSection
-            branchIngredients={branchIngredients}
-            purchaseOrders={branchPurchaseOrders}
-            priceLogs={(state.ingredientPriceLogs ?? []).filter(
-              (l) => l.branchId === state.activeBranchId,
-            )}
-            canEditPrice={
-              currentUser
-                ? hasBitPermission(
-                    currentUser.bitmask,
-                    PERMISSIONS.INVENTORY_PRICE_WRITE,
-                  )
-                : false
-            }
-            onUpdatePrice={async (payload) => {
-              const res = await restaurantService.updateIngredientPrice(
-                payload.ingredientId,
-                payload.newUnitCost,
-              );
-              if (!res.ok) {
-                toast.error(res.message);
-                return false;
-              }
-              toast.success(res.message);
-              refreshState();
-              return true;
-            }}
-          />
-          {hasInventoryMan ? (
-            <InventoryBomStocktakeSection
-              stocktakeGroups={stocktakeGroups}
-              collapsedGroups={collapsedGroups}
-              onToggleGroup={(name) =>
-                toggleGroupVisibility(setCollapsedGroups, name)
-              }
-              countedInputs={countedInputs}
-              onUpdateCountInput={updateCountInput}
-              branchStocktakeHistoryCount={branchStocktakeHistory.length}
-              onOpenHistoryModal={() => setHistoryModalOpen(true)}
-              onFinalizeStocktake={handleFinalizeStocktake}
-            />
-          ) : null}
-        </Tabs>
-        </LargeTabsBox>
-        </Stack>
+                  onUpdatePrice={async (payload) => {
+                    const res = await restaurantService.updateIngredientPrice(
+                      payload.ingredientId,
+                      payload.newUnitCost,
+                    );
+                    if (!res.ok) {
+                      toast.error(res.message);
+                      return false;
+                    }
+                    toast.success(res.message);
+                    refreshState();
+                    return true;
+                  }}
+                />
+                {hasInventoryMan ? (
+                  <>
+                    <TabsContent value="warehouse">
+                      <InventoryWarehouseSection
+                        warehouses={branchWarehouses}
+                        warehouseStocks={state.warehouseStocks ?? []}
+                        stockTransfers={state.stockTransfers ?? []}
+                        branchId={state.activeBranchId}
+                        currentUser={currentUser}
+                        onRefresh={refreshState}
+                      />
+                    </TabsContent>
+                    <TabsContent value="stock-transfer">
+                      <InventoryStockTransferSection
+                        warehouses={branchWarehouses}
+                        ingredients={branchIngredients}
+                        stockTransfers={state.stockTransfers ?? []}
+                        currentUser={currentUser}
+                        onRefresh={refreshState}
+                      />
+                    </TabsContent>
+                    <InventoryBomStocktakeSection
+                      activeBranchId={state.activeBranchId}
+                      branchStocktakes={branchStocktakeHistory}
+                      suppliers={state.suppliers}
+                      supplierSkus={state.supplierSkus ?? []}
+                      onRefresh={refreshState}
+                      stocktakeGroups={stocktakeGroups}
+                      collapsedGroups={collapsedGroups}
+                      onToggleGroup={(name) =>
+                        toggleGroupVisibility(setCollapsedGroups, name)
+                      }
+                      countedInputs={countedInputs}
+                      onUpdateCountInput={updateCountInput}
+                      branchStocktakeHistoryCount={
+                        branchStocktakeHistory.length
+                      }
+                      onOpenHistoryModal={() => setHistoryModalOpen(true)}
+                      onFinalizeStocktake={handleFinalizeStocktake}
+                    />
+                  </>
+                ) : null}
+                <InventoryDailyExportSection
+                  activeBranchId={state.activeBranchId}
+                  menuItems={state.menuItems}
+                  ingredients={state.ingredients}
+                  purchaseOrders={state.purchaseOrders}
+                  orders={state.orders}
+                />
+              </Tabs>
+            </LargeTabsBox>
+          </Stack>
         )}
       </PageContainer>
 

@@ -11,15 +11,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-
-
-
-
-
-import type {
-  PurchaseOrderStatus,
-} from "@/src/types/restaurant";
-
+import type { PurchaseOrderStatus } from "@/src/types/restaurant";
 
 /** Badge showing the stocktake count variance for one ingredient. */
 export function StockVarianceBadge({
@@ -36,7 +28,7 @@ export function StockVarianceBadge({
 }): React.JSX.Element {
   if (!hasInput) {
     return (
-      <span className="text-sm font-medium text-muted-foreground">Khớp</span>
+      <span className="text-muted-foreground text-sm font-medium">Khớp</span>
     );
   }
   if (Math.abs(diff) < 0.001) {
@@ -44,7 +36,7 @@ export function StockVarianceBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300"
+          "text-xs font-bold text-emerald-700 sm:text-sm dark:text-emerald-300"
         }
       >
         Khớp 100%
@@ -56,7 +48,7 @@ export function StockVarianceBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold tabular-nums text-emerald-700 " +
+          "text-xs font-bold text-emerald-700 tabular-nums sm:text-sm " +
           "dark:text-emerald-300"
         }
       >
@@ -68,7 +60,7 @@ export function StockVarianceBadge({
     <span
       className={
         "inline-flex items-center rounded-full bg-rose-500/15 px-3 py-1 " +
-        "text-xs sm:text-sm font-bold tabular-nums text-rose-700 " +
+        "text-xs font-bold text-rose-700 tabular-nums sm:text-sm " +
         "dark:text-rose-300"
       }
     >
@@ -89,7 +81,7 @@ export function PoStatusBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-amber-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300"
+          "text-xs font-bold text-amber-800 sm:text-sm dark:text-amber-300"
         }
       >
         Chờ giao hàng
@@ -101,7 +93,7 @@ export function PoStatusBadge({
       <span
         className={
           "inline-flex items-center rounded-full bg-emerald-500/15 px-3 py-1 " +
-          "text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300"
+          "text-xs font-bold text-emerald-700 sm:text-sm dark:text-emerald-300"
         }
       >
         Đã nhập kho
@@ -111,8 +103,8 @@ export function PoStatusBadge({
   return (
     <span
       className={
-        "inline-flex items-center rounded-full bg-muted px-3 py-1 " +
-        "text-xs sm:text-sm font-semibold text-muted-foreground"
+        "bg-muted inline-flex items-center rounded-full px-3 py-1 " +
+        "text-muted-foreground text-xs font-semibold sm:text-sm"
       }
     >
       Đã hủy
@@ -128,7 +120,7 @@ export function RefCodeText({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <span className="font-mono text-sm font-bold text-foreground">
+    <span className="text-foreground font-mono text-sm font-bold">
       {children}
     </span>
   );
@@ -160,7 +152,7 @@ export function DishThumbnailCell({
           <UtensilsCrossed className="size-5" />
         </div>
       )}
-      <strong className="text-base font-bold text-foreground">{name}</strong>
+      <strong className="text-foreground text-base font-bold">{name}</strong>
     </div>
   );
 }
@@ -194,11 +186,10 @@ export function DishImagePickerBox({
   }
 
   const wrapCls =
-    "flex flex-col gap-4 rounded-2xl border bg-muted/25 p-4 sm:flex-row " +
-    "sm:items-center";
+    "flex flex-col gap-3 rounded-2xl border bg-muted/25 p-4 min-w-0 overflow-hidden";
   const previewBoxCls =
-    "relative flex h-44 w-full shrink-0 items-center justify-center " +
-    "overflow-hidden rounded-2xl border bg-muted/50 sm:w-52";
+    "relative flex h-40 w-full shrink-0 items-center justify-center " +
+    "overflow-hidden rounded-xl border bg-muted/50";
 
   return (
     <div className={wrapCls}>
@@ -210,14 +201,14 @@ export function DishImagePickerBox({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground">
+          <div className="text-muted-foreground flex flex-col items-center gap-2">
             <Image className="size-8 opacity-60" />
             <span className="text-xs font-medium">Chưa có ảnh món</span>
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
         <input
           ref={fileInputRef}
           type="file"
@@ -235,11 +226,7 @@ export function DishImagePickerBox({
             Tải ảnh từ máy
           </Button>
           {imageUrl.trim().length > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onChange("")}
-            >
+            <Button type="button" variant="ghost" onClick={() => onChange("")}>
               <X />
               Xóa ảnh
             </Button>
@@ -283,9 +270,9 @@ export function StocktakeGroupRow({
         <button type="button" onClick={onToggle} className={btnCls}>
           <span className={titleCls}>
             {collapsed ? (
-              <ChevronRight className="size-4 text-muted-foreground" />
+              <ChevronRight className="text-muted-foreground size-4" />
             ) : (
-              <ChevronDown className="size-4 text-muted-foreground" />
+              <ChevronDown className="text-muted-foreground size-4" />
             )}
             <span>{title}</span>
           </span>

@@ -3,7 +3,6 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.kitchen_station import KitchenStation
 from pydantic import BaseModel, ConfigDict
 
 
@@ -14,7 +13,7 @@ class OrderItemResponse(BaseModel):
     order_id: str
     menu_item_id: str
     menu_item_name: str
-    station: KitchenStation
+    station: str
     modifier_name: str | None = None
     quantity_factor: Decimal
     quantity: int

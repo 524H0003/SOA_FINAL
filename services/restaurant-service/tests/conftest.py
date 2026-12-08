@@ -7,6 +7,11 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ROLE_BITMASKS
+from sqlalchemy.orm import Session
+from test_utils.fixtures import apply_test_fixtures
+
 from app.clients.order_client import OrderClient
 from app.clients.payment_client import PaymentClient
 from app.core import database as db_module
@@ -18,7 +23,6 @@ from app.models.branch import Branch
 from app.models.category import Category
 from app.models.customer_review import CustomerReview
 from app.models.event_outbox import EventOutbox
-from app.models.kitchen_station import KitchenStation
 from app.models.menu_item import MenuItem
 from app.models.menu_item_modifier import MenuItemModifier
 from app.models.processed_event import ProcessedEvent
@@ -41,12 +45,7 @@ from app.services.category.category_service import CategoryService
 from app.services.menu_item.menu_item_service import MenuItemService
 from app.services.restaurant.restaurant_service import RestaurantService
 from app.services.table.table_service import TableService
-from sqlalchemy.orm import Session
-from test_utils.fixtures import apply_test_fixtures
 from tests.mock_service_state import MockServiceState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ROLE_BITMASKS
 
 models = [
     Restaurant,
@@ -145,7 +144,7 @@ def seeded_env(db_session: Session, mock_peers: MockServiceState) -> dict[str, s
             category_id=cat.id,
             name="Mala Broth",
             description="Spicy broth",
-            station=KitchenStation.HOT_POT,
+            station="HOT_POT",
             price=Decimal("180000.00"),
             prep_time_minutes=10,
             image_key="menu_items/2026/01/mala-broth.jpg",

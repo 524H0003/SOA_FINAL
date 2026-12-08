@@ -1,11 +1,12 @@
 """CategoryService managing menu categories with soft-delete support."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.category import Category
 from app.models.restaurant import Restaurant
 from app.schemas.category.category_create_request import CategoryCreateRequest
 from app.schemas.category.category_update_request import CategoryUpdateRequest
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class CategoryService:

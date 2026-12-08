@@ -2,13 +2,13 @@
 
 from decimal import Decimal
 
-from app.core.database import Base
-from app.models.stock_ledger_type import StockLedgerType
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, ForeignKey, Numeric, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.stock_ledger_type import StockLedgerType
 
 
 class StockLedger(Base, BaseEntity):
@@ -54,4 +54,6 @@ class StockLedger(Base, BaseEntity):
     reference_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     actor_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    supplier_sku: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    supplier_item_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)

@@ -1,19 +1,6 @@
-import {
-  ArrowRight,
-  CalendarDays,
-  QrCode,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, QrCode } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-
-
-
-
-
-
-
-
-
 
 /** Upcoming event card rendered in the customer showcase carousel. */
 export interface UpcomingEventItem {
@@ -59,19 +46,19 @@ export function UpcomingEventsShowcase({
     <section className="flex flex-col gap-5 sm:gap-6">
       <div
         className={
-          "flex flex-col sm:flex-row sm:items-end justify-between gap-4 " +
+          "flex flex-col justify-between gap-4 sm:flex-row sm:items-end " +
           "px-1"
         }
       >
         <div className="flex flex-col gap-1.5">
           <h2
             className={
-              "text-xl sm:text-2xl font-extrabold tracking-tight text-foreground"
+              "text-foreground text-xl font-extrabold tracking-tight sm:text-2xl"
             }
           >
             {heading}
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
+          <p className="text-muted-foreground max-w-2xl text-sm sm:text-base">
             {subtitle}
           </p>
         </div>
@@ -83,22 +70,22 @@ export function UpcomingEventsShowcase({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {events.map((ev) => (
           <article
             key={ev.id}
             className={
-              "group rounded-2xl border border-border/80 bg-card overflow-hidden " +
-              "shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col"
+              "group border-border/80 bg-card overflow-hidden rounded-2xl border " +
+              "flex flex-col shadow-xs transition-all duration-300 hover:shadow-lg"
             }
           >
-            <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-muted">
+            <div className="bg-muted relative h-48 w-full overflow-hidden sm:h-52">
               <img
                 src={ev.imageUrl}
                 alt={ev.title}
                 loading="lazy"
                 className={
-                  "w-full h-full object-cover transition-transform duration-500 " +
+                  "h-full w-full object-cover transition-transform duration-500 " +
                   "group-hover:scale-105"
                 }
               />
@@ -108,12 +95,12 @@ export function UpcomingEventsShowcase({
                   "via-black/20 to-transparent"
                 }
               />
-              <div className="absolute bottom-3.5 left-4 right-4 flex flex-wrap gap-2">
+              <div className="absolute right-4 bottom-3.5 left-4 flex flex-wrap gap-2">
                 <span
                   className={
                     "inline-flex items-center gap-1.5 rounded-full " +
-                    "bg-background/95 backdrop-blur-md px-3 py-1.5 text-xs " +
-                    "font-bold text-foreground shadow-sm"
+                    "bg-background/95 px-3 py-1.5 text-xs backdrop-blur-md " +
+                    "text-foreground font-bold shadow-sm"
                   }
                 >
                   <CalendarDays className="size-3.5" />
@@ -122,11 +109,11 @@ export function UpcomingEventsShowcase({
               </div>
             </div>
 
-            <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            <div className="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
               <div className="flex flex-col gap-2">
                 <span
                   className={
-                    "text-xs font-semibold uppercase tracking-wider " +
+                    "text-xs font-semibold tracking-wider uppercase " +
                     "text-muted-foreground"
                   }
                 >
@@ -134,21 +121,21 @@ export function UpcomingEventsShowcase({
                 </span>
                 <h3
                   className={
-                    "text-lg sm:text-xl font-extrabold tracking-tight " +
+                    "text-lg font-extrabold tracking-tight sm:text-xl " +
                     "text-foreground leading-snug"
                   }
                 >
                   {ev.title}
                 </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground text-sm leading-relaxed">
                   {ev.description}
                 </p>
               </div>
 
               <div
                 className={
-                  "rounded-xl bg-muted/60 border border-border/70 px-4 py-3 " +
-                  "text-xs sm:text-sm font-semibold text-foreground leading-relaxed"
+                  "bg-muted/60 border-border/70 rounded-xl border px-4 py-3 " +
+                  "text-foreground text-xs leading-relaxed font-semibold sm:text-sm"
                 }
               >
                 {ev.perkText}
@@ -196,29 +183,29 @@ export function DineInStepsStrip(): React.JSX.Element {
   return (
     <section
       className={
-        "rounded-3xl border border-border/80 bg-muted/35 p-6 sm:p-8 shadow-xs"
+        "border-border/80 bg-muted/35 rounded-3xl border p-6 shadow-xs sm:p-8"
       }
     >
       <div className="flex flex-col gap-5 sm:gap-6">
         <div className="flex flex-col gap-1">
           <span
             className={
-              "text-xs font-bold uppercase tracking-wider text-muted-foreground"
+              "text-muted-foreground text-xs font-bold tracking-wider uppercase"
             }
           >
             Trải nghiệm dùng bữa thông minh
           </span>
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
             Quy trình Gọi món tại Bàn Chuẩn Nhà hàng
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
           {steps.map((st) => (
             <div
               key={st.num}
               className={
-                "rounded-2xl border border-border/70 bg-card p-5 sm:p-6 " +
+                "border-border/70 bg-card rounded-2xl border p-5 sm:p-6 " +
                 "flex flex-col gap-2.5 shadow-xs"
               }
             >
@@ -231,10 +218,10 @@ export function DineInStepsStrip(): React.JSX.Element {
               >
                 {st.num}
               </span>
-              <h3 className="text-base sm:text-lg font-bold text-foreground">
+              <h3 className="text-foreground text-base font-bold sm:text-lg">
                 {st.title}
               </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground text-sm leading-relaxed">
                 {st.desc}
               </p>
             </div>
@@ -245,15 +232,13 @@ export function DineInStepsStrip(): React.JSX.Element {
   );
 }
 
-/**
- * Compact strip displayed on /menu when browsed without an active table QR.
- */
+/** Compact strip displayed on /menu when browsed without an active table QR. */
 export function ReadOnlyPreviewBanner(): React.JSX.Element {
   return (
     <div
       className={
-        "rounded-xl border border-border/70 bg-muted/40 px-3.5 py-2 " +
-        "flex items-center gap-2 text-xs sm:text-sm text-muted-foreground"
+        "border-border/70 bg-muted/40 rounded-xl border px-3.5 py-2 " +
+        "text-muted-foreground flex items-center gap-2 text-xs sm:text-sm"
       }
     >
       <QrCode className="size-4 shrink-0" />

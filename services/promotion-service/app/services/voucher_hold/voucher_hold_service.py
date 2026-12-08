@@ -3,6 +3,9 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.models.campaign import Campaign
 from app.models.event_outbox import EventOutbox
@@ -18,8 +21,6 @@ from app.services.voucher_hold.voucher_eligibility import (
     ACTIVE_HOLD_STATES,
     VoucherEligibilityChecker,
 )
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class VoucherHoldService:
@@ -65,11 +66,25 @@ class VoucherHoldService:
                 .filter(
                     VoucherHold.idempotency_key == idempotency_key,
                     VoucherHold.is_deleted.is_(False),
+                    VoucherHold.status != VoucherHoldStatus.CONSUMED,
                 )
                 .first()
             )
             if existing is not None:
                 return self._serialize(existing), False
+
+            consumed_hold = (
+                self.db.query(VoucherHold)
+                .filter(
+                    VoucherHold.idempotency_key == idempotency_key,
+                    VoucherHold.is_deleted.is_(False),
+                    VoucherHold.status == VoucherHoldStatus.CONSUMED,
+                )
+                .first()
+            )
+            if consumed_hold is not None:
+                self.db.delete(consumed_hold)
+                self.db.flush()
 
         normalized = data.voucher_code.strip().upper()
         campaign = (
@@ -117,6 +132,22 @@ class VoucherHoldService:
             expires_at=datetime.now(UTC) + timedelta(minutes=settings.VOUCHER_HOLD_TTL_MINUTES),
         )
         self.db.add(hold)
+        self.db.flush()  # Get hold.id before creating EventOutbox
+        self.db.add(
+            EventOutbox(
+                aggregate_type="VoucherHold",
+                aggregate_id=hold.id,
+                event_type="VoucherReserved",
+                producer="promotion-service",
+                payload={
+                    "hold_id": hold.id,
+                    "campaign_id": hold.campaign_id,
+                    "order_id": hold.order_id,
+                    "quote_version": hold.quote_version,
+                    "discount_amount": str(hold.discount_amount),
+                },
+            )
+        )
         self.db.commit()
         self.db.refresh(hold)
         return self._serialize(hold, campaign.code), True

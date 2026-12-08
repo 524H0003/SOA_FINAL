@@ -3,16 +3,16 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from shared.events.envelope import EventEnvelope
+from shared.metrics.context import get_metrics_bundle
+from shared.outbox.consumer import EventConsumer
+from sqlalchemy.orm import Session
+
 from app.models.event_outbox import EventOutbox
 from app.models.hold_status import HoldStatus
 from app.models.stock import Stock
 from app.models.stock_hold import StockHold
 from app.models.warehouse import Warehouse
-from sqlalchemy.orm import Session
-
-from shared.events.envelope import EventEnvelope
-from shared.metrics.context import get_metrics_bundle
-from shared.outbox.consumer import EventConsumer
 
 
 class InventoryEventConsumer(EventConsumer):
@@ -40,7 +40,11 @@ class InventoryEventConsumer(EventConsumer):
     ) -> None:
         """Transition reserved/pending/reconciling holds to CONSUMED and emit StockConsumed."""
         now = datetime.now(UTC)
-        consumable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
+        consumable = {
+            HoldStatus.RESERVED,
+            HoldStatus.PAYMENT_PENDING,
+            HoldStatus.RECONCILING,
+        }
         updated_groups: set[str] = set()
         group_branch: dict[str, str] = {}
         for hold in holds:
@@ -77,7 +81,11 @@ class InventoryEventConsumer(EventConsumer):
     ) -> None:
         """Release unconsumed holds and restore available stock without modifying physical qty."""
         now = datetime.now(UTC)
-        releasable = {HoldStatus.RESERVED, HoldStatus.PAYMENT_PENDING, HoldStatus.RECONCILING}
+        releasable = {
+            HoldStatus.RESERVED,
+            HoldStatus.PAYMENT_PENDING,
+            HoldStatus.RECONCILING,
+        }
         released_groups: set[str] = set()
         for hold in holds:
             if hold.status not in releasable:

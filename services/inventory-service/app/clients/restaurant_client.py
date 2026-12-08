@@ -1,12 +1,12 @@
 """RestaurantClient verifying branches (UC-019) and menu items (UC-020) via BaseClient."""
 
 import httpx
+from fastapi import HTTPException, status
+from shared.clients.base import BaseClient
+
 from app.clients.branch_summary import BranchSummary
 from app.clients.menu_item_summary import MenuItemSummary
 from app.core.config import settings
-from fastapi import HTTPException, status
-
-from shared.clients.base import BaseClient
 
 
 class RestaurantClient(BaseClient[BranchSummary]):
@@ -67,13 +67,38 @@ class RestaurantClient(BaseClient[BranchSummary]):
         if response.status_code == status.HTTP_404_NOT_FOUND:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "MENU_ITEM_NOT_FOUND", "message": "Menu item not found"},
+                detail={
+                    "code": "MENU_ITEM_NOT_FOUND",
+                    "message": "Menu item not found",
+                },
             )
         try:
             response.raise_for_status()
         except httpx.HTTPStatusError as exc:
             raise self._translate_http_error(exc) from exc
         return MenuItemSummary.model_validate(response.json())
+
+    async def set_menu_item_availability(
+        self,
+        menu_item_id: str,
+        *,
+        is_available: bool,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> MenuItemSummary | None:
+        """Best-effort sync of dish is_available flag to Restaurant Service."""
+        try:
+            response = await self.patch(
+                f"/api/v1/menu-items/{menu_item_id}",
+                json={"is_available": is_available},
+                cookies=cookies,
+                request_id=request_id,
+            )
+            if response.is_success:
+                return MenuItemSummary.model_validate(response.json())
+        except httpx.HTTPError:
+            return None
+        return None
 
 
 def get_restaurant_client() -> RestaurantClient:

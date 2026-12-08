@@ -1,7 +1,8 @@
 """TableOperationRequest schema for MERGE, TRANSFER, and SPLIT table operations."""
 
-from app.models.table_operation_type import TableOperationType
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.table_operation_type import TableOperationType
 
 
 class TableOperationRequest(BaseModel):

@@ -2,6 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
+
 from tests.mock_service_state import MockServiceState
 
 
@@ -304,3 +305,40 @@ def test_uc010_and_uc011_table_session_open_close_settlement(
         ).status_code
         == 404
     )
+
+
+@pytest.mark.integration
+def test_uc011_close_session_allows_paid_served_order(
+    client: TestClient,
+    seeded_env: dict[str, str],
+    mock_peers: MockServiceState,
+) -> None:
+    """Allow closing a table session when its served order already has payment_succeeded=True."""
+    b1_id = seeded_env["branch_1_id"]
+    t1_id = seeded_env["table_1_id"]
+
+    opened = client.post(
+        "/api/v1/table-sessions/open",
+        json={"table_id": t1_id, "branch_id": b1_id},
+        headers={"Cookie": "access_token=waiter_b1"},
+    )
+    assert opened.status_code == 201
+    ses_id = opened.json()["id"]
+
+    mock_peers.session_orders[ses_id] = [
+        {"id": "ord-paid-served", "status": "SERVED", "payment_succeeded": True}
+    ]
+    closed = client.post(
+        "/api/v1/table-sessions/close",
+        json={"session_id": ses_id},
+        headers={"Cookie": "access_token=waiter_b1"},
+    )
+    assert closed.status_code == 200
+    assert closed.json()["status"] == "CLOSED"
+
+    t1_final = client.get(
+        f"/api/v1/tables/{t1_id}",
+        headers={"Cookie": "access_token=waiter_b1"},
+    )
+    assert t1_final.status_code == 200
+    assert t1_final.json()["status"] == "AVAILABLE"

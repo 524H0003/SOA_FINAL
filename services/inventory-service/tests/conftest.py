@@ -5,9 +5,15 @@ import sys
 from collections.abc import Generator
 from datetime import date, timedelta
 from decimal import Decimal
+from uuid import uuid4
 
 import httpx
 import pytest
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ROLE_BITMASKS
+from sqlalchemy.orm import Session
+from test_utils.fixtures import apply_test_fixtures
+
 from app.clients.payment_client import PaymentClient, get_payment_client
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
 from app.core import database as db_module
@@ -15,6 +21,7 @@ from app.core.auth_guard import get_user_auth_client
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.main import app
+from app.models.daily_stock_availability import DailyStockAvailability
 from app.models.event_outbox import EventOutbox
 from app.models.ingredient import Ingredient
 from app.models.ingredient_price_history import IngredientPriceHistory
@@ -27,6 +34,7 @@ from app.models.recipe import Recipe
 from app.models.recipe_item import RecipeItem
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_rule import ShelfLifeRule
+from app.models.shrinkage_reset_audit_log import ShrinkageResetAuditLog
 from app.models.stock import Stock
 from app.models.stock_adjustment import StockAdjustment
 from app.models.stock_hold import StockHold
@@ -36,32 +44,37 @@ from app.models.stock_receipt import StockReceipt
 from app.models.stock_receipt_line import StockReceiptLine
 from app.models.stocktake import Stocktake
 from app.models.supplier import Supplier
+from app.models.supplier_ingredient_sku import SupplierIngredientSku
 from app.models.warehouse import Warehouse
+from app.models.warehouse_type import WarehouseType
 from app.models.waste_disposal import WasteDisposal
 from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
+from app.schemas.stock.stock_transfer_create_request import (
+    StockTransferCreateRequest,
+    StockTransferLineCreateRequest,
+)
 from app.services.ingredient.ingredient_service import IngredientService
-from sqlalchemy.orm import Session
-from test_utils.fixtures import apply_test_fixtures
+from app.services.stock.stock_transfer_service import StockTransferService
 from tests.mock_peer_state import MockPeerState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ROLE_BITMASKS
 
 models = [
     Ingredient,
     Warehouse,
     Stock,
     Supplier,
+    SupplierIngredientSku,
     PurchaseOrder,
     PurchaseOrderLine,
     Recipe,
     RecipeItem,
+    DailyStockAvailability,
     StockLedger,
     StockHold,
     StockReceipt,
     StockReceiptLine,
     StockIssue,
     Stocktake,
+    ShrinkageResetAuditLog,
     StockAdjustment,
     IngredientPriceHistory,
     ShelfLifeRule,
@@ -150,17 +163,34 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
         "is_available": True,
     }
 
-    wh = Warehouse(
+    # Create MAIN warehouse (default)
+    main_wh = Warehouse(
         branch_id=b1,
-        name="D1 Default Warehouse",
+        name="D1 Main Warehouse",
+        warehouse_type=WarehouseType.MAIN,
         storage_type="COLD",
         is_default=True,
         is_active=True,
         is_deleted=False,
     )
-    db_session.add(wh)
+    db_session.add(main_wh)
     db_session.commit()
-    db_session.refresh(wh)
+    db_session.refresh(main_wh)
+
+    # Create ZONE warehouse (Kitchen, child of MAIN)
+    kitchen_wh = Warehouse(
+        branch_id=b1,
+        name="D1 Kitchen Warehouse",
+        warehouse_type=WarehouseType.ZONE,
+        parent_warehouse_id=main_wh.id,
+        storage_type="COLD",
+        is_default=False,
+        is_active=True,
+        is_deleted=False,
+    )
+    db_session.add(kitchen_wh)
+    db_session.commit()
+    db_session.refresh(kitchen_wh)
 
     expiry = date.today() + timedelta(days=14)
     ing_svc = IngredientService(db_session)
@@ -216,12 +246,48 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
     )
     db_session.commit()
 
+    # Transfer stock from MAIN to KITCHEN for test ingredients
+
+    transfer_svc = StockTransferService(db_session)
+    expiry = date.today() + timedelta(days=14)
+    transfer_req = StockTransferCreateRequest(
+        document_no=f"SEED-TRANSFER-{uuid4().hex[:8]}",
+        source_warehouse_id=main_wh.id,
+        dest_warehouse_id=kitchen_wh.id,
+        lines=[
+            StockTransferLineCreateRequest(
+                ingredient_id=beef.id,
+                lot_no="LOT-SEED-BEEF",
+                expiry_date=expiry,
+                requested_qty=Decimal("15.0000"),
+                unit="kg",
+            ),
+            StockTransferLineCreateRequest(
+                ingredient_id=broth.id,
+                lot_no="LOT-SEED-BROTH",
+                expiry_date=expiry,
+                requested_qty=Decimal("8.0000"),
+                unit="l",
+            ),
+        ],
+        notes="Seed transfer for test fixtures",
+    )
+    transfer = transfer_svc.create_transfer(transfer_req, "seed")
+    transfer_svc.complete_transfer(transfer.id, "seed")
+
     mock_peers.register_token(
         "it_admin",
         role_name="IT_ADMIN",
         permissions_bitmask=ROLE_BITMASKS["IT_ADMIN"],
         branch_id=None,
         sub="admin-1",
+    )
+    mock_peers.register_token(
+        "manager_global",
+        role_name="MANAGER",
+        permissions_bitmask=ROLE_BITMASKS["MANAGER"],
+        branch_id=None,
+        sub="mgr-global",
     )
     mock_peers.register_token(
         "manager_b1",
@@ -255,7 +321,7 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
     return {
         "branch_1_id": b1,
         "branch_2_id": b2,
-        "warehouse_1_id": wh.id,
+        "warehouse_1_id": main_wh.id,
         "beef_id": beef.id,
         "broth_id": broth.id,
         "recipe_id": recipe.id,

@@ -19,11 +19,18 @@ import {
   paymentApi,
   promotionApi,
   restaurantApi,
-  type ApiResult,
 } from "../api";
+import {
+  createEmptyRestaurantState,
+  hasStoredQrToken,
+  requestArray,
+  requestArrayIf,
+  unwrapArray,
+} from "./stateLoaderHelpers";
 import {
   convertApiBranch,
   convertApiCampaignToVoucher,
+  convertApiDailyAvailability,
   convertApiIngredient,
   convertApiMenuItem,
   convertApiOrder,
@@ -33,7 +40,9 @@ import {
   convertApiServiceCall,
   convertApiShelfLifeLabel,
   convertApiStocktake,
+  convertApiStockTransfer,
   convertApiSupplier,
+  convertApiSupplierSku,
   convertApiTable,
   convertApiTableSession,
   convertApiUserToAccount,
@@ -41,75 +50,11 @@ import {
   convertApiWasteDisposal,
   toNum,
 } from "./utils";
+import { loadWarehouseStocks } from "./warehouseStockLoader";
 
 const ACTIVE_BRANCH_KEY = "activeBranchId";
-const QR_TOKEN_STORAGE_KEY = "soa_hotpot_qr_token_v1";
 
-/** Returns whether the browser session currently holds a guest QR token. */
-function hasStoredQrToken(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-  return (window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "").trim().length > 0;
-}
-
-/** Extracts successful array payload or falls back to empty array. */
-function unwrapArray<T>(
-  settled: PromiseSettledResult<ApiResult<readonly T[]>>,
-): readonly T[] {
-  if (
-    settled.status === "fulfilled" &&
-    settled.value.ok &&
-    Array.isArray(settled.value.data)
-  ) {
-    return settled.value.data;
-  }
-  return [];
-}
-
-function requestArray<T>(
-  userBitmask: number,
-  requiredPermission: number,
-  request: () => Promise<ApiResult<readonly T[]>>,
-): Promise<ApiResult<readonly T[]>> {
-  return requestArrayIf((userBitmask & requiredPermission) !== 0, request);
-}
-
-function requestArrayIf<T>(
-  condition: boolean,
-  request: () => Promise<ApiResult<readonly T[]>>,
-): Promise<ApiResult<readonly T[]>> {
-  return condition ? request() : Promise.resolve({ ok: true, data: [] });
-}
-
-/** Creates an empty RestaurantState shell bound to an active branch id. */
-export function createEmptyRestaurantState(
-  activeBranchId: string = "",
-): RestaurantState {
-  return {
-    branches: [],
-    activeBranchId,
-    tables: [],
-    sessions: [],
-    menuItems: [],
-    warehouses: [],
-    ingredients: [],
-    prepTemplates: [],
-    shelfLifeLabels: [],
-    labelTemplateConfig: undefined,
-    suppliers: [],
-    purchaseOrders: [],
-    stocktakeHistory: [],
-    wasteRecords: [],
-    orders: [],
-    vouchers: [],
-    users: [],
-    serviceCalls: [],
-    reviews: [],
-    activities: [],
-    orderSequence: 0,
-  };
-}
+export { createEmptyRestaurantState };
 
 /** Stateful synchronizer bridging backend REST APIs to synchronous getState(). */
 export class StateLoaderService {
@@ -119,7 +64,7 @@ export class StateLoaderService {
   constructor() {
     const savedBranch =
       typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "";
     this.cachedState = createEmptyRestaurantState(savedBranch);
   }
@@ -168,7 +113,7 @@ export class StateLoaderService {
     const savedBranch =
       preferredBranchId ??
       (typeof window !== "undefined"
-        ? window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? ""
+        ? (window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? "")
         : "");
     const activeBranchId =
       branches.find((b) => b.id === savedBranch)?.id ??
@@ -179,25 +124,29 @@ export class StateLoaderService {
       window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranchId);
     }
 
-    const branchParam = activeBranchId ? { branch_id: activeBranchId } : undefined;
+    const branchParam = activeBranchId
+      ? { branch_id: activeBranchId }
+      : undefined;
+    const canReadTables =
+      (userBitmask &
+        (PERMISSIONS.ORDER_CREATE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.PAYMENT_MAN |
+          PERMISSIONS.MENU_MANAGE |
+          PERMISSIONS.REPORT_VIEW)) !==
+        0 || hasStoredQrToken();
+
     const results = await Promise.allSettled([
       restaurantApi.listMenuItems(branchParam),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.ORDER_CREATE | PERMISSIONS.MENU_MANAGE,
-        () => restaurantApi.listTables(branchParam),
+      requestArrayIf(canReadTables, () =>
+        restaurantApi.listTables(branchParam),
       ),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.ORDER_CREATE |
-          PERMISSIONS.PAYMENT_MAN |
-          PERMISSIONS.MENU_MANAGE,
-        () =>
-          restaurantApi.listTableSessions(
-            activeBranchId
-              ? { branch_id: activeBranchId, status: "OPEN" }
-              : { status: "OPEN" },
-          ),
+      requestArrayIf(canReadTables, () =>
+        restaurantApi.listTableSessions(
+          activeBranchId
+            ? { branch_id: activeBranchId, status: "OPEN" }
+            : { status: "OPEN" },
+        ),
       ),
       requestArray(userBitmask, PERMISSIONS.ORDER_CREATE, () =>
         restaurantApi.listServiceCalls(branchParam),
@@ -214,30 +163,57 @@ export class StateLoaderService {
           0 || hasStoredQrToken(),
         () => orderApi.listOrders(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listWarehouses(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN | PERMISSIONS.ORDER_PROCESS,
+        () => inventoryApi.listWarehouses(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listIngredients(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW |
+          PERMISSIONS.SUPPLIER_MANAGE,
+        () => inventoryApi.listIngredients(),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listStock(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listStock(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listRecipes(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.RECIPE_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.REPORT_VIEW,
+        () => inventoryApi.listRecipes(),
       ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
         inventoryApi.listStocktakes({ branch_id: activeBranchId }),
       ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
-        inventoryOpsApi.listSuppliers(),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.PO_MANAGE |
+          PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.ORDER_PROCESS,
+        () => inventoryOpsApi.listSuppliers(),
       ),
-      requestArray(userBitmask, PERMISSIONS.SUPPLIER_MANAGE, () =>
+      requestArray(userBitmask, PERMISSIONS.PO_MANAGE, () =>
         inventoryOpsApi.listPurchaseOrders(branchParam),
       ),
       requestArray(
         userBitmask,
-        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.INVENTORY_MAN,
         () => inventoryOpsApi.listPrepTemplates(),
       ),
       requestArray(
@@ -262,6 +238,21 @@ export class StateLoaderService {
         PERMISSIONS.PAYMENT_MAN | PERMISSIONS.REPORT_VIEW,
         () => paymentApi.listTransactions(),
       ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN | PERMISSIONS.ORDER_PROCESS,
+        () => inventoryApi.listStockTransfers(branchParam),
+      ),
+      requestArrayIf(Boolean(branchParam), () =>
+        inventoryApi.listAvailability(branchParam),
+      ),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.SUPPLIER_MANAGE |
+          PERMISSIONS.PO_MANAGE |
+          PERMISSIONS.INVENTORY_MAN,
+        () => inventoryOpsApi.listAllSupplierSkus(),
+      ),
     ]);
 
     const rawMenu = unwrapArray(results[0]);
@@ -284,6 +275,11 @@ export class StateLoaderService {
     const rawUsers = unwrapArray(results[17]);
     const rawPrices = unwrapArray(results[18]);
     const portalResult = results[19];
+    const rawCategories = unwrapArray(results[20]);
+    const rawTransactions = unwrapArray(results[21]);
+    const rawTransfers = unwrapArray(results[22]);
+    const rawAvailability = unwrapArray(results[23]);
+    const rawSupplierSkus = unwrapArray(results[24]);
     let portalConfig: PortalConfig | undefined = this.cachedState.portalConfig;
     if (
       portalResult?.status === "fulfilled" &&
@@ -303,6 +299,18 @@ export class StateLoaderService {
       };
     }
     const warehouses = rawWarehouses.map(convertApiWarehouse);
+    const canReadWarehouseStock =
+      (userBitmask &
+        (PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW)) !==
+      0;
+    const warehouseStocks = await loadWarehouseStocks(
+      rawWarehouses,
+      rawIngredients,
+      canReadWarehouseStock,
+    );
     const stockByIngredient = new Map(
       rawStock.map((s) => [s.ingredient_id, s]),
     );
@@ -328,10 +336,7 @@ export class StateLoaderService {
       );
     }
 
-    const rawCategories = unwrapArray(results[20]);
-    const categoryNameById = new Map(
-      rawCategories.map((c) => [c.id, c.name]),
-    );
+    const categoryNameById = new Map(rawCategories.map((c) => [c.id, c.name]));
     const menuItems = rawMenu.map((m) =>
       convertApiMenuItem(
         {
@@ -361,10 +366,13 @@ export class StateLoaderService {
     const sessions = rawSessions.map((s) =>
       convertApiTableSession(s, roundCountBySession.get(s.id) ?? 0),
     );
-    const rawTransactions = unwrapArray(results[21]);
     const txByOrderId = new Map<
       string,
-      { readonly tipAmount: number; readonly method: string; readonly refCode: string }
+      {
+        readonly tipAmount: number;
+        readonly method: string;
+        readonly refCode: string;
+      }
     >();
     for (const tx of rawTransactions) {
       if (tx.status.toUpperCase() === "SUCCEEDED" && tx.order_id) {
@@ -389,7 +397,9 @@ export class StateLoaderService {
         ...base,
         tipAmount: tx.tipAmount,
         paymentStatus:
-          tx.method === "CASH" ? ("PAID_CASH" as const) : ("PAID_ONLINE" as const),
+          tx.method === "CASH"
+            ? ("PAID_CASH" as const)
+            : ("PAID_ONLINE" as const),
         receiptId: base.receiptId ?? `RCP-${tx.refCode}`,
       };
     });
@@ -424,16 +434,20 @@ export class StateLoaderService {
       sessions,
       menuItems,
       warehouses,
+      warehouseStocks,
+      stockTransfers: rawTransfers.map(convertApiStockTransfer),
+      dailyAvailability: rawAvailability.map(convertApiDailyAvailability),
       ingredients,
       prepTemplates: rawPrepTemplates.map((p) =>
         convertApiPrepTemplate(
           p,
-          ingredientMap.get(p.source_ingredient_id)?.name ?? "",
+          ingredientMap.get(p.source_ingredient_id ?? "")?.name ?? "",
         ),
       ),
       shelfLifeLabels: rawLabels.map(convertApiShelfLifeLabel),
       labelTemplateConfig: this.cachedState.labelTemplateConfig,
       suppliers,
+      supplierSkus: rawSupplierSkus.map(convertApiSupplierSku),
       purchaseOrders: rawPos.map((po) =>
         convertApiPurchaseOrder(
           po,
@@ -442,7 +456,10 @@ export class StateLoaderService {
         ),
       ),
       stocktakeHistory: rawStocktakes
-        .filter((stocktake) => stocktake.status === "CLOSED" || stocktake.total_items > 0)
+        .filter(
+          (stocktake) =>
+            stocktake.status === "CLOSED" || stocktake.total_items > 0,
+        )
         .map((stocktake) =>
           convertApiStocktake(
             stocktake,
@@ -450,7 +467,11 @@ export class StateLoaderService {
           ),
         ),
       wasteRecords: rawWaste.map((w) =>
-        convertApiWasteDisposal(w, ingredientMap.get(w.ingredient_id)),
+        convertApiWasteDisposal(
+          w,
+          ingredientMap.get(w.ingredient_id),
+          warehouseBranchMap.get(w.warehouse_id ?? "") ?? activeBranchId,
+        ),
       ),
       orders,
       vouchers: rawCampaigns.map(convertApiCampaignToVoucher),

@@ -1,16 +1,6 @@
-import {
-  Minus,
-  Plus,
-  Soup,
-  Trash2,
-} from "lucide-react";
+import { Minus, Plus, Soup, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-
-
-
-
-
 
 import { formatVnd } from "@/src/utils/formatters";
 import type { ConsolidatedBillItem } from "../CustomerCartUi";
@@ -22,6 +12,8 @@ export function PosDishTile({
   priceText,
   imageUrl,
   isAvailable,
+  availabilityLabel,
+  availabilityTone,
   draftQty,
   onAdd,
   onCustomize,
@@ -37,6 +29,10 @@ export function PosDishTile({
   readonly imageUrl?: string;
   /** Stock availability flag. */
   readonly isAvailable: boolean;
+  /** Optional ZONE servings status label shown below price. */
+  readonly availabilityLabel?: string;
+  /** Tone highlighting ZONE stock status ("ok" | "low" | "out"). */
+  readonly availabilityTone?: "ok" | "low" | "out";
   /** Current quantity in POS draft order. */
   readonly draftQty: number;
   /** Quick add default modifier callback. */
@@ -51,8 +47,8 @@ export function PosDishTile({
   return (
     <div
       className={
-        "rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 " +
-        "flex items-center gap-3.5 transition-all hover:border-primary/40 " +
+        "border-border/80 bg-card rounded-2xl border p-3.5 sm:p-4 " +
+        "hover:border-primary/40 flex items-center gap-3.5 transition-all " +
         "hover:shadow-xs " +
         (!isAvailable ? "opacity-55" : "")
       }
@@ -68,14 +64,14 @@ export function PosDishTile({
           }
         }}
         className={
-          "flex items-center gap-3.5 flex-1 min-w-0 " +
+          "flex min-w-0 flex-1 items-center gap-3.5 " +
           (canCustom ? "cursor-pointer" : "")
         }
       >
         <div
           className={
-            "size-16 sm:size-18 rounded-xl overflow-hidden bg-muted shrink-0 " +
-            "flex items-center justify-center border border-border/50"
+            "bg-muted size-16 shrink-0 overflow-hidden rounded-xl sm:size-18 " +
+            "border-border/50 flex items-center justify-center border"
           }
         >
           {imageUrl ? (
@@ -83,31 +79,45 @@ export function PosDishTile({
               src={imageUrl}
               alt={name}
               loading="lazy"
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           ) : (
-            <Soup className="size-6 text-muted-foreground" />
+            <Soup className="text-muted-foreground size-6" />
           )}
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-1">
-          <strong className="text-sm sm:text-base font-bold text-foreground truncate">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <strong className="text-foreground truncate text-sm font-bold sm:text-base">
             {name}
           </strong>
-          <span className="text-xs text-muted-foreground truncate">
+          <span className="text-muted-foreground truncate text-xs">
             {category}
           </span>
-          <span className="text-sm sm:text-base font-extrabold text-foreground">
+          <span className="text-foreground text-sm font-extrabold sm:text-base">
             {priceText}
           </span>
+          {availabilityLabel ? (
+            <span
+              className={
+                "truncate text-[11px] font-medium " +
+                (availabilityTone === "out"
+                  ? "text-destructive"
+                  : availabilityTone === "low"
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-700 dark:text-emerald-400")
+              }
+            >
+              {availabilityLabel}
+            </span>
+          ) : null}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         {draftQty > 0 ? (
           <span
             className={
-              "px-2.5 py-1 rounded-lg bg-primary text-primary-foreground " +
+              "bg-primary text-primary-foreground rounded-lg px-2.5 py-1 " +
               "text-xs font-extrabold tabular-nums"
             }
           >
@@ -116,7 +126,9 @@ export function PosDishTile({
         ) : null}
         {readOnly ? (
           !isAvailable ? (
-            <span className="text-xs font-medium text-muted-foreground">Hết</span>
+            <span className="text-muted-foreground text-xs font-medium">
+              Hết
+            </span>
           ) : null
         ) : (
           <Button
@@ -175,22 +187,22 @@ export function PosDraftLineRow({
         "border-border/70 bg-muted/30 px-3.5 py-2.5"
       }
     >
-      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-        <strong className="text-sm font-bold text-foreground truncate">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <strong className="text-foreground truncate text-sm font-bold">
           {name}
         </strong>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-muted-foreground text-xs">
           {modifierName} · {lineTotalText}
         </span>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={onDecrease}
           aria-label={`Giảm ${name}`}
           className={
-            "size-8 rounded-lg border border-border/80 bg-background " +
+            "border-border/80 bg-background size-8 rounded-lg border " +
             "hover:bg-muted flex items-center justify-center transition-colors"
           }
         >
@@ -204,7 +216,7 @@ export function PosDraftLineRow({
           onClick={onIncrease}
           aria-label={`Tăng ${name}`}
           className={
-            "size-8 rounded-lg border border-border/80 bg-background " +
+            "border-border/80 bg-background size-8 rounded-lg border " +
             "hover:bg-muted flex items-center justify-center transition-colors"
           }
         >
@@ -215,9 +227,9 @@ export function PosDraftLineRow({
           onClick={onRemove}
           aria-label={`Xóa ${name}`}
           className={
-            "size-8 rounded-lg text-muted-foreground hover:text-destructive " +
+            "text-muted-foreground hover:text-destructive size-8 rounded-lg " +
             "hover:bg-destructive/10 flex items-center justify-center " +
-            "transition-colors ml-0.5"
+            "ml-0.5 transition-colors"
           }
         >
           <Trash2 className="size-3.5" />
@@ -252,7 +264,7 @@ export function PosQuickCashRow({
   ] as const;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+    <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
       {presets.map((p) => {
         const isMatched = currentValue === String(p.amount);
         return (
@@ -261,8 +273,8 @@ export function PosQuickCashRow({
             type="button"
             onClick={() => onSelectAmount(isMatched ? 0 : p.amount)}
             className={
-              "h-9 px-2.5 rounded-xl border text-xs font-bold " +
-              "whitespace-nowrap transition-all active:scale-95 cursor-pointer " +
+              "h-9 rounded-xl border px-2.5 text-xs font-bold " +
+              "cursor-pointer whitespace-nowrap transition-all active:scale-95 " +
               (isMatched
                 ? "border-primary bg-primary text-primary-foreground shadow-xs"
                 : "border-border/80 bg-background hover:bg-muted text-foreground")
@@ -288,7 +300,7 @@ export function PosBillItemsList({
 }): React.JSX.Element {
   if (items.length === 0) {
     return (
-      <p className="text-xs sm:text-sm text-muted-foreground py-2">
+      <p className="text-muted-foreground py-2 text-xs sm:text-sm">
         Bàn chưa gọi món nào trong lượt phục vụ này.
       </p>
     );
@@ -298,15 +310,15 @@ export function PosBillItemsList({
     <div className="flex flex-col gap-1.5">
       <span
         className={
-          "text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          "text-muted-foreground text-xs font-semibold tracking-wider uppercase"
         }
       >
         Món đã gọi
       </span>
       <div
         className={
-          "max-h-56 overflow-y-auto rounded-xl border border-border/70 " +
-          "bg-muted/25 p-3 flex flex-col gap-2"
+          "border-border/70 max-h-56 overflow-y-auto rounded-xl border " +
+          "bg-muted/25 flex flex-col gap-2 p-3"
         }
       >
         {items.map((item) => (
@@ -314,25 +326,25 @@ export function PosBillItemsList({
             key={`${item.name}::${item.modifierName}::${item.unitPrice}`}
             className="flex items-start justify-between gap-3 text-xs sm:text-sm"
           >
-            <div className="flex items-start gap-2 min-w-0">
+            <div className="flex min-w-0 items-start gap-2">
               <span
                 className={
-                  "px-1.5 py-0.5 rounded bg-background border border-border/70 " +
-                  "font-extrabold tabular-nums text-xs shrink-0"
+                  "bg-background border-border/70 rounded border px-1.5 py-0.5 " +
+                  "shrink-0 text-xs font-extrabold tabular-nums"
                 }
               >
                 {item.quantity}x
               </span>
-              <div className="flex flex-col min-w-0">
-                <span className="font-semibold text-foreground truncate">
+              <div className="flex min-w-0 flex-col">
+                <span className="text-foreground truncate font-semibold">
                   {item.name}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-muted-foreground text-[11px]">
                   {item.modifierName}
                 </span>
               </div>
             </div>
-            <span className="font-bold text-foreground whitespace-nowrap">
+            <span className="text-foreground font-bold whitespace-nowrap">
               {formatVnd(item.lineTotal)}
             </span>
           </div>
@@ -344,6 +356,6 @@ export function PosBillItemsList({
 
 /**
  * Spacious, print-ready consolidated receipt modal showing branch context,
- * payment timestamp, payment method, all dishes across rounds, voucher deduction,
- * and final paid total.
+ * payment timestamp, payment method, all dishes across rounds, voucher
+ * deduction, and final paid total.
  */

@@ -2,12 +2,10 @@ import { BomCatalogView } from "@/src/components/bom/BomCatalogView";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import { PageContainer } from "@/src/components/layout/LayoutPrimitives";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import { type Ingredient, PERMISSIONS } from "@/src/types/restaurant";
 
-/**
- * Standardized Dish Recipe (BOM) governance page restricted to Manager & Admin.
- */
+/** Standardized Dish Recipe (BOM) governance page restricted to Manager & Admin. */
 function BomPage(): React.JSX.Element {
   const { state, refreshState } = useRestaurant();
 

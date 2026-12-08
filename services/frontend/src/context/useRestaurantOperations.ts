@@ -5,7 +5,7 @@
 
 import { useCallback, useMemo } from "react";
 
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import type { OperationResult } from "@/src/types/restaurant";
 import type { RestaurantOperations } from "./RestaurantContextTypes";
 
@@ -14,7 +14,7 @@ export function useRestaurantOperations(
   refreshState: () => void,
 ): RestaurantOperations {
   const wrap = useCallback(
-    async <T,>(
+    async <T>(
       operation: () => Promise<OperationResult<T>>,
     ): Promise<OperationResult<T>> => {
       const result = await operation();
@@ -122,9 +122,21 @@ export function useRestaurantOperations(
         wrap(() =>
           restaurantService.updateIngredientPrice(ingredientId, unitCost),
         ),
-      addWarehouse: (branchId, name, storageType) =>
+      addWarehouse: (
+        branchId,
+        name,
+        warehouseType = "MAIN",
+        parentWarehouseId = null,
+        isDefault = false,
+      ) =>
         wrap(() =>
-          restaurantService.addWarehouse(branchId, name, storageType),
+          restaurantService.addWarehouse(
+            branchId,
+            name,
+            warehouseType,
+            parentWarehouseId,
+            isDefault,
+          ),
         ),
       addSupplier: (payload) =>
         wrap(() => restaurantService.addSupplier(payload)),
@@ -170,12 +182,14 @@ export function useRestaurantOperations(
         ingredientId,
         openedShelfLifeHours,
         primaryExpiryDate,
+        storageCondition,
       ) =>
         wrap(() =>
           restaurantService.updateIngredientShelfLifeRule(
             ingredientId,
             openedShelfLifeHours,
             primaryExpiryDate,
+            storageCondition,
           ),
         ),
       updateLabelTemplateConfig: (config) =>

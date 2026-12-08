@@ -2,6 +2,9 @@
 
 from datetime import UTC, datetime, time, timedelta
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.prep_template import PrepTemplate
 from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label import ShelfLifeLabel
@@ -13,10 +16,10 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.shelf_life.shelf_life_disposal_report_request import (
     ShelfLifeDisposalReportRequest,
 )
-from app.schemas.shelf_life.shelf_life_label_create_request import ShelfLifeLabelCreateRequest
+from app.schemas.shelf_life.shelf_life_label_create_request import (
+    ShelfLifeLabelCreateRequest,
+)
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class ShelfLifeService:
@@ -43,13 +46,19 @@ class ShelfLifeService:
                 )
             rule = (
                 self.db.query(ShelfLifeRule)
-                .filter(ShelfLifeRule.id == data.rule_id, ShelfLifeRule.is_deleted.is_(False))
+                .filter(
+                    ShelfLifeRule.id == data.rule_id,
+                    ShelfLifeRule.is_deleted.is_(False),
+                )
                 .first()
             )
             if rule is None:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
-                    detail={"code": "SHELF_LIFE_RULE_NOT_FOUND", "message": "Rule not found"},
+                    detail={
+                        "code": "SHELF_LIFE_RULE_NOT_FOUND",
+                        "message": "Rule not found",
+                    },
                 )
             return rule.ingredient_id, rule.shelf_life_hours
 
@@ -72,7 +81,18 @@ class ShelfLifeService:
         if template is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "PREP_TEMPLATE_NOT_FOUND", "message": "Prep template not found"},
+                detail={
+                    "code": "PREP_TEMPLATE_NOT_FOUND",
+                    "message": "Prep template not found",
+                },
+            )
+        if template.source_ingredient_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "PREP_TEMPLATE_INVALID",
+                    "message": "Prep template missing source ingredient",
+                },
             )
         return template.source_ingredient_id, template.prep_shelf_life_hours
 
@@ -82,8 +102,11 @@ class ShelfLifeService:
         *,
         printed_by: str,
     ) -> ShelfLifeLabel:
-        """Create an ACTIVE Date label computing effective_expiry = min(primary, secondary)."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        """Create an ACTIVE Date label computing effective_expiry = min(primary, secondary).
+
+        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        """
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
         ingredient_id, hours = self._resolve_label_source(data)
         prepared_at = data.prepared_at or datetime.now(UTC)
         if prepared_at.tzinfo is None:
@@ -141,7 +164,10 @@ class ShelfLifeService:
         if label is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         if label.status != ShelfLifeLabelStatus.ACTIVE:
             raise HTTPException(
@@ -158,13 +184,43 @@ class ShelfLifeService:
         self.db.refresh(label)
         return label
 
+    def _find_supplier_lineage(
+        self,
+        warehouse_id: str,
+        ingredient_id: str,
+    ) -> tuple[str | None, str | None]:
+        """Look up supplier SKU and item name from recent inbound/transfer-in ledger."""
+        source_ledger = (
+            self.db.query(StockLedger)
+            .filter(
+                StockLedger.warehouse_id == warehouse_id,
+                StockLedger.ingredient_id == ingredient_id,
+                StockLedger.change_type.in_(
+                    [StockLedgerType.INBOUND, StockLedgerType.TRANSFER_IN]
+                ),
+                StockLedger.supplier_sku.isnot(None),
+                StockLedger.is_deleted.is_(False),
+            )
+            .order_by(StockLedger.created_at.desc())
+            .first()
+        )
+        if source_ledger is None:
+            return None, None
+        return source_ledger.supplier_sku, source_ledger.supplier_item_name
+
     def approve_disposal(self, label_id: str, *, approved_by: str) -> ShelfLifeLabel:
-        """Approve disposal (PENDING_DISPOSAL -> DISPOSED), deduct physical stock, write ledger."""
+        """Approve disposal (PENDING_DISPOSAL -> DISPOSED), deduct physical stock, write ledger.
+
+        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        """
         label = self.get_label_by_id(label_id)
         if label is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         if label.status != ShelfLifeLabelStatus.PENDING_DISPOSAL:
             raise HTTPException(
@@ -174,7 +230,7 @@ class ShelfLifeService:
                     "message": "Label must be PENDING_DISPOSAL before approval",
                 },
             )
-        warehouse = self.warehouse_service.get_default_for_branch(label.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(label.branch_id)
         stock = (
             self.db.query(Stock)
             .filter(
@@ -198,6 +254,10 @@ class ShelfLifeService:
         before = stock.quantity_on_hand
         stock.quantity_on_hand = before - label.deduct_stock_qty
         stock.version += 1
+        supplier_sku, supplier_item_name = self._find_supplier_lineage(
+            warehouse.id,
+            label.ingredient_id,
+        )
         self.db.add(
             StockLedger(
                 stock_id=stock.id,
@@ -211,6 +271,8 @@ class ShelfLifeService:
                 reference_id=label.id,
                 actor_id=approved_by,
                 reason=label.disposal_note or "Approved expired batch disposal",
+                supplier_sku=supplier_sku,
+                supplier_item_name=supplier_item_name,
                 is_deleted=False,
             )
         )
@@ -227,12 +289,18 @@ class ShelfLifeService:
         if label is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "LABEL_NOT_FOUND", "message": "Shelf life label not found"},
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
             )
         if label.status == ShelfLifeLabelStatus.DISPOSED:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "LABEL_ALREADY_DISPOSED", "message": "Cannot void disposed label"},
+                detail={
+                    "code": "LABEL_ALREADY_DISPOSED",
+                    "message": "Cannot void disposed label",
+                },
             )
         label.status = ShelfLifeLabelStatus.VOIDED
         label.is_deleted = True

@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 import type {
   BomItem,
   Ingredient,
@@ -46,7 +39,9 @@ export interface KitchenRecipeSectionProps {
   /** Branch/global ingredient catalog used when editing BOM lines. */
   readonly ingredientPool?: readonly Ingredient[];
   /** Callback invoked when Admin saves a created or edited dish recipe. */
-  readonly onUpsertDishRecipe?: (payload: UpsertDishRecipePayload) => Promise<boolean>;
+  readonly onUpsertDishRecipe?: (
+    payload: UpsertDishRecipePayload,
+  ) => Promise<boolean>;
 }
 
 /** Editable draft row inside the full-screen BOM editor. */
@@ -136,6 +131,7 @@ export function resolveEffectiveSopSteps(dish: MenuItem): readonly string[] {
 
 /**
  * Unified Recipe (SOP) & BOM workstation:
+ *
  * - Submit-based full-width search bar + station filter pills + + Tạo công thức
  * - Balanced 2-column recipe cards with dish photo, BOM quantities, & SOP steps
  * - Full-screen Create/Edit view mirroring the outer card structure

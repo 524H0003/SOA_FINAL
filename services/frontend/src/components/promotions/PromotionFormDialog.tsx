@@ -169,7 +169,9 @@ export function PromotionFormDialog({
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="PERCENT">Theo phần trăm</SelectItem>
+                          <SelectItem value="PERCENT">
+                            Theo phần trăm
+                          </SelectItem>
                           <SelectItem value="FIXED">Số tiền cố định</SelectItem>
                         </SelectContent>
                       </Select>

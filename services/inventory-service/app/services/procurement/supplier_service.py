@@ -1,10 +1,14 @@
 """SupplierService implementing UC-042 contracted supplier management."""
 
-from app.models.supplier import Supplier
-from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
-from app.schemas.procurement.supplier_update_request import SupplierUpdateRequest
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
+
+from app.models.ingredient import Ingredient
+from app.models.supplier import Supplier
+from app.models.supplier_ingredient_sku import SupplierIngredientSku
+from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
+from app.schemas.procurement.supplier_sku_upsert_request import SupplierSkuUpsertRequest
+from app.schemas.procurement.supplier_update_request import SupplierUpdateRequest
 
 
 class SupplierService:
@@ -52,6 +56,8 @@ class SupplierService:
             phone=data.phone,
             category=data.category,
             contract_code=data.contract_code,
+            is_primary=data.is_primary,
+            backup_supplier_ids=list(data.backup_supplier_ids),
             is_active=data.is_active,
             is_deleted=False,
         )
@@ -74,6 +80,10 @@ class SupplierService:
             supplier.phone = data.phone
         if data.category is not None:
             supplier.category = data.category
+        if data.is_primary is not None:
+            supplier.is_primary = data.is_primary
+        if data.backup_supplier_ids is not None:
+            supplier.backup_supplier_ids = list(data.backup_supplier_ids)
         if data.is_active is not None:
             supplier.is_active = data.is_active
         self.db.commit()
@@ -91,3 +101,83 @@ class SupplierService:
         supplier.is_deleted = True
         supplier.is_active = False
         self.db.commit()
+
+    def list_all_skus(self) -> list[SupplierIngredientSku]:
+        """List all active SKU-to-ingredient mappings across all suppliers."""
+        return (
+            self.db.query(SupplierIngredientSku)
+            .filter(SupplierIngredientSku.is_deleted.is_(False))
+            .order_by(
+                SupplierIngredientSku.ingredient_id.asc(),
+                SupplierIngredientSku.supplier_sku.asc(),
+            )
+            .all()
+        )
+
+    def list_skus(self, supplier_id: str) -> list[SupplierIngredientSku]:
+        """List active SKU-to-ingredient mappings for a supplier."""
+        supplier = self.get_by_id(supplier_id)
+        if supplier is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "SUPPLIER_NOT_FOUND", "message": "Supplier not found"},
+            )
+        return (
+            self.db.query(SupplierIngredientSku)
+            .filter(
+                SupplierIngredientSku.supplier_id == supplier_id,
+                SupplierIngredientSku.is_deleted.is_(False),
+            )
+            .order_by(SupplierIngredientSku.supplier_sku.asc())
+            .all()
+        )
+
+    def upsert_sku(
+        self,
+        supplier_id: str,
+        data: SupplierSkuUpsertRequest,
+    ) -> SupplierIngredientSku:
+        """Bind or update a supplier SKU mapping to an internal ingredient_id."""
+        supplier = self.get_by_id(supplier_id)
+        if supplier is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "SUPPLIER_NOT_FOUND", "message": "Supplier not found"},
+            )
+        ingredient = (
+            self.db.query(Ingredient)
+            .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))
+            .first()
+        )
+        if ingredient is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+            )
+        sku = data.supplier_sku.strip()
+        existing = (
+            self.db.query(SupplierIngredientSku)
+            .filter(
+                SupplierIngredientSku.supplier_id == supplier_id,
+                SupplierIngredientSku.supplier_sku == sku,
+            )
+            .first()
+        )
+        if existing is not None:
+            existing.ingredient_id = ingredient.id
+            existing.supplier_item_name = data.supplier_item_name
+            existing.is_deleted = False
+            self.db.commit()
+            self.db.refresh(existing)
+            return existing
+        mapping = SupplierIngredientSku(
+            supplier_id=supplier_id,
+            ingredient_id=ingredient.id,
+            supplier_sku=sku,
+            supplier_item_name=data.supplier_item_name,
+            is_deleted=False,
+        )
+        self.db.add(mapping)
+        self.db.commit()
+        self.db.refresh(mapping)
+        return mapping

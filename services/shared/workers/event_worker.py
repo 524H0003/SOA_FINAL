@@ -4,8 +4,6 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, nullcontext
 
-from sqlalchemy.orm import Session, sessionmaker
-
 from shared.metrics.context import metrics_context
 from shared.metrics.metrics_bundle import MetricsBundle
 from shared.outbox.consumer import EventConsumer
@@ -13,6 +11,7 @@ from shared.outbox.event_outbox import EventOutbox
 from shared.outbox.outbox_relay import OutboxRelay
 from shared.outbox.rabbitmq_event_consumer import RabbitMQEventConsumer
 from shared.outbox.rabbitmq_publisher import RabbitMQEventPublisher
+from sqlalchemy.orm import Session, sessionmaker
 
 
 class EventWorker:
@@ -82,7 +81,7 @@ class EventWorker:
 
         self._running = True
         self._relay_task = asyncio.create_task(self._run_relay_loop())
-        self._consumer_task = asyncio.create_task(self._consumer.start_consuming())
+        self._consumer_task = asyncio.create_task(self._run_consumer_loop())
         self._gauge_task = asyncio.create_task(self._run_gauge_loop())
 
     async def stop(self) -> None:
@@ -123,6 +122,18 @@ class EventWorker:
                             )
                 finally:
                     session.close()
+            except asyncio.CancelledError:
+                break
+            except Exception:
+                # Log error but continue loop
+                await asyncio.sleep(1)
+
+    async def _run_consumer_loop(self) -> None:
+        """Consume events, restarting the consumer if it ever stops unexpectedly."""
+        while self._running:
+            try:
+                if self._consumer is not None:
+                    await self._consumer.start_consuming()
             except asyncio.CancelledError:
                 break
             except Exception:

@@ -1,16 +1,4 @@
-import {
-  Flame,
-} from "lucide-react";
-
-
-
-
-
-
-
-
-
-
+import { Flame } from "lucide-react";
 
 /** Standalone full-screen centered authentication page shell. */
 export function AuthScreenShell({
@@ -25,7 +13,7 @@ export function AuthScreenShell({
     "px-4 py-10 sm:px-6 relative";
   return (
     <div className={outerCls}>
-      <div className="w-full max-w-lg flex flex-col items-center gap-6">
+      <div className="flex w-full max-w-lg flex-col items-center gap-6">
         {children}
       </div>
     </div>
@@ -44,10 +32,10 @@ export function AuthBrandHeader(): React.JSX.Element {
         <Flame className="size-8" />
       </div>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
           Lẩu À la carte
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+        <p className="text-muted-foreground text-xs font-medium sm:text-sm">
           Hệ thống Quản lý Vận hành Chuỗi Nhà hàng Tập trung
         </p>
       </div>
@@ -95,14 +83,14 @@ export function StaffPersonaBanner({
               <span className="size-1.5 rounded-full bg-emerald-500" />
               Đang hoạt động: {roleLabel}
             </span>
-            <code className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+            <code className="text-muted-foreground bg-muted rounded px-2 py-0.5 text-xs">
               {bitmaskText}
             </code>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
             Cổng Điều hành Vận hành — {name}
           </h2>
-          <p className="text-sm text-muted-foreground max-w-xl">
+          <p className="text-muted-foreground max-w-xl text-sm">
             {description}
           </p>
         </div>
@@ -121,7 +109,10 @@ export function StaffPersonaBanner({
 export function PoLineRowGrid({
   children,
 }: {
-  /** Ingredient select, ordered quantity input, unit cost input, and delete button. */
+  /**
+   * Ingredient select, ordered quantity input, unit cost input, and delete
+   * button.
+   */
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   const cls =
@@ -155,8 +146,8 @@ export function BomDishList({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   return (
-    <div className="rounded-3xl border bg-card p-3.5 shadow-xs">
-      <p className="px-2 pb-2.5 text-sm font-bold text-foreground">{title}</p>
+    <div className="bg-card rounded-3xl border p-3.5 shadow-xs">
+      <p className="text-foreground px-2 pb-2.5 text-sm font-bold">{title}</p>
       <div className="flex max-h-[540px] flex-col gap-1 overflow-y-auto pr-0.5">
         {children}
       </div>

@@ -1,5 +1,6 @@
 /**
- * Order & KDS Service API module aligned with Phase 4 endpoints (`UC-013`..`UC-018`).
+ * Order & KDS Service API module aligned with Phase 4 endpoints
+ * (`UC-013`..`UC-018`).
  */
 
 import { apiClient, type ApiResult } from "./client";
@@ -44,7 +45,10 @@ export interface ApiOrder {
   readonly session_id?: string | null;
   /** Round sequence number within the session. */
   readonly round_number: number;
-  /** Backend lifecycle state e.g. PENDING, INVENTORY_RESERVED, CONFIRMED, SERVED. */
+  /**
+   * Backend lifecycle state e.g. PENDING, INVENTORY_RESERVED, CONFIRMED,
+   * SERVED.
+   */
   readonly status: string;
   /** Subtotal before discount. */
   readonly subtotal_amount: number | string;
@@ -91,7 +95,10 @@ export const orderApi = {
     });
   },
 
-  /** Adds a dish line into the active pending round or opens a new round (UC-013). */
+  /**
+   * Adds a dish line into the active pending round or opens a new round
+   * (UC-013).
+   */
   async addOrderItem(
     data: {
       readonly order_id?: string;
@@ -112,7 +119,10 @@ export const orderApi = {
     });
   },
 
-  /** Locks prices, reserves BOM stock & optional voucher, and saves quote (UC-014). */
+  /**
+   * Locks prices, reserves BOM stock & optional voucher, and saves quote
+   * (UC-014).
+   */
   async finalizeQuote(
     data: { readonly order_id: string; readonly voucher_code?: string | null },
     idempotencyKey?: string,

@@ -1,12 +1,12 @@
 """ShelfLifeRule ORM model matching inventory-service-erd.puml (UC-038)."""
 
-from app.core.database import Base
-from app.models.shelf_life_item_type import ShelfLifeItemType
+from shared.base_entity import BaseEntity
 from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
+from app.models.shelf_life_item_type import ShelfLifeItemType
 
 
 class ShelfLifeRule(Base, BaseEntity):

@@ -3,8 +3,9 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.models.quote_status import QuoteStatus
 from pydantic import BaseModel, ConfigDict
+
+from app.models.quote_status import QuoteStatus
 
 
 class QuoteResponse(BaseModel):

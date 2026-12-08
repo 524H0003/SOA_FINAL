@@ -1,27 +1,15 @@
-
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-
-
-
-
-
-
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
-import { restaurantService } from "@/src/services/RealRestaurantService";
+import { restaurantService } from "@/src/services/restaurantService";
 import {
   type DiningTable,
   PERMISSIONS,
   type TableStatus,
 } from "@/src/types/restaurant";
-import {
-  getElapsedMinutes,
-  hasBitPermission,
-} from "@/src/utils/formatters";
-
+import { getElapsedMinutes, hasBitPermission } from "@/src/utils/formatters";
 
 /** Formats elapsed table seating duration into natural Vietnamese text. */
 export function formatElapsedDining(openedAt: string): string {
@@ -51,6 +39,7 @@ export function getFloorStatusHint(status: TableStatus): string {
 
 /**
  * Dining table management screen:
+ *
  * - Admin/HTTT manages branch areas, table configuration & static QR identities
  * - Floor staff & managers operate live customer sessions & POS links
  */
@@ -134,7 +123,7 @@ export function useTablesController() {
 
   /** Closes an occupied table session with unpaid & cooking guards. */
   async function handleCloseSession(tableId: string): Promise<void> {
-    const res =await  await restaurantService.closeTableSession(tableId);
+    const res = await await restaurantService.closeTableSession(tableId);
     refreshState();
     if (res.ok) {
       toast.info(res.message);
@@ -162,7 +151,7 @@ export function useTablesController() {
 
   /** Deletes an idle available dining table from the active branch. */
   async function handleDeleteTable(tbl: DiningTable): Promise<void> {
-    const res =await  await restaurantService.deleteDiningTable(tbl.id);
+    const res = await await restaurantService.deleteDiningTable(tbl.id);
     if (!res.ok) {
       toast.error(res.message);
       return;
@@ -297,16 +286,41 @@ export function useTablesController() {
     return sess ? `/menu?t=${sess.qrToken}` : null;
   }
 
-  /** Copies secure QR menu URL to clipboard without switching staff role. */
-  function handleCopyQrLink(tbl: DiningTable): void {
+  /** Copies secure QR menu URL to clipboard with HTTP fallback when Clipboard API is restricted. */
+  async function handleCopyQrLink(tbl: DiningTable): Promise<void> {
     const qrLink = getQrUrlForTable(tbl);
     if (!qrLink) {
       toast.error("Cần mở bàn phục vụ trước khi sao chép mã QR.");
       return;
     }
     const fullUrl = `${window.location.origin}${qrLink}`;
-    if (navigator.clipboard) {
-      void navigator.clipboard.writeText(fullUrl);
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = fullUrl;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      toast.error(`Không thể tự động sao chép. Link bàn: ${fullUrl}`);
+      return;
     }
     toast.success(`Đã sao chép link QR bàn ${tbl.tableNumber}.`);
   }
@@ -323,17 +337,60 @@ export function useTablesController() {
   }
 
   return {
-    navigate, state, currentUser, refreshState,
-    areaFilter, setAreaFilter, customAreasByBranch, setCustomAreasByBranch,
-    qrTable, setQrTable, addSheetOpen, setAddSheetOpen, editingTableId, setEditingTableId,
-    newCode, setNewCode, newArea, setNewArea, newCap, setNewCap, tableErrors, setTableErrors,
-    areaModalOpen, setAreaModalOpen, newAreaInput, setNewAreaInput,
-    editingAreaTarget, setEditingAreaTarget, renameAreaInput, setRenameAreaInput,
-    isAdmin, canManageTables, branchTables, branch, tableAreas, customAreas, areas,
-    areaSelectOptions, visibleTables, occupiedCount, availableCount, reservedCount,
-    handleOpenSession, handleCancelReservation, handleCloseSession, openTableDialog,
-    handleDeleteTable, handleSaveTable, handleAddArea, handleRenameAreaSave,
-    handleDeleteArea, getQrUrlForTable, handleCopyQrLink, handlePreviewCustomerQr,
+    navigate,
+    state,
+    currentUser,
+    refreshState,
+    areaFilter,
+    setAreaFilter,
+    customAreasByBranch,
+    setCustomAreasByBranch,
+    qrTable,
+    setQrTable,
+    addSheetOpen,
+    setAddSheetOpen,
+    editingTableId,
+    setEditingTableId,
+    newCode,
+    setNewCode,
+    newArea,
+    setNewArea,
+    newCap,
+    setNewCap,
+    tableErrors,
+    setTableErrors,
+    areaModalOpen,
+    setAreaModalOpen,
+    newAreaInput,
+    setNewAreaInput,
+    editingAreaTarget,
+    setEditingAreaTarget,
+    renameAreaInput,
+    setRenameAreaInput,
+    isAdmin,
+    canManageTables,
+    branchTables,
+    branch,
+    tableAreas,
+    customAreas,
+    areas,
+    areaSelectOptions,
+    visibleTables,
+    occupiedCount,
+    availableCount,
+    reservedCount,
+    handleOpenSession,
+    handleCancelReservation,
+    handleCloseSession,
+    openTableDialog,
+    handleDeleteTable,
+    handleSaveTable,
+    handleAddArea,
+    handleRenameAreaSave,
+    handleDeleteArea,
+    getQrUrlForTable,
+    handleCopyQrLink,
+    handlePreviewCustomerQr,
   };
 }
 /** Controller state and actions used by the tables floor view. */

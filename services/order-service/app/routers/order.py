@@ -1,5 +1,18 @@
 """OrderController implementing UC-013..UC-017 quote, requote, cancel, track, and KDS."""
 
+from fastapi import Depends, Header, HTTPException, Query, Request, status
+from fastapi_controllers import get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import (
+    MENU_MANAGE,
+    ORDER_CREATE,
+    ORDER_PROCESS,
+    PAYMENT_MAN,
+    REPORT_VIEW,
+    has_any_permission,
+)
+from sqlalchemy.orm import Session
+
 from app.clients.inventory_client import InventoryClient, get_inventory_client
 from app.clients.payment_client import PaymentClient, get_payment_client
 from app.clients.promotion_client import PromotionClient, get_promotion_client
@@ -7,7 +20,6 @@ from app.clients.restaurant_client import RestaurantClient, get_restaurant_clien
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.core.order_access import OrderAccessGuard
-from app.models.kitchen_station import KitchenStation
 from app.models.order_status import OrderStatus
 from app.schemas.order.order_cancel_request import OrderCancelRequest
 from app.schemas.order.order_line_ready_request import OrderLineReadyRequest
@@ -18,19 +30,6 @@ from app.schemas.order.order_response import OrderResponse
 from app.schemas.order.order_update_request import OrderUpdateRequest
 from app.services.order.order_service import OrderService
 from app.services.order.quote_service import QuoteService
-from fastapi import Depends, Header, HTTPException, Query, Request, status
-from fastapi_controllers import get, patch, post, router
-from sqlalchemy.orm import Session
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import (
-    MENU_MANAGE,
-    ORDER_CREATE,
-    ORDER_PROCESS,
-    PAYMENT_MAN,
-    REPORT_VIEW,
-    has_any_permission,
-)
 
 _STAFF_READ_BITS = [ORDER_CREATE, ORDER_PROCESS, PAYMENT_MAN, MENU_MANAGE, REPORT_VIEW]
 
@@ -99,7 +98,7 @@ class OrderController:
         self,
         request: Request,
         branch_id: str | None = Query(None),
-        station: KitchenStation | None = Query(None),
+        station: str | None = Query(None),
     ) -> list[OrderResponse]:
         """List CONFIRMED and SERVED orders for kitchen display filtered by station."""
         claims = await self.auth.require_permission(request, ORDER_PROCESS)

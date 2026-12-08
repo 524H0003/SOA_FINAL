@@ -1,16 +1,7 @@
-import {
-  ArrowLeft,
-  Save,
-} from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,7 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-
 import {
   DatePickerField,
   FormFieldError,
@@ -31,14 +21,7 @@ import {
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 
-
-
-
-
-import {
-  INGREDIENT_CATEGORIES,
-  STANDARD_UNITS,
-} from "../inventoryHelpers";
+import { INGREDIENT_CATEGORIES, STANDARD_UNITS } from "../inventoryHelpers";
 
 /** Props for the full-screen Create Ingredient view. */
 export interface InventoryIngredientCreateViewProps {
@@ -49,6 +32,10 @@ export interface InventoryIngredientCreateViewProps {
     setter: React.Dispatch<React.SetStateAction<Map<string, string>>>,
     key: string,
   ) => void;
+  /** Optional custom restaurant ingredient SKU code. */
+  readonly newIngSku: string;
+  /** Restaurant ingredient SKU setter. */
+  readonly setNewIngSku: (v: string) => void;
   /** Ingredient name value. */
   readonly newIngName: string;
   /** Ingredient name setter. */
@@ -80,7 +67,9 @@ export interface InventoryIngredientCreateViewProps {
   /** Ingredient form errors. */
   readonly ingErrors: ReadonlyMap<string, string>;
   /** Ingredient errors setter. */
-  readonly setIngErrors: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  readonly setIngErrors: React.Dispatch<
+    React.SetStateAction<Map<string, string>>
+  >;
   /** Cancel / back handler. */
   readonly onCancel: () => void;
   /** Ingredient submit handler. */
@@ -93,6 +82,8 @@ export function InventoryIngredientCreateView(
 ): React.JSX.Element {
   const {
     clearFieldError,
+    newIngSku,
+    setNewIngSku,
     newIngName,
     setNewIngName,
     newIngCategory,
@@ -126,19 +117,31 @@ export function InventoryIngredientCreateView(
         </Button>
       </InlineRow>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
         <Card className="h-full p-2">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg">
               Thông tin định danh &amp; Bảo quản
             </CardTitle>
-            <CardDescription>
-              Khai báo nguyên liệu mới vào danh mục kho của nhà hàng. thông
-              số chuẩn để liên kết với định lượng BOM và Kiểm soát Date.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Stack gap="lg">
+              <Stack gap="xs">
+                <Label htmlFor="ing-sku">Mã SKU nhà hàng (tuỳ chọn)</Label>
+                <Input
+                  id="ing-sku"
+                  className="h-11 font-mono uppercase"
+                  placeholder="Để trống để tự sinh NVL-XXXXXXXX..."
+                  aria-invalid={ingErrors.has("sku")}
+                  value={newIngSku}
+                  onChange={(e) => {
+                    setNewIngSku(e.target.value);
+                    clearFieldError(setIngErrors, "sku");
+                  }}
+                />
+                <FormFieldError message={ingErrors.get("sku")} />
+              </Stack>
+
               <Stack gap="xs">
                 <Label htmlFor="ing-name">Tên nguyên liệu</Label>
                 <Input
@@ -242,7 +245,7 @@ export function InventoryIngredientCreateView(
                   }}
                 />
                 <FormFieldError message={ingErrors.get("shelfLife")} />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Dùng để tự động tính hạn sử dụng khi bếp khui bao bì trong mục
                   Kiểm soát Date.
                 </p>
@@ -256,9 +259,6 @@ export function InventoryIngredientCreateView(
             <CardTitle className="text-lg">
               Tồn kho &amp; Kiểm soát HSD
             </CardTitle>
-            <CardDescription>
-              Thiết lập tồn đầu kỳ, mức cảnh báo đặt hàng và hạn sử dụng gốc.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Stack gap="lg">
@@ -316,10 +316,6 @@ export function InventoryIngredientCreateView(
                   }}
                 />
                 <FormFieldError message={ingErrors.get("expiry")} />
-                <p className="text-xs text-muted-foreground">
-                  Bắt buộc nhập khi tồn đầu lớn hơn 0 để theo dõi lô hàng sắp
-                  hết hạn.
-                </p>
               </Stack>
             </Stack>
           </CardContent>

@@ -2,6 +2,9 @@
 
 from datetime import UTC, datetime
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.hold_status import HoldStatus
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
@@ -13,8 +16,6 @@ from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.stock.stock_issue_create_request import StockIssueCreateRequest
 from app.services.recipe.recipe_service import convert_quantity
 from app.services.warehouse.warehouse_service import WarehouseService
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class StockIssueService:
@@ -34,16 +35,26 @@ class StockIssueService:
         )
 
     def list_issues(self, branch_id: str | None = None) -> list[StockIssue]:
-        """List stock issues optionally filtered by branch default warehouse."""
+        """List stock issues optionally filtered by branch ZONE warehouses."""
         query = self.db.query(StockIssue).filter(StockIssue.is_deleted.is_(False))
         if branch_id:
-            warehouse = self.warehouse_service.get_default_for_branch(branch_id)
-            query = query.filter(StockIssue.warehouse_id == warehouse.id)
+            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
+            wh_ids = (
+                [w.id for w in zone_whs]
+                if zone_whs
+                else [self.warehouse_service.get_zone_warehouse(branch_id).id]
+            )
+            query = query.filter(StockIssue.warehouse_id.in_(wh_ids))
         return query.order_by(StockIssue.created_at.desc()).all()
 
     def create_issue(self, data: StockIssueCreateRequest, *, issued_by: str) -> StockIssue:
-        """Create a DRAFT stock issue/pick document validating warehouse, ingredient, and unit."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
+        """Create a DRAFT stock issue/pick document.
+
+        Validates warehouse, ingredient, and unit. The target
+        warehouse must be ZONE type (only ZONE warehouses
+        can issue stock).
+        """
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
         ingredient = (
             self.db.query(Ingredient)
             .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))
@@ -52,7 +63,10 @@ class StockIssueService:
         if ingredient is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "INGREDIENT_NOT_FOUND", "message": "Ingredient not found"},
+                detail={
+                    "code": "INGREDIENT_NOT_FOUND",
+                    "message": "Ingredient not found",
+                },
             )
         converted_qty = convert_quantity(data.quantity_issued, data.unit, ingredient.unit)
         issue = StockIssue(
@@ -79,12 +93,18 @@ class StockIssueService:
         if issue is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail={"code": "STOCK_ISSUE_NOT_FOUND", "message": "Stock issue not found"},
+                detail={
+                    "code": "STOCK_ISSUE_NOT_FOUND",
+                    "message": "Stock issue not found",
+                },
             )
         if issue.status == StockIssueStatus.CONFIRMED:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail={"code": "ISSUE_ALREADY_CONFIRMED", "message": "Issue already confirmed"},
+                detail={
+                    "code": "ISSUE_ALREADY_CONFIRMED",
+                    "message": "Issue already confirmed",
+                },
             )
 
         already_consumed = False
@@ -126,6 +146,18 @@ class StockIssueService:
             before = stock.quantity_on_hand
             stock.quantity_on_hand = before - issue.quantity_issued
             stock.version += 1
+
+            # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry
+            source_ledger = self.db.query(StockLedger).filter(
+                StockLedger.warehouse_id == issue.warehouse_id,
+                StockLedger.ingredient_id == issue.ingredient_id,
+                StockLedger.change_type == StockLedgerType.INBOUND,
+                StockLedger.is_deleted.is_(False),
+            ).order_by(StockLedger.created_at.desc()).first()
+
+            supplier_sku = source_ledger.supplier_sku if source_ledger else None
+            supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
+
             self.db.add(
                 StockLedger(
                     stock_id=stock.id,
@@ -139,6 +171,8 @@ class StockIssueService:
                     reference_id=issue.id,
                     actor_id=confirmed_by,
                     reason=issue.notes or f"Confirmed issue {issue.reference_type}",
+                    supplier_sku=supplier_sku,
+                    supplier_item_name=supplier_item_name,
                     is_deleted=False,
                 )
             )

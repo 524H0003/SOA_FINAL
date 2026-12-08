@@ -1,5 +1,8 @@
 """BranchService implementing UC-007 branch lifecycle with active session/order guards."""
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.clients.order_client import OrderClient
 from app.models.branch import Branch
 from app.models.restaurant import Restaurant
@@ -8,8 +11,6 @@ from app.models.table_session import TableSession
 from app.models.table_session_status import TableSessionStatus
 from app.schemas.branch.branch_create_request import BranchCreateRequest
 from app.schemas.branch.branch_update_request import BranchUpdateRequest
-from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
 
 
 class BranchService:

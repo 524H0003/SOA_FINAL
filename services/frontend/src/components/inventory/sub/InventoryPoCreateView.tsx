@@ -1,9 +1,6 @@
-import {
-  ArrowLeft,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -46,10 +43,11 @@ import { computeAvailableStock } from "@/src/services/real-service/utils";
 import {
   type Ingredient,
   type Supplier,
+  type SupplierSkuMapping,
 } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
-import { type PoDraftLine } from "../inventoryHelpers";
+import { findSavedSupplierSku, type PoDraftLine } from "../inventoryHelpers";
 
 /** Props for full-screen Supplier Purchase Order (PO) creation view. */
 export interface InventoryPoCreateViewProps {
@@ -59,6 +57,8 @@ export interface InventoryPoCreateViewProps {
   readonly suppliers: readonly Supplier[];
   /** Branch ingredients list. */
   readonly branchIngredients: readonly Ingredient[];
+  /** Mapped external supplier SKUs for auto-filling by (supplier, ingredient). */
+  readonly supplierSkus?: readonly SupplierSkuMapping[];
   /** Clears a field error from a Map state setter. */
   readonly clearFieldError: (
     setter: React.Dispatch<React.SetStateAction<Map<string, string>>>,
@@ -66,7 +66,7 @@ export interface InventoryPoCreateViewProps {
   ) => void;
   /** Selected supplier id. */
   readonly poSupplierId: string;
-  /** Supplier id setter. */
+  /** Supplier id setter (with auto-fill of mapped supplier SKUs). */
   readonly setPoSupplierId: (v: string) => void;
   /** Delivery note. */
   readonly poNote: string;
@@ -87,7 +87,12 @@ export interface InventoryPoCreateViewProps {
   /** Updates a draft line row. */
   readonly onUpdatePoDraftLine: (
     rowKey: string,
-    patch: Partial<Pick<PoDraftLine, "ingredientId" | "orderedQty" | "unitCost">>,
+    patch: Partial<
+      Pick<
+        PoDraftLine,
+        "ingredientId" | "supplierSku" | "orderedQty" | "unitCost"
+      >
+    >,
   ) => void;
   /** Removes a draft line row. */
   readonly onRemovePoDraftRow: (rowKey: string) => void;
@@ -96,7 +101,9 @@ export interface InventoryPoCreateViewProps {
   /** PO form errors. */
   readonly poErrors: ReadonlyMap<string, string>;
   /** PO errors setter. */
-  readonly setPoErrors: React.Dispatch<React.SetStateAction<Map<string, string>>>;
+  readonly setPoErrors: React.Dispatch<
+    React.SetStateAction<Map<string, string>>
+  >;
   /** Returns from full-screen PO form back to Inventory tabs. */
   readonly onCancel: () => void;
   /** PO submit handler. */
@@ -110,6 +117,7 @@ export function InventoryPoCreateView(
   const {
     suppliers,
     branchIngredients,
+    supplierSkus = [],
     clearFieldError,
     poSupplierId,
     setPoSupplierId,
@@ -144,8 +152,7 @@ export function InventoryPoCreateView(
         <CardHeader>
           <CardTitle>Tạo phiếu đặt hàng Nhà cung cấp (PO)</CardTitle>
           <CardDescription>
-            Hàng chỉ cộng tồn sau khi xác nhận nhập kho. kiểm
-            đếm thực nhận.
+            Hàng chỉ cộng tồn sau khi xác nhận nhập kho. kiểm đếm thực nhận.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -240,11 +247,7 @@ export function InventoryPoCreateView(
                 Thêm nhiều mặt hàng, nhập số lượng đặt và đơn giá nhập dự kiến.
               </CardDescription>
             </Stack>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onAddPoDraftRow}
-            >
+            <Button type="button" variant="outline" onClick={onAddPoDraftRow}>
               <Plus />
               Thêm dòng hàng
             </Button>
@@ -257,6 +260,7 @@ export function InventoryPoCreateView(
                 <TableHeader>
                   <TableRow>
                     <TableHead>Nguyên liệu</TableHead>
+                    <TableHead>Mã SKU NCC (*)</TableHead>
                     <TableHead>Số lượng đặt</TableHead>
                     <TableHead>Đơn giá nhập (đ)</TableHead>
                     <TableHead>
@@ -275,6 +279,15 @@ export function InventoryPoCreateView(
                     const qtyNum = Number(row.orderedQty) || 0;
                     const costNum = Number(row.unitCost) || 0;
                     const lineTotal = Math.max(0, qtyNum * costNum);
+                    const savedSku = findSavedSupplierSku(
+                      supplierSkus,
+                      poSupplierId,
+                      row.ingredientId,
+                    );
+                    const matchesSaved =
+                      savedSku.length > 0 &&
+                      savedSku.toUpperCase() ===
+                        row.supplierSku.trim().toUpperCase();
                     return (
                       <TableRow key={row.rowKey}>
                         <TableCell>
@@ -304,6 +317,7 @@ export function InventoryPoCreateView(
                                 <SelectContent>
                                   {branchIngredients.map((ing) => (
                                     <SelectItem key={ing.id} value={ing.id}>
+                                      {ing.sku ? `[${ing.sku}] ` : ""}
                                       {ing.name} · Tồn:{" "}
                                       {computeAvailableStock(ing)} {ing.unit}
                                     </SelectItem>
@@ -311,9 +325,43 @@ export function InventoryPoCreateView(
                                 </SelectContent>
                               </Select>
                             </FullWidthSelectBox>
+                            {chosenIng?.sku ? (
+                              <MutedText>
+                                SKU nhà hàng: {chosenIng.sku}
+                              </MutedText>
+                            ) : null}
                             <FormFieldError
                               message={poErrors.get(
                                 `${row.rowKey}:ingredientId`,
+                              )}
+                            />
+                          </Stack>
+                        </TableCell>
+                        <TableCell>
+                          <Stack gap="xs">
+                            <Input
+                              placeholder="VD: NCC-BO-01"
+                              className="font-mono uppercase"
+                              aria-invalid={poErrors.has(
+                                `${row.rowKey}:supplierSku`,
+                              )}
+                              value={row.supplierSku}
+                              onChange={(e) =>
+                                onUpdatePoDraftLine(row.rowKey, {
+                                  supplierSku: e.target.value,
+                                })
+                              }
+                            />
+                            {matchesSaved ? (
+                              <Badge variant="secondary" className="w-fit text-xs">
+                                Đã lưu sẵn theo NCC
+                              </Badge>
+                            ) : row.supplierSku.trim().length > 0 ? (
+                              <MutedText>Sẽ tự lưu cho lần sau</MutedText>
+                            ) : null}
+                            <FormFieldError
+                              message={poErrors.get(
+                                `${row.rowKey}:supplierSku`,
                               )}
                             />
                           </Stack>
@@ -325,7 +373,9 @@ export function InventoryPoCreateView(
                               step="0.1"
                               min="0"
                               placeholder={
-                                chosenIng ? `SL (${chosenIng.unit})` : "Nhập SL..."
+                                chosenIng
+                                  ? `SL (${chosenIng.unit})`
+                                  : "Nhập SL..."
                               }
                               aria-invalid={poErrors.has(
                                 `${row.rowKey}:orderedQty`,
@@ -338,9 +388,7 @@ export function InventoryPoCreateView(
                               }
                             />
                             <FormFieldError
-                              message={poErrors.get(
-                                `${row.rowKey}:orderedQty`,
-                              )}
+                              message={poErrors.get(`${row.rowKey}:orderedQty`)}
                             />
                           </Stack>
                         </TableCell>

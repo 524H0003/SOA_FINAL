@@ -1,12 +1,12 @@
 """Main FastAPI application for the Media Storage & Distribution Service."""
 
 import uvicorn
+from fastapi_controllers import create_router
+from shared.app_factory import create_app
+
 from app.core.config import settings
 from app.core.runtime import get_engine, get_metadata
 from app.routers.media import MediaController
-from fastapi_controllers import create_router
-
-from shared.app_factory import create_app
 
 routers = [create_router(MediaController)]
 

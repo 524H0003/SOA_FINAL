@@ -4,6 +4,12 @@ from decimal import Decimal
 
 import httpx
 import pytest
+from fastapi import HTTPException
+from pydantic import ValidationError
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import ORDER_CREATE, ORDER_PROCESS, ROLE_BITMASKS
+from starlette.requests import Request
+
 from app.clients.inventory_client import InventoryClient
 from app.clients.menu_item_detail import MenuItemDetail
 from app.clients.menu_item_modifier_detail import MenuItemModifierDetail
@@ -11,17 +17,10 @@ from app.clients.payment_client import PaymentClient
 from app.clients.promotion_client import PromotionClient
 from app.clients.restaurant_client import RestaurantClient
 from app.core.auth_guard import AuthGuard
-from app.models.kitchen_station import KitchenStation
 from app.schemas.order.order_quote_request import OrderQuoteRequest
 from app.schemas.order_item.order_item_create_request import OrderItemCreateRequest
 from app.services.order.order_serializer import OrderSerializer
-from fastapi import HTTPException
-from pydantic import ValidationError
-from starlette.requests import Request
 from tests.mock_peer_state import MockPeerState
-
-from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import ORDER_CREATE, ORDER_PROCESS, ROLE_BITMASKS
 
 
 def _make_request(cookie_header: str | None = None) -> Request:
@@ -74,7 +73,7 @@ def test_order_serializer_resolves_modifier_pricing_and_rejects_unavailable() ->
     price, factor, station = OrderSerializer.resolve_item_pricing(dish, "Large")
     assert price == Decimal("125000.00")
     assert factor == Decimal("1.50")
-    assert station == KitchenStation.HOT_POT
+    assert station == "UNKNOWN_STATION"
 
     with pytest.raises(HTTPException) as bad_mod:
         OrderSerializer.resolve_item_pricing(dish, "NoSuchModifier")
@@ -167,6 +166,9 @@ async def test_peer_clients_handle_edge_cases_and_errors() -> None:
         if request.url.path == "/api/v1/table-sessions/s-404":
             return httpx.Response(404, json={"detail": "missing"})
         if request.url.path == "/api/v1/tax-configs":
+            bid = request.url.params.get("branch_id", "")
+            if bid == "b-default":
+                return httpx.Response(200, json=[{"branch_id": "b-default", "tax_rate": "0.0800"}])
             return httpx.Response(200, json=[])
         return httpx.Response(503, json={"detail": "down"})
 

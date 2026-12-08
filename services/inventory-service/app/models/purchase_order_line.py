@@ -2,11 +2,11 @@
 
 from decimal import Decimal
 
-from app.core.database import Base
+from shared.base_entity import BaseEntity
 from sqlalchemy import ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from shared.base_entity import BaseEntity
+from app.core.database import Base
 
 
 class PurchaseOrderLine(Base, BaseEntity):
@@ -34,3 +34,5 @@ class PurchaseOrderLine(Base, BaseEntity):
         default=Decimal("0.0000"),
     )
     unit_cost: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
+    supplier_sku: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    supplier_item_name: Mapped[str | None] = mapped_column(String(255), nullable=True)

@@ -6,7 +6,7 @@
 
 ![Vòng đời giữ tồn kho](../public/07-architecture/state-machines/inventory-hold-state.png)
 
-Phạm vi: `UC-018`–`UC-027`, `UC-037`–`UC-039`, `UC-042` (nguyên liệu, kho mặc định chi nhánh, nhà cung cấp & PO, bảng giá NVL, kiểm soát hạn sử dụng / mẫu BTP / mẫu tem nhiệt, BOM, nhập/xuất/xuất hủy, kiểm kê kèm lịch sử, cảnh báo tồn thấp và giữ tồn). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
+Phạm vi: `UC-018`–`UC-027`, `UC-037`–`UC-039`, `UC-042`, `UC-045`–`UC-048` (nguyên liệu, kho mặc định chi nhánh, nhà cung cấp & PO, bảng giá NVL, kiểm soát hạn sử dụng / mẫu BTP / mẫu tem nhiệt, BOM, nhập/xuất/xuất hủy, kiểm kê kèm lịch sử, cảnh báo tồn thấp, giữ tồn, **phân cấp kho MAIN/KITCHEN, chuyển kho, truy vết ngược, KDS chỉ lấy từ KITCHEN**). Mỗi UC dùng bảng 14 trường (`Trường thông tin | Nội dung chi tiết`). Tài liệu tổng quan định nghĩa ACT, SYS và BR.
 
 **Cơ chế tồn kho hai luồng:**
 - **Trực tiếp (Tự động theo BOM):** Khâu thanh toán giảm `available` (`reserved`); `PaymentSucceeded` chuyển sang chờ đối soát cuối ngày; cuối ngày Quản lý xác nhận chốt sổ trừ `physical` (`quantity_on_hand`).
@@ -333,3 +333,95 @@ Phạm vi: `UC-018`–`UC-027`, `UC-037`–`UC-039`, `UC-042` (nguyên liệu, k
 ![UC-042 Hoạt động](../public/05-activities/04-inventory-service/uc-042-manage-suppliers-po.png)
 
 ![UC-042 Trình tự](../public/06-sequences/04-inventory-service/uc-042-manage-suppliers-po.png)
+
+## UC-045: Quản lý phân cấp kho MAIN/KITCHEN
+
+| Trường thông tin | Nội dung chi tiết |
+| --- | --- |
+| Use Case ID | UC-045 |
+| Use Case Name | Quản lý phân cấp kho MAIN/KITCHEN |
+| Version / Status | v3.0 — Đã chốt |
+| Priority | Cao |
+| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Secondary Actors | SYS-02 (Restaurant Service), SYS-04 (Inventory Service) |
+| Brief Description | Vận hành theo mô hình 1 chi nhánh = 1 kho MAIN (is_default) + nhiều kho KITCHEN (parent=MAIN); KITCHEN bắt buộc có parent MAIN cùng branch; MAIN không được có parent; chỉ MAIN được is_default; xóa mềm chặn khi MAIN có KITCHEN con hoặc kho đang dùng. |
+| Trigger | Quản lý hoặc Quản trị HTTT thiết lập hoặc truy xuất cấu hình kho chi nhánh. |
+| Preconditions | Tài khoản có quyền `INVENTORY_MAN`; chi nhánh tham chiếu hợp lệ. |
+| Postconditions (Success) | Phân cấp kho MAIN/KITCHEN được xác định chính xác và tách biệt tồn kho theo từng chi nhánh; ràng buộc duy nhất MAIN và parent MAIN cho KITCHEN được thực thi. |
+| Basic Flow | 1. Quản lý hoặc Quản trị HTTT chọn chi nhánh để lấy kho mặc định hoặc khai báo kho (`POST /api/v1/warehouses`).<br>2. Hệ thống kiểm tra quyền, xác minh chi nhánh qua Restaurant Service và kiểm tra tính duy nhất kho MAIN (is_default) trên branch.<br>3. Khi tạo KITCHEN: hệ thống bắt buộc `parent_warehouse_id` trỏ đến MAIN của cùng branch, `warehouse_type=KITCHEN`, `is_default=false`.<br>4. Khi tạo MAIN: hệ thống chặn nếu đã có MAIN khác trên branch, chặn `parent_warehouse_id`, bắt buộc `is_default=true`, `warehouse_type=MAIN`.<br>5. Khi xóa mềm MAIN: chặn nếu còn KITCHEN con hoặc kho đang có stock/hold. Khi xóa mềm KITCHEN: chặn nếu kho đang có stock/hold. |
+| Alternative Flows | 1a — Điều chỉnh tên, vị trí, storage_type của kho: kiểm tra quyền và cập nhật các trường hợp lệ. |
+| Exception Flows | 2a — Trùng kho MAIN trên cùng chi nhánh: trả `409 MAIN_WAREHOUSE_EXISTS`.<br>2b — Tạo KITCHEN không có parent MAIN hoặc parent không phải MAIN: trả `400 PARENT_MUST_BE_MAIN`.<br>2c — Tạo KITCHEN với `is_default=true`: trả `400 KITCHEN_CANNOT_BE_DEFAULT`.<br>2d — Tạo MAIN với `parent_warehouse_id`: trả `400 MAIN_CANNOT_HAVE_PARENT`.<br>2e — Xóa mềm MAIN có KITCHEN con: trả `409 MAIN_HAS_CHILDREN`.<br>2f — Xóa mềm kho đang dùng (có stock/hold): trả `409 WAREHOUSE_IN_USE`. |
+| Business Rules (BR) | BR-004, BR-012, BR-017, BR-024 |
+
+![UC-045 Hoạt động](../public/05-activities/04-inventory-service/uc-045-warehouse-hierarchy.png)
+
+![UC-045 Trình tự](../public/06-sequences/04-inventory-service/uc-045-warehouse-hierarchy.png)
+
+## UC-046: Chuyển kho MAIN→KITCHEN
+
+| Trường thông tin | Nội dung chi tiết |
+| --- | --- |
+| Use Case ID | UC-046 |
+| Use Case Name | Chuyển kho MAIN→KITCHEN |
+| Version / Status | v3.0 — Đã chốt |
+| Priority | Cao |
+| Primary Actor | ACT-03 (Quản lý) |
+| Secondary Actors | SYS-04 (Inventory Service) |
+| Brief Description | Manager (INVENTORY_MAN) tạo phiếu chuyển kho DRAFT (source=MAIN, dest=KITCHEN, cùng branch, document_no duy nhất); duyệt/complete trừ source stock, cộng dest stock, ghi 2 StockLedger (TRANSFER_OUT/IN), kế thừa lot_no/supplier_ref/expiry_date từ source; chặn khi source stock không đủ. |
+| Trigger | Quản lý nạp nguyên liệu từ kho tổng (MAIN) xuống kho bếp (KITCHEN) theo ca hoặc định kỳ. |
+| Preconditions | Tài khoản có quyền `INVENTORY_MAN`; branch có MAIN (is_default) và ít nhất 1 KITCHEN (parent=MAIN); nguyên liệu có stock tại MAIN. |
+| Postconditions (Success) | Phiếu chuyển kho hoàn tất (`COMPLETED`), stock MAIN giảm, stock KITCHEN tăng, 2 bút toán StockLedger (TRANSFER_OUT tại MAIN, TRANSFER_IN tại KITCHEN) cùng giao dịch, lot_no/supplier_ref/expiry_date được kế thừa từ source stock. |
+| Basic Flow | 1. Quản lý chọn branch, source=MAIN, dest=KITCHEN, nhập document_no, danh sách dòng (ingredient_id, lot_no, expiry_date, requested_qty, unit), ghi chú (`POST /api/v1/stock-transfers`).<br>2. Hệ thống kiểm tra quyền `INVENTORY_MAN`, validate source type MAIN, dest type KITCHEN, cùng branch, document_no duy nhất, unit khớp Ingredient.unit.<br>3. Hệ thống tạo phiếu DRAFT, trả transfer_id.<br>4. Quản lý duyệt/complete phiếu (`POST /api/v1/stock-transfers/{id}/complete`).<br>5. Hệ thống khóa source stock (SELECT FOR UPDATE), kiểm tra quantity_on_hand >= requested_qty cho từng dòng.<br>6. Hệ thống trừ source stock, cộng dest stock (tạo mới nếu chưa có), ghi 2 StockLedger (TRANSFER_OUT/IN) trong cùng giao dịch, copy lot_no/supplier_ref/expiry_date từ source sang dest.<br>7. Hệ thống cập nhật phiếu sang COMPLETED, trả kết quả. |
+| Alternative Flows | 3a — Quản lý hủy phiếu DRAFT (`POST /api/v1/stock-transfers/{id}/cancel`) — chuyển sang CANCELLED, không thay đổi stock.<br>4a — Tra cứu danh sách phiếu chuyển kho theo branch, status, khoảng ngày. |
+| Exception Flows | 2a — Source không phải MAIN hoặc dest không phải KITCHEN: trả `400 INVALID_WAREHOUSE_TYPE`.<br>2b — Source và dest khác branch: trả `400 WAREHOUSE_BRANCH_MISMATCH`.<br>2c — Trùng document_no: trả `409 DOCUMENT_NO_EXISTS`.<br>5a — Source stock không đủ quantity_on_hand cho bất kỳ dòng nào: trả `409 INSUFFICIENT_SOURCE_STOCK` kèm danh sách nguyên liệu thiếu.<br>5b — Unit không khớp Ingredient.unit: trả `400 UNIT_MISMATCH`. |
+| Business Rules (BR) | BR-004, BR-008, BR-010, BR-012, BR-017, BR-025 |
+
+![UC-046 Hoạt động](../public/05-activities/04-inventory-service/uc-046-stock-transfer.png)
+
+![UC-046 Trình tự](../public/06-sequences/04-inventory-service/uc-046-stock-transfer.png)
+
+## UC-047: Truy vết ngược Order → Lô → NCC
+
+| Trường thông tin | Nội dung chi tiết |
+| --- | --- |
+| Use Case ID | UC-047 |
+| Use Case Name | Truy vết ngược Order → Lô → NCC |
+| Version / Status | v3.0 — Đã chốt |
+| Priority | Trung bình |
+| Primary Actor | ACT-03 (Quản lý), ACT-05 (Quản trị HTTT) |
+| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service) |
+| Brief Description | GET /api/v1/traceability/order/{order_id} trả chuỗi đầy đủ: Order → StockHold/Issue → StockLedger(HOLD_CONSUME/ISSUE) → StockTransferLine → StockReceiptLine (lot_no, supplier_ref, expiry_date) → StockReceipt (supplier_ref/PO) → Supplier. |
+| Trigger | Quản lý hoặc Quản trị HTTT cần truy xuất nguồn gốc nguyên liệu của một đơn hàng để đối soát hoặc xử lý khiếu nại. |
+| Preconditions | Order tồn tại; Inventory Service có dữ liệu hold/issue/transfer/receipt liên quan. |
+| Postconditions (Success) | Trả về chuỗi truy vết đầy đủ từ Order đến NCC, bao gồm lot_no, expiry_date, supplier_ref, purchase_order_id, supplier_name. |
+| Basic Flow | 1. Quản lý hoặc Quản trị HTTT gọi `GET /api/v1/traceability/order/{order_id}`.<br>2. Hệ thống truy vấn StockHold (reference_type=ORDER, reference_id=order_id) và StockIssue (reference_type=ORDER, reference_id=order_id).<br>3. Với mỗi hold/issue: truy xuất StockLedger (HOLD_CONSUME/ISSUE) để lấy balance_before/after.<br>4. Nếu nguyên liệu đến từ KITCHEN qua StockTransfer: truy xuất StockTransferLine (source_stock_id) → StockReceiptLine (lot_no, supplier_ref, expiry_date) → StockReceipt (supplier_ref, purchase_order_id) → Supplier.<br>5. Hệ thống tổng hợp và trả chuỗi truy vết theo cấu trúc phân cấp. |
+| Alternative Flows | 1a — Truy vết theo lô: `GET /api/v1/traceability/lot/{lot_no}` trả lịch sử lô hàng (nhận, chuyển, tiêu thụ, hủy). |
+| Exception Flows | 1a — Order không tồn tại: trả `404 ORDER_NOT_FOUND`.<br>1b — Không tìm thấy hold/issue cho order: trả chuỗi rỗng với thông báo. |
+| Business Rules (BR) | BR-004, BR-010, BR-012, BR-017, BR-026 |
+
+![UC-047 Hoạt động](../public/05-activities/04-inventory-service/uc-047-traceability.png)
+
+![UC-047 Trình tự](../public/06-sequences/04-inventory-service/uc-047-traceability.png)
+
+## UC-048: KDS chỉ lấy từ KITCHEN
+
+| Trường thông tin | Nội dung chi tiết |
+| --- | --- |
+| Use Case ID | UC-048 |
+| Use Case Name | KDS chỉ lấy từ KITCHEN |
+| Version / Status | v3.0 — Đã chốt |
+| Priority | Cao |
+| Primary Actor | ACT-06 (Bếp / KDS) |
+| Secondary Actors | SYS-03 (Order Service), SYS-04 (Inventory Service) |
+| Brief Description | StockIssue validate warehouse_id phải type KITCHEN; KDS (ORDER_PROCESS) không thể tạo StockIssue từ MAIN; StockReceipt validate warehouse_id phải type MAIN. |
+| Trigger | Bếp xác nhận lấy nguyên liệu cho đơn (StockIssue) hoặc Quản lý nhận hàng NCC (StockReceipt). |
+| Preconditions | Tài khoản có quyền `ORDER_PROCESS` (KDS) hoặc `INVENTORY_MAN` (Quản lý); branch có MAIN và KITCHEN. |
+| Postconditions (Success) | StockIssue chỉ chấp nhận warehouse type KITCHEN; StockReceipt chỉ chấp nhận warehouse type MAIN; vi phạm trả `400 INVALID_WAREHOUSE_TYPE`. |
+| Basic Flow | 1. KDS (ORDER_PROCESS) gửi yêu cầu tạo StockIssue cho đơn (`POST /api/v1/stock-issues`).<br>2. Hệ thống kiểm tra warehouse_id: phải type KITCHEN, cùng branch với user; nếu MAIN → trả `400 INVALID_WAREHOUSE_TYPE`.<br>3. Quản lý (INVENTORY_MAN) gửi yêu cầu tạo StockReceipt (`POST /api/v1/stock-receipts`).<br>4. Hệ thống kiểm tra warehouse_id: phải type MAIN; nếu KITCHEN → trả `400 INVALID_WAREHOUSE_TYPE`. |
+| Alternative Flows | 1a — Tra cứu StockIssue/StockReceipt theo branch, status, khoảng ngày. |
+| Exception Flows | 2a — StockIssue warehouse type MAIN: trả `400 INVALID_WAREHOUSE_TYPE`.<br>4a — StockReceipt warehouse type KITCHEN: trả `400 INVALID_WAREHOUSE_TYPE`. |
+| Business Rules (BR) | BR-004, BR-008, BR-012, BR-027 |
+
+![UC-048 Hoạt động](../public/05-activities/04-inventory-service/uc-048-kds-kitchen-only.png)
+
+![UC-048 Trình tự](../public/06-sequences/04-inventory-service/uc-048-kds-kitchen-only.png)
