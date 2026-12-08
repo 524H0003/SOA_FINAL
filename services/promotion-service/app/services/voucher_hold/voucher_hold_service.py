@@ -73,7 +73,6 @@ class VoucherHoldService:
             if existing is not None:
                 return self._serialize(existing), False
 
-            # Delete any CONSUMED hold with the same idempotency_key to avoid unique constraint violation
             consumed_hold = (
                 self.db.query(VoucherHold)
                 .filter(
