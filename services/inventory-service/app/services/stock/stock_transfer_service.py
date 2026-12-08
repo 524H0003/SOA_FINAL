@@ -2,10 +2,14 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
+
+if TYPE_CHECKING:
+    from app.models.daily_stock_availability import DailyStockAvailability
 
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
@@ -90,19 +94,21 @@ class StockTransferService:
         self.session.refresh(transfer)
         return self._to_response(transfer)
 
-    def complete_transfer(self, transfer_id: str, user_id: str) -> StockTransferResponse:
-        """Atomically complete a stock transfer.
-
-        Ship from source, receive at dest, create ledger entries.
-        """
+    def _require_transfer(
+        self, transfer_id: str, expected_status: StockTransferStatus
+    ) -> StockTransfer:
+        """Fetch transfer and assert expected workflow status."""
         transfer = self.session.get(StockTransfer, transfer_id)
-        if not transfer:
+        if not transfer or transfer.is_deleted:
             raise ValueError("Transfer not found")
+        if transfer.status != expected_status:
+            raise ValueError(
+                f"Transfer must be in {expected_status.value} status, current: {transfer.status}"
+            )
+        return transfer
 
-        if transfer.status != StockTransferStatus.DRAFT:
-            raise ValueError(f"Transfer must be in DRAFT status, current: {transfer.status}")
-
-        # Validate all lines have available stock at source (aggregate per warehouse/ingredient)
+    def _validate_source_stock(self, transfer: StockTransfer) -> None:
+        """Ensure every transfer line has sufficient available stock at source warehouse."""
         for line in transfer.lines:
             stock = self.session.execute(
                 select(Stock).where(
@@ -113,136 +119,266 @@ class StockTransferService:
                     )
                 )
             ).scalar_one_or_none()
-
-            if not stock or stock.quantity_on_hand < line.requested_qty:
+            available = (
+                stock.quantity_on_hand - stock.reserved_quantity if stock else Decimal("0")
+            )
+            if not stock or available < line.requested_qty:
                 raise ValueError(
                     f"Insufficient stock for ingredient {line.ingredient_id} "
-                    f"at source warehouse. Available: {stock.quantity_on_hand if stock else 0}, "
+                    f"at source warehouse. Available: {available}, "
                     f"Requested: {line.requested_qty}"
                 )
 
-        # All validations passed - perform atomic operations
-        now = datetime.now(UTC)
+    def _find_supplier_lineage(
+        self,
+        warehouse_id: str,
+        ingredient_id: str,
+        *,
+        transfer_id: str | None = None,
+    ) -> tuple[str | None, str | None]:
+        """Resolve supplier SKU lineage from transfer-out or latest source inbound ledger."""
+        if transfer_id is not None:
+            out_ledger = self.session.execute(
+                select(StockLedger)
+                .where(
+                    and_(
+                        StockLedger.reference_type == "STOCK_TRANSFER",
+                        StockLedger.reference_id == transfer_id,
+                        StockLedger.ingredient_id == ingredient_id,
+                        StockLedger.change_type == StockLedgerType.TRANSFER_OUT,
+                        StockLedger.is_deleted.is_(False),
+                    )
+                )
+                .order_by(StockLedger.created_at.desc())
+                .limit(1)
+            ).scalars().first()
+            if out_ledger is not None and (
+                out_ledger.supplier_sku is not None or out_ledger.supplier_item_name is not None
+            ):
+                return out_ledger.supplier_sku, out_ledger.supplier_item_name
 
-        # 1. Update transfer header
+        source_ledger = self.session.execute(
+            select(StockLedger)
+            .where(
+                and_(
+                    StockLedger.warehouse_id == warehouse_id,
+                    StockLedger.ingredient_id == ingredient_id,
+                    StockLedger.change_type == StockLedgerType.INBOUND,
+                    StockLedger.is_deleted.is_(False),
+                )
+            )
+            .order_by(StockLedger.created_at.desc())
+            .limit(1)
+        ).scalars().first()
+        if source_ledger is None:
+            return None, None
+        return source_ledger.supplier_sku, source_ledger.supplier_item_name
+
+    def _ship_line(
+        self,
+        transfer: StockTransfer,
+        line: StockTransferLine,
+        actor_id: str,
+    ) -> tuple[str | None, str | None]:
+        """Deduct source MAIN stock and write TRANSFER_OUT ledger preserving supplier SKU."""
+        source_stock = self.session.execute(
+            select(Stock).where(
+                and_(
+                    Stock.warehouse_id == transfer.source_warehouse_id,
+                    Stock.ingredient_id == line.ingredient_id,
+                    Stock.is_deleted.is_(False),
+                )
+            )
+        ).scalar_one_or_none()
+        if not source_stock:
+            raise ValueError(
+                f"Source stock not found for ingredient {line.ingredient_id} "
+                f"in warehouse {transfer.source_warehouse_id}"
+            )
+        before = source_stock.quantity_on_hand
+        source_stock.quantity_on_hand = before - line.requested_qty
+        source_stock.version += 1
+
+        supplier_sku, supplier_item_name = self._find_supplier_lineage(
+            transfer.source_warehouse_id, line.ingredient_id
+        )
+        self.session.add(
+            StockLedger(
+                stock_id=source_stock.id,
+                warehouse_id=transfer.source_warehouse_id,
+                ingredient_id=line.ingredient_id,
+                change_type=StockLedgerType.TRANSFER_OUT,
+                quantity_change=-line.requested_qty,
+                balance_before=before,
+                balance_after=source_stock.quantity_on_hand,
+                reference_type="STOCK_TRANSFER",
+                reference_id=transfer.id,
+                actor_id=actor_id,
+                reason=f"Transfer out {transfer.document_no} line {line.id}",
+                supplier_sku=supplier_sku,
+                supplier_item_name=supplier_item_name,
+                is_deleted=False,
+            )
+        )
+        return supplier_sku, supplier_item_name
+
+    def _receive_line(
+        self,
+        transfer: StockTransfer,
+        line: StockTransferLine,
+        actor_id: str,
+        qty: Decimal,
+        *,
+        supplier_lineage: tuple[str | None, str | None] | None = None,
+    ) -> None:
+        """Credit destination ZONE stock and write TRANSFER_IN ledger."""
+        dest_stock = self.session.execute(
+            select(Stock).where(
+                and_(
+                    Stock.warehouse_id == transfer.dest_warehouse_id,
+                    Stock.ingredient_id == line.ingredient_id,
+                    Stock.is_deleted.is_(False),
+                )
+            )
+        ).scalar_one_or_none()
+
+        if dest_stock:
+            before = dest_stock.quantity_on_hand
+            dest_stock.quantity_on_hand = before + qty
+            dest_stock.version += 1
+            if dest_stock.primary_expiry_date is None and line.expiry_date is not None:
+                dest_stock.primary_expiry_date = line.expiry_date
+        else:
+            dest_stock = Stock(
+                warehouse_id=transfer.dest_warehouse_id,
+                ingredient_id=line.ingredient_id,
+                quantity_on_hand=qty,
+                reserved_quantity=Decimal("0.0000"),
+                primary_expiry_date=line.expiry_date,
+                version=1,
+                is_deleted=False,
+            )
+            self.session.add(dest_stock)
+            self.session.flush()
+            before = Decimal("0.0000")
+
+        supplier_sku, supplier_item_name = (
+            supplier_lineage
+            if supplier_lineage is not None
+            else self._find_supplier_lineage(
+                transfer.source_warehouse_id,
+                line.ingredient_id,
+                transfer_id=transfer.id,
+            )
+        )
+        self.session.add(
+            StockLedger(
+                stock_id=dest_stock.id,
+                warehouse_id=transfer.dest_warehouse_id,
+                ingredient_id=line.ingredient_id,
+                change_type=StockLedgerType.TRANSFER_IN,
+                quantity_change=qty,
+                balance_before=before,
+                balance_after=dest_stock.quantity_on_hand,
+                reference_type="STOCK_TRANSFER",
+                reference_id=transfer.id,
+                actor_id=actor_id,
+                reason=f"Transfer in {transfer.document_no} line {line.id}",
+                supplier_sku=supplier_sku,
+                supplier_item_name=supplier_item_name,
+                is_deleted=False,
+            )
+        )
+
+    def ship_transfer(self, transfer_id: str, shipped_by: str) -> StockTransferResponse:
+        """Manager confirms picking from MAIN warehouse (DRAFT -> IN_TRANSIT)."""
+        transfer = self._require_transfer(transfer_id, StockTransferStatus.DRAFT)
+        self._validate_source_stock(transfer)
+
+        now = datetime.now(UTC)
+        transfer.status = StockTransferStatus.IN_TRANSIT
+        transfer.shipped_by = shipped_by
+        transfer.shipped_at = now
+
+        for line in transfer.lines:
+            line.status = StockTransferStatus.IN_TRANSIT
+            line.shipped_qty = line.requested_qty
+            self._ship_line(transfer, line, shipped_by)
+
+        self.session.commit()
+        self.session.refresh(transfer)
+        response = self._to_response(transfer)
+
+        dest_warehouse = self.session.get(Warehouse, transfer.dest_warehouse_id)
+        if dest_warehouse is not None:
+            from app.services.availability.availability_service import AvailabilityService
+
+            AvailabilityService(self.session).refresh_branch(dest_warehouse.branch_id)
+        return response
+
+    def receive_transfer(
+        self, transfer_id: str, received_by: str
+    ) -> tuple[StockTransferResponse, list["DailyStockAvailability"]]:
+        """Confirm receipt at ZONE warehouse (IN_TRANSIT -> RECEIVED) and refresh availability."""
+        transfer = self._require_transfer(transfer_id, StockTransferStatus.IN_TRANSIT)
+        dest_warehouse = self.session.get(Warehouse, transfer.dest_warehouse_id)
+        if not dest_warehouse:
+            raise ValueError("Destination warehouse not found")
+
+        now = datetime.now(UTC)
+        transfer.status = StockTransferStatus.RECEIVED
+        transfer.received_by = received_by
+        transfer.received_at = now
+
+        for line in transfer.lines:
+            qty = line.shipped_qty if line.shipped_qty > Decimal("0") else line.requested_qty
+            line.status = StockTransferStatus.RECEIVED
+            line.received_qty = qty
+            self._receive_line(transfer, line, received_by, qty)
+
+        self.session.commit()
+        self.session.refresh(transfer)
+        response = self._to_response(transfer)
+
+        from app.services.availability.availability_service import AvailabilityService
+
+        updated_rows, _ = AvailabilityService(self.session).refresh_branch(dest_warehouse.branch_id)
+        return response, updated_rows
+
+    def complete_transfer(self, transfer_id: str, user_id: str) -> StockTransferResponse:
+        """Atomically complete a stock transfer.
+
+        Ship from source, receive at dest, create ledger entries.
+        """
+        transfer = self._require_transfer(transfer_id, StockTransferStatus.DRAFT)
+        self._validate_source_stock(transfer)
+
+        now = datetime.now(UTC)
         transfer.status = StockTransferStatus.RECEIVED
         transfer.shipped_by = user_id
         transfer.shipped_at = now
         transfer.received_by = user_id
         transfer.received_at = now
 
-        # 2. Process each line
         for line in transfer.lines:
-            # Update line status
             line.status = StockTransferStatus.RECEIVED
             line.shipped_qty = line.requested_qty
             line.received_qty = line.requested_qty
-
-            # Decrease stock at source (MAIN)
-            source_stock = self.session.execute(
-                select(Stock).where(
-                    and_(
-                        Stock.warehouse_id == transfer.source_warehouse_id,
-                        Stock.ingredient_id == line.ingredient_id,
-                        Stock.is_deleted.is_(False),
-                    )
-                )
-            ).scalar_one_or_none()
-            if not source_stock:
-                raise ValueError(
-                    f"Source stock not found for ingredient {line.ingredient_id} "
-                    f"in warehouse {transfer.source_warehouse_id}"
-                )
-            source_stock.quantity_on_hand -= line.requested_qty
-
-            # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry for this lot
-            source_ledger = self.session.execute(
-                select(StockLedger)
-                .where(
-                    and_(
-                        StockLedger.warehouse_id == transfer.source_warehouse_id,
-                        StockLedger.ingredient_id == line.ingredient_id,
-                        StockLedger.change_type == StockLedgerType.INBOUND,
-                        StockLedger.is_deleted.is_(False),
-                    )
-                )
-                .order_by(StockLedger.created_at.desc())
-            ).scalar_one_or_none()
-
-            supplier_sku = source_ledger.supplier_sku if source_ledger else None
-            supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
-
-            # Create TRANSFER_OUT ledger at source
-            self.session.add(
-                StockLedger(
-                    stock_id=source_stock.id,
-                    warehouse_id=transfer.source_warehouse_id,
-                    ingredient_id=line.ingredient_id,
-                    change_type=StockLedgerType.TRANSFER_OUT,
-                    quantity_change=-line.requested_qty,
-                    balance_before=source_stock.quantity_on_hand + line.requested_qty,
-                    balance_after=source_stock.quantity_on_hand,
-                    reference_type="STOCK_TRANSFER",
-                    reference_id=transfer.id,
-                    actor_id=user_id,
-                    reason=f"Transfer out {transfer.document_no} line {line.id}",
-                    supplier_sku=supplier_sku,
-                    supplier_item_name=supplier_item_name,
-                    is_deleted=False,
-                )
-            )
-
-            # Increase stock at dest (KITCHEN) - create or update
-            dest_stock = self.session.execute(
-                select(Stock).where(
-                    and_(
-                        Stock.warehouse_id == transfer.dest_warehouse_id,
-                        Stock.ingredient_id == line.ingredient_id,
-                        Stock.is_deleted.is_(False),
-                    )
-                )
-            ).scalar_one_or_none()
-
-            if dest_stock:
-                before = dest_stock.quantity_on_hand
-                dest_stock.quantity_on_hand += line.requested_qty
-                dest_stock.version += 1
-            else:
-                dest_stock = Stock(
-                    warehouse_id=transfer.dest_warehouse_id,
-                    ingredient_id=line.ingredient_id,
-                    quantity_on_hand=line.requested_qty,
-                    reserved_quantity=Decimal("0.0000"),
-                    version=1,
-                    is_deleted=False,
-                )
-                self.session.add(dest_stock)
-                self.session.flush()
-                before = Decimal("0.0000")
-
-            # Create TRANSFER_IN ledger at dest
-            self.session.add(
-                StockLedger(
-                    stock_id=dest_stock.id,
-                    warehouse_id=transfer.dest_warehouse_id,
-                    ingredient_id=line.ingredient_id,
-                    change_type=StockLedgerType.TRANSFER_IN,
-                    quantity_change=line.requested_qty,
-                    balance_before=before,
-                    balance_after=dest_stock.quantity_on_hand,
-                    reference_type="STOCK_TRANSFER",
-                    reference_id=transfer.id,
-                    actor_id=user_id,
-                    reason=f"Transfer in {transfer.document_no} line {line.id}",
-                    supplier_sku=supplier_sku,
-                    supplier_item_name=supplier_item_name,
-                    is_deleted=False,
-                )
+            lineage = self._ship_line(transfer, line, user_id)
+            self._receive_line(
+                transfer, line, user_id, line.requested_qty, supplier_lineage=lineage
             )
 
         self.session.commit()
         self.session.refresh(transfer)
-        return self._to_response(transfer)
+        response = self._to_response(transfer)
+
+        dest_warehouse = self.session.get(Warehouse, transfer.dest_warehouse_id)
+        if dest_warehouse is not None:
+            from app.services.availability.availability_service import AvailabilityService
+
+            AvailabilityService(self.session).refresh_branch(dest_warehouse.branch_id)
+        return response
 
     def get_transfer(self, transfer_id: str) -> StockTransferResponse | None:
         """Get a stock transfer by ID."""

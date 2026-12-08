@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from app.models.event_outbox import EventOutbox
 from app.models.ingredient import Ingredient
 from app.models.stock import Stock
+from app.models.stock_ledger import StockLedger
+from app.models.stock_ledger_type import StockLedgerType
 from app.models.warehouse import Warehouse
 from app.models.warehouse_type import WarehouseType
 
@@ -303,7 +305,7 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     assert dish1["is_low_stock"] is True  # broth physical 8L <= min_threshold 12L
 
     # Reserve all 16 servings via Checkout Hold -> ZONE = 0, MAIN broth = 2L (4 servings)
-    # Tier 1: needs_replenishment=True, dish remains available while MAIN has stock
+    # ZONE = 0 -> dish is unavailable while MAIN > 0 triggers replenishment warning
     hold = client.post(
         "/api/v1/holds",
         json={
@@ -327,7 +329,7 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     assert dish1_after["max_servings"] == 0
     assert dish1_after["main_max_servings"] == 4
     assert dish1_after["needs_replenishment"] is True
-    assert dish1_after["is_available"] is True
+    assert dish1_after["is_available"] is False
 
     # hold and verify reverse traceability traces Order -> StockHold -> HOLD_CONSUME -> Transfer
     consumed = client.post(f"/api/v1/holds/{hold_id}/consume")
@@ -375,3 +377,174 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
         db_session.query(EventOutbox).filter(EventOutbox.event_type == "DishStockDepleted").count()
         >= 1
     )
+
+
+@pytest.mark.integration
+def test_three_step_kds_replenishment_handshake(
+    client: TestClient,
+    db_session: Session,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify KDS DRAFT request -> Manager ship -> KDS receive restores ZONE availability."""
+    b1 = seeded_inv["branch_1_id"]
+    broth_id = seeded_inv["broth_id"]
+
+    main_wh = (
+        db_session.query(Warehouse)
+        .filter(Warehouse.branch_id == b1, Warehouse.warehouse_type == WarehouseType.MAIN)
+        .first()
+    )
+    zone_wh = (
+        db_session.query(Warehouse)
+        .filter(Warehouse.branch_id == b1, Warehouse.warehouse_type == WarehouseType.ZONE)
+        .first()
+    )
+    assert main_wh is not None and zone_wh is not None
+
+    main_broth = (
+        db_session.query(Stock)
+        .filter(Stock.warehouse_id == main_wh.id, Stock.ingredient_id == broth_id)
+        .first()
+    )
+    zone_broth = (
+        db_session.query(Stock)
+        .filter(Stock.warehouse_id == zone_wh.id, Stock.ingredient_id == broth_id)
+        .first()
+    )
+    assert main_broth is not None and zone_broth is not None
+
+    # Deplete ZONE broth and record MAIN INBOUND supplier lineage
+    zone_broth.quantity_on_hand = Decimal("0.0000")
+    zone_broth.reserved_quantity = Decimal("0.0000")
+    db_session.add(
+        StockLedger(
+            stock_id=main_broth.id,
+            warehouse_id=main_wh.id,
+            ingredient_id=broth_id,
+            change_type=StockLedgerType.INBOUND,
+            quantity_change=Decimal("2.0000"),
+            balance_before=Decimal("0.0000"),
+            balance_after=main_broth.quantity_on_hand,
+            reference_type="PURCHASE_ORDER",
+            reference_id="po-lineage-1",
+            actor_id="mgr-b1",
+            supplier_sku="SKU-BROTH-MAIN",
+            supplier_item_name="Bone Broth Bag",
+            is_deleted=False,
+        )
+    )
+    db_session.commit()
+
+    refreshed_before = client.post(
+        "/api/v1/availability/refresh",
+        json={"branch_id": b1, "sync_menu": False},
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert refreshed_before.status_code == 200
+    dish1_before = next(
+        row for row in refreshed_before.json() if row["menu_item_id"] == "dish-1"
+    )
+    assert dish1_before["max_servings"] == 0
+    assert dish1_before["is_available"] is False
+    assert dish1_before["needs_replenishment"] is True
+
+    # 1. KDS discovers warehouses and submits DRAFT replenishment request
+    wh_res = client.get(
+        "/api/v1/warehouses",
+        params={"branch_id": b1},
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert wh_res.status_code == 200
+    assert len(wh_res.json()) >= 2
+
+    draft = client.post(
+        "/api/v1/stock-transfers",
+        json={
+            "document_no": "TRF-KDS-3STEP-01",
+            "source_warehouse_id": main_wh.id,
+            "dest_warehouse_id": zone_wh.id,
+            "lines": [
+                {
+                    "ingredient_id": broth_id,
+                    "lot_no": "LOT-BROTH-2",
+                    "expiry_date": (date.today() + timedelta(days=10)).isoformat(),
+                    "requested_qty": "1.5000",
+                    "unit": "l",
+                }
+            ],
+            "notes": "KDS emergency broth request",
+        },
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert draft.status_code == 201
+    transfer_id = draft.json()["id"]
+    assert draft.json()["status"] == "DRAFT"
+
+    # KDS cannot confirm picking from MAIN; Manager must ship
+    assert (
+        client.post(
+            f"/api/v1/stock-transfers/{transfer_id}/ship",
+            headers={"Cookie": "access_token=kds_b1"},
+        ).status_code
+        == 403
+    )
+
+    # 2. Manager confirms picking (DRAFT -> IN_TRANSIT)
+    shipped = client.post(
+        f"/api/v1/stock-transfers/{transfer_id}/ship",
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert shipped.status_code == 200
+    assert shipped.json()["status"] == "IN_TRANSIT"
+    assert Decimal(shipped.json()["lines"][0]["shipped_qty"]) == Decimal("1.5000")
+
+    db_session.refresh(main_broth)
+    assert main_broth.quantity_on_hand == Decimal("0.5000")
+
+    out_ledger = (
+        db_session.query(StockLedger)
+        .filter(
+            StockLedger.reference_id == transfer_id,
+            StockLedger.change_type == StockLedgerType.TRANSFER_OUT,
+        )
+        .first()
+    )
+    assert out_ledger is not None
+    assert out_ledger.supplier_sku == "SKU-BROTH-MAIN"
+    assert out_ledger.supplier_item_name == "Bone Broth Bag"
+
+    # 3. KDS confirms receipt (IN_TRANSIT -> RECEIVED) and restores dish availability
+    received = client.post(
+        f"/api/v1/stock-transfers/{transfer_id}/receive",
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert received.status_code == 200
+    assert received.json()["status"] == "RECEIVED"
+    assert Decimal(received.json()["lines"][0]["received_qty"]) == Decimal("1.5000")
+
+    db_session.refresh(zone_broth)
+    assert zone_broth.quantity_on_hand == Decimal("1.5000")
+
+    in_ledger = (
+        db_session.query(StockLedger)
+        .filter(
+            StockLedger.reference_id == transfer_id,
+            StockLedger.change_type == StockLedgerType.TRANSFER_IN,
+        )
+        .first()
+    )
+    assert in_ledger is not None
+    assert in_ledger.supplier_sku == "SKU-BROTH-MAIN"
+    assert in_ledger.supplier_item_name == "Bone Broth Bag"
+
+    avail_restored = client.get(
+        "/api/v1/availability",
+        params={"branch_id": b1},
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert avail_restored.status_code == 200
+    dish1_restored = next(
+        row for row in avail_restored.json() if row["menu_item_id"] == "dish-1"
+    )
+    assert dish1_restored["max_servings"] == 3
+    assert dish1_restored["is_available"] is True

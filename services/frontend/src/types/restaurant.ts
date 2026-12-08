@@ -511,9 +511,30 @@ export interface StockTransferRecord {
   readonly destWarehouseId: string;
   readonly status: string;
   readonly requestedAt: string;
+  readonly shippedAt?: string | null;
   readonly receivedAt?: string | null;
   readonly notes?: string | null;
   readonly lines: readonly StockTransferLineRecord[];
+}
+
+/** Stock level snapshot for one ingredient inside a specific warehouse. */
+export interface WarehouseStockItem {
+  /** Owning warehouse UUID. */
+  readonly warehouseId: string;
+  /** Ingredient UUID. */
+  readonly ingredientId: string;
+  /** Ingredient display name. */
+  readonly ingredientName: string;
+  /** Measurement unit e.g. kg, l. */
+  readonly unit: string;
+  /** Physical quantity currently in this warehouse. */
+  readonly quantityOnHand: number;
+  /** Reserved hold quantity in this warehouse. */
+  readonly reservedQuantity: number;
+  /** Available usable quantity in this warehouse. */
+  readonly availableQuantity: number;
+  /** Ingredient minimum threshold for low-stock warnings. */
+  readonly minThreshold: number;
 }
 
 /** Per-dish daily availability synced across ZONE & MAIN warehouses. */
@@ -672,6 +693,8 @@ export interface RestaurantState {
   readonly menuItems: readonly MenuItem[];
   /** Warehouses across branches. */
   readonly warehouses: readonly Warehouse[];
+  /** Per-warehouse ingredient stock levels across MAIN and ZONE warehouses. */
+  readonly warehouseStocks?: readonly WarehouseStockItem[];
   /** Internal stock transfers moving MAIN -> ZONE. */
   readonly stockTransfers?: readonly StockTransferRecord[];
   /** Per-dish daily availability synced across ZONE & MAIN warehouses. */

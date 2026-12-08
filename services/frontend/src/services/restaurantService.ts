@@ -205,6 +205,10 @@ export const restaurantService = {
   ) => inventoryExtendedService.createStockTransfer(data),
   completeStockTransfer: (transferId: string) =>
     inventoryExtendedService.completeStockTransfer(transferId),
+  shipStockTransfer: (transferId: string) =>
+    inventoryExtendedService.shipStockTransfer(transferId),
+  receiveStockTransfer: (transferId: string) =>
+    inventoryExtendedService.receiveStockTransfer(transferId),
   listStockTransfers: (
     params?: Parameters<typeof inventoryExtendedService.listStockTransfers>[0],
   ) => inventoryExtendedService.listStockTransfers(params),

@@ -154,6 +154,7 @@ export function convertApiStockTransfer(
     destWarehouseId: api.dest_warehouse_id,
     status: api.status,
     requestedAt: api.requested_at,
+    shippedAt: api.shipped_at ?? null,
     receivedAt: api.received_at ?? null,
     notes: api.notes ?? null,
     lines: api.lines.map((line) => ({

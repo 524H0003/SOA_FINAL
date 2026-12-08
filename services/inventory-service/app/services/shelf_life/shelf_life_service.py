@@ -1,127 +1,144 @@
-"""ShelfLifeService managing batch labels, expiry tracking, and disposal (UC-038)."""
+"""ShelfLifeService implementing UC-038 Date label printing, disposal, and voiding."""
 
-from datetime import UTC, datetime
-from decimal import Decimal
+from datetime import UTC, datetime, time, timedelta
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models.prep_template import PrepTemplate
+from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_label_status import ShelfLifeLabelStatus
-from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_rule import ShelfLifeRule
 from app.models.stock import Stock
 from app.models.stock_ledger import StockLedger
 from app.models.stock_ledger_type import StockLedgerType
-from app.models.warehouse import Warehouse
-from app.schemas.shelf_life.shelf_life_label_create_request import ShelfLifeLabelCreateRequest
-from app.schemas.shelf_life.shelf_life_label_dispose_request import ShelfLifeLabelDisposeRequest
+from app.schemas.shelf_life.shelf_life_disposal_report_request import (
+    ShelfLifeDisposalReportRequest,
+)
+from app.schemas.shelf_life.shelf_life_label_create_request import (
+    ShelfLifeLabelCreateRequest,
+)
 from app.services.warehouse.warehouse_service import WarehouseService
 
 
 class ShelfLifeService:
-    """Batch label lifecycle with expiry monitoring and disposal approval."""
+    """Manages thermal Date label lifecycle ACTIVE -> PENDING_DISPOSAL -> DISPOSED (UC-038)."""
 
     def __init__(self, db: Session) -> None:
         """Initialize ShelfLifeService with DB session."""
         self.db = db
         self.warehouse_service = WarehouseService(db)
 
-    def create_label(
+    def _resolve_label_source(
         self,
         data: ShelfLifeLabelCreateRequest,
-        *,
-        warehouse_id: str,
-        created_by: str,
-    ) -> ShelfLifeLabel:
-        """Create a new shelf life label for a received batch."""
-        warehouse = self.warehouse_service.get_by_id(warehouse_id)
-        if warehouse is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={
-                    "code": "WAREHOUSE_NOT_FOUND",
-                    "message": "Warehouse not found",
-                },
-            )
-
-        # Resolve ingredient_id from rule or prep_template
-        ingredient_id = None
+    ) -> tuple[str, int]:
+        """Resolve (ingredient_id, shelf_life_hours) from rule_id or prep_template_id."""
         if data.label_type == ShelfLifeItemType.RAW_OPENED:
             if not data.rule_id:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail={
                         "code": "RULE_ID_REQUIRED",
-                        "message": "rule_id is required for RAW_OPENED label type",
+                        "message": "rule_id required for RAW_OPENED",
                     },
                 )
             rule = (
                 self.db.query(ShelfLifeRule)
-                .filter(ShelfLifeRule.id == data.rule_id, ShelfLifeRule.is_deleted.is_(False))
+                .filter(
+                    ShelfLifeRule.id == data.rule_id,
+                    ShelfLifeRule.is_deleted.is_(False),
+                )
                 .first()
             )
             if rule is None:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail={
-                        "code": "RULE_NOT_FOUND",
-                        "message": "Shelf life rule not found",
+                        "code": "SHELF_LIFE_RULE_NOT_FOUND",
+                        "message": "Rule not found",
                     },
                 )
-            ingredient_id = rule.ingredient_id
-        elif data.label_type == ShelfLifeItemType.PREP_BATCH:
-            if not data.prep_template_id:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail={
-                        "code": "PREP_TEMPLATE_ID_REQUIRED",
-                        "message": "prep_template_id is required for PREP_BATCH label type",
-                    },
-                )
-            prep = (
-                self.db.query(PrepTemplate)
-                .filter(PrepTemplate.id == data.prep_template_id, PrepTemplate.is_deleted.is_(False))
-                .first()
-            )
-            if prep is None:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail={
-                        "code": "PREP_TEMPLATE_NOT_FOUND",
-                        "message": "Prep template not found",
-                    },
-                )
-            if prep.source_ingredient_id is None:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail={
-                        "code": "PREP_TEMPLATE_MISSING_INGREDIENT",
-                        "message": "Prep template has no source ingredient",
-                    },
-                )
-            ingredient_id = prep.source_ingredient_id
-        else:
+            return rule.ingredient_id, rule.shelf_life_hours
+
+        if not data.prep_template_id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={
-                    "code": "INVALID_LABEL_TYPE",
-                    "message": f"Unsupported label type: {data.label_type}",
+                    "code": "PREP_TEMPLATE_REQUIRED",
+                    "message": "prep_template_id required for PREP_BATCH",
                 },
             )
+        template = (
+            self.db.query(PrepTemplate)
+            .filter(
+                PrepTemplate.id == data.prep_template_id,
+                PrepTemplate.is_deleted.is_(False),
+            )
+            .first()
+        )
+        if template is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={
+                    "code": "PREP_TEMPLATE_NOT_FOUND",
+                    "message": "Prep template not found",
+                },
+            )
+        if template.source_ingredient_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "code": "PREP_TEMPLATE_INVALID",
+                    "message": "Prep template missing source ingredient",
+                },
+            )
+        return template.source_ingredient_id, template.prep_shelf_life_hours
+
+    def create_label(
+        self,
+        data: ShelfLifeLabelCreateRequest,
+        *,
+        printed_by: str,
+    ) -> ShelfLifeLabel:
+        """Create an ACTIVE Date label computing effective_expiry = min(primary, secondary).
+
+        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        """
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
+        ingredient_id, hours = self._resolve_label_source(data)
+        prepared_at = data.prepared_at or datetime.now(UTC)
+        if prepared_at.tzinfo is None:
+            prepared_at = prepared_at.replace(tzinfo=UTC)
+        secondary_expiry = prepared_at + timedelta(hours=hours)
+
+        stock = (
+            self.db.query(Stock)
+            .filter(
+                Stock.warehouse_id == warehouse.id,
+                Stock.ingredient_id == ingredient_id,
+                Stock.is_deleted.is_(False),
+            )
+            .first()
+        )
+        effective_expiry = secondary_expiry
+        if stock is not None and stock.primary_expiry_date is not None:
+            primary_dt = datetime.combine(stock.primary_expiry_date, time(23, 59, 59), tzinfo=UTC)
+            effective_expiry = min(primary_dt, secondary_expiry)
 
         label = ShelfLifeLabel(
-            warehouse_id=warehouse.id,
+            rule_id=data.rule_id,
+            prep_template_id=data.prep_template_id,
             ingredient_id=ingredient_id,
-            lot_no=data.lot_no,
-            expiry_date=data.expiry_date,
-            received_qty=data.received_qty,
-            unit=data.unit,
+            branch_id=data.branch_id,
+            label_type=data.label_type,
+            batch_qty_label=data.batch_qty_label,
             deduct_stock_qty=data.deduct_stock_qty,
-            disposal_note=data.disposal_note,
-            status=ShelfLifeLabelStatus.PENDING,
-            created_by=created_by,
+            status=ShelfLifeLabelStatus.ACTIVE,
+            printed_by=printed_by,
+            prepared_at=prepared_at,
+            effective_expiry_at=effective_expiry,
             is_deleted=False,
         )
         self.db.add(label)
@@ -130,38 +147,19 @@ class ShelfLifeService:
         return label
 
     def get_label_by_id(self, label_id: str) -> ShelfLifeLabel | None:
-        """Return a non-deleted shelf life label by UUID."""
+        """Return a non-deleted ShelfLifeLabel by UUID."""
         return (
             self.db.query(ShelfLifeLabel)
             .filter(ShelfLifeLabel.id == label_id, ShelfLifeLabel.is_deleted.is_(False))
             .first()
         )
 
-    def list_labels(
-        self,
-        *,
-        warehouse_id: str | None = None,
-        ingredient_id: str | None = None,
-        status: ShelfLifeLabelStatus | None = None,
-    ) -> list[ShelfLifeLabel]:
-        """List labels with optional filters."""
-        query = self.db.query(ShelfLifeLabel).filter(ShelfLifeLabel.is_deleted.is_(False))
-        if warehouse_id:
-            query = query.filter(ShelfLifeLabel.warehouse_id == warehouse_id)
-        if ingredient_id:
-            query = query.filter(ShelfLifeLabel.ingredient_id == ingredient_id)
-        if status:
-            query = query.filter(ShelfLifeLabel.status == status)
-        return query.order_by(ShelfLifeLabel.created_at.desc()).all()
-
-    def approve_disposal(
+    def report_disposal(
         self,
         label_id: str,
-        data: ShelfLifeLabelDisposeRequest,
-        *,
-        approved_by: str,
+        data: ShelfLifeDisposalReportRequest,
     ) -> ShelfLifeLabel:
-        """Approve disposal of expired batch, deduct stock, and create ledger entry."""
+        """Transition label ACTIVE -> PENDING_DISPOSAL when kitchen flags expired batch."""
         label = self.get_label_by_id(label_id)
         if label is None:
             raise HTTPException(
@@ -171,16 +169,68 @@ class ShelfLifeService:
                     "message": "Shelf life label not found",
                 },
             )
-        if label.status != ShelfLifeLabelStatus.PENDING:
+        if label.status != ShelfLifeLabelStatus.ACTIVE:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail={
-                    "code": "LABEL_NOT_PENDING",
-                    "message": "Only PENDING labels can be approved for disposal",
+                    "code": "INVALID_LABEL_STATE",
+                    "message": "Only ACTIVE labels can be reported for disposal",
                 },
             )
+        label.status = ShelfLifeLabelStatus.PENDING_DISPOSAL
+        label.disposal_note = data.disposal_note
+        label.reported_at = datetime.now(UTC)
+        self.db.commit()
+        self.db.refresh(label)
+        return label
 
-        warehouse = self.warehouse_service.get_by_id(label.warehouse_id)
+    def _find_supplier_lineage(
+        self,
+        warehouse_id: str,
+        ingredient_id: str,
+    ) -> tuple[str | None, str | None]:
+        """Look up supplier SKU and item name from recent inbound/transfer-in ledger."""
+        source_ledger = (
+            self.db.query(StockLedger)
+            .filter(
+                StockLedger.warehouse_id == warehouse_id,
+                StockLedger.ingredient_id == ingredient_id,
+                StockLedger.change_type.in_(
+                    [StockLedgerType.INBOUND, StockLedgerType.TRANSFER_IN]
+                ),
+                StockLedger.supplier_sku.isnot(None),
+                StockLedger.is_deleted.is_(False),
+            )
+            .order_by(StockLedger.created_at.desc())
+            .first()
+        )
+        if source_ledger is None:
+            return None, None
+        return source_ledger.supplier_sku, source_ledger.supplier_item_name
+
+    def approve_disposal(self, label_id: str, *, approved_by: str) -> ShelfLifeLabel:
+        """Approve disposal (PENDING_DISPOSAL -> DISPOSED), deduct physical stock, write ledger.
+
+        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        """
+        label = self.get_label_by_id(label_id)
+        if label is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={
+                    "code": "LABEL_NOT_FOUND",
+                    "message": "Shelf life label not found",
+                },
+            )
+        if label.status != ShelfLifeLabelStatus.PENDING_DISPOSAL:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "INVALID_LABEL_STATE",
+                    "message": "Label must be PENDING_DISPOSAL before approval",
+                },
+            )
+        warehouse = self.warehouse_service.get_zone_warehouse(label.branch_id)
         stock = (
             self.db.query(Stock)
             .filter(
@@ -204,18 +254,10 @@ class ShelfLifeService:
         before = stock.quantity_on_hand
         stock.quantity_on_hand = before - label.deduct_stock_qty
         stock.version += 1
-
-        # Find supplier_sku and supplier_item_name from latest INBOUND ledger entry
-        source_ledger = self.db.query(StockLedger).filter(
-            StockLedger.warehouse_id == warehouse.id,
-            StockLedger.ingredient_id == label.ingredient_id,
-            StockLedger.change_type == StockLedgerType.INBOUND,
-            StockLedger.is_deleted.is_(False),
-        ).order_by(StockLedger.created_at.desc()).first()
-
-        supplier_sku = source_ledger.supplier_sku if source_ledger else None
-        supplier_item_name = source_ledger.supplier_item_name if source_ledger else None
-
+        supplier_sku, supplier_item_name = self._find_supplier_lineage(
+            warehouse.id,
+            label.ingredient_id,
+        )
         self.db.add(
             StockLedger(
                 stock_id=stock.id,

@@ -54,6 +54,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { formatVnd } from "@/src/utils/formatters";
 import { toast } from "@/src/components/layout/PillToaster";
+import { resolveDishZoneStatus } from "@/src/components/pos/posTypes";
 import { restaurantService } from "@/src/services/restaurantService";
 import { type MenuController } from "./useMenuController";
 
@@ -116,6 +117,7 @@ export function MenuMainView({
     setDishQty,
     categories,
     visibleItems,
+    branchAvailability,
     subtotal,
     pickingTotalPrice,
     handleOpenDishDialog,
@@ -266,48 +268,62 @@ export function MenuMainView({
                         "gap-3 sm:gap-4"
                       }
                     >
-                      {visibleItems.map((dish) => (
-                        <Card key={dish.id}>
-                          <CardContent>
-                            <DishVisualBanner
-                              category={dish.category}
-                              isAvailable={dish.isAvailable}
-                              imageUrl={dish.imageUrl}
-                              badge={dish.badge}
-                            />
-                          </CardContent>
-                          <CardHeader>
-                            <InlineRow justify="between">
-                              <Badge variant="outline">{dish.category}</Badge>
-                              <Badge
-                                variant={
-                                  dish.isAvailable ? "secondary" : "outline"
-                                }
-                              >
-                                {dish.isAvailable ? "Đang bán" : "Tạm hết"}
-                              </Badge>
-                            </InlineRow>
-                            <CardTitle>{dish.name}</CardTitle>
-                            <CardDescription>
-                              {dish.description}
-                            </CardDescription>
-                          </CardHeader>
-                          <CardFooter>
-                            <InlineRow justify="between">
-                              <MetricValue>{formatVnd(dish.price)}</MetricValue>
-                              {isSeatedSession ? (
-                                <Button
-                                  size="lg"
-                                  disabled={!dish.isAvailable}
-                                  onClick={() => handleOpenDishDialog(dish)}
+                      {visibleItems.map((dish) => {
+                        const avail = branchAvailability.find(
+                          (a) => a.menuItemId === dish.id,
+                        );
+                        const zoneStatus = resolveDishZoneStatus(dish, avail);
+                        return (
+                          <Card key={dish.id}>
+                            <CardContent>
+                              <DishVisualBanner
+                                category={dish.category}
+                                isAvailable={zoneStatus.canOrder}
+                                imageUrl={dish.imageUrl}
+                                badge={dish.badge}
+                              />
+                            </CardContent>
+                            <CardHeader>
+                              <InlineRow justify="between">
+                                <Badge variant="outline">{dish.category}</Badge>
+                                <Badge
+                                  variant={
+                                    zoneStatus.canOrder
+                                      ? zoneStatus.tone === "low"
+                                        ? "secondary"
+                                        : "default"
+                                      : "destructive"
+                                  }
                                 >
-                                  {dish.isAvailable ? "Chọn món" : "Hết món"}
-                                </Button>
-                              ) : null}
-                            </InlineRow>
-                          </CardFooter>
-                        </Card>
-                      ))}
+                                  {avail || !dish.isAvailable
+                                    ? zoneStatus.label
+                                    : "Đang bán"}
+                                </Badge>
+                              </InlineRow>
+                              <CardTitle>{dish.name}</CardTitle>
+                              <CardDescription>
+                                {dish.description}
+                              </CardDescription>
+                            </CardHeader>
+                            <CardFooter>
+                              <InlineRow justify="between">
+                                <MetricValue>
+                                  {formatVnd(dish.price)}
+                                </MetricValue>
+                                {isSeatedSession ? (
+                                  <Button
+                                    size="lg"
+                                    disabled={!zoneStatus.canOrder}
+                                    onClick={() => handleOpenDishDialog(dish)}
+                                  >
+                                    {zoneStatus.canOrder ? "Chọn món" : "Hết món"}
+                                  </Button>
+                                ) : null}
+                              </InlineRow>
+                            </CardFooter>
+                          </Card>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

@@ -6,7 +6,11 @@ import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/restaurantService";
 import { type CartItem, type MenuItem } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
-import { buildConsolidatedItems, type ReceiptTarget } from "./posTypes";
+import {
+  buildConsolidatedItems,
+  resolveDishZoneStatus,
+  type ReceiptTarget,
+} from "./posTypes";
 import { usePosQrPayment } from "./usePosQrPayment";
 import {
   useCategories,
@@ -154,8 +158,28 @@ export function usePosController() {
     });
   }
 
+  const branchAvailability = (state.dailyAvailability ?? []).filter(
+    (d) => d.branchId === state.activeBranchId,
+  );
+  const availByMenuId = new Map(
+    branchAvailability.map((a) => [a.menuItemId, a]),
+  );
+
+  /** Checks whether ZONE stock allows adding dish to POS draft. */
+  function ensureZoneAvailable(dish: MenuItem): boolean {
+    const status = resolveDishZoneStatus(dish, availByMenuId.get(dish.id));
+    if (!status.canOrder) {
+      toast.error(status.label);
+      return false;
+    }
+    return true;
+  }
+
   /** Adds a quick default-modifier dish to service POS draft list. */
   function handleQuickAddPos(dish: MenuItem): void {
+    if (!ensureZoneAvailable(dish)) {
+      return;
+    }
     const mod = dish.modifiers[0];
     const modId = mod?.id ?? "DEF";
     const lineKey = `${dish.id}::${modId}::POS`;
@@ -177,6 +201,9 @@ export function usePosController() {
 
   /** Opens dish modifier and kitchen note dialog for table order assistance. */
   function handleOpenDishDialog(dish: MenuItem): void {
+    if (!ensureZoneAvailable(dish)) {
+      return;
+    }
     setPickingDish(dish);
     setSelectedModId(dish.modifiers[0]?.id ?? "");
     setDishNote("");
@@ -480,6 +507,7 @@ export function usePosController() {
     consolidatedItems,
     categories,
     filteredDishes,
+    branchAvailability,
     tableTabs,
     currentModifier,
     pickingUnitPrice,

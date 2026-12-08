@@ -12,6 +12,8 @@ export function PosDishTile({
   priceText,
   imageUrl,
   isAvailable,
+  availabilityLabel,
+  availabilityTone,
   draftQty,
   onAdd,
   onCustomize,
@@ -27,6 +29,10 @@ export function PosDishTile({
   readonly imageUrl?: string;
   /** Stock availability flag. */
   readonly isAvailable: boolean;
+  /** Optional ZONE servings status label shown below price. */
+  readonly availabilityLabel?: string;
+  /** Tone highlighting ZONE stock status ("ok" | "low" | "out"). */
+  readonly availabilityTone?: "ok" | "low" | "out";
   /** Current quantity in POS draft order. */
   readonly draftQty: number;
   /** Quick add default modifier callback. */
@@ -90,6 +96,20 @@ export function PosDishTile({
           <span className="text-foreground text-sm font-extrabold sm:text-base">
             {priceText}
           </span>
+          {availabilityLabel ? (
+            <span
+              className={
+                "truncate text-[11px] font-medium " +
+                (availabilityTone === "out"
+                  ? "text-destructive"
+                  : availabilityTone === "low"
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-700 dark:text-emerald-400")
+              }
+            >
+              {availabilityLabel}
+            </span>
+          ) : null}
         </div>
       </div>
 

@@ -43,15 +43,7 @@ class WasteDisposalService:
         disposed_by: str,
     ) -> WasteDisposal:
         """Create a waste disposal record, deduct stock, and create ledger entry."""
-        warehouse = self.warehouse_service.get_default_for_branch(data.branch_id)
-        if warehouse is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={
-                    "code": "WAREHOUSE_NOT_FOUND",
-                    "message": "Default warehouse not found for branch",
-                },
-            )
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
 
         ingredient = (
             self.db.query(Ingredient)

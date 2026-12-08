@@ -119,25 +119,34 @@ class StocktakeService:
             )
             .all()
         )
-        snapshot = []
-        for stock in stocks:
-            snapshot.append(
-                {
-                    "ingredient_id": str(stock.ingredient_id),
-                    "book_quantity": str(stock.quantity_on_hand),
-                    "quantity_on_hand": str(stock.quantity_on_hand),
-                    "reserved_quantity": str(stock.reserved_quantity),
-                    "version": stock.version,
-                }
+        if not stocks:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "STOCKTAKE_EMPTY_SNAPSHOT",
+                    "message": "Cannot start a stocktake without stock items",
+                },
             )
+        snapshot: list[dict[str, object]] = [
+            {
+                "stock_id": s.id,
+                "ingredient_id": s.ingredient_id,
+                "book_quantity": str(s.quantity_on_hand),
+                "reserved_quantity": str(s.reserved_quantity),
+                "version": s.version,
+            }
+            for s in stocks
+        ]
         session = Stocktake(
             warehouse_id=warehouse.id,
             counted_by=counted_by,
+            counted_at=datetime.now(UTC),
+            total_items=len(snapshot),
+            discrepancy_count=0,
+            summary=data.summary,
             snapshot_json=snapshot,
             counts_json=[],
             status=StocktakeStatus.OPEN,
-            total_items=len(snapshot),
-            discrepancy_count=0,
             is_deleted=False,
         )
         self.db.add(session)
@@ -145,8 +154,14 @@ class StocktakeService:
         self.db.refresh(session)
         return session
 
-    def record_counts(self, stocktake_id: str, data: StocktakeCountsRequest, *, counted_by: str) -> Stocktake:
-        """Record physical counts for a stocktake session."""
+    def record_counts(
+        self,
+        stocktake_id: str,
+        data: StocktakeCountsRequest,
+        *,
+        counted_by: str | None = None,
+    ) -> Stocktake:
+        """Save physical counts and compute variances against snapshot book quantities."""
         session = self.get_by_id(stocktake_id)
         if session is None:
             raise HTTPException(
@@ -161,20 +176,33 @@ class StocktakeService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail={
                     "code": "STOCKTAKE_CLOSED",
-                    "message": "Cannot record counts on closed stocktake",
+                    "message": "Stocktake is already closed",
                 },
             )
-        counts = []
-        for item in data.counts:
-            counts.append(
+        book_by_ing = {
+            str(entry["ingredient_id"]): Decimal(str(entry["book_quantity"]))
+            for entry in session.snapshot_json
+        }
+        recorded: list[dict[str, object]] = []
+        discrepancies = 0
+        for line in data.counts:
+            book_qty = book_by_ing.get(line.ingredient_id, Decimal("0"))
+            variance = line.counted_quantity - book_qty
+            if variance != Decimal("0"):
+                discrepancies += 1
+            recorded.append(
                 {
-                    "ingredient_id": str(item.ingredient_id),
-                    "counted_quantity": str(item.counted_quantity),
-                    "manual_loss_quantity": str(item.manual_loss_quantity or "0"),
+                    "ingredient_id": line.ingredient_id,
+                    "book_quantity": str(book_qty),
+                    "counted_quantity": str(line.counted_quantity),
+                    "manual_loss_quantity": str(line.manual_loss_quantity),
+                    "variance": str(variance),
                 }
             )
-        session.counts_json = counts
-        session.counted_by = counted_by
+        session.counts_json = recorded
+        session.discrepancy_count = discrepancies
+        if counted_by is not None:
+            session.counted_by = counted_by
         self._update_shrinkage_metrics(session)
         self.db.commit()
         self.db.refresh(session)
@@ -547,184 +575,3 @@ class StocktakeService:
         self.db.commit()
         self.db.refresh(session)
         return session
-
-    def _update_shrinkage_metrics(self, session: Stocktake) -> None:
-        """Update shrinkage metrics based on stocktake results."""
-        from app.models.ingredient import Ingredient
-        
-        total_shrinkage = Decimal("0.00")
-        for count_item in session.counts_json:
-            ing_id = str(count_item["ingredient_id"])
-            counted_qty = Decimal(str(count_item["counted_quantity"]))
-            manual_loss = Decimal(str(count_item.get("manual_loss_quantity", "0")))
-            
-            # Find book quantity from snapshot
-            book_qty = Decimal("0.00")
-            for snap in session.snapshot_json:
-                if str(snap.get("ingredient_id")) == ing_id:
-                    book_qty = Decimal(str(snap.get("book_quantity", snap.get("quantity_on_hand", "0"))))
-                    break
-            
-            # Variance = book - counted - manual_loss
-            variance = book_qty - counted_qty - manual_loss
-            if variance > Decimal("0"):
-                # Get ingredient unit_cost
-                ingredient = self.db.query(Ingredient).filter(Ingredient.id == ing_id).first()
-                if ingredient:
-                    total_shrinkage += variance * ingredient.unit_cost
-        
-        session.shrinkage_value = total_shrinkage
-        session.shrinkage_alert_triggered = total_shrinkage >= session.shrinkage_alert_threshold
-        session.discrepancy_count = len([c for c in session.counts_json if Decimal(str(c.get("counted_quantity", "0"))) != Decimal(str(c.get("book_quantity", "0")))])
-
-    def pull_receipts(self, stocktake_id: str) -> Stocktake:
-        """Pull same-day receipts into stocktake session."""
-        session = self.get_by_id(stocktake_id)
-        if session is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={
-                    "code": "STOCKTAKE_NOT_FOUND",
-                    "message": "Stocktake not found",
-                },
-            )
-        if session.status != StocktakeStatus.OPEN:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "STOCKTAKE_CLOSED",
-                    "message": "Cannot pull receipts on closed stocktake",
-                },
-            )
-        # Get same-day receipts for this warehouse
-        today = date.today()
-        receipts = (
-            self.db.query(StockReceipt)
-            .filter(
-                StockReceipt.warehouse_id == session.warehouse_id,
-                StockReceipt.received_at >= today,
-                StockReceipt.received_at < today + timedelta(days=1),
-                StockReceipt.is_deleted.is_(False),
-            )
-            .all()
-        )
-        pulled = []
-        for receipt in receipts:
-            lines = (
-                self.db.query(StockReceiptLine)
-                .filter(
-                    StockReceiptLine.receipt_id == receipt.id,
-                    StockReceiptLine.is_deleted.is_(False),
-                )
-                .all()
-            )
-            for line in lines:
-                pulled.append(
-                    {
-                        "receipt_id": str(receipt.id),
-                        "document_no": receipt.document_no,
-                        "ingredient_id": str(line.ingredient_id),
-                        "lot_no": line.lot_no,
-                        "expiry_date": line.expiry_date.isoformat() if line.expiry_date else None,
-                        "received_qty": str(line.received_qty),
-                        "unit": line.unit,
-                        "supplier_sku": line.supplier_sku,
-                        "supplier_item_name": line.supplier_item_name,
-                    }
-                )
-        session.pulled_receipts_json = pulled
-        self.db.commit()
-        self.db.refresh(session)
-        return session
-
-    def pull_exports(self, stocktake_id: str) -> Stocktake:
-        """Pull same-day BOM sales and waste disposals into stocktake session."""
-        session = self.get_by_id(stocktake_id)
-        if session is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={
-                    "code": "STOCKTAKE_NOT_FOUND",
-                    "message": "Stocktake not found",
-                },
-            )
-        if session.status != StocktakeStatus.OPEN:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "STOCKTAKE_CLOSED",
-                    "message": "Cannot pull exports on closed stocktake",
-                },
-            )
-        # Get same-day waste disposals for this warehouse
-        today = date.today()
-        waste_disposals = (
-            self.db.query(WasteDisposal)
-            .filter(
-                WasteDisposal.warehouse_id == session.warehouse_id,
-                WasteDisposal.created_at >= today,
-                WasteDisposal.created_at < today + timedelta(days=1),
-            )
-            .all()
-        )
-        pulled = []
-        for waste in waste_disposals:
-            pulled.append(
-                {
-                    "waste_disposal_id": str(waste.id),
-                    "ingredient_id": str(waste.ingredient_id),
-                    "quantity": str(waste.quantity),
-                    "reason_category": waste.reason_category,
-                    "reason_detail": waste.reason_detail,
-                }
-            )
-        session.pulled_exports_json = pulled
-        self.db.commit()
-        self.db.refresh(session)
-        return session
-
-    def reset_shrinkage(self, stocktake_id: str, reason: str, *, actor_id: str) -> Stocktake:
-        """Reset shrinkage value to zero with audit trail."""
-        session = self.get_by_id(stocktake_id)
-        if session is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={
-                    "code": "STOCKTAKE_NOT_FOUND",
-                    "message": "Stocktake not found",
-                },
-            )
-        if session.status != StocktakeStatus.CLOSED:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "STOCKTAKE_NOT_CLOSED",
-                    "message": "Can only reset shrinkage on closed stocktake",
-                },
-            )
-        previous_value = session.shrinkage_value
-        session.shrinkage_value = Decimal("0.00")
-        session.shrinkage_alert_triggered = False
-        
-        # Create audit log
-        self.db.add(
-            ShrinkageResetAuditLog(
-                stocktake_id=session.id,
-                warehouse_id=session.warehouse_id,
-                previous_shrinkage_value=previous_value,
-                reason=reason,
-                reset_by=actor_id,
-            )
-        )
-        self.db.commit()
-        self.db.refresh(session)
-        return session
-
-    def list_shrinkage_audits(self, stocktake_id: str) -> list[ShrinkageResetAuditLog]:
-        """List shrinkage reset audit logs for a stocktake."""
-        return (
-            self.db.query(ShrinkageResetAuditLog)
-            .filter(ShrinkageResetAuditLog.stocktake_id == stocktake_id)
-            .order_by(ShrinkageResetAuditLog.reset_at.desc())
-            .all()
-        )

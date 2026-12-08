@@ -19,8 +19,14 @@ import {
   paymentApi,
   promotionApi,
   restaurantApi,
-  type ApiResult,
 } from "../api";
+import {
+  createEmptyRestaurantState,
+  hasStoredQrToken,
+  requestArray,
+  requestArrayIf,
+  unwrapArray,
+} from "./stateLoaderHelpers";
 import {
   convertApiBranch,
   convertApiCampaignToVoucher,
@@ -43,78 +49,11 @@ import {
   convertApiWasteDisposal,
   toNum,
 } from "./utils";
+import { loadWarehouseStocks } from "./warehouseStockLoader";
 
 const ACTIVE_BRANCH_KEY = "activeBranchId";
-const QR_TOKEN_STORAGE_KEY = "soa_hotpot_qr_token_v1";
 
-/** Returns whether the browser session currently holds a guest QR token. */
-function hasStoredQrToken(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
-  return (
-    (window.sessionStorage.getItem(QR_TOKEN_STORAGE_KEY) ?? "").trim().length >
-    0
-  );
-}
-
-/** Extracts successful array payload or falls back to empty array. */
-function unwrapArray<T>(
-  settled: PromiseSettledResult<ApiResult<readonly T[]>>,
-): readonly T[] {
-  if (
-    settled.status === "fulfilled" &&
-    settled.value.ok &&
-    Array.isArray(settled.value.data)
-  ) {
-    return settled.value.data;
-  }
-  return [];
-}
-
-function requestArray<T>(
-  userBitmask: number,
-  requiredPermission: number,
-  request: () => Promise<ApiResult<readonly T[]>>,
-): Promise<ApiResult<readonly T[]>> {
-  return requestArrayIf((userBitmask & requiredPermission) !== 0, request);
-}
-
-function requestArrayIf<T>(
-  condition: boolean,
-  request: () => Promise<ApiResult<readonly T[]>>,
-): Promise<ApiResult<readonly T[]>> {
-  return condition ? request() : Promise.resolve({ ok: true, data: [] });
-}
-
-/** Creates an empty RestaurantState shell bound to an active branch id. */
-export function createEmptyRestaurantState(
-  activeBranchId: string = "",
-): RestaurantState {
-  return {
-    branches: [],
-    activeBranchId,
-    tables: [],
-    sessions: [],
-    menuItems: [],
-    warehouses: [],
-    ingredients: [],
-    prepTemplates: [],
-    shelfLifeLabels: [],
-    labelTemplateConfig: undefined,
-    suppliers: [],
-    purchaseOrders: [],
-    stocktakeHistory: [],
-    wasteRecords: [],
-    orders: [],
-    vouchers: [],
-    users: [],
-    serviceCalls: [],
-    reviews: [],
-    activities: [],
-    orderSequence: 0,
-  };
-}
+export { createEmptyRestaurantState };
 
 /** Stateful synchronizer bridging backend REST APIs to synchronous getState(). */
 export class StateLoaderService {
@@ -223,8 +162,10 @@ export class StateLoaderService {
           0 || hasStoredQrToken(),
         () => orderApi.listOrders(branchParam),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listWarehouses(branchParam),
+      requestArray(
+        userBitmask,
+        PERMISSIONS.INVENTORY_MAN | PERMISSIONS.ORDER_PROCESS,
+        () => inventoryApi.listWarehouses(branchParam),
       ),
       requestArray(
         userBitmask,
@@ -296,17 +237,13 @@ export class StateLoaderService {
         PERMISSIONS.PAYMENT_MAN | PERMISSIONS.REPORT_VIEW,
         () => paymentApi.listTransactions(),
       ),
-      requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>
-        inventoryApi.listStockTransfers(branchParam),
-      ),
       requestArray(
         userBitmask,
-        PERMISSIONS.INVENTORY_MAN |
-          PERMISSIONS.ORDER_PROCESS |
-          PERMISSIONS.ORDER_CREATE |
-          PERMISSIONS.MENU_MANAGE |
-          PERMISSIONS.RECIPE_MANAGE,
-        () => inventoryApi.listAvailability(branchParam),
+        PERMISSIONS.INVENTORY_MAN | PERMISSIONS.ORDER_PROCESS,
+        () => inventoryApi.listStockTransfers(branchParam),
+      ),
+      requestArrayIf(Boolean(branchParam), () =>
+        inventoryApi.listAvailability(branchParam),
       ),
     ]);
 
@@ -353,6 +290,18 @@ export class StateLoaderService {
       };
     }
     const warehouses = rawWarehouses.map(convertApiWarehouse);
+    const canReadWarehouseStock =
+      (userBitmask &
+        (PERMISSIONS.INVENTORY_MAN |
+          PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.REPORT_VIEW)) !==
+      0;
+    const warehouseStocks = await loadWarehouseStocks(
+      rawWarehouses,
+      rawIngredients,
+      canReadWarehouseStock,
+    );
     const stockByIngredient = new Map(
       rawStock.map((s) => [s.ingredient_id, s]),
     );
@@ -476,6 +425,7 @@ export class StateLoaderService {
       sessions,
       menuItems,
       warehouses,
+      warehouseStocks,
       stockTransfers: rawTransfers.map(convertApiStockTransfer),
       dailyAvailability: rawAvailability.map(convertApiDailyAvailability),
       ingredients,

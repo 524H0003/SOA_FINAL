@@ -348,6 +348,8 @@ export function InventoryMainView({
                     <TabsContent value="warehouse">
                       <InventoryWarehouseSection
                         warehouses={branchWarehouses}
+                        warehouseStocks={state.warehouseStocks ?? []}
+                        stockTransfers={state.stockTransfers ?? []}
                         branchId={state.activeBranchId}
                         currentUser={currentUser}
                         onRefresh={refreshState}

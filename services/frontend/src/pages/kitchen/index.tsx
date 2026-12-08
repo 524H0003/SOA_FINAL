@@ -17,6 +17,7 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
+import { KdsReplenishmentPanel } from "@/src/components/kitchen/KdsReplenishmentPanel";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/restaurantService";
 import {
@@ -191,6 +192,18 @@ function KitchenPage(): React.JSX.Element {
   const depletedItems = branchAvailability.filter((d) => !d.isAvailable);
   const menuNameById = new Map(state.menuItems.map((m) => [m.id, m.name]));
   const ingNameById = new Map(state.ingredients.map((i) => [i.id, i.name]));
+  const branchWarehouses = state.warehouses.filter(
+    (w) => w.branchId === state.activeBranchId,
+  );
+  const branchWarehouseIds = new Set(branchWarehouses.map((w) => w.id));
+  const branchWarehouseStocks = (state.warehouseStocks ?? []).filter((s) =>
+    branchWarehouseIds.has(s.warehouseId),
+  );
+  const branchTransfers = (state.stockTransfers ?? []).filter(
+    (t) =>
+      branchWarehouseIds.has(t.sourceWarehouseId) ||
+      branchWarehouseIds.has(t.destWarehouseId),
+  );
 
   /** Recalculates shift availability across ZONE and MAIN warehouses. */
   async function handleRefreshShiftPrep(): Promise<void> {
@@ -304,6 +317,17 @@ function KitchenPage(): React.JSX.Element {
               ) : null}
             </Stack>
           </SurfaceBox>
+
+          <KdsReplenishmentPanel
+            warehouses={branchWarehouses}
+            warehouseStocks={branchWarehouseStocks}
+            dailyAvailability={branchAvailability}
+            stockTransfers={branchTransfers}
+            ingredients={state.ingredients}
+            menuItems={state.menuItems}
+            readOnly={isAdminMonitor}
+            onRefresh={refreshState}
+          />
 
           <KdsToolbar
             viewMode={viewMode}

@@ -50,12 +50,17 @@ class AvailabilityController:
         branch_id: str | None = Query(None),
         shift_date: date | None = Query(None),
     ) -> list[DailyStockAvailabilityResponse]:
-        """Return computed shift dish availability for KDS and POS/Order views."""
+        """Return computed shift dish availability for public menus, KDS, and POS views."""
+        if branch_id:
+            return [
+                DailyStockAvailabilityResponse.model_validate(row)
+                for row in self.service.list_availability(branch_id, shift_date=shift_date)
+            ]
         claims = await self.auth.require_any_permission(
             request,
             [INVENTORY_MAN, ORDER_PROCESS, ORDER_CREATE, MENU_MANAGE, RECIPE_MANAGE],
         )
-        effective_branch = branch_id or claims.branch_id or ""
+        effective_branch = claims.branch_id or ""
         if effective_branch:
             self.auth.enforce_branch_scope(claims, effective_branch)
         return [

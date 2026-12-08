@@ -21,8 +21,13 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/src/components/layout/PillToaster";
 import { restaurantService } from "@/src/services/restaurantService";
-import { PERMISSIONS } from "@/src/types/restaurant";
+import {
+  PERMISSIONS,
+  type StockTransferRecord,
+  type WarehouseStockItem,
+} from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
+import { InventoryWarehouseStatusCards } from "./InventoryWarehouseStatusCards";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 
@@ -45,6 +50,8 @@ type WarehouseWithId = WarehouseFormValues & { id: string };
 /** Warehouse management section. */
 export function InventoryWarehouseSection({
   warehouses,
+  warehouseStocks = [],
+  stockTransfers = [],
   branchId,
   currentUser,
   onRefresh,
@@ -59,6 +66,8 @@ export function InventoryWarehouseSection({
     readonly location?: string | null;
     readonly isActive?: boolean;
   }[];
+  readonly warehouseStocks?: readonly WarehouseStockItem[];
+  readonly stockTransfers?: readonly StockTransferRecord[];
   readonly branchId: string;
   readonly currentUser: { readonly bitmask: number } | null;
   readonly onRefresh: () => void;
@@ -169,6 +178,12 @@ export function InventoryWarehouseSection({
           </Button>
         )}
       </div>
+
+      <InventoryWarehouseStatusCards
+        warehouses={warehouses}
+        warehouseStocks={warehouseStocks}
+        stockTransfers={stockTransfers}
+      />
 
       {/* MAIN Warehouses */}
       <div className="space-y-3">

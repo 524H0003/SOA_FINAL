@@ -60,6 +60,36 @@ export class InventoryExtendedService {
     };
   }
 
+  /** Confirms picking from MAIN warehouse (DRAFT -> IN_TRANSIT). */
+  public async shipStockTransfer(
+    transferId: string,
+  ): Promise<OperationResult<{ id: string }>> {
+    const res = await inventoryApi.shipStockTransfer(transferId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã xác nhận lấy hàng từ Kho chính (đang chuyển xuống KDS).",
+      data: { id: res.data.id },
+    };
+  }
+
+  /** Confirms receipt at ZONE warehouse (IN_TRANSIT -> RECEIVED). */
+  public async receiveStockTransfer(
+    transferId: string,
+  ): Promise<OperationResult<{ id: string }>> {
+    const res = await inventoryApi.receiveStockTransfer(transferId);
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "KDS đã xác nhận nhận đủ nguyên liệu và cập nhật trạng thái món.",
+      data: { id: res.data.id },
+    };
+  }
+
   /** Lists stock transfers with optional filters. */
   public async listStockTransfers(params?: {
     branchId?: string;

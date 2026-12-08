@@ -3,7 +3,7 @@
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN
+from shared.security.bitmask import INVENTORY_MAN, ORDER_PROCESS
 from sqlalchemy.orm import Session
 
 from app.clients.restaurant_client import RestaurantClient, get_restaurant_client
@@ -51,7 +51,7 @@ class WarehouseController:
         branch_id: str | None = Query(None),
     ) -> list[WarehouseResponse]:
         """List non-deleted warehouses scoped to caller branch."""
-        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        claims = await self.auth.require_any_permission(request, [INVENTORY_MAN, ORDER_PROCESS])
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch, allow_none_branch_id=False)
@@ -67,7 +67,7 @@ class WarehouseController:
     )
     async def get_warehouse(self, warehouse_id: str, request: Request) -> WarehouseResponse:
         """Retrieve a warehouse by UUID within caller branch scope."""
-        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        claims = await self.auth.require_any_permission(request, [INVENTORY_MAN, ORDER_PROCESS])
         warehouse = self.service.get_by_id(warehouse_id)
         if warehouse is None:
             raise HTTPException(

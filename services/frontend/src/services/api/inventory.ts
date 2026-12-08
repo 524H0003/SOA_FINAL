@@ -192,6 +192,7 @@ export interface ApiStockTransfer {
   readonly status: string;
   readonly requested_by: string;
   readonly requested_at: string;
+  readonly shipped_at?: string | null;
   readonly received_at?: string | null;
   readonly notes?: string | null;
   readonly lines: readonly ApiStockTransferLine[];
@@ -510,6 +511,24 @@ export const inventoryApi = {
       `/api/v1/stock-transfers/${id}/complete`,
       {},
       { errorPrefix: "Failed to complete stock transfer" },
+    );
+  },
+
+  /** Confirms MAIN picking for a transfer (DRAFT -> IN_TRANSIT). */
+  async shipStockTransfer(id: string): Promise<ApiResult<ApiStockTransfer>> {
+    return apiClient.post<ApiStockTransfer>(
+      `/api/v1/stock-transfers/${id}/ship`,
+      {},
+      { errorPrefix: "Failed to ship stock transfer" },
+    );
+  },
+
+  /** Confirms ZONE receipt for a transfer (IN_TRANSIT -> RECEIVED). */
+  async receiveStockTransfer(id: string): Promise<ApiResult<ApiStockTransfer>> {
+    return apiClient.post<ApiStockTransfer>(
+      `/api/v1/stock-transfers/${id}/receive`,
+      {},
+      { errorPrefix: "Failed to receive stock transfer" },
     );
   },
 

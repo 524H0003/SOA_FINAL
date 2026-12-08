@@ -158,7 +158,7 @@ class AvailabilityService:
             if final_servings == 0:
                 low_stock = True
             needs_replenishment = (low_stock or final_servings == 0) and final_main_servings > 0
-            is_avail = final_servings > 0 or final_main_servings > 0
+            is_avail = final_servings > 0
 
             row = existing_rows.get(recipe.menu_item_id)
             prev_avail = row.is_available if row is not None else True

@@ -44,6 +44,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
+import { resolveDishZoneStatus } from "./posTypes";
 import { PosVoucherPickerDialog } from "./PosVoucherPickerDialog";
 import { type PosController } from "./usePosController";
 
@@ -86,6 +87,7 @@ export function PosWorkspaceView({
     consolidatedItems,
     categories,
     filteredDishes,
+    branchAvailability,
     tableTabs,
     handleOpenDishDialog,
     handleUpdateDraftQty,
@@ -160,6 +162,13 @@ export function PosWorkspaceView({
                             const draftQty = posDraft
                               .filter((c) => c.menuItemId === dish.id)
                               .reduce((sum, c) => sum + c.quantity, 0);
+                            const avail = branchAvailability.find(
+                              (a) => a.menuItemId === dish.id,
+                            );
+                            const zoneStatus = resolveDishZoneStatus(
+                              dish,
+                              avail,
+                            );
                             return (
                               <PosDishTile
                                 key={dish.id}
@@ -167,7 +176,13 @@ export function PosWorkspaceView({
                                 category={dish.category}
                                 priceText={formatVnd(dish.price)}
                                 imageUrl={dish.imageUrl}
-                                isAvailable={dish.isAvailable}
+                                isAvailable={zoneStatus.canOrder}
+                                availabilityLabel={
+                                  avail || !dish.isAvailable
+                                    ? zoneStatus.label
+                                    : undefined
+                                }
+                                availabilityTone={zoneStatus.tone}
                                 draftQty={draftQty}
                                 readOnly={isAdminMonitor}
                                 onAdd={() => handleOpenDishDialog(dish)}

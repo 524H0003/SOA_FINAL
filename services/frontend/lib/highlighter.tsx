@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   createHighlighterCore,
   type GrammarState,
@@ -23,17 +22,67 @@ const languages = {
   yaml: () => import("shiki/langs/yaml.mjs"),
 };
 
-const aliases: Record<string, keyof typeof languages> = {
-  js: "javascript",
-  md: "markdown",
-  py: "python",
-  sh: "bash",
-  shell: "bash",
-  shellscript: "bash",
-  ts: "typescript",
-  yml: "yaml",
-  zsh: "bash",
-};
+type LanguageName = keyof typeof languages;
+type LanguageLoader = () => ReturnType<(typeof languages)["bash"]>;
+
+const languageKeyMap = new Map<string, LanguageName>([
+  ["bash", "bash"],
+  ["css", "css"],
+  ["diff", "diff"],
+  ["html", "html"],
+  ["javascript", "javascript"],
+  ["json", "json"],
+  ["jsx", "jsx"],
+  ["markdown", "markdown"],
+  ["python", "python"],
+  ["sql", "sql"],
+  ["tsx", "tsx"],
+  ["typescript", "typescript"],
+  ["yaml", "yaml"],
+]);
+
+const aliasMap = new Map<string, LanguageName>([
+  ["js", "javascript"],
+  ["md", "markdown"],
+  ["py", "python"],
+  ["sh", "bash"],
+  ["shell", "bash"],
+  ["shellscript", "bash"],
+  ["ts", "typescript"],
+  ["yml", "yaml"],
+  ["zsh", "bash"],
+]);
+
+function getLanguageLoader(lang: LanguageName): LanguageLoader {
+  switch (lang) {
+    case "bash":
+      return languages.bash;
+    case "css":
+      return languages.css;
+    case "diff":
+      return languages.diff;
+    case "html":
+      return languages.html;
+    case "javascript":
+      return languages.javascript;
+    case "json":
+      return languages.json;
+    case "jsx":
+      return languages.jsx;
+    case "markdown":
+      return languages.markdown;
+    case "python":
+      return languages.python;
+    case "sql":
+      return languages.sql;
+    case "tsx":
+      return languages.tsx;
+    case "typescript":
+      return languages.typescript;
+    case "yaml":
+      return languages.yaml;
+  }
+}
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
@@ -50,20 +99,26 @@ function getHighlighter() {
   return highlighter;
 }
 
-function getLanguage(language: string): keyof typeof languages | "ansi" | null {
+function getLanguage(language: string): LanguageName | "ansi" | null {
   const name = language.toLowerCase();
 
   if (name === "ansi") {
     return name;
   }
 
-  if (Object.prototype.hasOwnProperty.call(languages, name)) {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- safe after hasOwn
-    return name as keyof typeof languages;
-  }
+  return languageKeyMap.get(name) ?? aliasMap.get(name) ?? null;
+}
 
-  // eslint-disable-next-line security/detect-object-injection
-  return aliases[name] ?? null;
+function applyTokenStyle(
+  el: HTMLSpanElement | null,
+  htmlStyle?: Record<string, string>,
+) {
+  if (!el || !htmlStyle) {
+    return;
+  }
+  for (const [prop, val] of Object.entries(htmlStyle)) {
+    el.style.setProperty(prop, val);
+  }
 }
 
 /**
@@ -82,11 +137,7 @@ export async function loadHighlighter(language: string) {
   const shiki = await getHighlighter();
 
   if (lang !== "ansi" && !shiki.getLoadedLanguages().includes(lang)) {
-    // eslint-disable-next-line security/detect-object-injection -- intentional load
-    await shiki.loadLanguage(
-      // eslint-disable-next-line security/detect-object-injection -- intentional load
-      languages[lang],
-    );
+    await shiki.loadLanguage(getLanguageLoader(lang));
   }
 
   return {
@@ -104,7 +155,6 @@ export async function loadHighlighter(language: string) {
       // ANSI has no grammar state, so each line is tokenized on its own and
       // gets the same colors whether it arrives in one piece or streams.
       const tokens =
-        // eslint-disable-next-line security/detect-object-injection -- intentional
         lang === "ansi"
           ? code.split("\n").flatMap((line) => tokenize(line))
           : tokenize(code);
@@ -114,8 +164,7 @@ export async function loadHighlighter(language: string) {
           line.map((token, index) => (
             <span
               key={index}
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- shiki
-              style={token.htmlStyle as React.CSSProperties}
+              ref={(el) => applyTokenStyle(el, token.htmlStyle)}
               className="text-(--shiki-light) dark:text-(--shiki-dark)"
             >
               {token.content}

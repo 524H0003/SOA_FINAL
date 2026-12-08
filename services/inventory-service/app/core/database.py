@@ -142,6 +142,42 @@ def init_database() -> None:
                     "ADD COLUMN IF NOT EXISTS needs_replenishment BOOLEAN NOT NULL DEFAULT FALSE;"
                 )
             )
+            conn.execute(
+                text(
+                    "ALTER TABLE purchase_order_lines "
+                    "ADD COLUMN IF NOT EXISTS supplier_sku VARCHAR(100);"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE purchase_order_lines "
+                    "ADD COLUMN IF NOT EXISTS supplier_item_name VARCHAR(255);"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE stock_ledger "
+                    "ADD COLUMN IF NOT EXISTS supplier_sku VARCHAR(100);"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE stock_ledger "
+                    "ADD COLUMN IF NOT EXISTS supplier_item_name VARCHAR(255);"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE stock_receipt_lines "
+                    "ADD COLUMN IF NOT EXISTS supplier_sku VARCHAR(100);"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE stock_receipt_lines "
+                    "ADD COLUMN IF NOT EXISTS supplier_item_name VARCHAR(255);"
+                )
+            )
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as auto_conn:
             auto_conn.execute(text("ALTER TYPE warehousetype ADD VALUE IF NOT EXISTS 'ZONE';"))
             auto_conn.execute(

@@ -5,6 +5,7 @@ import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { useResolvedSession } from "./useResolvedSession";
 import { restaurantService } from "@/src/services/restaurantService";
+import { resolveDishZoneStatus } from "@/src/components/pos/posTypes";
 import type { MenuItem } from "@/src/types/restaurant";
 
 /** Normalizes Vietnamese text for accent-insensitive search matching. */
@@ -168,8 +169,20 @@ export function useMenuController() {
     (pickingDish?.price ?? 0) + (currentModifier?.additionalPrice ?? 0);
   const pickingTotalPrice = pickingUnitPrice * dishQty;
 
+  const branchAvailability = (state.dailyAvailability ?? []).filter(
+    (d) => d.branchId === state.activeBranchId,
+  );
+  const availByMenuId = new Map(
+    branchAvailability.map((a) => [a.menuItemId, a]),
+  );
+
   /** Opens dish customization dialog preselecting the first modifier. */
   function handleOpenDishDialog(dish: MenuItem): void {
+    const zoneStatus = resolveDishZoneStatus(dish, availByMenuId.get(dish.id));
+    if (!zoneStatus.canOrder) {
+      toast.error(zoneStatus.label);
+      return;
+    }
     setPickingDish(dish);
     setSelectedModId(dish.modifiers[0]?.id ?? "");
     setDishNote("");
@@ -271,6 +284,7 @@ export function useMenuController() {
     setDishQty,
     categories,
     visibleItems,
+    branchAvailability,
     subtotal,
     currentModifier,
     pickingUnitPrice,

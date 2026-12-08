@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { inventoryApi, inventoryOpsApi } from "@/src/services/api";
 import { apiClient } from "@/src/services/api/client";
+import { resolveDishZoneStatus } from "@/src/components/pos/posTypes";
+import { InventoryExtendedService } from "@/src/services/real-service/InventoryExtendedService";
 import { InventoryService } from "@/src/services/real-service/InventoryService";
 import { convertApiIngredient } from "@/src/services/real-service/utils";
+import { loadWarehouseStocks } from "@/src/services/real-service/warehouseStockLoader";
 
 describe("InventoryService", () => {
   let inventoryService: InventoryService;
@@ -143,5 +146,132 @@ describe("InventoryService", () => {
     expect(mapped.warehouseId).toBe("wh-1");
     expect(mapped.physical).toBe(100);
     expect(mapped.hold).toBe(5);
+  });
+
+  it("handles 3-step transfer, warehouse stocks, and ZONE dish status", async () => {
+    const ext = new InventoryExtendedService();
+    vi.spyOn(inventoryApi, "shipStockTransfer").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "tr-1",
+        document_no: "KDS-001",
+        source_warehouse_id: "wh-main",
+        dest_warehouse_id: "wh-zone",
+        status: "IN_TRANSIT",
+        requested_by: "kds-1",
+        requested_at: "2026-12-08T10:00:00Z",
+        lines: [],
+      },
+    });
+    vi.spyOn(inventoryApi, "receiveStockTransfer").mockResolvedValue({
+      ok: true,
+      data: {
+        id: "tr-1",
+        document_no: "KDS-001",
+        source_warehouse_id: "wh-main",
+        dest_warehouse_id: "wh-zone",
+        status: "RECEIVED",
+        requested_by: "kds-1",
+        requested_at: "2026-12-08T10:00:00Z",
+        lines: [],
+      },
+    });
+    vi.spyOn(inventoryApi, "listStock").mockImplementation(async (params) => ({
+      ok: true,
+      data:
+        params?.warehouse_id === "wh-main"
+          ? [
+              {
+                warehouse_id: "wh-main",
+                ingredient_id: "ing-1",
+                physical: "20.0",
+                reserved: "0",
+                available: "20.0",
+              },
+            ]
+          : [
+              {
+                warehouse_id: "wh-zone",
+                ingredient_id: "ing-1",
+                physical: "0.0",
+                reserved: "0",
+                available: "0.0",
+              },
+            ],
+    }));
+
+    const shipped = await ext.shipStockTransfer("tr-1");
+    expect(shipped.ok).toBe(true);
+    const received = await ext.receiveStockTransfer("tr-1");
+    expect(received.ok).toBe(true);
+
+    const rows = await loadWarehouseStocks(
+      [
+        {
+          id: "wh-main",
+          branch_id: "br-1",
+          name: "Kho Chinh",
+          warehouse_type: "MAIN",
+          parent_warehouse_id: null,
+          is_default: true,
+        },
+        {
+          id: "wh-zone",
+          branch_id: "br-1",
+          name: "Kho Bep",
+          warehouse_type: "ZONE",
+          parent_warehouse_id: "wh-main",
+          is_default: false,
+        },
+      ],
+      [
+        {
+          id: "ing-1",
+          name: "Nuoc lau",
+          unit: "l",
+          unit_cost: 50000,
+          min_stock_level: 5,
+        },
+      ],
+      true,
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.warehouseId === "wh-zone")?.availableQuantity).toBe(0);
+
+    const depleted = resolveDishZoneStatus(
+      { isAvailable: true },
+      {
+        id: "av-1",
+        branchId: "br-1",
+        shiftDate: "2026-12-08",
+        menuItemId: "dish-1",
+        maxServings: 0,
+        mainMaxServings: 10,
+        isLowStock: true,
+        needsReplenishment: true,
+        isAvailable: false,
+        limitingIngredientId: "ing-1",
+      },
+    );
+    expect(depleted.canOrder).toBe(false);
+    expect(depleted.tone).toBe("out");
+
+    const replenished = resolveDishZoneStatus(
+      { isAvailable: true },
+      {
+        id: "av-1",
+        branchId: "br-1",
+        shiftDate: "2026-12-08",
+        menuItemId: "dish-1",
+        maxServings: 8,
+        mainMaxServings: 2,
+        isLowStock: false,
+        needsReplenishment: false,
+        isAvailable: true,
+        limitingIngredientId: "ing-1",
+      },
+    );
+    expect(replenished.canOrder).toBe(true);
+    expect(replenished.tone).toBe("ok");
   });
 });
