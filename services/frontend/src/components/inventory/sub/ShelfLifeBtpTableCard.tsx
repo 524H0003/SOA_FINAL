@@ -25,6 +25,7 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import type { PrepTemplate } from "@/src/types/restaurant";
 
+import { formatDateVn } from "../inventoryHelpers";
 import { formatShelfLifeDuration } from "./shelfLifeMetaHelpers";
 
 /**
@@ -186,6 +187,14 @@ export function ShelfLifeBtpTableCard({
                 </TableHead>
                 <TableHead
                   className={
+                    "bg-muted/50 min-w-[145px] border-b px-4 py-3.5 " +
+                    "text-sm font-semibold whitespace-nowrap"
+                  }
+                >
+                  <CenteredCell>Ngày điều chỉnh</CenteredCell>
+                </TableHead>
+                <TableHead
+                  className={
                     "bg-muted/50 min-w-[120px] border-b px-4 py-3.5 " +
                     "text-sm font-semibold whitespace-nowrap"
                   }
@@ -209,7 +218,7 @@ export function ShelfLifeBtpTableCard({
               {rows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="text-muted-foreground py-10 text-center text-[15px]"
                   >
                     Không tìm thấy bán thành phẩm phù hợp.
@@ -254,6 +263,13 @@ export function ShelfLifeBtpTableCard({
                     <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
                       <CenteredCell>
                         {row.tpl.storageCondition || "0–5°C"}
+                      </CenteredCell>
+                    </TableCell>
+                    <TableCell className="border-b px-4 py-3.5 text-[15px] whitespace-nowrap">
+                      <CenteredCell>
+                        {row.tpl.updatedAt
+                          ? formatDateVn(row.tpl.updatedAt.slice(0, 10))
+                          : "Chưa cập nhật"}
                       </CenteredCell>
                     </TableCell>
                     <TableCell className="border-b px-4 py-3.5 whitespace-nowrap">

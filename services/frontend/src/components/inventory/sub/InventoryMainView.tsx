@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   LargeTabsBox,
@@ -25,6 +25,7 @@ import {
 import { InventoryProcurementSection } from "@/src/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
 import { InventoryStockTransferSection } from "@/src/components/inventory/InventoryStockTransferSection";
+import { InventorySupplierSection } from "@/src/components/inventory/InventorySupplierSection";
 import { InventoryWasteSection } from "@/src/components/inventory/InventoryWasteSection";
 import { InventoryWarehouseSection } from "@/src/components/inventory/InventoryWarehouseSection";
 import { type InventoryController } from "./useInventoryController";
@@ -147,10 +148,22 @@ export function InventoryMainView({
     currentUser?.bitmask ?? 0,
     PERMISSIONS.INVENTORY_MAN,
   );
+  const hasPoManage = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.PO_MANAGE,
+  );
+  const hasSupplierManage = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.SUPPLIER_MANAGE,
+  );
   return (
     <BackofficeLayout
-      sectionTitle={hasInventoryMan ? "Quản lý Kho" : "Bảng giá NVL"}
-      anyOfMask={PERMISSIONS.INVENTORY_MAN | PERMISSIONS.INVENTORY_PRICE_WRITE}
+      sectionTitle={hasInventoryMan ? "Quản lý Kho" : "Bảng giá NVL & NCC"}
+      anyOfMask={
+        PERMISSIONS.INVENTORY_MAN |
+        PERMISSIONS.INVENTORY_PRICE_WRITE |
+        PERMISSIONS.SUPPLIER_MANAGE
+      }
     >
       <PageContainer>
         {poModalOpen ? (
@@ -214,10 +227,12 @@ export function InventoryMainView({
                             ? ` (${lowStockItems.length})`
                             : ""}
                         </TabsTrigger>
-                        <TabsTrigger value="procurement">
-                          Nhập hàng NCC
-                          {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
-                        </TabsTrigger>
+                        {hasPoManage || hasInventoryMan ? (
+                          <TabsTrigger value="procurement">
+                            Nhập hàng NCC
+                            {pendingPoCount > 0 ? ` (${pendingPoCount})` : ""}
+                          </TabsTrigger>
+                        ) : null}
                         <TabsTrigger value="waste">
                           Xuất hủy / Hao hụt
                         </TabsTrigger>
@@ -234,6 +249,11 @@ export function InventoryMainView({
                           Kiểm kê cuối ngày
                         </TabsTrigger>
                       </>
+                    ) : null}
+                    {hasSupplierManage || hasInventoryMan ? (
+                      <TabsTrigger value="suppliers">
+                        Nhà cung cấp & SKU
+                      </TabsTrigger>
                     ) : null}
                     <TabsTrigger value="prices">Bảng giá NVL</TabsTrigger>
                     {!hasInventoryMan ? (
@@ -261,6 +281,8 @@ export function InventoryMainView({
                     <InventoryProcurementSection
                       branchPurchaseOrders={branchPurchaseOrders}
                       suppliers={state.suppliers}
+                      canManagePo={hasPoManage}
+                      canManageSuppliers={hasSupplierManage}
                       onOpenCreateSupplierModal={openCreateSupplierModal}
                       onOpenCreatePoModal={() => openCreatePoModal()}
                       onOpenReceivePoModal={openReceivePoModal}
@@ -289,13 +311,16 @@ export function InventoryMainView({
                         return true;
                       }}
                     />
-                    <InventoryWarehouseSection
-                      warehouses={branchWarehouses}
-                      branchId={state.activeBranchId}
-                      currentUser={currentUser}
-                      onRefresh={refreshState}
-                    />
                   </>
+                ) : null}
+                {hasSupplierManage || hasInventoryMan ? (
+                  <InventorySupplierSection
+                    suppliers={state.suppliers}
+                    ingredients={effectiveBranchIngredients}
+                    canManageSuppliers={hasSupplierManage}
+                    onOpenCreateSupplierModal={openCreateSupplierModal}
+                    onRefresh={refreshState}
+                  />
                 ) : null}
                 <InventoryIngredientPriceSection
                   branchIngredients={effectiveBranchIngredients}
@@ -327,19 +352,27 @@ export function InventoryMainView({
                 />
                 {hasInventoryMan ? (
                   <>
-                    <InventoryWarehouseSection
-                      warehouses={branchWarehouses}
-                      branchId={state.activeBranchId}
-                      currentUser={currentUser}
-                      onRefresh={refreshState}
-                    />
-                    <InventoryStockTransferSection
-                      warehouses={branchWarehouses}
-                      ingredients={branchIngredients}
-                      currentUser={currentUser}
-                      onRefresh={refreshState}
-                    />
+                    <TabsContent value="warehouse">
+                      <InventoryWarehouseSection
+                        warehouses={branchWarehouses}
+                        branchId={state.activeBranchId}
+                        currentUser={currentUser}
+                        onRefresh={refreshState}
+                      />
+                    </TabsContent>
+                    <TabsContent value="stock-transfer">
+                      <InventoryStockTransferSection
+                        warehouses={branchWarehouses}
+                        ingredients={branchIngredients}
+                        stockTransfers={state.stockTransfers ?? []}
+                        currentUser={currentUser}
+                        onRefresh={refreshState}
+                      />
+                    </TabsContent>
                     <InventoryBomStocktakeSection
+                      activeBranchId={state.activeBranchId}
+                      branchStocktakes={branchStocktakeHistory}
+                      onRefresh={refreshState}
                       stocktakeGroups={stocktakeGroups}
                       collapsedGroups={collapsedGroups}
                       onToggleGroup={(name) =>

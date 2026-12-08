@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app import helper
 from app.models.event_outbox import EventOutbox
+from app.models.payment_status import PaymentStatus
+from app.models.session_settlement import SessionSettlement
 from app.models.tip_record import TipRecord
 from tests.mock_peer_state import MockPeerState
 
@@ -148,6 +150,50 @@ def test_uc044_zero_tip_close_success_gateways_and_helper(
     # CLI helper idempotency
     assert helper.seed_default_gateways() is True
     assert helper.seed_default_gateways() is False
+
+
+@pytest.mark.integration
+def test_pending_qr_settlement_reuses_same_qr_and_allows_cash_switch(
+    client: TestClient,
+    db_session: Session,
+    peer_state: MockPeerState,
+) -> None:
+    """Retrying pending QR reuses settlement (200); switching QR -> Cash supersedes QR."""
+    waiter = {"Cookie": "access_token=tok_waiter"}
+    peer_state.orders["ord-1"]["status"] = "INVENTORY_RESERVED"
+    peer_state.orders.pop("ord-2", None)
+    peer_state.close_session_status = 200
+
+    first_qr = client.post(
+        "/api/v1/payments/session-settlement",
+        json={"session_id": "s1", "method": "ONLINE_SEPAY", "tip_amount": "0.00"},
+        headers=waiter,
+    )
+    assert first_qr.status_code == 201
+    first_id = first_qr.json()["id"]
+
+    # Second QR call with a fresh request / no Idempotency-Key reuses active QR instead of 409
+    retry_qr = client.post(
+        "/api/v1/payments/session-settlement",
+        json={"session_id": "s1", "method": "ONLINE_SEPAY", "tip_amount": "0.00"},
+        headers=waiter,
+    )
+    assert retry_qr.status_code == 200
+    assert retry_qr.json()["id"] == first_id
+
+    # Switching from pending QR to Cash cancels stale QR and creates Cash settlement (201)
+    cash_switch = client.post(
+        "/api/v1/payments/session-settlement",
+        json={"session_id": "s1", "method": "CASH", "tip_amount": "0.00", "close_session": True},
+        headers=waiter,
+    )
+    assert cash_switch.status_code == 201
+    cash_id = cash_switch.json()["id"]
+    assert cash_id != first_id
+    db_session.expire_all()
+    cancelled_qr = db_session.get(SessionSettlement, first_id)
+    assert cancelled_qr is not None
+    assert cancelled_qr.status == PaymentStatus.CANCELLED
     helper.main(["--seed-demo"])
     with pytest.raises(SystemExit) as err:
         helper.main([])

@@ -115,3 +115,44 @@ export function compressImageFileToDataUrl(
     reader.readAsDataURL(file);
   });
 }
+
+/** Supported shelf-life duration display/input units. */
+export type ShelfLifeTimeUnit = "HOUR" | "DAY" | "MONTH";
+
+/** Converts a shelf-life value with unit to total hours. */
+export function toHours(val: number, unit: ShelfLifeTimeUnit): number {
+  if (unit === "MONTH") return Math.round(val * 30 * 24);
+  if (unit === "DAY") return Math.round(val * 24);
+  return Math.round(val);
+}
+
+/** Converts total hours to the largest appropriate unit. */
+export function fromHours(
+  hours: number,
+): { value: string; unit: ShelfLifeTimeUnit } {
+  if (hours >= 720 && hours % 720 === 0) {
+    return { value: String(hours / 720), unit: "MONTH" };
+  }
+  if (hours >= 48 && hours % 24 === 0) {
+    return { value: String(hours / 24), unit: "DAY" };
+  }
+  return { value: String(hours), unit: "HOUR" };
+}
+
+/** Normalizes a storage temperature string. */
+export function normalizeStorageTemp(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .replace(/[°º]?\s*[cC]$/, "")
+    .trim();
+  return cleaned ? `${cleaned}°C` : "0–5°C";
+}
+
+/** Strips trailing degree C suffix for editing. */
+export function stripStorageTempUnit(val?: string): string {
+  if (!val) return "";
+  return val
+    .trim()
+    .replace(/[°º]?\s*[cC]$/, "")
+    .trim();
+}

@@ -286,7 +286,7 @@ def _seed_inventory_and_shelf_life(
         )
     main_wh_id = str(main_wh["id"])
 
-    # Create KITCHEN warehouse (child of MAIN)
+    # Create ZONE warehouses (Kitchen & Bar, children of MAIN)
     kitchen_wh = _get_or_create(
         manager,
         f"/api/v1/warehouses?branch_id={br_id}",
@@ -295,9 +295,23 @@ def _seed_inventory_and_shelf_life(
         {
             "branch_id": br_id,
             "name": "Kho Bếp",
-            "warehouse_type": "KITCHEN",
+            "warehouse_type": "ZONE",
             "parent_warehouse_id": main_wh_id,
             "storage_type": "COLD",
+            "is_default": False,
+        },
+    )
+    _get_or_create(
+        manager,
+        f"/api/v1/warehouses?branch_id={br_id}",
+        "name",
+        "Kho Bar",
+        {
+            "branch_id": br_id,
+            "name": "Kho Bar",
+            "warehouse_type": "ZONE",
+            "parent_warehouse_id": main_wh_id,
+            "storage_type": "BEVERAGE",
             "is_default": False,
         },
     )
@@ -415,7 +429,7 @@ def _seed_inventory_and_shelf_life(
     sup_by_name: dict[str, dict[str, object]] = {}
     for sup_name, phone, category, contract_code in sup_specs:
         sup_by_name[sup_name] = _get_or_create(
-            manager,
+            admin,
             "/api/v1/suppliers",
             "name",
             sup_name,
@@ -681,7 +695,7 @@ def run_order_flow(
     for wh in warehouses:
         if wh.get("warehouse_type") == "MAIN":
             main_wh_id = str(wh.get("id", ""))
-        elif wh.get("warehouse_type") == "KITCHEN":
+        elif wh.get("warehouse_type") == "ZONE" and (not kitchen_wh_id or wh.get("name") == "Kho Bếp"):
             kitchen_wh_id = str(wh.get("id", ""))
 
     if main_wh_id and kitchen_wh_id:

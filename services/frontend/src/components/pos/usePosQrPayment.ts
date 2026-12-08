@@ -4,6 +4,7 @@ import { toast } from "@/src/components/layout/PillToaster";
 import {
   type SepayQrSession,
   createSepayQr,
+  formatPaymentErrorMessage,
   pollSepayStatus,
 } from "@/src/services/sepayApi";
 
@@ -73,18 +74,12 @@ export function usePosQrPayment(
       }, 1000);
     } catch (err) {
       const rawMsg = err instanceof Error ? err.message : "";
-      let friendlyMsg = "Không tạo được mã VietQR. Vui lòng thử lại.";
-      if (rawMsg.includes("NO_UNPAID_QUOTED_ORDERS")) {
-        friendlyMsg = "Bàn chưa có đơn hợp lệ cần thanh toán.";
-      } else if (rawMsg.includes("ORDER_PAYMENT_IN_PROGRESS")) {
-        friendlyMsg = "Bàn đang có giao dịch thanh toán đang xử lý.";
-      } else if (rawMsg.includes("UPSTREAM_ERROR")) {
-        friendlyMsg =
-          "Dịch vụ thanh toán tạm thời gián đoạn, vui lòng thử lại.";
-      } else if (rawMsg && !rawMsg.startsWith("{")) {
-        friendlyMsg = rawMsg;
-      }
-      toast.error(friendlyMsg);
+      toast.error(
+        formatPaymentErrorMessage(
+          rawMsg,
+          "Không tạo được mã VietQR. Vui lòng thử lại.",
+        ),
+      );
     } finally {
       setIsCreatingQr(false);
     }

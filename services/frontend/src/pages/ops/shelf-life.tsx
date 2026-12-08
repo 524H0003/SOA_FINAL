@@ -20,6 +20,11 @@ function ShelfLifeManagementPage(): React.JSX.Element {
     PERMISSIONS.SHELF_LIFE_CONFIG,
   );
 
+  const isManager = hasBitPermission(
+    currentUser?.bitmask ?? 0,
+    PERMISSIONS.INVENTORY_MAN,
+  );
+
   const branchWarehouseIds = new Set(
     state.warehouses
       .filter((w) => w.branchId === state.activeBranchId)
@@ -42,6 +47,10 @@ function ShelfLifeManagementPage(): React.JSX.Element {
           branchIngredients={branchIngredients}
           suppliers={state.suppliers}
           prepTemplates={state.prepTemplates}
+          shelfLifeLabels={state.shelfLifeLabels}
+          canApproveDisposal={isManager}
+          actorName={currentUser?.fullName ?? "Quản lý / Admin"}
+          onRefreshLabels={refreshState}
           labelTemplateConfig={state.labelTemplateConfig}
           onUpdatePostOpenHours={async (
             ingId,

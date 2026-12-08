@@ -7,6 +7,7 @@ import type { ItemModifier } from "@/src/types/restaurant";
 import { AuthService } from "./real-service/AuthService";
 import { BranchService } from "./real-service/BranchService";
 import { CalculationService } from "./real-service/CalculationService";
+import { InventoryExtendedService } from "./real-service/InventoryExtendedService";
 import { InventoryService } from "./real-service/InventoryService";
 import { MenuService } from "./real-service/MenuService";
 import { OrderService } from "./real-service/OrderService";
@@ -22,6 +23,7 @@ const authService = new AuthService();
 const branchService = new BranchService();
 const calculationService = new CalculationService();
 const inventoryService = new InventoryService();
+const inventoryExtendedService = new InventoryExtendedService();
 const menuService = new MenuService();
 const orderService = new OrderService();
 const portalService = new PortalService();
@@ -142,7 +144,7 @@ export const restaurantService = {
   addWarehouse: (
     branchId: string,
     name: string,
-    warehouseType?: "MAIN" | "KITCHEN",
+    warehouseType?: "MAIN" | "ZONE",
     parentWarehouseId?: string | null,
     isDefault?: boolean,
   ) =>
@@ -153,8 +155,20 @@ export const restaurantService = {
       parentWarehouseId,
       isDefault,
     ),
+  deleteWarehouse: (warehouseId: string) =>
+    inventoryService.deleteWarehouse(warehouseId),
   addSupplier: (payload: Parameters<typeof inventoryService.addSupplier>[0]) =>
     inventoryService.addSupplier(payload),
+  updateSupplier: (
+    supplierId: string,
+    payload: Parameters<typeof inventoryService.updateSupplier>[1],
+  ) => inventoryService.updateSupplier(supplierId, payload),
+  listSupplierSkus: (supplierId: string) =>
+    inventoryService.listSupplierSkus(supplierId),
+  upsertSupplierSku: (
+    supplierId: string,
+    payload: Parameters<typeof inventoryService.upsertSupplierSku>[1],
+  ) => inventoryService.upsertSupplierSku(supplierId, payload),
   createPurchaseOrder: (
     payload: Parameters<typeof inventoryService.createPurchaseOrder>[0],
   ) => inventoryService.createPurchaseOrder(payload),
@@ -171,21 +185,34 @@ export const restaurantService = {
     closedBy?: string,
   ) =>
     inventoryService.finalizeEndOfDayStocktake(countedMap, branchId, closedBy),
+  pullStocktakeSummary: (
+    branchId: string,
+    existingStocktakeId?: string,
+    mode?: "all" | "receipts" | "exports",
+  ) =>
+    inventoryExtendedService.pullStocktakeSummary(
+      branchId,
+      existingStocktakeId,
+      mode,
+    ),
+  resetStocktakeShrinkage: (stocktakeId: string, reason: string) =>
+    inventoryExtendedService.resetStocktakeShrinkage(stocktakeId, reason),
+  listShrinkageAudits: (stocktakeId: string) =>
+    inventoryExtendedService.listShrinkageAudits(stocktakeId),
+  refreshShiftAvailability: (branchId: string, syncMenu?: boolean) =>
+    inventoryExtendedService.refreshShiftAvailability(branchId, syncMenu),
   createStockTransfer: (
-    data: Parameters<typeof inventoryService.createStockTransfer>[0],
-  ) => inventoryService.createStockTransfer(data),
-  completeStockTransfer: (
-    transferId: string,
-  ) => inventoryService.completeStockTransfer(transferId),
+    data: Parameters<typeof inventoryExtendedService.createStockTransfer>[0],
+  ) => inventoryExtendedService.createStockTransfer(data),
+  completeStockTransfer: (transferId: string) =>
+    inventoryExtendedService.completeStockTransfer(transferId),
   listStockTransfers: (
-    params?: Parameters<typeof inventoryService.listStockTransfers>[0],
-  ) => inventoryService.listStockTransfers(params),
-  getStockTransfer: (
-    transferId: string,
-  ) => inventoryService.getStockTransfer(transferId),
-  getOrderTraceability: (
-    orderId: string,
-  ) => inventoryService.getOrderTraceability(orderId),
+    params?: Parameters<typeof inventoryExtendedService.listStockTransfers>[0],
+  ) => inventoryExtendedService.listStockTransfers(params),
+  getStockTransfer: (transferId: string) =>
+    inventoryExtendedService.getStockTransfer(transferId),
+  getOrderTraceability: (orderId: string) =>
+    inventoryExtendedService.getOrderTraceability(orderId),
 
   // Promotion
   createVoucher: (

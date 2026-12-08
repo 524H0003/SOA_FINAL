@@ -3,7 +3,13 @@
 from fastapi import Depends, HTTPException, Query, Request, status
 from fastapi_controllers import delete, get, patch, post, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import INVENTORY_MAN, MENU_MANAGE, has_permission
+from shared.security.bitmask import (
+    INVENTORY_MAN,
+    MENU_MANAGE,
+    ORDER_CREATE,
+    ORDER_PROCESS,
+    has_permission,
+)
 from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
@@ -80,7 +86,10 @@ class MenuItemController:
         request: Request,
     ) -> MenuItemResponse:
         """IT_ADMIN (MENU_MANAGE) edits full dish/price/SOP; MANAGER toggles availability only."""
-        claims = await self.auth.require_any_permission(request, [MENU_MANAGE, INVENTORY_MAN])
+        claims = await self.auth.require_any_permission(
+            request,
+            [MENU_MANAGE, INVENTORY_MAN, ORDER_PROCESS, ORDER_CREATE],
+        )
         is_menu_admin = has_permission(claims.permissions_bitmask, MENU_MANAGE)
         updated = self.service.update(item_id, body, is_menu_admin=is_menu_admin)
         return serialize_menu_item(updated)

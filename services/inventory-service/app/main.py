@@ -6,6 +6,7 @@ from shared.app_factory import create_app, parse_cors_origins
 from sqlalchemy import Engine
 
 from app.controllers import (
+    availability,
     hold,
     ingredient,
     purchase_order,
@@ -49,6 +50,7 @@ routers = [
     create_router(purchase_order.PurchaseOrderController),
     create_router(traceability.TraceabilityController),
     create_router(traceability.StockByLotController),
+    create_router(availability.AvailabilityController),
 ]
 
 app = create_app(

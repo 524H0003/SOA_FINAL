@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SupplierResponse(BaseModel):
@@ -13,6 +13,8 @@ class SupplierResponse(BaseModel):
     phone: str
     category: str
     contract_code: str
+    is_primary: bool = False
+    backup_supplier_ids: list[str] = Field(default_factory=list)
     is_active: bool
     created_at: datetime
     updated_at: datetime

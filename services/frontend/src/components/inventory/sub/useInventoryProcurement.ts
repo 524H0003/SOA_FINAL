@@ -132,8 +132,8 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
     setNewIngCategory("");
     setNewIngUnit("");
     setNewIngShelfLifeHours("");
-    setNewIngQty("");
-    setNewIngMin("");
+    setNewIngQty("0");
+    setNewIngMin("0");
     setNewIngPrimaryExpiry("");
     setIngErrors(new Map<string, string>());
     setIngModalOpen(true);

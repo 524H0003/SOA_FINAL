@@ -21,7 +21,6 @@ export function PaymentReceiptDialog({
   open,
   onOpenChange,
   receiptId,
-  branchName,
   tableNumber,
   paidAtLabel,
   paymentMethodLabel,
@@ -109,9 +108,6 @@ export function PaymentReceiptDialog({
               "border-border space-y-1 border-b border-dashed pb-3 text-center"
             }
           >
-            <div className="text-xs font-semibold tracking-wide uppercase">
-              {branchName}
-            </div>
             <div className="text-base font-extrabold uppercase">
               Hóa đơn thanh toán · {receiptId}
             </div>
@@ -198,7 +194,6 @@ export function PaymentReceiptDialog({
 export function QrDisplayModal({
   open,
   onOpenChange,
-  branchName,
   tableNumber,
   qrValue,
   qrImageUrl,
@@ -232,9 +227,6 @@ export function QrDisplayModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-5 p-6 sm:max-w-xl sm:p-8">
         <DialogHeader className="items-center space-y-1.5 pr-6 text-center">
-          <span className="text-muted-foreground text-xs font-medium sm:text-sm">
-            {branchName}
-          </span>
           <DialogTitle className="text-2xl font-extrabold tracking-tight sm:text-3xl">
             Bàn {tableNumber}
           </DialogTitle>

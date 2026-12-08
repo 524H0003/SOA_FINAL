@@ -161,11 +161,11 @@ export interface RestaurantOperations {
     ingredientId: string,
     unitCost: number,
   ) => Promise<OperationResult<Ingredient>>;
-  /** Adds a new warehouse to a branch. */
+  /** Adds a new warehouse. */
   readonly addWarehouse: (
     branchId: string,
     name: string,
-    warehouseType?: "MAIN" | "KITCHEN",
+    warehouseType?: "MAIN" | "ZONE",
     parentWarehouseId?: string | null,
     isDefault?: boolean,
   ) => Promise<OperationResult<Warehouse>>;

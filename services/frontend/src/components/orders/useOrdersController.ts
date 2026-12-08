@@ -6,7 +6,11 @@ import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { useResolvedSession } from "@/src/components/menu/useResolvedSession";
 import { restaurantService } from "@/src/services/restaurantService";
-import { createSepayQr, pollSepayStatus } from "@/src/services/sepayApi";
+import {
+  createSepayQr,
+  formatPaymentErrorMessage,
+  pollSepayStatus,
+} from "@/src/services/sepayApi";
 import { formatVnd } from "@/src/utils/formatters";
 
 /** Controller hook for customer order tracking and checkout. */
@@ -212,11 +216,16 @@ export function useOrdersController() {
           return;
         }
         setIsLoadingQr(false);
-        const msg =
+        const rawMsg =
           err instanceof Error
             ? err.message
             : "Không kết nối được dịch vụ thanh toán.";
-        toast.error(`Không tạo được mã VietQR: ${msg}`);
+        toast.error(
+          formatPaymentErrorMessage(
+            rawMsg,
+            "Không tạo được mã VietQR. Vui lòng thử lại.",
+          ),
+        );
       });
 
     return () => {

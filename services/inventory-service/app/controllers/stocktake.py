@@ -9,9 +9,13 @@ from sqlalchemy.orm import Session
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.models.warehouse_type import WarehouseType
+from app.schemas.stock.shrinkage_reset_audit_response import ShrinkageResetAuditResponse
 from app.schemas.stock.stocktake_close_request import StocktakeCloseRequest
 from app.schemas.stock.stocktake_counts_request import StocktakeCountsRequest
 from app.schemas.stock.stocktake_create_request import StocktakeCreateRequest
+from app.schemas.stock.stocktake_reset_shrinkage_request import (
+    StocktakeResetShrinkageRequest,
+)
 from app.schemas.stock.stocktake_response import StocktakeResponse
 from app.services.stock.stocktake_service import StocktakeService
 from app.services.warehouse.warehouse_service import WarehouseService
@@ -155,3 +159,93 @@ class StocktakeController:
         return StocktakeResponse.model_validate(
             self.service.close_stocktake(stocktake_id, body, closed_by=claims.sub)
         )
+
+    @post(
+        "/{stocktake_id}/pull-receipts",
+        response_model=StocktakeResponse,
+        summary="Pull Daily Receipts for Stocktake",
+    )
+    async def pull_receipts(self, stocktake_id: str, request: Request) -> StocktakeResponse:
+        """Auto-aggregate same-day StockReceipt / PO deliveries into the stocktake session."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        existing = self.service.get_by_id(stocktake_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return StocktakeResponse.model_validate(self.service.pull_receipts(stocktake_id))
+
+    @post(
+        "/{stocktake_id}/pull-exports",
+        response_model=StocktakeResponse,
+        summary="Pull Daily BOM & Waste Exports for Stocktake",
+    )
+    async def pull_exports(self, stocktake_id: str, request: Request) -> StocktakeResponse:
+        """Auto-aggregate same-day BOM sales and waste disposals into the stocktake session."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        existing = self.service.get_by_id(stocktake_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return StocktakeResponse.model_validate(self.service.pull_exports(stocktake_id))
+
+    @post(
+        "/{stocktake_id}/reset-shrinkage",
+        response_model=StocktakeResponse,
+        summary="Reset Shrinkage Value with Audit Log",
+    )
+    async def reset_shrinkage(
+        self,
+        stocktake_id: str,
+        body: StocktakeResetShrinkageRequest,
+        request: Request,
+    ) -> StocktakeResponse:
+        """Reset stocktake shrinkage value to 0 with mandatory reason and accounting audit log."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        existing = self.service.get_by_id(stocktake_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return StocktakeResponse.model_validate(
+            self.service.reset_shrinkage(stocktake_id, body.reason, actor_id=claims.sub)
+        )
+
+    @get(
+        "/{stocktake_id}/shrinkage-audits",
+        response_model=list[ShrinkageResetAuditResponse],
+        summary="List Shrinkage Reset Audit Logs",
+    )
+    async def list_shrinkage_audits(
+        self,
+        stocktake_id: str,
+        request: Request,
+    ) -> list[ShrinkageResetAuditResponse]:
+        """List accounting audit log records for shrinkage resets."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        existing = self.service.get_by_id(stocktake_id)
+        if existing is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        warehouse = self.warehouse_service.get_by_id(existing.warehouse_id)
+        if warehouse is not None:
+            self.auth.enforce_branch_scope(claims, warehouse.branch_id)
+        return [
+            ShrinkageResetAuditResponse.model_validate(entry)
+            for entry in self.service.list_shrinkage_audits(stocktake_id)
+        ]

@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { FormFieldError } from "@/src/components/layout/LayoutPrimitives";
 
 import type { ShelfLifeTimeUnit } from "../InventoryShelfLifeSection";
+import { formatDateVn } from "../inventoryHelpers";
 
 /**
  * Safely get the label for a time unit.
@@ -56,6 +57,7 @@ export interface ShelfLifeBtpDetailViewProps {
   readonly onStorageChange: (val: string) => void;
   readonly formattedDuration: string;
   readonly formattedStorage: string;
+  readonly updatedAt?: string;
   readonly errors: ReadonlyMap<string, string>;
   readonly onBack: () => void;
   readonly onConfirmSave: () => void;
@@ -80,6 +82,7 @@ export function ShelfLifeBtpDetailView({
   onStorageChange,
   formattedDuration,
   formattedStorage,
+  updatedAt,
   errors,
   onBack,
   onConfirmSave,
@@ -184,19 +187,33 @@ export function ShelfLifeBtpDetailView({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="btp-active-switch">Trạng thái</Label>
-            <div className="flex items-center gap-3 pt-1">
-              <Switch
-                id="btp-active-switch"
-                checked={isActive}
-                disabled={!isAdmin}
-                onCheckedChange={onIsActiveChange}
-              />
-              <span className="text-sm font-medium">
-                {isActive ? "ON" : "OFF"}
-              </span>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="btp-active-switch">Trạng thái</Label>
+              <div className="flex items-center gap-3 pt-1">
+                <Switch
+                  id="btp-active-switch"
+                  checked={isActive}
+                  disabled={!isAdmin}
+                  onCheckedChange={onIsActiveChange}
+                />
+                <span className="text-sm font-medium">
+                  {isActive ? "ON" : "OFF"}
+                </span>
+              </div>
             </div>
+            {!isNew ? (
+              <div className="space-y-1.5">
+                <Label className="text-muted-foreground text-xs">
+                  Ngày điều chỉnh
+                </Label>
+                <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
+                  {updatedAt
+                    ? formatDateVn(updatedAt.slice(0, 10))
+                    : "Chưa cập nhật"}
+                </div>
+              </div>
+            ) : null}
           </div>
         </CardContent>
       </Card>

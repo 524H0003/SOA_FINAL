@@ -1,4 +1,4 @@
-import { ArrowLeft, BellRing, Flame, ReceiptText } from "lucide-react";
+import { ArrowLeft, Flame, ReceiptText } from "lucide-react";
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -35,7 +35,6 @@ export interface CustomerLayoutProps {
  */
 export function CustomerLayout({
   children,
-  onCallService,
   tableBadgeText,
   isSeated,
   mode = "standard",
@@ -283,27 +282,8 @@ export function CustomerLayout({
             )}
           </nav>
 
-          {/* Right: Optional Call Service (e.g. Orders page), Staff & Profile */}
+          {/* Right: Staff & Profile */}
           <div className={actionsCls}>
-            {seated && onCallService ? (
-              <button
-                type="button"
-                onClick={onCallService}
-                className={
-                  "flex h-9 items-center gap-1.5 px-2.5 sm:h-10 sm:px-3 " +
-                  "rounded-xl border text-xs font-bold sm:text-sm " +
-                  "border-border/80 bg-background hover:bg-muted " +
-                  "text-foreground shrink-0 transition-all active:scale-95 " +
-                  "shadow-xs"
-                }
-                title="Gọi nhân viên phục vụ tại bàn"
-                aria-label="Gọi phục vụ"
-              >
-                <BellRing className="size-4 text-orange-600" />
-                <span className="hidden md:inline">Gọi phục vụ</span>
-              </button>
-            ) : null}
-
             {isStaffPreview ? (
               <Button
                 variant="outline"

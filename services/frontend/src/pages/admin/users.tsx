@@ -36,6 +36,7 @@ import { restaurantService } from "@/src/services/restaurantService";
 import {
   type AccountStatus,
   PERMISSIONS,
+  ROLE_DEFAULT_BITMASKS,
   type UserAccount,
   type UserRole,
 } from "@/src/types/restaurant";
@@ -53,6 +54,24 @@ function parseRoleValue(val: string | null): UserRole {
       return val;
     default:
       return "CUSTOMER";
+  }
+}
+
+/** Maps UserRole safely without dynamic property indexing. */
+function getDefaultBitmaskForRole(role: UserRole): number {
+  switch (role) {
+    case "CUSTOMER":
+      return ROLE_DEFAULT_BITMASKS.CUSTOMER;
+    case "CASHIER":
+      return ROLE_DEFAULT_BITMASKS.CASHIER;
+    case "KITCHEN":
+      return ROLE_DEFAULT_BITMASKS.KITCHEN;
+    case "MARKETING":
+      return ROLE_DEFAULT_BITMASKS.MARKETING;
+    case "MANAGER":
+      return ROLE_DEFAULT_BITMASKS.MANAGER;
+    case "ADMIN":
+      return ROLE_DEFAULT_BITMASKS.ADMIN;
   }
 }
 
@@ -147,11 +166,15 @@ function AdminUsersPage(): React.JSX.Element {
       draftMask |
       PERMISSIONS.USER_READ |
       (draftRole === "ADMIN" ? PERMISSIONS.USER_WRITE : 0);
+    const effectiveStatus: AccountStatus =
+      draftRole === "ADMIN" || rbacTarget.id === currentUser.id
+        ? "ACTIVE"
+        : draftStatus;
     const res = await restaurantService.updateUserRbac(
       rbacTarget.id,
       draftRole,
       effectiveMask,
-      draftStatus,
+      effectiveStatus,
       cleanReset || undefined,
     );
     if (!res.ok) {
@@ -185,18 +208,7 @@ function AdminUsersPage(): React.JSX.Element {
       return;
     }
 
-    const defaultBit =
-      newRole === "ADMIN"
-        ? 255
-        : newRole === "CASHIER"
-          ? 72
-          : newRole === "KITCHEN"
-            ? 16
-            : newRole === "MANAGER"
-              ? 125
-              : newRole === "MARKETING"
-                ? 128
-                : 8;
+    const defaultBit = getDefaultBitmaskForRole(newRole);
     const res = await restaurantService.createUserAccount({
       fullName: newName,
       email: cleanEmail,
@@ -206,7 +218,16 @@ function AdminUsersPage(): React.JSX.Element {
       bitmask: defaultBit,
     });
     if (!res.ok) {
-      setUserErrors(new Map([["email", res.message]]));
+      const lowerMsg = res.message.toLowerCase();
+      if (
+        lowerMsg.includes("phone") ||
+        lowerMsg.includes("điện thoại") ||
+        lowerMsg.includes("sđt")
+      ) {
+        setUserErrors(new Map([["phone", res.message]]));
+      } else {
+        setUserErrors(new Map([["email", res.message]]));
+      }
       return;
     }
     setCreateOpen(false);
@@ -240,6 +261,7 @@ function AdminUsersPage(): React.JSX.Element {
             onBack={() => setRbacTarget(null)}
             onSave={handleSaveRbac}
             canEdit={canWriteUsers}
+            isSelf={rbacTarget.id === currentUser.id}
             resetPassword={resetPassword}
             onResetPasswordChange={setResetPassword}
           />

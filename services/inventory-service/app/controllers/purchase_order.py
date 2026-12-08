@@ -3,7 +3,7 @@
 from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi_controllers import get, post, router
 from shared.clients.user_auth_client import UserAuthClient
-from shared.security.bitmask import SUPPLIER_MANAGE
+from shared.security.bitmask import PO_MANAGE
 from sqlalchemy.orm import Session
 
 from app.core.auth_guard import AuthGuard, get_user_auth_client
@@ -21,7 +21,7 @@ from app.services.procurement.purchase_order_service import PurchaseOrderService
 
 @router(prefix="/api/v1/purchase-orders")
 class PurchaseOrderController:
-    """Purchase order lifecycle endpoints guarded by SUPPLIER_MANAGE + branch scope (UC-042)."""
+    """Purchase order lifecycle endpoints guarded by PO_MANAGE + branch scope (UC-042)."""
 
     def __init__(
         self,
@@ -44,7 +44,7 @@ class PurchaseOrderController:
         po_status: PurchaseOrderStatus | None = Query(None, alias="status"),
     ) -> list[PurchaseOrderResponse]:
         """List branch-scoped purchase orders filtered by status."""
-        claims = await self.auth.require_permission(request, SUPPLIER_MANAGE)
+        claims = await self.auth.require_permission(request, PO_MANAGE)
         effective_branch = branch_id or claims.branch_id
         if effective_branch is not None:
             self.auth.enforce_branch_scope(claims, effective_branch)
@@ -57,7 +57,7 @@ class PurchaseOrderController:
     )
     async def get_purchase_order(self, po_id: str, request: Request) -> PurchaseOrderResponse:
         """Retrieve a purchase order by UUID within caller branch scope."""
-        claims = await self.auth.require_permission(request, SUPPLIER_MANAGE)
+        claims = await self.auth.require_permission(request, PO_MANAGE)
         po = self.service.get_response_by_id(po_id)
         if po is None:
             raise HTTPException(
@@ -81,7 +81,7 @@ class PurchaseOrderController:
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     ) -> PurchaseOrderResponse:
         """Create a PENDING purchase order idempotently."""
-        claims = await self.auth.require_permission(request, SUPPLIER_MANAGE)
+        claims = await self.auth.require_permission(request, PO_MANAGE)
         self.auth.enforce_branch_scope(claims, body.branch_id)
         po, created = self.service.create(body, idempotency_key=idempotency_key)
         if not created:
@@ -100,7 +100,7 @@ class PurchaseOrderController:
         request: Request,
     ) -> PurchaseOrderResponse:
         """Verify actual received counts, create receipt+ledger, and mark PO RECEIVED."""
-        claims = await self.auth.require_permission(request, SUPPLIER_MANAGE)
+        claims = await self.auth.require_permission(request, PO_MANAGE)
         existing = self.service.get_by_id(po_id)
         if existing is None:
             raise HTTPException(
@@ -121,7 +121,7 @@ class PurchaseOrderController:
         request: Request,
     ) -> PurchaseOrderResponse:
         """Cancel a PENDING purchase order without changing stock."""
-        claims = await self.auth.require_permission(request, SUPPLIER_MANAGE)
+        claims = await self.auth.require_permission(request, PO_MANAGE)
         existing = self.service.get_by_id(po_id)
         if existing is None:
             raise HTTPException(

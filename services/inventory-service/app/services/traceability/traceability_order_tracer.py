@@ -74,12 +74,40 @@ class TraceabilityOrderTracer:
                 .all()
             )
 
+            if not ledger_entries and hold.status == HoldStatus.CONSUMED:
+                receipt_trace = self.receipt_helper.trace_receipt_chain(
+                    stock.ingredient_id, stock.warehouse_id
+                )
+                trace_chain.append(
+                    {
+                        "entity_type": "STOCK_HOLD",
+                        "entity_id": hold.id,
+                        "order_id": order_id,
+                        "trace_type": "HOLD_CONSUME",
+                        "ingredient_id": stock.ingredient_id,
+                        "ingredient_name": self.lookup_helper.get_ingredient_name(
+                            stock.ingredient_id
+                        ),
+                        "warehouse_id": stock.warehouse_id,
+                        "warehouse_name": self.lookup_helper.get_warehouse_name(stock.warehouse_id),
+                        "quantity": float(-hold.quantity),
+                        "ledger_id": hold.hold_group_id,
+                        "ledger_created_at": (
+                            hold.consumed_at.isoformat() if hold.consumed_at else None
+                        ),
+                        "receipt_chain": receipt_trace,
+                    }
+                )
+                continue
+
             for ledger in ledger_entries:
                 receipt_trace = self.receipt_helper.trace_receipt_chain(
                     stock.ingredient_id, stock.warehouse_id
                 )
                 trace_chain.append(
                     {
+                        "entity_type": "STOCK_HOLD",
+                        "entity_id": hold.id,
                         "order_id": order_id,
                         "trace_type": "HOLD_CONSUME",
                         "ingredient_id": stock.ingredient_id,
@@ -127,6 +155,8 @@ class TraceabilityOrderTracer:
                 )
                 trace_chain.append(
                     {
+                        "entity_type": "STOCK_ISSUE",
+                        "entity_id": issue.id,
                         "order_id": order_id,
                         "trace_type": "STOCK_ISSUE",
                         "ingredient_id": stock.ingredient_id,

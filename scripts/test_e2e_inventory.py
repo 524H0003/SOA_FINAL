@@ -25,15 +25,15 @@ class TestInventory:
         assert main_wh is not None, "MAIN warehouse not found"
         main_wh_id = main_wh["id"]
 
-        # Manager can create KITCHEN warehouse (child of MAIN)
+        # Manager can create ZONE warehouse (child of MAIN)
         body = e2e_context.manager.json(
             "POST",
             "/api/v1/warehouses",
             (201,),
             {
-                "name": "Test Kitchen E2E",
+                "name": "Test Zone E2E",
                 "branch_id": e2e_context.branch_id,
-                "warehouse_type": "KITCHEN",
+                "warehouse_type": "ZONE",
                 "parent_warehouse_id": main_wh_id,
                 "is_default": False,
             },

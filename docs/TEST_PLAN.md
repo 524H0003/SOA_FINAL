@@ -21,7 +21,6 @@ Nguyên tắc thiết kế kiểm thử:
 | FR-005 / UC-004 | TC-007 quản trị và xóa mềm nhân sự | API | Quản trị HTTT tạo/sửa/khóa/xóa mềm có kiểm toán; chặn tự xóa và chặn xóa Quản trị HTTT cuối cùng. |
 | FR-006 / UC-005 | TC-008 phân quyền RBAC 16-bit | API | Gán `role_name` & `role_bitmask` 16-bit hợp lệ; ghi lịch sử; có hiệu lực ngay trên phiên. |
 | FR-007 / UC-006 | TC-009 xem thực đơn công khai | API | Trả chi nhánh và món công khai không cần đăng nhập; `image_key` được chuyển thành `image_url` phân phối qua Imgproxy cùng nhãn nổi bật, phân khu và tùy chọn món. |
-| FR-008 / UC-007 | TC-010 quản lý chi nhánh | API | Chỉ Quản trị HTTT tạo/sửa/bật-tắt chi nhánh; kiểm tra ảnh hưởng phiên/đơn. |
 | FR-009 / UC-008 | TC-011 quản lý món và SOP | API | HTTT quản lý món/giá/nhãn nổi bật/phân khu/SOP; upload/delete ảnh qua Media Service với `MENU_MANAGE`, lưu `image_key` và trả `image_url`; Quản lý chỉ bật/tắt trạng thái bán. |
 | FR-010–FR-012 / UC-009–UC-011 | TC-012 vòng đời bàn, khu vực và phiên | Integration | Quản lý bàn, đổi tên khu vực, hủy đặt bàn `RESERVED`, mở/đóng/gộp/chuyển bàn, sinh `qr_token`; một phiên hoạt động/bàn. |
 | FR-013 / UC-012 | TC-013 thêm/sửa/xóa dòng món | API | Ghi đúng `round_number`, tùy chọn món, ghi chú và tổng tạm; từ chối số lượng `< 1`. |
@@ -78,7 +77,6 @@ Bảng dưới đây định nghĩa **48 ca kiểm thử (`TC-002`–`TC-049`)**
 | TC-007 | Quản trị và xóa mềm nhân sự | API | Tạo/sửa/khóa/xóa mềm có kiểm toán; chặn tự xóa và chặn xóa Quản trị HTTT cuối cùng. |
 | TC-008 | Phân quyền RBAC 16-bit | API | Gán `role_name` & `role_bitmask` 16-bit; ghi lịch sử; có hiệu lực ngay lên phiên. |
 | TC-009 | Xem thực đơn công khai | API | Trả chi nhánh/món công khai không cần đăng nhập; ảnh hiển thị qua `image_url` tạo từ `image_key`. |
-| TC-010 | Quản lý chi nhánh | API | Chỉ Quản trị HTTT tạo/sửa/bật-tắt chi nhánh; kiểm tra ảnh hưởng phiên/đơn. |
 | TC-011 | Quản lý món và SOP | API | HTTT quản lý món/giá/nhãn nổi bật/phân khu/SOP; upload/delete ảnh có kiểm tra định dạng, dung lượng và quyền `MENU_MANAGE`; Quản lý chỉ bật/tắt trạng thái bán. |
 | TC-012 | Vòng đời bàn, khu vực và phiên | Integration | Quản lý bàn, đổi tên khu vực, hủy đặt bàn `RESERVED`, mở/đóng/gộp/chuyển bàn; một phiên hoạt động/bàn. |
 | TC-013 | Thêm/sửa/xóa dòng món | API | Tổng tạm tính và `round_number` đúng; từ chối số lượng `< 1`. |

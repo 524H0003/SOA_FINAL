@@ -21,11 +21,14 @@ class WasteDisposalService:
         self.warehouse_service = WarehouseService(db)
 
     def list_disposals(self, branch_id: str | None = None) -> list[WasteDisposal]:
-        """List waste disposal vouchers optionally filtered by branch kitchen warehouse."""
+        """List waste disposal vouchers optionally filtered by branch ZONE warehouses."""
         query = self.db.query(WasteDisposal)
         if branch_id:
-            warehouse = self.warehouse_service.get_kitchen_warehouse(branch_id)
-            query = query.filter(WasteDisposal.warehouse_id == warehouse.id)
+            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
+            wh_ids = [w.id for w in zone_whs] if zone_whs else [
+                self.warehouse_service.get_zone_warehouse(branch_id).id
+            ]
+            query = query.filter(WasteDisposal.warehouse_id.in_(wh_ids))
         return query.order_by(WasteDisposal.created_at.desc()).all()
 
     def create_disposal(
@@ -35,7 +38,7 @@ class WasteDisposalService:
         disposed_by: str,
     ) -> WasteDisposal:
         """Deduct available physical stock, write StockLedger, and save WasteDisposal."""
-        warehouse = self.warehouse_service.get_kitchen_warehouse(data.branch_id)
+        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
         ingredient = (
             self.db.query(Ingredient)
             .filter(Ingredient.id == data.ingredient_id, Ingredient.is_deleted.is_(False))

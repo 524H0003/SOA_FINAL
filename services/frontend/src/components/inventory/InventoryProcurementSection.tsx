@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -51,6 +50,10 @@ export interface InventoryProcurementSectionProps {
   readonly onOpenReceivePoModal: (po: PurchaseOrder) => void;
   /** Cancels a pending purchase order. */
   readonly onCancelPo: (poId: string) => void;
+  /** True when user holds PO_MANAGE permission. */
+  readonly canManagePo?: boolean;
+  /** True when user holds SUPPLIER_MANAGE permission. */
+  readonly canManageSuppliers?: boolean;
 }
 
 /** Renders the Procurement (PO & Suppliers) tab inside InventoryPage. */
@@ -61,6 +64,8 @@ export function InventoryProcurementSection({
   onOpenCreatePoModal,
   onOpenReceivePoModal,
   onCancelPo,
+  canManagePo = true,
+  canManageSuppliers = true,
 }: InventoryProcurementSectionProps): React.JSX.Element {
   return (
     <>
@@ -71,23 +76,20 @@ export function InventoryProcurementSection({
               <InlineRow justify="between">
                 <Stack gap="xs">
                   <CardTitle>Phiếu đặt hàng & Kiểm đếm nhập kho (PO)</CardTitle>
-                  <CardDescription>
-                    Bước 1: Lập phiếu đặt nhà cung cấp (chưa cộng kho). Bước 2:
-                    Hàng về đếm tay thực tế rồi Post số để cộng vào tồn kho vật
-                    lý.
-                  </CardDescription>
                 </Stack>
-                <Button onClick={onOpenCreatePoModal}>
-                  <Plus />
-                  Tạo phiếu đặt hàng
-                </Button>
+                {canManagePo ? (
+                  <Button onClick={onOpenCreatePoModal}>
+                    <Plus />
+                    Tạo phiếu đặt hàng
+                  </Button>
+                ) : null}
               </InlineRow>
             </CardHeader>
             <CardContent>
               {branchPurchaseOrders.length === 0 ? (
                 <EmptyState
                   icon={<ShoppingCart />}
-                  title="Chưa có phiếu đặt hàng nào tại chi nhánh này"
+                  title="Chưa có phiếu đặt hàng nào"
                   description={
                     "Nhấn Tạo phiếu đặt hàng để đặt nguyên liệu " +
                     "từ nhà cung cấp đã ký kết."
@@ -179,7 +181,7 @@ export function InventoryProcurementSection({
                             </TableCell>
                             <TableCell>
                               <CenteredCell>
-                                {po.status === "PENDING" ? (
+                                {po.status === "PENDING" && canManagePo ? (
                                   <InlineRow>
                                     <Button
                                       size="sm"
@@ -220,15 +222,13 @@ export function InventoryProcurementSection({
               <InlineRow justify="between">
                 <Stack gap="xs">
                   <CardTitle>Nhà cung cấp đã ký kết hợp đồng</CardTitle>
-                  <CardDescription>
-                    Danh sách đầu mối cung ứng nguyên liệu chính thức của hệ
-                    thống nhà hàng.
-                  </CardDescription>
                 </Stack>
-                <Button variant="outline" onClick={onOpenCreateSupplierModal}>
-                  <Plus />
-                  Thêm nhà cung cấp
-                </Button>
+                {canManageSuppliers ? (
+                  <Button variant="outline" onClick={onOpenCreateSupplierModal}>
+                    <Plus />
+                    Thêm nhà cung cấp
+                  </Button>
+                ) : null}
               </InlineRow>
             </CardHeader>
             <CardContent>

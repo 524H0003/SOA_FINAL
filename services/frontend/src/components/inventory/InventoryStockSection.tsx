@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -21,7 +20,6 @@ import {
 } from "@/components/ui/table";
 import { TabsContent } from "@/components/ui/tabs";
 import {
-  CenteredCell,
   EmptyState,
   InlineRow,
   LargeTableBox,
@@ -73,10 +71,6 @@ export function InventoryStockSection({
             <InlineRow justify="between">
               <Stack gap="xs">
                 <CardTitle>Danh mục Nguyên liệu & Tồn thực tế</CardTitle>
-                <CardDescription>
-                  Khả dụng = Tồn vật lý - Đang giữ (Hold) - Đã dùng trong ngày.
-                  Hàng đặt NCC chỉ cộng tồn sau khi kiểm đếm nhập kho.
-                </CardDescription>
               </Stack>
               <InlineRow>
                 <SearchField
@@ -107,27 +101,13 @@ export function InventoryStockSection({
                   <TableHeader>
                     <TableRow>
                       <TableHead>Nguyên liệu</TableHead>
-                      <TableHead>
-                        <CenteredCell>Đơn vị</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Tồn vật lý</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Đang giữ</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Đã dùng ngày</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Khả dụng</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Trạng thái</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Đặt hàng</CenteredCell>
-                      </TableHead>
+                      <TableHead>Đơn vị</TableHead>
+                      <TableHead>Tồn vật lý</TableHead>
+                      <TableHead>Đang giữ</TableHead>
+                      <TableHead>Đã dùng ngày</TableHead>
+                      <TableHead>Khả dụng</TableHead>
+                      <TableHead>Trạng thái</TableHead>
+                      <TableHead>Đặt hàng</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -153,35 +133,23 @@ export function InventoryStockSection({
                                     <TableCell>
                                       <strong>{ing.name}</strong>
                                     </TableCell>
+                                    <TableCell>{ing.unit}</TableCell>
                                     <TableCell>
-                                      <CenteredCell>{ing.unit}</CenteredCell>
+                                      <MetricValue>{ing.physical}</MetricValue>
                                     </TableCell>
                                     <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>
-                                          {ing.physical}
-                                        </MetricValue>
-                                      </CenteredCell>
+                                      <MetricValue>{ing.hold}</MetricValue>
                                     </TableCell>
                                     <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>{ing.hold}</MetricValue>
-                                      </CenteredCell>
+                                      <MetricValue>
+                                        {ing.consumedToday}
+                                      </MetricValue>
                                     </TableCell>
                                     <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>
-                                          {ing.consumedToday}
-                                        </MetricValue>
-                                      </CenteredCell>
+                                      <MetricValue>{avail}</MetricValue>
                                     </TableCell>
                                     <TableCell>
-                                      <CenteredCell>
-                                        <MetricValue>{avail}</MetricValue>
-                                      </CenteredCell>
-                                    </TableCell>
-                                    <TableCell>
-                                      <CenteredCell>
+                                      <div className="flex flex-wrap items-center gap-1.5">
                                         <Badge
                                           variant={
                                             isLow ? "destructive" : "secondary"
@@ -194,21 +162,19 @@ export function InventoryStockSection({
                                             Đang về +{pendingQty} {ing.unit}
                                           </Badge>
                                         ) : null}
-                                      </CenteredCell>
+                                      </div>
                                     </TableCell>
                                     <TableCell>
-                                      <CenteredCell>
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          onClick={() =>
-                                            onOpenCreatePoModal([ing.id])
-                                          }
-                                        >
-                                          <ShoppingCart />
-                                          Đặt hàng
-                                        </Button>
-                                      </CenteredCell>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() =>
+                                          onOpenCreatePoModal([ing.id])
+                                        }
+                                      >
+                                        <ShoppingCart />
+                                        Đặt hàng
+                                      </Button>
                                     </TableCell>
                                   </TableRow>
                                 );

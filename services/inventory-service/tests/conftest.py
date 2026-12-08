@@ -37,11 +37,14 @@ from app.models.stock import Stock
 from app.models.stock_adjustment import StockAdjustment
 from app.models.stock_hold import StockHold
 from app.models.stock_issue import StockIssue
+from app.models.daily_stock_availability import DailyStockAvailability
+from app.models.shrinkage_reset_audit_log import ShrinkageResetAuditLog
 from app.models.stock_ledger import StockLedger
 from app.models.stock_receipt import StockReceipt
 from app.models.stock_receipt_line import StockReceiptLine
 from app.models.stocktake import Stocktake
 from app.models.supplier import Supplier
+from app.models.supplier_ingredient_sku import SupplierIngredientSku
 from app.models.warehouse import Warehouse
 from app.models.warehouse_type import WarehouseType
 from app.models.waste_disposal import WasteDisposal
@@ -59,16 +62,19 @@ models = [
     Warehouse,
     Stock,
     Supplier,
+    SupplierIngredientSku,
     PurchaseOrder,
     PurchaseOrderLine,
     Recipe,
     RecipeItem,
+    DailyStockAvailability,
     StockLedger,
     StockHold,
     StockReceipt,
     StockReceiptLine,
     StockIssue,
     Stocktake,
+    ShrinkageResetAuditLog,
     StockAdjustment,
     IngredientPriceHistory,
     ShelfLifeRule,
@@ -171,11 +177,11 @@ def seeded_inv(db_session: Session, mock_peers: MockPeerState) -> dict[str, str]
     db_session.commit()
     db_session.refresh(main_wh)
 
-    # Create KITCHEN warehouse (child of MAIN)
+    # Create ZONE warehouse (Kitchen, child of MAIN)
     kitchen_wh = Warehouse(
         branch_id=b1,
         name="D1 Kitchen Warehouse",
-        warehouse_type=WarehouseType.KITCHEN,
+        warehouse_type=WarehouseType.ZONE,
         parent_warehouse_id=main_wh.id,
         storage_type="COLD",
         is_default=False,
