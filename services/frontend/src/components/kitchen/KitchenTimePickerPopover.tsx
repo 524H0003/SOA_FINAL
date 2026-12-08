@@ -15,9 +15,7 @@ const MINUTES_60 = Array.from({ length: 60 }, (_, i) =>
   String(i).padStart(2, "0"),
 );
 
-/**
- * Props for KitchenTimePickerPopover component.
- */
+/** Props for KitchenTimePickerPopover component. */
 export interface KitchenTimePickerPopoverProps {
   /** Current 24-hour time string in HH:MM format. */
   readonly value: string;
@@ -30,6 +28,7 @@ export interface KitchenTimePickerPopoverProps {
 /**
  * Modern 24-hour scrollable time picker (no SA/CH) with X cancel & Xác nhận
  * confirm.
+ *
  * @param props - The component props.
  * @returns A React element rendering the time picker popover.
  */
@@ -47,8 +46,8 @@ export function KitchenTimePickerPopover({
   useEffect(() => {
     if (!open) return;
     const [h, m] = value.split(":");
-    const nextH = HOURS_24.includes(h ?? "") ? h ?? "00" : "00";
-    const nextM = MINUTES_60.includes(m ?? "") ? m ?? "00" : "00";
+    const nextH = HOURS_24.includes(h ?? "") ? (h ?? "00") : "00";
+    const nextM = MINUTES_60.includes(m ?? "") ? (m ?? "00") : "00";
     setDraftHour(nextH);
     setDraftMinute(nextM);
 

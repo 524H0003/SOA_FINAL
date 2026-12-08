@@ -130,8 +130,7 @@ export const restaurantService = {
     bom: Parameters<typeof menuService.updateMenuBom>[1],
     recipeSteps?: readonly string[],
     modifiers?: readonly ItemModifier[],
-  ) =>
-    menuService.updateMenuBom(menuId, bom, recipeSteps, modifiers),
+  ) => menuService.updateMenuBom(menuId, bom, recipeSteps, modifiers),
 
   // Inventory
   receiveStockBatch: (ingredientId: string, addedQuantity: number) =>

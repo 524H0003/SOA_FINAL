@@ -211,7 +211,10 @@ export interface ApiDailyStockAvailability {
   readonly limiting_ingredient_id?: string | null;
 }
 
-/** Shrinkage reset audit entry returned by /api/v1/stocktakes/{id}/shrinkage-audits. */
+/**
+ * Shrinkage reset audit entry returned by
+ * /api/v1/stocktakes/{id}/shrinkage-audits.
+ */
 export interface ApiShrinkageResetAudit {
   readonly id: string;
   readonly stocktake_id: string;
@@ -517,49 +520,50 @@ export const inventoryApi = {
     readonly limit?: number;
     readonly offset?: number;
   }): Promise<ApiResult<readonly ApiStockTransfer[]>> {
-    return apiClient.get<readonly ApiStockTransfer[]>("/api/v1/stock-transfers", {
-      params,
-      errorPrefix: "Failed to list stock transfers",
-    });
+    return apiClient.get<readonly ApiStockTransfer[]>(
+      "/api/v1/stock-transfers",
+      {
+        params,
+        errorPrefix: "Failed to list stock transfers",
+      },
+    );
   },
 
   /** Gets a stock transfer by ID with all lines. */
-  async getStockTransfer(
-    id: string,
-  ): Promise<ApiResult<ApiStockTransfer>> {
+  async getStockTransfer(id: string): Promise<ApiResult<ApiStockTransfer>> {
     return apiClient.get<ApiStockTransfer>(`/api/v1/stock-transfers/${id}`, {
       errorPrefix: "Failed to get stock transfer",
     });
   },
 
   /** Gets order traceability chain. */
-  async getOrderTraceability(
-    orderId: string,
-  ): Promise<ApiResult<{
-    readonly order_id: string;
-    readonly trace_chain: readonly {
+  async getOrderTraceability(orderId: string): Promise<
+    ApiResult<{
       readonly order_id: string;
-      readonly trace_type: string;
-      readonly ingredient_id: string;
-      readonly ingredient_name: string | null;
-      readonly warehouse_id: string;
-      readonly warehouse_name: string | null;
-      readonly quantity: number;
-      readonly ledger_id: string;
-      readonly ledger_created_at: string | null;
-      readonly receipt_chain: readonly {
-        readonly receipt_id: string | null;
-        readonly receipt_document_no: string | null;
-        readonly receipt_received_at: string | null;
-        readonly lot_no: string;
-        readonly expiry_date: string | null;
-        readonly received_qty: number;
-        readonly unit: string;
-        readonly supplier_code: string | null;
-        readonly supplier_name: string | null;
+      readonly trace_chain: readonly {
+        readonly order_id: string;
+        readonly trace_type: string;
+        readonly ingredient_id: string;
+        readonly ingredient_name: string | null;
+        readonly warehouse_id: string;
+        readonly warehouse_name: string | null;
+        readonly quantity: number;
+        readonly ledger_id: string;
+        readonly ledger_created_at: string | null;
+        readonly receipt_chain: readonly {
+          readonly receipt_id: string | null;
+          readonly receipt_document_no: string | null;
+          readonly receipt_received_at: string | null;
+          readonly lot_no: string;
+          readonly expiry_date: string | null;
+          readonly received_qty: number;
+          readonly unit: string;
+          readonly supplier_code: string | null;
+          readonly supplier_name: string | null;
+        }[];
       }[];
-    }[];
-  }>> {
+    }>
+  > {
     return apiClient.get(`/api/v1/traceability/order/${orderId}`, {
       errorPrefix: "Failed to get order traceability",
     });

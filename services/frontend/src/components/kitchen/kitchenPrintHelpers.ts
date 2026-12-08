@@ -1,9 +1,13 @@
-import { formatDateTimeVn, formatDateVn } from "@/src/components/inventory/inventoryHelpers";
+import {
+  formatDateTimeVn,
+  formatDateVn,
+} from "@/src/components/inventory/inventoryHelpers";
 import type { LabelTemplateConfig } from "@/src/types/restaurant";
 import type { PreviewLabelDraft } from "./KitchenShelfLifeModals";
 
 /**
  * Generates a single sticker HTML page for thermal printing.
+ *
  * @param lbl - The label draft to print.
  * @param activeConfig - The active label template configuration.
  * @returns HTML string for one sticker page.
@@ -49,6 +53,7 @@ export function generateStickerHtml(
 
 /**
  * Generates the complete HTML document for thermal label printing.
+ *
  * @param drafts - Array of label drafts to print.
  * @param printCounts - Map of label IDs to print quantities.
  * @param activeConfig - The active label template configuration.
@@ -103,6 +108,7 @@ export function generatePrintHtml(
 
 /**
  * Prints the generated HTML via an invisible iframe.
+ *
  * @param html - The complete HTML document to print.
  */
 export function printViaIframe(html: string): void {

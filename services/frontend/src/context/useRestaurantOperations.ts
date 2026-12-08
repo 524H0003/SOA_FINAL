@@ -122,9 +122,21 @@ export function useRestaurantOperations(
         wrap(() =>
           restaurantService.updateIngredientPrice(ingredientId, unitCost),
         ),
-      addWarehouse: (branchId, name, warehouseType = "MAIN", parentWarehouseId = null, isDefault = false) =>
+      addWarehouse: (
+        branchId,
+        name,
+        warehouseType = "MAIN",
+        parentWarehouseId = null,
+        isDefault = false,
+      ) =>
         wrap(() =>
-          restaurantService.addWarehouse(branchId, name, warehouseType, parentWarehouseId, isDefault),
+          restaurantService.addWarehouse(
+            branchId,
+            name,
+            warehouseType,
+            parentWarehouseId,
+            isDefault,
+          ),
         ),
       addSupplier: (payload) =>
         wrap(() => restaurantService.addSupplier(payload)),

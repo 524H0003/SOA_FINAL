@@ -28,9 +28,7 @@ import type { Ingredient } from "@/src/types/restaurant";
 import { formatDateVn } from "../inventoryHelpers";
 import { formatShelfLifeDuration } from "./shelfLifeMetaHelpers";
 
-/**
- * Represents an enriched NVL row with ingredient and display data.
- */
+/** Represents an enriched NVL row with ingredient and display data. */
 export interface EnrichedNvlRow {
   readonly ing: Ingredient;
   readonly nvlCode: string;
@@ -40,9 +38,7 @@ export interface EnrichedNvlRow {
   readonly isActive: boolean;
 }
 
-/**
- * Props for the ShelfLifeNvlTableCard component.
- */
+/** Props for the ShelfLifeNvlTableCard component. */
 export interface ShelfLifeNvlTableCardProps {
   readonly draftQuery: string;
   readonly onDraftQueryChange: (val: string) => void;

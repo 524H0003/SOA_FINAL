@@ -26,10 +26,7 @@ import {
   formatShelfLifeDuration,
   resolveSupplierInfo,
 } from "@/src/components/inventory/sub/shelfLifeMetaHelpers";
-import {
-  generatePrintHtml,
-  printViaIframe,
-} from "./kitchenPrintHelpers";
+import { generatePrintHtml, printViaIframe } from "./kitchenPrintHelpers";
 import { renderDetailView } from "./kitchenDetailViews";
 import { toast } from "@/src/components/layout/PillToaster";
 import { restaurantService } from "@/src/services/restaurantService";
@@ -48,7 +45,6 @@ export interface KitchenShelfLifeSectionProps {
   /** Thermal label layout & content settings governed by Admin/HTTT. */
   readonly labelTemplateConfig?: LabelTemplateConfig;
 }
-
 
 import {
   computePreviewExpiryIso,
@@ -273,7 +269,10 @@ export function KitchenShelfLifeSection({
     );
   }
 
-  /** Persists shelf-life label records via API and prints standalone HTML stickers. */
+  /**
+   * Persists shelf-life label records via API and prints standalone HTML
+   * stickers.
+   */
   async function handleConfirmPrint(): Promise<void> {
     const staffName = currentUser?.fullName || "Kitchen Staff";
     for (const draft of previewDrafts) {

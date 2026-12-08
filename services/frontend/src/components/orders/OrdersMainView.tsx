@@ -232,11 +232,7 @@ export function OrdersMainView({
   const ordersBadgeTitle = `Bàn ${activeTable.tableNumber}`;
 
   return (
-    <CustomerLayout
-      mode="standard"
-      isSeated
-      tableBadgeText={ordersBadgeTitle}
-    >
+    <CustomerLayout mode="standard" isSeated tableBadgeText={ordersBadgeTitle}>
       <PageContainer size="spacious">
         {sessionOrders.length === 0 ? (
           <EmptyState

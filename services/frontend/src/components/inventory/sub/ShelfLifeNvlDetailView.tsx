@@ -30,6 +30,7 @@ import {
 
 /**
  * Safely get the label for a time unit.
+ *
  * @param unit - The time unit to get the label for.
  * @returns The localized label for the time unit.
  */
@@ -46,9 +47,7 @@ function getTimeUnitLabel(unit: ShelfLifeTimeUnit): string {
   }
 }
 
-/**
- * Props for the ShelfLifeNvlDetailView component.
- */
+/** Props for the ShelfLifeNvlDetailView component. */
 export interface ShelfLifeNvlDetailViewProps {
   readonly ingredient: Ingredient;
   readonly nvlCode: string;
@@ -445,9 +444,7 @@ export function ShelfLifeNvlDetailView({
 
             {resolvedImageUrl && !imgLoadError ? (
               <div
-                className={
-                  "bg-muted/20 overflow-hidden rounded-lg border p-3"
-                }
+                className={"bg-muted/20 overflow-hidden rounded-lg border p-3"}
               >
                 <img
                   src={resolvedImageUrl}

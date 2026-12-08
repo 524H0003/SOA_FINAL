@@ -222,7 +222,7 @@ export function InventorySupplierSection({
                       <TableRow key={sup.id}>
                         <TableCell>
                           <Stack gap="xs">
-                            <strong className="truncate max-w-[220px]">
+                            <strong className="max-w-[220px] truncate">
                               {sup.name}
                             </strong>
                             <MutedText>
@@ -257,7 +257,9 @@ export function InventorySupplierSection({
                         <TableCell>
                           <CenteredCell>
                             <Badge
-                              variant={sup.isActive ? "secondary" : "destructive"}
+                              variant={
+                                sup.isActive ? "secondary" : "destructive"
+                              }
                             >
                               {sup.isActive ? "Đang hợp tác" : "Tạm ngưng"}
                             </Badge>
@@ -297,9 +299,7 @@ export function InventorySupplierSection({
                                   <Button
                                     size="sm"
                                     variant="ghost"
-                                    onClick={() =>
-                                      void handleToggleActive(sup)
-                                    }
+                                    onClick={() => void handleToggleActive(sup)}
                                   >
                                     {sup.isActive ? "Ngưng" : "Kích hoạt"}
                                   </Button>
@@ -345,7 +345,7 @@ export function InventorySupplierSection({
               return (
                 <label
                   key={other.id}
-                  className="flex items-center gap-3 rounded-lg border p-3 cursor-pointer"
+                  className="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
                 >
                   <Checkbox
                     checked={checked}

@@ -32,7 +32,10 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { restaurantService } from "@/src/services/restaurantService";
-import type { ShelfLifeLabel, ShelfLifeLabelStatus } from "@/src/types/restaurant";
+import type {
+  ShelfLifeLabel,
+  ShelfLifeLabelStatus,
+} from "@/src/types/restaurant";
 
 /** Props for ShelfLifeLabelsCard displaying active & pending-disposal labels. */
 export interface ShelfLifeLabelsCardProps {
@@ -168,7 +171,7 @@ export function ShelfLifeLabelsCard({
                     <TableRow key={lbl.id}>
                       <TableCell>
                         <Stack gap="xs">
-                          <strong className="truncate max-w-[200px]">
+                          <strong className="max-w-[200px] truncate">
                             {lbl.itemName}
                           </strong>
                           {lbl.disposalNote ? (

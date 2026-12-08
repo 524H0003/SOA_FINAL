@@ -1,4 +1,8 @@
-import type { Ingredient, PrepTemplate, Supplier } from "@/src/types/restaurant";
+import type {
+  Ingredient,
+  PrepTemplate,
+  Supplier,
+} from "@/src/types/restaurant";
 import { ShelfLifeBtpDetailView } from "@/src/components/inventory/sub/ShelfLifeBtpDetailView";
 import { ShelfLifeNvlDetailView } from "@/src/components/inventory/sub/ShelfLifeNvlDetailView";
 import {
@@ -10,7 +14,10 @@ import {
 } from "@/src/components/inventory/sub/shelfLifeMetaHelpers";
 
 interface DetailViewProps {
-  readonly detailTarget: { readonly kind: "RAW" | "PREP"; readonly id: string } | null;
+  readonly detailTarget: {
+    readonly kind: "RAW" | "PREP";
+    readonly id: string;
+  } | null;
   readonly branchIngredients: readonly Ingredient[];
   readonly prepTemplates: readonly PrepTemplate[];
   readonly suppliers: readonly Supplier[];
@@ -19,11 +26,15 @@ interface DetailViewProps {
 
 /**
  * Renders the appropriate detail view based on the selected target.
+ *
  * @param props - The detail view props.
  * @returns A React element rendering the detail view, or null if no target.
  */
-export function renderDetailView(props: DetailViewProps): React.JSX.Element | null {
-  const { detailTarget, branchIngredients, prepTemplates, suppliers, onBack } = props;
+export function renderDetailView(
+  props: DetailViewProps,
+): React.JSX.Element | null {
+  const { detailTarget, branchIngredients, prepTemplates, suppliers, onBack } =
+    props;
 
   if (!detailTarget) {
     return null;
@@ -60,7 +71,9 @@ export function renderDetailView(props: DetailViewProps): React.JSX.Element | nu
         imageUrlInput={detailIng.imageUrl ?? ""}
         onImageUrlChange={() => {}}
         errorMessage=""
-        formattedDuration={formatShelfLifeDuration(detailIng.openedShelfLifeHours ?? 48)}
+        formattedDuration={formatShelfLifeDuration(
+          detailIng.openedShelfLifeHours ?? 48,
+        )}
         onBack={onBack}
         onConfirmSave={() => {}}
       />

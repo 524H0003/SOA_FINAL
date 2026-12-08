@@ -91,12 +91,12 @@ export function InventoryStockTransferDialogs({
   return (
     <>
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Tạo chuyển kho mới</DialogTitle>
             <DialogDescription>
-              Chuyển nguyên liệu từ kho chính (MAIN) sang kho khu vực Bếp /
-              Bar (ZONE).
+              Chuyển nguyên liệu từ kho chính (MAIN) sang kho khu vực Bếp / Bar
+              (ZONE).
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -124,7 +124,9 @@ export function InventoryStockTransferDialogs({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Kho nguồn (MAIN)</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      Kho nguồn (MAIN)
+                    </FieldLabel>
                     <Select
                       name={field.name}
                       value={field.value}
@@ -209,14 +211,16 @@ export function InventoryStockTransferDialogs({
               {lineFields.map((line, index) => (
                 <div
                   key={line.id}
-                  className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-end"
+                  className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] items-end gap-2"
                 >
                   <Controller
                     name={`lines.${index}.ingredientId`}
                     control={form.control}
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor={field.name}>Nguyên liệu</FieldLabel>
+                        <FieldLabel htmlFor={field.name}>
+                          Nguyên liệu
+                        </FieldLabel>
                         <Select
                           name={field.name}
                           value={field.value}
@@ -329,7 +333,9 @@ export function InventoryStockTransferDialogs({
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Ghi chú (tùy chọn)</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    Ghi chú (tùy chọn)
+                  </FieldLabel>
                   <Input
                     {...field}
                     id={field.name}
@@ -357,7 +363,10 @@ export function InventoryStockTransferDialogs({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isCompleteDialogOpen} onOpenChange={setIsCompleteDialogOpen}>
+      <Dialog
+        open={isCompleteDialogOpen}
+        onOpenChange={setIsCompleteDialogOpen}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Hoàn tất chuyển kho</DialogTitle>

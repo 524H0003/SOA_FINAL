@@ -264,10 +264,8 @@ export class StateLoaderService {
           PERMISSIONS.ORDER_PROCESS,
         () => inventoryOpsApi.listSuppliers(),
       ),
-      requestArray(
-        userBitmask,
-        PERMISSIONS.PO_MANAGE,
-        () => inventoryOpsApi.listPurchaseOrders(branchParam),
+      requestArray(userBitmask, PERMISSIONS.PO_MANAGE, () =>
+        inventoryOpsApi.listPurchaseOrders(branchParam),
       ),
       requestArray(
         userBitmask,

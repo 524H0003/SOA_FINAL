@@ -127,9 +127,10 @@ export function toHours(val: number, unit: ShelfLifeTimeUnit): number {
 }
 
 /** Converts total hours to the largest appropriate unit. */
-export function fromHours(
-  hours: number,
-): { value: string; unit: ShelfLifeTimeUnit } {
+export function fromHours(hours: number): {
+  value: string;
+  unit: ShelfLifeTimeUnit;
+} {
   if (hours >= 720 && hours % 720 === 0) {
     return { value: String(hours / 720), unit: "MONTH" };
   }

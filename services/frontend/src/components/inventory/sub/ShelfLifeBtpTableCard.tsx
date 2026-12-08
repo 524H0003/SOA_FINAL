@@ -28,9 +28,7 @@ import type { PrepTemplate } from "@/src/types/restaurant";
 import { formatDateVn } from "../inventoryHelpers";
 import { formatShelfLifeDuration } from "./shelfLifeMetaHelpers";
 
-/**
- * Represents an enriched BTP row with template and display data.
- */
+/** Represents an enriched BTP row with template and display data. */
 export interface EnrichedBtpRow {
   readonly tpl: PrepTemplate;
   readonly btpCode: string;
@@ -38,9 +36,7 @@ export interface EnrichedBtpRow {
   readonly isActive: boolean;
 }
 
-/**
- * Props for the ShelfLifeBtpTableCard component.
- */
+/** Props for the ShelfLifeBtpTableCard component. */
 export interface ShelfLifeBtpTableCardProps {
   readonly isAdmin: boolean;
   readonly draftQuery: string;

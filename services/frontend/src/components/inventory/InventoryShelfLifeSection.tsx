@@ -71,7 +71,10 @@ export interface InventoryShelfLifeSectionProps {
 
 // Helpers extracted to ./sub/shelfLifeMetaHelpers
 
-/** Renders Shelf-Life Rules Governance tabs (NVL, BTP, Labels) backed by PostgreSQL. */
+/**
+ * Renders Shelf-Life Rules Governance tabs (NVL, BTP, Labels) backed by
+ * PostgreSQL.
+ */
 export function InventoryShelfLifeSection({
   isAdmin,
   branchIngredients,

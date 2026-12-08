@@ -24,9 +24,7 @@ import type {
   Supplier,
 } from "@/src/types/restaurant";
 
-/**
- * Props for KitchenSearchResultsTable component.
- */
+/** Props for KitchenSearchResultsTable component. */
 export interface KitchenSearchResultsTableProps {
   readonly mode: "RAW" | "PREP";
   readonly rawItems: readonly Ingredient[];
@@ -39,6 +37,7 @@ export interface KitchenSearchResultsTableProps {
 
 /**
  * Full-column sticky search results table for Kitchen Item Date (NVL & BTP).
+ *
  * @param props - The component props.
  * @returns A React element rendering the search results table.
  */
@@ -223,9 +222,7 @@ export function KitchenSearchResultsTable({
                       : "Chưa cập nhật"}
                   </TableCell>
                   <TableCell
-                    className={
-                      "border-b px-4 py-3.5 whitespace-nowrap"
-                    }
+                    className={"border-b px-4 py-3.5 whitespace-nowrap"}
                   >
                     <CenteredCell>
                       <Badge
@@ -394,11 +391,7 @@ export function KitchenSearchResultsTable({
                 >
                   {tpl.name}
                 </TableCell>
-                <TableCell
-                  className={
-                    "border-b px-4 py-3.5 whitespace-nowrap"
-                  }
-                >
+                <TableCell className={"border-b px-4 py-3.5 whitespace-nowrap"}>
                   <CenteredCell>
                     <Badge
                       variant="secondary"

@@ -12,10 +12,7 @@ import {
 } from "@/components/ui/table";
 import { toast } from "@/src/components/layout/PillToaster";
 import { restaurantService } from "@/src/services/restaurantService";
-import {
-  PERMISSIONS,
-  type StockTransferRecord,
-} from "@/src/types/restaurant";
+import { PERMISSIONS, type StockTransferRecord } from "@/src/types/restaurant";
 import { hasBitPermission } from "@/src/utils/formatters";
 import { useFieldArray, useForm } from "react-hook-form";
 import {
@@ -86,7 +83,11 @@ export function InventoryStockTransferSection({
     },
   });
 
-  const { fields: lineFields, append: appendLine, remove: removeLine } = useFieldArray({
+  const {
+    fields: lineFields,
+    append: appendLine,
+    remove: removeLine,
+  } = useFieldArray({
     control: form.control,
     name: "lines",
   });
@@ -154,7 +155,9 @@ export function InventoryStockTransferSection({
       return;
     }
 
-    const res = await restaurantService.completeStockTransfer(selectedTransfer.id);
+    const res = await restaurantService.completeStockTransfer(
+      selectedTransfer.id,
+    );
 
     if (!res.ok) {
       toast.error(res.message);
@@ -198,11 +201,11 @@ export function InventoryStockTransferSection({
 
       {/* Transfers List */}
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-muted-foreground">
+        <h3 className="text-muted-foreground text-lg font-semibold">
           Danh sách chuyển kho
         </h3>
         {stockTransfers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Chưa có phiếu chuyển kho nào.
           </p>
         ) : (
@@ -219,11 +222,15 @@ export function InventoryStockTransferSection({
             </TableHeader>
             <TableBody>
               {stockTransfers.map((transfer) => {
-                const source = warehouses.find((w) => w.id === transfer.sourceWarehouseId);
-                const dest = warehouses.find((w) => w.id === transfer.destWarehouseId);
+                const source = warehouses.find(
+                  (w) => w.id === transfer.sourceWarehouseId,
+                );
+                const dest = warehouses.find(
+                  (w) => w.id === transfer.destWarehouseId,
+                );
                 return (
                   <TableRow key={transfer.id}>
-                    <TableCell className="font-mono max-w-[160px] truncate">
+                    <TableCell className="max-w-[160px] truncate font-mono">
                       {transfer.documentNo}
                     </TableCell>
                     <TableCell className="max-w-[160px] truncate">
@@ -247,7 +254,9 @@ export function InventoryStockTransferSection({
                     </TableCell>
                     <TableCell>
                       {transfer.requestedAt
-                        ? new Date(transfer.requestedAt).toLocaleDateString("vi-VN")
+                        ? new Date(transfer.requestedAt).toLocaleDateString(
+                            "vi-VN",
+                          )
                         : "—"}
                     </TableCell>
                     <TableCell className="text-right">

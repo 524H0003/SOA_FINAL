@@ -122,7 +122,7 @@ export function TablesFloorView({
                       key={call.id}
                       className={
                         "flex items-center justify-between gap-2 " +
-                        "rounded-lg border bg-background p-3"
+                        "bg-background rounded-lg border p-3"
                       }
                     >
                       <Stack gap="xs">
@@ -134,9 +134,7 @@ export function TablesFloorView({
                             {call.requestType}
                           </span>
                         </InlineRow>
-                        <MutedText>
-                          {formatTimeShort(call.createdAt)}
-                        </MutedText>
+                        <MutedText>{formatTimeShort(call.createdAt)}</MutedText>
                       </Stack>
                       <Button
                         size="sm"

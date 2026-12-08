@@ -190,8 +190,7 @@ export function CheckoutPaymentSection({
                   >
                     <div
                       className={
-                        "relative flex size-24 items-center " +
-                        "justify-center"
+                        "relative flex size-24 items-center " + "justify-center"
                       }
                     >
                       <span

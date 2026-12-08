@@ -6,6 +6,7 @@ import type { OrderRecord, Branch, MenuItem } from "@/src/types/restaurant";
 
 /**
  * Computes receipt-related derived state from orders and branch info.
+ *
  * @param receiptTarget - The target receipt to display.
  * @param state - The restaurant state containing orders and branches.
  * @returns Object with receipt orders, items, totals, and branch names.
@@ -73,6 +74,7 @@ import type { DiningTable } from "@/src/types/restaurant";
 
 /**
  * Computes table tabs for the POS table switcher.
+ *
  * @param occupiedTables - The occupied tables.
  * @param state - The restaurant state containing orders.
  * @returns Array of table tab objects.
@@ -118,6 +120,7 @@ export function useTableTabs(
 
 /**
  * Computes filtered dishes for the POS menu.
+ *
  * @param menuItems - All menu items.
  * @param activeCategory - Currently selected category.
  * @param dishQuery - Search query string.
@@ -143,12 +146,11 @@ export function useFilteredDishes(
 
 /**
  * Computes categories for the POS menu filter.
+ *
  * @param menuItems - All menu items.
  * @returns Array of category strings including "Tất cả".
  */
-export function useCategories(
-  menuItems: readonly MenuItem[],
-) {
+export function useCategories(menuItems: readonly MenuItem[]) {
   return useMemo(() => {
     const unique = new Set<string>();
     for (const m of menuItems) {
@@ -162,6 +164,7 @@ import type { Voucher } from "@/src/types/restaurant";
 
 /**
  * Computes quick-pick vouchers for the POS voucher picker.
+ *
  * @param vouchers - All vouchers.
  * @param activeBranchId - Current branch ID.
  * @returns Array of quick-pick voucher objects.

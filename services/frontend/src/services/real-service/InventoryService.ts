@@ -178,7 +178,10 @@ export class InventoryService {
     };
   }
 
-  /** Updates supplier configuration (primary/backups/active) under SUPPLIER_MANAGE. */
+  /**
+   * Updates supplier configuration (primary/backups/active) under
+   * SUPPLIER_MANAGE.
+   */
   public async updateSupplier(
     supplierId: string,
     payload: {
@@ -230,7 +233,11 @@ export class InventoryService {
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
-    return { ok: true, message: "Đã lưu ánh xạ mã SKU nhà cung cấp.", data: null };
+    return {
+      ok: true,
+      message: "Đã lưu ánh xạ mã SKU nhà cung cấp.",
+      data: null,
+    };
   }
 
   /** Creates a supplier purchase order (UC-042). */

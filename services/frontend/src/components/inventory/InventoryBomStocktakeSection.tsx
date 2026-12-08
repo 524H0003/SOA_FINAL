@@ -10,12 +10,7 @@ import { Fragment, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -88,9 +83,9 @@ export function InventoryBomStocktakeSection({
   onOpenHistoryModal,
   onFinalizeStocktake,
 }: InventoryBomStocktakeSectionProps): React.JSX.Element {
-  const [pullingMode, setPullingMode] = useState<
-    "receipts" | "exports" | null
-  >(null);
+  const [pullingMode, setPullingMode] = useState<"receipts" | "exports" | null>(
+    null,
+  );
   const [activeStocktakeId, setActiveStocktakeId] = useState<string>("");
   const [pulledReceipts, setPulledReceipts] = useState<
     ReadonlyMap<string, number>
@@ -203,9 +198,8 @@ export function InventoryBomStocktakeSection({
       toast.error("Chưa có phiếu kiểm kê để xem nhật ký reset.");
       return;
     }
-    const res = await restaurantService.listShrinkageAudits(
-      effectiveStocktakeId,
-    );
+    const res =
+      await restaurantService.listShrinkageAudits(effectiveStocktakeId);
     if (!res.ok) {
       toast.error(res.error.message);
       return;
@@ -301,142 +295,147 @@ export function InventoryBomStocktakeSection({
                 </InlineRow>
               </InlineRow>
             </CardHeader>
-          <CardContent>
-            <LargeTableBox>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nguyên liệu</TableHead>
-                    <TableHead>
-                      <CenteredCell>Tồn sổ sách</CenteredCell>
-                    </TableHead>
-                    <TableHead>
-                      <CenteredCell>Đã tiêu thụ hôm nay</CenteredCell>
-                    </TableHead>
-                    <TableHead>
-                      <CenteredCell>Dự kiến cuối ngày</CenteredCell>
-                    </TableHead>
-                    <TableHead>
-                      <CenteredCell>Số đếm thực tế (nếu lệch)</CenteredCell>
-                    </TableHead>
-                    <TableHead>
-                      <CenteredCell>Chênh lệch</CenteredCell>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {stocktakeGroups.map((group) => {
-                    const isCollapsed = collapsedGroups.has(group.name);
-                    return (
-                      <Fragment key={group.name}>
-                        <StocktakeGroupRow
-                          title={group.name}
-                          colSpan={6}
-                          collapsed={isCollapsed}
-                          onToggle={() => onToggleGroup(group.name)}
-                        />
-                        {isCollapsed
-                          ? null
-                          : group.items.map((ing) => {
-                              const expected = Math.max(
-                                0,
-                                Number(
-                                  (ing.physical - ing.consumedToday).toFixed(3),
-                                ),
-                              );
-                              const rawInput = (
-                                countedInputs.get(ing.id) ?? ""
-                              ).trim();
-                              const parsedCount = Number(rawInput);
-                              const hasInput =
-                                rawInput.length > 0 &&
-                                !Number.isNaN(parsedCount) &&
-                                parsedCount >= 0;
-                              const diff = hasInput
-                                ? Number((parsedCount - expected).toFixed(3))
-                                : 0;
+            <CardContent>
+              <LargeTableBox>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nguyên liệu</TableHead>
+                      <TableHead>
+                        <CenteredCell>Tồn sổ sách</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Đã tiêu thụ hôm nay</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Dự kiến cuối ngày</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Số đếm thực tế (nếu lệch)</CenteredCell>
+                      </TableHead>
+                      <TableHead>
+                        <CenteredCell>Chênh lệch</CenteredCell>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {stocktakeGroups.map((group) => {
+                      const isCollapsed = collapsedGroups.has(group.name);
+                      return (
+                        <Fragment key={group.name}>
+                          <StocktakeGroupRow
+                            title={group.name}
+                            colSpan={6}
+                            collapsed={isCollapsed}
+                            onToggle={() => onToggleGroup(group.name)}
+                          />
+                          {isCollapsed
+                            ? null
+                            : group.items.map((ing) => {
+                                const expected = Math.max(
+                                  0,
+                                  Number(
+                                    (ing.physical - ing.consumedToday).toFixed(
+                                      3,
+                                    ),
+                                  ),
+                                );
+                                const rawInput = (
+                                  countedInputs.get(ing.id) ?? ""
+                                ).trim();
+                                const parsedCount = Number(rawInput);
+                                const hasInput =
+                                  rawInput.length > 0 &&
+                                  !Number.isNaN(parsedCount) &&
+                                  parsedCount >= 0;
+                                const diff = hasInput
+                                  ? Number((parsedCount - expected).toFixed(3))
+                                  : 0;
 
-                              return (
-                                <TableRow key={ing.id}>
-                                  <TableCell>
-                                    <Stack gap="xs">
-                                      <span>
-                                        <strong>{ing.name}</strong> ({ing.unit})
-                                      </span>
-                                      {pulledReceipts.has(ing.id) ||
-                                      pulledExports.has(ing.id) ? (
-                                        <MutedText>
-                                          {pulledReceipts.has(ing.id)
-                                            ? `Nhập kéo: +${pulledReceipts.get(ing.id)} `
-                                            : ""}
-                                          {pulledExports.has(ing.id)
-                                            ? `Xuất kéo: -${
-                                                pulledExports.get(ing.id)
-                                                  ?.totalExportQty ?? 0
-                                              }`
-                                            : ""}
-                                        </MutedText>
-                                      ) : null}
-                                    </Stack>
-                                  </TableCell>
-                                  <TableCell>
-                                    <CenteredCell>
-                                      <MetricValue>{ing.physical}</MetricValue>
-                                    </CenteredCell>
-                                  </TableCell>
-                                  <TableCell>
-                                    <CenteredCell>
-                                      <MetricValue>
-                                        {ing.consumedToday}
-                                      </MetricValue>
-                                    </CenteredCell>
-                                  </TableCell>
-                                  <TableCell>
-                                    <CenteredCell>
-                                      <MetricValue>{expected}</MetricValue>
-                                    </CenteredCell>
-                                  </TableCell>
-                                  <TableCell>
-                                    <CenteredCell>
-                                      <CompactNumberField>
-                                        <Input
-                                          type="number"
-                                          step="0.1"
-                                          min="0"
-                                          placeholder="Nhập..."
-                                          value={
-                                            countedInputs.get(ing.id) ?? ""
-                                          }
-                                          onChange={(e) =>
-                                            onUpdateCountInput(
-                                              ing.id,
-                                              e.target.value,
-                                            )
-                                          }
+                                return (
+                                  <TableRow key={ing.id}>
+                                    <TableCell>
+                                      <Stack gap="xs">
+                                        <span>
+                                          <strong>{ing.name}</strong> (
+                                          {ing.unit})
+                                        </span>
+                                        {pulledReceipts.has(ing.id) ||
+                                        pulledExports.has(ing.id) ? (
+                                          <MutedText>
+                                            {pulledReceipts.has(ing.id)
+                                              ? `Nhập kéo: +${pulledReceipts.get(ing.id)} `
+                                              : ""}
+                                            {pulledExports.has(ing.id)
+                                              ? `Xuất kéo: -${
+                                                  pulledExports.get(ing.id)
+                                                    ?.totalExportQty ?? 0
+                                                }`
+                                              : ""}
+                                          </MutedText>
+                                        ) : null}
+                                      </Stack>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>
+                                          {ing.physical}
+                                        </MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>
+                                          {ing.consumedToday}
+                                        </MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <MetricValue>{expected}</MetricValue>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <CompactNumberField>
+                                          <Input
+                                            type="number"
+                                            step="0.1"
+                                            min="0"
+                                            placeholder="Nhập..."
+                                            value={
+                                              countedInputs.get(ing.id) ?? ""
+                                            }
+                                            onChange={(e) =>
+                                              onUpdateCountInput(
+                                                ing.id,
+                                                e.target.value,
+                                              )
+                                            }
+                                          />
+                                        </CompactNumberField>
+                                      </CenteredCell>
+                                    </TableCell>
+                                    <TableCell>
+                                      <CenteredCell>
+                                        <StockVarianceBadge
+                                          hasInput={hasInput}
+                                          diff={diff}
+                                          unit={ing.unit}
                                         />
-                                      </CompactNumberField>
-                                    </CenteredCell>
-                                  </TableCell>
-                                  <TableCell>
-                                    <CenteredCell>
-                                      <StockVarianceBadge
-                                        hasInput={hasInput}
-                                        diff={diff}
-                                        unit={ing.unit}
-                                      />
-                                    </CenteredCell>
-                                  </TableCell>
-                                </TableRow>
-                              );
-                            })}
-                      </Fragment>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </LargeTableBox>
-          </CardContent>
-        </Card>
+                                      </CenteredCell>
+                                    </TableCell>
+                                  </TableRow>
+                                );
+                              })}
+                        </Fragment>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </LargeTableBox>
+            </CardContent>
+          </Card>
         </Stack>
       </TabsContent>
 

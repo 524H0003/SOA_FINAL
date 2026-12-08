@@ -9,11 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -91,9 +87,7 @@ export function InventoryWarehouseSection({
   });
 
   const mainWarehouses = warehouses.filter((w) => w.warehouseType === "MAIN");
-  const zoneWarehouses = warehouses.filter(
-    (w) => w.warehouseType === "ZONE",
-  );
+  const zoneWarehouses = warehouses.filter((w) => w.warehouseType === "ZONE");
 
   const onSubmit = async (data: WarehouseFormValues) => {
     if (!hasInventoryMan) {
@@ -178,11 +172,11 @@ export function InventoryWarehouseSection({
 
       {/* MAIN Warehouses */}
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-muted-foreground">
+        <h3 className="text-muted-foreground text-lg font-semibold">
           Kho chính (MAIN)
         </h3>
         {mainWarehouses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Chưa có kho chính nào. Hãy tạo kho chính đầu tiên.
           </p>
         ) : (
@@ -195,11 +189,9 @@ export function InventoryWarehouseSection({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">{wh.name}</span>
-                    {wh.isDefault && (
-                      <Badge variant="default">Mặc định</Badge>
-                    )}
+                    {wh.isDefault && <Badge variant="default">Mặc định</Badge>}
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-muted-foreground text-sm">
                     {wh.storageType}
                     {wh.location && ` • ${wh.location}`}
                   </p>
@@ -236,11 +228,11 @@ export function InventoryWarehouseSection({
 
       {/* ZONE Warehouses */}
       <div className="space-y-3">
-        <h3 className="text-lg font-semibold text-muted-foreground">
+        <h3 className="text-muted-foreground text-lg font-semibold">
           Kho khu vực — Bếp / Bar (ZONE)
         </h3>
         {zoneWarehouses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Chưa có kho khu vực (Bếp / Bar) nào.
           </p>
         ) : (
@@ -259,9 +251,8 @@ export function InventoryWarehouseSection({
                       <span className="truncate font-semibold">{wh.name}</span>
                       <Badge variant="outline">ZONE</Badge>
                     </div>
-                    <p className="truncate text-sm text-muted-foreground">
-                      Cha: {parent?.name ?? "Không xác định"} •{" "}
-                      {wh.storageType}
+                    <p className="text-muted-foreground truncate text-sm">
+                      Cha: {parent?.name ?? "Không xác định"} • {wh.storageType}
                       {wh.location && ` • ${wh.location}`}
                     </p>
                   </div>
@@ -288,7 +279,7 @@ export function InventoryWarehouseSection({
 
       {/* Create Dialog */}
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Tạo kho mới</DialogTitle>
             <DialogDescription>
@@ -308,7 +299,9 @@ export function InventoryWarehouseSection({
                     aria-invalid={fieldState.invalid}
                     placeholder="Ví dụ: Kho chính, Kho Bếp, Kho Bar"
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -348,7 +341,9 @@ export function InventoryWarehouseSection({
                       </SelectItem>
                     </SelectContent>
                   </Select>
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -378,7 +373,9 @@ export function InventoryWarehouseSection({
                         ))}
                       </SelectContent>
                     </Select>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -395,7 +392,9 @@ export function InventoryWarehouseSection({
                     aria-invalid={fieldState.invalid}
                     placeholder="Ví dụ: Kho lạnh, Kho khô"
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -404,7 +403,9 @@ export function InventoryWarehouseSection({
               control={form.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Vị trí (tùy chọn)</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    Vị trí (tùy chọn)
+                  </FieldLabel>
                   <Input
                     {...field}
                     id={field.name}
@@ -413,7 +414,9 @@ export function InventoryWarehouseSection({
                     value={field.value ?? ""}
                     onChange={(e) => field.onChange(e.target.value)}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />

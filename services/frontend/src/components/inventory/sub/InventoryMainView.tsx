@@ -236,9 +236,7 @@ export function InventoryMainView({
                         <TabsTrigger value="waste">
                           Xuất hủy / Hao hụt
                         </TabsTrigger>
-                        <TabsTrigger value="warehouse">
-                          Quản lý Kho
-                        </TabsTrigger>
+                        <TabsTrigger value="warehouse">Quản lý Kho</TabsTrigger>
                         <TabsTrigger value="stock-transfer">
                           Chuyển kho
                         </TabsTrigger>
@@ -380,7 +378,9 @@ export function InventoryMainView({
                       }
                       countedInputs={countedInputs}
                       onUpdateCountInput={updateCountInput}
-                      branchStocktakeHistoryCount={branchStocktakeHistory.length}
+                      branchStocktakeHistoryCount={
+                        branchStocktakeHistory.length
+                      }
                       onOpenHistoryModal={() => setHistoryModalOpen(true)}
                       onFinalizeStocktake={handleFinalizeStocktake}
                     />

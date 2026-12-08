@@ -20,6 +20,7 @@ import { formatDateVn } from "../inventoryHelpers";
 
 /**
  * Safely get the label for a time unit.
+ *
  * @param unit - The time unit to get the label for.
  * @returns The localized label for the time unit.
  */
@@ -36,9 +37,7 @@ function getTimeUnitLabel(unit: ShelfLifeTimeUnit): string {
   }
 }
 
-/**
- * Props for the ShelfLifeBtpDetailView component.
- */
+/** Props for the ShelfLifeBtpDetailView component. */
 export interface ShelfLifeBtpDetailViewProps {
   readonly isNew: boolean;
   readonly isAdmin: boolean;
@@ -108,9 +107,7 @@ export function ShelfLifeBtpDetailView({
           >
             <ArrowLeft className="size-5" />
           </Button>
-            <div
-              className="flex min-w-0 flex-wrap items-center gap-2.5"
-            >
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             {!isNew ? (
               <span
                 className={

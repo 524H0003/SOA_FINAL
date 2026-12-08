@@ -201,7 +201,10 @@ export const inventoryOpsApi = {
     });
   },
 
-  /** Updates supplier metadata / primary & backup configuration (SUPPLIER_MANAGE). */
+  /**
+   * Updates supplier metadata / primary & backup configuration
+   * (SUPPLIER_MANAGE).
+   */
   async updateSupplier(
     supplierId: string,
     data: {
@@ -213,9 +216,13 @@ export const inventoryOpsApi = {
       readonly backup_supplier_ids?: readonly string[];
     },
   ): Promise<ApiResult<ApiSupplier>> {
-    return apiClient.patch<ApiSupplier>(`/api/v1/suppliers/${supplierId}`, data, {
-      errorPrefix: "Failed to update supplier",
-    });
+    return apiClient.patch<ApiSupplier>(
+      `/api/v1/suppliers/${supplierId}`,
+      data,
+      {
+        errorPrefix: "Failed to update supplier",
+      },
+    );
   },
 
   /** Lists supplier SKU mappings to internal ingredients. */

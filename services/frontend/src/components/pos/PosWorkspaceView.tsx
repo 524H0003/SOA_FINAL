@@ -242,11 +242,11 @@ export function PosWorkspaceView({
                             <button
                               type="button"
                               onClick={() => setVoucherOpen(true)}
-                                className={
-                                  "border-border hover:bg-muted/50 " +
-                                  "flex w-full cursor-pointer items-center " +
-                                  "justify-between rounded-lg border px-3 py-2.5 text-sm"
-                                }
+                              className={
+                                "border-border hover:bg-muted/50 " +
+                                "flex w-full cursor-pointer items-center " +
+                                "justify-between rounded-lg border px-3 py-2.5 text-sm"
+                              }
                             >
                               <span className="flex items-center gap-2 font-medium">
                                 <TicketPercent className="size-4" />

@@ -296,9 +296,7 @@ export function ReportsNetRevenueSection({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <KpiTile
                 label="Giá vốn BOM (NVL)"
-                value={
-                  matrixSummary ? formatVnd(matrixSummary.bomCost) : "—"
-                }
+                value={matrixSummary ? formatVnd(matrixSummary.bomCost) : "—"}
                 hint={
                   matrixSummary
                     ? `Tỷ trọng giá vốn: ${matrixSummary.costRatioPct.toFixed(1)}%`

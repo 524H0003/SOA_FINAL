@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-
 import { toast } from "@/src/components/layout/PillToaster";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/restaurantService";
@@ -110,7 +109,10 @@ export function usePosController() {
   const posDiscount = voucherEval.discountAmount;
   const netUnpaidTotal = Math.max(0, unpaidTotal - posDiscount);
 
-  const quickPickVouchers = useQuickPickVouchers(state.vouchers, state.activeBranchId);
+  const quickPickVouchers = useQuickPickVouchers(
+    state.vouchers,
+    state.activeBranchId,
+  );
 
   const consolidatedItems = useMemo(
     () =>
@@ -298,11 +300,7 @@ export function usePosController() {
       );
       return;
     }
-    if (
-      method === "PAID_CASH" &&
-      parsedCash > 0 &&
-      parsedCash < payableTotal
-    ) {
+    if (method === "PAID_CASH" && parsedCash > 0 && parsedCash < payableTotal) {
       toast.error(
         `Tiền khách đưa còn thiếu ${formatVnd(payableTotal - parsedCash)}.`,
       );
