@@ -286,16 +286,41 @@ export function useTablesController() {
     return sess ? `/menu?t=${sess.qrToken}` : null;
   }
 
-  /** Copies secure QR menu URL to clipboard without switching staff role. */
-  function handleCopyQrLink(tbl: DiningTable): void {
+  /** Copies secure QR menu URL to clipboard with HTTP fallback when Clipboard API is restricted. */
+  async function handleCopyQrLink(tbl: DiningTable): Promise<void> {
     const qrLink = getQrUrlForTable(tbl);
     if (!qrLink) {
       toast.error("Cần mở bàn phục vụ trước khi sao chép mã QR.");
       return;
     }
     const fullUrl = `${window.location.origin}${qrLink}`;
-    if (navigator.clipboard) {
-      void navigator.clipboard.writeText(fullUrl);
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = fullUrl;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      toast.error(`Không thể tự động sao chép. Link bàn: ${fullUrl}`);
+      return;
     }
     toast.success(`Đã sao chép link QR bàn ${tbl.tableNumber}.`);
   }

@@ -1,6 +1,6 @@
 """TableSessionController implementing UC-010 open and UC-011 verified close."""
 
-from fastapi import Depends, HTTPException, Query, Request, Response, status
+from fastapi import Depends, Header, HTTPException, Query, Request, Response, status
 from fastapi_controllers import get, post, router
 from shared.clients.user_auth_client import UserAuthClient
 from shared.security.bitmask import ORDER_CREATE, PAYMENT_MAN
@@ -72,16 +72,19 @@ class TableSessionController:
         self,
         body: TableSessionCloseRequest,
         request: Request,
+        x_session_token: str | None = Header(default=None, alias="X-Session-Token"),
     ) -> TableSessionResponse:
         """Verify zero unpaid/incomplete orders via Order & Payment Services, then close session."""
-        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, PAYMENT_MAN])
         existing = self.service.get_by_id(body.session_id)
         if existing is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "SESSION_NOT_FOUND", "message": "Table session not found"},
             )
-        self.auth.enforce_branch_scope(claims, existing.branch_id)
+        is_qr_owner = bool(x_session_token and existing.qr_token == x_session_token)
+        if not is_qr_owner:
+            claims = await self.auth.require_any_permission(request, [ORDER_CREATE, PAYMENT_MAN])
+            self.auth.enforce_branch_scope(claims, existing.branch_id)
         request_id = getattr(request.state, "request_id", None)
         closed = await self.service.close_session(
             body.session_id,
