@@ -127,7 +127,27 @@ SOA_FINAL/
 - Docker & Docker Compose
 - Python 3.11+ (cho development local)
 
-### Chạy với Docker Compose (Khuyến nghị)
+### Khởi chạy nhanh toàn bộ môi trường Demo (Master Script — Khuyến nghị)
+
+Từ thư mục gốc `SOA_FINAL/`, chạy 1 lệnh duy nhất để kiểm tra Docker, dựng đầy đủ stack (7 API + 4 RabbitMQ worker + 6 DB + RabbitMQ + MinIO + Imgproxy + Frontend/Gateway + Prometheus + Grafana), chờ toàn bộ container `healthy`, seed dữ liệu & 6 tài khoản mẫu, và chạy kiểm tra khói (`verify_e2e.py`):
+
+```bash
+# Cross-platform (Windows / macOS / Linux)
+python prepare_demo.py
+
+# Windows PowerShell
+.\prepare_demo.ps1
+
+# Linux / macOS
+./prepare_demo.sh
+```
+
+Các tùy chọn hữu ích:
+- `python prepare_demo.py --fresh`: Xóa volume cũ (`docker compose down -v`) để khởi tạo dữ liệu demo sạch từ đầu.
+- `python prepare_demo.py --no-build`: Khởi động nhanh không build lại image.
+- `python prepare_demo.py --open`: Tự động mở trình duyệt tại <http://localhost/> sau khi sẵn sàng.
+
+### Chạy thủ công với Docker Compose
 
 ```bash
 # Build và khởi động topology đề xuất (6 service nghiệp vụ + database tương ứng, media-service, MinIO và Imgproxy; đối chiếu Compose thực tế)
