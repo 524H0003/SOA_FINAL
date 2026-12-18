@@ -689,6 +689,8 @@ export interface ShelfLifeLabel extends BranchEntity {
   readonly disposedBy?: string;
   /** ISO timestamp when manager finalized disposal. */
   readonly disposedAt?: string;
+  /** ISO timestamp of latest status or metadata update. */
+  readonly updatedAt?: string;
 }
 
 /** Physical stock waste / spoilage disposal record audited by Management & HTTT. */
@@ -699,6 +701,10 @@ export interface WasteDisposalRecord extends TimestampedBranchEntity {
   readonly ingredientName: string;
   /** Disposed quantity deducted from warehouse physical stock. */
   readonly quantity: number;
+  /** Unit cost in VND at disposal time. */
+  readonly unitCost?: number;
+  /** Monetary loss value in VND (quantity * unitCost). */
+  readonly lossValue?: number;
   /** Ingredient measurement unit e.g. kg, pak. */
   readonly unit: string;
   /** Categorized disposal reason e.g. Làm rớt / Đổ vỡ. */

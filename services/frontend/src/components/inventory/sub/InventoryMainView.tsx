@@ -44,6 +44,8 @@ export function InventoryMainView({
     setActiveTab,
     query,
     setQuery,
+    selectedWarehouseId,
+    setSelectedWarehouseId,
     ingModalOpen,
     setIngModalOpen,
     newIngSku,
@@ -268,6 +270,9 @@ export function InventoryMainView({
                       query={query}
                       onQueryChange={setQuery}
                       stockGroups={stockGroups}
+                      warehouses={branchWarehouses}
+                      selectedWarehouseId={selectedWarehouseId}
+                      onSelectWarehouse={setSelectedWarehouseId}
                       suppliers={state.suppliers}
                       supplierSkus={state.supplierSkus ?? []}
                       collapsedStockGroups={collapsedStockGroups}
@@ -294,6 +299,7 @@ export function InventoryMainView({
                       onCancelPo={handleCancelPo}
                     />
                     <InventoryWasteSection
+                      activeBranchId={state.activeBranchId}
                       branchIngredients={branchIngredients}
                       wasteRecords={branchWasteRecords}
                       onRecordWaste={async (payload) => {

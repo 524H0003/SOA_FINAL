@@ -191,6 +191,33 @@ def init_database() -> None:
             conn.execute(
                 text("CREATE UNIQUE INDEX IF NOT EXISTS ix_ingredients_sku ON ingredients (sku);")
             )
+            conn.execute(
+                text(
+                    "ALTER TABLE waste_disposals "
+                    "ADD COLUMN IF NOT EXISTS unit_cost NUMERIC(12,4) NOT NULL DEFAULT 0.0000;"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE waste_disposals "
+                    "ADD COLUMN IF NOT EXISTS loss_value NUMERIC(14,2) NOT NULL DEFAULT 0.00;"
+                )
+            )
+            conn.execute(
+                text(
+                    "UPDATE waste_disposals wd "
+                    "SET unit_cost = i.unit_cost, "
+                    "loss_value = ROUND(wd.quantity * i.unit_cost, 2) "
+                    "FROM ingredients i "
+                    "WHERE wd.ingredient_id = i.id AND wd.loss_value = 0 AND i.unit_cost > 0;"
+                )
+            )
+            conn.execute(
+                text(
+                    "ALTER TABLE shrinkage_reset_audit_logs "
+                    "ALTER COLUMN stocktake_id DROP NOT NULL;"
+                )
+            )
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as auto_conn:
             auto_conn.execute(text("ALTER TYPE warehousetype ADD VALUE IF NOT EXISTS 'ZONE';"))
             auto_conn.execute(

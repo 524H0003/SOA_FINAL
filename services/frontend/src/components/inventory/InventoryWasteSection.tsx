@@ -35,11 +35,15 @@ import {
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
 import type { Ingredient, WasteDisposalRecord } from "@/src/types/restaurant";
+import { formatVnd } from "@/src/utils/formatters";
 
 import { formatDateTimeVn } from "./inventoryHelpers";
+import { ShrinkageMeterCard } from "./sub/ShrinkageMeterCard";
 
 /** Props accepted by the Waste & Disposal tracking tab inside Inventory. */
 export interface InventoryWasteSectionProps {
+  /** Active branch UUID for displaying the monthly shrinkage meter. */
+  readonly activeBranchId?: string;
   /** Active branch ingredients eligible for waste disposal logging. */
   readonly branchIngredients: readonly Ingredient[];
   /** Chronological waste & spoilage disposal logs for the active branch. */
@@ -74,6 +78,7 @@ const WASTE_PER_PAGE = 7;
  * - Stock is deducted immediately and logged chronologically for HTTT review
  */
 export function InventoryWasteSection({
+  activeBranchId = "",
   branchIngredients,
   wasteRecords,
   onRecordWaste,
@@ -145,84 +150,115 @@ export function InventoryWasteSection({
     }
   }
 
+  const totalWasteVnd = wasteRecords.reduce(
+    (sum, rec) => sum + (rec.lossValue ?? 0),
+    0,
+  );
+
   return (
     <>
       <TabsContent value="waste">
-        <Card>
-          <CardHeader>
-            <InlineRow justify="between">
-              <Stack gap="xs">
-                <CardTitle>Lịch sử Xuất hủy & Hao hụt</CardTitle>
-              </Stack>
-              <Button onClick={openCreateModal}>
-                <Plus />
-                Lập phiếu hủy hàng
-              </Button>
-            </InlineRow>
-          </CardHeader>
+        <Stack gap="md">
+          {activeBranchId ? (
+            <ShrinkageMeterCard
+              branchId={activeBranchId}
+              refreshTrigger={wasteRecords.length}
+            />
+          ) : null}
 
-          <CardContent>
-            <Stack gap="md">
-              {wasteRecords.length === 0 ? (
-                <EmptyState
-                  icon={<Trash2 />}
-                  title="Chưa có phiếu xuất hủy nào"
-                  description={
-                    "Khi phát sinh hàng hỏng, rơi vỡ hoặc quá hạn cần tiêu hủy, " +
-                    "Quản lý lập phiếu tại đây để trừ tồn kho chính xác."
-                  }
-                />
-              ) : (
-                <LargeTableBox>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Thời gian</TableHead>
-                        <TableHead>Nguyên liệu / Hàng hóa</TableHead>
-                        <TableHead>
-                          <CenteredCell>Số lượng hủy</CenteredCell>
-                        </TableHead>
-                        <TableHead>Nhóm lý do</TableHead>
-                        <TableHead>Chi tiết lý do</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {pagedRecords.map((rec) => (
-                        <TableRow key={rec.id}>
-                          <TableCell>
-                            {formatDateTimeVn(rec.createdAt)}
-                          </TableCell>
-                          <TableCell>
-                            <strong>{rec.ingredientName}</strong>
-                          </TableCell>
-                          <TableCell>
-                            <CenteredCell>
-                              <MetricValue>
-                                -{rec.quantity} {rec.unit}
-                              </MetricValue>
-                            </CenteredCell>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline">
-                              {rec.reasonCategory}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>{rec.reasonDetail}</TableCell>
+          <Card>
+            <CardHeader>
+              <InlineRow justify="between">
+                <Stack gap="xs">
+                  <CardTitle>Lịch sử Xuất hủy &amp; Hao hụt</CardTitle>
+                </Stack>
+                <InlineRow gap="sm">
+                  <Badge variant="destructive">
+                    Tổng tiền xuất hủy: {formatVnd(totalWasteVnd)}
+                  </Badge>
+                  <Button onClick={openCreateModal}>
+                    <Plus />
+                    Lập phiếu hủy hàng
+                  </Button>
+                </InlineRow>
+              </InlineRow>
+            </CardHeader>
+
+            <CardContent>
+              <Stack gap="md">
+                {wasteRecords.length === 0 ? (
+                  <EmptyState
+                    icon={<Trash2 />}
+                    title="Chưa có phiếu xuất hủy nào"
+                    description={
+                      "Khi phát sinh hàng hỏng, rơi vỡ hoặc quá hạn cần tiêu hủy, " +
+                      "Quản lý lập phiếu tại đây để trừ tồn kho chính xác."
+                    }
+                  />
+                ) : (
+                  <LargeTableBox>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Thời gian</TableHead>
+                          <TableHead>Nguyên liệu / Hàng hóa</TableHead>
+                          <TableHead>
+                            <CenteredCell>Số lượng hủy</CenteredCell>
+                          </TableHead>
+                          <TableHead>
+                            <CenteredCell>Giá trị thất thoát (VND)</CenteredCell>
+                          </TableHead>
+                          <TableHead>Nhóm lý do</TableHead>
+                          <TableHead>Chi tiết lý do</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </LargeTableBox>
-              )}
+                      </TableHeader>
+                      <TableBody>
+                        {pagedRecords.map((rec) => (
+                          <TableRow key={rec.id}>
+                            <TableCell>
+                              {formatDateTimeVn(rec.createdAt)}
+                            </TableCell>
+                            <TableCell>
+                              <strong>{rec.ingredientName}</strong>
+                            </TableCell>
+                            <TableCell>
+                              <CenteredCell>
+                                <MetricValue>
+                                  -{rec.quantity} {rec.unit}
+                                </MetricValue>
+                              </CenteredCell>
+                            </TableCell>
+                            <TableCell>
+                              <CenteredCell>
+                                <span className="text-destructive">
+                                  <MetricValue>
+                                    {formatVnd(rec.lossValue ?? 0)}
+                                  </MetricValue>
+                                </span>
+                              </CenteredCell>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline">
+                                {rec.reasonCategory}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>{rec.reasonDetail}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </LargeTableBox>
+                )}
 
-              <PaginationBar
-                currentPage={safePage}
-                totalPages={totalPages}
-                onPageChange={setPage}
-              />
-            </Stack>
-          </CardContent>
-        </Card>
+                <PaginationBar
+                  currentPage={safePage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
+              </Stack>
+            </CardContent>
+          </Card>
+        </Stack>
       </TabsContent>
 
       <CenteredFormDialog

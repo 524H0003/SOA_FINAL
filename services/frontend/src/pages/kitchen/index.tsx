@@ -1,4 +1,4 @@
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, ClipboardList, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,11 @@ import {
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
 import { KdsReplenishmentPanel } from "@/src/components/kitchen/KdsReplenishmentPanel";
+import { KdsShiftPrepDialog } from "@/src/components/kitchen/KdsShiftPrepDialog";
+import {
+  type KdsPrepItem,
+  useKdsShiftPrep,
+} from "@/src/components/kitchen/useKdsShiftPrep";
 import { useRestaurant } from "@/src/context/RestaurantContext";
 import { restaurantService } from "@/src/services/restaurantService";
 import {
@@ -51,7 +56,11 @@ function KitchenPage(): React.JSX.Element {
   const [viewMode, setViewMode] = useState<"ACTIVE" | "SERVED">("ACTIVE");
   const [station, setStation] = useState<StationFilter>("ALL");
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [isRefreshingPrep, setIsRefreshingPrep] = useState<boolean>(false);
+  const [prepModalOpen, setPrepModalOpen] = useState<boolean>(false);
+  const [prepDrafts, setPrepDrafts] = useState<readonly KdsPrepItem[]>([]);
+  const [prepQtyInputs, setPrepQtyInputs] = useState<Map<string, string>>(
+    () => new Map(),
+  );
   const [showPrepDetails, setShowPrepDetails] = useState<boolean>(false);
 
   useEffect(() => {
@@ -188,10 +197,6 @@ function KitchenPage(): React.JSX.Element {
   const branchAvailability = (state.dailyAvailability ?? []).filter(
     (d) => d.branchId === state.activeBranchId,
   );
-  const replenishItems = branchAvailability.filter((d) => d.needsReplenishment);
-  const depletedItems = branchAvailability.filter((d) => !d.isAvailable);
-  const menuNameById = new Map(state.menuItems.map((m) => [m.id, m.name]));
-  const ingNameById = new Map(state.ingredients.map((i) => [i.id, i.name]));
   const branchWarehouses = state.warehouses.filter(
     (w) => w.branchId === state.activeBranchId,
   );
@@ -205,23 +210,50 @@ function KitchenPage(): React.JSX.Element {
       branchWarehouseIds.has(t.destWarehouseId),
   );
 
-  /** Recalculates shift availability across ZONE and MAIN warehouses. */
-  async function handleRefreshShiftPrep(): Promise<void> {
-    if (!state.activeBranchId) {
-      return;
+  const shiftPrep = useKdsShiftPrep(
+    state.activeBranchId,
+    state.menuItems,
+    state.ingredients,
+    branchWarehouseStocks,
+    branchWarehouses,
+    branchOrders,
+  );
+
+  /** Opens BOM-based start-of-shift prep modal synced with current stock. */
+  function openShiftPrepModal(): void {
+    const drafts = shiftPrep.buildInitialDrafts();
+    setPrepDrafts(drafts);
+    const nextInputs = new Map<string, string>();
+    for (const item of drafts) {
+      nextInputs.set(item.ingredientId, String(item.syncedStockQty));
     }
-    setIsRefreshingPrep(true);
-    const res = await restaurantService.refreshShiftAvailability(
-      state.activeBranchId,
-      true,
+    setPrepQtyInputs(nextInputs);
+    setPrepModalOpen(true);
+  }
+
+  /** Updates one editable prep quantity input inside modal. */
+  function updatePrepQtyInput(ingredientId: string, val: string): void {
+    setPrepQtyInputs((prev) => {
+      const next = new Map(prev);
+      next.set(ingredientId, val);
+      return next;
+    });
+  }
+
+  /** Confirms and loads shift quantities into KDS temporary memory (no DB write). */
+  function handleConfirmShiftPrep(): void {
+    const confirmed: KdsPrepItem[] = prepDrafts.map((item) => {
+      const parsed = Number((prepQtyInputs.get(item.ingredientId) ?? "").trim());
+      const qty =
+        Number.isFinite(parsed) && parsed >= 0 ? parsed : item.syncedStockQty;
+      return { ...item, preparedQty: qty };
+    });
+    shiftPrep.confirmPrep(confirmed);
+    setPrepModalOpen(false);
+    setShowPrepDetails(true);
+    toast.success(
+      `Đã nạp ${confirmed.length} nguyên liệu vào bộ nhớ tạm KDS (không trừ DB kho).`,
     );
-    setIsRefreshingPrep(false);
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
-    }
-    toast.success("Đã đồng bộ tồn kho đầu ca (Kho khu vực & Kho chính).");
-    refreshState();
   }
 
   return (
@@ -235,88 +267,142 @@ function KitchenPage(): React.JSX.Element {
             <Stack gap="sm">
               <InlineRow justify="between">
                 <InlineRow gap="sm">
-                  <strong>
-                    Chuẩn bị nguyên liệu đầu ca (Kho Bếp / Bar · ZONE)
-                  </strong>
-                  {replenishItems.length > 0 ? (
-                    <Badge variant="default">
+                  <strong>Chuẩn bị nguyên liệu đầu ca (Bộ nhớ tạm KDS)</strong>
+                  {shiftPrep.session ? (
+                    <Badge variant="secondary">
+                      Đã nạp lúc {formatTimeShort(shiftPrep.session.preparedAt)}{" "}
+                      · {shiftPrep.status.items.length} NVL
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline">Chưa nạp nguyên liệu đầu ca</Badge>
+                  )}
+                  {shiftPrep.status.outOfStockDishes.length > 0 ? (
+                    <Badge variant="destructive">
                       <AlertTriangle className="mr-1 size-3.5" />
-                      {replenishItems.length} món cần tiếp kho (MAIN → ZONE)
+                      HẾT {shiftPrep.status.outOfStockDishes.length} MÓN NGAY
+                      LẬP TỨC
                     </Badge>
                   ) : null}
-                  {depletedItems.length > 0 ? (
-                    <Badge variant="destructive">
-                      {depletedItems.length} món tạm hết cả Kho Bếp & Kho Chính
+                  {shiftPrep.status.lowStockIngredients.length > 0 ? (
+                    <Badge variant="default">
+                      Sắp hết {shiftPrep.status.lowStockIngredients.length} NVL
                     </Badge>
                   ) : null}
                 </InlineRow>
                 <InlineRow gap="xs">
-                  {branchAvailability.length > 0 ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setShowPrepDetails((p) => !p)}
-                    >
-                      {showPrepDetails ? "Thu gọn" : "Chi tiết tồn ca"}
-                    </Button>
+                  {shiftPrep.session ? (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setShowPrepDetails((p) => !p)}
+                      >
+                        {showPrepDetails ? "Thu gọn" : "Chi tiết bộ nhớ tạm"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          shiftPrep.clearPrep();
+                          toast.info("Đã xóa bộ nhớ tạm KDS của ca hiện tại.");
+                        }}
+                      >
+                        <RotateCcw />
+                        Đặt lại
+                      </Button>
+                    </>
                   ) : null}
                   <Button
                     size="sm"
-                    variant="outline"
-                    disabled={isRefreshingPrep}
-                    onClick={() => void handleRefreshShiftPrep()}
+                    variant={shiftPrep.session ? "outline" : "default"}
+                    onClick={openShiftPrepModal}
                   >
-                    <RefreshCw
-                      className={isRefreshingPrep ? "animate-spin" : ""}
-                    />
-                    Đồng bộ tồn ca
+                    <ClipboardList />
+                    {shiftPrep.session
+                      ? "Cập nhật chuẩn bị ca"
+                      : "Chuẩn bị nguyên liệu"}
                   </Button>
                 </InlineRow>
               </InlineRow>
 
-              {replenishItems.length > 0 ? (
-                <MutedText>
-                  Cần chuyển hàng từ Kho Chính → Kho Khu Vực:{" "}
-                  {replenishItems
-                    .slice(0, 4)
-                    .map((item) => {
-                      const dishName =
-                        menuNameById.get(item.menuItemId) ?? item.menuItemId;
-                      const ingName = item.limitingIngredientId
-                        ? ingNameById.get(item.limitingIngredientId)
-                        : undefined;
-                      const ingLabel = ingName ? ` (${ingName})` : "";
-                      return `${dishName}${ingLabel}: Kho Chính còn ${
-                        item.mainMaxServings
-                      } suất`;
-                    })
+              {shiftPrep.status.outOfStockDishes.length > 0 ? (
+                <div
+                  className={
+                    "border-destructive/50 bg-destructive/10 text-destructive " +
+                    "rounded-lg border px-3 py-2 text-xs font-medium"
+                  }
+                >
+                  Cảnh báo hết món (tính theo bộ nhớ tạm KDS, đã trừ{" "}
+                  {shiftPrep.status.deductedOrderCount} đơn mới vào ca):{" "}
+                  {shiftPrep.status.outOfStockDishes
+                    .map(
+                      (d) =>
+                        `${d.dishName} (hết ${d.limitingIngredientName})`,
+                    )
                     .join(" · ")}
+                </div>
+              ) : shiftPrep.session ? (
+                <MutedText>
+                  Đã tự động trừ BOM cho {shiftPrep.status.deductedOrderCount}{" "}
+                  đơn mới vào KDS (bỏ qua đơn hủy, không cập nhật DB kho — cuối
+                  ngày kiểm kê sau).
                 </MutedText>
-              ) : null}
+              ) : (
+                <MutedText>
+                  Đầu ca bấm &ldquo;Chuẩn bị nguyên liệu&rdquo; để đồng bộ danh
+                  sách theo thực đơn và nạp vào bộ nhớ tạm KDS.
+                </MutedText>
+              )}
 
-              {showPrepDetails && branchAvailability.length > 0 ? (
+              {showPrepDetails && shiftPrep.status.items.length > 0 ? (
                 <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2 lg:grid-cols-3">
-                  {branchAvailability.slice(0, 12).map((row) => (
+                  {shiftPrep.status.items.map((item) => (
                     <div
-                      key={row.id}
+                      key={item.ingredientId}
                       className={
                         "flex items-center justify-between rounded-lg " +
                         "bg-background border px-3 py-2 text-xs"
                       }
                     >
                       <span className="max-w-[170px] truncate font-medium">
-                        {menuNameById.get(row.menuItemId) ?? row.menuItemId}
+                        {item.name}
                       </span>
-                      <MutedText>
-                        Khu vực: {row.maxServings} | Chính:{" "}
-                        {row.mainMaxServings}
-                      </MutedText>
+                      <span className="flex items-center gap-1.5">
+                        <MutedText>
+                          Còn {item.remainingQty}/{item.preparedQty} {item.unit}
+                        </MutedText>
+                        <Badge
+                          variant={
+                            item.alertState === "OUT"
+                              ? "destructive"
+                              : item.alertState === "LOW"
+                                ? "secondary"
+                                : "outline"
+                          }
+                        >
+                          {item.alertState === "OUT"
+                            ? "Hết"
+                            : item.alertState === "LOW"
+                              ? "Sắp hết"
+                              : "Đủ"}
+                        </Badge>
+                      </span>
                     </div>
                   ))}
                 </div>
               ) : null}
             </Stack>
           </SurfaceBox>
+
+          <KdsShiftPrepDialog
+            open={prepModalOpen}
+            onOpenChange={setPrepModalOpen}
+            draftItems={prepDrafts}
+            qtyInputs={prepQtyInputs}
+            onUpdateQty={updatePrepQtyInput}
+            onSyncFromStock={openShiftPrepModal}
+            onConfirmLoad={handleConfirmShiftPrep}
+          />
 
           <KdsReplenishmentPanel
             warehouses={branchWarehouses}

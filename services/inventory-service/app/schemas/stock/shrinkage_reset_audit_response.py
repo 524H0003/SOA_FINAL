@@ -10,7 +10,7 @@ class ShrinkageResetAuditResponse(BaseModel):
     """Serialized shrinkage reset audit log entry."""
 
     id: str
-    stocktake_id: str
+    stocktake_id: str | None = None
     warehouse_id: str
     previous_shrinkage_value: Decimal
     reason: str

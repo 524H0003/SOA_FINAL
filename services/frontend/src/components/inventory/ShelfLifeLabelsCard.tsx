@@ -158,6 +158,7 @@ export function ShelfLifeLabelsCard({
                     <TableHead>Loại / Định lượng</TableHead>
                     <TableHead>Giờ bắt đầu</TableHead>
                     <TableHead>Hết hạn hiệu lực</TableHead>
+                    <TableHead>Ngày cập nhật</TableHead>
                     <TableHead>
                       <CenteredCell>Trạng thái</CenteredCell>
                     </TableHead>
@@ -192,6 +193,14 @@ export function ShelfLifeLabelsCard({
                       <TableCell>{formatDateTimeVn(lbl.startedAt)}</TableCell>
                       <TableCell>
                         {formatDateTimeVn(lbl.effectiveExpiryAt)}
+                      </TableCell>
+                      <TableCell>
+                        {formatDateTimeVn(
+                          lbl.updatedAt ??
+                            lbl.disposedAt ??
+                            lbl.reportedAt ??
+                            lbl.startedAt,
+                        )}
                       </TableCell>
                       <TableCell>
                         <CenteredCell>

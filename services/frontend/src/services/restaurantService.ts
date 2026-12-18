@@ -198,6 +198,10 @@ export const restaurantService = {
     inventoryExtendedService.resetStocktakeShrinkage(stocktakeId, reason),
   listShrinkageAudits: (stocktakeId: string) =>
     inventoryExtendedService.listShrinkageAudits(stocktakeId),
+  getMonthlyShrinkageSummary: (branchId: string) =>
+    inventoryExtendedService.getMonthlyShrinkageSummary(branchId),
+  resetMonthlyShrinkage: (branchId: string, reason: string) =>
+    inventoryExtendedService.resetMonthlyShrinkage(branchId, reason),
   refreshShiftAvailability: (branchId: string, syncMenu?: boolean) =>
     inventoryExtendedService.refreshShiftAvailability(branchId, syncMenu),
   createStockTransfer: (

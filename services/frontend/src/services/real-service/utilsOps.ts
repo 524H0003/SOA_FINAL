@@ -153,12 +153,23 @@ export function convertApiWasteDisposal(
   ingredient?: Ingredient,
   fallbackBranchId: string = "",
 ): WasteDisposalRecord {
+  const qty = toSafeNum(api.quantity);
+  const unitCost =
+    api.unit_cost !== undefined
+      ? toSafeNum(api.unit_cost)
+      : (ingredient?.unitCost ?? ingredient?.standardUnitCost ?? 0);
+  const lossValue =
+    api.loss_value !== undefined
+      ? toSafeNum(api.loss_value)
+      : Math.round(qty * unitCost);
   return {
     id: api.id,
     branchId: api.branch_id ?? fallbackBranchId,
     ingredientId: api.ingredient_id,
     ingredientName: ingredient?.name ?? api.ingredient_id,
-    quantity: toSafeNum(api.quantity),
+    quantity: qty,
+    unitCost,
+    lossValue,
     unit: ingredient?.unit ?? "đv",
     reasonCategory: api.reason_category,
     reasonDetail: api.reason_detail ?? "",

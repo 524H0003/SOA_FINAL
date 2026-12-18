@@ -216,16 +216,33 @@ export interface ApiDailyStockAvailability {
 
 /**
  * Shrinkage reset audit entry returned by
- * /api/v1/stocktakes/{id}/shrinkage-audits.
+ * /api/v1/stocktakes/{id}/shrinkage-audits or /shrinkage-summary.
  */
 export interface ApiShrinkageResetAudit {
   readonly id: string;
-  readonly stocktake_id: string;
+  readonly stocktake_id?: string | null;
   readonly warehouse_id: string;
   readonly previous_shrinkage_value: number | string;
   readonly reason: string;
   readonly reset_by: string;
   readonly reset_at: string;
+}
+
+/** Branch monthly combined shrinkage rollup (waste + stocktake) against ceiling. */
+export interface ApiMonthlyShrinkageSummary {
+  readonly branch_id: string;
+  readonly month_key: string;
+  readonly waste_loss_value: number | string;
+  readonly stocktake_loss_value: number | string;
+  readonly total_shrinkage_value: number | string;
+  readonly ceiling_threshold: number | string;
+  readonly usage_percent: number | string;
+  readonly is_over_ceiling: boolean;
+  readonly can_reset_this_month: boolean;
+  readonly last_reset_at?: string | null;
+  readonly last_reset_by?: string | null;
+  readonly last_reset_reason?: string | null;
+  readonly audits: readonly ApiShrinkageResetAudit[];
 }
 
 export const inventoryApi = {
@@ -460,6 +477,31 @@ export const inventoryApi = {
     return apiClient.get<readonly ApiShrinkageResetAudit[]>(
       `/api/v1/stocktakes/${id}/shrinkage-audits`,
       { errorPrefix: "Failed to list shrinkage audits" },
+    );
+  },
+
+  /** Gets branch monthly waste + stocktake VND shrinkage summary and audits. */
+  async getMonthlyShrinkageSummary(
+    branchId: string,
+  ): Promise<ApiResult<ApiMonthlyShrinkageSummary>> {
+    return apiClient.get<ApiMonthlyShrinkageSummary>(
+      "/api/v1/stocktakes/shrinkage-summary",
+      {
+        params: { branch_id: branchId },
+        errorPrefix: "Failed to load monthly shrinkage summary",
+      },
+    );
+  },
+
+  /** Resets branch monthly shrinkage meter (max once per calendar month). */
+  async resetMonthlyShrinkage(
+    branchId: string,
+    reason: string,
+  ): Promise<ApiResult<ApiMonthlyShrinkageSummary>> {
+    return apiClient.post<ApiMonthlyShrinkageSummary>(
+      "/api/v1/stocktakes/reset-monthly-shrinkage",
+      { branch_id: branchId, reason },
+      { errorPrefix: "Failed to reset monthly shrinkage" },
     );
   },
 

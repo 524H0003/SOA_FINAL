@@ -30,6 +30,7 @@ export function useInventoryController() {
     hasInventoryMan ? "stock" : "prices",
   );
   const [query, setQuery] = useState<string>("");
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>("ALL");
 
   const [ingModalOpen, setIngModalOpen] = useState<boolean>(false);
   const [newIngSku, setNewIngSku] = useState<string>("");
@@ -132,7 +133,26 @@ export function useInventoryController() {
     existing.push(mapping.supplierSku.toLowerCase());
     supplierSkusByIng.set(mapping.ingredientId, existing);
   }
-  const visibleIngredients = branchIngredients.filter((i) => {
+  const warehouseStockMap = new Map(
+    (state.warehouseStocks ?? [])
+      .filter((row) => row.warehouseId === selectedWarehouseId)
+      .map((row) => [row.ingredientId, row]),
+  );
+  const scopedBranchIngredients: readonly Ingredient[] =
+    selectedWarehouseId === "ALL"
+      ? branchIngredients
+      : branchIngredients.map((ing) => {
+          const ws = warehouseStockMap.get(ing.id);
+          return {
+            ...ing,
+            warehouseId: selectedWarehouseId,
+            physical: ws?.quantityOnHand ?? 0,
+            hold: ws?.reservedQuantity ?? 0,
+            consumedToday: 0,
+          };
+        });
+
+  const visibleIngredients = scopedBranchIngredients.filter((i) => {
     const q = query.trim().toLowerCase();
     if (q.length === 0) {
       return true;
@@ -351,6 +371,8 @@ export function useInventoryController() {
 
   return {
     state,
+    selectedWarehouseId,
+    setSelectedWarehouseId,
     newIngSku,
     setNewIngSku,
     currentUser,

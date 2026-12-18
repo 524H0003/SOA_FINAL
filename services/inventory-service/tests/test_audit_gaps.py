@@ -745,3 +745,115 @@ def test_ingredient_sku_auto_save_and_multi_supplier_skus(
     assert Decimal(line["loss_value"]) == Decimal("300000.00")
     supplier_skus = {s["supplier_sku"] for s in line["suppliers"]}
     assert supplier_skus == {"NCC1-TRUFFLE", "NCC2-TRF-99"}
+
+
+@pytest.mark.integration
+def test_monthly_shrinkage_meter_waste_rollup_and_once_per_month_reset(
+    client: TestClient,
+    seeded_inv: dict[str, str],
+) -> None:
+    """Verify waste VND + stocktake shortage rollup, 1/month reset limit, and label updated_at."""
+    b1 = seeded_inv["branch_1_id"]
+    beef_id = seeded_inv["beef_id"]
+    hdr = {"Cookie": "access_token=manager_b1"}
+
+    # 1. Record 1.5 kg waste on US Beef (unit_cost=300,000) -> 450,000 VND
+    waste = client.post(
+        "/api/v1/waste-disposals",
+        json={
+            "branch_id": b1,
+            "ingredient_id": beef_id,
+            "quantity": "1.5",
+            "reason_category": "SPOILED",
+            "reason_detail": "Expired pack",
+        },
+        headers=hdr,
+    )
+    assert waste.status_code == 201
+    assert Decimal(waste.json()["unit_cost"]) == Decimal("300000.0000")
+    assert Decimal(waste.json()["loss_value"]) == Decimal("450000.00")
+
+    # 2. Record stocktake shortage of 1.0 kg on US Beef -> 300,000 VND
+    st = client.post("/api/v1/stocktakes", json={"branch_id": b1}, headers=hdr)
+    assert st.status_code == 201
+    st_id = st.json()["id"]
+    beef_book = next(
+        Decimal(str(s["book_quantity"]))
+        for s in st.json()["snapshot_json"]
+        if s["ingredient_id"] == beef_id
+    )
+    counted = client.post(
+        f"/api/v1/stocktakes/{st_id}/counts",
+        json={
+            "counts": [
+                {
+                    "ingredient_id": beef_id,
+                    "counted_quantity": str(beef_book - Decimal("1.0")),
+                    "manual_loss_quantity": "0",
+                }
+            ]
+        },
+        headers=hdr,
+    )
+    assert counted.status_code == 200
+
+    # 3. Monthly summary combines 450,000 (waste) + 300,000 (stocktake) = 750,000 VND
+    summary = client.get(
+        "/api/v1/stocktakes/shrinkage-summary",
+        params={"branch_id": b1},
+        headers=hdr,
+    )
+    assert summary.status_code == 200
+    body = summary.json()
+    assert Decimal(body["waste_loss_value"]) == Decimal("450000.00")
+    assert Decimal(body["stocktake_loss_value"]) == Decimal("300000.00")
+    assert Decimal(body["total_shrinkage_value"]) == Decimal("750000.00")
+    assert body["can_reset_this_month"] is True
+
+    # 4. Reset monthly shrinkage once -> succeeds, zeroes meter, logs audit
+    reset1 = client.post(
+        "/api/v1/stocktakes/reset-monthly-shrinkage",
+        json={"branch_id": b1, "reason": "Chốt đối soát khấu hao cuối tháng"},
+        headers=hdr,
+    )
+    assert reset1.status_code == 200
+    r1 = reset1.json()
+    assert Decimal(r1["total_shrinkage_value"]) == Decimal("0.00")
+    assert r1["can_reset_this_month"] is False
+    assert len(r1["audits"]) == 1
+    assert Decimal(r1["audits"][0]["previous_shrinkage_value"]) == Decimal("750000.00")
+
+    # 5. Second reset in the same month -> 409 CONFLICT
+    reset2 = client.post(
+        "/api/v1/stocktakes/reset-monthly-shrinkage",
+        json={"branch_id": b1, "reason": "Thử reset lần 2 trong tháng"},
+        headers=hdr,
+    )
+    assert reset2.status_code == 409
+    assert reset2.json()["error"]["code"] == "SHRINKAGE_MONTHLY_RESET_LIMIT_REACHED"
+
+    # 6. Shelf-life label response includes updated_at
+    rule = client.put(
+        "/api/v1/shelf-life/rules",
+        json={
+            "ingredient_id": beef_id,
+            "item_type": "RAW_OPENED",
+            "shelf_life_hours": 24,
+            "storage_condition": "CHILLED 0-4C",
+        },
+        headers={"Cookie": "access_token=it_admin"},
+    )
+    assert rule.status_code == 200
+    lbl = client.post(
+        "/api/v1/shelf-life/labels",
+        json={
+            "branch_id": b1,
+            "label_type": "RAW_OPENED",
+            "rule_id": rule.json()["id"],
+            "batch_qty_label": "1 khay",
+            "deduct_stock_qty": "0.5",
+        },
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert lbl.status_code == 201
+    assert lbl.json().get("updated_at") is not None

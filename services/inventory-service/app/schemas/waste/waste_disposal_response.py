@@ -14,6 +14,8 @@ class WasteDisposalResponse(BaseModel):
     ingredient_id: str
     ledger_id: str
     quantity: Decimal
+    unit_cost: Decimal = Decimal("0.0000")
+    loss_value: Decimal = Decimal("0.00")
     reason_category: str
     reason_detail: str | None = None
     disposed_by: str

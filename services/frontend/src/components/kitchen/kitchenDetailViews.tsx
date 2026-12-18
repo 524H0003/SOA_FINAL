@@ -104,6 +104,7 @@ export function renderDetailView(
       onStorageChange={() => {}}
       formattedDuration={formatShelfLifeDuration(detailPrep.prepShelfLifeHours)}
       formattedStorage={detailPrep.storageCondition || "0–5°C"}
+      updatedAt={detailPrep.updatedAt}
       errors={new Map<string, string>()}
       onBack={onBack}
       onConfirmSave={() => {}}

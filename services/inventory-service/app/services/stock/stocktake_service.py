@@ -30,11 +30,16 @@ from app.services.recipe.recipe_service import convert_quantity
 from app.services.warehouse.warehouse_service import WarehouseService
 
 
+def _normalize_utc(dt: datetime) -> datetime:
+    """Normalize naive/aware datetimes to timezone-aware UTC."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
 def _utc_date(dt: datetime) -> date:
     """Normalize naive/aware datetimes to a UTC calendar date."""
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=UTC).date()
-    return dt.astimezone(UTC).date()
+    return _normalize_utc(dt).date()
 
 
 class StocktakeService:
@@ -409,6 +414,197 @@ class StocktakeService:
         self.db.refresh(session)
         return session
 
+    def _branch_all_warehouse_ids(self, branch_id: str) -> list[str]:
+        """Return all active warehouse IDs (MAIN and ZONE) for a branch."""
+        rows = (
+            self.db.query(Warehouse.id)
+            .filter(Warehouse.branch_id == branch_id, Warehouse.is_deleted.is_(False))
+            .all()
+        )
+        return [row[0] for row in rows]
+
+    def _find_month_resets(
+        self,
+        wh_ids: list[str],
+        now: datetime,
+    ) -> list[ShrinkageResetAuditLog]:
+        """Return all shrinkage reset audit entries in the current UTC calendar month."""
+        if not wh_ids:
+            return []
+        audits = (
+            self.db.query(ShrinkageResetAuditLog)
+            .filter(ShrinkageResetAuditLog.warehouse_id.in_(wh_ids))
+            .order_by(ShrinkageResetAuditLog.reset_at.desc())
+            .all()
+        )
+        return [
+            entry
+            for entry in audits
+            if _normalize_utc(entry.reset_at).year == now.year
+            and _normalize_utc(entry.reset_at).month == now.month
+        ]
+
+    def get_monthly_shrinkage_summary(self, branch_id: str) -> dict[str, object]:
+        """Aggregate monthly waste + stocktake shortage VND against ceiling threshold."""
+        now = datetime.now(UTC)
+        month_start = datetime(now.year, now.month, 1, tzinfo=UTC)
+        wh_ids = self._branch_all_warehouse_ids(branch_id)
+        if not wh_ids:
+            return {
+                "branch_id": branch_id,
+                "month_key": f"{now.year:04d}-{now.month:02d}",
+                "waste_loss_value": Decimal("0.00"),
+                "stocktake_loss_value": Decimal("0.00"),
+                "total_shrinkage_value": Decimal("0.00"),
+                "ceiling_threshold": Decimal("50000000.00"),
+                "usage_percent": Decimal("0.00"),
+                "is_over_ceiling": False,
+                "can_reset_this_month": True,
+                "last_reset_at": None,
+                "last_reset_by": None,
+                "last_reset_reason": None,
+                "audits": [],
+            }
+
+        all_audits = (
+            self.db.query(ShrinkageResetAuditLog)
+            .filter(ShrinkageResetAuditLog.warehouse_id.in_(wh_ids))
+            .order_by(ShrinkageResetAuditLog.reset_at.desc())
+            .all()
+        )
+        month_resets = [
+            entry
+            for entry in all_audits
+            if _normalize_utc(entry.reset_at).year == now.year
+            and _normalize_utc(entry.reset_at).month == now.month
+        ]
+        last_reset = month_resets[0] if month_resets else None
+        window_start = _normalize_utc(last_reset.reset_at) if last_reset else month_start
+
+        waste_rows = (
+            self.db.query(WasteDisposal)
+            .filter(WasteDisposal.warehouse_id.in_(wh_ids))
+            .all()
+        )
+        waste_loss = Decimal("0.00")
+        missing_cost_ing_ids = {
+            w.ingredient_id for w in waste_rows if (w.loss_value or Decimal("0")) == Decimal("0")
+        }
+        ing_costs: dict[str, Decimal] = {}
+        if missing_cost_ing_ids:
+            ing_costs = {
+                row.id: row.unit_cost
+                for row in self.db.query(Ingredient)
+                .filter(Ingredient.id.in_(list(missing_cost_ing_ids)))
+                .all()
+            }
+        for w in waste_rows:
+            created = _normalize_utc(w.created_at)
+            in_window = created > window_start if last_reset else created >= month_start
+            if not in_window:
+                continue
+            row_val = w.loss_value if w.loss_value and w.loss_value > 0 else (
+                w.quantity * ing_costs.get(w.ingredient_id, Decimal("0"))
+            )
+            waste_loss += Decimal(row_val)
+
+        stocktake_rows = (
+            self.db.query(Stocktake)
+            .filter(
+                Stocktake.warehouse_id.in_(wh_ids),
+                Stocktake.is_deleted.is_(False),
+            )
+            .order_by(Stocktake.counted_at.desc())
+            .all()
+        )
+        stocktake_loss = Decimal("0.00")
+        ceiling = Decimal("50000000.00")
+        if stocktake_rows:
+            ceiling = stocktake_rows[0].shrinkage_alert_threshold or Decimal("50000000.00")
+        for st in stocktake_rows:
+            counted = _normalize_utc(st.counted_at)
+            in_window = counted > window_start if last_reset else counted >= month_start
+            if not in_window:
+                continue
+            stocktake_loss += st.shrinkage_value or Decimal("0.00")
+
+        waste_loss = waste_loss.quantize(Decimal("0.01"))
+        stocktake_loss = stocktake_loss.quantize(Decimal("0.01"))
+        total_val = (waste_loss + stocktake_loss).quantize(Decimal("0.01"))
+        usage_pct = (
+            min(Decimal("100.00"), (total_val / ceiling * Decimal("100")).quantize(Decimal("0.01")))
+            if ceiling > Decimal("0")
+            else Decimal("0.00")
+        )
+        return {
+            "branch_id": branch_id,
+            "month_key": f"{now.year:04d}-{now.month:02d}",
+            "waste_loss_value": waste_loss,
+            "stocktake_loss_value": stocktake_loss,
+            "total_shrinkage_value": total_val,
+            "ceiling_threshold": ceiling,
+            "usage_percent": usage_pct,
+            "is_over_ceiling": total_val >= ceiling,
+            "can_reset_this_month": last_reset is None,
+            "last_reset_at": last_reset.reset_at if last_reset else None,
+            "last_reset_by": last_reset.reset_by if last_reset else None,
+            "last_reset_reason": last_reset.reason if last_reset else None,
+            "audits": all_audits,
+        }
+
+    def reset_monthly_shrinkage(
+        self,
+        branch_id: str,
+        reason: str,
+        *,
+        actor_id: str,
+    ) -> dict[str, object]:
+        """Reset branch monthly shrinkage meter once per calendar month with audit log."""
+        now = datetime.now(UTC)
+        wh_ids = self._branch_all_warehouse_ids(branch_id)
+        if not wh_ids:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "WAREHOUSE_NOT_FOUND", "message": "Branch warehouse not found"},
+            )
+        if self._find_month_resets(wh_ids, now):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "SHRINKAGE_MONTHLY_RESET_LIMIT_REACHED",
+                    "message": "Chỉ được reset khấu hao 1 lần mỗi tháng.",
+                },
+            )
+        summary_before = self.get_monthly_shrinkage_summary(branch_id)
+        total_before = Decimal(str(summary_before["total_shrinkage_value"]))
+        default_wh = self.warehouse_service.get_default_for_branch(branch_id)
+        month_start = datetime(now.year, now.month, 1, tzinfo=UTC)
+        month_stocktakes = (
+            self.db.query(Stocktake)
+            .filter(
+                Stocktake.warehouse_id.in_(wh_ids),
+                Stocktake.is_deleted.is_(False),
+            )
+            .order_by(Stocktake.counted_at.desc())
+            .all()
+        )
+        latest_st = month_stocktakes[0] if month_stocktakes else None
+        for st in month_stocktakes:
+            if _normalize_utc(st.counted_at) >= month_start:
+                st.shrinkage_value = Decimal("0.00")
+                st.shrinkage_alert_triggered = False
+        audit = ShrinkageResetAuditLog(
+            stocktake_id=latest_st.id if latest_st is not None else None,
+            warehouse_id=default_wh.id,
+            previous_shrinkage_value=total_before,
+            reason=reason.strip(),
+            reset_by=actor_id,
+            reset_at=now,
+        )
+        self.db.add(audit)
+        self.db.commit()
+        return self.get_monthly_shrinkage_summary(branch_id)
+
     def reset_shrinkage(
         self,
         stocktake_id: str,
@@ -416,12 +612,27 @@ class StocktakeService:
         *,
         actor_id: str,
     ) -> Stocktake:
-        """Reset computed stocktake shrinkage to 0 while recording an immutable audit log."""
+        """Reset computed stocktake shrinkage to 0 (max once per calendar month per branch)."""
         session = self.get_by_id(stocktake_id)
         if session is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail={"code": "STOCKTAKE_NOT_FOUND", "message": "Stocktake not found"},
+            )
+        now = datetime.now(UTC)
+        warehouse = self.warehouse_service.get_by_id(session.warehouse_id)
+        wh_ids = (
+            self._branch_all_warehouse_ids(warehouse.branch_id)
+            if warehouse is not None
+            else [session.warehouse_id]
+        )
+        if self._find_month_resets(wh_ids, now):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "SHRINKAGE_MONTHLY_RESET_LIMIT_REACHED",
+                    "message": "Chỉ được reset khấu hao 1 lần mỗi tháng.",
+                },
             )
         audit = ShrinkageResetAuditLog(
             stocktake_id=session.id,
@@ -429,7 +640,7 @@ class StocktakeService:
             previous_shrinkage_value=session.shrinkage_value,
             reason=reason.strip(),
             reset_by=actor_id,
-            reset_at=datetime.now(UTC),
+            reset_at=now,
         )
         session.shrinkage_value = Decimal("0.00")
         session.shrinkage_alert_triggered = False

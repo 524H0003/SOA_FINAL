@@ -4,6 +4,13 @@ import { Fragment } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import {
   Table,
@@ -24,7 +31,11 @@ import {
   StocktakeGroupRow,
 } from "@/src/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/real-service/utils";
-import type { Supplier, SupplierSkuMapping } from "@/src/types/restaurant";
+import type {
+  Supplier,
+  SupplierSkuMapping,
+  Warehouse,
+} from "@/src/types/restaurant";
 
 import {
   groupSupplierSkusByIngredient,
@@ -39,6 +50,12 @@ export interface InventoryStockSectionProps {
   readonly onQueryChange: (val: string) => void;
   /** Grouped ingredients filtered by search query. */
   readonly stockGroups: readonly StocktakeGroup[];
+  /** Branch warehouses (Kho Chính, Bếp, Bar) for dropdown filtering. */
+  readonly warehouses?: readonly Warehouse[];
+  /** Selected warehouse id ("ALL" or specific warehouse UUID). */
+  readonly selectedWarehouseId?: string;
+  /** Warehouse dropdown change handler. */
+  readonly onSelectWarehouse?: (warehouseId: string) => void;
   /** Contracted suppliers used to display mapped supplier names per SKU. */
   readonly suppliers?: readonly Supplier[];
   /** Many-to-one external supplier SKU mappings across all suppliers. */
@@ -60,6 +77,9 @@ export function InventoryStockSection({
   query,
   onQueryChange,
   stockGroups,
+  warehouses = [],
+  selectedWarehouseId = "ALL",
+  onSelectWarehouse,
   suppliers = [],
   supplierSkus = [],
   collapsedStockGroups,
@@ -69,6 +89,7 @@ export function InventoryStockSection({
   onOpenCreatePoModal,
 }: InventoryStockSectionProps): React.JSX.Element {
   const supplierSkuMap = groupSupplierSkusByIngredient(supplierSkus, suppliers);
+  const activeWh = warehouses.find((w) => w.id === selectedWarehouseId);
   return (
     <>
       <TabsContent value="stock">
@@ -76,9 +97,43 @@ export function InventoryStockSection({
           <CardHeader>
             <InlineRow justify="between">
               <Stack gap="xs">
-                <CardTitle>Danh mục Nguyên liệu & Tồn thực tế</CardTitle>
+                <CardTitle>
+                  Danh mục Nguyên liệu &amp; Tồn thực tế
+                  {activeWh ? ` — ${activeWh.name}` : ""}
+                </CardTitle>
               </Stack>
               <InlineRow>
+                {warehouses.length > 0 && onSelectWarehouse ? (
+                  <div className="min-w-[210px]">
+                    <Select
+                      value={selectedWarehouseId}
+                      onValueChange={(val) => {
+                        if (val !== null) {
+                          onSelectWarehouse(val);
+                        }
+                      }}
+                    >
+                      <SelectTrigger aria-label="Chọn kho hiển thị">
+                        <SelectValue>
+                          {activeWh
+                            ? `${activeWh.name}`
+                            : "Tất cả kho (Kho chính)"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ALL">
+                          Tất cả kho (Kho chính)
+                        </SelectItem>
+                        {warehouses.map((wh) => (
+                          <SelectItem key={wh.id} value={wh.id}>
+                            {wh.name} (
+                            {wh.warehouseType === "MAIN" ? "Chính" : "Bếp/Bar"})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
                 <SearchField
                   placeholder="Tìm tên, SKU nhà hàng, SKU NCC..."
                   value={query}

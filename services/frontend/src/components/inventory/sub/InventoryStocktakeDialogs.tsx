@@ -100,6 +100,7 @@ export function InventoryStocktakeDialogs({
               <TableHeader>
                 <TableRow>
                   <TableHead>Thời gian</TableHead>
+                  <TableHead>Người thực hiện</TableHead>
                   <TableHead>Giá trị cũ</TableHead>
                   <TableHead>Lý do</TableHead>
                 </TableRow>
@@ -108,6 +109,9 @@ export function InventoryStocktakeDialogs({
                 {audits.map((a) => (
                   <TableRow key={a.id}>
                     <TableCell>{formatDateTimeVn(a.reset_at)}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {a.reset_by}
+                    </TableCell>
                     <TableCell>
                       {formatVnd(Number(a.previous_shrinkage_value) || 0)}
                     </TableCell>

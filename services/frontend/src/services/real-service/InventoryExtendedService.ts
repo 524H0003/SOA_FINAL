@@ -249,6 +249,30 @@ export class InventoryExtendedService {
     return inventoryApi.listStocktakeShrinkageAudits(stocktakeId);
   }
 
+  /** Fetches monthly combined waste + stocktake VND shrinkage meter summary. */
+  public async getMonthlyShrinkageSummary(branchId: string) {
+    return inventoryApi.getMonthlyShrinkageSummary(branchId);
+  }
+
+  /** Resets branch monthly shrinkage meter (enforces 1 reset/month + audit). */
+  public async resetMonthlyShrinkage(
+    branchId: string,
+    reason: string,
+  ): Promise<OperationResult<null>> {
+    const res = await inventoryApi.resetMonthlyShrinkage(
+      branchId,
+      reason.trim(),
+    );
+    if (!res.ok) {
+      return { ok: false, message: res.error.message };
+    }
+    return {
+      ok: true,
+      message: "Đã reset thanh khấu hao tháng về 0 và ghi nhận lịch sử.",
+      data: null,
+    };
+  }
+
   /** Refreshes two-tier ZONE/MAIN dish availability for active shift. */
   public async refreshShiftAvailability(
     branchId: string,

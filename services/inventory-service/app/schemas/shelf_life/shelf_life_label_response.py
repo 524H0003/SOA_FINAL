@@ -28,5 +28,6 @@ class ShelfLifeLabelResponse(BaseModel):
     reported_at: datetime | None = None
     disposed_by: str | None = None
     disposed_at: datetime | None = None
+    updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

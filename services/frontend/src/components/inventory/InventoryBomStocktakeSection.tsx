@@ -35,6 +35,7 @@ import {
 } from "./inventoryHelpers";
 import { InventoryStocktakeDialogs } from "./sub/InventoryStocktakeDialogs";
 import { InventoryStocktakeTable } from "./sub/InventoryStocktakeTable";
+import { ShrinkageMeterCard } from "./sub/ShrinkageMeterCard";
 
 /** Props for end-of-day stocktake tab. */
 export interface InventoryBomStocktakeSectionProps {
@@ -215,6 +216,13 @@ export function InventoryBomStocktakeSection({
     <>
       <TabsContent value="stocktake">
         <Stack gap="md">
+          <ShrinkageMeterCard
+            branchId={activeBranchId}
+            extraLiveLossVnd={liveShrinkageVnd}
+            refreshTrigger={branchStocktakes.length}
+            onResetComplete={onRefresh}
+          />
+
           <SurfaceBox>
             <InlineRow justify="between">
               <InlineRow>

@@ -141,6 +141,8 @@ export interface ApiShelfLifeLabel {
   readonly created_by?: string;
   /** Backend printer user id. */
   readonly printed_by?: string;
+  /** Latest update ISO timestamp. */
+  readonly updated_at?: string | null;
 }
 
 /** Aggregated catalog response returned by GET /api/v1/shelf-life/items. */
@@ -172,6 +174,10 @@ export interface ApiWasteDisposal {
   readonly ingredient_id: string;
   /** Quantity disposed. */
   readonly quantity: number | string;
+  /** Unit cost snapshot in VND. */
+  readonly unit_cost?: number | string;
+  /** Monetary loss value in VND. */
+  readonly loss_value?: number | string;
   /** Reason category. */
   readonly reason_category: string;
   /** Detailed explanation. */

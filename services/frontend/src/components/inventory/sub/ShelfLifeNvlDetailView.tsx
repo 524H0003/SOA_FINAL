@@ -222,7 +222,7 @@ export function ShelfLifeNvlDetailView({
 
           <div className="space-y-1.5">
             <Label className="text-muted-foreground text-xs">
-              Ngày điều chỉnh
+              Ngày cập nhật
             </Label>
             <div className="bg-muted/40 rounded-md border px-3 py-2 text-sm">
               {ingredient.updatedAt

@@ -15,10 +15,10 @@ class ShrinkageResetAuditLog(Base, BaseEntity):
 
     __tablename__ = "shrinkage_reset_audit_logs"
 
-    stocktake_id: Mapped[str] = mapped_column(
+    stocktake_id: Mapped[str | None] = mapped_column(
         String(36),
         ForeignKey("stocktakes.id"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     warehouse_id: Mapped[str] = mapped_column(

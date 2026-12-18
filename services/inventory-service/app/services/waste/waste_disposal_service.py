@@ -111,11 +111,15 @@ class WasteDisposalService:
         self.db.add(ledger)
         self.db.flush()
 
+        unit_cost = ingredient.unit_cost or Decimal("0.0000")
+        loss_value = (data.quantity * unit_cost).quantize(Decimal("0.01"))
         disposal = WasteDisposal(
             warehouse_id=warehouse.id,
             ingredient_id=ingredient.id,
             ledger_id=ledger.id,
             quantity=data.quantity,
+            unit_cost=unit_cost,
+            loss_value=loss_value,
             reason_category=data.reason_category,
             reason_detail=data.reason_detail,
             disposed_by=disposed_by,

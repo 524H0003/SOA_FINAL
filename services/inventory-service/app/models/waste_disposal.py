@@ -34,6 +34,16 @@ class WasteDisposal(Base, BaseEntity):
         index=True,
     )
     quantity: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
+    unit_cost: Mapped[Decimal] = mapped_column(
+        Numeric(12, 4),
+        nullable=False,
+        default=Decimal("0.0000"),
+    )
+    loss_value: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2),
+        nullable=False,
+        default=Decimal("0.00"),
+    )
     reason_category: Mapped[str] = mapped_column(String(100), nullable=False)
     reason_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
     disposed_by: Mapped[str] = mapped_column(String(36), nullable=False)

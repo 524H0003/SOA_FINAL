@@ -9,6 +9,12 @@ from sqlalchemy.orm import Session
 from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
 from app.models.warehouse_type import WarehouseType
+from app.schemas.stock.monthly_shrinkage_reset_request import (
+    MonthlyShrinkageResetRequest,
+)
+from app.schemas.stock.monthly_shrinkage_summary_response import (
+    MonthlyShrinkageSummaryResponse,
+)
 from app.schemas.stock.shrinkage_reset_audit_response import ShrinkageResetAuditResponse
 from app.schemas.stock.stocktake_close_request import StocktakeCloseRequest
 from app.schemas.stock.stocktake_counts_request import StocktakeCountsRequest
@@ -58,6 +64,48 @@ class StocktakeController:
                 warehouse_type=warehouse_type,
             )
         ]
+
+    @get(
+        "/shrinkage-summary",
+        response_model=MonthlyShrinkageSummaryResponse,
+        summary="Get Monthly Combined Shrinkage Summary (Waste + Stocktake)",
+    )
+    async def get_monthly_shrinkage_summary(
+        self,
+        request: Request,
+        branch_id: str | None = Query(None),
+    ) -> MonthlyShrinkageSummaryResponse:
+        """Return branch monthly waste + stocktake VND shrinkage against ceiling threshold."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        effective_branch = branch_id or claims.branch_id
+        if not effective_branch:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"code": "BRANCH_ID_REQUIRED", "message": "branch_id is required"},
+            )
+        self.auth.enforce_branch_scope(claims, effective_branch)
+        data = self.service.get_monthly_shrinkage_summary(effective_branch)
+        return MonthlyShrinkageSummaryResponse.model_validate(data)
+
+    @post(
+        "/reset-monthly-shrinkage",
+        response_model=MonthlyShrinkageSummaryResponse,
+        summary="Reset Monthly Shrinkage Meter (Max Once Per Month)",
+    )
+    async def reset_monthly_shrinkage(
+        self,
+        body: MonthlyShrinkageResetRequest,
+        request: Request,
+    ) -> MonthlyShrinkageSummaryResponse:
+        """Reset branch monthly shrinkage meter to 0 (enforcing 1 reset/month + audit log)."""
+        claims = await self.auth.require_permission(request, INVENTORY_MAN)
+        self.auth.enforce_branch_scope(claims, body.branch_id)
+        data = self.service.reset_monthly_shrinkage(
+            body.branch_id,
+            body.reason,
+            actor_id=claims.sub,
+        )
+        return MonthlyShrinkageSummaryResponse.model_validate(data)
 
     @get(
         "/{stocktake_id}",

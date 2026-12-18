@@ -141,7 +141,7 @@ export function KitchenSearchResultsTable({
                   "text-sm font-semibold whitespace-nowrap"
                 }
               >
-                <CenteredCell>Ngày điều chỉnh</CenteredCell>
+                <CenteredCell>Ngày cập nhật</CenteredCell>
               </TableHead>
               <TableHead
                 className={

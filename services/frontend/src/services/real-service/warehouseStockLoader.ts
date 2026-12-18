@@ -19,7 +19,12 @@ export async function loadWarehouseStocks(
   }
   const ingMap = new Map(ingredients.map((i) => [i.id, i]));
   const settled = await Promise.allSettled(
-    warehouses.map((wh) => inventoryApi.listStock({ warehouse_id: wh.id })),
+    warehouses.map((wh) =>
+      inventoryApi.listStock({
+        branch_id: wh.branch_id,
+        warehouse_id: wh.id,
+      }),
+    ),
   );
   const rows: WarehouseStockItem[] = [];
   for (const res of settled) {
