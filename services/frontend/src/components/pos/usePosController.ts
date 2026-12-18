@@ -11,6 +11,7 @@ import {
   resolveDishZoneStatus,
   type ReceiptTarget,
 } from "./posTypes";
+import { usePosDishPicker } from "./usePosDishPicker";
 import { usePosQrPayment } from "./usePosQrPayment";
 import {
   useCategories,
@@ -40,16 +41,12 @@ export function usePosController() {
   const [posVoucherInput, setPosVoucherInput] = useState<string>("");
   const [posVoucherCode, setPosVoucherCode] = useState<string | null>(null);
   const [cashTendered, setCashTendered] = useState<string>("");
+  const [tipAmountInput, setTipAmountInput] = useState<string>("");
   const [payMethodTab, setPayMethodTab] = useState<"CASH" | "QR">("QR");
   const [isPaying, setIsPaying] = useState<boolean>(false);
   const [receiptTarget, setReceiptTarget] = useState<ReceiptTarget | null>(
     null,
   );
-
-  const [pickingDish, setPickingDish] = useState<MenuItem | null>(null);
-  const [selectedModId, setSelectedModId] = useState<string>("");
-  const [dishNote, setDishNote] = useState<string>("");
-  const [dishQty, setDishQty] = useState<number>(1);
 
   const appliedTableParamRef = useRef<string | null>(null);
 
@@ -73,6 +70,7 @@ export function usePosController() {
       setSelectedTableId(tableParam);
       setPosDraft([]);
       setCashTendered("");
+      setTipAmountInput("");
       setPayMethodTab("QR");
       setPosVoucherCode(null);
       setPosVoucherInput("");
@@ -136,13 +134,6 @@ export function usePosController() {
 
   const tableTabs = useTableTabs(occupiedTables, state);
 
-  const currentModifier = pickingDish?.modifiers.find(
-    (m) => m.id === selectedModId,
-  );
-  const pickingUnitPrice =
-    (pickingDish?.price ?? 0) + (currentModifier?.additionalPrice ?? 0);
-  const pickingTotalPrice = pickingUnitPrice * dishQty;
-
   /** Adds a dish entry with chosen modifier, qty, and note to POS draft. */
   function appendDraftLine(item: CartItem): void {
     setPosDraft((prev) => {
@@ -175,72 +166,7 @@ export function usePosController() {
     return true;
   }
 
-  /** Adds a quick default-modifier dish to service POS draft list. */
-  function handleQuickAddPos(dish: MenuItem): void {
-    if (!ensureZoneAvailable(dish)) {
-      return;
-    }
-    const mod = dish.modifiers[0];
-    const modId = mod?.id ?? "DEF";
-    const lineKey = `${dish.id}::${modId}::POS`;
-    const price = Math.max(0, dish.price + (mod?.additionalPrice ?? 0));
-    appendDraftLine({
-      lineKey,
-      menuItemId: dish.id,
-      name: dish.name,
-      station: dish.station,
-      modifierId: modId,
-      modifierName: mod?.name ?? "Tiêu chuẩn",
-      quantityFactor: mod?.quantityFactor ?? 1,
-      unitPrice: price,
-      quantity: 1,
-      note: "",
-      imageUrl: dish.imageUrl,
-    });
-  }
-
-  /** Opens dish modifier and kitchen note dialog for table order assistance. */
-  function handleOpenDishDialog(dish: MenuItem): void {
-    if (!ensureZoneAvailable(dish)) {
-      return;
-    }
-    setPickingDish(dish);
-    setSelectedModId(dish.modifiers[0]?.id ?? "");
-    setDishNote("");
-    setDishQty(1);
-  }
-
-  /** Confirms customized dish addition into the active POS draft ticket. */
-  function handleConfirmCustomizeDish(): void {
-    if (!pickingDish) {
-      return;
-    }
-    const mod =
-      pickingDish.modifiers.find((m) => m.id === selectedModId) ??
-      pickingDish.modifiers[0];
-    const modId = mod?.id ?? "DEF";
-    const modName = mod?.name ?? "Tiêu chuẩn";
-    const factor = mod?.quantityFactor ?? 1;
-    const unitPrice = Math.max(
-      0,
-      pickingDish.price + (mod?.additionalPrice ?? 0),
-    );
-    const cleanNote = dishNote.trim();
-    appendDraftLine({
-      lineKey: `${pickingDish.id}::${modId}::${cleanNote || "DEF"}`,
-      menuItemId: pickingDish.id,
-      name: pickingDish.name,
-      station: pickingDish.station,
-      modifierId: modId,
-      modifierName: modName,
-      quantityFactor: factor,
-      unitPrice,
-      quantity: dishQty,
-      note: cleanNote,
-      imageUrl: pickingDish.imageUrl,
-    });
-    setPickingDish(null);
-  }
+  const dishPicker = usePosDishPicker(ensureZoneAvailable, appendDraftLine);
 
   /** Adjusts quantity of a POS draft line, removing when quantity reaches 0. */
   function handleUpdateDraftQty(lineKey: string, delta: number): void {
@@ -335,11 +261,18 @@ export function usePosController() {
     }
     setIsPaying(true);
     try {
-      const res = await restaurantService.paySessionOrders(
+      const cashReceivedVal =
+        method === "PAID_CASH"
+          ? parsedCash >= payableTotal
+            ? parsedCash
+            : payableTotal
+          : undefined;
+      const res = await restaurantService.settleAndCloseSession(
         sessionId,
         method,
         posVoucherCode,
-        0,
+        parsedTip,
+        cashReceivedVal,
       );
       cancelSePaySimulation();
       setQrOpen(false);
@@ -353,9 +286,11 @@ export function usePosController() {
           receiptId:
             res.data.receiptId ?? `RCP-${activeTable?.tableNumber ?? ""}`,
           sessionId,
+          paymentStatus: method,
         });
       }
       setCashTendered("");
+      setTipAmountInput("");
       setPayMethodTab("CASH");
       setPosVoucherCode(null);
       setPosVoucherInput("");
@@ -363,6 +298,17 @@ export function usePosController() {
     } finally {
       setIsPaying(false);
     }
+  }
+
+  /** Cancels a single unpaid submitted order round (UC-012 / TC-016). */
+  async function handleCancelOrder(orderId: string): Promise<void> {
+    const res = await restaurantService.cancelOrder(orderId);
+    if (!res.ok) {
+      toast.error(res.message);
+      return;
+    }
+    toast.success("Đã hủy đơn và hoàn giữ chỗ kho.");
+    refreshState();
   }
 
   const {
@@ -385,12 +331,18 @@ export function usePosController() {
           receiptId:
             qrSession?.referenceCode ?? `RCP-${activeTable?.tableNumber ?? ""}`,
           sessionId,
+          paymentStatus: "PAID_ONLINE",
         });
       }
       setPosVoucherCode(null);
       setPosVoucherInput("");
     },
     posVoucherCode,
+    () => {
+      setPosVoucherCode(null);
+      setPosVoucherInput("");
+      void Promise.resolve(refreshState());
+    },
   );
 
   /** Guards QR payment until all KDS orders are completed. */
@@ -435,7 +387,8 @@ export function usePosController() {
   }
 
   const parsedCash = Number(cashTendered.replace(/[^0-9]/g, "")) || 0;
-  const payableTotal = netUnpaidTotal;
+  const parsedTip = Number(tipAmountInput.replace(/[^0-9]/g, "")) || 0;
+  const payableTotal = netUnpaidTotal + parsedTip;
   const changeAmount = Math.max(0, parsedCash - payableTotal);
   const draftTotal = posDraft.reduce((s, d) => s + d.unitPrice * d.quantity, 0);
 
@@ -471,6 +424,9 @@ export function usePosController() {
     setPosVoucherCode,
     cashTendered,
     setCashTendered,
+    tipAmountInput,
+    setTipAmountInput,
+    parsedTip,
     payableTotal,
     payMethodTab,
     setPayMethodTab,
@@ -482,14 +438,7 @@ export function usePosController() {
     isConfirmingSePay,
     receiptTarget,
     setReceiptTarget,
-    pickingDish,
-    setPickingDish,
-    selectedModId,
-    setSelectedModId,
-    dishNote,
-    setDishNote,
-    dishQty,
-    setDishQty,
+    ...dishPicker,
     cancelSePaySimulation,
     activeTable,
     sessionId,
@@ -509,18 +458,13 @@ export function usePosController() {
     filteredDishes,
     branchAvailability,
     tableTabs,
-    currentModifier,
-    pickingUnitPrice,
-    pickingTotalPrice,
-    handleQuickAddPos,
-    handleOpenDishDialog,
-    handleConfirmCustomizeDish,
     handleUpdateDraftQty,
     handleRemoveDraftLine,
     handleApplyPosVoucher,
     handleClearPosVoucher,
     handleSendPosDraft,
     handleBatchPay,
+    handleCancelOrder,
     handleOpenQrPayment,
     handleCloseSession,
     parsedCash,

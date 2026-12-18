@@ -45,6 +45,7 @@ import {
 import { PERMISSIONS } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 import { resolveDishZoneStatus } from "./posTypes";
+import { PosUnpaidOrdersStrip } from "./PosUnpaidOrdersStrip";
 import { PosVoucherPickerDialog } from "./PosVoucherPickerDialog";
 import { type PosController } from "./usePosController";
 
@@ -71,19 +72,21 @@ export function PosWorkspaceView({
     setPosVoucherCode,
     cashTendered,
     setCashTendered,
+    tipAmountInput,
+    setTipAmountInput,
     payableTotal,
     payMethodTab,
     setPayMethodTab,
     isPaying,
     isCreatingQr,
     activeTable,
+    unpaidOrders,
     unpaidTotal,
     paidTotal,
     hasOrdered,
     cookingRounds,
     hasCooking,
     posDiscount,
-    netUnpaidTotal,
     consolidatedItems,
     categories,
     filteredDishes,
@@ -96,6 +99,7 @@ export function PosWorkspaceView({
     handleClearPosVoucher,
     handleSendPosDraft,
     handleBatchPay,
+    handleCancelOrder,
     handleOpenQrPayment,
     handleCloseSession,
     parsedCash,
@@ -219,6 +223,11 @@ export function PosWorkspaceView({
                   <CardContent>
                     <Stack gap="md">
                       <PosBillItemsList items={consolidatedItems} />
+                      <PosUnpaidOrdersStrip
+                        unpaidOrders={unpaidOrders}
+                        canCancel={!isAdminMonitor}
+                        onCancelOrder={(id) => void handleCancelOrder(id)}
+                      />
 
                       {posDraft.length > 0 ? (
                         <>
@@ -295,9 +304,7 @@ export function PosWorkspaceView({
 
                           <InlineRow justify="between">
                             <strong>Tổng thanh toán</strong>
-                            <MetricValue>
-                              {formatVnd(netUnpaidTotal)}
-                            </MetricValue>
+                            <MetricValue>{formatVnd(payableTotal)}</MetricValue>
                           </InlineRow>
 
                           {hasCooking ? (
@@ -316,6 +323,17 @@ export function PosWorkspaceView({
 
                               {payMethodTab === "CASH" ? (
                                 <Stack gap="xs">
+                                  <Label htmlFor="pos-tip-amount">
+                                    Tiền tip (VND, tùy chọn)
+                                  </Label>
+                                  <Input
+                                    id="pos-tip-amount"
+                                    placeholder="0"
+                                    value={tipAmountInput}
+                                    onChange={(e) =>
+                                      setTipAmountInput(e.target.value)
+                                    }
+                                  />
                                   <Label htmlFor="cash-tender">
                                     Tiền khách đưa (VND)
                                   </Label>

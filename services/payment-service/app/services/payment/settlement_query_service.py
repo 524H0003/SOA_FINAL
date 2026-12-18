@@ -125,6 +125,27 @@ class SettlementQueryService:
         branch_id = payable_orders[0].branch_id
         order_ids = [o.id for o in payable_orders]
 
+        existing_succeeded = (
+            self.db.query(SessionSettlement)
+            .filter(
+                SessionSettlement.session_id == data.session_id,
+                SessionSettlement.is_deleted.is_(False),
+                SessionSettlement.status == PaymentStatus.SUCCEEDED,
+            )
+            .all()
+        )
+        settled_order_ids: set[str] = set()
+        for settled in existing_succeeded:
+            settled_order_ids.update(settled.order_ids or [])
+        if any(oid in settled_order_ids for oid in order_ids):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "SESSION_ALREADY_SETTLED",
+                    "message": "Phiên bàn này đã được thanh toán.",
+                },
+            )
+
         existing_active = (
             self.db.query(SessionSettlement)
             .filter(

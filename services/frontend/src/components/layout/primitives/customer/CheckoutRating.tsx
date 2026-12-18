@@ -1,5 +1,6 @@
-import { Star, UtensilsCrossed } from "lucide-react";
+import { CheckCircle2, Send, Star, UtensilsCrossed } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -56,6 +57,9 @@ export function RestaurantRatingSection({
   onCustomerPhoneChange,
   selectedTags,
   onToggleTag,
+  onSubmitReview,
+  isSubmittingReview = false,
+  reviewSubmitted = false,
 }: {
   /** Selected star count (1-5 or 0 for unselected). */
   readonly rating: number;
@@ -77,6 +81,12 @@ export function RestaurantRatingSection({
   readonly selectedTags: readonly string[];
   /** Compliment tag click toggle handler. */
   readonly onToggleTag: (tag: string) => void;
+  /** Optional standalone submit callback (enables review in cash flow). */
+  readonly onSubmitReview?: () => void;
+  /** True while review submission is in flight. */
+  readonly isSubmittingReview?: boolean;
+  /** True once customer review has been submitted for this session. */
+  readonly reviewSubmitted?: boolean;
 }): React.JSX.Element {
   const isContactRequired = rating > 0 && rating <= 3;
   const availableTags = [
@@ -255,6 +265,34 @@ export function RestaurantRatingSection({
           </div>
         </div>
       </div>
+
+      {onSubmitReview ? (
+        <div className="pt-2">
+          {reviewSubmitted ? (
+            <div
+              className={
+                "flex items-center justify-center gap-2 rounded-xl " +
+                "bg-emerald-500/10 py-2.5 text-sm font-semibold text-emerald-700"
+              }
+            >
+              <CheckCircle2 className="size-4" />
+              Cảm ơn bạn đã gửi đánh giá!
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="w-full"
+              disabled={isSubmittingReview}
+              onClick={onSubmitReview}
+            >
+              <Send className="size-4" />
+              {isSubmittingReview ? "Đang gửi đánh giá..." : "Gửi đánh giá"}
+            </Button>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

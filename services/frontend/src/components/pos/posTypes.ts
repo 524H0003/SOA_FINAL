@@ -52,6 +52,8 @@ export interface ReceiptTarget {
   readonly receiptId: string;
   /** Dining session identifier whose paid rounds are displayed. */
   readonly sessionId: string;
+  /** Settled payment status captured immediately on checkout. */
+  readonly paymentStatus?: "PAID_CASH" | "PAID_ONLINE";
 }
 
 /**

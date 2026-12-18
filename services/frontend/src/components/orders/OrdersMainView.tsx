@@ -75,6 +75,9 @@ export function OrdersMainView({
     handleApplyVoucher,
     handleRetryQr,
     handleRequestCashPayment,
+    handleSubmitReview,
+    isSubmittingReview,
+    reviewSubmitted,
     handleFinishTableSession,
     handleToggleTag,
   } = ctrl;
@@ -219,6 +222,9 @@ export function OrdersMainView({
                   onCustomerPhoneChange={setCustomerPhone}
                   selectedTags={selectedTags}
                   onToggleTag={handleToggleTag}
+                  onSubmitReview={() => void handleSubmitReview()}
+                  isSubmittingReview={isSubmittingReview}
+                  reviewSubmitted={reviewSubmitted}
                 />
               }
             />

@@ -96,18 +96,28 @@ export const restaurantService = {
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
     tipAmount: number = 0,
-  ) => orderService.paySessionOrders(sessionId, method, voucherCode, tipAmount),
+    cashReceived?: number,
+  ) =>
+    orderService.paySessionOrders(
+      sessionId,
+      method,
+      voucherCode,
+      tipAmount,
+      cashReceived,
+    ),
   settleAndCloseSession: (
     sessionId: string,
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
     tipAmount: number = 0,
+    cashReceived?: number,
   ) =>
     orderService.settleAndCloseSession(
       sessionId,
       method,
       voucherCode,
       tipAmount,
+      cashReceived,
     ),
   createServiceCall: (
     branchId: string,

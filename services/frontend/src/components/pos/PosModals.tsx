@@ -170,9 +170,11 @@ export function PosModals({
           latestPaidOrder ? formatTimeShort(latestPaidOrder.createdAt) : ""
         }
         paymentMethodLabel={
-          latestPaidOrder
-            ? getPaymentStatusLabel(latestPaidOrder.paymentStatus)
-            : ""
+          receiptTarget?.paymentStatus
+            ? getPaymentStatusLabel(receiptTarget.paymentStatus)
+            : latestPaidOrder
+              ? getPaymentStatusLabel(latestPaidOrder.paymentStatus)
+              : ""
         }
         roundCount={receiptOrders.length}
         items={receiptItems}

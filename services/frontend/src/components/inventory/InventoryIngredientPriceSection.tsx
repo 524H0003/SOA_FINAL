@@ -1,4 +1,4 @@
-import { Edit3, Tags } from "lucide-react";
+import { Edit3, History, Tags } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,7 @@ export function InventoryIngredientPriceSection({
   const [pricePage, setPricePage] = useState<number>(1);
 
   const [editTarget, setEditTarget] = useState<Ingredient | null>(null);
+  const [historyTarget, setHistoryTarget] = useState<Ingredient | null>(null);
   const [newCostInput, setNewCostInput] = useState<string>("");
   const [reasonInput, setReasonInput] = useState<string>("");
   const [errors, setErrors] = useState<Map<string, string>>(
@@ -247,11 +248,9 @@ export function InventoryIngredientPriceSection({
                           <CenteredCell>Đơn giá chuẩn</CenteredCell>
                         </TableHead>
                         <TableHead>Cập nhật gần nhất</TableHead>
-                        {canEditPrice ? (
-                          <TableHead>
-                            <CenteredCell>Thao tác</CenteredCell>
-                          </TableHead>
-                        ) : null}
+                        <TableHead>
+                          <CenteredCell>Thao tác</CenteredCell>
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -277,20 +276,30 @@ export function InventoryIngredientPriceSection({
                                 ? formatDateTimeVn(lastLog.updatedAt)
                                 : "Theo giá nhập NCC"}
                             </TableCell>
-                            {canEditPrice ? (
-                              <TableCell>
-                                <CenteredCell>
+                            <TableCell>
+                              <CenteredCell>
+                                <div className="flex items-center justify-center gap-1.5">
                                   <Button
                                     size="sm"
-                                    variant="outline"
-                                    onClick={() => openEditDialog(ing)}
+                                    variant="ghost"
+                                    onClick={() => setHistoryTarget(ing)}
                                   >
-                                    <Edit3 />
-                                    Điều chỉnh giá
+                                    <History />
+                                    Lịch sử giá
                                   </Button>
-                                </CenteredCell>
-                              </TableCell>
-                            ) : null}
+                                  {canEditPrice ? (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => openEditDialog(ing)}
+                                    >
+                                      <Edit3 />
+                                      Điều chỉnh giá
+                                    </Button>
+                                  ) : null}
+                                </div>
+                              </CenteredCell>
+                            </TableCell>
                           </TableRow>
                         );
                       })}
@@ -394,6 +403,62 @@ export function InventoryIngredientPriceSection({
             <FormFieldError message={errors.get("reason")} />
           </Stack>
         </Stack>
+      </CenteredFormDialog>
+
+      <CenteredFormDialog
+        open={historyTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setHistoryTarget(null);
+        }}
+        title={`Lịch sử giá · ${historyTarget?.name ?? ""}`}
+        description="Nhật ký các lần điều chỉnh đơn giá chuẩn NVL."
+        footer={
+          <Button variant="outline" onClick={() => setHistoryTarget(null)}>
+            Đóng
+          </Button>
+        }
+      >
+        {(() => {
+          const logs = historyTarget
+            ? priceLogs.filter((l) => l.ingredientId === historyTarget.id)
+            : [];
+          if (logs.length === 0) {
+            return (
+              <EmptyState
+                icon={<History />}
+                title="Chưa có lịch sử điều chỉnh giá"
+                description="Nguyên liệu này đang áp dụng giá mặc định ban đầu."
+              />
+            );
+          }
+          return (
+            <LargeTableBox>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Thời điểm</TableHead>
+                    <TableHead>Giá cũ → Giá mới</TableHead>
+                    <TableHead>Người cập nhật</TableHead>
+                    <TableHead>Lý do</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {logs.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell>{formatDateTimeVn(log.updatedAt)}</TableCell>
+                      <TableCell>
+                        {formatVnd(log.oldUnitCost)} →{" "}
+                        <strong>{formatVnd(log.newUnitCost)}</strong>
+                      </TableCell>
+                      <TableCell>{log.updatedBy}</TableCell>
+                      <TableCell>{log.reason || "—"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </LargeTableBox>
+          );
+        })()}
       </CenteredFormDialog>
     </TabsContent>
   );

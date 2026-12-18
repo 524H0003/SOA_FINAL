@@ -265,6 +265,7 @@ export class OrderService {
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
     tipAmount: number = 0,
+    cashReceived?: number,
   ): Promise<OperationResult<OrderRecord>> {
     return this.settleSessionInternal(
       sessionId,
@@ -272,6 +273,7 @@ export class OrderService {
       voucherCode,
       tipAmount,
       false,
+      cashReceived,
     );
   }
 
@@ -281,6 +283,7 @@ export class OrderService {
     method: "PAID_ONLINE" | "PAID_CASH",
     voucherCode: string | null = null,
     tipAmount: number = 0,
+    cashReceived?: number,
   ): Promise<OperationResult<OrderRecord>> {
     return this.settleSessionInternal(
       sessionId,
@@ -288,6 +291,7 @@ export class OrderService {
       voucherCode,
       tipAmount,
       true,
+      cashReceived,
     );
   }
 
@@ -298,6 +302,7 @@ export class OrderService {
     voucherCode: string | null,
     tipAmount: number,
     closeSession: boolean,
+    cashReceived?: number,
   ): Promise<OperationResult<OrderRecord>> {
     const cleanVoucher = voucherCode?.trim() || null;
     const ordersRes = await orderApi.listOrders({ session_id: sessionId });
@@ -368,9 +373,14 @@ export class OrderService {
     let receiptNo: string | null = null;
     let warningMsg = "";
     if (method === "PAID_CASH") {
+      const payableNum = toNum(settlement.payable_total);
+      const tendered =
+        typeof cashReceived === "number" && cashReceived >= payableNum
+          ? cashReceived
+          : payableNum;
       const cashRes = await paymentApi.confirmCashPayment({
         attempt_id: settlement.attempt.id,
-        cash_received: toNum(settlement.payable_total),
+        cash_received: tendered,
       });
       if (!cashRes.ok) {
         return { ok: false, message: cashRes.error.message };

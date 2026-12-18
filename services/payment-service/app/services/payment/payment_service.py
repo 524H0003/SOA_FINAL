@@ -86,6 +86,23 @@ class PaymentService:
                     "message": f"Order in status {order.status} must be quoted before payment",
                 },
             )
+        already_paid = (
+            self.db.query(PaymentAttempt)
+            .filter(
+                PaymentAttempt.order_id == order.id,
+                PaymentAttempt.status == PaymentStatus.SUCCEEDED,
+                PaymentAttempt.is_deleted.is_(False),
+            )
+            .first()
+        )
+        if already_paid is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "ORDER_ALREADY_PAID",
+                    "message": "Đơn hàng này đã được thanh toán.",
+                },
+            )
         await PaymentHelper.protect_order_holds(
             order,
             self.inventory_client,

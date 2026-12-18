@@ -218,7 +218,9 @@ export class StateLoaderService {
       ),
       requestArray(
         userBitmask,
-        PERMISSIONS.ORDER_PROCESS | PERMISSIONS.SHELF_LIFE_CONFIG,
+        PERMISSIONS.ORDER_PROCESS |
+          PERMISSIONS.SHELF_LIFE_CONFIG |
+          PERMISSIONS.INVENTORY_MAN,
         () => inventoryOpsApi.listShelfLifeLabels(branchParam),
       ),
       requestArray(userBitmask, PERMISSIONS.INVENTORY_MAN, () =>

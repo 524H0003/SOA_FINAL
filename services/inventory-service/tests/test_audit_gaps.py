@@ -857,3 +857,90 @@ def test_monthly_shrinkage_meter_waste_rollup_and_once_per_month_reset(
     )
     assert lbl.status_code == 201
     assert lbl.json().get("updated_at") is not None
+
+
+@pytest.mark.integration
+def test_tc053_issue_zone_and_receipt_main_guard(
+    client: TestClient,
+    db_session: Session,
+    seeded_inv: dict[str, str],
+) -> None:
+    """TC-053: stock-issues always target ZONE (422 on MAIN); receipts always target MAIN (403 KDS)."""
+    b1 = seeded_inv["branch_1_id"]
+    beef_id = seeded_inv["beef_id"]
+    main_wh = (
+        db_session.query(Warehouse)
+        .filter(Warehouse.branch_id == b1, Warehouse.warehouse_type == WarehouseType.MAIN)
+        .first()
+    )
+    assert main_wh is not None
+
+    # 1. KDS creates stock issue -> warehouse_id must belong to a ZONE warehouse (never MAIN)
+    issue_resp = client.post(
+        "/api/v1/stock-issues",
+        json={
+            "branch_id": b1,
+            "ingredient_id": beef_id,
+            "quantity_issued": "0.5",
+            "unit": "kg",
+            "reference_type": "OPERATIONAL",
+            "reference_id": "TC053-ISSUE-01",
+        },
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert issue_resp.status_code == 201
+    issued_wh = (
+        db_session.query(Warehouse)
+        .filter(Warehouse.id == issue_resp.json()["warehouse_id"])
+        .first()
+    )
+    assert issued_wh is not None
+    assert issued_wh.warehouse_type == WarehouseType.ZONE
+    assert issued_wh.id != main_wh.id
+
+    # 2. Passing warehouse_id = main_wh.id to POST /api/v1/stock-issues is rejected with 422
+    issue_main_attempt = client.post(
+        "/api/v1/stock-issues",
+        json={
+            "branch_id": b1,
+            "warehouse_id": main_wh.id,
+            "ingredient_id": beef_id,
+            "quantity_issued": "0.5",
+            "unit": "kg",
+            "reference_type": "OPERATIONAL",
+            "reference_id": "TC053-ISSUE-MAIN",
+        },
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert issue_main_attempt.status_code == 422
+
+    # 3. Manager creates receipt -> warehouse_id is always MAIN
+    receipt_payload = {
+        "branch_id": b1,
+        "document_no": "GRN-TC053-01",
+        "supplier_ref": "CTR-TC053",
+        "lines": [
+            {
+                "ingredient_id": beef_id,
+                "lot_no": "LOT-TC053-01",
+                "expiry_date": (date.today() + timedelta(days=14)).isoformat(),
+                "received_qty": "2.0",
+                "unit": "kg",
+            }
+        ],
+    }
+    mgr_receipt = client.post(
+        "/api/v1/receipts",
+        json=receipt_payload,
+        headers={"Cookie": "access_token=manager_b1"},
+    )
+    assert mgr_receipt.status_code == 201
+    assert mgr_receipt.json()["warehouse_id"] == main_wh.id
+
+    # 4. KDS calling POST /api/v1/receipts is blocked with 403
+    kds_receipt = client.post(
+        "/api/v1/receipts",
+        json={**receipt_payload, "document_no": "GRN-TC053-KDS"},
+        headers={"Cookie": "access_token=kds_b1"},
+    )
+    assert kds_receipt.status_code == 403

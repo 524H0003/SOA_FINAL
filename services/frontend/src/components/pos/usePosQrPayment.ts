@@ -17,6 +17,7 @@ export function usePosQrPayment(
   amount: number,
   onConfirmed: () => void,
   voucherCode: string | null = null,
+  onVoucherSynced?: () => void,
 ) {
   const [qrOpen, setQrOpen] = useState<boolean>(false);
   const [qrSession, setQrSession] = useState<SepayQrSession | null>(null);
@@ -25,6 +26,8 @@ export function usePosQrPayment(
   const timerRef = useRef<number | null>(null);
   const onConfirmedRef = useRef(onConfirmed);
   onConfirmedRef.current = onConfirmed;
+  const onVoucherSyncedRef = useRef(onVoucherSynced);
+  onVoucherSyncedRef.current = onVoucherSynced;
 
   /** Cancels any active payment polling timer and resets QR state. */
   function cancelSePaySimulation(): void {
@@ -52,6 +55,9 @@ export function usePosQrPayment(
     setIsCreatingQr(true);
     try {
       const created = await createSepayQr(sessionId, amount, 0, voucherCode);
+      if (voucherCode) {
+        onVoucherSyncedRef.current?.();
+      }
       if (!created.accountNumber) {
         toast.error(
           "Chưa cấu hình SEPAY_ACCOUNT_NUMBER trong services/payment-service/.env",

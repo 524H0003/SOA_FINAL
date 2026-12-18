@@ -38,6 +38,8 @@ export function useOrdersController() {
   const [isLoadingQr, setIsLoadingQr] = useState<boolean>(false);
   const [isConfirmingSePay, setIsConfirmingSePay] = useState<boolean>(false);
   const [qrNonce, setQrNonce] = useState<number>(0);
+  const [isSubmittingReview, setIsSubmittingReview] = useState<boolean>(false);
+  const [reviewSubmitted, setReviewSubmitted] = useState<boolean>(false);
 
   const resolvedSession = useResolvedSession(activeQrToken, state.tables);
   const activeTable =
@@ -283,49 +285,81 @@ export function useOrdersController() {
     }
   }
 
-  /** Completes dining session, frees table, and releases device session. */
-  async function handleFinishTableSession(): Promise<void> {
-    if (!activeTable) {
-      return;
+  /** Validates and submits customer review independently of payment method. */
+  async function submitReviewIfValid(requireSelection: boolean): Promise<boolean> {
+    if (!activeTable || reviewSubmitted) {
+      return true;
     }
     const hasFeedback =
       rating > 0 || feedback.trim().length > 0 || selectedTags.length > 0;
+    if (!hasFeedback) {
+      if (requireSelection) {
+        toast.error("Vui lòng chọn số sao hoặc nhập góp ý trước khi gửi.");
+        return false;
+      }
+      return true;
+    }
     const effectiveRating = rating > 0 ? rating : 5;
     const cleanPhone = customerPhone.trim();
     const isValidVnPhone = /^(03|05|07|08|09)\d{8}$/.test(cleanPhone);
-    if (hasFeedback && effectiveRating <= 3) {
+    if (effectiveRating <= 3) {
       if (!customerName.trim() || !cleanPhone) {
         toast.error(
           "Vui lòng nhập họ tên và số điện thoại để nhà hàng liên hệ hỗ trợ.",
         );
-        return;
+        return false;
       }
       if (!isValidVnPhone) {
         toast.error(
           "Số điện thoại không đúng định dạng di động Việt Nam (10 chữ số, đầu 03/05/07/08/09).",
         );
-        return;
+        return false;
       }
-    } else if (hasFeedback && cleanPhone.length > 0 && !isValidVnPhone) {
+    } else if (cleanPhone.length > 0 && !isValidVnPhone) {
       toast.error(
         "Số điện thoại không đúng định dạng di động Việt Nam (10 chữ số, đầu 03/05/07/08/09).",
       );
-      return;
+      return false;
     }
-    if (hasFeedback) {
+    setIsSubmittingReview(true);
+    try {
       const reviewRes = await restaurantService.submitCustomerReview({
         branchId: activeTable.branchId,
         tableNumber: activeTable.tableNumber,
         customerName: customerName.trim() || undefined,
-        customerPhone: customerPhone.trim() || undefined,
+        customerPhone: cleanPhone || undefined,
         rating: effectiveRating,
         topic: selectedTags[0] ?? "Trải nghiệm chung",
         comment: feedback,
       });
       if (!reviewRes.ok) {
         toast.error(reviewRes.message);
-        return;
+        return false;
       }
+      setReviewSubmitted(true);
+      if (requireSelection) {
+        toast.success("Cảm ơn quý khách đã gửi đánh giá!");
+        refreshState();
+      }
+      return true;
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  }
+
+  /** Standalone submit handler for customer reviews (TC-045 cash flow). */
+  async function handleSubmitReview(): Promise<void> {
+    await submitReviewIfValid(true);
+  }
+
+  /** Completes dining session, frees table, and releases device session. */
+  async function handleFinishTableSession(): Promise<void> {
+    if (!activeTable) {
+      return;
+    }
+    const reviewOk = await submitReviewIfValid(false);
+    if (!reviewOk) {
+      return;
     }
     const res = await restaurantService.closeTableSession(activeTable.id);
     if (res.ok) {
@@ -396,6 +430,9 @@ export function useOrdersController() {
     handleRetryQr,
     handleConfirmSessionPayment,
     handleRequestCashPayment,
+    handleSubmitReview,
+    isSubmittingReview,
+    reviewSubmitted,
     handleFinishTableSession,
     handleToggleTag,
   };
