@@ -19,14 +19,21 @@ export function PosUnpaidOrdersStrip({
   /** Callback invoked when the operator clicks cancel on a round. */
   readonly onCancelOrder: (orderId: string) => void;
 }): React.JSX.Element | null {
-  if (!canCancel || unpaidOrders.length === 0) {
+  const cancellableOrders = unpaidOrders.filter(
+    (ord) =>
+      ord.status === "AWAITING_CONFIRMATION" &&
+      !ord.lines.some((line) => line.isReady || line.isDelivered),
+  );
+  if (!canCancel || cancellableOrders.length === 0) {
     return null;
   }
 
   return (
     <Stack gap="xs">
-      <MutedText>Đơn đã gửi chưa thanh toán ({unpaidOrders.length})</MutedText>
-      {unpaidOrders.map((ord) => (
+      <MutedText>
+        Đơn đã gửi chưa chế biến ({cancellableOrders.length})
+      </MutedText>
+      {cancellableOrders.map((ord) => (
         <InlineRow key={ord.id} justify="between">
           <InlineRow gap="xs">
             <Badge variant="outline">Lượt {ord.roundNumber}</Badge>

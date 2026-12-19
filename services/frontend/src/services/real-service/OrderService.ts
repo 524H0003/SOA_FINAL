@@ -181,21 +181,23 @@ export class OrderService {
   }
 
   /**
-   * Marks a SERVED kitchen ticket COMPLETED after delivery to the table
-   * (UC-018).
+   * Marks one ready dish (or all ready dishes) delivered to the table without
+   * dropping uncooked items from KDS (UC-018).
    */
   public async deliverOrderLines(
     orderId: string,
-    _lineIndex?: number,
+    lineIndex?: number,
   ): Promise<OperationResult<OrderRecord>> {
-    void _lineIndex;
-    const res = await orderApi.completeOrder(orderId);
+    const res = await orderApi.deliverLines(orderId, lineIndex);
     if (!res.ok) {
       return { ok: false, message: res.error.message };
     }
+    const allDone = res.data.status.toUpperCase() === "COMPLETED";
     return {
       ok: true,
-      message: "Đã giao món ra bàn và hoàn tất đơn.",
+      message: allDone
+        ? "Đã đem hết món ra bàn và hoàn tất đơn."
+        : "Đã đem món ra bàn (các món còn lại vẫn đang chế biến).",
       data: convertApiOrder(res.data),
     };
   }

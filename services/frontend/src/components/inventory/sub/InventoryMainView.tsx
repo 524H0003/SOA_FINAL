@@ -24,7 +24,6 @@ import {
 } from "@/src/components/inventory/InventoryPoDialogs";
 import { InventoryProcurementSection } from "@/src/components/inventory/InventoryProcurementSection";
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
-import { InventoryStockTransferSection } from "@/src/components/inventory/InventoryStockTransferSection";
 import { InventorySupplierSection } from "@/src/components/inventory/InventorySupplierSection";
 import { InventoryWasteSection } from "@/src/components/inventory/InventoryWasteSection";
 import { InventoryWarehouseSection } from "@/src/components/inventory/InventoryWarehouseSection";
@@ -244,9 +243,6 @@ export function InventoryMainView({
                           Xuất hủy / Hao hụt
                         </TabsTrigger>
                         <TabsTrigger value="warehouse">Quản lý Kho</TabsTrigger>
-                        <TabsTrigger value="stock-transfer">
-                          Chuyển kho
-                        </TabsTrigger>
                         <TabsTrigger value="daily-export">
                           Xuất bán theo ngày
                         </TabsTrigger>
@@ -369,15 +365,6 @@ export function InventoryMainView({
                         warehouseStocks={state.warehouseStocks ?? []}
                         stockTransfers={state.stockTransfers ?? []}
                         branchId={state.activeBranchId}
-                        currentUser={currentUser}
-                        onRefresh={refreshState}
-                      />
-                    </TabsContent>
-                    <TabsContent value="stock-transfer">
-                      <InventoryStockTransferSection
-                        warehouses={branchWarehouses}
-                        ingredients={branchIngredients}
-                        stockTransfers={state.stockTransfers ?? []}
                         currentUser={currentUser}
                         onRefresh={refreshState}
                       />

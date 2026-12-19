@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
@@ -18,7 +20,22 @@ import { PERMISSIONS } from "@/src/types/restaurant";
  * Feedback logs.
  */
 function ReportsPage(): React.JSX.Element {
-  const { state } = useRestaurant();
+  const { state, refreshState } = useRestaurant();
+
+  useEffect(() => {
+    refreshState();
+    const handleFocus = (): void => {
+      refreshState();
+    };
+    window.addEventListener("focus", handleFocus);
+    const intervalId = window.setInterval(() => {
+      refreshState();
+    }, 5000);
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+      window.clearInterval(intervalId);
+    };
+  }, [refreshState]);
 
   const branchReviews = state.reviews.filter(
     (r) => r.branchId === state.activeBranchId,

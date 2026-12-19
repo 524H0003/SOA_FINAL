@@ -22,6 +22,7 @@ from app.core.database import get_db
 from app.core.order_access import OrderAccessGuard
 from app.models.order_status import OrderStatus
 from app.schemas.order.order_cancel_request import OrderCancelRequest
+from app.schemas.order.order_deliver_request import OrderDeliverRequest
 from app.schemas.order.order_line_ready_request import OrderLineReadyRequest
 from app.schemas.order.order_payment_lock_request import OrderPaymentLockRequest
 from app.schemas.order.order_quote_request import OrderQuoteRequest
@@ -296,6 +297,31 @@ class OrderController:
             order_id,
             line_index,
             is_ready=body.is_ready if body is not None else True,
+        )
+
+    @post(
+        "/{order_id}/deliver",
+        response_model=OrderResponse,
+        summary="Deliver One or All Ready Order Lines (UC-017)",
+    )
+    async def deliver_lines(
+        self,
+        order_id: str,
+        request: Request,
+        body: OrderDeliverRequest | None = None,
+    ) -> OrderResponse:
+        """Mark one ready line (or all ready lines) DELIVERED without hiding uncooked dishes."""
+        claims = await self.auth.require_any_permission(request, [ORDER_CREATE, ORDER_PROCESS])
+        order = self.order_service.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        self.auth.enforce_branch_scope(claims, order.branch_id)
+        return self.order_service.deliver_lines(
+            order_id,
+            line_index=body.line_index if body is not None else None,
         )
 
     @post("/{order_id}/serve", response_model=OrderResponse, summary="Mark Order SERVED (UC-017)")

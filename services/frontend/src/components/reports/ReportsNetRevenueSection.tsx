@@ -2,12 +2,10 @@ import {
   Banknote,
   CalendarRange,
   Download,
-  Package,
   QrCode,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,7 +33,6 @@ import {
   LargeTableBox,
   Stack,
 } from "@/src/components/layout/LayoutPrimitives";
-import { restaurantService } from "@/src/services/restaurantService";
 import type { OrderRecord } from "@/src/types/restaurant";
 import { formatVnd } from "@/src/utils/formatters";
 
@@ -88,38 +85,6 @@ export function ReportsNetRevenueSection({
   const [customOpen, setCustomOpen] = useState<boolean>(false);
   const [draftFrom, setDraftFrom] = useState<string>(firstOfMonth);
   const [draftTo, setDraftTo] = useState<string>(lastOfMonth);
-  const [matrixSummary, setMatrixSummary] = useState<{
-    readonly bomCost: number;
-    readonly grossProfit: number;
-    readonly costRatioPct: number;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!activeBranchId || fromDate > toDate) {
-      setMatrixSummary(null);
-      return;
-    }
-    let cancelled = false;
-    void restaurantService
-      .getRevenueCostMatrix(activeBranchId, fromDate, toDate)
-      .then((res) => {
-        if (cancelled) {
-          return;
-        }
-        if (res.ok && res.data) {
-          setMatrixSummary({
-            bomCost: Number(res.data.total_bom_ingredient_cost) || 0,
-            grossProfit: Number(res.data.total_gross_profit) || 0,
-            costRatioPct: Number(res.data.average_cost_ratio_pct) || 0,
-          });
-        } else {
-          setMatrixSummary(null);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeBranchId, fromDate, toDate]);
 
   const invalidDraftRange = draftFrom > draftTo;
 
@@ -290,27 +255,6 @@ export function ReportsNetRevenueSection({
                 value={formatVnd(cashRevenue)}
                 hint={`${cashBills.length} hóa đơn tại quầy`}
                 action={<Banknote className="text-muted-foreground size-4" />}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <KpiTile
-                label="Giá vốn BOM (NVL)"
-                value={matrixSummary ? formatVnd(matrixSummary.bomCost) : "—"}
-                hint={
-                  matrixSummary
-                    ? `Tỷ trọng giá vốn: ${matrixSummary.costRatioPct.toFixed(1)}%`
-                    : "Đang đối soát định mức BOM..."
-                }
-                action={<Package className="text-muted-foreground size-4" />}
-              />
-              <KpiTile
-                label="Lợi nhuận gộp (Trước thuế)"
-                value={
-                  matrixSummary ? formatVnd(matrixSummary.grossProfit) : "—"
-                }
-                hint="Doanh thu món thuần - Giá vốn BOM"
-                action={<TrendingUp className="text-muted-foreground size-4" />}
               />
             </div>
 

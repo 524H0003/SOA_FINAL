@@ -277,6 +277,60 @@ class OrderService:
         self.db.refresh(order)
         return OrderSerializer.serialize(self.db, order)
 
+    def deliver_lines(
+        self,
+        order_id: str,
+        *,
+        line_index: int | None = None,
+    ) -> OrderResponse:
+        """Mark one ready line (or all ready lines) DELIVERED; COMPLETED only when all delivered."""
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ORDER_NOT_FOUND", "message": "Order not found"},
+            )
+        if order.status == OrderStatus.CANCELLED:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "INVALID_ORDER_TRANSITION",
+                    "message": f"Order in status {order.status} cannot deliver lines",
+                },
+            )
+        items = (
+            self.db.query(OrderItem)
+            .filter(OrderItem.order_id == order.id, OrderItem.is_deleted.is_(False))
+            .order_by(OrderItem.created_at.asc(), OrderItem.id.asc())
+            .all()
+        )
+        if line_index is not None:
+            if line_index < 0 or line_index >= len(items):
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail={
+                        "code": "LINE_INDEX_NOT_FOUND",
+                        "message": "Order line index out of range",
+                    },
+                )
+            target = items[line_index]
+            target.is_ready = True
+            target.status = "DELIVERED"
+        else:
+            ready_targets = [it for it in items if it.is_ready and it.status != "DELIVERED"]
+            targets = ready_targets if ready_targets else [
+                it for it in items if it.status != "DELIVERED"
+            ]
+            for item in targets:
+                item.is_ready = True
+                item.status = "DELIVERED"
+
+        if items and all(it.status == "DELIVERED" for it in items):
+            order.status = OrderStatus.COMPLETED
+        self.db.commit()
+        self.db.refresh(order)
+        return OrderSerializer.serialize(self.db, order)
+
     def serve_order(self, order_id: str) -> OrderResponse:
         """Transition CONFIRMED -> SERVED, mark lines ready, and emit OrderReady (UC-017)."""
         order = self.get_by_id(order_id)
