@@ -185,77 +185,22 @@ export function InventoryWarehouseSection({
         stockTransfers={stockTransfers}
       />
 
-      {/* MAIN Warehouses */}
+      {/* Unified Warehouse List (Kho Chính, Bếp, Bar) */}
       <div className="space-y-3">
         <h3 className="text-muted-foreground text-lg font-semibold">
-          Kho chính (MAIN)
+          Danh sách kho chi nhánh
         </h3>
-        {mainWarehouses.length === 0 ? (
+        {warehouses.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Chưa có kho chính nào. Hãy tạo kho chính đầu tiên.
+            Chưa có kho nào. Hãy tạo kho đầu tiên.
           </p>
         ) : (
           <div className="grid gap-3">
-            {mainWarehouses.map((wh) => (
-              <div
-                key={wh.id}
-                className="flex items-center justify-between rounded-lg border p-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">{wh.name}</span>
-                    {wh.isDefault && <Badge variant="default">Mặc định</Badge>}
-                  </div>
-                  <p className="text-muted-foreground text-sm">
-                    {wh.storageType}
-                    {wh.location && ` • ${wh.location}`}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {hasInventoryMan && wh.isDefault && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled
-                      title="Kho mặc định không thể sửa"
-                    >
-                      Sửa
-                    </Button>
-                  )}
-                  {hasInventoryMan && !wh.isDefault && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedWarehouse(wh);
-                        setIsDeleteDialogOpen(true);
-                      }}
-                    >
-                      Xóa
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ZONE Warehouses */}
-      <div className="space-y-3">
-        <h3 className="text-muted-foreground text-lg font-semibold">
-          Kho khu vực — Bếp / Bar (ZONE)
-        </h3>
-        {zoneWarehouses.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            Chưa có kho khu vực (Bếp / Bar) nào.
-          </p>
-        ) : (
-          <div className="grid gap-3">
-            {zoneWarehouses.map((wh) => {
-              const parent = mainWarehouses.find(
-                (m) => m.id === wh.parentWarehouseId,
-              );
+            {warehouses.map((wh) => {
+              const isMain = wh.warehouseType === "MAIN";
+              const parent = !isMain
+                ? mainWarehouses.find((m) => m.id === wh.parentWarehouseId)
+                : undefined;
               return (
                 <div
                   key={wh.id}
@@ -264,15 +209,32 @@ export function InventoryWarehouseSection({
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="truncate font-semibold">{wh.name}</span>
-                      <Badge variant="outline">ZONE</Badge>
+                      {wh.isDefault ? (
+                        <Badge variant="default">Mặc định</Badge>
+                      ) : (
+                        <Badge variant="outline">
+                          {isMain ? "Kho chính" : "Bếp / Bar"}
+                        </Badge>
+                      )}
                     </div>
                     <p className="text-muted-foreground truncate text-sm">
-                      Cha: {parent?.name ?? "Không xác định"} • {wh.storageType}
+                      {parent ? `Trực thuộc: ${parent.name} • ` : ""}
+                      {wh.storageType}
                       {wh.location && ` • ${wh.location}`}
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    {hasInventoryMan && (
+                    {hasInventoryMan && wh.isDefault && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled
+                        title="Kho mặc định không thể sửa"
+                      >
+                        Sửa
+                      </Button>
+                    )}
+                    {hasInventoryMan && !wh.isDefault && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -298,7 +260,7 @@ export function InventoryWarehouseSection({
           <DialogHeader>
             <DialogTitle>Tạo kho mới</DialogTitle>
             <DialogDescription>
-              Tạo kho chính (MAIN) hoặc kho khu vực — Bếp / Bar (ZONE).
+              Tạo kho chính hoặc kho Bếp / Bar cho chi nhánh.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -350,10 +312,8 @@ export function InventoryWarehouseSection({
                       <SelectValue placeholder="Chọn loại kho" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="MAIN">Kho chính (MAIN)</SelectItem>
-                      <SelectItem value="ZONE">
-                        Kho khu vực — Bếp / Bar (ZONE)
-                      </SelectItem>
+                      <SelectItem value="MAIN">Kho chính</SelectItem>
+                      <SelectItem value="ZONE">Kho Bếp / Bar</SelectItem>
                     </SelectContent>
                   </Select>
                   {fieldState.invalid && (

@@ -92,8 +92,10 @@ export function InventoryWarehouseStatusCards({
     return null;
   }
 
+  const defaultWh =
+    warehouses.find((w) => w.warehouseType === "MAIN") ?? warehouses[0];
   const activeWh =
-    warehouses.find((w) => w.id === selectedId) ?? warehouses[0];
+    warehouses.find((w) => w.id === selectedId) ?? defaultWh;
   const items = warehouseStocks.filter((s) => s.warehouseId === activeWh.id);
   const pendingOut = stockTransfers.filter(
     (t) =>
@@ -153,7 +155,7 @@ export function InventoryWarehouseStatusCards({
       <div className="overflow-x-auto rounded-lg border">
         {items.length === 0 ? (
           <p className="text-muted-foreground p-3 text-xs">
-            Kho {activeWh.name} hiện chưa có nguyên liệu nào.
+            {activeWh.name} hiện chưa có nguyên liệu nào.
           </p>
         ) : (
           <Table>
