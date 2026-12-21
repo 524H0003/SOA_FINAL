@@ -372,13 +372,23 @@ export function TablesFloorView({
                             </Button>
                           </>
                         ) : tbl.status === "AVAILABLE" ? (
-                          <Button
-                            size="sm"
-                            onClick={() => handleOpenSession(tbl.id)}
-                          >
-                            <DoorOpen />
-                            Mở bàn đón khách
-                          </Button>
+                          <>
+                            <Button
+                              size="sm"
+                              onClick={() => handleOpenSession(tbl.id)}
+                            >
+                              <DoorOpen />
+                              Mở bàn đón khách
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setQrTable(tbl)}
+                            >
+                              <QrCode />
+                              QR bàn
+                            </Button>
+                          </>
                         ) : (
                           <MutedText>Bàn đang tạm ngưng phục vụ</MutedText>
                         )}
@@ -406,7 +416,11 @@ export function TablesFloorView({
             ? `${window.location.origin}${getQrUrlForTable(qrTable)}`
             : ""
         }
-        guideText="Quét mã để xem thực đơn & gọi món"
+        guideText={
+          qrTable && getQrUrlForTable(qrTable)
+            ? "Quét mã để xem thực đơn & gọi món"
+            : "Bàn chưa mở — vui lòng bấm Mở bàn trước để tạo mã QR gọi món"
+        }
         actions={
           qrTable ? (
             <InlineRow>

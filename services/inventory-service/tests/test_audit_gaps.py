@@ -299,20 +299,19 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     )
     assert refreshed.status_code == 200
     dish1 = next(row for row in refreshed.json() if row["menu_item_id"] == "dish-1")
-    # dish-1 needs 200g beef (15kg in kitchen -> 75 servings) and 500ml broth
-    assert dish1["max_servings"] == 16
+    # dish-1 needs 200g beef (5kg in MAIN -> 25 servings) and 500ml broth (2L in MAIN -> 4 servings)
+    assert dish1["max_servings"] == 4
     assert dish1["is_available"] is True
-    assert dish1["is_low_stock"] is True  # broth physical 8L <= min_threshold 12L
+    assert dish1["is_low_stock"] is True  # broth physical 2L <= min_threshold 12L
 
-    # Reserve all 16 servings via Checkout Hold -> ZONE = 0, MAIN broth = 2L (4 servings)
-    # ZONE = 0 -> dish is unavailable while MAIN > 0 triggers replenishment warning
+    # Reserve all 4 servings via Checkout Hold -> MAIN available = 0 -> DishStockDepleted
     hold = client.post(
         "/api/v1/holds",
         json={
             "branch_id": b1,
             "order_id": "ord-avail-1",
             "quote_version": 1,
-            "items": [{"menu_item_id": "dish-1", "quantity": 16}],
+            "items": [{"menu_item_id": "dish-1", "quantity": 4}],
         },
         headers={"Idempotency-Key": "hold-avail-1"},
     )
@@ -327,11 +326,11 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     assert avail_after.status_code == 200
     dish1_after = next(row for row in avail_after.json() if row["menu_item_id"] == "dish-1")
     assert dish1_after["max_servings"] == 0
-    assert dish1_after["main_max_servings"] == 4
-    assert dish1_after["needs_replenishment"] is True
+    assert dish1_after["main_max_servings"] == 0
+    assert dish1_after["needs_replenishment"] is False
     assert dish1_after["is_available"] is False
 
-    # hold and verify reverse traceability traces Order -> StockHold -> HOLD_CONSUME -> Transfer
+    # Consume hold and verify reverse traceability traces Order -> StockHold -> HOLD_CONSUME
     consumed = client.post(f"/api/v1/holds/{hold_id}/consume")
     assert consumed.status_code == 200
     trace = client.get(
@@ -341,9 +340,8 @@ def test_daily_stock_availability_refresh_and_hold_depletion(
     assert trace.status_code == 200
     assert len(trace.json()["trace_chain"]) >= 1
     assert trace.json()["trace_chain"][0]["entity_type"] == "STOCK_HOLD"
-    assert len(trace.json()["trace_chain"][0]["receipt_chain"]) >= 1
 
-    # Tier 2: Empty MAIN broth stock -> BOTH ZONE & MAIN = 0 -> dish flips to is_available=False
+    # Empty MAIN broth stock -> dish remains is_available=False and DishStockDepleted emitted
     main_wh = (
         db_session.query(Warehouse)
         .filter(Warehouse.branch_id == b1, Warehouse.warehouse_type == WarehouseType.MAIN)
@@ -444,9 +442,9 @@ def test_three_step_kds_replenishment_handshake(
     dish1_before = next(
         row for row in refreshed_before.json() if row["menu_item_id"] == "dish-1"
     )
-    assert dish1_before["max_servings"] == 0
-    assert dish1_before["is_available"] is False
-    assert dish1_before["needs_replenishment"] is True
+    assert dish1_before["max_servings"] == 4
+    assert dish1_before["is_available"] is True
+    assert dish1_before["needs_replenishment"] is False
 
     # 1. KDS discovers warehouses and submits DRAFT replenishment request
     wh_res = client.get(
@@ -546,7 +544,7 @@ def test_three_step_kds_replenishment_handshake(
     dish1_restored = next(
         row for row in avail_restored.json() if row["menu_item_id"] == "dish-1"
     )
-    assert dish1_restored["max_servings"] == 3
+    assert dish1_restored["max_servings"] == 1
     assert dish1_restored["is_available"] is True
 
 
@@ -895,8 +893,8 @@ def test_tc053_issue_zone_and_receipt_main_guard(
         .first()
     )
     assert issued_wh is not None
-    assert issued_wh.warehouse_type == WarehouseType.ZONE
-    assert issued_wh.id != main_wh.id
+    assert issued_wh.warehouse_type == WarehouseType.MAIN
+    assert issued_wh.id == main_wh.id
 
     # 2. Passing warehouse_id = main_wh.id to POST /api/v1/stock-issues is rejected with 422
     issue_main_attempt = client.post(

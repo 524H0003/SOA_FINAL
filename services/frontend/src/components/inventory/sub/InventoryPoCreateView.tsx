@@ -138,6 +138,15 @@ export function InventoryPoCreateView(
     onSubmitPurchaseOrder,
   } = p;
 
+  const sortedSuppliers = suppliers
+    .filter((s) => s.isActive)
+    .slice()
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+  const selectedSup = sortedSuppliers.find((s) => s.id === poSupplierId);
+  const selectedSupLabel = selectedSup
+    ? `${selectedSup.isPrimary ? "★ NCC Chính" : "NCC Dự phòng"} — ${selectedSup.name}`
+    : "Chọn nhà cung cấp...";
+
   return (
     <Stack gap="lg">
       <InlineRow justify="between">
@@ -174,14 +183,12 @@ export function InventoryPoCreateView(
                       id="po-sup"
                       aria-invalid={poErrors.has("supplierId")}
                     >
-                      <SelectValue>
-                        {suppliers.find((s) => s.id === poSupplierId)?.name ??
-                          "Chọn nhà cung cấp..."}
-                      </SelectValue>
+                      <SelectValue>{selectedSupLabel}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {suppliers.map((sup) => (
+                      {sortedSuppliers.map((sup) => (
                         <SelectItem key={sup.id} value={sup.id}>
+                          {sup.isPrimary ? "★ NCC Chính" : "NCC Dự phòng"} —{" "}
                           {sup.name} ({sup.contractCode})
                         </SelectItem>
                       ))}
@@ -284,10 +291,7 @@ export function InventoryPoCreateView(
                       poSupplierId,
                       row.ingredientId,
                     );
-                    const matchesSaved =
-                      savedSku.length > 0 &&
-                      savedSku.toUpperCase() ===
-                        row.supplierSku.trim().toUpperCase();
+                    const matchesSaved = savedSku.length > 0;
                     return (
                       <TableRow key={row.rowKey}>
                         <TableCell>
@@ -340,25 +344,29 @@ export function InventoryPoCreateView(
                         <TableCell>
                           <Stack gap="xs">
                             <Input
-                              placeholder="VD: NCC-BO-01"
-                              className="font-mono uppercase"
+                              readOnly
+                              placeholder="Tự động điền từ ánh xạ IT Admin"
+                              className="bg-muted/50 cursor-not-allowed font-mono uppercase"
                               aria-invalid={poErrors.has(
                                 `${row.rowKey}:supplierSku`,
                               )}
-                              value={row.supplierSku}
-                              onChange={(e) =>
-                                onUpdatePoDraftLine(row.rowKey, {
-                                  supplierSku: e.target.value,
-                                })
-                              }
+                              value={savedSku}
                             />
                             {matchesSaved ? (
-                              <Badge variant="secondary" className="w-fit text-xs">
-                                Đã lưu sẵn theo NCC
+                              <Badge
+                                variant="secondary"
+                                className="w-fit text-xs"
+                              >
+                                Đã ánh xạ sẵn theo NCC
                               </Badge>
-                            ) : row.supplierSku.trim().length > 0 ? (
-                              <MutedText>Sẽ tự lưu cho lần sau</MutedText>
-                            ) : null}
+                            ) : row.ingredientId && poSupplierId ? (
+                              <span className="text-destructive text-xs font-medium">
+                                Nguyên liệu chưa được Quản trị hệ thống ánh xạ
+                                mã SKU cho NCC này
+                              </span>
+                            ) : (
+                              <MutedText>Chọn NCC &amp; nguyên liệu</MutedText>
+                            )}
                             <FormFieldError
                               message={poErrors.get(
                                 `${row.rowKey}:supplierSku`,

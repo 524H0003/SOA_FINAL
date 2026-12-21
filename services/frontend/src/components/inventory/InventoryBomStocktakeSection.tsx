@@ -1,11 +1,4 @@
-import {
-  AlertTriangle,
-  CheckSquare,
-  Download,
-  History,
-  RotateCcw,
-  ShieldAlert,
-} from "lucide-react";
+import { AlertTriangle, CheckSquare, Download, History } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +13,6 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
-import type { ApiShrinkageResetAudit } from "@/src/services/api/inventory";
 import { restaurantService } from "@/src/services/restaurantService";
 import type {
   StocktakeRecord,
@@ -33,7 +25,6 @@ import {
   computeLiveShrinkageSummary,
   type StocktakeGroup,
 } from "./inventoryHelpers";
-import { InventoryStocktakeDialogs } from "./sub/InventoryStocktakeDialogs";
 import { InventoryStocktakeTable } from "./sub/InventoryStocktakeTable";
 import { ShrinkageMeterCard } from "./sub/ShrinkageMeterCard";
 
@@ -104,13 +95,7 @@ export function InventoryBomStocktakeSection({
   );
   const [pulledAlert, setPulledAlert] = useState<boolean>(false);
 
-  const [resetModalOpen, setResetModalOpen] = useState(false);
-  const [resetReason, setResetReason] = useState("");
-  const [auditsModalOpen, setAuditsModalOpen] = useState(false);
-  const [audits, setAudits] = useState<readonly ApiShrinkageResetAudit[]>([]);
-
   const latestRecord = branchStocktakes[0];
-  const effectiveStocktakeId = activeStocktakeId || latestRecord?.id || "";
   const effectiveShrinkageVnd =
     pulledShrinkageVnd !== null
       ? pulledShrinkageVnd
@@ -165,46 +150,6 @@ export function InventoryBomStocktakeSection({
     setPulledAlert(res.data.shrinkageAlertTriggered);
     toast.success(res.message);
     onRefresh?.();
-  }
-
-  async function handleConfirmReset(): Promise<void> {
-    if (!effectiveStocktakeId) {
-      toast.error("Chưa có phiếu kiểm kê để reset khấu hao.");
-      return;
-    }
-    if (resetReason.trim().length < 3) {
-      toast.error("Vui lòng nhập lý do bắt buộc (ít nhất 3 ký tự).");
-      return;
-    }
-    const res = await restaurantService.resetStocktakeShrinkage(
-      effectiveStocktakeId,
-      resetReason.trim(),
-    );
-    if (!res.ok) {
-      toast.error(res.message);
-      return;
-    }
-    setPulledShrinkageVnd(0);
-    setPulledAlert(false);
-    setResetReason("");
-    setResetModalOpen(false);
-    toast.success(res.message);
-    onRefresh?.();
-  }
-
-  async function handleOpenAudits(): Promise<void> {
-    if (!effectiveStocktakeId) {
-      toast.error("Chưa có phiếu kiểm kê để xem nhật ký reset.");
-      return;
-    }
-    const res =
-      await restaurantService.listShrinkageAudits(effectiveStocktakeId);
-    if (!res.ok) {
-      toast.error(res.error.message);
-      return;
-    }
-    setAudits(res.data);
-    setAuditsModalOpen(true);
   }
 
   const { liveShrinkageVnd, liveLossCount } = computeLiveShrinkageSummary(
@@ -273,26 +218,6 @@ export function InventoryBomStocktakeSection({
                   <Download />
                   Kéo số Xuất bán
                 </Button>
-                {effectiveStocktakeId ? (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setResetModalOpen(true)}
-                    >
-                      <RotateCcw />
-                      Reset khấu hao
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => void handleOpenAudits()}
-                    >
-                      <ShieldAlert />
-                      Audit Log
-                    </Button>
-                  </>
-                ) : null}
               </InlineRow>
             </InlineRow>
           </SurfaceBox>
@@ -336,17 +261,6 @@ export function InventoryBomStocktakeSection({
           </Card>
         </Stack>
       </TabsContent>
-
-      <InventoryStocktakeDialogs
-        resetModalOpen={resetModalOpen}
-        setResetModalOpen={setResetModalOpen}
-        resetReason={resetReason}
-        setResetReason={setResetReason}
-        onConfirmReset={() => void handleConfirmReset()}
-        auditsModalOpen={auditsModalOpen}
-        setAuditsModalOpen={setAuditsModalOpen}
-        audits={audits}
-      />
     </>
   );
 }

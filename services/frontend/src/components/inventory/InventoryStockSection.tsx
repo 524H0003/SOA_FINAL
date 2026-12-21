@@ -31,11 +31,7 @@ import {
   StocktakeGroupRow,
 } from "@/src/components/layout/LayoutPrimitives";
 import { computeAvailableStock } from "@/src/services/real-service/utils";
-import type {
-  Supplier,
-  SupplierSkuMapping,
-  Warehouse,
-} from "@/src/types/restaurant";
+import type { Supplier, SupplierSkuMapping } from "@/src/types/restaurant";
 
 import {
   groupSupplierSkusByIngredient,
@@ -50,12 +46,10 @@ export interface InventoryStockSectionProps {
   readonly onQueryChange: (val: string) => void;
   /** Grouped ingredients filtered by search query. */
   readonly stockGroups: readonly StocktakeGroup[];
-  /** Branch warehouses (Kho Chính, Bếp, Bar) for dropdown filtering. */
-  readonly warehouses?: readonly Warehouse[];
-  /** Selected warehouse id ("ALL" or specific warehouse UUID). */
-  readonly selectedWarehouseId?: string;
-  /** Warehouse dropdown change handler. */
-  readonly onSelectWarehouse?: (warehouseId: string) => void;
+  /** Station/group filter ("ALL" | "KITCHEN" | "BAR") on single Kho Tổng. */
+  readonly selectedStationFilter?: string;
+  /** Station/group filter dropdown change handler. */
+  readonly onSelectStationFilter?: (station: string) => void;
   /** Contracted suppliers used to display mapped supplier names per SKU. */
   readonly suppliers?: readonly Supplier[];
   /** Many-to-one external supplier SKU mappings across all suppliers. */
@@ -77,9 +71,8 @@ export function InventoryStockSection({
   query,
   onQueryChange,
   stockGroups,
-  warehouses = [],
-  selectedWarehouseId = "ALL",
-  onSelectWarehouse,
+  selectedStationFilter = "ALL",
+  onSelectStationFilter,
   suppliers = [],
   supplierSkus = [],
   collapsedStockGroups,
@@ -89,7 +82,12 @@ export function InventoryStockSection({
   onOpenCreatePoModal,
 }: InventoryStockSectionProps): React.JSX.Element {
   const supplierSkuMap = groupSupplierSkusByIngredient(supplierSkus, suppliers);
-  const activeWh = warehouses.find((w) => w.id === selectedWarehouseId);
+  const stationLabel =
+    selectedStationFilter === "KITCHEN"
+      ? "Bếp"
+      : selectedStationFilter === "BAR"
+        ? "Bar"
+        : "Tất cả (Kho Tổng)";
   return (
     <>
       <TabsContent value="stock">
@@ -98,38 +96,27 @@ export function InventoryStockSection({
             <InlineRow justify="between">
               <Stack gap="xs">
                 <CardTitle>
-                  Danh mục Nguyên liệu &amp; Tồn thực tế
-                  {activeWh ? ` — ${activeWh.name}` : ""}
+                  Danh mục Nguyên liệu &amp; Tồn thực tế — {stationLabel}
                 </CardTitle>
               </Stack>
               <InlineRow>
-                {warehouses.length > 0 && onSelectWarehouse ? (
-                  <div className="min-w-[210px]">
+                {onSelectStationFilter ? (
+                  <div className="min-w-[200px]">
                     <Select
-                      value={selectedWarehouseId}
+                      value={selectedStationFilter}
                       onValueChange={(val) => {
                         if (val !== null) {
-                          onSelectWarehouse(val);
+                          onSelectStationFilter(val);
                         }
                       }}
                     >
-                      <SelectTrigger aria-label="Chọn kho hiển thị">
-                        <SelectValue>
-                          {activeWh
-                            ? `${activeWh.name}`
-                            : "Tất cả kho (Kho chính)"}
-                        </SelectValue>
+                      <SelectTrigger aria-label="Lọc theo khu vực chế biến">
+                        <SelectValue>{stationLabel}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="ALL">
-                          Tất cả kho (Kho chính)
-                        </SelectItem>
-                        {warehouses.map((wh) => (
-                          <SelectItem key={wh.id} value={wh.id}>
-                            {wh.name} (
-                            {wh.warehouseType === "MAIN" ? "Chính" : "Bếp/Bar"})
-                          </SelectItem>
-                        ))}
+                        <SelectItem value="ALL">Tất cả (Kho Tổng)</SelectItem>
+                        <SelectItem value="KITCHEN">Bếp</SelectItem>
+                        <SelectItem value="BAR">Bar</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

@@ -81,10 +81,9 @@ class AvailabilityService:
         target_date: date,
         emit_depleted_events: bool,
     ) -> tuple[list[DailyStockAvailability], list[DailyStockAvailability]]:
-        """Recompute DailyStockAvailability rows with two-tier ZONE vs MAIN logic."""
+        """Recompute DailyStockAvailability rows directly from the branch MAIN warehouse."""
         if not recipes:
             return [], []
-        zone_avail_by_ing = self._warehouse_available_by_type(branch_id, WarehouseType.ZONE)
         main_avail_by_ing = self._warehouse_available_by_type(branch_id, WarehouseType.MAIN)
         recipe_ids = [r.id for r in recipes]
         items = (
@@ -124,40 +123,30 @@ class AvailabilityService:
             bom_items = items_by_recipe.get(recipe.id, [])
             if not bom_items:
                 continue
-            min_zone_servings: int | None = None
             min_main_servings: int | None = None
             limiting_ing_id: str | None = None
             low_stock = False
             for bom in bom_items:
                 ing = ings_by_id.get(bom.ingredient_id)
                 if ing is None or bom.quantity_per_unit <= Decimal("0"):
-                    zone_servings = 0
                     main_servings = 0
                 else:
-                    raw_zone = zone_avail_by_ing.get(ing.id, Decimal("0"))
                     raw_main = main_avail_by_ing.get(ing.id, Decimal("0"))
-                    if ing.min_threshold > Decimal("0") and raw_zone <= ing.min_threshold:
+                    if ing.min_threshold > Decimal("0") and raw_main <= ing.min_threshold:
                         low_stock = True
-                    try:
-                        zone_conv = convert_quantity(raw_zone, ing.unit, bom.unit)
-                        zone_servings = int(zone_conv // bom.quantity_per_unit)
-                    except HTTPException:
-                        zone_servings = 0
                     try:
                         main_conv = convert_quantity(raw_main, ing.unit, bom.unit)
                         main_servings = int(main_conv // bom.quantity_per_unit)
                     except HTTPException:
                         main_servings = 0
-                if min_zone_servings is None or zone_servings < min_zone_servings:
-                    min_zone_servings = zone_servings
-                    limiting_ing_id = bom.ingredient_id
                 if min_main_servings is None or main_servings < min_main_servings:
                     min_main_servings = main_servings
-            final_servings = min_zone_servings if min_zone_servings is not None else 0
-            final_main_servings = min_main_servings if min_main_servings is not None else 0
+                    limiting_ing_id = bom.ingredient_id
+            final_servings = min_main_servings if min_main_servings is not None else 0
+            final_main_servings = final_servings
             if final_servings == 0:
                 low_stock = True
-            needs_replenishment = (low_stock or final_servings == 0) and final_main_servings > 0
+            needs_replenishment = False
             is_avail = final_servings > 0
 
             row = existing_rows.get(recipe.menu_item_id)

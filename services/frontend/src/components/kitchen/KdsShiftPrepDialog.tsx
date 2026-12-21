@@ -58,7 +58,7 @@ export function KdsShiftPrepDialog({
     <CenteredFormDialog
       open={open}
       onOpenChange={onOpenChange}
-      size="lg"
+      size="xl"
       title="Chuẩn bị nguyên liệu đầu ca (Nạp bộ nhớ tạm KDS)"
       description={
         "Danh sách nguyên liệu tổng hợp theo định mức (BOM) thực đơn và đồng " +

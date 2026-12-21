@@ -68,13 +68,8 @@ class HoldService:
         if order_id:
             query = query.filter(StockHold.reference_id == order_id)
         if branch_id:
-            zone_whs = self.warehouse_service.get_zone_warehouses(branch_id)
-            wh_ids = (
-                [w.id for w in zone_whs]
-                if zone_whs
-                else [self.warehouse_service.get_default_for_branch(branch_id).id]
-            )
-            query = query.filter(StockHold.warehouse_id.in_(wh_ids))
+            main_wh = self.warehouse_service.get_main_warehouse(branch_id)
+            query = query.filter(StockHold.warehouse_id == main_wh.id)
         rows = query.order_by(StockHold.created_at.desc()).all()
         grouped: dict[str, list[StockHold]] = {}
         for row in rows:
@@ -172,12 +167,9 @@ class HoldService:
                     )
                 return HoldCalculator.serialize_group(existing), False
 
-        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
-        zone_wh_ids = [w.id for w in self.warehouse_service.get_zone_warehouses(data.branch_id)]
-        if not zone_wh_ids:
-            zone_wh_ids = [warehouse.id]
+        warehouse = self.warehouse_service.get_main_warehouse(data.branch_id)
         requirements = HoldCalculator.calculate_requirements(self.db, data)
-        locked_stocks = self._lock_required_stocks(warehouse.id, requirements, zone_wh_ids)
+        locked_stocks = self._lock_required_stocks(warehouse.id, requirements, [warehouse.id])
 
         ttl = data.ttl_minutes or settings.HOLD_DEFAULT_TTL_MINUTES
         expires_at = datetime.now(UTC) + timedelta(minutes=ttl)

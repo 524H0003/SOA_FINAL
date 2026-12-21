@@ -95,23 +95,23 @@ def test_event_consumer_handles_payment_and_cancel_events_idempotently(
     assert consumer.process(ev_other, db_session) is True
     db_session.commit()
 
-    # Query ZONE warehouse stock where holds are created
-    kitchen_wh = (
+    # Query MAIN warehouse stock where holds are created
+    main_wh = (
         db_session.query(Warehouse)
         .filter(
             Warehouse.branch_id == b1,
-            Warehouse.warehouse_type == WarehouseType.ZONE,
+            Warehouse.warehouse_type == WarehouseType.MAIN,
             Warehouse.is_active.is_(True),
             Warehouse.is_deleted.is_(False),
         )
         .first()
     )
-    assert kitchen_wh is not None
+    assert main_wh is not None
     beef_stock = (
         db_session.query(Stock)
         .filter(
             Stock.ingredient_id == seeded_inv["beef_id"],
-            Stock.warehouse_id == kitchen_wh.id,
+            Stock.warehouse_id == main_wh.id,
             Stock.is_deleted.is_(False),
         )
         .first()

@@ -437,6 +437,9 @@ export function convertApiShelfLifeLabel(
     effectiveExpiryAt: api.effective_expiry_at,
     status: toLabelStatus(api.status),
     createdBy: api.created_by ?? api.printed_by ?? "",
+    disposalNote: api.disposal_note ?? undefined,
+    reportedAt: api.reported_at ?? undefined,
+    disposedAt: api.disposed_at ?? undefined,
     updatedAt: api.updated_at ?? undefined,
   };
 }

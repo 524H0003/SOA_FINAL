@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BackofficeLayout } from "@/src/components/layout/BackofficeLayout";
 import {
   LargeTabsBox,
@@ -26,7 +26,6 @@ import { InventoryProcurementSection } from "@/src/components/inventory/Inventor
 import { InventoryStockSection } from "@/src/components/inventory/InventoryStockSection";
 import { InventorySupplierSection } from "@/src/components/inventory/InventorySupplierSection";
 import { InventoryWasteSection } from "@/src/components/inventory/InventoryWasteSection";
-import { InventoryWarehouseSection } from "@/src/components/inventory/InventoryWarehouseSection";
 import { type InventoryController } from "./useInventoryController";
 
 /** Main inventory management tabs and dialogs view. */
@@ -110,7 +109,6 @@ export function InventoryMainView({
     setBomErrors,
     countedInputs,
     activeBranch,
-    branchWarehouses,
     branchIngredients,
     effectiveBranchIngredients,
     branchPurchaseOrders,
@@ -161,7 +159,7 @@ export function InventoryMainView({
   );
   return (
     <BackofficeLayout
-      sectionTitle={hasInventoryMan ? "Quản lý Kho" : "Bảng giá NVL & NCC"}
+      sectionTitle="Quản lý Kho"
       anyOfMask={
         PERMISSIONS.INVENTORY_MAN |
         PERMISSIONS.INVENTORY_PRICE_WRITE |
@@ -242,7 +240,6 @@ export function InventoryMainView({
                         <TabsTrigger value="waste">
                           Xuất hủy / Hao hụt
                         </TabsTrigger>
-                        <TabsTrigger value="warehouse">Quản lý Kho</TabsTrigger>
                         <TabsTrigger value="daily-export">
                           Xuất bán theo ngày
                         </TabsTrigger>
@@ -266,9 +263,8 @@ export function InventoryMainView({
                       query={query}
                       onQueryChange={setQuery}
                       stockGroups={stockGroups}
-                      warehouses={branchWarehouses}
-                      selectedWarehouseId={selectedWarehouseId}
-                      onSelectWarehouse={setSelectedWarehouseId}
+                      selectedStationFilter={selectedWarehouseId}
+                      onSelectStationFilter={setSelectedWarehouseId}
                       suppliers={state.suppliers}
                       supplierSkus={state.supplierSkus ?? []}
                       collapsedStockGroups={collapsedStockGroups}
@@ -314,6 +310,10 @@ export function InventoryMainView({
                           return false;
                         }
                         toast.success(res.message);
+                        await restaurantService.syncState(
+                          state.activeBranchId,
+                          currentUser?.bitmask ?? 0,
+                        );
                         refreshState();
                         return true;
                       }}
@@ -358,37 +358,25 @@ export function InventoryMainView({
                   }}
                 />
                 {hasInventoryMan ? (
-                  <>
-                    <TabsContent value="warehouse">
-                      <InventoryWarehouseSection
-                        warehouses={branchWarehouses}
-                        warehouseStocks={state.warehouseStocks ?? []}
-                        stockTransfers={state.stockTransfers ?? []}
-                        branchId={state.activeBranchId}
-                        currentUser={currentUser}
-                        onRefresh={refreshState}
-                      />
-                    </TabsContent>
-                    <InventoryBomStocktakeSection
-                      activeBranchId={state.activeBranchId}
-                      branchStocktakes={branchStocktakeHistory}
-                      suppliers={state.suppliers}
-                      supplierSkus={state.supplierSkus ?? []}
-                      onRefresh={refreshState}
-                      stocktakeGroups={stocktakeGroups}
-                      collapsedGroups={collapsedGroups}
-                      onToggleGroup={(name) =>
-                        toggleGroupVisibility(setCollapsedGroups, name)
-                      }
-                      countedInputs={countedInputs}
-                      onUpdateCountInput={updateCountInput}
-                      branchStocktakeHistoryCount={
-                        branchStocktakeHistory.length
-                      }
-                      onOpenHistoryModal={() => setHistoryModalOpen(true)}
-                      onFinalizeStocktake={handleFinalizeStocktake}
-                    />
-                  </>
+                  <InventoryBomStocktakeSection
+                    activeBranchId={state.activeBranchId}
+                    branchStocktakes={branchStocktakeHistory}
+                    suppliers={state.suppliers}
+                    supplierSkus={state.supplierSkus ?? []}
+                    onRefresh={refreshState}
+                    stocktakeGroups={stocktakeGroups}
+                    collapsedGroups={collapsedGroups}
+                    onToggleGroup={(name) =>
+                      toggleGroupVisibility(setCollapsedGroups, name)
+                    }
+                    countedInputs={countedInputs}
+                    onUpdateCountInput={updateCountInput}
+                    branchStocktakeHistoryCount={
+                      branchStocktakeHistory.length
+                    }
+                    onOpenHistoryModal={() => setHistoryModalOpen(true)}
+                    onFinalizeStocktake={handleFinalizeStocktake}
+                  />
                 ) : null}
                 <InventoryDailyExportSection
                   activeBranchId={state.activeBranchId}

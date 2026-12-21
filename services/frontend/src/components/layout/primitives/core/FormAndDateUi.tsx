@@ -91,13 +91,15 @@ export function CenteredFormDialog({
   readonly children: React.ReactNode;
   /** Footer confirmation & cancel controls. */
   readonly footer: React.ReactNode;
-  /** Width preset: md for standard forms, lg for multi-line procurement/receipt. */
-  readonly size?: "md" | "lg";
+  /** Width preset: md for standard forms, lg/xl for wide multi-column tables. */
+  readonly size?: "md" | "lg" | "xl";
 }): React.JSX.Element {
   const widthCls =
-    size === "lg"
-      ? "sm:max-w-4xl p-6 sm:p-8 gap-5"
-      : "sm:max-w-xl p-6 sm:p-7 gap-5";
+    size === "xl"
+      ? "w-[95vw] max-w-6xl sm:max-w-6xl p-6 sm:p-8 gap-5"
+      : size === "lg"
+        ? "w-[92vw] max-w-5xl sm:max-w-5xl p-6 sm:p-8 gap-5"
+        : "sm:max-w-xl p-6 sm:p-7 gap-5";
   const bodyCls =
     "max-h-[68vh] overflow-y-auto pr-1 [&_input]:h-11 [&_input]:text-base " +
     "[&_label]:text-sm [&_label]:font-semibold";

@@ -89,7 +89,12 @@ export async function createSepayQr(
             `requote-qr-${target.id}-${Date.now()}`,
           );
           if (!requoteRes.ok) {
-            throw new Error(requoteRes.error.message);
+            const isBlocking =
+              requoteRes.error.status === 409 ||
+              requoteRes.error.message.toLowerCase().includes("blocking");
+            if (!isBlocking) {
+              throw new Error(requoteRes.error.message);
+            }
           }
         }
         voucherApplied = true;

@@ -56,14 +56,11 @@ export interface InventoryProcurementSectionProps {
 /** Renders the Procurement (PO & Suppliers) tab inside InventoryPage. */
 export function InventoryProcurementSection({
   branchPurchaseOrders,
-  suppliers,
   ingredientSkuById,
-  onOpenCreateSupplierModal,
   onOpenCreatePoModal,
   onOpenReceivePoModal,
   onCancelPo,
   canManagePo = true,
-  canManageSuppliers = true,
 }: InventoryProcurementSectionProps): React.JSX.Element {
   return (
     <>
@@ -130,7 +127,9 @@ export function InventoryProcurementSection({
                         return (
                           <TableRow key={po.id}>
                             <TableCell>
-                              <RefCodeText>{po.id}</RefCodeText>
+                              <RefCodeText>
+                                PO-{po.id.slice(0, 8).toUpperCase()}
+                              </RefCodeText>
                             </TableCell>
                             <TableCell>
                               <Stack gap="xs">
@@ -231,68 +230,6 @@ export function InventoryProcurementSection({
                   </Table>
                 </LargeTableBox>
               )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <InlineRow justify="between">
-                <Stack gap="xs">
-                  <CardTitle>Nhà cung cấp đã ký kết hợp đồng</CardTitle>
-                </Stack>
-                {canManageSuppliers ? (
-                  <Button variant="outline" onClick={onOpenCreateSupplierModal}>
-                    <Plus />
-                    Thêm nhà cung cấp
-                  </Button>
-                ) : null}
-              </InlineRow>
-            </CardHeader>
-            <CardContent>
-              <LargeTableBox>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tên nhà cung cấp</TableHead>
-                      <TableHead>
-                        <CenteredCell>Mã hợp đồng</CenteredCell>
-                      </TableHead>
-                      <TableHead>Nhóm hàng cung ứng</TableHead>
-                      <TableHead>
-                        <CenteredCell>Số điện thoại</CenteredCell>
-                      </TableHead>
-                      <TableHead>
-                        <CenteredCell>Trạng thái</CenteredCell>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {suppliers.map((sup) => (
-                      <TableRow key={sup.id}>
-                        <TableCell>
-                          <strong>{sup.name}</strong>
-                        </TableCell>
-                        <TableCell>
-                          <CenteredCell>
-                            <RefCodeText>{sup.contractCode}</RefCodeText>
-                          </CenteredCell>
-                        </TableCell>
-                        <TableCell>{sup.category}</TableCell>
-                        <TableCell>
-                          <CenteredCell>{sup.phone}</CenteredCell>
-                        </TableCell>
-                        <TableCell>
-                          <CenteredCell>
-                            <Badge variant="secondary">
-                              {sup.isActive ? "Đang hợp tác" : "Tạm ngưng"}
-                            </Badge>
-                          </CenteredCell>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </LargeTableBox>
             </CardContent>
           </Card>
         </Stack>

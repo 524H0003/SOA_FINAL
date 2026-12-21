@@ -32,16 +32,9 @@ export function resolveDishZoneStatus(
       tone: "out",
     };
   }
-  if (avail.isLowStock || avail.maxServings <= 5) {
-    return {
-      canOrder: true,
-      label: `Sắp hết · Còn ${avail.maxServings} suất`,
-      tone: "low",
-    };
-  }
   return {
     canOrder: true,
-    label: `Còn ${avail.maxServings} suất`,
+    label: "Đang bán",
     tone: "ok",
   };
 }

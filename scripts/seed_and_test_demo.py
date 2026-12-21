@@ -286,37 +286,6 @@ def _seed_inventory_and_shelf_life(
         )
     main_wh_id = str(main_wh["id"])
 
-    # Create ZONE warehouses (Kitchen & Bar, children of MAIN)
-    kitchen_wh = _get_or_create(
-        manager,
-        f"/api/v1/warehouses?branch_id={br_id}",
-        "name",
-        "Kho Bếp",
-        {
-            "branch_id": br_id,
-            "name": "Kho Bếp",
-            "warehouse_type": "ZONE",
-            "parent_warehouse_id": main_wh_id,
-            "storage_type": "COLD",
-            "is_default": False,
-        },
-    )
-    _get_or_create(
-        manager,
-        f"/api/v1/warehouses?branch_id={br_id}",
-        "name",
-        "Kho Bar",
-        {
-            "branch_id": br_id,
-            "name": "Kho Bar",
-            "warehouse_type": "ZONE",
-            "parent_warehouse_id": main_wh_id,
-            "storage_type": "BEVERAGE",
-            "is_default": False,
-        },
-    )
-    kitchen_wh_id = str(kitchen_wh["id"])
-
     expiry = (datetime.now(UTC) + timedelta(days=30)).date().isoformat()
     ing_by_name: dict[str, dict[str, object]] = {}
     for name, category, unit, cost, min_th, init_qty, shelf_hours in ING_SPECS:
@@ -339,73 +308,7 @@ def _seed_inventory_and_shelf_life(
             },
         )
         ing_by_name[name] = ing
-
-    # Transfer stock from MAIN to KITCHEN for all ingredients
-    # Use supplier_ref as lot_no for traceability
-    # Query actual stock in MAIN warehouse for each ingredient
-    transfer_lines: list[dict[str, object]] = []
-    for name, category, unit, cost, min_th, init_qty, shelf_hours in ING_SPECS:
-        if Decimal(str(init_qty)) > 0:
-            ing = ing_by_name[name]
-            supplier_ref = "HD-DEMO-02" if category in ("Thịt", "Hải sản") else "HD-DEMO-01"
-            # Check actual stock in MAIN warehouse for this ingredient
-            stock_resp = manager.json(
-                "GET",
-                f"/api/v1/stock?branch_id={br_id}&warehouse_type=MAIN",
-                (200,),
-            )
-            stock_list = _as_list(stock_resp)
-            main_qty = Decimal("0")
-            for s in stock_list:
-                if str(s.get("ingredient_id")) == str(ing["id"]):
-                    main_qty = Decimal(str(s.get("physical", "0")))
-                    break
-            if main_qty > 0:
-                # Transfer the actual available quantity in MAIN
-                transfer_qty = str(main_qty)
-                transfer_lines.append(
-                    {
-                        "ingredient_id": str(ing["id"]),
-                        "lot_no": supplier_ref,
-                        "expiry_date": expiry,
-                        "requested_qty": transfer_qty,
-                        "unit": unit,
-                    }
-                )
-
-    if transfer_lines:
-        document_no = f"SEED-TRANSFER-{uuid4().hex[:8]}"
-        transfer_resp = manager.json(
-            "POST",
-            "/api/v1/stock-transfers",
-            (201,),
-            {
-                "document_no": document_no,
-                "source_warehouse_id": main_wh_id,
-                "dest_warehouse_id": kitchen_wh_id,
-                "lines": transfer_lines,
-                "notes": "Initial stock transfer MAIN -> KITCHEN for demo",
-            },
-        )
-        transfer_id = str(transfer_resp.get("id", "")) if isinstance(transfer_resp, dict) else ""
-        if transfer_id:
-            manager.json(
-                "POST",
-                f"/api/v1/stock-transfers/{transfer_id}/complete",
-                (200,),
-                {},
-            )
-            _emit(
-                True,
-                "Stock transfer MAIN -> KITCHEN completed",
-                f"doc={document_no}, lines={len(transfer_lines)}",
-            )
-    else:
-        _emit(
-            True,
-            "Stock transfer MAIN -> KITCHEN skipped",
-            "MAIN warehouse already empty (stock already in KITCHEN)",
-        )
+    _emit(True, "Keep initial stock in single MAIN warehouse (Kho Tổng)", f"main_wh={main_wh_id}")
 
     bom_menus = {
         str(r.get("menu_item_id", ""))
@@ -422,13 +325,13 @@ def _seed_inventory_and_shelf_life(
                 {"menu_item_id": dish_id, "items": [{"ingredient_id": ing_id, "quantity_per_unit": qty, "unit": unit}]},
             )
 
-    sup_specs: tuple[tuple[str, str, str, str], ...] = (
-        ("Nông Sản Sạch Việt", "0909888777", "Rau củ & Gia vị", "HD-DEMO-01"),
-        ("Hải Sản Biển Đông", "0908777666", "Hải sản & Thịt", "HD-DEMO-02"),
+    sup_specs: tuple[tuple[str, str, str, str, bool], ...] = (
+        ("Nông Sản Sạch Việt", "0909888777", "Rau củ & Gia vị", "HD-DEMO-01", True),
+        ("Hải Sản Biển Đông", "0908777666", "Hải sản & Thịt", "HD-DEMO-02", False),
     )
     sup_by_name: dict[str, dict[str, object]] = {}
-    for sup_name, phone, category, contract_code in sup_specs:
-        sup_by_name[sup_name] = _get_or_create(
+    for sup_name, phone, category, contract_code, is_primary in sup_specs:
+        sup = _get_or_create(
             admin,
             "/api/v1/suppliers",
             "name",
@@ -438,8 +341,45 @@ def _seed_inventory_and_shelf_life(
                 "phone": phone,
                 "category": category,
                 "contract_code": contract_code,
+                "is_primary": is_primary,
             },
         )
+        sup_by_name[sup_name] = sup
+        if bool(sup.get("is_primary")) != is_primary:
+            admin.json(
+                "PATCH",
+                f"/api/v1/suppliers/{sup['id']}",
+                (200,),
+                {"is_primary": is_primary},
+            )
+
+    sku_seed_specs: tuple[tuple[str, str, str, str], ...] = (
+        ("Nông Sản Sạch Việt", "Cốt Lẩu Thái", "NSSV-CLT-01", "Cốt Lẩu Thái Tom Yum (Gói)"),
+        ("Nông Sản Sạch Việt", "Cốt Lẩu Nấm", "NSSV-CLN-02", "Cốt Lẩu Nấm Dưỡng Sinh (Gói)"),
+        ("Nông Sản Sạch Việt", "Nấm Kim Châm", "NSSV-NKC-03", "Nấm Kim Châm Tươi (Kg)"),
+        ("Nông Sản Sạch Việt", "Đậu Hũ Phô Mai", "NSSV-DHPM-04", "Đậu Hũ Phô Mai Malaysia (Gói)"),
+        ("Nông Sản Sạch Việt", "Đào Ngâm", "NSSV-DN-05", "Đào Ngâm Rhodes (Hộp/Gói)"),
+        ("Nông Sản Sạch Việt", "Dưa Hấu Tươi", "NSSV-DHT-06", "Dưa Hấu Không Hạt (Kg)"),
+        ("Nông Sản Sạch Việt", "Ba Chỉ Bò Mỹ", "NSSV-BCBM-07", "Ba Chỉ Bò Mỹ Dự Phòng (Kg)"),
+        ("Nông Sản Sạch Việt", "Tôm Sú Tươi", "NSSV-TST-08", "Tôm Sú Tươi Dự Phòng (Kg)"),
+        ("Hải Sản Biển Đông", "Ba Chỉ Bò Mỹ", "HSBD-BCBM-01", "Ba Chỉ Bò Mỹ Cắt Lát (Kg)"),
+        ("Hải Sản Biển Đông", "Tôm Sú Tươi", "HSBD-TST-02", "Tôm Sú Tươi Size 20 (Kg)"),
+        ("Hải Sản Biển Đông", "Cốt Lẩu Thái", "HSBD-CLT-03", "Cốt Lẩu Thái Dự Phòng (Gói)"),
+        ("Hải Sản Biển Đông", "Nấm Kim Châm", "HSBD-NKC-04", "Nấm Kim Châm Dự Phòng (Kg)"),
+    )
+    for sup_name, ing_name, sup_sku, sup_item_name in sku_seed_specs:
+        if sup_name in sup_by_name and ing_name in ing_by_name:
+            admin.json(
+                "POST",
+                f"/api/v1/suppliers/{sup_by_name[sup_name]['id']}/skus",
+                (200, 201),
+                {
+                    "ingredient_id": str(ing_by_name[ing_name]["id"]),
+                    "supplier_sku": sup_sku,
+                    "supplier_item_name": sup_item_name,
+                },
+            )
+    _emit(True, "Seed Supplier SKU mappings for demo suppliers", f"count={len(sku_seed_specs)}")
 
     pos = _as_list(manager.json("GET", f"/api/v1/purchase-orders?branch_id={br_id}", (200,)))
     if not any(str(po.get("status", "")).upper() == "PENDING" for po in pos):
@@ -461,6 +401,7 @@ def _seed_inventory_and_shelf_life(
                         "unit": "KG",
                         "ordered_qty": "10.000",
                         "unit_cost": "45000",
+                        "supplier_sku": "NSSV-NKC-03",
                     }
                 ],
             },

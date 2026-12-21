@@ -325,14 +325,7 @@ export function BackofficeLayout({
                 <SidebarGroupContent>
                   <SidebarMenu className="gap-2.5 px-3">
                     {visibleItems.map((item) => {
-                      const label =
-                        item.path === "/ops/inventory" &&
-                        !hasBitPermission(
-                          currentUser.bitmask,
-                          PERMISSIONS.INVENTORY_MAN,
-                        )
-                          ? "Bảng giá NVL"
-                          : item.label;
+                      const label = item.label;
                       return (
                         <SidebarMenuItem key={item.path}>
                           <SidebarMenuButton

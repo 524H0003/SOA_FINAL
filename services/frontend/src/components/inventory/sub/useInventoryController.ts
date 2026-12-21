@@ -133,23 +133,29 @@ export function useInventoryController() {
     existing.push(mapping.supplierSku.toLowerCase());
     supplierSkusByIng.set(mapping.ingredientId, existing);
   }
-  const warehouseStockMap = new Map(
-    (state.warehouseStocks ?? [])
-      .filter((row) => row.warehouseId === selectedWarehouseId)
-      .map((row) => [row.ingredientId, row]),
-  );
+  const barIngredientIds = new Set<string>();
+  for (const dish of state.menuItems) {
+    if (dish.station === "BAR") {
+      for (const bom of dish.bom) {
+        barIngredientIds.add(bom.ingredientId);
+      }
+    }
+  }
+  const barCategories = new Set([
+    "pha chế",
+    "trái cây",
+    "đồ uống",
+    "beverage",
+    "bar",
+  ]);
   const scopedBranchIngredients: readonly Ingredient[] =
     selectedWarehouseId === "ALL"
       ? branchIngredients
-      : branchIngredients.map((ing) => {
-          const ws = warehouseStockMap.get(ing.id);
-          return {
-            ...ing,
-            warehouseId: selectedWarehouseId,
-            physical: ws?.quantityOnHand ?? 0,
-            hold: ws?.reservedQuantity ?? 0,
-            consumedToday: 0,
-          };
+      : branchIngredients.filter((ing) => {
+          const isBar =
+            barIngredientIds.has(ing.id) ||
+            barCategories.has((ing.category ?? "").trim().toLowerCase());
+          return selectedWarehouseId === "BAR" ? isBar : !isBar;
         });
 
   const visibleIngredients = scopedBranchIngredients.filter((i) => {

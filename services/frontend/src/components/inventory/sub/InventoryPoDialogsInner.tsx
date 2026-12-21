@@ -77,6 +77,9 @@ export function InventoryPoDialogs(
   const skuByIng = new Map(
     branchIngredients.map((ing) => [ing.id, ing.sku ?? ""]),
   );
+  const shortPoCode = receivePoTarget
+    ? `PO-${receivePoTarget.id.slice(0, 8).toUpperCase()}`
+    : "";
   return (
     <CenteredFormDialog
       open={receivePoTarget !== null}
@@ -85,8 +88,8 @@ export function InventoryPoDialogs(
           setReceivePoTarget(null);
         }
       }}
-      size="lg"
-      title={`Kiểm đếm & Post nhập kho — ${receivePoTarget?.id ?? ""}`}
+      size="xl"
+      title={`Kiểm đếm & Xác nhận nhập kho — ${shortPoCode}`}
       description={
         "Quản lý tự đếm tay số lượng hàng thực nhận từ " +
         "nhà cung cấp trước khi cộng tồn vào DB."
@@ -122,7 +125,7 @@ export function InventoryPoDialogs(
           </SurfaceBox>
 
           <LargeTableBox>
-            <Table>
+            <Table className="text-sm [&_td]:px-2.5 [&_th]:px-2.5">
               <TableHeader>
                 <TableRow>
                   <TableHead>Nguyên liệu</TableHead>

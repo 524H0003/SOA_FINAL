@@ -195,7 +195,7 @@ export class ShelfLifeService {
     }
     return {
       ok: true,
-      message: "Đã duyệt hủy và khấu trừ tồn kho thành công.",
+      message: "Đã duyệt hủy tem Date thành công (không trừ tồn kho vật lý).",
       data: convertApiShelfLifeLabel(res.data),
     };
   }

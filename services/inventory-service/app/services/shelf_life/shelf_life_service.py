@@ -5,20 +5,20 @@ from datetime import UTC, datetime, time, timedelta
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.models.ingredient import Ingredient
 from app.models.prep_template import PrepTemplate
 from app.models.shelf_life_item_type import ShelfLifeItemType
 from app.models.shelf_life_label import ShelfLifeLabel
 from app.models.shelf_life_label_status import ShelfLifeLabelStatus
 from app.models.shelf_life_rule import ShelfLifeRule
 from app.models.stock import Stock
-from app.models.stock_ledger import StockLedger
-from app.models.stock_ledger_type import StockLedgerType
 from app.schemas.shelf_life.shelf_life_disposal_report_request import (
     ShelfLifeDisposalReportRequest,
 )
 from app.schemas.shelf_life.shelf_life_label_create_request import (
     ShelfLifeLabelCreateRequest,
 )
+from app.schemas.shelf_life.shelf_life_label_response import ShelfLifeLabelResponse
 from app.services.warehouse.warehouse_service import WarehouseService
 
 
@@ -104,9 +104,9 @@ class ShelfLifeService:
     ) -> ShelfLifeLabel:
         """Create an ACTIVE Date label computing effective_expiry = min(primary, secondary).
 
-        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
+        Uses MAIN warehouse to read primary expiry date.
         """
-        warehouse = self.warehouse_service.get_zone_warehouse(data.branch_id)
+        warehouse = self.warehouse_service.get_main_warehouse(data.branch_id)
         ingredient_id, hours = self._resolve_label_source(data)
         prepared_at = data.prepared_at or datetime.now(UTC)
         if prepared_at.tzinfo is None:
@@ -184,35 +184,32 @@ class ShelfLifeService:
         self.db.refresh(label)
         return label
 
-    def _find_supplier_lineage(
-        self,
-        warehouse_id: str,
-        ingredient_id: str,
-    ) -> tuple[str | None, str | None]:
-        """Look up supplier SKU and item name from recent inbound/transfer-in ledger."""
-        source_ledger = (
-            self.db.query(StockLedger)
-            .filter(
-                StockLedger.warehouse_id == warehouse_id,
-                StockLedger.ingredient_id == ingredient_id,
-                StockLedger.change_type.in_(
-                    [StockLedgerType.INBOUND, StockLedgerType.TRANSFER_IN]
-                ),
-                StockLedger.supplier_sku.isnot(None),
-                StockLedger.is_deleted.is_(False),
+    def resolve_item_name(self, label: ShelfLifeLabel) -> str | None:
+        """Resolve display item name (prep template or ingredient with code) for a label."""
+        if label.prep_template_id:
+            tpl = (
+                self.db.query(PrepTemplate)
+                .filter(PrepTemplate.id == label.prep_template_id)
+                .first()
             )
-            .order_by(StockLedger.created_at.desc())
+            if tpl is not None:
+                return f"{tpl.name} ({tpl.code})" if tpl.code else tpl.name
+        ing = (
+            self.db.query(Ingredient)
+            .filter(Ingredient.id == label.ingredient_id)
             .first()
         )
-        if source_ledger is None:
-            return None, None
-        return source_ledger.supplier_sku, source_ledger.supplier_item_name
+        if ing is not None:
+            return f"{ing.name} ({ing.sku})" if ing.sku else ing.name
+        return None
+
+    def serialize_label(self, label: ShelfLifeLabel) -> ShelfLifeLabelResponse:
+        """Serialize a ShelfLifeLabel ORM row with resolved item_name."""
+        resp = ShelfLifeLabelResponse.model_validate(label)
+        return resp.model_copy(update={"item_name": self.resolve_item_name(label)})
 
     def approve_disposal(self, label_id: str, *, approved_by: str) -> ShelfLifeLabel:
-        """Approve disposal (PENDING_DISPOSAL -> DISPOSED), deduct physical stock, write ledger.
-
-        Uses KITCHEN warehouse for kitchen operations (labels printed by KDS).
-        """
+        """Approve paper label disposal (PENDING_DISPOSAL -> DISPOSED) without deducting stock."""
         label = self.get_label_by_id(label_id)
         if label is None:
             raise HTTPException(
@@ -230,52 +227,6 @@ class ShelfLifeService:
                     "message": "Label must be PENDING_DISPOSAL before approval",
                 },
             )
-        warehouse = self.warehouse_service.get_zone_warehouse(label.branch_id)
-        stock = (
-            self.db.query(Stock)
-            .filter(
-                Stock.warehouse_id == warehouse.id,
-                Stock.ingredient_id == label.ingredient_id,
-                Stock.is_deleted.is_(False),
-            )
-            .first()
-        )
-        if (
-            stock is None
-            or (stock.quantity_on_hand - stock.reserved_quantity) < label.deduct_stock_qty
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={
-                    "code": "INSUFFICIENT_AVAILABLE_STOCK",
-                    "message": "Disposal quantity exceeds available stock",
-                },
-            )
-        before = stock.quantity_on_hand
-        stock.quantity_on_hand = before - label.deduct_stock_qty
-        stock.version += 1
-        supplier_sku, supplier_item_name = self._find_supplier_lineage(
-            warehouse.id,
-            label.ingredient_id,
-        )
-        self.db.add(
-            StockLedger(
-                stock_id=stock.id,
-                warehouse_id=warehouse.id,
-                ingredient_id=label.ingredient_id,
-                change_type=StockLedgerType.SHELF_LIFE_DISPOSAL,
-                quantity_change=-label.deduct_stock_qty,
-                balance_before=before,
-                balance_after=stock.quantity_on_hand,
-                reference_type="SHELF_LIFE_LABEL",
-                reference_id=label.id,
-                actor_id=approved_by,
-                reason=label.disposal_note or "Approved expired batch disposal",
-                supplier_sku=supplier_sku,
-                supplier_item_name=supplier_item_name,
-                is_deleted=False,
-            )
-        )
         label.status = ShelfLifeLabelStatus.DISPOSED
         label.disposed_by = approved_by
         label.disposed_at = datetime.now(UTC)

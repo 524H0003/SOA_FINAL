@@ -270,7 +270,12 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
       return;
     }
     const today = getTodayYmd();
-    setPoSupplierId("");
+    const activeSuppliers = state.suppliers.filter((s) => s.isActive);
+    const defaultSup =
+      activeSuppliers.find((s) => s.isPrimary) ?? activeSuppliers[0];
+    const defaultSupId = defaultSup?.id ?? "";
+    const skuList = state.supplierSkus ?? [];
+    setPoSupplierId(defaultSupId);
     setPoOrderDate(today);
     setPoExpectedDate(today);
     setPoNote("");
@@ -280,7 +285,7 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
         preselectedIds.map((id, idx) => ({
           rowKey: `row-${Date.now()}-${idx}`,
           ingredientId: id,
-          supplierSku: "",
+          supplierSku: findSavedSupplierSku(skuList, defaultSupId, id),
           orderedQty: "",
           unitCost: "",
         })),
@@ -382,11 +387,20 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
 
   /** Submits a new PENDING purchase order without touching physical stock yet. */
   async function handleSubmitPurchaseOrder(): Promise<void> {
+    const skuList = state.supplierSkus ?? [];
+    const normalizedDrafts = poDraftLines.map((row) => ({
+      ...row,
+      supplierSku: findSavedSupplierSku(
+        skuList,
+        poSupplierId,
+        row.ingredientId,
+      ),
+    }));
     const { errors, parsedLines } = validateAndBuildPoDraft(
       poSupplierId,
       poOrderDate,
       poExpectedDate,
-      poDraftLines,
+      normalizedDrafts,
     );
     if (errors.size > 0) {
       setPoErrors(errors);
@@ -464,6 +478,13 @@ export function useInventoryProcurement(params: InventoryProcurementParams) {
       return;
     }
     setReceivePoTarget(null);
+    const verified = await restaurantService.verifyCurrentSession();
+    if (verified) {
+      await restaurantService.syncState(
+        state.activeBranchId,
+        verified.bitmask,
+      );
+    }
     refreshState();
     toast.success(res.message);
   }

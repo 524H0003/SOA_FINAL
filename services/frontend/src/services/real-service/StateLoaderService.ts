@@ -184,7 +184,12 @@ export class StateLoaderService {
           PERMISSIONS.ORDER_PROCESS |
           PERMISSIONS.SHELF_LIFE_CONFIG |
           PERMISSIONS.REPORT_VIEW,
-        () => inventoryApi.listStock(branchParam),
+        () =>
+          inventoryApi.listStock(
+            branchParam
+              ? { ...branchParam, warehouse_type: "MAIN" }
+              : { warehouse_type: "MAIN" },
+          ),
       ),
       requestArray(
         userBitmask,

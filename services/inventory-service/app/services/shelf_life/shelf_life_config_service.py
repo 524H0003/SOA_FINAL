@@ -198,11 +198,34 @@ class ShelfLifeConfigService:
         if mode is not None:
             label_query = label_query.filter(ShelfLifeLabel.label_type == mode)
         labels = label_query.order_by(ShelfLifeLabel.prepared_at.desc()).all()
+        ing_ids = {lbl.ingredient_id for lbl in labels}
+        ing_by_id = (
+            {
+                row.id: row
+                for row in self.db.query(Ingredient)
+                .filter(Ingredient.id.in_(ing_ids))
+                .all()
+            }
+            if ing_ids
+            else {}
+        )
+        tpl_by_id = {t.id: t for t in templates}
+        serialized_labels: list[ShelfLifeLabelResponse] = []
+        for lbl in labels:
+            item_name: str | None = None
+            if lbl.prep_template_id and lbl.prep_template_id in tpl_by_id:
+                tpl = tpl_by_id[lbl.prep_template_id]
+                item_name = f"{tpl.name} ({tpl.code})" if tpl.code else tpl.name
+            elif lbl.ingredient_id in ing_by_id:
+                ing = ing_by_id[lbl.ingredient_id]
+                item_name = f"{ing.name} ({ing.sku})" if ing.sku else ing.name
+            resp = ShelfLifeLabelResponse.model_validate(lbl)
+            serialized_labels.append(resp.model_copy(update={"item_name": item_name}))
         return ShelfLifeCatalogResponse(
             rules=[ShelfLifeRuleResponse.model_validate(r) for r in rules],
             prep_templates=[PrepTemplateResponse.model_validate(t) for t in templates],
             label_config=(
                 LabelTemplateConfigResponse.model_validate(config) if config is not None else None
             ),
-            labels=[ShelfLifeLabelResponse.model_validate(lbl) for lbl in labels],
+            labels=serialized_labels,
         )

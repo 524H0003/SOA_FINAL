@@ -16,6 +16,7 @@ class ShelfLifeLabelResponse(BaseModel):
     rule_id: str | None = None
     prep_template_id: str | None = None
     ingredient_id: str
+    item_name: str | None = None
     branch_id: str
     label_type: ShelfLifeItemType
     batch_qty_label: str

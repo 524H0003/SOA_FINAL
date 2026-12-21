@@ -141,6 +141,12 @@ export interface ApiShelfLifeLabel {
   readonly created_by?: string;
   /** Backend printer user id. */
   readonly printed_by?: string;
+  /** Optional disposal reason reported by kitchen staff. */
+  readonly disposal_note?: string | null;
+  /** Timestamp when disposal was reported. */
+  readonly reported_at?: string | null;
+  /** Timestamp when disposal was approved. */
+  readonly disposed_at?: string | null;
   /** Latest update ISO timestamp. */
   readonly updated_at?: string | null;
 }

@@ -41,15 +41,21 @@ function KitchenRecipesPage(): React.JSX.Element {
     const existing = payload.id
       ? state.menuItems.find((m) => m.id === payload.id)
       : undefined;
+    if (!existing) {
+      toast.error(
+        "Vui lòng tạo món mới tại trang Thực đơn món ăn trước khi gắn định mức BOM.",
+      );
+      return false;
+    }
     const itemRes = await restaurantService.upsertMenuItem({
-      id: payload.id,
+      id: existing.id,
       name: payload.name,
       category: payload.category,
       station: payload.station,
-      price: existing?.price ?? payload.price ?? 99000,
+      price: existing.price,
       description: payload.description,
       imageUrl: payload.imageUrl,
-      badge: existing?.badge,
+      badge: existing.badge,
       recipeSteps: payload.recipeSteps,
       modifiers: payload.modifiers,
     });

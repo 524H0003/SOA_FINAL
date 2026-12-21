@@ -128,7 +128,7 @@ class ShelfLifeController:
         """Create an ACTIVE Date label computing min(primary, secondary) expiry (KDS)."""
         claims = await self.auth.require_any_permission(request, [ORDER_PROCESS, INVENTORY_MAN])
         self.auth.enforce_branch_scope(claims, body.branch_id)
-        return ShelfLifeLabelResponse.model_validate(
+        return self.service.serialize_label(
             self.service.create_label(body, printed_by=claims.sub)
         )
 
@@ -155,7 +155,7 @@ class ShelfLifeController:
                 },
             )
         self.auth.enforce_branch_scope(claims, existing.branch_id)
-        return ShelfLifeLabelResponse.model_validate(self.service.report_disposal(label_id, body))
+        return self.service.serialize_label(self.service.report_disposal(label_id, body))
 
     @post(
         "/labels/{label_id}/approve-disposal",
@@ -179,7 +179,7 @@ class ShelfLifeController:
                 },
             )
         self.auth.enforce_branch_scope(claims, existing.branch_id)
-        return ShelfLifeLabelResponse.model_validate(
+        return self.service.serialize_label(
             self.service.approve_disposal(label_id, approved_by=claims.sub)
         )
 

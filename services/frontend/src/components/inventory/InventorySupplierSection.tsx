@@ -280,7 +280,7 @@ export function InventorySupplierSection({
                                 <>
                                   <Button
                                     size="sm"
-                                    variant="ghost"
+                                    variant="outline"
                                     onClick={() =>
                                       void handleTogglePrimary(sup)
                                     }
@@ -291,17 +291,19 @@ export function InventorySupplierSection({
                                   </Button>
                                   <Button
                                     size="sm"
-                                    variant="ghost"
+                                    variant="outline"
                                     onClick={() => openBackupDialog(sup)}
                                   >
-                                    Dự phòng
+                                    Gán dự phòng
                                   </Button>
                                   <Button
                                     size="sm"
-                                    variant="ghost"
+                                    variant="outline"
                                     onClick={() => void handleToggleActive(sup)}
                                   >
-                                    {sup.isActive ? "Ngưng" : "Kích hoạt"}
+                                    {sup.isActive
+                                      ? "Ngưng hợp tác"
+                                      : "Kích hoạt"}
                                   </Button>
                                 </>
                               ) : null}
@@ -394,7 +396,10 @@ export function InventorySupplierSection({
                       onValueChange={(v) => setSkuIngId(v ?? "")}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Chọn nguyên liệu" />
+                        <SelectValue placeholder="Chọn nguyên liệu">
+                          {ingredients.find((i) => i.id === skuIngId)?.name ??
+                            "Chọn nguyên liệu"}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {ingredients.map((ing) => (

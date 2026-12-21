@@ -336,6 +336,7 @@ export const inventoryApi = {
   async listStock(params?: {
     readonly warehouse_id?: string;
     readonly branch_id?: string;
+    readonly warehouse_type?: string;
   }): Promise<ApiResult<readonly ApiStockBalance[]>> {
     const res = await apiClient.get<
       readonly ApiStockBalance[] | ApiStockQueryResponse

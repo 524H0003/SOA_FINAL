@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  Pencil,
-  Plus,
-  Search,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+import { BookOpen, Pencil, Search, UtensilsCrossed, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,12 +113,6 @@ export function KitchenRecipeListView({
                 <Search />
                 Tìm kiếm
               </Button>
-              {isAdmin ? (
-                <Button size="lg" onClick={() => openEditor()}>
-                  <Plus />
-                  Tạo công thức
-                </Button>
-              ) : null}
             </InlineRow>
           </div>
 

@@ -214,13 +214,13 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     ).json()
     assert client.post(f"/api/v1/holds/{hold['hold_id']}/consume").status_code == 200
 
-    # Stocktake for ZONE warehouse where stock was transferred
+    # Stocktake for unified MAIN warehouse
     st = client.post(
         "/api/v1/stocktakes",
         json={
             "branch_id": b1,
             "summary": "Night shift close",
-            "warehouse_type": "ZONE",
+            "warehouse_type": "MAIN",
         },
         headers={"Cookie": "access_token=manager_b1"},
     )
@@ -233,7 +233,7 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
             "counts": [
                 {
                     "ingredient_id": beef_id,
-                    "counted_quantity": "18.8",
+                    "counted_quantity": "3.8",
                     "manual_loss_quantity": "1.0",
                 }
             ]
@@ -251,14 +251,13 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     assert closed.status_code == 200
     assert closed.json()["status"] == "CLOSED"
 
-    # Physical beef = 15 - 0.2 (consumed hold) - 1.0 (manual loss) = 13.8, reserved = 0
-    # Stock is in ZONE warehouse (15kg transferred from MAIN)
+    # Physical beef in MAIN = 5.0 - 0.2 (consumed hold) - 1.0 (manual loss) = 3.8, reserved = 0
     beef_stock = client.get(
         "/api/v1/stock",
-        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "ZONE"},
+        params={"branch_id": b1, "q": "US Beef", "warehouse_type": "MAIN"},
         headers={"Cookie": "access_token=manager_b1"},
     ).json()["items"][0]
-    assert Decimal(beef_stock["physical"]) == Decimal("13.8000")
+    assert Decimal(beef_stock["physical"]) == Decimal("3.8000")
     assert Decimal(beef_stock["reserved"]) == Decimal("0.0000")
     current_ver = beef_stock["version"]
 
@@ -280,14 +279,17 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
         == 409
     )
 
-    # Hold 2.0kg beef -> adjusting below reserved raises 409 HOLD_CONFLICT
-    client.post(
-        "/api/v1/holds",
-        json={
-            "branch_id": b1,
-            "order_id": "ord-adj-guard",
-            "items": [{"menu_item_id": "dish-1", "quantity": 10}],
-        },
+    # Hold 0.6kg beef (3 dishes, 1.5l broth <= 1.5l available in MAIN) -> adjusting below reserved raises 409
+    assert (
+        client.post(
+            "/api/v1/holds",
+            json={
+                "branch_id": b1,
+                "order_id": "ord-adj-guard",
+                "items": [{"menu_item_id": "dish-1", "quantity": 3}],
+            },
+        ).status_code
+        == 201
     )
     assert (
         client.post(
@@ -296,7 +298,7 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
                 "branch_id": b1,
                 "stocktake_id": st_id,
                 "ingredient_id": beef_id,
-                "counted_quantity": "1.0",
+                "counted_quantity": "0.4",
                 "expected_version": current_ver,
                 "approval_ref": "APR-002",
                 "reason": "Too low",
@@ -307,14 +309,14 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
     )
 
     # Valid approved adjustment succeeds
-    # Physical is 13.8, counted 13.0 -> difference = -0.8
+    # Physical is 3.8, counted 3.0 -> difference = -0.8
     adj = client.post(
         "/api/v1/stock-adjustments",
         json={
             "branch_id": b1,
             "stocktake_id": st_id,
             "ingredient_id": beef_id,
-            "counted_quantity": "13.0",
+            "counted_quantity": "3.0",
             "expected_version": current_ver,
             "approval_ref": "APR-003",
             "reason": "Approved count correction",
@@ -337,7 +339,7 @@ def test_uc023_stocktake_close_and_uc024_version_locked_adjustment(
         len(
             client.get(
                 "/api/v1/stocktakes",
-                params={"branch_id": b1, "warehouse_type": "ZONE"},
+                params={"branch_id": b1, "warehouse_type": "MAIN"},
                 headers={"Cookie": "access_token=manager_b1"},
             ).json()
         )

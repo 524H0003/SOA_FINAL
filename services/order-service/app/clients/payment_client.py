@@ -61,7 +61,7 @@ class PaymentClient(BaseClient[PaymentTransactionSummary]):
             cookies=cookies,
             request_id=request_id,
         )
-        blocking = {"SUCCEEDED", "PAYMENT_PENDING", "PENDING_CASH", "RECONCILING", "PENDING"}
+        blocking = {"SUCCEEDED", "PAYMENT_PENDING", "PENDING_CASH", "RECONCILING"}
         return any(tx.status.upper() in blocking for tx in txs)
 
 

@@ -138,8 +138,9 @@ export function ShelfLifeLabelsCard({
         <CardHeader>
           <CardTitle>Tem Date đã in & Theo dõi hết hạn</CardTitle>
           <CardDescription>
-            Theo dõi vòng đời tem NVL khui gói & BTP sơ chế: Bếp báo hủy, Quản
-            lý duyệt hủy trừ kho, hoặc Admin hủy tem in lỗi.
+            Theo dõi vòng đời tem NVL khui gói &amp; BTP sơ chế: Bếp báo hủy,
+            Quản lý duyệt hủy tem (không trừ tồn kho vật lý), hoặc Admin hủy tem
+            in lỗi.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -159,6 +160,7 @@ export function ShelfLifeLabelsCard({
                     <TableHead>Giờ bắt đầu</TableHead>
                     <TableHead>Hết hạn hiệu lực</TableHead>
                     <TableHead>Ngày cập nhật</TableHead>
+                    <TableHead>Lý do báo hủy</TableHead>
                     <TableHead>
                       <CenteredCell>Trạng thái</CenteredCell>
                     </TableHead>
@@ -171,14 +173,9 @@ export function ShelfLifeLabelsCard({
                   {visibleLabels.slice(0, 30).map((lbl) => (
                     <TableRow key={lbl.id}>
                       <TableCell>
-                        <Stack gap="xs">
-                          <strong className="max-w-[200px] truncate">
-                            {lbl.itemName}
-                          </strong>
-                          {lbl.disposalNote ? (
-                            <MutedText>Lý do: {lbl.disposalNote}</MutedText>
-                          ) : null}
-                        </Stack>
+                        <strong className="block max-w-[220px] truncate">
+                          {lbl.itemName}
+                        </strong>
                       </TableCell>
                       <TableCell>
                         <Stack gap="xs">
@@ -201,6 +198,11 @@ export function ShelfLifeLabelsCard({
                             lbl.reportedAt ??
                             lbl.startedAt,
                         )}
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-muted-foreground block max-w-[200px] text-xs">
+                          {lbl.disposalNote || "—"}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <CenteredCell>

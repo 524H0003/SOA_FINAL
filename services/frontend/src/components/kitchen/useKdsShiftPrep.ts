@@ -135,13 +135,13 @@ function parsePrepItem(raw: unknown): KdsPrepItem | null {
   };
 }
 
-/** Loads persisted KDS shift prep session from sessionStorage if valid. */
+/** Loads persisted KDS shift prep session from localStorage (shared on terminal). */
 function loadShiftPrepSession(branchId: string): KdsShiftPrepSession | null {
   if (typeof window === "undefined" || !branchId) {
     return null;
   }
   try {
-    const rawText = window.sessionStorage.getItem(buildStorageKey(branchId));
+    const rawText = window.localStorage.getItem(buildStorageKey(branchId));
     if (!rawText) {
       return null;
     }
@@ -192,10 +192,15 @@ export function buildShiftPrepDrafts(
   warehouses: readonly Warehouse[],
 ): readonly KdsPrepItem[] {
   const ingById = new Map(ingredients.map((i) => [i.id, i]));
-  const branchWhIds = new Set(warehouses.map((w) => w.id));
+  const mainWarehouses = warehouses.filter(
+    (w) => w.warehouseType === "MAIN" || w.isDefault,
+  );
+  const targetWhIds = new Set(
+    (mainWarehouses.length > 0 ? mainWarehouses : warehouses).map((w) => w.id),
+  );
   const stockSumByIng = new Map<string, number>();
   for (const row of warehouseStocks) {
-    if (branchWhIds.size > 0 && !branchWhIds.has(row.warehouseId)) {
+    if (targetWhIds.size > 0 && !targetWhIds.has(row.warehouseId)) {
       continue;
     }
     const prev = stockSumByIng.get(row.ingredientId) ?? 0;
@@ -398,7 +403,7 @@ export function useKdsShiftPrep(
       items,
     };
     if (typeof window !== "undefined" && branchId) {
-      window.sessionStorage.setItem(
+      window.localStorage.setItem(
         buildStorageKey(branchId),
         JSON.stringify(nextSession),
       );
@@ -409,7 +414,7 @@ export function useKdsShiftPrep(
   /** Clears KDS temporary memory for the current shift. */
   function clearPrep(): void {
     if (typeof window !== "undefined" && branchId) {
-      window.sessionStorage.removeItem(buildStorageKey(branchId));
+      window.localStorage.removeItem(buildStorageKey(branchId));
     }
     setSessionState({ branchId, data: null });
   }

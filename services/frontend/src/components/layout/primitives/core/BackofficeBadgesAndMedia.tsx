@@ -28,7 +28,7 @@ export function StockVarianceBadge({
 }): React.JSX.Element {
   if (!hasInput) {
     return (
-      <span className="text-muted-foreground text-sm font-medium">Khớp</span>
+      <span className="text-muted-foreground text-sm font-medium">—</span>
     );
   }
   if (Math.abs(diff) < 0.001) {
@@ -52,7 +52,7 @@ export function StockVarianceBadge({
           "dark:text-emerald-300"
         }
       >
-        +{diff} {unit} (DÆ°)
+        +{diff} {unit} (Dư)
       </span>
     );
   }

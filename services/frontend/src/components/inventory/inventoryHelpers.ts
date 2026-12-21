@@ -198,7 +198,10 @@ export function validateAndBuildPoDraft(
       errors.set(`${row.rowKey}:ingredientId`, "Chọn nguyên liệu.");
     }
     if (row.supplierSku.trim().length === 0) {
-      errors.set(`${row.rowKey}:supplierSku`, "Nhập mã SKU NCC.");
+      errors.set(
+        `${row.rowKey}:supplierSku`,
+        "Nguyên liệu chưa được Quản trị hệ thống ánh xạ mã SKU cho NCC này",
+      );
     }
     const qtyNum = Number(row.orderedQty);
     const costNum = Number(row.unitCost);

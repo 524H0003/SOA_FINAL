@@ -182,7 +182,7 @@ export function PosWorkspaceView({
                                 imageUrl={dish.imageUrl}
                                 isAvailable={zoneStatus.canOrder}
                                 availabilityLabel={
-                                  avail || !dish.isAvailable
+                                  !zoneStatus.canOrder
                                     ? zoneStatus.label
                                     : undefined
                                 }

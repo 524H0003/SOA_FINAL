@@ -17,7 +17,6 @@ import {
   SurfaceBox,
 } from "@/src/components/layout/LayoutPrimitives";
 import { toast } from "@/src/components/layout/PillToaster";
-import { KdsReplenishmentPanel } from "@/src/components/kitchen/KdsReplenishmentPanel";
 import { KdsShiftPrepDialog } from "@/src/components/kitchen/KdsShiftPrepDialog";
 import {
   type KdsPrepItem,
@@ -194,20 +193,12 @@ function KitchenPage(): React.JSX.Element {
     }
   }
 
-  const branchAvailability = (state.dailyAvailability ?? []).filter(
-    (d) => d.branchId === state.activeBranchId,
-  );
   const branchWarehouses = state.warehouses.filter(
     (w) => w.branchId === state.activeBranchId,
   );
   const branchWarehouseIds = new Set(branchWarehouses.map((w) => w.id));
   const branchWarehouseStocks = (state.warehouseStocks ?? []).filter((s) =>
     branchWarehouseIds.has(s.warehouseId),
-  );
-  const branchTransfers = (state.stockTransfers ?? []).filter(
-    (t) =>
-      branchWarehouseIds.has(t.sourceWarehouseId) ||
-      branchWarehouseIds.has(t.destWarehouseId),
   );
 
   const shiftPrep = useKdsShiftPrep(
@@ -404,17 +395,6 @@ function KitchenPage(): React.JSX.Element {
             onConfirmLoad={handleConfirmShiftPrep}
           />
 
-          <KdsReplenishmentPanel
-            warehouses={branchWarehouses}
-            warehouseStocks={branchWarehouseStocks}
-            dailyAvailability={branchAvailability}
-            stockTransfers={branchTransfers}
-            ingredients={state.ingredients}
-            menuItems={state.menuItems}
-            readOnly={isAdminMonitor}
-            onRefresh={refreshState}
-          />
-
           <KdsToolbar
             viewMode={viewMode}
             onViewModeChange={setViewMode}
@@ -491,7 +471,7 @@ function KitchenPage(): React.JSX.Element {
                           : () => handleAdvance(ord.id)
                     }
                     onToggleLineReady={
-                      isAdminMonitor || isServed
+                      isAdminMonitor
                         ? undefined
                         : isServed
                           ? (lineIdx) => handleDeliver(ord.id, lineIdx)
