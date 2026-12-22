@@ -241,7 +241,7 @@ export function ShelfLifeNvlDetailView({
                 onCheckedChange={onIsActiveChange}
               />
               <span className="text-sm font-medium">
-                {isActive ? "ON" : "OFF"}
+                {isActive ? "Đang áp dụng" : "Tạm ngưng"}
               </span>
             </div>
           </div>

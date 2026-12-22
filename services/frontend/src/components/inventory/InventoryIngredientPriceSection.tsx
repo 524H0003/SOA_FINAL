@@ -450,7 +450,11 @@ export function InventoryIngredientPriceSection({
                         {formatVnd(log.oldUnitCost)} →{" "}
                         <strong>{formatVnd(log.newUnitCost)}</strong>
                       </TableCell>
-                      <TableCell>{log.updatedBy}</TableCell>
+                      <TableCell>
+                        {/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(log.updatedBy)
+                          ? "Quản trị HTTT (IT Admin)"
+                          : log.updatedBy || "Quản trị HTTT"}
+                      </TableCell>
                       <TableCell>{log.reason || "—"}</TableCell>
                     </TableRow>
                   ))}

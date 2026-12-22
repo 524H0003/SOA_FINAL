@@ -15,7 +15,6 @@ import {
 import {
   CenteredCell,
   CenteredFormDialog,
-  CompactNumberField,
   DatePickerField,
   FormTwoColGrid,
   InlineRow,
@@ -125,7 +124,7 @@ export function InventoryPoDialogs(
           </SurfaceBox>
 
           <LargeTableBox>
-            <Table className="text-sm [&_td]:px-2.5 [&_th]:px-2.5">
+            <Table className="w-full text-sm [&_td]:px-2 [&_td]:py-2.5 [&_th]:px-2 [&_th]:py-2.5">
               <TableHeader>
                 <TableRow>
                   <TableHead>Nguyên liệu</TableHead>
@@ -166,15 +165,17 @@ export function InventoryPoDialogs(
 
                   return (
                     <TableRow key={line.ingredientId}>
-                      <TableCell>
+                      <TableCell className="max-w-[190px] whitespace-normal">
                         <Stack gap="xs">
-                          <strong>{line.ingredientName}</strong>
-                          <MutedText>
-                            SKU kho: {skuByIng.get(line.ingredientId) || "—"}
+                          <strong className="leading-snug">
+                            {line.ingredientName}
+                          </strong>
+                          <span className="text-muted-foreground text-xs leading-tight break-words">
+                            SKU: {skuByIng.get(line.ingredientId) || "—"}
                             {line.supplierSku
-                              ? ` · SKU NCC: ${line.supplierSku}`
+                              ? ` · NCC: ${line.supplierSku}`
                               : ""}
-                          </MutedText>
+                          </span>
                         </Stack>
                       </TableCell>
                       <TableCell>
@@ -186,7 +187,7 @@ export function InventoryPoDialogs(
                       </TableCell>
                       <TableCell>
                         <CenteredCell>
-                          <CompactNumberField>
+                          <div className="w-24">
                             <Input
                               type="number"
                               step="0.1"
@@ -200,17 +201,19 @@ export function InventoryPoDialogs(
                                 )
                               }
                             />
-                          </CompactNumberField>
+                          </div>
                         </CenteredCell>
                       </TableCell>
                       <TableCell>
-                        <DatePickerField
-                          value={receiptExpiries.get(line.ingredientId) ?? ""}
-                          placeholder="HSD NCC..."
-                          onChange={(nextYmd) =>
-                            onUpdateReceiptExpiry(line.ingredientId, nextYmd)
-                          }
-                        />
+                        <div className="w-36">
+                          <DatePickerField
+                            value={receiptExpiries.get(line.ingredientId) ?? ""}
+                            placeholder="HSD NCC..."
+                            onChange={(nextYmd) =>
+                              onUpdateReceiptExpiry(line.ingredientId, nextYmd)
+                            }
+                          />
+                        </div>
                       </TableCell>
                       <TableCell>
                         <CenteredCell>

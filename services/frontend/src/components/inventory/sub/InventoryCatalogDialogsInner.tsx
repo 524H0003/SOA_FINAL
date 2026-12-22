@@ -306,7 +306,7 @@ export function InventoryCatalogDialogs(
       <CenteredFormDialog
         open={historyModalOpen}
         onOpenChange={setHistoryModalOpen}
-        size="lg"
+        size="xl"
         title="Lịch sử Báo cáo kiểm kê"
         description="Toàn bộ biên bản đối soát tồn kho cuối ngày đã lưu."
         footer={
@@ -346,7 +346,9 @@ export function InventoryCatalogDialogs(
                     <Fragment key={rec.id}>
                       <TableRow>
                         <TableCell>
-                          <RefCodeText>{rec.id}</RefCodeText>
+                          <RefCodeText>
+                            KK-{rec.id.slice(0, 8).toUpperCase()}
+                          </RefCodeText>
                         </TableCell>
                         <TableCell>{formatDateTimeVn(rec.closedAt)}</TableCell>
                         <TableCell>
@@ -376,7 +378,12 @@ export function InventoryCatalogDialogs(
                                 Thất thoát: {formatVnd(rec.shrinkageValue ?? 0)}
                               </MetricValue>
                             </span>
-                            <MutedText>{rec.summary}</MutedText>
+                            <MutedText>
+                              {rec.summary.replace(
+                                /\s*\(Pull-on-Demand\)/gi,
+                                "",
+                              )}
+                            </MutedText>
                             <div>
                               <Button
                                 type="button"

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LargeTabsBox } from "@/src/components/layout/LayoutPrimitives";
 import type {
   Ingredient,
@@ -429,52 +429,13 @@ export function InventoryShelfLifeSection({
         }}
       >
         <div className="flex justify-center">
-          <div
-            className={
-              "bg-card flex flex-wrap items-center justify-center " +
-              "gap-1.5 rounded-full border p-1 shadow-xs"
-            }
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab("nvl")}
-              className={
-                "inline-flex h-9 items-center rounded-full px-4 " +
-                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
-                (activeTab === "nvl"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground")
-              }
-            >
-              Nguyên vật liệu (NVL)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("btp")}
-              className={
-                "inline-flex h-9 items-center rounded-full px-4 " +
-                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
-                (activeTab === "btp"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground")
-              }
-            >
-              Bán thành phẩm (BTP)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("labels")}
-              className={
-                "inline-flex h-9 items-center rounded-full px-4 " +
-                "cursor-pointer text-xs font-bold transition-all sm:text-sm " +
-                (activeTab === "labels"
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground")
-              }
-            >
-              Tem Date & Duyệt hủy ({shelfLifeLabels.length})
-            </button>
-          </div>
+          <TabsList>
+            <TabsTrigger value="nvl">Nguyên vật liệu (NVL)</TabsTrigger>
+            <TabsTrigger value="btp">Bán thành phẩm (BTP)</TabsTrigger>
+            <TabsTrigger value="labels">
+              Tem Date &amp; Duyệt hủy ({shelfLifeLabels.length})
+            </TabsTrigger>
+          </TabsList>
         </div>
 
         <TabsContent value="nvl">

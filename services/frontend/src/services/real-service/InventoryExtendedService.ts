@@ -155,7 +155,7 @@ export class InventoryExtendedService {
     if (!stId) {
       const created = await inventoryApi.createStocktake({
         branch_id: branchId,
-        summary: "Phiếu chốt kiểm kê cuối ngày (Pull-on-Demand)",
+        summary: "Phiếu chốt kiểm kê cuối ngày",
       });
       if (!created.ok) {
         return { ok: false, message: created.error.message };

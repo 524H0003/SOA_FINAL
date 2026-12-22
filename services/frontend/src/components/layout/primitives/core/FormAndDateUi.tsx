@@ -96,12 +96,12 @@ export function CenteredFormDialog({
 }): React.JSX.Element {
   const widthCls =
     size === "xl"
-      ? "w-[95vw] max-w-6xl sm:max-w-6xl p-6 sm:p-8 gap-5"
+      ? "w-[96vw] max-w-[1200px] sm:max-w-[1200px] p-5 sm:p-6 gap-4"
       : size === "lg"
         ? "w-[92vw] max-w-5xl sm:max-w-5xl p-6 sm:p-8 gap-5"
         : "sm:max-w-xl p-6 sm:p-7 gap-5";
   const bodyCls =
-    "max-h-[68vh] overflow-y-auto pr-1 [&_input]:h-11 [&_input]:text-base " +
+    "min-w-0 max-h-[72vh] overflow-y-auto pr-1 [&_input]:h-10 [&_input]:text-sm " +
     "[&_label]:text-sm [&_label]:font-semibold";
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
