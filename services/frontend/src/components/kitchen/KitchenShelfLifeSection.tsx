@@ -277,7 +277,7 @@ export function KitchenShelfLifeSection({
     const staffName = currentUser?.fullName || "Kitchen Staff";
     for (const draft of previewDrafts) {
       const qty = Math.max(1, printCounts.get(draft.id) ?? 1);
-      const batchLabel = `${qty} ${draft.unit}`.trim();
+      const batchLabel = `${qty} tem`;
       const res =
         draft.kind === "RAW"
           ? await restaurantService.openIngredientPackage(
@@ -518,7 +518,7 @@ export function KitchenShelfLifeSection({
         onCreateLabel={async (ingredientId: string) => {
           const res = await restaurantService.openIngredientPackage(
             ingredientId,
-            "1.000",
+            "1 tem",
             1,
             "Kitchen Staff",
           );

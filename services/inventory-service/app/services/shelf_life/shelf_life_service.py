@@ -41,7 +41,7 @@ class ShelfLifeService:
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail={
                         "code": "RULE_ID_REQUIRED",
-                        "message": "rule_id required for RAW_OPENED",
+                        "message": "Nguyên liệu này chưa được cấu hình quy tắc HSD sau khui.",
                     },
                 )
             rule = (

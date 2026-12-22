@@ -156,7 +156,7 @@ export function ShelfLifeLabelsCard({
                 <TableHeader>
                   <TableRow>
                     <TableHead>Mặt hàng</TableHead>
-                    <TableHead>Loại / Định lượng</TableHead>
+                    <TableHead>Số tem</TableHead>
                     <TableHead>Giờ bắt đầu</TableHead>
                     <TableHead>Hết hạn hiệu lực</TableHead>
                     <TableHead>Ngày cập nhật</TableHead>
@@ -271,7 +271,7 @@ export function ShelfLifeLabelsCard({
         }}
         size="md"
         title={`Báo hủy lô hết hạn — ${reportTarget?.itemName ?? ""}`}
-        description="Chuyển tem sang trạng thái Chờ duyệt hủy để Quản lý xác nhận trừ tồn."
+        description="Chuyển tem sang Chờ duyệt hủy (không trừ tồn kho)."
         footer={
           <>
             <Button variant="outline" onClick={() => setReportTarget(null)}>

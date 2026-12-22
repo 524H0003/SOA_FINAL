@@ -53,11 +53,12 @@ group Bếp in tem và báo hủy lô hết hạn
   Gateway --> Kitchen: 200 OK
 end
 
-group Quản lý duyệt hủy trừ tồn kho
+group Quản lý duyệt hủy tem giấy
   Manager -> Gateway: POST /api/v1/shelf-life/labels/{labelId}/approve-disposal
   Gateway -> InventoryService: approveDisposal(labelId, actorId)
   activate InventoryService
-  InventoryService -> ShelfRepo: approveDisposalAndDeductStock(labelId)
+  InventoryService -> ShelfRepo: markLabelDisposed(labelId)
+  note right of InventoryService: Không trừ tồn kho vật lý;\nhủy hàng thực tế thực hiện ở UC-039
   InventoryService --> Gateway: 200 OK
   deactivate InventoryService
   Gateway --> Manager: 200 OK

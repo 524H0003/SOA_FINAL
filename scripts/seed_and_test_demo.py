@@ -407,15 +407,15 @@ def _seed_inventory_and_shelf_life(
             },
         )
 
-    for ing_name, hours in (("Ba Chỉ Bò Mỹ", 24), ("Tôm Sú Tươi", 12), ("Cốt Lẩu Thái", 48)):
+    for name, _category, _unit, _cost, _min_th, _init_qty, shelf_hours in ING_SPECS:
         admin.json(
             "PUT",
             "/api/v1/shelf-life/rules",
             (200,),
             {
-                "ingredient_id": str(ing_by_name[ing_name]["id"]),
+                "ingredient_id": str(ing_by_name[name]["id"]),
                 "item_type": "RAW_OPENED",
-                "shelf_life_hours": hours,
+                "shelf_life_hours": int(shelf_hours),
                 "storage_condition": "CHILLED",
                 "is_active": True,
             },
