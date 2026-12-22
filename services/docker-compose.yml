@@ -417,6 +417,8 @@ services:
     container_name: payment_service_api
     restart: unless-stopped
     env_file:
+      - path: ../.env
+        required: false
       - path: ./payment-service/.env
         required: false
     environment:
@@ -547,6 +549,8 @@ services:
     restart: unless-stopped
     command: ["uvicorn", "app.worker_main:app", "--host", "0.0.0.0", "--port", "80"]
     env_file:
+      - path: ../.env
+        required: false
       - path: ./payment-service/.env
         required: false
     environment:
