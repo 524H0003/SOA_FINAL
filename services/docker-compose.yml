@@ -1,16 +1,62 @@
-version: '3.8'
+name: soa-final
 
 services:
   # ===========================================
-  # SHARED INFRASTRUCTURE
+  # MESSAGE BROKER & OBSERVABILITY
   # ===========================================
-
-  redis:
-    image: redis:8-alpine
-    container_name: redis_cache
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: rabbitmq_broker
     restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-soa_rabbit}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-change_me_rabbit}
+    command: >
+      sh -c "rabbitmq-plugins enable --offline rabbitmq_prometheus && rabbitmq-server"
+    volumes:
+      - broker_data:/var/lib/rabbitmq
     networks:
       - soa-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: prometheus_server
+    restart: unless-stopped
+    command:
+      - "--config.file=/prometheus-config/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    volumes:
+      - ./monitoring:/prometheus-config:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - soa-network
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: grafana_dashboard
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change_me_grafana}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - soa-network
+    depends_on:
+      - prometheus
 
   # ===========================================
   # USER AUTH SERVICE + DATABASE
@@ -20,15 +66,15 @@ services:
     container_name: user_auth_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: user_auth
-      POSTGRES_PASSWORD: user_auth123
-      POSTGRES_DB: user_auth
+      POSTGRES_USER: ${USER_AUTH_DB_USER:-user_auth}
+      POSTGRES_PASSWORD: ${USER_AUTH_DB_PASSWORD:-change_me_user_auth}
+      POSTGRES_DB: ${USER_AUTH_DB_NAME:-user_auth}
     volumes:
-      - user_postgres_data:/var/lib/postgresql/data
+      - user_auth_db_data:/var/lib/postgresql/data
     networks:
       - soa-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user_auth -d user_auth"]
+      test: ["CMD-SHELL", "pg_isready -U ${USER_AUTH_DB_USER:-user_auth} -d ${USER_AUTH_DB_NAME:-user_auth}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -42,11 +88,128 @@ services:
     container_name: user_auth_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://user_auth:user_auth123@user-auth-db:5432/user_auth
+      DATABASE_URL: postgresql+psycopg://${USER_AUTH_DB_USER:-user_auth}:${USER_AUTH_DB_PASSWORD:-change_me_user_auth}@user-auth-db:5432/${USER_AUTH_DB_NAME:-user_auth}
+      SECRET_KEY: ${SECRET_KEY:-change_me_to_a_32_byte_random_secret_key}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+      SESSION_INACTIVITY_MINUTES: ${SESSION_INACTIVITY_MINUTES:-5}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-60}
     networks:
       - soa-network
     depends_on:
       user-auth-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
+  # MEDIA STORAGE & DISTRIBUTION
+  # ===========================================
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: minio_storage
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-soa_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - soa-network
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: minio_bucket_init
+    restart: "no"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-soa_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+      MINIO_BUCKET: ${MINIO_BUCKET:-restaurant-media}
+    entrypoint: >
+      /bin/sh -c "
+      until /usr/bin/mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD; do sleep 2; done;
+      /usr/bin/mc mb --ignore-existing local/$$MINIO_BUCKET;
+      /usr/bin/mc anonymous set download local/$$MINIO_BUCKET;
+      exit 0;
+      "
+    networks:
+      - soa-network
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  imgproxy:
+    image: darthsim/imgproxy:v3.27.2
+    container_name: imgproxy_server
+    restart: unless-stopped
+    environment:
+      IMGPROXY_BIND: ":8080"
+      IMGPROXY_USE_S3: "true"
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-soa_minio}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+      IMGPROXY_S3_REGION: ${MINIO_REGION:-us-east-1}
+      IMGPROXY_S3_ENDPOINT: http://minio:9000
+      IMGPROXY_ALLOWED_SOURCES: s3://
+      IMGPROXY_MAX_SRC_RESOLUTION: ${IMGPROXY_MAX_SRC_RESOLUTION:-20}
+    ports:
+      - "8085:8080"
+    networks:
+      - soa-network
+    depends_on:
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  media-service:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: media-service
+    container_name: media_service_api
+    restart: unless-stopped
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-soa_minio}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-change_me_minio}
+      MINIO_BUCKET: ${MINIO_BUCKET:-restaurant-media}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost/media}
+      IMGPROXY_BASE_URL: ${MEDIA_BASE_URL:-http://localhost/media}
+      USER_AUTH_SERVICE_URL: http://user-auth-service
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+    networks:
+      - soa-network
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+      user-auth-service:
         condition: service_healthy
     healthcheck:
       test:
@@ -69,15 +232,15 @@ services:
     container_name: restaurant_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: restaurant
-      POSTGRES_PASSWORD: restaurant123
-      POSTGRES_DB: restaurant
+      POSTGRES_USER: ${RESTAURANT_DB_USER:-restaurant}
+      POSTGRES_PASSWORD: ${RESTAURANT_DB_PASSWORD:-change_me_restaurant}
+      POSTGRES_DB: ${RESTAURANT_DB_NAME:-restaurant}
     volumes:
-      - restaurant_postgres_data:/var/lib/postgresql/data
+      - restaurant_db_data:/var/lib/postgresql/data
     networks:
       - soa-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U restaurant -d restaurant"]
+      test: ["CMD-SHELL", "pg_isready -U ${RESTAURANT_DB_USER:-restaurant} -d ${RESTAURANT_DB_NAME:-restaurant}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -91,12 +254,15 @@ services:
     container_name: restaurant_service_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://restaurant:restaurant123@restaurant-db:5432/restaurant
-      USER_AUTH_SERVICE_URL: http://user-auth-service
+      DATABASE_URL: postgresql+psycopg://${RESTAURANT_DB_USER:-restaurant}:${RESTAURANT_DB_PASSWORD:-change_me_restaurant}@restaurant-db:5432/${RESTAURANT_DB_NAME:-restaurant}
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-http://localhost/media}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
     depends_on:
       restaurant-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
@@ -121,15 +287,15 @@ services:
     container_name: order_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: order
-      POSTGRES_PASSWORD: order123
-      POSTGRES_DB: order
+      POSTGRES_USER: ${ORDER_DB_USER:-order}
+      POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD:-change_me_order}
+      POSTGRES_DB: ${ORDER_DB_NAME:-order}
     volumes:
-      - order_postgres_data:/var/lib/postgresql/data
+      - order_db_data:/var/lib/postgresql/data
     networks:
       - soa-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U order -d order"]
+      test: ["CMD-SHELL", "pg_isready -U ${ORDER_DB_USER:-order} -d ${ORDER_DB_NAME:-order}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -143,12 +309,14 @@ services:
     container_name: order_service_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://order:order123@order-db:5432/order
-      USER_AUTH_SERVICE_URL: http://user-auth-service
+      DATABASE_URL: postgresql+psycopg://${ORDER_DB_USER:-order}:${ORDER_DB_PASSWORD:-change_me_order}@order-db:5432/${ORDER_DB_NAME:-order}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
     depends_on:
       order-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
@@ -173,15 +341,15 @@ services:
     container_name: inventory_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: inventory
-      POSTGRES_PASSWORD: inventory123
-      POSTGRES_DB: inventory
+      POSTGRES_USER: ${INVENTORY_DB_USER:-inventory}
+      POSTGRES_PASSWORD: ${INVENTORY_DB_PASSWORD:-change_me_inventory}
+      POSTGRES_DB: ${INVENTORY_DB_NAME:-inventory}
     volumes:
-      - inventory_postgres_data:/var/lib/postgresql/data
+      - inventory_db_data:/var/lib/postgresql/data
     networks:
       - soa-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U inventory -d inventory"]
+      test: ["CMD-SHELL", "pg_isready -U ${INVENTORY_DB_USER:-inventory} -d ${INVENTORY_DB_NAME:-inventory}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -195,12 +363,14 @@ services:
     container_name: inventory_service_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://inventory:inventory123@inventory-db:5432/inventory
-      USER_AUTH_SERVICE_URL: http://user-auth-service
+      DATABASE_URL: postgresql+psycopg://${INVENTORY_DB_USER:-inventory}:${INVENTORY_DB_PASSWORD:-change_me_inventory}@inventory-db:5432/${INVENTORY_DB_NAME:-inventory}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
     depends_on:
       inventory-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
@@ -225,15 +395,15 @@ services:
     container_name: payment_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: payment
-      POSTGRES_PASSWORD: payment123
-      POSTGRES_DB: payment
+      POSTGRES_USER: ${PAYMENT_DB_USER:-payment}
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:-change_me_payment}
+      POSTGRES_DB: ${PAYMENT_DB_NAME:-payment}
     volumes:
-      - payment_postgres_data:/var/lib/postgresql/data
+      - payment_db_data:/var/lib/postgresql/data
     networks:
       - soa-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U payment -d payment"]
+      test: ["CMD-SHELL", "pg_isready -U ${PAYMENT_DB_USER:-payment} -d ${PAYMENT_DB_NAME:-payment}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -246,13 +416,18 @@ services:
         SERVICE_NAME: payment-service
     container_name: payment_service_api
     restart: unless-stopped
+    env_file:
+      - path: ./payment-service/.env
+        required: false
     environment:
-      DATABASE_URL: postgresql://payment:payment123@payment-db:5432/payment
-      USER_AUTH_SERVICE_URL: http://user-auth-service
+      DATABASE_URL: postgresql+psycopg://${PAYMENT_DB_USER:-payment}:${PAYMENT_DB_PASSWORD:-change_me_payment}@payment-db:5432/${PAYMENT_DB_NAME:-payment}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
     depends_on:
       payment-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
@@ -277,15 +452,15 @@ services:
     container_name: promotion_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: promotion
-      POSTGRES_PASSWORD: promotion123
-      POSTGRES_DB: promotion
+      POSTGRES_USER: ${PROMOTION_DB_USER:-promotion}
+      POSTGRES_PASSWORD: ${PROMOTION_DB_PASSWORD:-change_me_promotion}
+      POSTGRES_DB: ${PROMOTION_DB_NAME:-promotion}
     volumes:
-      - promotion_postgres_data:/var/lib/postgresql/data
+      - promotion_db_data:/var/lib/postgresql/data
     networks:
       - soa-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U promotion -d promotion"]
+      test: ["CMD-SHELL", "pg_isready -U ${PROMOTION_DB_USER:-promotion} -d ${PROMOTION_DB_NAME:-promotion}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -299,12 +474,14 @@ services:
     container_name: promotion_service_api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://promotion:promotion123@promotion-db:5432/promotion
-      USER_AUTH_SERVICE_URL: http://user-auth-service
+      DATABASE_URL: postgresql+psycopg://${PROMOTION_DB_USER:-promotion}:${PROMOTION_DB_PASSWORD:-change_me_promotion}@promotion-db:5432/${PROMOTION_DB_NAME:-promotion}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
     networks:
       - soa-network
     depends_on:
       promotion-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       user-auth-service:
         condition: service_healthy
@@ -322,7 +499,157 @@ services:
       start_period: 15s
 
   # ===========================================
-  # FRONTEND SERVICE
+  # EVENT WORKERS (Background event processing)
+  # ===========================================
+  order-worker:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: order-service
+    container_name: order_worker
+    restart: unless-stopped
+    command: ["uvicorn", "app.worker_main:app", "--host", "0.0.0.0", "--port", "80"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${ORDER_DB_USER:-order}:${ORDER_DB_PASSWORD:-change_me_order}@order-db:5432/${ORDER_DB_NAME:-order}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+    networks:
+      - soa-network
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      user-auth-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  payment-worker:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: payment-service
+    container_name: payment_worker
+    restart: unless-stopped
+    command: ["uvicorn", "app.worker_main:app", "--host", "0.0.0.0", "--port", "80"]
+    env_file:
+      - path: ./payment-service/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${PAYMENT_DB_USER:-payment}:${PAYMENT_DB_PASSWORD:-change_me_payment}@payment-db:5432/${PAYMENT_DB_NAME:-payment}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+    networks:
+      - soa-network
+    depends_on:
+      payment-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      user-auth-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  inventory-worker:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: inventory-service
+    container_name: inventory_worker
+    restart: unless-stopped
+    command: ["uvicorn", "app.worker_main:app", "--host", "0.0.0.0", "--port", "80"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${INVENTORY_DB_USER:-inventory}:${INVENTORY_DB_PASSWORD:-change_me_inventory}@inventory-db:5432/${INVENTORY_DB_NAME:-inventory}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+    networks:
+      - soa-network
+    depends_on:
+      inventory-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      user-auth-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  promotion-worker:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        SERVICE_NAME: promotion-service
+    container_name: promotion_worker
+    restart: unless-stopped
+    command: ["uvicorn", "app.worker_main:app", "--host", "0.0.0.0", "--port", "80"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${PROMOTION_DB_USER:-promotion}:${PROMOTION_DB_PASSWORD:-change_me_promotion}@promotion-db:5432/${PROMOTION_DB_NAME:-promotion}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:80,http://localhost:5173}
+    networks:
+      - soa-network
+    depends_on:
+      promotion-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      user-auth-service:
+        condition: service_healthy
+      promotion-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ===========================================
+  # FRONTEND + NGINX API GATEWAY
   # ===========================================
   frontend:
     build:
@@ -335,20 +662,59 @@ services:
     networks:
       - soa-network
     depends_on:
-      - user-auth-service
-      - restaurant-service
-      - order-service
-      - inventory-service
-      - payment-service
-      - promotion-service
+      user-auth-service:
+        condition: service_healthy
+      restaurant-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      promotion-service:
+        condition: service_healthy
+      media-service:
+        condition: service_healthy
+      imgproxy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================
+  # PUBLIC HTTPS TUNNEL (ngrok - profile: public)
+  # Run with: docker compose --profile public up -d
+  # ===========================================
+  ngrok:
+    image: ngrok/ngrok:3-alpine
+    container_name: ngrok_tunnel
+    profiles: ["public"]
+    restart: unless-stopped
+    command: ["http", "frontend:80"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    ports:
+      - "4040:4040"
+    networks:
+      - soa-network
+    depends_on:
+      frontend:
+        condition: service_healthy
 
 volumes:
-  user_postgres_data:
-  restaurant_postgres_data:
-  order_postgres_data:
-  inventory_postgres_data:
-  payment_postgres_data:
-  promotion_postgres_data:
+  user_auth_db_data:
+  restaurant_db_data:
+  order_db_data:
+  inventory_db_data:
+  payment_db_data:
+  promotion_db_data:
+  broker_data:
+  minio_data:
+  prometheus_data:
+  grafana_data:
 
 networks:
   soa-network:

@@ -1,7 +1,13 @@
 @startuml domain-class-diagram
+
+title Sơ đồ lớp miền - Hệ thống Đặt món & Vận hành Nhà hàng Lẩu À la carte
+
+hide empty methods
+
 package "User Auth Service" {
   class User {
     +id: UUID
+    +branch_id: UUID
     +email: String
     +phone: String
     +password_hash: String
@@ -26,7 +32,7 @@ package "User Auth Service" {
     +revoked_at: DateTime
   }
 
-  User "*" -- "1" UserRole : "has role"
+  User "*" -- "1" UserRole : có vai trò
   User "1" -- "*" Session
 }
 
@@ -39,7 +45,7 @@ package "Restaurant Service" {
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class Branch {
     +id: UUID
     +restaurant_id: UUID
@@ -50,7 +56,7 @@ package "Restaurant Service" {
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class Category {
     +id: UUID
     +restaurant_id: UUID
@@ -58,7 +64,7 @@ package "Restaurant Service" {
     +display_order: Integer
     +is_active: Boolean
   }
-  
+
   class MenuItem {
     +id: UUID
     +category_id: UUID
@@ -71,7 +77,7 @@ package "Restaurant Service" {
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class Table {
     +id: UUID
     +branch_id: UUID
@@ -81,7 +87,7 @@ package "Restaurant Service" {
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class TableSession {
     +id: UUID
     +table_id: UUID
@@ -91,12 +97,36 @@ package "Restaurant Service" {
     +closed_at: DateTime
     +status: String
   }
-  
+
+  class ServiceCall {
+    +id: UUID
+    +branch_id: UUID
+    +session_id: UUID
+    +table_number: String
+    +request_type: String
+    +resolved: Boolean
+    +created_at: DateTime
+  }
+
+  class CustomerReview {
+    +id: UUID
+    +branch_id: UUID
+    +table_number: String
+    +order_id: UUID
+    +rating: Integer
+    +topic: String
+    +comment: String
+    +created_at: DateTime
+  }
+
   Restaurant "1" -- "*" Branch
   Restaurant "1" -- "*" Category
   Category "1" -- "*" MenuItem
   Branch "1" -- "*" Table
   Table "1" -- "0..1" TableSession
+  Branch "1" -- "*" ServiceCall
+  TableSession "1" -- "*" ServiceCall
+  Branch "1" -- "*" CustomerReview
 }
 
 package "Order Service" {
@@ -119,6 +149,7 @@ package "Order Service" {
     +quantity: Integer
     +unit_price: Decimal
     +note: String
+    +status: String
     +created_at: DateTime
     +updated_at: DateTime
   }
@@ -136,6 +167,7 @@ package "Order Service" {
     +created_at: DateTime
   }
 
+  Order "1" -- "*" OrderItem
   Order "1" -- "0..1" Quote
 }
 
@@ -150,27 +182,28 @@ package "Inventory Service" {
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class Warehouse {
     +id: UUID
     +branch_id: UUID
     +name: String
     +location: String
+    +is_default: Boolean
     +is_active: Boolean
     +created_at: DateTime
     +updated_at: DateTime
   }
-  
+
   class Stock {
     +id: UUID
     +warehouse_id: UUID
     +ingredient_id: UUID
     +quantity_on_hand: Decimal
     +reserved_quantity: Decimal
-    +reorder_level: Decimal
+    +primary_expiry_date: Date
     +updated_at: DateTime
   }
-  
+
   class Recipe {
     +id: UUID
     +menu_item_id: UUID
@@ -179,7 +212,7 @@ package "Inventory Service" {
     +effective_to: DateTime
     +is_active: Boolean
   }
-  
+
   class RecipeItem {
     +id: UUID
     +recipe_id: UUID
@@ -187,7 +220,7 @@ package "Inventory Service" {
     +quantity_per_unit: Decimal
     +unit: String
   }
-  
+
   class StockLedger {
     +id: UUID
     +warehouse_id: UUID
@@ -198,7 +231,7 @@ package "Inventory Service" {
     +reference_id: UUID
     +created_at: DateTime
   }
-  
+
   class StockHold {
     +id: UUID
     +warehouse_id: UUID
@@ -213,17 +246,69 @@ package "Inventory Service" {
     +consumed_at: DateTime
     +released_at: DateTime
   }
-  
+
+  class IngredientPriceHistory {
+    +id: UUID
+    +ingredient_id: UUID
+    +old_unit_cost: Decimal
+    +new_unit_cost: Decimal
+    +updated_by: UUID
+    +effective_at: DateTime
+  }
+
+  class ShelfLifeRule {
+    +id: UUID
+    +ingredient_id: UUID
+    +item_type: String
+    +shelf_life_hours: Integer
+    +storage_condition: String
+    +is_active: Boolean
+  }
+
+  class ShelfLifeLabel {
+    +id: UUID
+    +rule_id: UUID
+    +branch_id: UUID
+    +printed_by: UUID
+    +prepared_at: DateTime
+    +expires_at: DateTime
+  }
+
+  class WasteDisposal {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity: Decimal
+    +reason: String
+    +disposed_by: UUID
+    +created_at: DateTime
+  }
+
   Ingredient "1" -- "*" Stock
   Warehouse "1" -- "*" Stock
-  MenuItem "1" -- "*" Recipe
   Recipe "1" -- "*" RecipeItem
   RecipeItem "1" -- "1" Ingredient
   Stock "1" -- "*" StockLedger
   Stock "1" -- "*" StockHold
+  Ingredient "1" -- "*" IngredientPriceHistory
+  Ingredient "1" -- "0..1" ShelfLifeRule
+  ShelfLifeRule "1" -- "*" ShelfLifeLabel
+  Warehouse "1" -- "*" WasteDisposal
+  Ingredient "1" -- "*" WasteDisposal
+  WasteDisposal "1" -- "1" StockLedger : ghi nhận
 }
 
 package "Payment Service" {
+  class PaymentGatewayConfig {
+    +id: UUID
+    +provider: String
+    +payment_method: String
+    +supported_currency: String
+    +webhook_secret_ref: String
+    +priority: Integer
+    +active: Boolean
+  }
+
   class PaymentAttempt {
     +id: UUID
     +order_id: UUID
@@ -231,13 +316,15 @@ package "Payment Service" {
     +amount: Decimal
     +currency: String
     +method: String
+    +gateway_config_id: UUID
+    +provider: String
     +idempotency_key: String
     +status: String
     +gateway_ref: String
     +created_at: DateTime
     +completed_at: DateTime
   }
-  
+
   class PaymentResult {
     +id: UUID
     +attempt_id: UUID
@@ -246,7 +333,8 @@ package "Payment Service" {
     +paid_at: DateTime
     +verified_by: String
   }
-  
+
+  PaymentGatewayConfig "1" -- "0..*" PaymentAttempt : định tuyến
   PaymentAttempt "1" -- "0..1" PaymentResult
 }
 
@@ -271,6 +359,7 @@ package "Promotion Service" {
   class VoucherHold {
     +id: UUID
     +campaign_id: UUID
+    +order_id: UUID
     +quote_version: Integer
     +hold_type: String
     +status: String
@@ -279,7 +368,7 @@ package "Promotion Service" {
     +consumed_at: DateTime
     +released_at: DateTime
   }
-  
+
   class VoucherUsage {
     +id: UUID
     +campaign_id: UUID
@@ -288,32 +377,9 @@ package "Promotion Service" {
     +discount_applied: Decimal
     +used_at: DateTime
   }
-  
+
   Campaign "1" -- "*" VoucherHold
   Campaign "1" -- "*" VoucherUsage
-}
-
-package "Email Service" {
-  class EmailQueue {
-    +id: UUID
-    +to_email: String
-    +subject: String
-    +body_text: String
-    +body_html: String
-    +status: String
-    +retry_count: Integer
-    +created_at: DateTime
-    +sent_at: DateTime
-  }
-  
-  class EmailTemplate {
-    +id: UUID
-    +name: String
-    +subject_template: String
-    +body_text_template: String
-    +body_html_template: String
-    +variables: JSON
-  }
 }
 
 @enduml

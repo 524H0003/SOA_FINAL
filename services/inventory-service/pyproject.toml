@@ -8,14 +8,14 @@ version = "1.0.0"
 requires-python = ">=3.11"
 dependencies = [
     "soa-shared==1.0.0",
-    "fastapi>=0.109.0",
-    "fastapi-controllers",
+    "fastapi==0.165.1",
+    "fastapi-controllers==0.4.0",
+    "opentelemetry-api==1.45.3",
     "uvicorn[standard]>=0.27.0",
     "pydantic>=2.5.0",
     "pydantic-settings>=2.1.0",
     "SQLAlchemy>=2.1",
     "psycopg[binary]>=3.1",
-    "mimesis",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +27,7 @@ dev = [
     "pytest-asyncio>=0.24.0",
     "mypy>=1.8.0",
     "ruff>=0.9.0",
+    "pylint>=3.0",
 ]
 
 [tool.setuptools.packages.find]

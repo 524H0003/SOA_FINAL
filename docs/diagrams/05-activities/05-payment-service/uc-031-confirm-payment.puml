@@ -1,0 +1,64 @@
+@startuml uc_031_confirm_payment
+title Hoạt động - UC-031: Xác nhận kết quả thanh toán
+
+|Hệ thống / Quản trị|
+start
+:Nhận kết quả PaymentSucceeded / PaymentFailed / chưa rõ kèm provider và gateway_config_id;
+
+|Inventory Service|
+:Nhận PaymentSucceeded:
+  :Kiểm tra eventId đã xử lý (loại bỏ trùng lặp);
+  :Trong giao dịch database riêng;
+fork
+    :Chuyển hold đã giữ chỗ sang CONSUMED_RESERVED;
+fork again
+    :Ghi outbox StockConsumed, LowStockDetected nếu cần;
+end fork
+  :Phát sự kiện, xác nhận sau cam kết;
+
+:Nhận PaymentFailed:
+  :Kiểm tra eventId đã xử lý;
+  :Trong giao dịch database riêng: giải phóng hold chưa tiêu thụ;
+  :Xác nhận sự kiện;
+
+:Nhận PaymentReconciliationRequired:
+  :Giữ trạng thái PAYMENT_PENDING;
+  :Tiếp tục bảo vệ hold;
+  :Chờ đối soát;
+
+|Promotion Service|
+:Nhận PaymentSucceeded:
+  :Kiểm tra eventId, tra cứu hold voucher theo orderId;
+  :Trong giao dịch database riêng: chuyển hold USED, ghi lịch sử;
+  :Xác nhận sự kiện;
+
+:Nhận PaymentFailed:
+  :Kiểm tra eventId, tra cứu hold voucher;
+  :Trong giao dịch database riêng: giải phóng hold voucher;
+  :Xác nhận sự kiện;
+
+|Order Service|
+:Nhận PaymentSucceeded và StockConsumed (thứ tự bất kỳ):
+  :Khử trùng eventId;
+  :Lưu độc lập trạng thái payment và stock;
+  :Khi có cả hai: lưu đơn CONFIRMED;
+  :Trả trạng thái cho truy vấn (UC-016);
+
+:Nhận PaymentFailed:
+  :Khử trùng eventId;
+  :Lưu đơn PAYMENT_FAILED;
+  :Trả trạng thái;
+
+:Nhận PaymentReconciliationRequired:
+  :Giữ PAYMENT_PENDING;
+  :Chờ đối soát;
+
+|Quản lý|
+:Nhận đối soát cuối ngày;
+:Chốt sổ tồn vật lý theo đã tiêu thụ/đã giữ chỗ;
+:Ghi chênh lệch và phát StockReconciled;
+
+|Hệ thống / Quản trị|
+:Quy trình xác nhận hoàn tất;
+stop
+@enduml

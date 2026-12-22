@@ -1,0 +1,28 @@
+@startuml uc-002-logout
+
+title UC-002: Đăng xuất phiên - Sơ đồ trình tự
+
+actor "Người dùng (ACT-01/ACT-02)" as User
+participant "Cổng API" as Gateway
+participant "User Service (SYS-01)" as AuthService
+participant "Kho lưu trữ phiên" as SessionRepo
+
+User -> Gateway: POST /api/v1/auth/logout
+Gateway -> AuthService: revokeSession(sessionId)
+
+activate AuthService
+AuthService -> SessionRepo: findValidBySessionId(sessionId)
+alt Không tìm thấy phiên hoặc phiên đã bị thu hồi
+  AuthService -> SessionRepo: deleteExpired() // dọn dẹp
+  AuthService --> Gateway: 200 OK
+  Gateway --> User: 200 OK
+else Tìm thấy phiên
+  AuthService -> SessionRepo: revoke(sessionId)
+  SessionRepo --> AuthService: đã thu hồi
+  AuthService --> Gateway: 200 OK
+  Gateway --> User: 200 OK
+end
+
+deactivate AuthService
+
+@enduml

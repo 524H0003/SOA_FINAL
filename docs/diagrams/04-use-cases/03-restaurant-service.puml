@@ -1,26 +1,39 @@
 @startuml restaurant_service_use_cases
-title Use Case - Restaurant Service (UC-007–UC-012)
+title Use Case - Restaurant Service (UC-006–UC-011, UC-041, UC-043)
 
 actor "Khách hàng (ACT-01)" as Customer
-actor "Thu ngân (ACT-02)" as Staff
+actor "Nhân viên phục vụ (ACT-02)" as Staff
 actor "Quản lý (ACT-03)" as Manager
-actor "Order Service (ACT-09)" as OrderService
+actor "Quản trị HTTT (ACT-05)" as ITAdmin
 
 rectangle "Restaurant Service" {
-  usecase "UC-007: Xem thực đơn" as UC007
-  usecase "UC-008: Quản lý chi nhánh" as UC008
-  usecase "UC-009: Quản lý thực đơn" as UC009
-  usecase "UC-010: Quản lý bàn" as UC010
-  usecase "UC-011: Mở phiên phục vụ bàn" as UC011
-  usecase "UC-012: Đóng phiên phục vụ bàn" as UC012
+  usecase "UC-006: Xem thực đơn" as UC006
+  usecase "UC-007: Quản lý chi nhánh" as UC007
+  usecase "UC-008: Quản lý thực đơn" as UC008
+  usecase "UC-009: Quản lý bàn và khu vực bàn" as UC009
+  usecase "UC-010: Mở phiên phục vụ bàn" as UC010
+  usecase "UC-011: Đóng phiên phục vụ bàn" as UC011
+  usecase "UC-041: Gửi và xem đánh giá khách hàng" as UC041
+  usecase "UC-043: Tạo và xử lý yêu cầu phục vụ tại bàn" as UC043
 }
 
-Customer --> UC007
-Staff --> UC007
+Customer --> UC006
+Customer --> UC041
+Customer --> UC043
+
+Staff --> UC006
+Staff --> UC009
 Staff --> UC010
 Staff --> UC011
-Staff --> UC012
+Staff --> UC043
+
+Manager --> UC006
 Manager --> UC008
-Manager --> UC009
+Manager --> UC041
+
+ITAdmin --> UC007
+ITAdmin --> UC008
+ITAdmin --> UC009
+ITAdmin --> UC041
 
 @enduml

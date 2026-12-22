@@ -1,13 +1,18 @@
 @startuml inventory-service-domain
 
-title Domain Class Diagram - Inventory Service
+title Sơ đồ lớp miền - Inventory Service
+
+hide empty methods
 
 package "Inventory Service" {
   class Ingredient {
     +id: UUID
     +name: String
+    +category: String
     +unit: String
     +unit_cost: Decimal
+    +min_threshold: Decimal
+    +opened_shelf_life_hours: Integer
     +supplier_ref: String
     +is_active: Boolean
     +created_at: DateTime
@@ -18,7 +23,9 @@ package "Inventory Service" {
     +id: UUID
     +branch_id: UUID
     +name: String
+    +storage_type: String
     +location: String
+    +is_default: Boolean
     +is_active: Boolean
     +created_at: DateTime
     +updated_at: DateTime
@@ -30,8 +37,39 @@ package "Inventory Service" {
     +ingredient_id: UUID
     +quantity_on_hand: Decimal
     +reserved_quantity: Decimal
-    +reorder_level: Decimal
+    +primary_expiry_date: Date
     +updated_at: DateTime
+  }
+
+  class Supplier {
+    +id: UUID
+    +name: String
+    +phone: String
+    +category: String
+    +contract_code: String
+    +is_active: Boolean
+  }
+
+  class PurchaseOrder {
+    +id: UUID
+    +branch_id: UUID
+    +warehouse_id: UUID
+    +supplier_id: UUID
+    +order_date: Date
+    +expected_date: Date
+    +received_at: DateTime
+    +status: String
+    +note: String
+  }
+
+  class PurchaseOrderLine {
+    +id: UUID
+    +purchase_order_id: UUID
+    +ingredient_id: UUID
+    +unit: String
+    +ordered_qty: Decimal
+    +received_qty: Decimal
+    +unit_cost: Decimal
   }
 
   class Recipe {
@@ -77,13 +115,84 @@ package "Inventory Service" {
     +released_at: DateTime
   }
 
+  class IngredientPriceHistory {
+    +id: UUID
+    +ingredient_id: UUID
+    +old_unit_cost: Decimal
+    +new_unit_cost: Decimal
+    +updated_by: UUID
+    +effective_at: DateTime
+  }
+
+  class ShelfLifeRule {
+    +id: UUID
+    +ingredient_id: UUID
+    +item_type: String
+    +shelf_life_hours: Integer
+    +storage_condition: String
+    +is_active: Boolean
+  }
+
+  class PrepTemplate {
+    +id: UUID
+    +name: String
+    +source_ingredient_id: UUID
+    +unit: String
+    +prep_shelf_life_hours: Integer
+  }
+
+  class LabelTemplateConfig {
+    +id: UUID
+    +header_title: String
+    +show_type_badge: Boolean
+    +show_started_at: Boolean
+    +show_created_by: Boolean
+    +storage_note: String
+  }
+
+  class ShelfLifeLabel {
+    +id: UUID
+    +rule_id: UUID
+    +prep_template_id: UUID
+    +branch_id: UUID
+    +label_type: String
+    +deduct_stock_qty: Decimal
+    +status: String
+    +printed_by: UUID
+    +prepared_at: DateTime
+    +effective_expiry_at: DateTime
+    +disposed_by: UUID
+  }
+
+  class WasteDisposal {
+    +id: UUID
+    +warehouse_id: UUID
+    +ingredient_id: UUID
+    +quantity: Decimal
+    +reason_category: String
+    +reason_detail: String
+    +disposed_by: UUID
+    +created_at: DateTime
+  }
+
   Ingredient "1" -- "*" Stock
   Warehouse "1" -- "*" Stock
-  MenuItem "1" -- "*" Recipe
+  Supplier "1" -- "*" PurchaseOrder
+  Warehouse "1" -- "*" PurchaseOrder
+  PurchaseOrder "1" -- "*" PurchaseOrderLine
+  PurchaseOrderLine "*" -- "1" Ingredient
   Recipe "1" -- "*" RecipeItem
   RecipeItem "1" -- "1" Ingredient
   Stock "1" -- "*" StockLedger
   Stock "1" -- "*" StockHold
+  Ingredient "1" -- "*" IngredientPriceHistory
+  Ingredient "1" -- "0..1" ShelfLifeRule
+  Ingredient "1" -- "*" PrepTemplate
+  ShelfLifeRule "1" -- "*" ShelfLifeLabel
+  PrepTemplate "0..1" -- "*" ShelfLifeLabel
+  Warehouse "1" -- "*" WasteDisposal
+  Ingredient "1" -- "*" WasteDisposal
+  WasteDisposal "1" -- "1" StockLedger : ghi nhận
 }
 
 @enduml

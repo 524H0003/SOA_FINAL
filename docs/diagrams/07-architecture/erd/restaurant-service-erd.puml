@@ -1,12 +1,15 @@
 @startuml restaurant-service-erd
 
-title ERD - Restaurant Service Database
+title ERD - Cơ sở dữ liệu Restaurant Service
+
+hide circle
 
 entity "restaurants" as restaurants {
   * id : UUID <<PK>>
   --
   name : VARCHAR(255)
   description : TEXT
+  image_key : TEXT
   is_active : BOOLEAN
   is_deleted : BOOLEAN
   created_at : TIMESTAMP
@@ -42,8 +45,12 @@ entity "menu_items" as menu_items {
   category_id : UUID <<FK>>
   name : VARCHAR(255)
   description : TEXT
+  station : VARCHAR(20)
   price : DECIMAL(12,2)
   prep_time_minutes : INTEGER
+  image_key : TEXT
+  badge : VARCHAR(20)
+  recipe_steps : JSON
   is_available : BOOLEAN
   version : INTEGER
   is_deleted : BOOLEAN
@@ -66,6 +73,7 @@ entity "menu_item_modifiers" as menu_item_modifiers {
   --
   menu_item_id : UUID <<FK>>
   name : VARCHAR(100)
+  quantity_factor : DECIMAL(6,2)
   price_delta : DECIMAL(12,2)
   is_active : BOOLEAN
   is_deleted : BOOLEAN
@@ -77,8 +85,62 @@ entity "table_operations" as table_operations {
   table_id : UUID <<FK>>
   target_table_id : UUID <<FK>>
   operation_type : VARCHAR(20)
-  session_id : UUID
+  session_id : UUID <<FK>>
   operated_by : UUID
+  created_at : TIMESTAMP
+}
+
+entity "tables" as tables {
+  * id : UUID <<PK>>
+  --
+  branch_id : UUID <<FK>>
+  table_number : VARCHAR(20)
+  area_name : VARCHAR(100)
+  qr_token : VARCHAR(255) <<UK>>
+  capacity : INTEGER
+  status : VARCHAR(20)
+  is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "table_sessions" as table_sessions {
+  * id : UUID <<PK>>
+  --
+  table_id : UUID <<FK>>
+  branch_id : UUID <<FK>>
+  qr_token : VARCHAR(255) <<UK>>
+  round_count : INTEGER
+  opened_by : UUID
+  opened_at : TIMESTAMP
+  closed_at : TIMESTAMP
+  status : VARCHAR(20)
+  is_deleted : BOOLEAN
+}
+
+entity "service_calls" as service_calls {
+  * id : UUID <<PK>>
+  --
+  branch_id : UUID <<FK>>
+  session_id : UUID <<FK>>
+  table_number : VARCHAR(20)
+  request_type : VARCHAR(100)
+  resolved : BOOLEAN
+  resolved_by : UUID
+  resolved_at : TIMESTAMP
+  created_at : TIMESTAMP
+}
+
+entity "customer_reviews" as customer_reviews {
+  * id : UUID <<PK>>
+  --
+  branch_id : UUID <<FK>>
+  table_number : VARCHAR(20)
+  order_id : UUID
+  rating : INTEGER
+  topic : VARCHAR(50)
+  comment : TEXT
+  is_deleted : BOOLEAN
   created_at : TIMESTAMP
 }
 
@@ -101,38 +163,19 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-entity "tables" as tables {
-  * id : UUID <<PK>>
-  --
-  branch_id : UUID <<FK>>
-  table_number : VARCHAR(20)
-  qr_token : VARCHAR(255) <<UK>>
-  capacity : INTEGER
-  status : VARCHAR(20)
-  is_deleted : BOOLEAN
-  created_at : TIMESTAMP
-  updated_at : TIMESTAMP
-}
-
-entity "table_sessions" as table_sessions {
-  * id : UUID <<PK>>
-  --
-  table_id : UUID <<FK>>
-  branch_id : UUID <<FK>>
-  opened_by : UUID
-  opened_at : TIMESTAMP
-  closed_at : TIMESTAMP
-  status : VARCHAR(20)
-  is_deleted : BOOLEAN
-}
-
-restaurants ||--o{ branches : "has"
-restaurants ||--o{ categories : "has"
-categories ||--o{ menu_items : "contains"
-menu_items ||--o{ menu_item_modifiers : "has modifiers"
-branches ||--o{ tax_configs : "configures"
-branches ||--o{ tables : "has"
-tables ||--o{ table_sessions : "has sessions"
-tables ||--o{ table_operations : "tracks operations"
+restaurants ||--o{ branches : "có"
+restaurants ||--o{ categories : "có"
+categories ||--o{ menu_items : "chứa"
+menu_items ||--o{ menu_item_modifiers : "có tùy chọn bổ sung"
+branches ||--o{ tax_configs : "cấu hình"
+branches ||--o{ tables : "có"
+branches ||--o{ table_sessions : "chứa"
+branches ||--o{ service_calls : "xử lý"
+branches ||--o{ customer_reviews : "nhận"
+tables ||--o{ table_sessions : "có phiên"
+table_sessions ||--o{ service_calls : "phát sinh"
+tables ||--o{ table_operations : "bàn nguồn"
+tables |o--o{ table_operations : "bàn đích"
+table_sessions |o--o{ table_operations : "ghi nhật ký"
 
 @enduml

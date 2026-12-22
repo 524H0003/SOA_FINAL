@@ -1,26 +1,27 @@
-"""Configuration settings for Order Service."""
+"""Configuration settings for Order & Kitchen (KDS) Microservice."""
 
-from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from shared.service_settings import BaseServiceSettings
 
-class Settings(BaseSettings):
-    """Application settings with environment variable support."""
+
+class Settings(BaseServiceSettings, BaseSettings):
+    """Application settings loaded from environment variables."""
 
     PROJECT_NAME: str = "Order Microservice"
-    SSL: Optional[bool] = False
+    SERVICE_NAME: str = "order-service"
 
-    # Database URL
     DATABASE_URL: str = "sqlite:///./order.db"
+    RESTAURANT_SERVICE_URL: str = "http://restaurant-service"
+    INVENTORY_SERVICE_URL: str = "http://inventory-service"
+    PAYMENT_SERVICE_URL: str = "http://payment-service"
+    PROMOTION_SERVICE_URL: str = "http://promotion-service"
 
-    # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    # Event worker settings
+    EVENT_QUEUE_NAME: str = "order-service.events"
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    QUOTE_TTL_MINUTES: int = 15
+
+    model_config = SettingsConfigDict(extra="ignore")
+
 
 settings: Settings = Settings()

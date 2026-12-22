@@ -1,15 +1,15 @@
 @startuml user-service-layered
 
-title Layered Class Diagram - User Auth Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ User Auth Service
+
+top to bottom direction
 
 package "User Auth Service" {
-  package "API Layer" {
+  package "Lớp API" as UserApi {
     interface AuthController {
-      +register(RegisterRequest)
       +login(LoginRequest)
       +logout(LogoutRequest)
       +getProfile()
-      +updateProfile(UpdateProfileRequest)
       +adminCreateUser(AdminCreateUserRequest)
       +adminUpdateUser(AdminUpdateUserRequest)
       +adminDeleteUser(userId)
@@ -18,13 +18,11 @@ package "User Auth Service" {
     }
   }
 
-  package "Application Layer" {
+  package "Lớp ứng dụng" as UserApp {
     class AuthService {
-      +register(cmd)
       +authenticate(cmd)
       +revokeSession(cmd)
       +getProfile(userId)
-      +updateProfile(userId, cmd)
       +adminCreateUser(cmd)
       +adminUpdateUser(userId, cmd)
       +adminDeleteUser(userId)
@@ -41,9 +39,10 @@ package "User Auth Service" {
     }
   }
 
-  package "Domain Layer" {
+  package "Lớp miền" as UserDomain {
     entity User {
       +id: UUID
+      +branchId: UUID
       +email: Email
       +phone: Phone
       +passwordHash: String
@@ -88,7 +87,7 @@ package "User Auth Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Lớp hạ tầng" as UserInfra {
     interface UserRepository {
       +save(user)
       +findById(id)
@@ -121,6 +120,10 @@ package "User Auth Service" {
       +validate(token)
     }
   }
+
+  UserApi ..down..> UserApp
+  UserApp ..down..> UserDomain
+  UserApp ..down..> UserInfra
 }
 
 @enduml

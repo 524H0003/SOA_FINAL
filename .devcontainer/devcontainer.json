@@ -5,7 +5,13 @@
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
 	"image": "mcr.microsoft.com/devcontainers/base:trixie",
 	"features": {
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.2": {
+		// "ghcr.io/devcontainers/features/docker-in-docker:4": {
+		// 	"installDockerBuildx": true,
+		// 	"version": "latest",
+		// 	"dockerDashComposeVersion": "latest",
+		// 	"moby": false
+		// },
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
 			"installDockerBuildx": true,
 			"version": "latest",
 			"dockerDashComposeVersion": "latest",
@@ -21,9 +27,8 @@
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"MermaidChart.vscode-mermaid-chart",
-				"johnny-zhao.oai-compatible-copilot",
-				"jebbs.plantuml"
+				"jebbs.plantuml",
+				"esbenp.prettier-vscode"
 			]
 		}
 	}

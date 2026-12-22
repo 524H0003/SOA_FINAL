@@ -1,26 +1,28 @@
 # SOA Final - Restaurant Management Microservices
 
-Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
+Hệ thống quản lý nhà hàng dựa trên kiến trúc Microservices (SOA), sử dụng **FastAPI**, **fastapi-controllers**, **RBAC Bitmask** và **pydantic-settings**. Tiêu chuẩn bắt buộc: **Mypy strict**, **Ruff lint/format**, **pytest unit + integration** và **coverage tối thiểu 80% từng service**. Frontend chỉ yêu cầu unit test, lint và type check; không yêu cầu coverage frontend. Xem [CONSTRAINTS.md](CONSTRAINTS.md) và [AGENTS.md](AGENTS.md).
 
-> Đây là tiêu chuẩn bắt buộc, không phải xác nhận toàn bộ code hiện tại đã đạt. Sáu service ngoài user-auth chưa có suite test; code cũ cần được sửa typing/lint và bổ sung test trước khi CI xanh.
+> **Trạng thái hoàn thiện (Phase 1–7)**: 6 backend microservice nghiệp vụ (`user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`), `media-service` (hạ tầng lưu trữ/phân phối ảnh), `shared/`, `test-utils/` và `frontend/` (React 19 + TypeScript + Vite + Nginx API Gateway) đều đã hoàn thiện kiểm thử, typing và lint theo [CONSTRAINTS.md](CONSTRAINTS.md).
 
 ---
 
 ## 🏗️ Kiến trúc Microservices
 
-| Service | Port | Database | Mô tả |
-| :--- | :---: | :--- | :--- |
-| **user-auth-service** | 8001 | user_auth_db | Xác thực JWT, quản lý User/Role (Bitmask RBAC) |
-| **restaurant-service** | 8002 | restaurant_db | Nhà hàng, bàn ăn, Menu, Danh mục, Món ăn, Modifiers |
-| **order-service** | 8003 | order_db | Đơn hàng, chi tiết món, trạng thái, ingredient picks |
-| **inventory-service** | 8004 | inventory_db | Nguyên liệu, Recipes (BOM), Nhà cung cấp, Batches, Tồn kho |
-| **payment-service** | 8005 | payment_db | Hóa đơn, Phương thức thanh toán, Giao dịch |
-| **promotion-service** | 8006 | promotion_db | Khuyến mãi, Voucher, Điều kiện áp dụng, Lịch sử sử dụng |
-| **email-service** | 8007 | email_db | Gửi hóa đơn, thông báo đăng nhập và báo cáo hệ thống; nhận title, to_email và nội dung text/html |
+Mọi lưu lượng client và Swagger UI đi qua cổng duy nhất **`http://localhost` (Nginx API Gateway, port `80`)** định tuyến tới 7 service API nội bộ (6 nghiệp vụ + Media) trên mạng Docker `soa-network`:
 
-**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý. Cổng, lưu trữ email và nhà cung cấp gửi email của Email Service do ACT-05 (Quản trị hệ thống) cấu hình qua biến môi trường khi triển khai.
+| Service | Internal / Gateway Route | Database | Mô tả |
+| :--- | :--- | :--- | :--- |
+| **user-auth-service** | `/api/v1/auth`, `/users`, `/admin` | `user_auth_db` | Xác thực HttpOnly cookie JWT, quản lý User/Role (RBAC Bitmask 16-bit) |
+| **restaurant-service** | `/api/v1/restaurants`, `/branches`, `/menu-items`, `/tables`, `/table-sessions`, `/reviews`, `/service-calls` | `restaurant_db` | Nhà hàng, chi nhánh, bàn/khu vực, phiên QR, thực đơn/SOP, yêu cầu bàn, đánh giá |
+| **order-service** | `/api/v1/orders`, `/order-items` | `order_db` | Đơn hàng theo đợt, chi tiết món, quote, trạng thái và tiến độ bếp KDS |
+| **inventory-service** | `/api/v1/warehouses`, `/ingredients`, `/stock`, `/recipes`, `/receipts`, `/stocktakes`, `/holds`, `/shelf-life`, `/waste-disposals`, `/suppliers`, `/purchase-orders` | `inventory_db` | Nguyên liệu, kho mặc định, NCC & PO, bảng giá, BOM, Date/BTP/tem nhiệt, xuất hủy, kiểm kê, holds |
+| **payment-service** | `/api/v1/payments` | `payment_db` | Thanh toán đơn lẻ & gộp phiên bàn, tiền tip (Tip Pool), `sepay.vn`, biên nhận |
+| **promotion-service** | `/api/v1/vouchers`, `/campaigns`, `/promotions`, `/voucher-holds`, `/reports` | `promotion_db` | Chiến dịch, voucher, giữ lượt ưu đãi và tầng tổng hợp báo cáo chỉ đọc |
+| **media-service** | `/api/v1/media`, `/media` (Imgproxy) | MinIO bucket `restaurant-media` | Upload/xóa đối tượng ảnh, cấp `object_key` và phân phối ảnh qua Imgproxy |
 
-Bảng cổng 8001–8007 ở trên là danh mục thiết kế/đề xuất; cấu hình triển khai thực tế cần đối chiếu với Compose khi chạy. Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
+**Nguyên tắc**: *Database per Service* - Mỗi service sở hữu database PostgreSQL riêng biệt, không chia sẻ schema vật lý.
+
+Chi tiết triển khai gateway, RabbitMQ (`15672`), MinIO (`9000`, console `9001`), Imgproxy (`8085`), Prometheus (`9090`), Grafana (`3000`) và tunnel HTTPS (`ngrok` profile `public`) đối chiếu tại [services/docker-compose.yml](services/docker-compose.yml). Thiết kế bổ sung: [Kiến trúc](docs/ARCHITECTURE.md), [Triển khai và giám sát](docs/DEPLOYMENT_MONITORING.md), [Tích hợp và bảo mật](docs/INTEGRATION_SECURITY.md), [Kế hoạch kiểm thử](docs/TEST_PLAN.md), [Runbook demo](docs/DEMO_RUNBOOK.md).
 
 ### Sơ đồ kiến trúc và thiết kế
 
@@ -36,9 +38,12 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Inventory Domain](docs/public/07-architecture/domain/inventory-service.png)
 ![Payment Domain](docs/public/07-architecture/domain/payment-service.png)
 ![Promotion Domain](docs/public/07-architecture/domain/promotion-service.png)
-![Email Domain](docs/public/07-architecture/domain/email-service.png)
 
-![State Machine Diagram](docs/public/07-architecture/state-machine-diagram.png)
+#### State Machine Diagrams
+
+![Order State](docs/public/07-architecture/state-machines/order-state.png)
+![Payment Attempt State](docs/public/07-architecture/state-machines/payment-attempt-state.png)
+![Inventory Hold State](docs/public/07-architecture/state-machines/inventory-hold-state.png)
 
 #### Layered Class Diagram (theo service)
 
@@ -48,12 +53,10 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Inventory Layered](docs/public/07-architecture/layered/inventory-service.png)
 ![Payment Layered](docs/public/07-architecture/layered/payment-service.png)
 ![Promotion Layered](docs/public/07-architecture/layered/promotion-service.png)
-![Email Layered](docs/public/07-architecture/layered/email-service.png)
 
 ![Choreography Flow](docs/public/07-architecture/choreography-flow.png)
 
 ![Deployment Topology](docs/public/07-architecture/deployment-diagram.png)
-
 
 ### ERD theo service
 
@@ -68,8 +71,6 @@ Các sơ đồ dưới đây là đặc tả PlantUML, không áp dụng styling
 ![Payment ERD](docs/public/07-architecture/erd/payment-service-erd.png)
 
 ![Promotion ERD](docs/public/07-architecture/erd/promotion-service-erd.png)
-
-![Email ERD](docs/public/07-architecture/erd/email-service-erd.png)
 
 ### Use-case diagrams
 
@@ -110,6 +111,7 @@ SOA_FINAL/
     │   │   └── routers/        # Class-based fastapi-controllers
     │   └── tests/              # Unit/Integration tests
     ├── restaurant-service/
+    ├── media-service/
     ├── order-service/
     ├── inventory-service/
     ├── payment-service/
@@ -125,10 +127,30 @@ SOA_FINAL/
 - Docker & Docker Compose
 - Python 3.11+ (cho development local)
 
-### Chạy với Docker Compose (Khuyến nghị)
+### Khởi chạy nhanh toàn bộ môi trường Demo (Master Script — Khuyến nghị)
+
+Từ thư mục gốc `SOA_FINAL/`, chạy 1 lệnh duy nhất để kiểm tra Docker, dựng đầy đủ stack (7 API + 4 RabbitMQ worker + 6 DB + RabbitMQ + MinIO + Imgproxy + Frontend/Gateway + Prometheus + Grafana), chờ toàn bộ container `healthy`, seed dữ liệu & 6 tài khoản mẫu, và chạy kiểm tra khói (`verify_e2e.py`):
 
 ```bash
-# Build và khởi động topology đề xuất (7 service + database tương ứng; đối chiếu Compose thực tế)
+# Cross-platform (Windows / macOS / Linux)
+python prepare_demo.py
+
+# Windows PowerShell
+.\prepare_demo.ps1
+
+# Linux / macOS
+./prepare_demo.sh
+```
+
+Các tùy chọn hữu ích:
+- `python prepare_demo.py --fresh`: Xóa volume cũ (`docker compose down -v`) để khởi tạo dữ liệu demo sạch từ đầu.
+- `python prepare_demo.py --no-build`: Khởi động nhanh không build lại image.
+- `python prepare_demo.py --open`: Tự động mở trình duyệt tại <http://localhost/> sau khi sẵn sàng.
+
+### Chạy thủ công với Docker Compose
+
+```bash
+# Build và khởi động topology đề xuất (6 service nghiệp vụ + database tương ứng, media-service, MinIO và Imgproxy; đối chiếu Compose thực tế)
 docker compose -f services/docker-compose.yml up --build -d
 
 # Xem logs
@@ -138,33 +160,42 @@ docker compose -f services/docker-compose.yml logs -f
 docker compose -f services/docker-compose.yml down
 ```
 
-### Truy cập Swagger UI
+### Truy cập Ứng dụng, Swagger UI & Giám sát
 
-Sau khi khởi động, truy cập tài liệu API tại:
+Sau khi khởi động qua Docker Compose, truy cập qua cổng gateway và công cụ giám sát:
 
-- User & Auth: <http://localhost:8001/docs>
-- Restaurant: <http://localhost:8002/docs>
-- Order: <http://localhost:8003/docs>
-- Inventory: <http://localhost:8004/docs>
-- Payment: <http://localhost:8005/docs>
-- Promotion: <http://localhost:8006/docs>
-- Email: <http://localhost:8007/docs> (nếu cổng tài liệu được công bố; đối chiếu cấu hình triển khai)
+- Frontend UI & Gateway: <http://localhost/>
+- Tài liệu API thống nhất (Swagger UI cho cả 7 service API): <http://localhost/docs>
+- OpenAPI JSON (dùng nội bộ cho Swagger UI và sinh client): `/api/docs/{service}/openapi.json` với `{service}` là `user-auth`, `restaurant`, `order`, `inventory`, `payment`, `promotion`, `media`. Các trang Swagger HTML rời rạc không còn được phơi bày.
+- Prometheus Targets & Metrics: <http://localhost:9090>
+- Grafana Dashboard (`SOA Final Overview`): <http://localhost:3000>
+- RabbitMQ Management: <http://localhost:15672>
+
+Kiểm tra nhanh toàn bộ gateway, cookie auth và 12 Prometheus targets (7 API service + 4 worker + RabbitMQ) cùng metric samples và Grafana provisioning sau khi stack `healthy`:
+
+```bash
+python scripts/verify_e2e.py
+```
 
 ---
 
-## 🔐 Bitmask RBAC - Phân quyền
+## 🔐 Bitmask RBAC 16-bit - Phân quyền
 
-Mỗi permission là một lũy thừa của 2 (bit):
+Mỗi permission là một lũy thừa của 2 (bits 0–15; bits 12–15 dự phòng):
 
 ```python
-USER_READ     = 1 << 0   # 1
-USER_WRITE    = 1 << 1   # 2
-MENU_MANAGE   = 1 << 2   # 4
-ORDER_CREATE  = 1 << 3   # 8
-ORDER_PROCESS = 1 << 4   # 16
-INVENTORY_MAN = 1 << 5   # 32
-PAYMENT_MAN   = 1 << 6   # 64
-PROMO_MANAGE  = 1 << 7   # 128
+USER_READ = 1 << 0              # 1
+USER_WRITE = 1 << 1             # 2
+MENU_MANAGE = 1 << 2            # 4
+ORDER_CREATE = 1 << 3           # 8
+ORDER_PROCESS = 1 << 4          # 16
+INVENTORY_MAN = 1 << 5          # 32
+PAYMENT_MAN = 1 << 6            # 64
+PROMO_MANAGE = 1 << 7           # 128
+INVENTORY_PRICE_WRITE = 1 << 8  # 256
+SHELF_LIFE_CONFIG = 1 << 9      # 512
+REPORT_VIEW = 1 << 10           # 1024
+SUPPLIER_MANAGE = 1 << 11       # 2048
 ```
 
 **Kiểm tra quyền**: `(user_bitmask & required_bit) == required_bit`
@@ -175,8 +206,9 @@ Thiết kế RBAC chuẩn hóa: `users.role_name : VARCHAR(50) <<FK>>` trỏ t�
 
 ```python
 @router.get("/users")
-def get_users(current_user = Depends(RequireBitmaskPermission(Permissions.USER_READ))):
-    ...
+def get_users(
+    current_user=Depends(RequireBitmaskPermission(Permissions.USER_READ)),
+): ...
 ```
 
 ---
@@ -195,6 +227,13 @@ source .venvs/user-auth-service/bin/activate
 pip install -e services/shared -e services/test-utils -e 'services/user-auth-service[dev]'
 ```
 
+Không chạy `pip install -e services` hoặc `pip install -e .` từ thư mục
+`services/`: `services/pyproject.toml` chỉ chứa cấu hình chất lượng, không có
+metadata/build backend, và setuptools sẽ báo lỗi
+`Multiple top-level packages discovered in a flat-layout: ['shared', 'frontend']`.
+Chỉ cài từng manifest có metadata (`services/shared`, `services/test-utils` và
+manifest của service được chọn) như lệnh trên.
+
 Thay `user-auth-service` bằng service cần làm việc; không cài nhiều package
 `app` vào cùng môi trường. Cài đồng thời các package local để pip giải quyết
 `soa-shared` và `soa-test-utils` từ repository thay vì tìm trên package index.
@@ -210,15 +249,16 @@ Metadata, dependency và cấu hình công cụ Python chỉ được khai báo 
 
 Chạy riêng từ thư mục mỗi service (ví dụ `services/user-auth-service`).
 Thay tên service và chạy lại đầy đủ cho các service bị ảnh hưởng; không chạy
-chung sáu namespace `app` trong cùng một process:
+chung các namespace `app` trong cùng một process:
 
 ```bash
 cd services/user-auth-service
-unset PYTHONPATH
+export PYTHONPATH="$PWD"
 export MYPYPATH="$PWD:$PWD/..:$PWD/../test-utils"
 mypy --config-file ../pyproject.toml app tests
 ruff check --config ../pyproject.toml app tests
 ruff format --check --config ../pyproject.toml app tests
+pylint --rcfile=../pyproject.toml --ignore=.venv app tests
 pytest -c ../pyproject.toml --collect-only --no-cov -m unit tests
 pytest -c ../pyproject.toml --collect-only --no-cov -m integration tests
 pytest -c ../pyproject.toml tests --cov=app --cov-config=../pyproject.toml --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80
@@ -241,12 +281,13 @@ export MYPYPATH="$PWD/services:$PWD/services/test-utils"
 mypy --config-file services/pyproject.toml services/shared services/test-utils/test_utils services/test-utils/tests
 ruff check --config services/pyproject.toml services/shared services/test-utils
 ruff format --check --config services/pyproject.toml services/shared services/test-utils
+pylint --rcfile=services/pyproject.toml --ignore=.venv services/shared services/test-utils/test_utils services/test-utils/tests
 pytest -c services/pyproject.toml services/test-utils/tests --cov=test_utils --cov-config=services/pyproject.toml --cov-fail-under=80
 ```
 
 Không dùng suppression diện rộng, bỏ source khỏi coverage, hạ threshold hoặc
 `--follow-imports=silent` để che lỗi. Báo kết quả thực tế của từng gate;
-chưa chạy hoặc còn lỗi không được xem là đạt. CI backend dùng matrix sáu
+chưa chạy hoặc còn lỗi không được xem là đạt. CI backend dùng matrix bảy
 service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng service.
 
 ---
@@ -255,7 +296,7 @@ service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng ser
 
 1. **Type Hints bắt buộc**: Tất cả hàm, method, attribute phải có type annotation (Mypy strict mode).
 2. **Docstrings bắt buộc**: Mọi module, class, method, function phải có docstring chuẩn Google (Ruff).
-3. **Không dùng `os`**: Cấu hình qua `pydantic_settings.BaseSettings`.
+3. **Không dùng `os`**: Cấu hình qua `pydantic_settings.BaseSettings`. Mọi giá trị cấu hình runtime do người dùng cung cấp phải khai báo trong `environment:` của `services/docker-compose.yml`; không dùng `.env*`, `env_file:`, hay cấu hình env trong code/script/tool config. Default tĩnh trong `BaseSettings` được phép cho dev/test.
 4. **Schemas tách biệt**: Request/Response schemas nằm trong thư mục `schemas/`.
 5. **OOP Controllers**: Endpoints viết bằng class với `fastapi_controllers`.
 6. **Tests với Mock**: Sử dụng `unittest.mock` để mock database, external calls, JWT tokens.

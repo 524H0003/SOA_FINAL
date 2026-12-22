@@ -1,0 +1,25 @@
+@startuml uc_001_login
+title Hoạt động - UC-001: Đăng nhập hệ thống
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+start
+:Nhập thông tin đăng nhập (email/sđt, mật khẩu);
+
+|User Service (SYS-01)|
+:Kiểm tra tài khoản tồn tại và hoạt động;
+:Xác minh mật khẩu;
+if (Xác thực thành công?) then (Có)
+  :Tạo phiên / mã truy cập có thời hạn;
+  :Trả thông tin phiên, danh tính và quyền (ACT-01..ACT-06);
+else (Không)
+  :Trả lỗi xác thực chung (không tiết lộ tài khoản tồn tại);
+  |Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+  :Nhận thông báo đăng nhập thất bại;
+  stop
+endif
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+:Nhận phiên và quyền;
+:Truy cập các chức năng theo vai trò;
+stop
+@enduml

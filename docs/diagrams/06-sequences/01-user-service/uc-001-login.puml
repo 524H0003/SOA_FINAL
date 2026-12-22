@@ -1,0 +1,43 @@
+@startuml uc-001-login
+
+title UC-001: Đăng nhập hệ thống - Sơ đồ trình tự
+
+actor "Người dùng (ACT-01/ACT-02)" as User
+participant "Cổng API" as Gateway
+participant "User Service (SYS-01)" as AuthService
+participant "Kho lưu trữ người dùng" as UserRepo
+participant "Kho lưu trữ phiên" as SessionRepo
+
+User -> Gateway: POST /api/v1/auth/login
+Gateway -> AuthService: authenticate(cmd)
+
+activate AuthService
+AuthService -> UserRepo: findByEmailOrPhone(identifier)
+alt Không tìm thấy người dùng
+  AuthService --> Gateway: 401 Unauthorized
+  Gateway --> User: 401 Unauthorized
+else Tìm thấy người dùng
+  AuthService -> AuthService: verifyPassword(password, user.passwordHash)
+  alt Mật khẩu không khớp
+    AuthService --> Gateway: 401 Unauthorized
+    Gateway --> User: 401 Unauthorized
+  else Mật khẩu hợp lệ
+    alt Người dùng không đang hoạt động
+      AuthService --> Gateway: 403 Forbidden
+      Gateway --> User: 403 Forbidden
+    else Người dùng đang hoạt động
+      AuthService -> SessionRepo: save(new Session(userId))
+      SessionRepo --> AuthService: sessionId, token
+
+      AuthService -> UserRepo: findRolesByUserId(userId)
+      UserRepo --> AuthService: roles
+
+      AuthService --> Gateway: 200 OK
+      Gateway --> User: 200 OK
+    end
+  end
+end
+
+deactivate AuthService
+
+@enduml

@@ -1,6 +1,8 @@
 @startuml promotion-service-domain
 
-title Domain Class Diagram - Promotion Service
+title Sơ đồ lớp miền - Promotion Service
+
+hide empty methods
 
 package "Promotion Service" {
   class Campaign {

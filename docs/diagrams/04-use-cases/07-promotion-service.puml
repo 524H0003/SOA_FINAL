@@ -1,25 +1,40 @@
 @startuml promotion_service_use_cases
-title Use Case - Promotion Service (UC-034–UC-037)
+title Use Case - Promotion Service (UC-033–UC-036, UC-040)
 
 actor "Khách hàng (ACT-01)" as Customer
-actor "Thu ngân (ACT-02)" as Staff
+actor "Nhân viên phục vụ (ACT-02)" as Staff
+actor "Quản lý (ACT-03)" as Manager
 actor "Nhân viên marketing (ACT-04)" as Marketing
-actor "Order Service (ACT-09)" as OrderService
-actor "Payment Service (ACT-11)" as PaymentService
+actor "Quản trị HTTT (ACT-05)" as ITAdmin
+actor "Order Service (SYS-03)" as OrderService
+actor "Inventory Service (SYS-04)" as InventoryService
+actor "Payment Service (SYS-05)" as PaymentService
 
 rectangle "Promotion Service" {
-  usecase "UC-034: Quản lý chiến dịch và voucher" as UC034
-  usecase "UC-035: Áp dụng mã khuyến mãi" as UC035
-  usecase "UC-036: Giữ và chốt lượt voucher" as UC036
-  usecase "UC-037: Xem báo cáo sử dụng ưu đãi" as UC037
+  usecase "UC-033: Quản lý chiến dịch và voucher" as UC033
+  usecase "UC-034: Áp dụng mã khuyến mãi" as UC034
+  usecase "UC-035: Giữ và chốt lượt voucher" as UC035
+  usecase "UC-036: Xem báo cáo sử dụng ưu đãi" as UC036
+  usecase "UC-040: Xem báo cáo Doanh thu, Giá vốn và quỹ tiền tip" as UC040
 }
 
-Customer --> UC035
-Staff --> UC035
-Marketing --> UC034
-Marketing --> UC037
+Customer --> UC034
+Staff --> UC034
+Marketing --> UC033
+Marketing --> UC036
+Manager --> UC033
+Manager --> UC036
+Manager --> UC040
+ITAdmin --> UC033
+ITAdmin --> UC036
+ITAdmin --> UC040
+OrderService --> UC034
 OrderService --> UC035
-OrderService --> UC036
-PaymentService --> UC036
+OrderService --> UC040
+InventoryService --> UC040
+PaymentService --> UC035
+PaymentService --> UC040
+
+UC034 ..> UC035 : <<include>>
 
 @enduml

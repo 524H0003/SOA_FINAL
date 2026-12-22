@@ -1,11 +1,17 @@
 @startuml user-state
-title User Account Lifecycle
+title Vòng đời Tài khoản Nhân sự (User Auth Service)
 
-[*] --> INACTIVE : Register
-INACTIVE --> ACTIVE : Verify Email/Phone
-ACTIVE --> SUSPENDED : Admin Action / Policy Violation
-SUSPENDED --> ACTIVE : Admin Restore
-ACTIVE --> DELETED : Soft delete (BR-017)
-SUSPENDED --> DELETED : Soft delete (BR-017)
-DELETED --> DELETED : Retained, no identity removal (BR-017)
+hide empty description
+
+state "ACTIVE" as Active
+state "SUSPENDED" as Suspended
+state "DELETED" as Deleted
+
+[*] --> Active : Quản trị HTTT tạo tài khoản (UC-005)
+Active --> Suspended : Tạm khóa tài khoản
+Suspended --> Active : Mở khóa / Khôi phục
+Active --> Deleted : Xóa mềm (chặn tự xóa / HTTT cuối)
+Suspended --> Deleted : Xóa mềm
+Deleted --> [*]
+
 @enduml

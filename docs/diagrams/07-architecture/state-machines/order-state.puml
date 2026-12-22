@@ -1,14 +1,26 @@
 @startuml order-state
-title Order State Machine (Choreography)
+title Vòng đời Đơn hàng (Order Service - Điều phối)
 
-[*] --> PENDING : OrderCreated
-PENDING --> INVENTORY_RESERVED : InventoryReserved
-PENDING --> CANCELLED : InventoryFailed
-INVENTORY_RESERVED --> PAYMENT_PENDING : PaymentAttempted
-PAYMENT_PENDING --> CONFIRMED : PaymentSucceeded & InventoryConfirmed
-PAYMENT_PENDING --> CANCELLED : PaymentFailed
-CONFIRMED --> PREPARING : KitchenStarted
-PREPARING --> COMPLETED : KitchenFinished
-CANCELLED --> [*]
-COMPLETED --> [*]
+hide empty description
+
+state "PENDING" as Pending
+state "INVENTORY_RESERVED" as InventoryReserved
+state "PAYMENT_PENDING" as PaymentPending
+state "CONFIRMED" as Confirmed
+state "SERVED" as Served
+state "COMPLETED" as Completed
+state "CANCELLED" as Cancelled
+
+[*] --> Pending : Tạo đơn hàng (OrderCreated)
+Pending --> InventoryReserved : Giữ kho thành công (InventoryReserved)
+Pending --> Cancelled : Hết nguyên liệu (InventoryFailed)
+InventoryReserved --> Cancelled : Hủy trước thanh toán (UC-015)
+InventoryReserved --> PaymentPending : Khởi tạo thanh toán (UC-028)
+PaymentPending --> Confirmed : PaymentSucceeded & StockConsumed
+PaymentPending --> Cancelled : PaymentFailed / Quá hạn
+Confirmed --> Served : Bếp hoàn tất các món (UC-017)
+Served --> Completed : Hoàn tất phục vụ / Đóng phiên
+Cancelled --> [*]
+Completed --> [*]
+
 @enduml

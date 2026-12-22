@@ -8,3 +8,4 @@
 - Report commands actually executed, their results and per-service coverage. If a gate fails or cannot run, report the blocker explicitly; configuration changes alone do not establish compliance. Existing legacy failures do not permit new violations.
 
 - Khi tạo hoặc cập nhật tài liệu Use Case, tuân thủ mục 6 “Tài liệu Use Case” trong `CONSTRAINTS.md`.
+- Khi thay đổi cấu hình Docker (docker-compose.yml, Dockerfile, nginx.conf, v.v.), phải chạy `docker-compose down` trước khi chạy `docker-compose up --build -d` để đảm bảo image được build lại và container được tạo mới với cấu hình mới nhất. Việc chỉ dùng `up -d --force-recreate` đôi khi không đủ để áp dụng thay đổi cấu hình nginx hoặc build context.

@@ -1,44 +1,75 @@
-"""Main FastAPI application for Inventory Service."""
+"""Main FastAPI application for Inventory & Procurement Microservice."""
 
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi_controllers import create_router
-
-from app.core.config import settings
-from app.core.database import init_db
-from app.routers import inventory
 import uvicorn
+from fastapi_controllers import create_router
+from shared.app_factory import create_app, parse_cors_origins
+from sqlalchemy import Engine
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Lifecycle hook for startup and shutdown."""
-    init_db()
-    yield
-
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="1.0.0",
-    lifespan=lifespan,
+from app.controllers import (
+    availability,
+    hold,
+    ingredient,
+    purchase_order,
+    recipe,
+    shelf_life,
+    stock,
+    stock_adjustment,
+    stock_issue,
+    stock_receipt,
+    stock_transfer,
+    stocktake,
+    supplier,
+    traceability,
+    warehouse,
+    waste_disposal,
 )
+from app.core import database as db_module
+from app.core.config import settings
+from app.core.database import Base, init_database
 
-# Include Routers
-app.include_router(create_router(inventory.InventoryController))
-app.include_router(create_router(inventory.IngredientController))
 
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+def get_engine() -> Engine:
+    """Return the active engine dynamically so test monkeypatches take effect."""
+    return db_module.engine
+
+
+routers = [
+    create_router(warehouse.WarehouseController),
+    create_router(ingredient.IngredientController),
+    create_router(recipe.RecipeController),
+    create_router(stock.StockController),
+    create_router(stock_receipt.StockReceiptController),
+    create_router(stock_issue.StockIssueController),
+    create_router(stock_transfer.StockTransferController),
+    create_router(stocktake.StocktakeController),
+    create_router(stock_adjustment.StockAdjustmentController),
+    create_router(hold.HoldController),
+    create_router(shelf_life.ShelfLifeController),
+    create_router(waste_disposal.WasteDisposalController),
+    create_router(supplier.SupplierController),
+    create_router(purchase_order.PurchaseOrderController),
+    create_router(traceability.TraceabilityController),
+    create_router(traceability.StockByLotController),
+    create_router(availability.AvailabilityController),
+]
+
+app = create_app(
+    settings=settings,
+    routers=routers,
+    base_metadata=Base.metadata,
+    get_engine=get_engine,
+    on_startup=init_database,
+    enable_metrics=settings.METRICS_ENABLED,
+    enable_request_id=True,
+    enable_error_handlers=True,
+    cors_origins=parse_cors_origins(settings.CORS_ORIGINS),
+    service_name=settings.SERVICE_NAME,
 )
-
-@app.get("/health")
-async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy", "service": settings.PROJECT_NAME}
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=80, reload=False)
+    uvicorn.run(
+        app,
+        host="0.0.0.0",  # noqa: S104 - required for container port mapping
+        port=80,
+        reload=False,
+    )

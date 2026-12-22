@@ -1,50 +1,54 @@
 @startuml deployment-diagram
 
-title Deployment Topology - Proposed
+title Sơ đồ triển khai - Kiến trúc Triển khai Hệ thống
 
 node "Internet" as Internet
 
-node "Public Access" {
+node "Truy cập công khai" {
   [ngrok] as Tunnel
 }
 
-node "Edge" {
-  [Nginx Reverse Proxy] as Nginx
+node "Lớp biên" {
+  [Nginx proxy ngược] as Nginx
+  [Ứng dụng SPA (React/Vite)] as Frontend
 }
 
-node "Application Services" {
+node "Service ứng dụng" {
   [User Auth Service] as UserAuth
   [Restaurant Service] as Restaurant
   [Order Service] as Order
   [Inventory Service] as Inventory
   [Payment Service] as Payment
   [Promotion Service] as Promotion
-  [Email Service] as Email
+  [Media Service] as Media
 }
 
-node "Databases" {
-  database "User Auth DB" as UserAuthDB
-  database "Restaurant DB" as RestaurantDB
-  database "Order DB" as OrderDB
-  database "Inventory DB" as InventoryDB
-  database "Payment DB" as PaymentDB
-  database "Promotion DB" as PromotionDB
-  database "Email DB" as EmailDB
+node "Cơ sở dữ liệu" {
+  database "Cơ sở dữ liệu User Auth" as UserAuthDB
+  database "Cơ sở dữ liệu Restaurant" as RestaurantDB
+  database "Cơ sở dữ liệu Order" as OrderDB
+  database "Cơ sở dữ liệu Inventory" as InventoryDB
+  database "Cơ sở dữ liệu Payment" as PaymentDB
+  database "Cơ sở dữ liệu Promotion" as PromotionDB
 }
 
-node "Infrastructure" {
+node "Hạ tầng" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
+  database "MinIO Object Storage" as MinIO
+  [minio-init] as MinioInit
+  [Imgproxy] as Imgproxy
 }
 
-node "External Payment Providers" {
-  [sepay.vn (default demo)] as Sepay
-  [Other providers (extended)] as OtherProviders
+node "Service bên ngoài" {
+  [sepay.vn (mặc định)] as Sepay
+  [Cổng thanh toán khác (mở rộng)] as OtherProviders
 }
 
 Internet --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
+Nginx --> Frontend : SPA tĩnh
 
 Nginx --> UserAuth : REST
 Nginx --> Restaurant : REST
@@ -52,6 +56,8 @@ Nginx --> Order : REST
 Nginx --> Inventory : REST
 Nginx --> Payment : REST
 Nginx --> Promotion : REST
+Nginx --> Media : REST
+Nginx --> Imgproxy : /media/public
 
 UserAuth --> UserAuthDB : SQL
 Restaurant --> RestaurantDB : SQL
@@ -59,25 +65,26 @@ Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
-Email --> EmailDB : SQL
+Media --> MinIO : S3 object API
+MinioInit --> MinIO : bucket & policy
+Imgproxy --> MinIO : S3 object API
 
-Payment --> Sepay : HTTPS + webhook (default)
-Payment --> OtherProviders : HTTPS + webhook (extended)
+Payment --> Sepay : HTTPS + webhook Apikey (mặc định)
+Payment --> OtherProviders : HTTPS + webhook HMAC (mở rộng)
 
-Order --> Broker : Order events
-Inventory --> Broker : Stock events
-Payment --> Broker : Payment events
-Promotion --> Broker : Voucher events
-Broker --> Email : Email events
+Order --> Broker : sự kiện đơn hàng
+Inventory --> Broker : sự kiện tồn kho
+Payment --> Broker : sự kiện thanh toán
+Promotion --> Broker : sự kiện voucher
 
-Prometheus --> UserAuth : scrape /metrics
-Prometheus --> Restaurant : scrape /metrics
-Prometheus --> Order : scrape /metrics
-Prometheus --> Inventory : scrape /metrics
-Prometheus --> Payment : scrape /metrics
-Prometheus --> Promotion : scrape /metrics
-Prometheus --> Email : scrape /metrics
-Prometheus --> Broker : scrape /metrics
+Prometheus --> UserAuth : thu thập /metrics
+Prometheus --> Restaurant : thu thập /metrics
+Prometheus --> Order : thu thập /metrics
+Prometheus --> Inventory : thu thập /metrics
+Prometheus --> Payment : thu thập /metrics
+Prometheus --> Promotion : thu thập /metrics
+Prometheus --> Media : thu thập /metrics
+Prometheus --> Broker : thu thập /metrics
 Grafana --> Prometheus : PromQL
 
 @enduml

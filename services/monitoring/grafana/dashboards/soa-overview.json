@@ -1,0 +1,138 @@
+{
+  "uid": "soa-final-overview",
+  "title": "SOA_FINAL — Microservices & Business Operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Service Health (6 Services + RabbitMQ)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [{ "expr": "up", "legendFormat": "{{job}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "HTTP Request Rate (req/s)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (job) (rate(http_requests_total[5m]))",
+          "legendFormat": "{{job}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP Error Rate (4xx/5xx)",
+      "gridPos": { "x": 0, "y": 6, "w": 12, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (job, reason) (rate(http_request_errors_total[5m]))",
+          "legendFormat": "{{job}} ({{reason}})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Latency p95 / p99 (NFR-001 500ms SLA)",
+      "gridPos": { "x": 12, "y": 6, "w": 12, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 {{job}}"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p99 {{job}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Order Funnel (Confirmed vs Cancelled)",
+      "gridPos": { "x": 0, "y": 12, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum(increase(orders_confirmed_total[1h]))", "legendFormat": "Confirmed" },
+        { "expr": "sum(increase(orders_cancelled_total[1h]))", "legendFormat": "Cancelled" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Payment States & Reconciliation",
+      "gridPos": { "x": 8, "y": 12, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum(payments_pending_total)", "legendFormat": "Pending" },
+        { "expr": "sum(increase(payments_succeeded_total[1h]))", "legendFormat": "Succeeded" },
+        {
+          "expr": "sum(increase(payment_reconciliation_required_total[1h]))",
+          "legendFormat": "Reconciliation Required"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Protected Stock Holds & Aging",
+      "gridPos": { "x": 16, "y": 12, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum by (status) (stock_holds_active)", "legendFormat": "Active {{status}}" },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(stock_holds_aged_seconds_bucket[5m])))",
+          "legendFormat": "Hold Age p95 (s)"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Outbox Backlog, DLQ & Dedup",
+      "gridPos": { "x": 0, "y": 18, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum(outbox_pending_total)", "legendFormat": "Outbox Pending" },
+        { "expr": "sum(increase(dlq_messages_total[1h]))", "legendFormat": "DLQ Messages" },
+        { "expr": "sum(increase(dedup_duplicates_total[1h]))", "legendFormat": "Dedup Skipped" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Inventory Reconciliation & Vouchers",
+      "gridPos": { "x": 8, "y": 18, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        { "expr": "sum by (operation) (increase(stock_reconciled_total[1h]))", "legendFormat": "Stock {{operation}}" },
+        { "expr": "sum(increase(stock_consumed_total[1h]))", "legendFormat": "Stock Consumed" },
+        { "expr": "sum(increase(voucher_consumed_total[1h]))", "legendFormat": "Voucher Consumed" }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Service API Traffic by Route",
+      "gridPos": { "x": 16, "y": 18, "w": 8, "h": 6 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (job, path) (rate(http_requests_total[5m]))",
+          "legendFormat": "{{job}} {{path}}"
+        }
+      ]
+    }
+  ]
+}

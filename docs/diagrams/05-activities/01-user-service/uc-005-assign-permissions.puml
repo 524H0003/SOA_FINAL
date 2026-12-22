@@ -1,0 +1,36 @@
+@startuml uc_005_assign_permissions
+title Hoạt động - UC-005: Phân quyền người dùng
+
+|Quản trị HTTT (ACT-03)|
+start
+:Gửi yêu cầu phân quyền kèm phiên admin;
+
+|User Service (SYS-01)|
+:Xác thực phiên và quyền ADMIN;
+if (Có quyền ADMIN?) then (Có)
+  :Xử lý theo hành động;
+fork
+    :Xem danh sách vai trò và quyền;
+fork again
+    :Tạo vai trò mới với tập quyền;
+fork again
+    :Cập nhật quyền của vai trò;
+fork again
+    :Xóa vai trò (kiểm tra không còn gán);
+fork again
+    :Gán vai trò cho tài khoản;
+fork again
+    :Thu hồi vai trò khỏi tài khoản;
+end fork
+  :Trả kết quả thao tác;
+else (Không)
+  :Trả lỗi 403;
+  |Quản trị HTTT (ACT-03)|
+  :Nhận lỗi quyền không đủ;
+  stop
+endif
+
+|Quản trị HTTT (ACT-03)|
+:Nhận kết quả;
+stop
+@enduml

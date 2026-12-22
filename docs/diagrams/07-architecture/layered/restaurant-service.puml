@@ -1,9 +1,11 @@
 @startuml restaurant-service-layered
 
-title Layered Class Diagram - Restaurant Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Restaurant Service
+
+top to bottom direction
 
 package "Restaurant Service" {
-  package "API Layer" {
+  package "Lớp API" as RestApi {
     interface RestaurantController {
       +getRestaurants()
       +getRestaurant(id)
@@ -12,17 +14,23 @@ package "Restaurant Service" {
       +getBranches(restaurantId)
       +createMenuItem(CreateMenuItemRequest)
       +updateMenuItem(id, UpdateMenuItemRequest)
-      +getMenu(restaurantId)
+      +getMenu(restaurantId, branchId)
       +getMenuItem(id)
       +createTable(CreateTableRequest)
       +updateTable(id, UpdateTableRequest)
+      +renameTableArea(branchId, RenameAreaRequest)
       +getTables(branchId)
       +openTableSession(OpenSessionRequest)
       +closeTableSession(sessionId)
+      +submitReview(SubmitReviewRequest)
+      +listReviews(branchId, rating)
+      +createServiceCall(CreateServiceCallRequest)
+      +listServiceCalls(branchId, resolved)
+      +resolveServiceCall(callId)
     }
   }
 
-  package "Application Layer" {
+  package "Lớp ứng dụng" as RestApp {
     class RestaurantService {
       +createRestaurant(cmd)
       +updateRestaurant(id, cmd)
@@ -49,14 +57,26 @@ package "Restaurant Service" {
     class TableService {
       +createTable(cmd)
       +updateTable(id, cmd)
+      +renameArea(branchId, oldName, newName)
       +getTable(id)
       +listTables(branchId)
       +openSession(tableId, userId)
       +closeSession(sessionId)
     }
+
+    class ReviewService {
+      +submitReview(cmd)
+      +listReviews(branchId, rating)
+    }
+
+    class ServiceCallService {
+      +createServiceCall(cmd)
+      +listServiceCalls(branchId, resolved)
+      +resolveServiceCall(callId, actorId)
+    }
   }
 
-  package "Domain Layer" {
+  package "Lớp miền" as RestDomain {
     entity Restaurant {
       +id: UUID
       +name: String
@@ -88,8 +108,11 @@ package "Restaurant Service" {
       +categoryId: UUID
       +name: String
       +description: String
+      +station: String
       +price: Money
-      +prepTimeMinutes: Integer
+      +badge: String
+      +imageUrl: String
+      +recipeSteps: List<String>
       +isAvailable: Boolean
       +version: Integer
       +updatePrice(newPrice)
@@ -100,6 +123,8 @@ package "Restaurant Service" {
       +id: UUID
       +branchId: UUID
       +tableNumber: String
+      +areaName: String
+      +qrToken: String
       +capacity: Integer
       +status: TableStatus
     }
@@ -108,11 +133,34 @@ package "Restaurant Service" {
       +id: UUID
       +tableId: UUID
       +branchId: UUID
+      +qrToken: String
+      +roundCount: Integer
       +openedBy: UUID
       +openedAt: DateTime
       +closedAt: DateTime
       +status: SessionStatus
       +close()
+    }
+
+    entity ServiceCall {
+      +id: UUID
+      +branchId: UUID
+      +sessionId: UUID
+      +tableNumber: String
+      +requestType: String
+      +resolved: Boolean
+      +resolve(actorId)
+    }
+
+    entity CustomerReview {
+      +id: UUID
+      +branchId: UUID
+      +tableNumber: String
+      +orderId: UUID
+      +rating: Integer
+      +topic: String
+      +comment: String
+      +createdAt: DateTime
     }
 
     class Money {
@@ -121,7 +169,7 @@ package "Restaurant Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Lớp hạ tầng" as RestInfra {
     interface RestaurantRepository {
       +save()
       +findById()
@@ -152,7 +200,19 @@ package "Restaurant Service" {
       +findById()
       +findActiveByTableId()
     }
+    interface ServiceCallRepository {
+      +save()
+      +findByBranchAndResolved()
+    }
+    interface CustomerReviewRepository {
+      +save()
+      +findByBranchAndRating()
+    }
   }
+
+  RestApi ..down..> RestApp
+  RestApp ..down..> RestDomain
+  RestApp ..down..> RestInfra
 }
 
 @enduml

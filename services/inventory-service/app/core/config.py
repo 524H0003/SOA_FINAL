@@ -1,26 +1,25 @@
-"""Configuration settings for Inventory Service."""
+"""Configuration settings for Inventory & Procurement Service."""
 
-from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from shared.service_settings import BaseServiceSettings
 
-class Settings(BaseSettings):
-    """Application settings with environment variable support."""
+
+class Settings(BaseServiceSettings, BaseSettings):
+    """Application settings loaded from environment variables."""
 
     PROJECT_NAME: str = "Inventory Microservice"
-    SSL: Optional[bool] = False
+    SERVICE_NAME: str = "inventory-service"
 
-    # Database URL
     DATABASE_URL: str = "sqlite:///./inventory.db"
+    RESTAURANT_SERVICE_URL: str = "http://restaurant-service"
+    PAYMENT_SERVICE_URL: str = "http://payment-service"
 
-    # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    # Event worker settings
+    EVENT_QUEUE_NAME: str = "inventory-service.events"
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    HOLD_DEFAULT_TTL_MINUTES: int = 15
+
+    model_config = SettingsConfigDict(extra="ignore")
+
 
 settings: Settings = Settings()

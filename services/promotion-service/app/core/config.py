@@ -1,26 +1,26 @@
-"""Configuration settings for Promotion Service."""
+"""Configuration settings for Promotion & Reporting Facade Service."""
 
-from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from shared.service_settings import BaseServiceSettings
 
-class Settings(BaseSettings):
+
+class Settings(BaseServiceSettings, BaseSettings):
     """Application settings with environment variable support."""
 
     PROJECT_NAME: str = "Promotion Microservice"
-    SSL: Optional[bool] = False
+    SERVICE_NAME: str = "promotion-service"
 
-    # Database URL
     DATABASE_URL: str = "sqlite:///./promotion.db"
+    ORDER_SERVICE_URL: str = "http://order-service"
+    INVENTORY_SERVICE_URL: str = "http://inventory-service"
+    PAYMENT_SERVICE_URL: str = "http://payment-service"
 
-    # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    # Event worker settings
+    EVENT_QUEUE_NAME: str = "promotion-service.events"
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    VOUCHER_HOLD_TTL_MINUTES: int = 15
+
+    model_config = SettingsConfigDict(extra="ignore")
+
 
 settings: Settings = Settings()

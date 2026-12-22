@@ -1,0 +1,22 @@
+@startuml uc_006_view_menu
+title Hoạt động - UC-006: Xem nhà hàng và thực đơn
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+start
+:Yêu cầu xem danh sách nhà hàng / chi nhánh;
+
+|Restaurant Service (SYS-02)|
+:Đọc danh sách chi nhánh đang hoạt động từ database riêng;
+:Trả danh sách chi nhánh;
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+:Chọn chi nhánh và yêu cầu xem thực đơn;
+
+|Restaurant Service (SYS-02)|
+:Đọc món, giá, trạng thái bán và danh mục từ database riêng;
+:Trả thực đơn có phiên bản;
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+:Xem thực đơn, lọc theo danh mục, tìm kiếm;
+stop
+@enduml

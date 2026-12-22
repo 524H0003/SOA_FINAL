@@ -1,26 +1,31 @@
-"""Configuration settings for Payment Service."""
+"""Configuration settings for Payment & Tip Pool Microservice."""
 
-from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from shared.service_settings import BaseServiceSettings
 
-class Settings(BaseSettings):
+
+class Settings(BaseServiceSettings, BaseSettings):
     """Application settings with environment variable support."""
 
     PROJECT_NAME: str = "Payment Microservice"
-    SSL: Optional[bool] = False
+    SERVICE_NAME: str = "payment-service"
 
-    # Database URL
     DATABASE_URL: str = "sqlite:///./payment.db"
+    ORDER_SERVICE_URL: str = "http://order-service"
+    RESTAURANT_SERVICE_URL: str = "http://restaurant-service"
+    INVENTORY_SERVICE_URL: str = "http://inventory-service"
+    PROMOTION_SERVICE_URL: str = "http://promotion-service"
 
-    # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    # SePay Gateway Settings (fail-closed when SEPAY_WEBHOOK_API_KEY is empty)
+    SEPAY_WEBHOOK_API_KEY: str = ""
+    SEPAY_BANK_CODE: str = "MB"
+    SEPAY_ACCOUNT_NUMBER: str = ""
+    SEPAY_ACCOUNT_NAME: str = "LAU A LA CARTE"
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    # Event worker settings
+    EVENT_QUEUE_NAME: str = "payment-service.events"
+
+    model_config = SettingsConfigDict(extra="ignore")
+
 
 settings: Settings = Settings()

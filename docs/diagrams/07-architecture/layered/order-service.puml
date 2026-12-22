@@ -1,9 +1,11 @@
 @startuml order-service-layered
 
-title Layered Class Diagram - Order Service Internal Structure
+title Sơ đồ lớp phân tầng - Cấu trúc nội bộ Order Service
+
+top to bottom direction
 
 package "Order Service" {
-  package "API Layer" {
+  package "Lớp API" as OrderApi {
     interface OrderController {
       +prepareOrder(sessionId, PrepareOrderRequest)
       +addItem(orderId, AddItemRequest)
@@ -14,10 +16,13 @@ package "Order Service" {
       +updateOrder(orderId, UpdateOrderRequest)
       +cancelOrder(orderId)
       +getOrderHistory(userId)
+      +markItemReady(orderId, itemId)
+      +markOrderServed(orderId)
+      +completeOrder(orderId)
     }
   }
 
-  package "Application Layer" {
+  package "Lớp ứng dụng" as OrderApp {
     class OrderSessionService {
       +getOrCreateOrder(userId, sessionId, branchId)
       +addItem(orderId, menuItemId, quantity)
@@ -32,6 +37,9 @@ package "Order Service" {
       +cancelOrder(orderId)
       +getOrder(orderId)
       +listOrders(userId)
+      +markItemReady(orderId, itemId)
+      +markOrderServed(orderId)
+      +completeOrder(orderId)
     }
 
     class QuoteService {
@@ -42,7 +50,7 @@ package "Order Service" {
     }
   }
 
-  package "Domain Layer" {
+  package "Lớp miền" as OrderDomain {
     entity Order {
       +id: UUID
       +userId: UUID
@@ -63,6 +71,8 @@ package "Order Service" {
       +quantity: Integer
       +unitPrice: Money
       +note: String
+      +status: OrderItemStatus
+      +markReady()
     }
 
     entity Quote {
@@ -84,7 +94,7 @@ package "Order Service" {
     }
   }
 
-  package "Infrastructure Layer" {
+  package "Lớp hạ tầng" as OrderInfra {
     interface OrderRepository {
       +save()
       +findById()
@@ -113,10 +123,11 @@ package "Order Service" {
     class PaymentClient {
       +initiatePayment()
     }
-    class EmailClient {
-      +sendOrderConfirmation()
-    }
   }
+
+  OrderApi ..down..> OrderApp
+  OrderApp ..down..> OrderDomain
+  OrderApp ..down..> OrderInfra
 }
 
 @enduml

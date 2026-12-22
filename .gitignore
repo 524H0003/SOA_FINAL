@@ -228,3 +228,5 @@ out
 *.png
 !docs/public/**/*.png
 *.class
+*.bak
+*.prompt.md

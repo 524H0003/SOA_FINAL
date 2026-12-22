@@ -1,6 +1,8 @@
 @startuml order-service-erd
 
-title ERD - Order Service Database
+title ERD - Cơ sở dữ liệu Order Service
+
+hide circle
 
 entity "orders" as orders {
   * id : UUID <<PK>>
@@ -8,9 +10,12 @@ entity "orders" as orders {
   user_id : UUID
   session_id : UUID
   branch_id : UUID
+  table_id : UUID
+  round_number : INTEGER
   status : VARCHAR(20)
   priority : VARCHAR(20)
   subtotal_amount : DECIMAL(12,2)
+  discount_amount : DECIMAL(12,2)
   tax_amount : DECIMAL(12,2)
   total_amount : DECIMAL(12,2)
   quote_version : INTEGER
@@ -24,10 +29,17 @@ entity "order_items" as order_items {
   --
   order_id : UUID <<FK>>
   menu_item_id : UUID
+  station : VARCHAR(20)
+  modifier_name : VARCHAR(100)
+  quantity_factor : DECIMAL(6,2)
   quantity : INTEGER
   unit_price : DECIMAL(12,2)
   item_note : TEXT
+  is_ready : BOOLEAN
+  status : VARCHAR(20)
   is_deleted : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
 }
 
 entity "quotes" as quotes {
@@ -65,7 +77,7 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-orders ||--o{ order_items : "contains"
-orders ||--o{ quotes : "has versions"
+orders ||--o{ order_items : "chứa"
+orders ||--o{ quotes : "có các phiên bản"
 
 @enduml

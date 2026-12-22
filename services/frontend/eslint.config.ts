@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 const eslintConfig = defineConfig([
   globalIgnores([
     "dist/**",
-    "src/components/ui",
+    "components/ui",
     "coverage/**",
     ".devcontainer/**",
     "eslint.config.ts",
@@ -40,13 +40,17 @@ const eslintConfig = defineConfig([
         },
       ],
       "react/no-children-prop": "off",
-      "max-len": ["error", { code: 90 }],
+      "max-len": ["error", { code: 100, ignorePattern: "^\\s*import\\s" }],
+      "max-lines": [
+        "error",
+        { max: 500, skipBlankLines: true, skipComments: true },
+      ],
       "no-unused-vars": "off",
       "unused-imports/no-unused-imports": "error",
       "jsdoc/require-jsdoc": [
         "error",
         {
-          publicOnly: false,
+          publicOnly: true,
           require: {
             ArrowFunctionExpression: false,
             ClassDeclaration: true,
@@ -59,7 +63,6 @@ const eslintConfig = defineConfig([
             "TSInterfaceDeclaration",
             "TSTypeAliasDeclaration",
             "TSEnumDeclaration",
-            "TSPropertySignature",
             "TSMethodSignature",
           ],
         },

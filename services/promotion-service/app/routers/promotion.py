@@ -1,80 +1,70 @@
-"""Promotion router using fastapi-controllers."""
+"""PromotionController implementing UC-034 promo apply and UC-036 usage report."""
 
-from typing import List
-from decimal import Decimal
-from fastapi import Depends, HTTPException, status
-from fastapi_controllers import Controller, get, post, put, delete
+from datetime import UTC, date, datetime, timedelta
+
+from fastapi import Depends, Header, Query, Request
+from fastapi_controllers import get, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import PROMO_MANAGE
 from sqlalchemy.orm import Session
 
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
-from app.schemas.promotion_schemas import (
-    PromotionCreateRequest,
-    PromotionResponse,
-    PromotionUpdateRequest,
-)
-from app.services.promotion_service import PromotionService
+from app.schemas.promotion.apply_promo_request import ApplyPromoRequest
+from app.schemas.promotion.apply_promo_response import ApplyPromoResponse
+from app.schemas.promotion.promotion_usage_report_response import PromotionUsageReportResponse
+from app.services.report.report_service import ReportService
+from app.services.voucher_hold.discount_calculator import DiscountCalculator
+from app.services.voucher_hold.voucher_hold_service import VoucherHoldService
 
-class PromotionController(Controller):
-    """Controller for promotion endpoints."""
 
-    prefix = "/promotions"
-    tags = ["Promotions"]
+@router(prefix="/api/v1/promotions")
+class PromotionController:
+    """Promo evaluation (UC-034) and promotion usage reporting (UC-036)."""
 
-    def __init__(self, db: Session = Depends(get_db)):
-        self.service = PromotionService(db)
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+    ) -> None:
+        """Initialize PromotionController."""
+        self.hold_service = VoucherHoldService(db)
+        self.report_service = ReportService(db)
+        self.auth = AuthGuard(auth_client)
 
-    @post("", response_model=PromotionResponse, status_code=status.HTTP_201_CREATED)
-    def create_promotion(self, request: PromotionCreateRequest) -> PromotionResponse:
-        """Create a new promotion."""
-        promotion = self.service.create_promotion(request)
-        return PromotionResponse.model_validate(promotion)
+    @post("/apply", response_model=ApplyPromoResponse, summary="Apply Promo Code (UC-034)")
+    async def apply_promo(
+        self,
+        body: ApplyPromoRequest,
+        idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    ) -> ApplyPromoResponse:
+        """Validate voucher eligibility, calculate discount, and optionally reserve a hold."""
+        return self.hold_service.apply_promo(body, idempotency_key=idempotency_key)
 
-    @get("", response_model=List[PromotionResponse])
-    def list_promotions(self, skip: int = 0, limit: int = 100) -> List[PromotionResponse]:
-        """List all promotions."""
-        promotions = self.service.list_promotions(skip, limit)
-        return [PromotionResponse.model_validate(p) for p in promotions]
-
-    @get("/active", response_model=List[PromotionResponse])
-    def list_active_promotions(self, skip: int = 0, limit: int = 100) -> List[PromotionResponse]:
-        """List active and valid promotions."""
-        promotions = self.service.list_active_promotions(skip, limit)
-        return [PromotionResponse.model_validate(p) for p in promotions]
-
-    @get("/{promotion_id}", response_model=PromotionResponse)
-    def get_promotion(self, promotion_id: str) -> PromotionResponse:
-        """Get promotion by ID."""
-        promotion = self.service.get_promotion(promotion_id)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
-
-    @get("/code/{code}", response_model=PromotionResponse)
-    def get_promotion_by_code(self, code: str) -> PromotionResponse:
-        """Get promotion by code."""
-        promotion = self.service.get_promotion_by_code(code)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
-
-    @put("/{promotion_id}", response_model=PromotionResponse)
-    def update_promotion(self, promotion_id: str, request: PromotionUpdateRequest) -> PromotionResponse:
-        """Update promotion."""
-        promotion = self.service.update_promotion(promotion_id, request)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
-
-    @post("/{promotion_id}/use", response_model=PromotionResponse)
-    def use_promotion(self, promotion_id: str) -> PromotionResponse:
-        """Increment promotion usage count."""
-        promotion = self.service.increment_usage(promotion_id)
-        if not promotion:
-            raise HTTPException(status_code=404, detail="Promotion not found")
-        return PromotionResponse.model_validate(promotion)
-
-    @delete("/{promotion_id}", status_code=status.HTTP_204_NO_CONTENT)
-    def delete_promotion(self, promotion_id: str) -> None:
-        """Delete promotion."""
-        if not self.service.delete_promotion(promotion_id):
-            raise HTTPException(status_code=404, detail="Promotion not found")
+    @get(
+        "/usage-report",
+        response_model=PromotionUsageReportResponse,
+        summary="Promotion Usage Report (UC-036)",
+    )
+    async def usage_report(
+        self,
+        request: Request,
+        from_date: date | None = Query(default=None, alias="from"),
+        to_date: date | None = Query(default=None, alias="to"),
+        campaign_id: str | None = Query(default=None),
+        branch_id: str | None = Query(default=None),
+    ) -> PromotionUsageReportResponse:
+        """Return HELD, CONSUMED, RELEASED counts and discount totals (PROMO_MANAGE)."""
+        claims = await self.auth.require_permission(request, PROMO_MANAGE)
+        effective_branch = branch_id or claims.branch_id
+        if effective_branch is not None:
+            self.auth.enforce_branch_scope(claims, effective_branch)
+        today_vn = DiscountCalculator.to_vn_date(datetime.now(UTC))
+        start = from_date or (today_vn - timedelta(days=30))
+        end = to_date or today_vn
+        return self.report_service.usage_report(
+            from_date=start,
+            to_date=end,
+            campaign_id=campaign_id,
+            branch_id=effective_branch,
+        )

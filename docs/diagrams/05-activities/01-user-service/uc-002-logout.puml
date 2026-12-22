@@ -1,0 +1,18 @@
+@startuml uc_002_logout
+title Hoạt động - UC-002: Đăng xuất phiên
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+start
+:Yêu cầu đăng xuất;
+
+|User Service (SYS-01)|
+:Xác thực phiên hiện tại;
+:Thu hồi phiên / mã truy cập;
+:Xóa trạng thái phiên phía máy chủ;
+:Trả kết quả đăng xuất thành công;
+
+|Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)|
+:Nhận xác nhận;
+:Xóa thông tin phiên phía ứng dụng khách;
+stop
+@enduml

@@ -1,0 +1,29 @@
+@startuml uc-029-online-payment
+
+title UC-029: Thanh toán trực tuyến (sepay.vn) - Sơ đồ trình tự
+
+actor "Khách hàng / Phục vụ" as Customer
+participant "Cổng API" as Gateway
+participant "Payment Service" as PaymentService
+participant "Cổng thanh toán sepay.vn" as Sepay
+participant "Bộ trung chuyển thông điệp" as Broker
+
+Customer -> Gateway: POST /api/v1/payments/online
+Gateway -> PaymentService: initiateOnlinePayment(cmd)
+activate PaymentService
+PaymentService -> Sepay: createVietQrPayment(amount, referenceCode)
+Sepay --> PaymentService: qrUrl
+PaymentService --> Gateway: 201 Created
+deactivate PaymentService
+Gateway --> Customer: 201 Created
+
+Sepay -> Gateway: POST /api/v1/payments/webhooks/sepay
+Gateway -> PaymentService: handleSepayWebhook(payload)
+activate PaymentService
+PaymentService -> PaymentService: verifyApikeyFailClosedAndAccount(payload)
+PaymentService -> Broker: publish(PaymentEvidenceReceived)
+PaymentService --> Gateway: 200 OK
+deactivate PaymentService
+Gateway --> Sepay: 200 OK
+
+@enduml

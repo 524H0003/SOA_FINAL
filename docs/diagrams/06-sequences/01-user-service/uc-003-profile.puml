@@ -1,0 +1,49 @@
+@startuml uc-003-profile
+
+title UC-003: Quản lý hồ sơ cá nhân - Sơ đồ trình tự
+
+actor "Người dùng (ACT-01/ACT-02/ACT-03/ACT-04/ACT-05/ACT-06)" as User
+participant "Cổng API" as Gateway
+participant "User Service (SYS-01)" as AuthService
+participant "Kho lưu trữ người dùng" as UserRepo
+
+group Xem hồ sơ (GET)
+  User -> Gateway: GET /api/v1/users/me
+  Gateway -> AuthService: getProfile(userId)
+  activate AuthService
+  AuthService -> UserRepo: findById(userId)
+  UserRepo --> AuthService: user (Họ tên, Email, SĐT, Ngày sinh, Vai trò, Chi nhánh, Trạng thái)
+  AuthService --> Gateway: 200 OK
+  deactivate AuthService
+  Gateway --> User: 200 OK
+end
+
+group Sửa hồ sơ (PUT) — Chỉ Khách hàng
+  alt Là Khách hàng
+    User -> Gateway: PUT /api/v1/users/me
+    Gateway -> AuthService: updateProfile(userId, cmd)
+    activate AuthService
+    AuthService -> UserRepo: findById(userId)
+    UserRepo --> AuthService: user
+    alt SĐT không trùng
+      AuthService -> UserRepo: save(user with updated profile)
+      UserRepo --> AuthService: hồ sơ đã cập nhật
+      AuthService --> Gateway: 200 OK
+      deactivate AuthService
+      Gateway --> User: 200 OK (hồ sơ mới)
+    else SĐT trùng tài khoản khác
+      AuthService --> Gateway: 409 Conflict
+      deactivate AuthService
+      Gateway --> User: 409 Conflict
+    end
+  else Là Nhân sự
+    User -> Gateway: PUT /api/v1/users/me
+    Gateway -> AuthService: updateProfile(userId, cmd)
+    activate AuthService
+    AuthService --> Gateway: 403 Forbidden
+    deactivate AuthService
+    Gateway --> User: 403 Forbidden
+  end
+end
+
+@enduml

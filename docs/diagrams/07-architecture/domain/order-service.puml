@@ -1,6 +1,8 @@
 @startuml order-service-domain
 
-title Domain Class Diagram - Order Service
+title Sơ đồ lớp miền - Order Service
+
+hide empty methods
 
 package "Order Service" {
   class Order {
@@ -22,6 +24,9 @@ package "Order Service" {
     +quantity: Integer
     +unit_price: Decimal
     +note: String
+    +status: String
+    +created_at: DateTime
+    +updated_at: DateTime
   }
 
   class Quote {

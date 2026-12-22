@@ -1,71 +1,115 @@
 @startuml checkout_payment_sequence
-title Checkout & Payment Sequence (UC-014, UC-029, UC-030, UC-032)
+title Quy trình Chốt đơn & Thanh toán (UC-013, UC-028, UC-029, UC-030, UC-031)
 
-actor "Customer/Staff" as User
-participant "Order Service" as Order
-participant "Inventory Service" as Inventory
-participant "Promotion Service" as Promotion
-participant "Payment Service" as Payment
-participant "Gateway (sepay.vn)" as Gateway
-participant "Message Broker" as Broker
+actor "Khách hàng (ACT-01) / Nhân viên phục vụ (ACT-02)" as User
+participant "Order Service (SYS-03)" as Order
+participant "Inventory Service (SYS-04)" as Inventory
+participant "Promotion Service (SYS-06)" as Promotion
+participant "Payment Service (SYS-05)" as Payment
+participant "Cổng thanh toán (SYS-07)" as Gateway
+participant "Bộ trung chuyển thông điệp (SYS-08)" as Broker
 
-== UC-014: Chốt báo giá ==
-User -> Order: Confirm order (items, table, promotion code)
-Order -> Inventory: Reserve stock (UC-027)
-Inventory --> Order: Hold created (RESERVED)
-alt Promotion code provided
-    Order -> Promotion: Hold voucher (UC-036)
-    Promotion --> Order: Voucher held (HELD)
+== UC-013: Chốt báo giá ==
+User -> Order: Yêu cầu chốt đơn (món, bàn, mã ưu đãi)
+activate Order
+Order -> Inventory: Giữ tạm nguyên liệu (UC-026)
+activate Inventory
+Inventory --> Order: Đã giữ tạm (RESERVED)
+deactivate Inventory
+alt Có mã ưu đãi
+    Order -> Promotion: Giữ tạm voucher (UC-035)
+    activate Promotion
+    Promotion --> Order: Đã giữ tạm (HELD)
+    deactivate Promotion
 end
-Order -> Order: Lock quote (LOCKED)
-Order --> User: Quote confirmed (quote_id, version, total)
+Order -> Order: Khóa báo giá (LOCKED)
+Order --> User: Trả báo giá đã chốt (quote_id, version, tổng tiền)
+deactivate Order
 
-== UC-029: Thanh toán đơn hàng ==
-User -> Payment: Initiate payment (quote_id, method)
-Payment -> Payment: Create attempt (CREATED)
-Payment -> Order: Lock quote for payment
-Order --> Payment: Quote locked
-Payment -> Inventory: Protect hold (PAYMENT_PENDING)
-Inventory --> Payment: Hold protected
-alt Voucher held
-    Payment -> Promotion: Protect voucher (PAYMENT_PENDING)
-    Promotion --> Payment: Voucher protected
+== UC-028: Thanh toán đơn hàng ==
+User -> Payment: Khởi tạo thanh toán (quote_id, phương thức)
+activate Payment
+Payment -> Payment: Tạo lần thử thanh toán (CREATED)
+Payment -> Order: Khóa báo giá để thanh toán
+activate Order
+Order --> Payment: Báo giá đã khóa
+deactivate Order
+Payment -> Inventory: Bảo vệ hold (PAYMENT_PENDING)
+activate Inventory
+Inventory --> Payment: Đã bảo vệ hold
+deactivate Inventory
+alt Có voucher đang giữ
+    Payment -> Promotion: Bảo vệ voucher (PAYMENT_PENDING)
+    activate Promotion
+    Promotion --> Payment: Đã bảo vệ voucher
+    deactivate Promotion
 end
-Payment -> Payment: Send to gateway
-Payment -> Gateway: Charge request
+Payment --> User: Trả thông tin lần thử thu tiền và hướng dẫn thanh toán
+deactivate Payment
 
-== UC-030: Thanh toán trực tuyến ==
-Gateway --> Payment: Callback / Webhook
-Payment -> Payment: Verify result
-alt Success
-    Payment -> Payment: Mark SUCCEEDED
-    Payment -> Broker: Publish PaymentSucceeded
-    Broker -> Inventory: Consume hold (CONSUMED)
-    Broker -> Promotion: Consume voucher (CONSUMED)
-    Broker -> Order: Confirm order (CONFIRMED)
-else Failure
-    Payment -> Payment: Mark FAILED
-    Payment -> Broker: Publish PaymentFailed
-    Broker -> Inventory: Release hold (ON_HAND)
-    Broker -> Promotion: Release voucher (AVAILABLE)
-    Broker -> Order: Cancel order (CANCELLED)
-else Timeout/Inconclusive
-    Payment -> Payment: Mark PAYMENT_PENDING / RECONCILING
-    Payment -> Broker: Publish PaymentPending
-    Broker -> Inventory: Hold stays PAYMENT_PENDING
-    Broker -> Promotion: Voucher stays PAYMENT_PENDING
-    Broker -> Order: Order stays PAYMENT_PENDING
+== UC-029 & UC-030: Ghi nhận bằng chứng thanh toán ==
+alt Thanh toán trực tuyến (UC-029)
+    Payment -> Gateway: Yêu cầu tạo giao dịch trực tuyến
+    activate Gateway
+    Gateway --> Payment: Đường dẫn thanh toán và mã giao dịch
+    User -> Gateway: Thực hiện thanh toán qua sepay.vn
+    Gateway --> Payment: Phản hồi gọi lại / Webhook kết quả thô
+    deactivate Gateway
+    activate Payment
+    Payment -> Payment: Xác thực chữ ký và lưu bằng chứng thô
+    Payment -> Broker: Phát PaymentEvidenceReceived (ONLINE)
+    Payment --> User: Đã tiếp nhận (chờ xác nhận tại UC-031)
+    deactivate Payment
+else Thanh toán tiền mặt tại quầy (UC-030)
+    User -> Payment: Xác nhận thu tiền mặt (attempt_id, số tiền nhận)
+    activate Payment
+    Payment -> Payment: Kiểm tra số tiền và lưu bằng chứng tiền mặt
+    Payment -> Broker: Phát PaymentEvidenceReceived (CASH)
+    Payment --> User: Đã ghi nhận tiền mặt (PAYMENT_PENDING)
+    deactivate Payment
 end
 
-== UC-032: Xác nhận kết quả thanh toán ==
-alt Reconciliation (manual or scheduled)
-    Payment -> Gateway: Query transaction status
-    Gateway --> Payment: Verified result
-    Payment -> Payment: Update to SUCCEEDED/FAILED
-    Payment -> Broker: Publish final result
-    Broker -> Inventory: Consume/Release
-    Broker -> Promotion: Consume/Release
-    Broker -> Order: Confirm/Cancel
+== UC-031: Xác nhận kết quả thanh toán & Đối soát ==
+Broker -> Payment: Xử lý sự kiện PaymentEvidenceReceived
+activate Payment
+alt Thanh toán thành công (hoặc tiền mặt hợp lệ)
+    Payment -> Payment: Chốt trạng thái SUCCEEDED
+    Payment -> Broker: Phát PaymentSucceeded
+    activate Broker
+    Broker -> Inventory: Tiêu thụ hold (CONSUMED)
+    Broker -> Promotion: Tiêu thụ voucher (CONSUMED)
+    Broker -> Order: Xác nhận đơn hàng (CONFIRMED)
+    deactivate Broker
+else Thanh toán thất bại
+    Payment -> Payment: Chốt trạng thái FAILED
+    Payment -> Broker: Phát PaymentFailed
+    activate Broker
+    Broker -> Inventory: Giải phóng hold (ON_HAND)
+    Broker -> Promotion: Giải phóng voucher (AVAILABLE)
+    Broker -> Order: Hủy đơn hàng (CANCELLED)
+    deactivate Broker
+else Treo / Chưa rõ kết quả (Timeout)
+    Payment -> Payment: Giữ trạng thái PAYMENT_PENDING / RECONCILING
+    Payment -> Broker: Phát PaymentPending
+    activate Broker
+    Broker -> Inventory: Giữ nguyên hold (PAYMENT_PENDING)
+    Broker -> Promotion: Giữ nguyên voucher (PAYMENT_PENDING)
+    Broker -> Order: Giữ nguyên đơn hàng (PAYMENT_PENDING)
+    deactivate Broker
+    opt Đối soát thủ công hoặc định kỳ
+        Payment -> Gateway: Truy vấn trạng thái giao dịch
+        activate Gateway
+        Gateway --> Payment: Kết quả xác minh
+        deactivate Gateway
+        Payment -> Payment: Cập nhật kết quả cuối (SUCCEEDED / FAILED)
+        Payment -> Broker: Phát sự kiện kết quả cuối
+        activate Broker
+        Broker -> Inventory: Tiêu thụ hoặc giải phóng hold
+        Broker -> Promotion: Tiêu thụ hoặc giải phóng voucher
+        Broker -> Order: Xác nhận hoặc hủy đơn hàng
+        deactivate Broker
+    end
 end
+deactivate Payment
 
 @enduml

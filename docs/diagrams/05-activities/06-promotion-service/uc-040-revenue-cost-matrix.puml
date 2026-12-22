@@ -1,0 +1,24 @@
+@startuml uc040_revenue_cost_matrix
+title Hoạt động - UC-040: Xem báo cáo Doanh thu, Ma trận Giá vốn và quỹ tiền tip
+
+|Quản lý / HTTT|
+start
+:Chọn chi nhánh và khoảng ngày báo cáo;
+
+|Promotion Service|
+:Kiểm tra quyền REPORT_VIEW và khoảng ngày hợp lệ;
+if (Hợp lệ?) then (Không)
+  :Trả lỗi 400 hoặc 403;
+  stop
+else (Có)
+  :Truy vấn chỉ đọc đơn hoàn tất từ Order Service;
+  :Truy vấn chỉ đọc BOM và đơn giá NVL từ Inventory Service;
+  :Truy vấn chỉ đọc giao dịch SUCCEEDED và quỹ tiền tip từ Payment Service;
+  :Tổng hợp giảm giá voucher nội bộ;
+  :Tính doanh thu thuần, giá vốn BOM, % Cost, lợi nhuận gộp và tổng quỹ tiền tip theo ngày;
+endif
+
+|Quản lý / HTTT|
+:Xem bảng ma trận và biểu đồ báo cáo theo ngày;
+stop
+@enduml

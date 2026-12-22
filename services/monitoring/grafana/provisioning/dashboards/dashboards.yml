@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: SOA_FINAL
+    orgId: 1
+    folder: SOA_FINAL
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

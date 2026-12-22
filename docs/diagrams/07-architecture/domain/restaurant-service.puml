@@ -1,12 +1,15 @@
 @startuml restaurant-service-domain
 
-title Domain Class Diagram - Restaurant Service
+title Sơ đồ lớp miền - Restaurant Service
+
+hide empty methods
 
 package "Restaurant Service" {
   class Restaurant {
     +id: UUID
     +name: String
     +description: String
+    +image_key: String
     +is_active: Boolean
     +created_at: DateTime
     +updated_at: DateTime
@@ -36,8 +39,12 @@ package "Restaurant Service" {
     +category_id: UUID
     +name: String
     +description: String
+    +station: String
     +price: Decimal
     +prep_time_minutes: Integer
+    +image_key: String
+    +badge: String
+    +recipe_steps: JSON
     +is_available: Boolean
     +version: Integer
     +created_at: DateTime
@@ -48,6 +55,8 @@ package "Restaurant Service" {
     +id: UUID
     +branch_id: UUID
     +table_number: String
+    +area_name: String
+    +qr_token: String
     +capacity: Integer
     +status: String
     +created_at: DateTime
@@ -58,10 +67,34 @@ package "Restaurant Service" {
     +id: UUID
     +table_id: UUID
     +branch_id: UUID
+    +qr_token: String
+    +round_count: Integer
     +opened_by: UUID
     +opened_at: DateTime
     +closed_at: DateTime
     +status: String
+  }
+
+  class ServiceCall {
+    +id: UUID
+    +branch_id: UUID
+    +session_id: UUID
+    +table_number: String
+    +request_type: String
+    +resolved: Boolean
+    +resolved_by: UUID
+    +created_at: DateTime
+  }
+
+  class CustomerReview {
+    +id: UUID
+    +branch_id: UUID
+    +table_number: String
+    +order_id: UUID
+    +rating: Integer
+    +topic: String
+    +comment: String
+    +created_at: DateTime
   }
 
   Restaurant "1" -- "*" Branch
@@ -69,6 +102,9 @@ package "Restaurant Service" {
   Category "1" -- "*" MenuItem
   Branch "1" -- "*" Table
   Table "1" -- "0..1" TableSession
+  TableSession "1" -- "*" ServiceCall
+  Branch "1" -- "*" ServiceCall
+  Branch "1" -- "*" CustomerReview
 }
 
 @enduml

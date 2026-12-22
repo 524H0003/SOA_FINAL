@@ -1,99 +1,165 @@
-"""CLI helper for Inventory Service - seed data generation."""
+"""Demo seed CLI helper for Inventory & Procurement Service."""
 
 import argparse
-import sys
+from contextlib import closing
+from datetime import date, timedelta
 from decimal import Decimal
-from uuid import uuid4
+
 from sqlalchemy.orm import Session
-from mimesis import Food, Generic
-from mimesis.locales import Locale
 
-from app.core.config import settings
-from app.core.database import engine, SessionLocal, Base
-from app.models.inventory import Inventory
+from app.core.database import get_db, init_database
 from app.models.ingredient import Ingredient
+from app.models.shelf_life_item_type import ShelfLifeItemType
+from app.models.supplier import Supplier
+from app.models.warehouse import Warehouse
+from app.schemas.ingredient.ingredient_create_request import IngredientCreateRequest
+from app.schemas.procurement.supplier_create_request import SupplierCreateRequest
+from app.schemas.shelf_life.label_template_config_request import (
+    LabelTemplateConfigRequest,
+)
+from app.schemas.shelf_life.shelf_life_rule_upsert_request import (
+    ShelfLifeRuleUpsertRequest,
+)
+from app.services.ingredient.ingredient_service import IngredientService
+from app.services.procurement.supplier_service import SupplierService
+from app.services.shelf_life.shelf_life_config_service import ShelfLifeConfigService
+from app.services.stock.stock_query_service import get_or_create_stock
 
-# Initialize mimesis providers
-food = Food(Locale.EN)
-generic = Generic(Locale.EN)
 
-def init_db():
-    """Initialize database tables."""
-    Base.metadata.create_all(bind=engine)
-    print("Database tables created successfully.")
-
-def seed_ingredients(db: Session, count: int = 20) -> list:
-    """Seed ingredients with realistic data."""
-    ingredients = []
-    for _ in range(count):
-        ingredient = Ingredient(
-            id=str(uuid4()),
-            name=food.vegetable() + " " + generic.text.word(),
-            description=food.description(),
-            unit=generic.choice(["kg", "g", "l", "ml", "pcs"]),
-            cost_per_unit=Decimal(str(generic.numeric.decimal_number(start=1000, end=50000))),
-            supplier_id=str(uuid4()) if generic.random.random() > 0.3 else None,
-        )
-        db.add(ingredient)
-        ingredients.append(ingredient)
+def _ensure_demo_ingredient(
+    db: Session,
+    *,
+    branch_id: str,
+    warehouse_id: str,
+    req: IngredientCreateRequest,
+) -> Ingredient:
+    """Create demo ingredient or initialize branch stock if catalog item already exists."""
+    existing = (
+        db.query(Ingredient)
+        .filter(Ingredient.name == req.name, Ingredient.is_deleted.is_(False))
+        .first()
+    )
+    if existing is None:
+        return IngredientService(db).create(req, actor_id="seed-script")
+    stock = get_or_create_stock(
+        db,
+        warehouse_id,
+        existing.id,
+        expiry_date=req.primary_expiry_date,
+    )
+    stock.quantity_on_hand = req.initial_quantity
+    stock.primary_expiry_date = req.primary_expiry_date
     db.commit()
-    for ing in ingredients:
-        db.refresh(ing)
-    print(f"Seeded {len(ingredients)} ingredients.")
-    return ingredients
+    return existing
 
-def seed_inventories(db: Session, ingredients: list, count: int = 20) -> list:
-    """Seed inventory records for ingredients."""
-    inventories = []
-    for ingredient in ingredients[:count]:
-        inventory = Inventory(
-            id=str(uuid4()),
-            ingredient_id=ingredient.id,
-            quantity=Decimal(str(generic.numeric.decimal_number(start=10, end=500))),
-            unit=ingredient.unit,
-            min_threshold=Decimal(str(generic.numeric.decimal_number(start=5, end=20))),
-            max_threshold=Decimal(str(generic.numeric.decimal_number(start=100, end=1000))),
+
+def seed_demo_inventory(branch_id: str = "demo-branch-d1") -> bool:
+    """Idempotently seed a default branch warehouse, core ingredients, supplier, and Date rules."""
+    init_database()
+    with closing(get_db()) as sessions:
+        db = next(sessions)
+        existing = (
+            db.query(Warehouse)
+            .filter(
+                Warehouse.branch_id == branch_id,
+                Warehouse.is_default.is_(True),
+                Warehouse.is_deleted.is_(False),
+            )
+            .first()
         )
-        db.add(inventory)
-        inventories.append(inventory)
-    db.commit()
-    for inv in inventories:
-        db.refresh(inv)
-    print(f"Seeded {len(inventories)} inventory records.")
-    return inventories
+        if existing is not None:
+            return False
 
-def seed_all(ingredient_count: int = 20, inventory_count: int = 20):
-    """Seed all data."""
-    db = SessionLocal()
-    try:
-        ingredients = seed_ingredients(db, ingredient_count)
-        seed_inventories(db, ingredients, inventory_count)
-        print("All seed data created successfully!")
-    finally:
-        db.close()
+        warehouse = Warehouse(
+            branch_id=branch_id,
+            name=f"{branch_id} Default Warehouse",
+            storage_type="COLD_AND_DRY",
+            location="123 Nguyen Hue, B1 Storage",
+            is_default=True,
+            is_active=True,
+            is_deleted=False,
+        )
+        db.add(warehouse)
+        db.commit()
+        db.refresh(warehouse)
 
-def main():
-    """Main CLI entry point."""
-    parser = argparse.ArgumentParser(description="Inventory Service CLI Helper")
-    subparsers = parser.add_subparsers(dest="command", help="Available commands")
+        expiry = date.today() + timedelta(days=30)
+        beef = _ensure_demo_ingredient(
+            db,
+            branch_id=branch_id,
+            warehouse_id=warehouse.id,
+            req=IngredientCreateRequest(
+                branch_id=branch_id,
+                name="US Prime Beef Slices",
+                category="MEAT",
+                unit="kg",
+                unit_cost=Decimal("320000.0000"),
+                min_threshold=Decimal("5.0000"),
+                opened_shelf_life_hours=24,
+                initial_quantity=Decimal("25.0000"),
+                primary_expiry_date=expiry,
+            ),
+        )
+        _ensure_demo_ingredient(
+            db,
+            branch_id=branch_id,
+            warehouse_id=warehouse.id,
+            req=IngredientCreateRequest(
+                branch_id=branch_id,
+                name="Sichuan Mala Base Paste",
+                category="BROTH_BASE",
+                unit="kg",
+                unit_cost=Decimal("180000.0000"),
+                min_threshold=Decimal("3.0000"),
+                opened_shelf_life_hours=72,
+                initial_quantity=Decimal("15.0000"),
+                primary_expiry_date=expiry,
+            ),
+        )
 
-    # init-db command
-    subparsers.add_parser("init-db", help="Initialize database tables")
+        existing_sup = (
+            db.query(Supplier)
+            .filter(Supplier.contract_code == "SUP-MEAT-001", Supplier.is_deleted.is_(False))
+            .first()
+        )
+        if existing_sup is None:
+            SupplierService(db).create(
+                SupplierCreateRequest(
+                    name="FreshMeats Vietnam Co.",
+                    phone="02838001122",
+                    category="MEAT",
+                    contract_code="SUP-MEAT-001",
+                )
+            )
+        shelf_svc = ShelfLifeConfigService(db)
+        shelf_svc.upsert_label_config(
+            LabelTemplateConfigRequest(
+                header_title="HAIDILAO KITCHEN DATE LABEL",
+                storage_note="Keep chilled at 0-4C",
+            )
+        )
+        shelf_svc.upsert_rule(
+            ShelfLifeRuleUpsertRequest(
+                ingredient_id=beef.id,
+                item_type=ShelfLifeItemType.RAW_OPENED,
+                shelf_life_hours=24,
+                storage_condition="CHILLED 0-4C",
+            )
+        )
+        return True
 
-    # seed command
-    seed_parser = subparsers.add_parser("seed", help="Seed database with test data")
-    seed_parser.add_argument("--ingredients", type=int, default=20, help="Number of ingredients to seed")
-    seed_parser.add_argument("--inventories", type=int, default=20, help="Number of inventory records to seed")
 
-    args = parser.parse_args()
+def main(argv: list[str] | None = None) -> None:
+    """CLI entry point for seeding demo inventory data."""
+    parser = argparse.ArgumentParser(description="Seed helper for Inventory Service")
+    parser.add_argument("--seed-demo", action="store_true", help="Seed default branch inventory")
+    parser.add_argument("--branch-id", default="demo-branch-d1", help="Target branch UUID")
+    args = parser.parse_args(argv)
+    if args.seed_demo:
+        seed_demo_inventory(branch_id=args.branch_id)
+        return
+    parser.error("--seed-demo is required")
 
-    if args.command == "init-db":
-        init_db()
-    elif args.command == "seed":
-        seed_all(args.ingredients, args.inventories)
-    else:
-        parser.print_help()
-        sys.exit(1)
 
 if __name__ == "__main__":
     main()

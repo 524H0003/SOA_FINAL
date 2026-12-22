@@ -1,0 +1,39 @@
+@startuml uc_029_online_payment
+title Hoạt động - UC-029: Thanh toán trực tuyến
+
+|Khách hàng|
+start
+:Chọn thanh toán trực tuyến, cung cấp thông tin thẻ/ewallet;
+
+|Payment Service|
+:Xác định gateway_config theo method/provider/priority;
+:Tạo yêu cầu thanh toán cho cổng (amount, currency, orderId, return_url, config);
+:Chuyển hướng khách hàng đến cổng thanh toán;
+
+|Cổng thanh toán|
+:Khách hàng xác thực và xác nhận thanh toán;
+:Xử lý giao dịch;
+:Gọi phản hồi gọi lại / chuyển hướng về Payment Service;
+
+|Payment Service|
+:Nhận phản hồi gọi lại, xác minh chữ ký theo provider, orderId, amount, currency;
+if (Xác minh thành công?) then (Có)
+  :Kiểm tra trạng thái từ cổng (Success / Failed / Pending);
+  if (Success?) then (Có)
+    :Xử lý theo UC-028 nhánh thành công;
+  else if (Pending?) then (Có)
+    :Giữ giao dịch PENDING;
+    :Lên lịch đối soát / truy vấn trạng thái định kỳ;
+    :Không tự giải phóng hold nguyên liệu;
+  else (Failed)
+    :Xử lý theo UC-028 nhánh thất bại;
+  endif
+else (Xác minh thất bại)
+  :Ghi nhật ký cảnh báo, không cập nhật trạng thái từ phản hồi gọi lại không hợp lệ;
+  :Yêu cầu đối soát thủ công;
+endif
+
+|Khách hàng|
+:Nhận kết quả (thành công / thất bại / đang xử lý);
+stop
+@enduml

@@ -1,0 +1,34 @@
+@startuml media-delivery
+
+title UC-006: Phân phối ảnh thực đơn - Sơ đồ trình tự
+
+actor "Khách hàng (ACT-01)" as Customer
+participant "Trình duyệt" as Browser
+participant "Cổng API" as Gateway
+participant "Imgproxy" as Imgproxy
+participant "MinIO Object Storage" as MinIO
+participant "Restaurant Service (SYS-02)" as RestaurantService
+
+group Xem thực đơn có ảnh
+  Customer -> Browser: mở trang thực đơn
+  Browser -> Gateway: GET /api/v1/restaurants/{restaurantId}/menu?branch_id={branchId}
+  Gateway -> RestaurantService: getPublicMenu(restaurantId, branchId)
+  activate RestaurantService
+  RestaurantService -> RestaurantService: formatMediaUrl(image_key)
+  RestaurantService --> Gateway: 200 OK (image_url)
+  Gateway --> Browser: 200 OK (image_url)
+  deactivate RestaurantService
+end
+
+group Tải ảnh qua Imgproxy
+  Browser -> Gateway: GET /media/insecure/plain/s3://{bucket}/{object_key}
+  Gateway -> Imgproxy: GET /insecure/plain/s3://{bucket}/{object_key}
+  activate Imgproxy
+  Imgproxy -> MinIO: getObject(bucket, object_key)
+  MinIO --> Imgproxy: image bytes
+  Imgproxy --> Gateway: 200 OK (image)
+  Gateway --> Browser: 200 OK (image)
+  deactivate Imgproxy
+end
+
+@enduml

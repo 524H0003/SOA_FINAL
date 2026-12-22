@@ -1,50 +1,105 @@
-"""Restaurant router providing CRUD operations for restaurants."""
+"""RestaurantController implementing UC-006 public menu and brand CRUD."""
 
-from typing import List
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Query, Request, status
+from fastapi_controllers import delete, get, patch, post, router
+from shared.clients.user_auth_client import UserAuthClient
+from shared.security.bitmask import MENU_MANAGE
 from sqlalchemy.orm import Session
-from fastapi_controllers import router, get, post
 
+from app.core.auth_guard import AuthGuard, get_user_auth_client
 from app.core.database import get_db
-from app.schemas.restaurant_schemas import RestaurantResponse, RestaurantCreateRequest
-from app.services.restaurant_service import get_restaurant_service
+from app.helpers.response_serializers import serialize_restaurant, serialize_restaurant_detail
+from app.schemas.restaurant.public_menu_response import PublicMenuResponse
+from app.schemas.restaurant.restaurant_create_request import RestaurantCreateRequest
+from app.schemas.restaurant.restaurant_detail_response import RestaurantDetailResponse
+from app.schemas.restaurant.restaurant_response import RestaurantResponse
+from app.schemas.restaurant.restaurant_update_request import RestaurantUpdateRequest
+from app.services.restaurant.restaurant_service import RestaurantService
+
 
 @router(prefix="/api/v1/restaurants")
 class RestaurantController:
-    def __init__(self, db: Session = Depends(get_db)):
-        self.restaurantService = get_restaurant_service(db)
+    """Restaurant and public branch menu endpoints (UC-006)."""
 
-    @post(
-        "/",
-        response_model=RestaurantResponse,
-        status_code=status.HTTP_201_CREATED,
-        summary="Create New Restaurant",
-    )
-    async def create_restaurant(self, body: RestaurantCreateRequest) -> RestaurantResponse:
-        """Create a new restaurant."""
-        restaurant = self.restaurantService.create(body)
-        return restaurant
+    def __init__(
+        self,
+        db: Session = Depends(get_db),
+        auth_client: UserAuthClient = Depends(get_user_auth_client),
+    ) -> None:
+        """Initialize RestaurantController."""
+        self.service = RestaurantService(db)
+        self.auth = AuthGuard(auth_client)
 
-    @get(
-        "/",
-        response_model=List[RestaurantResponse],
-        summary="Get All Restaurants",
-    )
-    async def get_restaurants(self) -> List[RestaurantResponse]:
-        """Retrieve all restaurants."""
-        return self.restaurantService.get_all()
+    @get("", response_model=list[RestaurantResponse], summary="List Active Restaurants (UC-006)")
+    async def list_restaurants(self) -> list[RestaurantResponse]:
+        """Publicly list all active restaurants."""
+        return [serialize_restaurant(r) for r in self.service.list_active()]
 
     @get(
         "/{restaurant_id}",
-        response_model=RestaurantResponse,
-        summary="Get Restaurant by ID",
+        response_model=RestaurantDetailResponse,
+        summary="Get Restaurant Detail with Branches (UC-006)",
     )
-    async def get_restaurant(self, restaurant_id: str) -> RestaurantResponse:
-        """Retrieve restaurant by ID."""
-        restaurant = self.restaurantService.get_by_id(restaurant_id)
-        if not restaurant:
+    async def get_restaurant(self, restaurant_id: str) -> RestaurantDetailResponse:
+        """Publicly retrieve a restaurant alongside its branches."""
+        restaurant = self.service.get_by_id(restaurant_id)
+        if restaurant is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Restaurant not found",
+                detail={"code": "RESTAURANT_NOT_FOUND", "message": "Restaurant not found"},
             )
-        return restaurant
+        branches = self.service.get_active_branches(restaurant_id)
+        return serialize_restaurant_detail(restaurant, branches)
+
+    @get(
+        "/{restaurant_id}/menu",
+        response_model=PublicMenuResponse,
+        summary="Get Public Branch Menu (UC-006)",
+    )
+    async def get_menu(
+        self,
+        restaurant_id: str,
+        branch_id: str = Query(..., min_length=1),
+    ) -> PublicMenuResponse:
+        """Publicly return categories and available dishes for a serving branch."""
+        return self.service.get_public_menu(restaurant_id, branch_id)
+
+    @post(
+        "",
+        response_model=RestaurantResponse,
+        status_code=status.HTTP_201_CREATED,
+        summary="Create Restaurant",
+    )
+    async def create_restaurant(
+        self,
+        body: RestaurantCreateRequest,
+        request: Request,
+    ) -> RestaurantResponse:
+        """Create a restaurant brand (MENU_MANAGE)."""
+        await self.auth.require_permission(request, MENU_MANAGE)
+        return serialize_restaurant(self.service.create(body))
+
+    @patch(
+        "/{restaurant_id}",
+        response_model=RestaurantResponse,
+        summary="Update Restaurant",
+    )
+    async def update_restaurant(
+        self,
+        restaurant_id: str,
+        body: RestaurantUpdateRequest,
+        request: Request,
+    ) -> RestaurantResponse:
+        """Partially update a restaurant brand (MENU_MANAGE)."""
+        await self.auth.require_permission(request, MENU_MANAGE)
+        return serialize_restaurant(self.service.update(restaurant_id, body))
+
+    @delete(
+        "/{restaurant_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        summary="Soft Delete Restaurant",
+    )
+    async def delete_restaurant(self, restaurant_id: str, request: Request) -> None:
+        """Soft-delete a restaurant brand (MENU_MANAGE)."""
+        await self.auth.require_permission(request, MENU_MANAGE)
+        self.service.soft_delete(restaurant_id)

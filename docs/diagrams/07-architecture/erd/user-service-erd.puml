@@ -1,6 +1,8 @@
 @startuml user-service-erd
 
-title ERD - User Auth Service Database
+title ERD - Cơ sở dữ liệu User Auth Service
+
+hide circle
 
 entity "user_role" as user_role {
   * role_name : VARCHAR(50) <<PK>>
@@ -11,6 +13,7 @@ entity "user_role" as user_role {
 entity "users" as users {
   * id : UUID <<PK>>
   --
+  branch_id : UUID
   email : VARCHAR(255) <<UK>>
   phone : VARCHAR(20) <<UK>>
   password_hash : VARCHAR(255)
@@ -52,7 +55,7 @@ entity "processed_events" as processed_events {
   processed_at : TIMESTAMP
 }
 
-user_role ||--o{ users : "defines"
-users ||--o{ sessions : "owns"
+user_role ||--o{ users : "định nghĩa"
+users ||--o{ sessions : "sở hữu"
 
 @enduml

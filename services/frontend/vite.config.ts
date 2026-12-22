@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const dockerComposeProxy: CommonServerOptions["proxy"] = {
   "/api": {
-    target: "http://host.docker.internal:80",
+    target: "http://localhost:80",
     changeOrigin: true,
   },
 };
@@ -20,9 +20,22 @@ export default defineConfig({
     tailwindcss(),
     Pages({
       dirs: "src/pages",
+      importMode: (filepath) =>
+        filepath.includes("docs.tsx") ? "async" : "sync",
     }),
     babel({ presets: [reactCompilerPreset()] }),
   ],
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react-router-dom",
+      "lucide-react",
+      "cmdk",
+      "class-variance-authority",
+      "cn",
+    ],
+  },
   server: { proxy: dockerComposeProxy },
   preview: {
     proxy: dockerComposeProxy,

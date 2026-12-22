@@ -1,117 +1,300 @@
-"""Base client with centralized error handling for service clients."""
+"""Base HTTP client for resilient, cookie-aware inter-service communication."""
+
+from typing import Generic, TypeVar
 
 import httpx
-from typing import Dict, Any, Optional
-from fastapi import HTTPException, Response, status
+from fastapi import HTTPException, status
+from pydantic import BaseModel
+
+T = TypeVar("T", bound=BaseModel)
+
+QueryParams = dict[str, str | int | float | bool | None]
+JsonPayload = dict[str, object]
 
 
-class BaseClient:
-    """Base client providing centralized error handling for service clients."""
+class BaseClient(Generic[T]):
+    """Base client managing httpx transport, cookie/header forwarding, and error translation."""
 
-    def __init__(self, base_url: str = "", timeout: float = 10.0, service_name: str = "Service"):
-        self.base_url = base_url
+    def __init__(
+        self,
+        base_url: str,
+        timeout: float = 10.0,
+        service_name: str = "unknown",
+        client: httpx.AsyncClient | None = None,
+    ) -> None:
+        """Initialize the base client."""
+        self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.service_name = service_name
+        self._client = client
 
-    def _make_request(
+    async def _get_client(self) -> httpx.AsyncClient:
+        """Return existing or lazily initialized AsyncClient."""
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=self.timeout)
+        return self._client
+
+    async def close(self) -> None:
+        """Close the underlying AsyncClient."""
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
+
+    def _translate_http_error(self, exc: httpx.HTTPStatusError) -> HTTPException:
+        """Translate upstream HTTPStatusError into a contextual HTTPException."""
+        upstream_status = exc.response.status_code
+        message = f"Upstream service '{self.service_name}' returned {upstream_status}"
+        code = "UPSTREAM_ERROR"
+        try:
+            body = exc.response.json()
+            if isinstance(body, dict):
+                err = body.get("error")
+                if isinstance(err, dict):
+                    code = str(err.get("code", code))
+                    message = str(err.get("message", message))
+                elif "detail" in body:
+                    message = str(body["detail"])
+        except ValueError:
+            pass
+
+        if 400 <= upstream_status < 500:
+            return HTTPException(
+                status_code=upstream_status,
+                detail={"code": code, "message": message},
+            )
+        return HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={"code": "UPSTREAM_ERROR", "message": message},
+        )
+
+    async def _request(
         self,
         method: str,
-        url: str,
-        json: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None,
-        cookies: Optional[Dict[str, str]] = None,
-        params: Optional[Dict[str, Any]] = None,
-        status_4xx_handler: Optional[Dict[int, int]] = None,
-        detail_4xx: Optional[Dict[int, str]] = None,
-        api_response: Optional[Response] = None,
-    ) -> Dict[str, Any]:
-        """
-        Execute HTTP request with centralized error handling.
-        
-        Args:
-            method: HTTP method (GET, POST, PATCH, etc.)
-            url: Full URL for the request
-            json: JSON body for the request
-            headers: Request headers
-            cookies: Request cookies
-            params: Query parameters
-            status_4xx_handler: Dict mapping response status codes to HTTPException status codes
-            detail_4xx: Dict mapping response status codes to custom error details
-        
-        Returns:
-            Parsed JSON response
-        """
+        path: str,
+        *,
+        json: JsonPayload | None = None,
+        params: QueryParams | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> httpx.Response:
+        """Send an HTTP request with centralized timeout and connectivity error handling."""
+        client = await self._get_client()
+        url = f"{self.base_url}{path}"
+        request_headers: dict[str, str] = {"X-Service-Name": self.service_name}
+        if request_id:
+            request_headers["X-Request-ID"] = request_id
+        if cookies:
+            request_headers["Cookie"] = "; ".join(
+                f"{name}={value}" for name, value in cookies.items()
+            )
+        if headers:
+            request_headers.update(headers)
         try:
-            with httpx.Client(timeout=self.timeout) as client:
-                upstream_response = client.request(
-                    method,
-                    url,
-                    json=json,
-                    headers=headers,
-                    cookies=cookies,
-                    params=params,
-                )
-
-            if api_response is not None:
-                for cookie in upstream_response.headers.get_list("set-cookie"):
-                    api_response.headers.append("set-cookie", cookie)
-
-            # Handle specific 4xx status codes
-            if status_4xx_handler and upstream_response.status_code in status_4xx_handler:
-                detail = None
-                if detail_4xx and upstream_response.status_code in detail_4xx:
-                    detail = detail_4xx[upstream_response.status_code]
-                else:
-                    try:
-                        err_json = upstream_response.json()
-                        detail = err_json.get("detail")
-                    except Exception:
-                        pass
-                raise HTTPException(
-                    status_code=status_4xx_handler[upstream_response.status_code],
-                    detail=detail or f"{self.service_name} error",
-                )
-
-            upstream_response.raise_for_status()
-            return upstream_response.json()
-
-        except httpx.TimeoutException:
+            return await client.request(
+                method,
+                url,
+                json=json,
+                params=params,
+                headers=request_headers,
+            )
+        except httpx.TimeoutException as exc:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail={
+                    "code": "UPSTREAM_TIMEOUT",
+                    "message": f"Upstream service '{self.service_name}' timed out",
+                },
+            ) from exc
+        except httpx.RequestError as exc:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"{self.service_name} timeout",
-            )
-        except httpx.ConnectError:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"{self.service_name} unavailable",
-            )
-        except httpx.HTTPStatusError as e:
-            detail = None
-            if status_4xx_handler and e.response.status_code in status_4xx_handler:
-                if detail_4xx and e.response.status_code in detail_4xx:
-                    detail = detail_4xx[e.response.status_code]
-                else:
-                    try:
-                        err_json = e.response.json()
-                        detail = err_json.get("detail")
-                    except Exception:
-                        pass
-                raise HTTPException(
-                    status_code=status_4xx_handler[e.response.status_code],
-                    detail=detail or f"{self.service_name} error",
-                )
-            try:
-                err_detail = e.response.json().get("detail")
-            except Exception:
-                err_detail = None
-            raise HTTPException(
-                status_code=e.response.status_code if e.response.status_code < 500 else status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=err_detail or f"{self.service_name} error: {e.response.status_code}",
-            )
-        except HTTPException:
-            raise
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Failed to process request: {str(e)}",
-            )
+                detail={
+                    "code": "SERVICE_UNAVAILABLE",
+                    "message": f"Upstream service '{self.service_name}' is unreachable",
+                },
+            ) from exc
+
+    async def _send_and_parse(
+        self,
+        method: str,
+        path: str,
+        model: type[T],
+        *,
+        json: JsonPayload | None = None,
+        params: QueryParams | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> T:
+        """Execute a request, raise contextual HTTPException on errors, and validate JSON."""
+        response = await self._request(
+            method,
+            path,
+            json=json,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+        try:
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            raise self._translate_http_error(exc) from exc
+        return model.model_validate(response.json())
+
+    async def get(
+        self,
+        path: str,
+        *,
+        params: QueryParams | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> httpx.Response:
+        """Perform a GET request."""
+        return await self._request(
+            "GET",
+            path,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def post(
+        self,
+        path: str,
+        *,
+        json: JsonPayload | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> httpx.Response:
+        """Perform a POST request."""
+        return await self._request(
+            "POST",
+            path,
+            json=json,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def put(
+        self,
+        path: str,
+        *,
+        json: JsonPayload | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> httpx.Response:
+        """Perform a PUT request."""
+        return await self._request(
+            "PUT",
+            path,
+            json=json,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def patch(
+        self,
+        path: str,
+        *,
+        json: JsonPayload | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> httpx.Response:
+        """Perform a PATCH request."""
+        return await self._request(
+            "PATCH",
+            path,
+            json=json,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def delete(
+        self,
+        path: str,
+        *,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> httpx.Response:
+        """Perform a DELETE request."""
+        return await self._request(
+            "DELETE",
+            path,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def get_model(
+        self,
+        path: str,
+        model: type[T],
+        *,
+        params: QueryParams | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> T:
+        """Perform a GET request and validate JSON response against model."""
+        return await self._send_and_parse(
+            "GET",
+            path,
+            model,
+            params=params,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def post_model(
+        self,
+        path: str,
+        model: type[T],
+        *,
+        json: JsonPayload | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> T:
+        """Perform a POST request and validate JSON response against model."""
+        return await self._send_and_parse(
+            "POST",
+            path,
+            model,
+            json=json,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )
+
+    async def patch_model(
+        self,
+        path: str,
+        model: type[T],
+        *,
+        json: JsonPayload | None = None,
+        headers: dict[str, str] | None = None,
+        cookies: dict[str, str] | None = None,
+        request_id: str | None = None,
+    ) -> T:
+        """Perform a PATCH request and validate JSON response against model."""
+        return await self._send_and_parse(
+            "PATCH",
+            path,
+            model,
+            json=json,
+            headers=headers,
+            cookies=cookies,
+            request_id=request_id,
+        )

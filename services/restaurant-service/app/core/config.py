@@ -1,26 +1,27 @@
 """Configuration settings for Restaurant & Menu Service."""
 
-from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from shared.service_settings import BaseServiceSettings
 
-class Settings(BaseSettings):
-    """Application settings with environment variable support."""
+
+class Settings(BaseServiceSettings, BaseSettings):
+    """Application settings loaded from environment variables."""
 
     PROJECT_NAME: str = "Restaurant & Menu Microservice"
-    SSL: Optional[bool] = False
+    SERVICE_NAME: str = "restaurant-service"
 
-    # Database URL
+    # Database
     DATABASE_URL: str = "sqlite:///./restaurant.db"
 
-    # JWT Settings
-    SECRET_KEY: str = "your_jwt_secret_key_here"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    # Peer service URLs
+    ORDER_SERVICE_URL: str = "http://order-service"
+    PAYMENT_SERVICE_URL: str = "http://payment-service"
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore"
-    )
+    # Media storage and delivery
+    MEDIA_BASE_URL: str = "http://localhost/media"
+    MINIO_BUCKET: str = "restaurant-media"
+
+    model_config = SettingsConfigDict(extra="ignore")
+
 
 settings: Settings = Settings()

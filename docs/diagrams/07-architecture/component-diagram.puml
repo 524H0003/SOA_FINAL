@@ -1,18 +1,17 @@
 @startuml component-diagram
 
-title Component Diagram - Microservices Architecture
+title Sơ đồ thành phần - Kiến trúc Microservices Hệ thống Nhà hàng Lẩu À la carte
 
-package "Client Layer" {
-  [Web App] as WebApp
-  [Admin Portal] as AdminPortal
+package "Lớp khách hàng" {
+  [Ứng dụng web thống nhất (SPA)\nKhách hàng QR & Nhân sự POS/KDS/kho/HTTT] as WebApp
 }
 
-package "Edge Layer" {
-  [Nginx / Reverse Proxy] as Nginx
-  [Public Tunnel\n(ngrok)] as Tunnel
+package "Lớp biên" {
+  [Nginx / proxy ngược] as Nginx
+  [Đường hầm công khai\n(ngrok)] as Tunnel
 }
 
-package "Core Services" {
+package "Service lõi" {
   [User Auth Service] as UserAuth
   [Restaurant Service] as Restaurant
   [Order Service] as Order
@@ -21,31 +20,33 @@ package "Core Services" {
   [Promotion Service] as Promotion
 }
 
-package "Support Services" {
-  [Email Service] as Email
-  [Gmail SMTP] as GmailSMTP
+package "Service hạ tầng" {
+  [Media Service] as Media
 }
 
-package "Data Layer" {
-  database "User Auth DB" as UserAuthDB
-  database "Restaurant DB" as RestaurantDB
-  database "Order DB" as OrderDB
-  database "Inventory DB" as InventoryDB
-  database "Payment DB" as PaymentDB
-  database "Promotion DB" as PromotionDB
-  database "Email DB" as EmailDB
+package "Lớp dữ liệu" {
+  database "Cơ sở dữ liệu User Auth" as UserAuthDB
+  database "Cơ sở dữ liệu Restaurant" as RestaurantDB
+  database "Cơ sở dữ liệu Order" as OrderDB
+  database "Cơ sở dữ liệu Inventory" as InventoryDB
+  database "Cơ sở dữ liệu Payment" as PaymentDB
+  database "Cơ sở dữ liệu Promotion" as PromotionDB
 }
 
-package "Infrastructure" {
+package "Hạ tầng" {
   [RabbitMQ] as Broker
   [Prometheus] as Prometheus
   [Grafana] as Grafana
-  [sepay.vn (default demo)] as Sepay
-  [Other Payment Providers (extended)] as OtherProviders
+  database "MinIO Object Storage" as MinIO
+  [Imgproxy] as Imgproxy
+}
+
+package "Hệ thống bên ngoài" {
+  [sepay.vn (mặc định)] as Sepay
+  [Cổng thanh toán khác] as OtherProviders
 }
 
 WebApp --> Tunnel : HTTPS
-AdminPortal --> Tunnel : HTTPS
 Tunnel --> Nginx : HTTPS
 
 Nginx --> UserAuth : REST
@@ -54,6 +55,8 @@ Nginx --> Order : REST
 Nginx --> Inventory : REST
 Nginx --> Payment : REST
 Nginx --> Promotion : REST
+Nginx --> Media : REST
+Nginx --> Imgproxy : /media/public
 
 UserAuth --> UserAuthDB : SQL
 Restaurant --> RestaurantDB : SQL
@@ -61,34 +64,38 @@ Order --> OrderDB : SQL
 Inventory --> InventoryDB : SQL
 Payment --> PaymentDB : SQL
 Promotion --> PromotionDB : SQL
-Email --> EmailDB : SQL
+Media --> MinIO : S3 object API
+Imgproxy --> MinIO : S3 object API
 
-Order --> UserAuth : Validate session/permission
-Order --> Restaurant : Validate menu/price/session
-Order --> Inventory : Hold/release ingredients
-Order --> Promotion : Apply/reserve vouchers
-Order --> Payment : Initiate payment
-Order --> Email : Request transactional email
-Payment --> Sepay : Create/query payment (default)
-Payment --> OtherProviders : Create/query payment (extended)
-Sepay --> Payment : Signed webhook
-OtherProviders --> Payment : Signed webhook (extended)
-Email --> GmailSMTP : Send mail
+Order --> UserAuth : Xác thực phiên / RBAC 16-bit
+Order --> Restaurant : Xác thực thực đơn / giá / phiên
+Order --> Inventory : Giữ / giải phóng nguyên liệu
+Order --> Promotion : Áp dụng / giữ chỗ voucher
+Payment --> Order : Khóa báo giá / lấy đơn hàng của phiên
+Payment --> Restaurant : Đóng phiên khi thanh toán
+Promotion --> Order : Đọc đơn hoàn tất (UC-040)
+Promotion --> Inventory : Đọc BOM & đơn giá (UC-040)
+Promotion --> Payment : Đọc thanh toán & sổ cái tiền tip (UC-040)
+Restaurant --> Media : Upload / delete image_key (UC-008)
 
-Payment --> Broker : Payment result events
-Inventory --> Broker : Stock events
-Promotion --> Broker : Voucher events
-Order --> Broker : Order events
-Broker --> Email : Email events
+Payment --> Sepay : Tạo VietQR / truy vấn trạng thái
+Payment --> OtherProviders : Tạo / truy vấn thanh toán
+Sepay --> Payment : webhook Apikey (từ chối mặc định)
+OtherProviders --> Payment : webhook được ký HMAC
 
-Prometheus --> UserAuth : scrape /metrics
-Prometheus --> Restaurant : scrape /metrics
-Prometheus --> Order : scrape /metrics
-Prometheus --> Inventory : scrape /metrics
-Prometheus --> Payment : scrape /metrics
-Prometheus --> Promotion : scrape /metrics
-Prometheus --> Email : scrape /metrics
-Prometheus --> Broker : scrape /metrics
+Payment --> Broker : sự kiện kết quả thanh toán
+Inventory --> Broker : sự kiện tồn kho
+Promotion --> Broker : sự kiện voucher
+Order --> Broker : sự kiện đơn hàng & KDS
+
+Prometheus --> UserAuth : thu thập /metrics
+Prometheus --> Restaurant : thu thập /metrics
+Prometheus --> Order : thu thập /metrics
+Prometheus --> Inventory : thu thập /metrics
+Prometheus --> Payment : thu thập /metrics
+Prometheus --> Promotion : thu thập /metrics
+Prometheus --> Media : thu thập /metrics
+Prometheus --> Broker : thu thập /metrics
 Grafana --> Prometheus : PromQL
 
 @enduml

@@ -1,0 +1,59 @@
+@startuml uc-023-stocktake
+
+title UC-023: Kiểm kê tồn kho - Sơ đồ trình tự
+
+actor "Quản lý" as Manager
+participant "Cổng API" as Gateway
+participant "Inventory Service" as InventoryService
+participant "Kho lưu trữ tồn kho" as StockRepo
+participant "Kho lưu trữ sổ cái tồn kho" as LedgerRepo
+participant "Kho lưu trữ kiểm kê" as StockTakeRepo
+participant "Bộ trung chuyển thông điệp" as Broker
+
+group Mở phiên kiểm kê và ghi mốc đối chiếu
+  Manager -> Gateway: POST /api/v1/stocktakes
+  Gateway -> InventoryService: createStockTake(cmd)
+  activate InventoryService
+  InventoryService -> StockRepo: snapshotByWarehouse(warehouseId, snapshotAt)
+  StockRepo --> InventoryService: stockSnapshot
+  InventoryService -> StockTakeRepo: saveSession(stockSnapshot)
+  StockTakeRepo --> InventoryService: stockTakeId
+  InventoryService --> Gateway: 201 Created
+  Gateway --> Manager: 201 Created
+  deactivate InventoryService
+end
+
+group Nhập số đếm và đối soát
+  Manager -> Gateway: POST /api/v1/stocktakes/{stockTakeId}/counts
+  Gateway -> InventoryService: recordCounts(stockTakeId, lines)
+  activate InventoryService
+  InventoryService -> StockTakeRepo: saveCounts(lines, variance)
+  StockTakeRepo --> InventoryService: đã lưu
+  InventoryService --> Gateway: 200 OK
+  Gateway --> Manager: 200 OK
+  deactivate InventoryService
+end
+
+group Chốt sổ cuối ngày cho hai cơ chế tồn kho
+  Manager -> Gateway: POST /api/v1/stocktakes/{stockTakeId}/close
+  Gateway -> InventoryService: closeStockTake(stockTakeId, cmd)
+  activate InventoryService
+  InventoryService -> StockTakeRepo: findById(stockTakeId)
+  StockTakeRepo --> InventoryService: session
+  alt Mốc biến động không đối chiếu được hoặc dữ liệu không hợp lệ
+    InventoryService --> Gateway: 409 Conflict
+    Gateway --> Manager: 409 Conflict
+  else Hợp lệ
+    InventoryService -> StockRepo: decreasePhysical(quantified_confirmations, non_quantified_losses)
+    StockRepo --> InventoryService: updatedPhysicalStock
+    InventoryService -> LedgerRepo: saveBatch(CONSUME_CONFIRM, MANUAL_LOSS, before, after)
+    LedgerRepo --> InventoryService: ledgerEntries
+    InventoryService -> StockTakeRepo: markClosed(stockTakeId, ledgerEntries)
+    InventoryService -> Broker: publish(StockReconciled, stockTakeId, version)
+    InventoryService --> Gateway: 200 OK
+    Gateway --> Manager: 200 OK
+  end
+  deactivate InventoryService
+end
+
+@enduml
