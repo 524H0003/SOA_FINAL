@@ -303,6 +303,30 @@ service, kiểm tra shared riêng và giữ báo cáo coverage riêng từng ser
 
 ---
 
+## 💳 Kích hoạt Thanh toán Chuyển khoản VietQR — SePay (Tùy chọn)
+
+> **Lưu ý:** Luồng **Thanh toán Tiền mặt** hoạt động sẵn không cần cấu hình thêm. Để bảo mật thông tin ngân hàng, file `.env` không được commit vào Git; nếu chưa khai báo biến SePay, `payment-service` chủ động chặn tạo mã VietQR (fail-closed) và từ chối mọi webhook không có `Authorization: Apikey` hợp lệ (HTTP `401`).
+
+1. **Tạo file `.env` tại thư mục gốc dự án** (tham khảo [.env.example](.env.example)):
+   ```env
+   SEPAY_BANK_CODE=MB
+   SEPAY_ACCOUNT_NUMBER=<SO_TAI_KHOAN_NGAN_HANG>
+   SEPAY_ACCOUNT_NAME=<TEN_CHU_TAI_KHOAN>
+   SEPAY_WEBHOOK_API_KEY=<CHUOI_API_KEY_WEBHOOK_SEPAY>
+   ```
+2. **Nạp lại `payment-service` và restart Nginx Gateway (`frontend`):**
+   ```bash
+   docker compose -f services/docker-compose.yml up -d --force-recreate payment-service payment-worker
+   docker compose -f services/docker-compose.yml restart frontend
+   ```
+3. **Cấu hình Webhook trên SePay Dashboard** (khi triển khai domain công khai hoặc tunnel `ngrok`):
+   - **Webhook URL:** `https://<domain>/api/v1/payments/webhooks/sepay`
+   - **Xác thực:** Header `Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>`
+   - **Điều kiện:** Giao dịch tiền vào (`transferType: "in"`) khớp mã tham chiếu (VD: `LALC...`) và số tiền thanh toán.
+   - *(Khi test cục bộ trên `http://localhost` không có domain công khai, mã VietQR vẫn hiển thị thật từ `qr.sepay.vn` và có thể gửi thử `POST http://localhost/api/v1/payments/webhooks/sepay` kèm header `Authorization: Apikey` để kiểm thử tự động chốt đơn & cập nhật báo cáo.)*
+
+---
+
 ## 📚 Tài liệu Tham khảo
 
 - [ERD & Data Models](docs/public/07-architecture/erd/)
